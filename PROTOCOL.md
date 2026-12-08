@@ -1,11 +1,20 @@
 # PROTOCOL
 
+## Market rule (hard, set by the owner 2026-12-08)
+
+The buyer side is always an English-speaking market: United States, United Kingdom, Canada, Australia, Ireland, New Zealand, and English-speaking business in the EU. Offers are written in English, priced in USD/GBP/EUR, and reachable through channels those buyers actually use.
+
+The Iranian / Persian-speaking market is out of scope. It is never the audience, never the segment, and never the reason a venture exists. Persian fluency is a production advantage for the operator only; it is not a market.
+
+A task that proposes, targets, or prices for Persian-speaking buyers is rejected without scoring. No exceptions, no "small test", no side offer.
+
 ## State schema
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "updated": "ISO-8601",
+  "market": "one line repeating the market rule above",
   "focus": "venture-id or null",
   "ventures": [{"id": "v1", "name": "", "offer": "", "audience": "", "price": null, "status": "idea|validated|live|dead", "evidence": [], "notes": ""}],
   "tasks": [{"id": "t1", "venture": "v1", "role": "scout|builder|qa|ceo", "status": "pending|running|done|blocked", "priority": 1, "brief": "", "output": null, "blocked_reason": null, "updated": "ISO-8601"}],
@@ -25,7 +34,7 @@
 
 ## Quality bar
 
-Every task output must pass: specific audience, specific problem, specific deliverable, a price if it sells something, and evidence for every factual claim. Unverifiable claims are labelled unverified. A generic listicle, placeholder text, or invented number fails.
+Every task output must pass: an English-speaking buyer segment, a specific problem that segment already pays to solve, a specific deliverable, a price if it sells something, and evidence for every factual claim. Unverifiable claims are labelled unverified. A generic listicle, placeholder text, or invented number fails.
 
 ## Escalate to the human when
 
@@ -33,5 +42,6 @@ Every task output must pass: specific audience, specific problem, specific deliv
 - something must be published under their name
 - money must be spent
 - a decision is theirs: name, price, audience, tone
+- a payment rail must be opened so a buyer can pay
 
 Escalating means a short text to them with the one thing needed, not a stalled loop.

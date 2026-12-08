@@ -1,12 +1,51 @@
 {
-  "version": 1,
-  "updated": "2026-12-08T20:50:00Z",
+  "version": 2,
+  "updated": "2026-12-08T22:25:00Z",
+  "market": "English-speaking markets only: US, UK, Canada, Australia, Ireland, New Zealand, and English-speaking EU business. Offers in English, priced in USD/GBP/EUR. The Iranian/Persian market is out of scope; Persian fluency is a production advantage only.",
   "focus": "v1",
   "ventures": [
-    {"id": "v1", "name": "", "offer": "", "audience": "", "price": null, "status": "idea", "evidence": [], "notes": ""}
+    {
+      "id": "v0",
+      "name": "Persian Market Entry Pack",
+      "offer": "Fixed-price localization package for teams wanting Persian-speaking users",
+      "audience": "Iranian / Persian-speaking market",
+      "price": 450,
+      "status": "dead",
+      "evidence": [],
+      "notes": "Killed 2026-12-08 by the owner: the target market must be English-speaking, not Iranian. Do not revive."
+    },
+    {
+      "id": "v1",
+      "name": "Missed-Call Recovery Pack",
+      "offer": "Fixed-price pack that turns a contractor's missed calls into booked jobs: 7 trade-specific SMS/email follow-up sequences, a front-desk script SOP, a free-tier missed-call webhook recipe that texts a lead within 60 seconds, and a 15-minute Loom walkthrough. 5 business days.",
+      "audience": "Owner-operators of 3-25 person HVAC, plumbing, electrical and roofing companies in the US (then UK/AU)",
+      "price": 390,
+      "status": "idea",
+      "evidence": [
+        "Invoca platform data: ~27% of inbound calls to home-services businesses go unanswered; a missed sales call costs an average of $1,200, HVAC replacements above $3,500 (invoca.com, 2024)",
+        "Analysis of 36,498 contractor calls: 48.3% live-answer rate, roofing 28.1% (99calls.com, 2026)",
+        "Pied Piper 2026: 42% of home-service inquiries got no effective response, 72% no follow-up within 24 hours",
+        "77% of consumers expect to reach someone within three minutes (Execs in the Know CX survey, 2025)",
+        "Housecall Pro, Oct 2025, 1,040 US homeowners: 97% say speed of response and clear pricing decide who they hire"
+      ],
+      "notes": "Rebuilt for the English-speaking market after v0 was killed. Payment rail undecided: needs an English-market checkout (Gumroad / Lemon Squeezy / Payhip / Stripe), which requires the owner's identity verification."
+    }
   ],
   "tasks": [
-    {"id": "t1", "venture": "v1", "role": "scout", "status": "running", "priority": 1, "brief": "Find ONE venture: specific offer, specific audience reachable without paid ads, price, and the fastest path to a first real payment for an owner with no capital and no credit card, fluent Persian and English. Every claim sourced or labelled unverified. Reject anything needing paid tools or ad spend.", "output": null, "blocked_reason": null, "updated": "2026-12-08T20:50:00Z"}
+    {
+      "id": "t1",
+      "venture": "v1",
+      "role": "scout",
+      "status": "pending",
+      "priority": 1,
+      "brief": "Validate or kill ONE venture for an owner with no capital and no credit card. HARD RULE: the buyer must be in an English-speaking market (US, UK, Canada, Australia, Ireland, New Zealand, English-speaking EU), the offer and pricing in English and USD/GBP/EUR. The Iranian/Persian market is out of scope - never propose it. Candidate on the table: a $390 Missed-Call Recovery Pack for US home-service contractors (7 trade-specific follow-up sequences, front-desk script SOP, free-tier missed-call webhook recipe, Loom walkthrough, 5-day delivery). Confirm or reject it with sourced evidence: how many US contractors exist, what they already pay for lead response or answering services, where they gather and can be reached without paid ads, and what free tools would let a 5-day delivery actually happen. Reject anything needing paid tools or ad spend. Output the standard scout report: venture, why now with dated links, fastest path to first payment in steps doable in under a day each, what would make it fail, and a 1-5 score for speed, access, competition and ceiling with reasons. Every claim sourced or labelled unverified. No padding.",
+      "output": null,
+      "blocked_reason": null,
+      "updated": "2026-12-08T22:25:00Z"
+    }
   ],
-  "log": [{"at": "2026-12-08T20:50:00Z", "task": "t1", "result": "running", "note": "first cycle, self-hosted brain"}]
+  "log": [
+    {"at": "2026-12-08T20:50:00Z", "task": "t1", "result": "done", "note": "first cycle, self-hosted brain, Persian-market venture - rejected by owner: wrong market"},
+    {"at": "2026-12-08T22:25:00Z", "task": "t1", "result": "done", "note": "market rule added to PROTOCOL and all agent briefs; v0 killed; t1 requeued for an English-speaking market venture"}
+  ]
 }
