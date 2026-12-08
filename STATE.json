@@ -1,7 +1,7 @@
 {
-  "version": 2,
-  "updated": "2026-12-08T22:35:00Z",
-  "market": "English-speaking markets (US, UK, Canada, Australia, Ireland, New Zealand) plus Europe, with DACH first because the owner is based in Germany. Copy in the buyer's language (English or German), prices in USD/GBP/EUR. The Iranian/Persian market is out of scope.",
+  "version": 3,
+  "updated": "2026-12-08T22:40:00Z",
+  "market": "Global. Every market in the world is open, and no country or region is a priority. Market choice is made per venture from evidence. The Iranian/Persian market stays out of scope unless the owner says otherwise.",
   "focus": "v1",
   "ventures": [
     {
@@ -12,24 +12,23 @@
       "price": 450,
       "status": "dead",
       "evidence": [],
-      "notes": "Killed 2026-12-08 by the owner: the target market must be English-speaking or European, not Iranian. Do not revive."
+      "notes": "Killed 2026-12-08 by the owner: the Persian market is not the target. Do not revive without an explicit ask."
     },
     {
       "id": "v1",
       "name": "Missed-Call Recovery Pack",
-      "offer": "Fixed-price pack that turns a contractor's missed calls into booked jobs: 7 trade-specific SMS/email follow-up sequences, a front-desk script SOP, a free-tier missed-call webhook recipe that texts a lead within 60 seconds, and a 15-minute walkthrough video. 5 business days.",
-      "audience": "Owner-operators of 3-25 person HVAC, plumbing, electrical and roofing companies in the US; then the same pack in German for DACH Handwerksbetriebe, then UK/AU",
+      "offer": "Fixed-price pack that turns a business's missed calls into booked jobs: 7 trade-specific SMS/email follow-up sequences, a front-desk script SOP, a free-tier missed-call webhook recipe that texts a lead within 60 seconds, and a 15-minute walkthrough video. 5 business days.",
+      "audience": "Owner-operators of 3-25 person home-service companies (HVAC, plumbing, electrical, roofing). Market not fixed: the scout must choose it from evidence, not from the owner's location.",
       "price": 390,
       "status": "idea",
       "evidence": [
-        "Invoca platform data: ~27% of inbound calls to home-services businesses go unanswered; a missed sales call costs an average of $1,200, HVAC replacements above $3,500 (invoca.com, 2024)",
+        "Invoca platform data: ~27% of inbound calls to home-services businesses go unanswered; a missed sales call costs an average of $1,200, HVAC replacements above $3,500 (invoca.com, 2024) - US-centric, not proof for other markets",
         "Analysis of 36,498 contractor calls: 48.3% live-answer rate, roofing 28.1% (99calls.com, 2026)",
         "Pied Piper 2026: 42% of home-service inquiries got no effective response, 72% no follow-up within 24 hours",
         "77% of consumers expect to reach someone within three minutes (Execs in the Know CX survey, 2025)",
-        "Housecall Pro, Oct 2025, 1,040 US homeowners: 97% say speed of response and clear pricing decide who they hire",
-        "DACH reuse of v1 is unverified: no sourced data yet on missed-call rates for German Handwerksbetriebe"
+        "Housecall Pro, Oct 2025, 1,040 US homeowners: 97% say speed of response and clear pricing decide who they hire"
       ],
-      "notes": "Rebuilt for the English-speaking market after v0 was killed; Europe added 2026-12-08 after the owner said he is based in Germany, so a German-language DACH version is the natural second market. Payment rail undecided: an EU checkout (Stripe / Lemon Squeezy / Paddle) or a German one needs the owner's identity verification."
+      "notes": "No market is locked. The scout picks the market for v1 - or replaces v1 - using evidence from more than one region. Payment rail depends on the chosen market and needs the owner's identity verification."
     }
   ],
   "tasks": [
@@ -39,15 +38,16 @@
       "role": "scout",
       "status": "pending",
       "priority": 1,
-      "brief": "Validate or kill ONE venture for an owner with no capital and no credit card, based in Germany, working in English and German. HARD RULE: the buyer must be in an English-speaking market (US, UK, Canada, Australia, Ireland, New Zealand) or in Europe (DACH first, then the rest of the EU/EEA). The Iranian/Persian market is out of scope - never propose it. Candidate: a 390 USD / 390 EUR Missed-Call Recovery Pack for home-service contractors (7 trade-specific follow-up sequences, front-desk script SOP, free-tier missed-call webhook recipe, walkthrough video, 5-day delivery). Do two things: (1) confirm or reject the US version with sourced evidence - number of contractors, what they already pay for lead response or answering services, where they gather without paid ads, which free tools make 5-day delivery possible; (2) check the German/DACH version specifically - how many Handwerksbetriebe exist, what they lose on missed calls, where they gather (Handwerkskammer, trade groups, Facebook and LinkedIn groups), what a German buyer expects on price and invoice, and whether a German-language pack at 390 EUR is credible. Say clearly which market to enter first and why. Every claim sourced with a link and date, or labelled unverified. Output the standard scout report, no padding.",
+      "brief": "Find ONE venture that can produce a first real payment fast for an owner with no capital and no credit card. MARKET RULE: work is global. Every market in the world is open - North America, Europe, UK, Latin America, Middle East, Africa, South and Southeast Asia, East Asia, Oceania. NO country or region may be given priority, and the owner's own location (Germany) must not influence the choice. Pick the market from evidence only, and say why it beats the other realistic options. The Iranian/Persian market is out of scope. Candidate on the table, not yet proven: a 390 USD / 390 EUR / INR-priced fixed-pack service that turns a business's missed calls into booked jobs (7 follow-up sequences, front-desk script SOP, free-tier missed-call webhook recipe, walkthrough video, 5-day delivery) for 3-25 person home-service companies (HVAC, plumbing, electrical, roofing). Treat that candidate as replaceable. Do this: (1) compare at least three regions on sourced data - how many such businesses exist, what they already pay for lead response or answering services, where they gather and can be reached without paid ads, and which payment rail a foreign seller can actually open there; (2) state which single market to enter first and why, with the evidence; (3) give the fastest path to first payment in steps doable in under a day each; (4) say what would make it fail. Every claim with a link and date, or labelled unverified. No padding, no country favourites.",
       "output": null,
       "blocked_reason": null,
-      "updated": "2026-12-08T22:35:00Z"
+      "updated": "2026-12-08T22:40:00Z"
     }
   ],
   "log": [
     {"at": "2026-12-08T20:50:00Z", "task": "t1", "result": "done", "note": "first cycle, self-hosted brain, Persian-market venture - rejected by owner: wrong market"},
-    {"at": "2026-12-08T22:25:00Z", "task": "t1", "result": "done", "note": "market rule added to PROTOCOL and all agent briefs; v0 killed; t1 requeued for an English-speaking market venture"},
-    {"at": "2026-12-08T22:35:00Z", "task": "t1", "result": "done", "note": "Europe added as a target market, DACH first-class; t1 brief extended to check the German/DACH version"}
+    {"at": "2026-12-08T22:25:00Z", "task": "t1", "result": "done", "note": "market rule added; v0 killed; t1 requeued for an English-speaking market venture"},
+    {"at": "2026-12-08T22:35:00Z", "task": "t1", "result": "done", "note": "Europe added, DACH first - overturned by the owner minutes later"},
+    {"at": "2026-12-08T22:40:00Z", "task": "t1", "result": "done", "note": "market rule replaced: global, no country priority; t1 brief now compares at least three regions and the candidate venture is replaceable"}
   ]
 }
