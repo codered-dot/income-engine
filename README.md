@@ -4,7 +4,12 @@ Agentic income engine. Brain: Freebuff chats. Memory: this repo. Cost: zero.
 
 ## Market
 
-Every venture here sells to English-speaking buyers: US, UK, Canada, Australia, Ireland, New Zealand, and English-speaking business in the EU. Offers are in English, priced in USD/GBP/EUR. The Iranian / Persian-speaking market is out of scope - Persian fluency is a production advantage for the operator, not a market. See `PROTOCOL.md`.
+Every venture here sells to buyers in one of two regions:
+
+- English-speaking markets: US, UK, Canada, Australia, Ireland, New Zealand.
+- Europe: Germany, Austria, Switzerland, Netherlands, Belgium, Luxembourg, the Nordics, France, Spain, Italy, Portugal, Poland, Czechia, and the rest of the EU/EEA.
+
+The owner is based in Germany, so DACH is a first-class market: German-language offers are allowed and preferred there. Copy is in the buyer's language, prices in USD/GBP/EUR by market. The Iranian / Persian-speaking market is out of scope - Persian fluency is a production advantage for the operator, not a market. See `PROTOCOL.md`.
 
 ## Why this shape
 
@@ -28,7 +33,7 @@ The first version put the brain behind a paid LLM API. That was wrong for this o
 
 ## Quality bar
 
-Only work that could plausibly sell: an English-speaking buyer segment, a specific problem that segment already pays to solve, a specific deliverable, evidence behind every claim. No filler, no generic advice, no invented numbers. If a claim cannot be sourced, it is marked unverified.
+Only work that could plausibly sell: a buyer segment in an English-speaking market or in Europe, a specific problem that segment already pays to solve, a specific deliverable, evidence behind every claim. No filler, no generic advice, no invented numbers. If a claim cannot be sourced, it is marked unverified.
 
 ## What this does not do
 

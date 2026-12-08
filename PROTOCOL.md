@@ -1,8 +1,15 @@
 # PROTOCOL
 
-## Market rule (hard, set by the owner 2026-12-08)
+## Market rule (hard, set by the owner 2026-12-08; Europe added the same day)
 
-The buyer side is always an English-speaking market: United States, United Kingdom, Canada, Australia, Ireland, New Zealand, and English-speaking business in the EU. Offers are written in English, priced in USD/GBP/EUR, and reachable through channels those buyers actually use.
+The buyer side is one of two regions:
+
+1. English-speaking markets: United States, United Kingdom, Canada, Australia, Ireland, New Zealand.
+2. Europe: Germany, Austria, Switzerland, Netherlands, Belgium, Luxembourg, the Nordics (Denmark, Sweden, Norway, Finland), France, Spain, Italy, Portugal, Poland, Czechia, and the rest of the EU/EEA.
+
+The owner is based in Germany, so Germany and DACH are a first-class market, not a fallback. German-language offers are allowed and preferred there.
+
+Buyer-facing copy is in the buyer's own language: English by default, German for DACH. Prices in USD for the US and the rest of the English-speaking world, GBP for the UK, EUR for Europe.
 
 The Iranian / Persian-speaking market is out of scope. It is never the audience, never the segment, and never the reason a venture exists. Persian fluency is a production advantage for the operator only; it is not a market.
 
@@ -34,7 +41,7 @@ A task that proposes, targets, or prices for Persian-speaking buyers is rejected
 
 ## Quality bar
 
-Every task output must pass: an English-speaking buyer segment, a specific problem that segment already pays to solve, a specific deliverable, a price if it sells something, and evidence for every factual claim. Unverifiable claims are labelled unverified. A generic listicle, placeholder text, or invented number fails.
+Every task output must pass: a buyer segment in an English-speaking market or in Europe, a specific problem that segment already pays to solve, a specific deliverable, a price if it sells something, and evidence for every factual claim. Unverifiable claims are labelled unverified. A generic listicle, placeholder text, or invented number fails.
 
 ## Escalate to the human when
 

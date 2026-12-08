@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "updated": "2026-12-08T22:25:00Z",
-  "market": "English-speaking markets only: US, UK, Canada, Australia, Ireland, New Zealand, and English-speaking EU business. Offers in English, priced in USD/GBP/EUR. The Iranian/Persian market is out of scope; Persian fluency is a production advantage only.",
+  "updated": "2026-12-08T22:35:00Z",
+  "market": "English-speaking markets (US, UK, Canada, Australia, Ireland, New Zealand) plus Europe, with DACH first because the owner is based in Germany. Copy in the buyer's language (English or German), prices in USD/GBP/EUR. The Iranian/Persian market is out of scope.",
   "focus": "v1",
   "ventures": [
     {
@@ -12,13 +12,13 @@
       "price": 450,
       "status": "dead",
       "evidence": [],
-      "notes": "Killed 2026-12-08 by the owner: the target market must be English-speaking, not Iranian. Do not revive."
+      "notes": "Killed 2026-12-08 by the owner: the target market must be English-speaking or European, not Iranian. Do not revive."
     },
     {
       "id": "v1",
       "name": "Missed-Call Recovery Pack",
-      "offer": "Fixed-price pack that turns a contractor's missed calls into booked jobs: 7 trade-specific SMS/email follow-up sequences, a front-desk script SOP, a free-tier missed-call webhook recipe that texts a lead within 60 seconds, and a 15-minute Loom walkthrough. 5 business days.",
-      "audience": "Owner-operators of 3-25 person HVAC, plumbing, electrical and roofing companies in the US (then UK/AU)",
+      "offer": "Fixed-price pack that turns a contractor's missed calls into booked jobs: 7 trade-specific SMS/email follow-up sequences, a front-desk script SOP, a free-tier missed-call webhook recipe that texts a lead within 60 seconds, and a 15-minute walkthrough video. 5 business days.",
+      "audience": "Owner-operators of 3-25 person HVAC, plumbing, electrical and roofing companies in the US; then the same pack in German for DACH Handwerksbetriebe, then UK/AU",
       "price": 390,
       "status": "idea",
       "evidence": [
@@ -26,9 +26,10 @@
         "Analysis of 36,498 contractor calls: 48.3% live-answer rate, roofing 28.1% (99calls.com, 2026)",
         "Pied Piper 2026: 42% of home-service inquiries got no effective response, 72% no follow-up within 24 hours",
         "77% of consumers expect to reach someone within three minutes (Execs in the Know CX survey, 2025)",
-        "Housecall Pro, Oct 2025, 1,040 US homeowners: 97% say speed of response and clear pricing decide who they hire"
+        "Housecall Pro, Oct 2025, 1,040 US homeowners: 97% say speed of response and clear pricing decide who they hire",
+        "DACH reuse of v1 is unverified: no sourced data yet on missed-call rates for German Handwerksbetriebe"
       ],
-      "notes": "Rebuilt for the English-speaking market after v0 was killed. Payment rail undecided: needs an English-market checkout (Gumroad / Lemon Squeezy / Payhip / Stripe), which requires the owner's identity verification."
+      "notes": "Rebuilt for the English-speaking market after v0 was killed; Europe added 2026-12-08 after the owner said he is based in Germany, so a German-language DACH version is the natural second market. Payment rail undecided: an EU checkout (Stripe / Lemon Squeezy / Paddle) or a German one needs the owner's identity verification."
     }
   ],
   "tasks": [
@@ -38,14 +39,15 @@
       "role": "scout",
       "status": "pending",
       "priority": 1,
-      "brief": "Validate or kill ONE venture for an owner with no capital and no credit card. HARD RULE: the buyer must be in an English-speaking market (US, UK, Canada, Australia, Ireland, New Zealand, English-speaking EU), the offer and pricing in English and USD/GBP/EUR. The Iranian/Persian market is out of scope - never propose it. Candidate on the table: a $390 Missed-Call Recovery Pack for US home-service contractors (7 trade-specific follow-up sequences, front-desk script SOP, free-tier missed-call webhook recipe, Loom walkthrough, 5-day delivery). Confirm or reject it with sourced evidence: how many US contractors exist, what they already pay for lead response or answering services, where they gather and can be reached without paid ads, and what free tools would let a 5-day delivery actually happen. Reject anything needing paid tools or ad spend. Output the standard scout report: venture, why now with dated links, fastest path to first payment in steps doable in under a day each, what would make it fail, and a 1-5 score for speed, access, competition and ceiling with reasons. Every claim sourced or labelled unverified. No padding.",
+      "brief": "Validate or kill ONE venture for an owner with no capital and no credit card, based in Germany, working in English and German. HARD RULE: the buyer must be in an English-speaking market (US, UK, Canada, Australia, Ireland, New Zealand) or in Europe (DACH first, then the rest of the EU/EEA). The Iranian/Persian market is out of scope - never propose it. Candidate: a 390 USD / 390 EUR Missed-Call Recovery Pack for home-service contractors (7 trade-specific follow-up sequences, front-desk script SOP, free-tier missed-call webhook recipe, walkthrough video, 5-day delivery). Do two things: (1) confirm or reject the US version with sourced evidence - number of contractors, what they already pay for lead response or answering services, where they gather without paid ads, which free tools make 5-day delivery possible; (2) check the German/DACH version specifically - how many Handwerksbetriebe exist, what they lose on missed calls, where they gather (Handwerkskammer, trade groups, Facebook and LinkedIn groups), what a German buyer expects on price and invoice, and whether a German-language pack at 390 EUR is credible. Say clearly which market to enter first and why. Every claim sourced with a link and date, or labelled unverified. Output the standard scout report, no padding.",
       "output": null,
       "blocked_reason": null,
-      "updated": "2026-12-08T22:25:00Z"
+      "updated": "2026-12-08T22:35:00Z"
     }
   ],
   "log": [
     {"at": "2026-12-08T20:50:00Z", "task": "t1", "result": "done", "note": "first cycle, self-hosted brain, Persian-market venture - rejected by owner: wrong market"},
-    {"at": "2026-12-08T22:25:00Z", "task": "t1", "result": "done", "note": "market rule added to PROTOCOL and all agent briefs; v0 killed; t1 requeued for an English-speaking market venture"}
+    {"at": "2026-12-08T22:25:00Z", "task": "t1", "result": "done", "note": "market rule added to PROTOCOL and all agent briefs; v0 killed; t1 requeued for an English-speaking market venture"},
+    {"at": "2026-12-08T22:35:00Z", "task": "t1", "result": "done", "note": "Europe added as a target market, DACH first-class; t1 brief extended to check the German/DACH version"}
   ]
 }
