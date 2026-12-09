@@ -99,6 +99,11 @@ jobs:
 ```
 
 The Action uses `npx agentready-audit@latest`.
+
+The root `action.yml` at the repository root is the GitHub Marketplace action
+(`uses: codered-dot/income-engine@v0.1.0`). This folder's `action.yml` stays the
+path-based option for teams that already point at `agentready/cli`; it adds the
+pull request comment on top of the same audit.
 `agentready/cli/.github/workflows/agentready-pr.yml` is a standalone workflow
 that does the same without the Action; copy it to your repository and set the
 repository variable `AGENTREADY_URL`.

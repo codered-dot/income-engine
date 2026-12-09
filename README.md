@@ -35,3 +35,29 @@ Only work that could plausibly sell: a named buyer segment in a named market, a 
 ## What this does not do
 
 Agents do not pass platform identity checks, do not guarantee traffic, and do not earn money without a real offer someone pays for. Nothing here is a revenue promise.
+
+## GitHub Action
+
+`action.yml` at the repository root is the AgentReady audit Action. It scores one page for AI agent readability and fails the step when the score is below your minimum.
+
+```yaml
+name: AgentReady
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: codered-dot/income-engine@v0.1.0
+        with:
+          url: https://example.com
+          min-score: 80
+```
+
+Inputs: `url` (required), `min-score` (default `0`), `json` (default `false`, prints the report as JSON). Output: `score`.
+
+The Action runs on Node 22 and calls `npx -y agentready-audit@latest`, so pin the tag when you need a fixed audit version. The path-based variant in `agentready/cli/action.yml` also posts the report as a pull request comment.
+
+This is the Action for the GitHub Marketplace listing. A listing needs one `action.yml` at the root, a public repository, a semver release tag, a primary category, the Marketplace Developer Agreement and two-factor authentication.

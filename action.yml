@@ -1,0 +1,67 @@
+name: AgentReady audit
+description: Score how well a website can be read and used by AI agents, and fail the job when the score is below a minimum.
+author: codered-dot
+
+branding:
+  icon: activity
+  color: green
+
+inputs:
+  url:
+    description: Public website address to audit, for example https://example.com
+    required: true
+  min-score:
+    description: Minimum score from 0 to 100. The step fails below this value.
+    required: false
+    default: '0'
+  json:
+    description: Print the full report as JSON instead of the text report.
+    required: false
+    default: 'false'
+
+outputs:
+  score:
+    description: The audit score from 0 to 100.
+    value: ${{ steps.audit.outputs.score }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    - id: audit
+      shell: bash
+      env:
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_MIN_SCORE: ${{ inputs.min-score }}
+        INPUT_JSON: ${{ inputs.json }}
+        AGENTREADY_LOG: ${{ runner.temp }}/agentready-audit.log
+      run: |
+        set -euo pipefail
+
+        args=("$INPUT_URL" --min-score "$INPUT_MIN_SCORE")
+        if [ "$INPUT_JSON" = "true" ]; then
+          args+=(--json)
+        fi
+
+        set +e
+        npx -y agentready-audit@latest "${args[@]}" 2>&1 | tee "$AGENTREADY_LOG"
+        status=${PIPESTATUS[0]}
+        set -e
+
+        score="$(grep -oE '"score"[[:space:]]*:[[:space:]]*[0-9]+' "$AGENTREADY_LOG" | head -n 1 | grep -oE '[0-9]+$' || true)"
+        if [ -z "$score" ]; then
+          score="$(grep -oE '[0-9]+/100' "$AGENTREADY_LOG" | head -n 1 | cut -d/ -f1 || true)"
+        fi
+        echo "score=$score" >> "$GITHUB_OUTPUT"
+
+        if [ "$status" -eq 2 ]; then
+          echo "::error::AgentReady score ${score:-unknown} is below the minimum of $INPUT_MIN_SCORE."
+          exit 1
+        fi
+        if [ "$status" -ne 0 ]; then
+          echo "::error::The AgentReady audit did not finish. See the log above."
+          exit 1
+        fi
