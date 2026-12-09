@@ -39,7 +39,7 @@ jobs:
           REPORT_PATH: ${{ runner.temp }}/agentready.md
         run: |
           set +e
-          npx -y agentready-cli@latest "$AGENTREADY_URL" --markdown --min-score "$AGENTREADY_MIN_SCORE" --output "$REPORT_PATH"
+          npx -y agentready-audit@latest "$AGENTREADY_URL" --markdown --min-score "$AGENTREADY_MIN_SCORE" --output "$REPORT_PATH"
           status=$?
           echo "report=$REPORT_PATH" >> "$GITHUB_OUTPUT"
           echo "status=$status" >> "$GITHUB_OUTPUT"

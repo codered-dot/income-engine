@@ -21,10 +21,10 @@ Exit codes:
   64  Usage error
 
 Examples:
-  npx agentready-cli example.com
-  npx agentready-cli example.com --markdown --min-score 80
-  npx agentready-cli example.com --json --output report.json
+  npx agentready-audit example.com
+  npx agentready-audit example.com --markdown --min-score 80
+  npx agentready-audit example.com --json --output report.json
 
-After a global install (npm install -g agentready-cli):
+After a global install (npm install -g agentready-audit):
   agentready example.com
 `;

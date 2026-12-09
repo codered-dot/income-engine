@@ -1,4 +1,4 @@
-# @agentready/core
+# agentready-core
 
 The audit engine behind AgentReady. It fetches one public page, runs eleven checks worth 100 points, and returns a typed report with evidence and fixes.
 
@@ -7,10 +7,10 @@ Dependency-light: only `fetch`, `URL`, `AbortController` and `performance`. The 
 ## Install
 
 ```bash
-npm install @agentready/core
+npm install agentready-core
 ```
 
-Not published yet. From this repository, build it first:
+Published on npm at https://www.npmjs.com/package/agentready-core. From this repository, build it first:
 
 ```bash
 cd agentready/core && npm run build
@@ -19,7 +19,7 @@ cd agentready/core && npm run build
 ## Use
 
 ```ts
-import { auditSite, AuditError } from '@agentready/core';
+import { auditSite, AuditError } from 'agentready-core';
 
 try {
   const report = await auditSite('example.com');

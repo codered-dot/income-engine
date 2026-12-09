@@ -1,4 +1,4 @@
-import type { Report } from '@agentready/core';
+import type { Report } from 'agentready-core';
 
 /** A stable 16-character share id for one audit result. */
 export async function reportHash(report: Pick<Report, 'finalUrl' | 'fetchedAt'>): Promise<string> {

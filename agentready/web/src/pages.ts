@@ -1,4 +1,4 @@
-import { CHECK_DEFINITIONS, type CheckResult, type FixItem, type Report } from '@agentready/core';
+import { CHECK_DEFINITIONS, type CheckResult, type FixItem, type Report } from 'agentready-core';
 import type { AppStats } from './store.js';
 import {
   escapeAttr,

@@ -37,7 +37,7 @@ runs:
         AGENTREADY_REPORT: ${{ runner.temp }}/agentready-report.md
       run: |
         set +e
-        npx -y agentready-cli@latest "$AGENTREADY_URL" --markdown --min-score "$AGENTREADY_MIN_SCORE" --output "$AGENTREADY_REPORT"
+        npx -y agentready-audit@latest "$AGENTREADY_URL" --markdown --min-score "$AGENTREADY_MIN_SCORE" --output "$AGENTREADY_REPORT"
         status=$?
         if [ ! -s "$AGENTREADY_REPORT" ]; then
           printf '%s\n' '<!-- agentready-report -->' '' '## AgentReady audit failed' '' 'The audit did not finish. Check the workflow log for the error.' > "$AGENTREADY_REPORT"

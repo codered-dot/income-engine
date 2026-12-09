@@ -4,7 +4,7 @@ A free, instant audit that scores how well a website can be read and used by AI 
 
 AgentReady fetches one public page, runs eleven checks worth 100 points, and returns a report with evidence, a letter grade, a prioritized fix list and copy-paste code. Any result has a shareable link and an Open Graph card. There is no signup and no paid API.
 
-**Status:** the code, tests and builds are complete. Nothing is deployed or published yet. See [What the owner must do next](#what-the-owner-must-do-next).
+**Status:** live at https://agentready.codered-engine.workers.dev. The npm packages `agentready-core` and `agentready-audit` are published. The Apify Actor is not published yet. See [What the owner must do next](#what-the-owner-must-do-next).
 
 ## Why this exists
 
@@ -24,7 +24,7 @@ AgentReady turns those failures into a score, shows the evidence, and gives the 
 ```
                         +---------------------------+
    agentready/web  ---> |                           |
-   agentready/cli  ---> |   @agentready/core        | ---> one Report shape
+   agentready/cli  ---> |   agentready-core         | ---> one Report shape
    agentready/actor --> |   fetch -> checks -> score|      (score, grade,
                         +---------------------------+       checks, fixes)
 ```
@@ -33,7 +33,7 @@ AgentReady turns those failures into a score, shows the evidence, and gives the 
 | --- | --- | --- |
 | `core/` | Dependency-light TypeScript engine. All checks, scoring, crawl rules and types. | Node 20+, Cloudflare Workers, any fetch runtime |
 | `web/` | Cloudflare Worker app. Landing page, instant audit, `/r/<hash>` reports, PNG share cards. | Cloudflare Workers free plan |
-| `cli/` | npm package `agentready-cli`, plus a composite GitHub Action and an example PR workflow. | Node 20+ |
+| `cli/` | npm package `agentready-audit`, plus a composite GitHub Action and an example PR workflow. | Node 20+ |
 | `actor/` | Apify Actor for bulk audits, with pay-per-event notes. | Apify `actor-node:20` |
 
 The engine is imported by all three surfaces. The score and the fix text cannot drift between the web app, the CLI and the Actor.
@@ -60,6 +60,18 @@ Grades: A+ 97–100, A 93–96, A- 90–92, B+ 87–89, B 83–86, B- 80–82, C
 
 Every check is documented in [core/CHECKS.md](core/CHECKS.md): what it tests, why an agent cares, the exact scoring, and the fix with example code.
 
+## Install
+
+The audit engine and the CLI are on npm:
+
+```bash
+npm i -g agentready-audit      # the `agentready` command
+npx agentready-audit <url>     # one-off run
+```
+
+- CLI: https://www.npmjs.com/package/agentready-audit
+- Core engine: https://www.npmjs.com/package/agentready-core
+
 ## Quick start
 
 Requirements: Node.js 20 or newer.
@@ -83,8 +95,8 @@ cd income-engine/agentready
 npm ci
 npm run typecheck
 npm run build
-npm test -w @agentready/core
-npm test -w agentready-cli
+npm test -w agentready-core
+npm test -w agentready-audit
 npm test -w @agentready/web
 
 cd actor
@@ -99,7 +111,7 @@ The root install includes core, CLI and web. The Actor is a separate package wit
 ### Run the web app locally
 
 ```bash
-npm run build -w @agentready/core
+npm run build -w agentready-core
 npm run dev -w @agentready/web
 # open http://localhost:3003
 ```
@@ -127,7 +139,7 @@ Exit codes:
 | 2 | The audit completed below `--min-score`. |
 | 64 | Usage error. |
 
-After publishing, the command is `npx agentready-cli <url>`. The npm name `agentready` is already used by an unrelated package, so the CLI uses `agentready-cli`. A global install gives the short command: `npm install -g agentready-cli` then `agentready <url>`. It is not published yet.
+The CLI is published as `agentready-audit` on npm, so the command is `npx agentready-audit <url>`. The npm name `agentready` is already used by an unrelated package. A global install gives the short command: `npm install -g agentready-audit` then `agentready <url>`.
 
 ### Run the Apify Actor locally
 
@@ -172,14 +184,14 @@ Copy [`cli/.github/workflows/agentready-pr.yml`](cli/.github/workflows/agentread
 
 The workflow audits on each pull request, posts or updates one comment marked with `<!-- agentready-report -->`, and fails when the score is below the minimum. The composite Action is in [`cli/action.yml`](cli/action.yml).
 
-The Action runs `npx agentready-cli@latest`, so both npm packages must be published first:
+The Action runs `npx agentready-audit@latest`. To publish a new version, publish the engine first:
 
 ```bash
 cd agentready/core && npm publish --access public
 cd ../cli && npm publish
 ```
 
-That step needs the owner's npm account and two-factor approval. It has not been done.
+That step needs the owner's npm account and two-factor approval. Version 0.1.0 of both packages is live.
 
 ## Publish the Apify Actor
 
@@ -243,10 +255,10 @@ The repository did not contain `engine/` or `apify/` folders when this product w
 
 ## What the owner must do next
 
-1. Deploy the web app to Cloudflare (commands above). No card needed.
-2. Publish `@agentready/core` and then `agentready-cli` to npm. Needs the owner's npm login. The name `agentready` is taken by another package and is not available.
+1. Deploy the web app to Cloudflare (commands above). Done: it runs at https://agentready.codered-engine.workers.dev.
+2. Publish `agentready-core` and then `agentready-audit` to npm. Done: both are live at 0.1.0. The name `agentready` is taken by another package.
 3. Publish the Apify Actor and enable the `site-audited` event. Needs the owner's Apify login.
 4. Put `agentready/cli/.github/workflows/agentready-pr.yml` in the repository and set `AGENTREADY_URL`.
 5. Point `SITE_URL` at the final domain and re-run the audit on AgentReady itself.
 
-Deployment and publishing were not done in this build.
+Deployment and publishing need the owner's accounts.

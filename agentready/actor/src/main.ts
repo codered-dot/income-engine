@@ -1,6 +1,6 @@
 import { Actor, log } from 'apify';
-import { auditSite, describeAuditError, isAuditError } from '@agentready/core';
-import type { CheckResult } from '@agentready/core';
+import { auditSite, describeAuditError, isAuditError } from 'agentready-core';
+import type { CheckResult } from 'agentready-core';
 import { normalizeInput, type ActorInput } from './input.js';
 
 type DatasetCheck = Pick<CheckResult, 'id' | 'title' | 'score' | 'maxScore' | 'status' | 'summary'> & {

@@ -14,8 +14,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "npm run build -w @agentready/core && npm run build -w agentready-cli && npm run build -w @agentready/web",
-    "test": "npm run test -w @agentready/core",
-    "typecheck": "npm run typecheck -w @agentready/core && npm run typecheck -w agentready-cli && npm run typecheck -w @agentready/web"
+    "build": "npm run build -w agentready-core && npm run build -w agentready-audit && npm run build -w @agentready/web",
+    "test": "npm run test -w agentready-core",
+    "typecheck": "npm run typecheck -w agentready-core && npm run typecheck -w agentready-audit && npm run typecheck -w @agentready/web"
   }
 }

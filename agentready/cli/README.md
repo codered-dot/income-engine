@@ -1,38 +1,34 @@
-# agentready-cli
+# agentready-audit
 
 Score how well a website can be read and used by AI agents. Eleven checks, 100
 points, a letter grade and a prioritized fix list with copy-paste code.
 
+## Install
+
 ```bash
-npx agentready-cli example.com
+npm i -g agentready-audit      # then run: agentready <url>
+npx agentready-audit <url>     # one-off run, no install
 ```
 
-> The npm name `agentready` is already used by an unrelated package, so this CLI
-> publishes as `agentready-cli`. The binary is still named `agentready`: after
-> `npm install -g agentready-cli`, run `agentready <url>`.
+Both packages are live on npm:
+
+- CLI: https://www.npmjs.com/package/agentready-audit
+- Core engine: https://www.npmjs.com/package/agentready-core
+
+The npm name `agentready` is already used by an unrelated package, and npm
+rejected `agentready-cli` as too similar to an existing package. So the CLI is
+`agentready-audit`. The binary is still named `agentready`.
 
 The same engine powers the [AgentReady web app](../web) and the Apify Actor.
 The package and the CLI share one code path, so a score in CI matches a score
 in the browser.
 
-## Install
-
-```bash
-# one-off run
-npx agentready-cli example.com
-
-# global
-npm install -g agentready-cli
-agentready example.com
-```
-
 Requires Node 20 or newer. The package is MIT licensed.
 
-> This folder is the publish source. Publish `@agentready/core` from
+> This folder is the publish source. Publish `agentready-core` from
 > `agentready/core` first, then run `npm run build && npm publish` from
-> `agentready/cli`. The CLI depends on the core package, so both must be on npm
-> before `npx agentready-cli` works. Until then, use `node dist/bin.js <url>`
-> from a checkout.
+> `agentready/cli`. The CLI depends on the core package, so a new core version
+> must be on npm first.
 
 ## Usage
 
@@ -67,7 +63,7 @@ and the five fixes that recover the most points.
 makes the site less agent-readable fails the check.
 
 ```bash
-npx agentready-cli https://example.com --markdown --min-score 80 --output agentready.md
+npx agentready-audit https://example.com --markdown --min-score 80 --output agentready.md
 ```
 
 ### JSON
@@ -76,7 +72,7 @@ npx agentready-cli https://example.com --markdown --min-score 80 --output agentr
 fixes, timing and limits. It is stable enough to post-process:
 
 ```bash
-npx agentready-cli example.com --json | jq '.score, .fixes[0].title'
+npx agentready-audit example.com --json | jq '.score, .fixes[0].title'
 ```
 
 ## GitHub Action
@@ -102,7 +98,7 @@ jobs:
           min-score: 80
 ```
 
-The Action uses `npx agentready-cli@latest`, so publish the npm package first.
+The Action uses `npx agentready-audit@latest`.
 `agentready/cli/.github/workflows/agentready-pr.yml` is a standalone workflow
 that does the same without the Action; copy it to your repository and set the
 repository variable `AGENTREADY_URL`.

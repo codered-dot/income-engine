@@ -1,4 +1,4 @@
-import type { Report } from '@agentready/core';
+import type { Report } from 'agentready-core';
 
 /** The subset of the Cloudflare KV API this app needs. */
 export interface KVNamespaceLike {

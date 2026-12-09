@@ -6,7 +6,7 @@ Cloudflare Worker app: one input, an instant shareable report, and a generated
 ## Local
 
 ```bash
-npm run build -w @agentready/core
+npm run build -w agentready-core
 cd web
 npm run dev        # http://localhost:3003, in-memory reports
 npm run test

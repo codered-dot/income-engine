@@ -19,7 +19,7 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=d853d2a575048a7368b6cec70d062523 
 # 1. Install dependencies and build the engine and web app
 cd agentready
 npm ci
-npm run build -w @agentready/core
+npm run build -w agentready-core
 
 # 2. Sign in to Cloudflare
 cd web
@@ -49,8 +49,8 @@ Account: npm. Use an account with two-factor authentication.
 # 1. Install and build
 cd agentready
 npm ci
-npm run build -w @agentready/core
-npm run build -w agentready-cli
+npm run build -w agentready-core
+npm run build -w agentready-audit
 
 # 2. Sign in to npm
 npm login
@@ -64,14 +64,14 @@ cd ../cli
 npm publish
 
 # 5. Verify the package and the command
-npm view agentready-cli version
-npx agentready-cli example.com
+npm view agentready-audit version
+npx agentready-audit example.com
 ```
 
-The CLI package name is `agentready-cli` because the name `agentready` is already owned by an unrelated package. The binary is still named `agentready`. A global install gives the short command:
+The CLI package is `agentready-audit` on npm. The npm name `agentready` is already owned by an unrelated package, and npm rejected `agentready-cli` as too similar to an existing package. The binary is still named `agentready`. A global install gives the short command:
 
 ```bash
-npm install -g agentready-cli
+npm install -g agentready-audit
 agentready example.com
 ```
 

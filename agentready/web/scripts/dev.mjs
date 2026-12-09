@@ -9,7 +9,7 @@ const HOST = '0.0.0.0';
 try {
   await access('../core/dist/index.js');
 } catch {
-  console.error('Core is not built. Run: npm run build -w @agentready/core');
+  console.error('Core is not built. Run: npm run build -w agentready-core');
   process.exit(1);
 }
 

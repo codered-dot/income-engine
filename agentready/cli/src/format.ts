@@ -1,5 +1,5 @@
-import { formatBytes } from '@agentready/core';
-import type { CheckResult, Report } from '@agentready/core';
+import { formatBytes } from 'agentready-core';
+import type { CheckResult, Report } from 'agentready-core';
 import { createPalette, type Palette } from './color.js';
 
 export const MARKER = '<!-- agentready-report -->';

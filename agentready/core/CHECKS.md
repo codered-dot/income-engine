@@ -343,7 +343,7 @@ export default async function Page() {
 To measure the browser view, pass a renderer:
 
 ```ts
-import { auditSite } from '@agentready/core';
+import { auditSite } from 'agentready-core';
 import { renderPage } from './your-headless-browser';
 
 const report = await auditSite('example.com', {

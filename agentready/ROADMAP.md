@@ -4,10 +4,10 @@ Three moves, in order, that would grow usage fastest. Each is small enough to sh
 
 ## 1. Ship the npm package and the score badge
 
-**Why:** the GitHub Action and `npx agentready-cli` are the cheapest distribution that exists. Every install puts the tool in a developer's terminal and every PR comment puts the score in front of a team. A badge does the same for public READMEs, without an ad spend.
+**Why:** the GitHub Action and `npx agentready-audit` are the cheapest distribution that exists. Every install puts the tool in a developer's terminal and every PR comment puts the score in front of a team. A badge does the same for public READMEs, without an ad spend.
 
 **Scope**
-- Publish `@agentready/core` and `agentready-cli` to npm (owner action). The short `agentready` name is taken by an unrelated package.
+- Publish `agentready-core` and `agentready-audit` to npm (owner action). Done at 0.1.0. The short `agentready` name is taken by an unrelated package.
 - Add a badge endpoint: `GET /r/<hash>/badge.svg` with the score and grade, plus a short Markdown snippet on each report.
 - Put the badge and the Action in the README of the repository itself.
 - Add `agentready init` to write a starter workflow into a project.

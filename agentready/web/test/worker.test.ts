@@ -1,4 +1,4 @@
-import { AuditError } from '@agentready/core';
+import { AuditError } from 'agentready-core';
 import { describe, expect, it } from 'vitest';
 import { reportHash } from '../src/share.js';
 import { createWorker, type ExecutionContextLike, type WorkerModule } from '../src/worker.js';

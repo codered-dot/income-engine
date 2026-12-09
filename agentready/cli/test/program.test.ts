@@ -1,4 +1,4 @@
-import { AuditError } from '@agentready/core';
+import { AuditError } from 'agentready-core';
 import { describe, expect, it } from 'vitest';
 import type { ProgramDeps, ProgramIO } from '../src/program.js';
 import { main } from '../src/program.js';

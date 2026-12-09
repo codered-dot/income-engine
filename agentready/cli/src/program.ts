@@ -1,6 +1,6 @@
 import { writeFile as writeFileToDisk } from 'node:fs/promises';
-import { AuditError, auditSite, VERSION } from '@agentready/core';
-import type { AuditOptions, Report } from '@agentready/core';
+import { AuditError, auditSite, VERSION } from 'agentready-core';
+import type { AuditOptions, Report } from 'agentready-core';
 import { parseCliArgs, UsageError } from './args.js';
 import { EXIT, exitCodeForScore } from './exit.js';
 import { formatJson, formatMarkdown, formatText } from './format.js';

@@ -171,7 +171,7 @@ The event name is fixed in `src/main.ts`. If you rename it, update the Console e
 ## When to use the web app or CLI instead
 
 - One site, shareable result, no account: the AgentReady web app.
-- A score on every pull request: the AgentReady CLI (`agentready-cli`) and its GitHub Action.
+- A score on every pull request: the AgentReady CLI (`agentready-audit`) and its GitHub Action.
 - A list of sites, a dataset and pay-per-event billing: this Actor.
 
 ## License

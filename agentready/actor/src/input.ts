@@ -1,4 +1,4 @@
-import { normalizeUrl, validateTargetUrl } from '@agentready/core';
+import { normalizeUrl, validateTargetUrl } from 'agentready-core';
 
 export interface ActorInput {
   urls?: unknown;

@@ -1,5 +1,5 @@
-import { buildFixList, CHECK_DEFINITIONS, makeCheck } from '@agentready/core';
-import type { CheckId, CheckResult, Report } from '@agentready/core';
+import { buildFixList, CHECK_DEFINITIONS, makeCheck } from 'agentready-core';
+import type { CheckId, CheckResult, Report } from 'agentready-core';
 
 const SCORES: Record<CheckId, number> = {
   'robots-ai': 10,

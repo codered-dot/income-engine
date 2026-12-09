@@ -1,4 +1,4 @@
-import type { CheckResult, Evidence, Report } from '@agentready/core';
+import type { CheckResult, Evidence, Report } from 'agentready-core';
 
 export const FIXED_NOW = new Date('2026-12-09T12:00:00Z');
 

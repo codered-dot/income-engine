@@ -1,4 +1,4 @@
-import { auditSite, AuditError, CHECK_DEFINITIONS, type Report } from '@agentready/core';
+import { auditSite, AuditError, CHECK_DEFINITIONS, type Report } from 'agentready-core';
 import { generateOgPng, type OgCardData } from './og.js';
 import { landingMarkdown, renderLanding, renderNotFound, renderReport, renderServerError } from './pages.js';
 import { createRateLimiter, type RateLimiter } from './rate-limit.js';
