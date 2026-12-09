@@ -264,7 +264,7 @@ ${header(baseUrl)}
 
   <section class="section wrap" id="run" aria-labelledby="run-title">
     <h2 class="section-title" id="run-title">Audit every page, every day</h2>
-    <p class="section-lede">One URL is a start. These free tools run the same checks across a whole site, on a schedule, and return the results as JSON you can pipe anywhere.</p>
+    <p class="section-lede">One URL is a start. Run it from your terminal with <code>npx agentready-audit &lt;url&gt;</code>, or add it to a pipeline as a GitHub Action. These free tools run the same checks across a whole site, on a schedule, and return the results as JSON you can pipe anywhere.</p>
     <ul class="tool-list">
       <li><a href="https://apify.com/codered_engine/agentready-audit" rel="noopener">AgentReady Audit</a> — score every page for AI agent readiness, with fixes.</li>
       <li><a href="https://apify.com/codered_engine/site-health-audit" rel="noopener">Site Health Audit</a> — crawl a site and report broken pages, redirects and slowdowns.</li>
