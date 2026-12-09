@@ -19,8 +19,7 @@ npx wrangler login
 # 3. Create the KV namespace for reports
 npx wrangler kv namespace create REPORTS
 
-# 4. Copy the "id" printed by the command into wrangler.toml
-#    Replace REPLACE_WITH_KV_NAMESPACE_ID with that id.
+# 4. Open wrangler.toml and paste the printed id into the REPORTS binding.
 #    Leave SITE_URL as it is for a workers.dev URL. The Worker then uses the
 #    request origin. For a custom domain, set SITE_URL to that origin.
 
