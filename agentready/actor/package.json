@@ -1,0 +1,25 @@
+{
+  "name": "agentready-actor",
+  "version": "0.1.0",
+  "description": "Bulk AI agent readiness audits for Apify. Scores websites 0-100 and returns prioritized fixes.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/main.js --external:apify --alias:@agentready/core=../core/src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/main.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "apify": "^3.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

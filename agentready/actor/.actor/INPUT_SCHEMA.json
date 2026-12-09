@@ -1,0 +1,51 @@
+{
+  "title": "AgentReady bulk audit",
+  "description": "Score up to 500 public websites for AI agent and answer-engine readiness. Each result includes a 0-100 score, a letter grade, evidence, and prioritized fixes. The Actor respects robots.txt, skips login walls and never stores personal data.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "Website URLs",
+      "description": "Public http or https pages to audit. One URL per line in the Console. Invalid, private or duplicate URLs are skipped and counted in the run summary.",
+      "type": "array",
+      "editor": "stringList",
+      "items": {
+        "type": "string",
+        "pattern": "^https?://"
+      },
+      "minItems": 1,
+      "maxItems": 500,
+      "prefill": ["https://example.com"]
+    },
+    "timeoutSecs": {
+      "title": "Timeout per site (seconds)",
+      "description": "Maximum time for one audit. Slow sites are reported as errors instead of blocking the run.",
+      "type": "integer",
+      "default": 15,
+      "minimum": 5,
+      "maximum": 60
+    },
+    "maxConcurrency": {
+      "title": "Simultaneous audits",
+      "description": "How many sites are checked at once. Keep this low to be polite to small sites.",
+      "type": "integer",
+      "default": 2,
+      "minimum": 1,
+      "maximum": 5
+    },
+    "minScore": {
+      "title": "Minimum score to save",
+      "description": "Optional. Save only reports at or above this score. Successful audits below the threshold are counted as filtered. Leave empty to save every report.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "includeEvidence": {
+      "title": "Include evidence",
+      "description": "Save the evidence lines for every check. Turn this off for a smaller dataset.",
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": ["urls"]
+}

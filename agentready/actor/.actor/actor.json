@@ -1,0 +1,46 @@
+{
+  "actorSpecification": 1,
+  "name": "agentready-audit",
+  "title": "AgentReady - AI agent readiness audit",
+  "description": "Audit up to 500 websites for AI agent and answer-engine readiness. Scores robots.txt access for GPTBot, ClaudeBot, PerplexityBot, Google-Extended and CCBot, llms.txt, MCP discovery, Markdown negotiation, sitemaps, structured data, semantic HTML, extractability, answer-engine signals, machine interfaces and performance. Returns a 0-100 score, a letter grade, evidence and prioritized copy-paste fixes. Respects robots.txt and audits public pages only.",
+  "version": "0.1",
+  "build": {
+    "dockerfile": "./Dockerfile"
+  },
+  "readme": "./README.md",
+  "input": "./INPUT_SCHEMA.json",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "views": {
+        "overview": {
+          "title": "Audit overview",
+          "transformation": {
+            "fields": ["url", "score", "grade", "topFix", "error"]
+          },
+          "display": {
+            "component": "table",
+            "properties": {
+              "columns": {
+                "url": { "label": "URL" },
+                "score": { "label": "Score" },
+                "grade": { "label": "Grade" },
+                "topFix": { "label": "Top fix" },
+                "error": { "label": "Error" }
+              }
+            }
+          }
+        },
+        "full": {
+          "title": "Full reports",
+          "transformation": {
+            "fields": ["url", "finalUrl", "score", "grade", "checks", "fixes", "stats", "auditedAt", "error", "code"]
+          },
+          "display": {
+            "component": "table"
+          }
+        }
+      }
+    }
+  }
+}

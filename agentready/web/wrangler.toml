@@ -1,0 +1,16 @@
+name = "agentready"
+main = "dist/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Set this to the real public origin after the first deploy (custom domain or
+# https://agentready.<account>.workers.dev). The code falls back to the request
+# origin while the placeholder is present.
+[vars]
+SITE_URL = "https://agentready.example"
+
+# Create once with: npx wrangler kv namespace create REPORTS
+# Then paste the id here. The app works without it, using in-memory storage.
+[[kv_namespaces]]
+binding = "REPORTS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"

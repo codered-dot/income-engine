@@ -1,0 +1,21 @@
+{
+  "name": "agentready-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AgentReady — how well can AI agents read and use your website?",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "core",
+    "cli",
+    "web"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm run build -w @agentready/core && npm run build -w agentready-cli && npm run build -w @agentready/web",
+    "test": "npm run test -w @agentready/core",
+    "typecheck": "npm run typecheck -w @agentready/core && npm run typecheck -w agentready-cli && npm run typecheck -w @agentready/web"
+  }
+}

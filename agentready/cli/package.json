@@ -1,0 +1,56 @@
+{
+  "name": "agentready-cli",
+  "version": "0.1.0",
+  "description": "Audit how well a website can be read and used by AI agents. Scores 11 checks out of 100 with copy-paste fixes.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "agentready": "./dist/bin.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "action.yml"
+  ],
+  "keywords": [
+    "agentready",
+    "ai-agents",
+    "llms-txt",
+    "mcp",
+    "aeo",
+    "audit",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node -e \"require('node:fs').chmodSync('dist/bin.js', 0o755)\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/codered-dot/income-engine.git",
+    "directory": "agentready/cli"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@agentready/core": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

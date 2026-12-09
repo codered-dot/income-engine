@@ -1,0 +1,8 @@
+node_modules/
+coverage/
+*.log
+.DS_Store
+
+# The Docker image needs the prebuilt bundle, so keep it out of the ignore rule.
+!dist/
+!dist/main.js
