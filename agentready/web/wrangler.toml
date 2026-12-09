@@ -7,10 +7,10 @@ workers_dev = true
 # https://agentready.<account>.workers.dev). The code falls back to the request
 # origin while the placeholder is present.
 [vars]
-SITE_URL = "https://agentready.example"
+SITE_URL = "https://agentready.codered-engine.workers.dev"
 
 # Create once with: npx wrangler kv namespace create REPORTS
 # Then paste the id here. The app works without it, using in-memory storage.
 [[kv_namespaces]]
 binding = "REPORTS"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "0f86eea13ebc43c3b00e313d2e71c253"

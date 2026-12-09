@@ -114,6 +114,7 @@ function footer(baseUrl: string): string {
       <a href="${escapeAttr(baseUrl)}/llms.txt">llms.txt</a>
       <a href="${escapeAttr(baseUrl)}/api">API</a>
       <a href="${escapeAttr(baseUrl)}/openapi.json">OpenAPI</a>
+      <a href="https://apify.com/codered_engine" rel="noopener">Tools for whole sites</a>
       <a href="${GITHUB_URL}" rel="noopener">Source</a>
     </div>
   </div>
@@ -259,6 +260,18 @@ ${header(baseUrl)}
       </div>
       <a class="btn" href="#audit">Audit my site — free</a>
     </div>
+  </section>
+
+  <section class="section wrap" id="run" aria-labelledby="run-title">
+    <h2 class="section-title" id="run-title">Audit every page, every day</h2>
+    <p class="section-lede">One URL is a start. These free tools run the same checks across a whole site, on a schedule, and return the results as JSON you can pipe anywhere.</p>
+    <ul class="tool-list">
+      <li><a href="https://apify.com/codered_engine/agentready-audit" rel="noopener">AgentReady Audit</a> — score every page for AI agent readiness, with fixes.</li>
+      <li><a href="https://apify.com/codered_engine/site-health-audit" rel="noopener">Site Health Audit</a> — crawl a site and report broken pages, redirects and slowdowns.</li>
+      <li><a href="https://apify.com/codered_engine/website-uptime-monitor" rel="noopener">Website Uptime Monitor</a> — check your pages on a schedule and flag the ones that fail.</li>
+      <li><a href="https://apify.com/codered_engine/sitemap-broken-link-checker" rel="noopener">Sitemap Broken Link Checker</a> — read your sitemap and find every 404 link.</li>
+      <li><a href="https://apify.com/codered_engine/feed-watch" rel="noopener">Feed Watch</a> — watch RSS or Atom feeds and return new items.</li>
+    </ul>
   </section>
 
   <section class="section wrap" id="faq" aria-labelledby="faq-title">

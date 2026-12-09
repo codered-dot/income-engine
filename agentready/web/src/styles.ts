@@ -362,6 +362,11 @@ details.check summary::-webkit-details-marker { display: none; }
   details.check summary { grid-template-columns: 1fr auto; }
 }
 
+.tool-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 78ch; }
+.tool-list li { color: var(--muted); font-size: 15px; line-height: 1.55; }
+.tool-list a { color: var(--ink); font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(0,0,0,.18); }
+.tool-list a:hover { border-bottom-color: var(--ink); }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }

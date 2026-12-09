@@ -6,6 +6,15 @@ Three deploy paths. Each one needs one account. All three use the same audit eng
 
 Account: Cloudflare. The free plan is enough and does not need a card.
 
+Live now at **https://agentready.codered-engine.workers.dev** (account subdomain
+`codered-engine.workers.dev`, Worker `agentready`, KV `REPORTS` =
+`0f86eea13ebc43c3b00e313d2e71c253`). To redeploy after a code change:
+
+```bash
+cd agentready/web && npm run build
+CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=d853d2a575048a7368b6cec70d062523 npx wrangler deploy
+```
+
 ```bash
 # 1. Install dependencies and build the engine and web app
 cd agentready
