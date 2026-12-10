@@ -1,44 +1,48 @@
-# income-engine
+# CodeRed Engine
 
-Agentic income engine. Brain: Freebuff chats. Memory: this repo. Cost: zero.
+Free tools and paid checks for one question: **can AI agents read your website?**
 
-## Market
+We measure how well public sites can be read by ChatGPT, Claude, Perplexity and other agents, publish the ranking as open data, and sell the checks that run at scale.
 
-Global. Every market in the world is open, and no country or region is a priority - not Germany, not the US, not the UK. Market choice is made per venture from evidence: where the problem is already paid for, where the buyer is reachable without ad spend, and where a payment rail works.
+## Start here
 
-Copy is in the buyer's language, prices in the buyer's currency. The Iranian / Persian-speaking market stays out of scope unless the owner says otherwise. See `PROTOCOL.md`.
+| What | Where |
+| --- | --- |
+| Scan a whole domain, free | https://tools.codered-engine.workers.dev/scan |
+| The daily AI Readiness Index (300 sites, open data) | https://aiindex.codered-engine.workers.dev |
+| The state of AI readiness, a living report | https://blog.codered-engine.workers.dev/ai-readiness-report |
+| Guides, in English and German | https://blog.codered-engine.workers.dev/ai-readiness |
+| Paid checks on Apify | https://apify.com/codered_engine |
+| MCP server for agents | https://agentready-mcp.codered-engine.workers.dev/mcp |
 
-## Why this shape
+## Free tools
 
-The first version put the brain behind a paid LLM API. That was wrong for this owner: no card, no paid keys. So the thinking is done by Freebuff chats, which the operator (Buffy) wakes, briefs and supervises; GitHub holds state and artifacts so nothing is lost between runs.
+Thirteen checks, no account, no key, no stored IP address:
 
-## Loop
+- `robots.txt` generator and checker, `llms.txt` generator, `ai.txt`
+- structured data (JSON-LD) generator and validator
+- security headers, meta tags preview, sitemap checker
+- MCP server checker, RSS and Atom feed preview, uptime badge
+- agent readiness for one page, and a whole-domain scan with a shareable report and a badge
+- DMARC and SPF checker, status page checker, OpenAPI contract diff
 
-1. Read `STATE.json` from this repo.
-2. Pick the highest-priority `pending` task. Requeue anything stuck in `running` from a dead run.
-3. Send its brief to a Freebuff chat, wait for the result, read it.
-4. Write the result back: `done` with output, or `blocked` with the reason. Append to `log`.
-5. If the queue is empty, run the CEO task to refill it.
-6. Escalate to the human only for: platform signup, identity verification, publishing under their name, spending money, opening a payment rail, or a decision that is theirs.
+Every result gets its own page with an image card, so it can be shared or embedded. A score badge is free to put on your own site.
 
-## Files
+## Paid checks
 
-- `STATE.json` - single source of truth, schema in `PROTOCOL.md`
-- `PROTOCOL.md` - the loop rules, the market rule and the quality bar
-- `agents/*.md` - role briefs sent verbatim to the worker chat
-- `artifacts/<venture-id>/` - whatever the builder produced
+Ten public Actors on Apify, priced per result or per event:
 
-## Quality bar
+- **AgentReady Audit** - score a page for AI agent readiness, $0.03 per site
+- **Site Health Audit**, **Website Uptime Monitor**, **Sitemap Broken-Link Checker**, **Feed Watch**
+- **Policy Change Monitor**, **API Contract Drift Monitor**, **Status Page Monitor**, **SEO Regression Monitor**, **DMARC Monitor**
 
-Only work that could plausibly sell: a named buyer segment in a named market, a specific problem that segment already pays to solve, a specific deliverable, evidence behind every claim. No filler, no generic advice, no invented numbers. If a claim cannot be sourced, it is marked unverified.
+## The index
 
-## What this does not do
+300 public domains, checked daily. 190 scored, 103 block AI crawlers, 7 unreachable, median score 49 of 100. The data is open under CC BY 4.0 and served at `/api/v1/index.json`. Machine files: `/llms.txt`, `/llms-full.txt`, `/ai.txt`, `/sitemap.xml`.
 
-Agents do not pass platform identity checks, do not guarantee traffic, and do not earn money without a real offer someone pays for. Nothing here is a revenue promise.
+## The GitHub Action
 
-## GitHub Action
-
-`action.yml` at the repository root is the AgentReady audit Action. It scores one page for AI agent readability and fails the step when the score is below your minimum.
+`action.yml` at the repository root scores one page for AI agent readiness and fails the step when the score is below your minimum.
 
 ```yaml
 name: AgentReady
@@ -56,8 +60,12 @@ jobs:
           min-score: 80
 ```
 
-Inputs: `url` (required), `min-score` (default `0`), `json` (default `false`, prints the report as JSON). Output: `score`.
+Inputs: `url` (required), `min-score` (default `0`), `json` (default `false`). Output: `score`.
 
-The Action runs on Node 22 and calls `npx -y agentready-audit@latest`, so pin the tag when you need a fixed audit version. The path-based variant in `agentready/cli/action.yml` also posts the report as a pull request comment.
+## How this is built
 
-This is the Action for the GitHub Marketplace listing. A listing needs one `action.yml` at the root, a public repository, a semver release tag, a primary category, the Marketplace Developer Agreement and two-factor authentication.
+Cloudflare Workers and KV for every site, GitHub Actions for the daily IndexNow push, Apify for the paid runs. No paid API keys, no tracking scripts, no cookies on the free tools.
+
+## Licence
+
+MIT. See `LICENSE`. Copyright (c) 2026 CodeRed Engineering.
