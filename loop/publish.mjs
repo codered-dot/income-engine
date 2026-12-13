@@ -20,8 +20,16 @@ const readJson = async (url, fallback) => (existsSync(url) ? JSON.parse(await re
 const queue = await readJson(QUEUE, { items: [] });
 const ledger = await readJson(LEDGER, { records: [] });
 
+// Some asset hosts close the connection for the default undici user agent.
+const UA = "CodeRed-publish-loop/1.0";
+
 const hashOf = async (url) => {
-  const res = await fetch(url);
+  let res;
+  try {
+    res = await fetch(url, { headers: { "user-agent": UA } });
+  } catch (err) {
+    throw new Error(`fetch ${url} -> ${err.cause?.message || err.message}`);
+  }
   if (!res.ok) throw new Error(`fetch ${url} -> ${res.status}`);
   const buf = Buffer.from(await res.arrayBuffer());
   return { sha256: createHash("sha256").update(buf).digest("hex"), buf };
