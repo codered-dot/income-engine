@@ -1,1 +1,54 @@
-@@WORKFLOW@@
+name: publish loop
+
+on:
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build requests but do not upload"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-loop
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Publish one item
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          LOOP_PLATFORMS: youtube
+          LOOP_MAX_UPLOADS: "1"
+          LOOP_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
+        run: node loop/publish.mjs
+
+      - name: Commit the ledger
+        if: always()
+        run: |
+          git config user.name "codered-loop"
+          git config user.email "codered-loop@users.noreply.github.com"
+          git add loop/ledger.json
+          if git diff --staged --quiet; then
+            echo "ledger unchanged"
+          else
+            git commit -m "loop: ledger update"
+            git push
+          fi
