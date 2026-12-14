@@ -109,7 +109,7 @@ jobs:
         if: steps.make.outputs.shortOk == '1'
         env:
           LOOP_PLATFORMS: youtube
-          LOOP_MAX_UPLOADS: "1"
+          LOOP_MAX_UPLOADS: "2"
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
@@ -119,7 +119,7 @@ jobs:
           FILE="$DIR/short/short.mp4"
           SHA=$(node -e "console.log(require('$DIR/short/render-report.json').sha256)")
           echo "short sha256 $SHA"
-          node loop/gate.mjs "$DIR" "$FILE" "$SHA" 27 --file "$FILE" --kind short > "$RUNNER_TEMP/gate-short.json"
+          node loop/gate.mjs --episode "$DIR" --file "$FILE" --sha "$SHA" --kind short --category 27 > "$RUNNER_TEMP/gate-short.json"
           cat "$RUNNER_TEMP/gate-short.json"
           GATE_REPORT="$RUNNER_TEMP/gate-short.json" node loop/publish.mjs
 
@@ -127,7 +127,7 @@ jobs:
         if: steps.make.outputs.longOk == '1'
         env:
           LOOP_PLATFORMS: youtube
-          LOOP_MAX_UPLOADS: "1"
+          LOOP_MAX_UPLOADS: "2"
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
@@ -138,7 +138,7 @@ jobs:
           cp "$DIR/long/description.txt" "$DIR/description.txt"
           SHA=$(node -e "console.log(require('$DIR/long/render-report.json').sha256)")
           echo "long sha256 $SHA"
-          node loop/gate.mjs "$DIR" "$FILE" "$SHA" 27 --file "$FILE" --kind long > "$RUNNER_TEMP/gate-long.json"
+          node loop/gate.mjs --episode "$DIR" --file "$FILE" --sha "$SHA" --kind long --category 27 > "$RUNNER_TEMP/gate-long.json"
           cat "$RUNNER_TEMP/gate-long.json"
           GATE_REPORT="$RUNNER_TEMP/gate-long.json" node loop/publish.mjs
 
@@ -147,21 +147,18 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p loop
-          if [ -f "$RUNNER_TEMP/engine/engine-out.json" ]; then
-            cp "$RUNNER_TEMP/engine/engine-out.json" loop/last-engine.json
-          fi
-          if [ -f "$RUNNER_TEMP/preflight.json" ]; then
-            cp "$RUNNER_TEMP/preflight.json" loop/last-preflight.json
-          fi
-          if [ -f "$RUNNER_TEMP/gate-short.json" ]; then
-            cp "$RUNNER_TEMP/gate-short.json" loop/last-gate-short.json
-          fi
-          if [ -f "$RUNNER_TEMP/gate-long.json" ]; then
-            cp "$RUNNER_TEMP/gate-long.json" loop/last-gate-long.json
+          for f in engine/engine-out.json preflight.json gate-short.json gate-long.json; do
+            name=$(basename "$f")
+            [ -f "$RUNNER_TEMP/$f" ] && cp "$RUNNER_TEMP/$f" "loop/last-$name"
+          done
+          if [ -d "$RUNNER_TEMP/engine/episode" ]; then
+            mkdir -p loop/last-episode
+            cp "$RUNNER_TEMP"/engine/episode/*/credits.txt loop/last-episode/ 2>/dev/null || true
+            cp "$RUNNER_TEMP"/engine/episode/*/clips.json loop/last-episode/ 2>/dev/null || true
           fi
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add loop/queue.json loop/ledger.json loop/platforms.json loop/clips.json loop/topics.json loop/last-engine.json loop/last-preflight.json loop/last-gate-short.json loop/last-gate-long.json 2>/dev/null || true
+          git add loop/*.json loop/last-episode 2>/dev/null || true
           git diff --cached --quiet || git commit -m "engine: episode run $(date -u +%FT%TZ)"
           git pull --rebase --autostash origin main || true
           git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice: rows stay in the artifact"

@@ -1,18 +1,17 @@
 /**
- * Publish gate for one episode.
+ * Publish gate for one episode. Flags only, on purpose: a stray positional
+ * argument once became the expected hash and stopped a good render.
  *
- *   node loop/gate.mjs <episodeDir> <assetUrl> <sha256> [categoryId] [--file <path>]
+ *   node loop/gate.mjs --episode <dir> --file <mp4> --sha <sha256> \
+ *                      [--kind short|long] [--category 27] [--url <assetUrl>]
  *
  * The gate is the only thing that decides whether an episode may publish.
- * It writes the item into loop/queue.json, always with privacy "public",
- * when and only when these hold:
+ * It writes the item into loop/queue.json, always with privacy "public", when
+ * and only when these hold:
  *   1. every clip in <episodeDir>/clips.json appears in credits.txt with its
  *      source URL, its author, its licence name and its licence URL
  *   2. description.txt holds a title and a description
- *   3. the asset hashes to the expected sha256, read from --file when given
- * A missing or unclear licence stops the gate with LICENCE_INCOMPLETE and the
- * source key of the clip that is short. A hash mismatch stops it with
- * HASH_MISMATCH.
+ *   3. the asset hashes to --sha, read from --file when given
  */
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
@@ -21,24 +20,36 @@ import { existsSync } from "node:fs";
 const UA = "CodeRed-publish-loop/1.0";
 const QUEUE = new URL("./queue.json", import.meta.url);
 
-const positional = process.argv.slice(2).filter((a) => !a.startsWith("--"));
-const flagIndex = process.argv.indexOf("--file");
-const localFile = flagIndex > -1 ? String(process.argv[flagIndex + 1] || "").trim() : "";
-const kindIndex = process.argv.indexOf("--kind");
-const kindArg = kindIndex > -1 ? String(process.argv[kindIndex + 1] || "short").trim() : "short";
-const kind = ["short", "long"].includes(kindArg) ? kindArg : "short";
-const [rawEpisode = "", assetUrl = "", expectedSha = "", categoryArg = "15"] = positional
-  .filter((s) => s !== localFile && s !== kind)
-  .map((s) => String(s).trim());
-
 const stop = (code, detail) => {
   console.error(JSON.stringify({ gate: "STOP", code, detail }, null, 2));
   process.exit(1);
 };
 
-if (!rawEpisode || !expectedSha) {
-  stop("USAGE", "node loop/gate.mjs <episodeDir> <assetUrl> <sha256> [categoryId] [--file <path>]");
+const ALLOWED = new Set(["episode", "file", "url", "sha", "kind", "category"]);
+const opts = {};
+const argv = process.argv.slice(2);
+for (let i = 0; i < argv.length; i += 1) {
+  const item = argv[i];
+  if (!String(item).startsWith("--")) {
+    stop("USAGE", `unexpected argument "${item}": flags only, for example --episode <dir> --file <mp4> --sha <sha256>`);
+  }
+  const name = String(item).slice(2);
+  if (!ALLOWED.has(name)) stop("USAGE", `unknown flag --${name}`);
+  opts[name] = argv[i + 1] ?? "";
+  i += 1;
 }
+
+const rawEpisode = String(opts.episode || "").trim();
+const localFile = String(opts.file || "").trim();
+const assetUrl = String(opts.url || "").trim();
+const expectedSha = String(opts.sha || "").trim();
+const kind = ["short", "long"].includes(String(opts.kind || "short")) ? String(opts.kind || "short") : "short";
+const categoryArg = String(opts.category || "27");
+
+if (!rawEpisode || !expectedSha) {
+  stop("USAGE", "--episode and --sha are required");
+}
+if (!localFile && !assetUrl) stop("USAGE", "one of --file or --url is required");
 
 const episodeDir = rawEpisode.replace(/\/+$/, "");
 const episodeId = episodeDir.split("/").filter(Boolean).pop() || "";
@@ -62,9 +73,6 @@ const sourceKeyOf = (url) => {
 };
 
 // --- 1. credit block -------------------------------------------------------
-// The manifest is the real list of clips. Every one of them must appear in the
-// credits with its source link, its licence name and its licence URL. When one
-// does not, the gate names that clip, so the next failure is targeted.
 const manifestPath = `${episodeDir}/clips.json`;
 let manifestClips = null;
 if (existsSync(manifestPath)) {
@@ -132,8 +140,6 @@ for (const tag of body.match(/#[A-Za-z0-9_]+/g) || []) {
 }
 
 // --- 3. the asset hash -----------------------------------------------------
-// The rendered file can be hashed where it lies, so a fresh render needs no
-// file host and no local server. The hash guard is the same either way.
 let buf;
 if (localFile) {
   if (!existsSync(localFile)) stop("ASSET_MISSING", localFile);
@@ -151,7 +157,7 @@ if (localFile) {
 const sha256 = createHash("sha256").update(buf).digest("hex");
 
 if (sha256 !== expectedSha.toLowerCase()) {
-  stop("HASH_MISMATCH", { expected: expectedSha.toLowerCase(), actual: sha256, bytes: buf.length });
+  stop("HASH_MISMATCH", { expected: expectedSha.toLowerCase(), actual: sha256, bytes: buf.length, hint: "--sha must be the sha256 of --file" });
 }
 
 // --- write the item --------------------------------------------------------
@@ -170,7 +176,7 @@ const item = {
   title,
   description: body,
   tags: tags.slice(0, 30),
-  categoryId: categoryArg || "15",
+  categoryId: categoryArg,
   language: "en",
   privacy: "public",
   episode: `${episodeDir}/`,
@@ -190,6 +196,7 @@ console.log(
       title,
       sha256,
       bytes: buf.length,
+      categoryId: categoryArg,
       tags: item.tags,
       licence: licenceReport,
       clipsChecked: manifestClips ? manifestClips.length : 0,
