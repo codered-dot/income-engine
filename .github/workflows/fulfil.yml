@@ -1,0 +1,115 @@
+name: fulfil
+
+# The paid path, with no server and no webhook.
+# Every 10 minutes: ask Stripe for paid sessions on the audit payment link,
+# skip the ones already in reports/delivered.json, write the report, email the
+# buyer once, commit, deploy. A missing secret fails here with a clear message.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: fulfil
+  cancel-in-progress: false
+
+jobs:
+  deliver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: The secrets must be there
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: |
+          missing=""
+          [ -z "$STRIPE_SECRET_KEY" ] && missing="$missing STRIPE_SECRET_KEY"
+          [ -z "$GMAIL_USER" ] && missing="$missing GMAIL_USER"
+          [ -z "$GMAIL_APP_PASSWORD" ] && missing="$missing GMAIL_APP_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing secret(s):$missing . Add them in Settings -> Secrets and variables -> Actions. No report was written and no email was sent."
+            exit 1
+          fi
+
+      - name: Deliver every new payment
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || 'https://codered-dot.github.io/income-engine' }}
+        run: node scripts/fulfil.mjs
+
+      # The ledger and the report must be kept even when a later buyer failed,
+      # so this step runs whatever the step above did.
+      - name: Commit the report and the delivery ledger
+        id: commit
+        if: always()
+        run: |
+          git config user.name "codered-engine"
+          git config user.email "codered-engine@users.noreply.github.com"
+          git add public/reports reports/registry.json reports/delivered.json
+          if git diff --staged --quiet; then
+            echo "changed=0" >> "$GITHUB_OUTPUT"
+            echo "nothing new to publish"
+            exit 0
+          fi
+          git commit -m "paid: deliver the audit report from this run"
+          for i in 1 2 3; do
+            if git push; then break; fi
+            git pull --rebase
+            sleep 5
+          done
+          echo "changed=1" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: deliver
+    if: needs.deliver.outputs.changed == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Build the site with the new report
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || 'https://codered-dot.github.io/income-engine' }}
+          SITE_CNAME: ${{ vars.SITE_CNAME || '' }}
+        run: |
+          node migrate/build.mjs
+          node scripts/daily.mjs
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
