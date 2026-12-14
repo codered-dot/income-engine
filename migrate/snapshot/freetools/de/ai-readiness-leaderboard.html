@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KI-Readiness-Rangliste: 60 Entwickler-Websites, gemessen | Free AI checks</title>
+<meta name="description" content="Dieselben 11 Prüfungen wie im bezahlten Audit, angewendet auf 56 bekannte Entwickler-Websites, je einmal. Punktzahl, Note, die drei schwächsten Prüfungen und rohes JSON mit UTC-Zeitstempel.">
+<link rel="canonical" href="https://freetools.codered-engine.workers.dev/de/ai-readiness-leaderboard">
+<link rel="alternate" hreflang="en" href="https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard">
+<link rel="alternate" hreflang="de" href="https://freetools.codered-engine.workers.dev/de/ai-readiness-leaderboard">
+<link rel="alternate" hreflang="x-default" href="https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free AI checks by CodeRed Engine">
+<meta property="og:title" content="KI-Readiness-Rangliste: 60 Websites, gemessen">
+<meta property="og:description" content="Dieselben 11 Prüfungen wie im bezahlten Audit, angewendet auf 56 bekannte Entwickler-Websites, je einmal. Punktzahl, Note, die drei schwächsten Prüfungen und rohes JSON mit UTC-Zeitstempel.">
+<meta property="og:url" content="https://freetools.codered-engine.workers.dev/de/ai-readiness-leaderboard">
+<meta property="og:image" content="https://freetools.codered-engine.workers.dev/og/home.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://freetools.codered-engine.workers.dev/og/home.png">
+<meta name="twitter:title" content="KI-Readiness-Rangliste: 60 Websites, gemessen">
+<meta name="twitter:description" content="Dieselben 11 Prüfungen wie im bezahlten Audit, angewendet auf 56 bekannte Entwickler-Websites, je einmal. Punktzahl, Note, die drei schwächsten Prüfungen und rohes JSON mit UTC-Zeitstempel.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#080b12;--panel:#111826;--panel2:#0d1421;--line:#1e2a3d;--text:#e9effb;--muted:#93a4c2;--accent:#5b83ff;--pass:#3ddc84;--warn:#ffb020;--fail:#ff5d5d;--radius:14px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:#9db4ff;text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:1000px;margin:0 auto;padding:0 20px}
+header.site{border-bottom:1px solid var(--line);background:rgba(8,11,18,.9);position:sticky;top:0;z-index:10;backdrop-filter:blur(8px)}
+header.site .wrap{display:flex;align-items:center;gap:18px;min-height:60px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text);font-size:15px}
+.brand span{color:var(--accent)}
+header.site nav{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap;font-size:14px}
+header.site nav a{color:var(--muted)}
+header.site nav a:hover{color:var(--text)}
+main{padding:34px 0 60px;min-height:60vh}
+h1{font-size:clamp(26px,4.4vw,40px);line-height:1.15;letter-spacing:-.02em;margin:6px 0 14px}
+h2{font-size:clamp(20px,2.6vw,26px);line-height:1.25;margin:34px 0 10px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0}
+p{margin:0 0 14px}
+.lead{font-size:18px;color:#cfd9ec}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--accent);font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.grid{display:grid;gap:14px}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.three{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.hero{padding:14px 0 6px}
+.hero p{max-width:62ch}
+form.checkform{margin:22px 0 8px}
+form.checkform label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+form.checkform .row{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text],input[type=url],input[type=password]{flex:1 1 260px;min-width:0;background:#0c1320;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:13px 14px;font-size:16px}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+button,.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:13px 20px;font-size:15px;font-weight:650;cursor:pointer}
+button:hover,.btn:hover{background:#4a72f0;text-decoration:none}
+.btn.secondary{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.secondary:hover{background:#162034}
+.btn.small{padding:9px 14px;font-size:14px}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+.notice{border-left:3px solid var(--warn);background:#1a1508;color:#ffd88a;padding:12px 14px;border-radius:8px;margin:16px 0}
+.notice.error{border-color:var(--fail);background:#1d0f10;color:#ffc3c3}
+.scorebar{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:22px 0 8px}
+.scorenum{font-size:64px;line-height:1;font-weight:800;letter-spacing:-.04em}
+.scorenum small{font-size:20px;color:var(--muted);font-weight:600}
+.grade{font-size:20px;font-weight:700;border:2px solid var(--line);border-radius:999px;width:52px;height:52px;display:grid;place-items:center}
+.grade.pass{border-color:var(--pass);color:var(--pass)}
+.grade.warn{border-color:var(--warn);color:var(--warn)}
+.grade.fail{border-color:var(--fail);color:var(--fail)}
+.meter{height:8px;background:#1a2333;border-radius:999px;overflow:hidden;margin:10px 0 18px}
+.meter i{display:block;height:100%;background:var(--accent)}
+.badge{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.pass{color:var(--pass);border-color:#1d5a3a;background:#0e2018}
+.badge.warn{color:var(--warn);border-color:#5c4512;background:#1f1808}
+.badge.fail{color:var(--fail);border-color:#5e2020;background:#200e0e}
+.check{padding:18px 20px}
+.check header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.check header .pts{margin-left:auto;font-size:13px;color:var(--muted)}
+.findings{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.findings li{display:flex;gap:10px;font-size:14px;line-height:1.5}
+.mark{flex:0 0 18px;font-weight:800;line-height:1.5}
+.mark.ok{color:var(--pass)}
+.mark.no{color:var(--fail)}
+.findings code{background:#0a1120;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12.5px;word-break:break-word}
+.fix{color:#ffd88a}
+.checks{display:grid;gap:14px;margin:22px 0}
+pre{background:#070c16;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.55;margin:0 0 8px}
+pre code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+.caption{font-size:12.5px;color:var(--muted);margin:0 0 6px}
+.cta{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,#141d31,#0f1626);border:1px solid #26365a;border-radius:var(--radius);padding:22px;margin:32px 0}
+.cta h2{margin:0 0 6px;font-size:20px}
+.cta p{margin:0;color:#c9d5ea;max-width:60ch;font-size:14.5px}
+.cta .price{color:var(--muted);font-size:13px;margin-top:6px}
+ul.plain{margin:0 0 14px;padding-left:20px}
+ul.plain li{margin-bottom:6px}
+ol.steps{padding-left:22px;margin:0 0 14px}
+ol.steps li{margin-bottom:8px}
+.toolcard{display:flex;flex-direction:column;gap:6px}
+.toolcard h3 a{color:var(--text)}
+.toollist{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.linklist{columns:2;column-gap:26px;font-size:14.5px;list-style:none;padding:0;margin:10px 0}
+.linklist li{margin-bottom:9px;break-inside:avoid}
+@media (max-width:640px){.linklist{columns:1}}
+.example{border:1px dashed #2b3a56;border-radius:var(--radius);padding:20px;background:var(--panel2);margin:26px 0}
+.example .check{margin-top:14px;background:var(--panel)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+details summary{cursor:pointer;font-weight:650}
+details p{margin:10px 0 0;color:#c9d5ea}
+footer.site{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13.5px}
+footer.site .cols{display:flex;gap:34px;flex-wrap:wrap;justify-content:space-between}
+footer.site a{color:#a9b8d4}
+footer.site ul{list-style:none;padding:0;margin:6px 0 0}
+footer.site li{margin-bottom:5px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.statgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:20px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat b{display:block;font-size:28px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted)}
+.crumbs{font-size:13px;color:var(--muted);margin-bottom:10px}
+.crumbs a{color:var(--muted)}
+.share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0}
+.share input{font-size:13.5px;padding:10px 12px;background:#0c1320;border:1px solid var(--line);border-radius:8px;color:var(--text);flex:1 1 320px}
+.policyform h2{margin-top:30px}
+.policyagents{list-style:none;padding:0;margin:16px 0;display:grid;gap:10px}
+.policyagents li{padding:14px 16px}
+.checkline{display:flex;gap:9px;align-items:flex-start;font-size:15px;cursor:pointer}
+.checkline input{margin-top:4px;flex:0 0 auto}
+.policyfield{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+.policyfield input{width:100%;margin-top:6px}
+.copied{background:#1d5a3a}
+.scorelist{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}
+.scorerow{display:flex;gap:10px;align-items:baseline;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.scorerow .badge{flex:0 0 auto}
+.scorerow-main{flex:1 1 auto;line-height:1.5}
+.scorerow-pts{white-space:nowrap;flex:0 0 auto}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:10px;top:8px;background:#fff;color:#000;padding:8px 12px;position:fixed;z-index:99;border-radius:6px}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Dataset","name":"AI readiness of 60 developer sites","description":"One measured run per site of 11 AI readiness checks (llms.txt, AI crawler rules, security headers, JSON-LD, sitemap) on 60 public developer sites, with the UTC timestamp of every run.","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard","identifier":"ai-readiness-60","datePublished":"2026-12-13","dateModified":"2026-12-13","isAccessibleForFree":true,"license":"https://creativecommons.org/licenses/by/4.0/","creator":{"@type":"Organization","name":"CodeRed Engine","url":"https://apify.com/codered_engine"},"variableMeasured":"AI readiness score out of 100","measurementTechnique":"Free AI checks engine (freetools): five checks plus the six AI crawler rules, 11 measured points per site","spatialCoverage":"Public websites of well-known developer tools and platforms","distribution":[{"@type":"DataDownload","name":"Raw JSON","encodingFormat":"application/json","contentUrl":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard.json"}]},{"@type":"ItemList","name":"AI readiness leaderboard: 60 developer sites","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard","numberOfItems":56,"itemListOrder":"https://schema.org/ItemListOrderDescending","itemListElement":[{"@type":"ListItem","position":1,"name":"cloudflare.com: 92/100, grade A","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#cloudflare.com"},{"@type":"ListItem","position":2,"name":"auth0.com: 87/100, grade B","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#auth0.com"},{"@type":"ListItem","position":3,"name":"fly.io: 87/100, grade B","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#fly.io"},{"@type":"ListItem","position":4,"name":"prisma.io: 83/100, grade B","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#prisma.io"},{"@type":"ListItem","position":5,"name":"supabase.com: 83/100, grade B","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#supabase.com"},{"@type":"ListItem","position":6,"name":"vercel.com: 81/100, grade B","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#vercel.com"},{"@type":"ListItem","position":7,"name":"digitalocean.com: 78/100, grade C","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#digitalocean.com"},{"@type":"ListItem","position":8,"name":"algolia.com: 76/100, grade C","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#algolia.com"},{"@type":"ListItem","position":9,"name":"railway.app: 76/100, grade C","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#railway.app"},{"@type":"ListItem","position":10,"name":"redis.io: 76/100, grade C","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#redis.io"},{"@type":"ListItem","position":11,"name":"wordpress.org: 76/100, grade C","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#wordpress.org"},{"@type":"ListItem","position":12,"name":"grafana.com: 75/100, grade C","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#grafana.com"},{"@type":"ListItem","position":13,"name":"twilio.com: 73/100, grade C","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#twilio.com"},{"@type":"ListItem","position":14,"name":"datadog.com: 71/100, grade C","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#datadog.com"},{"@type":"ListItem","position":15,"name":"elastic.co: 71/100, grade C","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#elastic.co"},{"@type":"ListItem","position":16,"name":"neon.tech: 71/100, grade C","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#neon.tech"},{"@type":"ListItem","position":17,"name":"stripe.com: 71/100, grade C","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#stripe.com"},{"@type":"ListItem","position":18,"name":"bun.sh: 70/100, grade C","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#bun.sh"},{"@type":"ListItem","position":19,"name":"mongodb.com: 68/100, grade D","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#mongodb.com"},{"@type":"ListItem","position":20,"name":"planetscale.com: 66/100, grade D","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#planetscale.com"},{"@type":"ListItem","position":21,"name":"docker.com: 64/100, grade D","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#docker.com"},{"@type":"ListItem","position":22,"name":"nextjs.org: 64/100, grade D","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#nextjs.org"},{"@type":"ListItem","position":23,"name":"netlify.com: 63/100, grade D","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#netlify.com"},{"@type":"ListItem","position":24,"name":"nodejs.org: 63/100, grade D","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#nodejs.org"},{"@type":"ListItem","position":25,"name":"vuejs.org: 61/100, grade D","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#vuejs.org"},{"@type":"ListItem","position":26,"name":"posthog.com: 60/100, grade D","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#posthog.com"},{"@type":"ListItem","position":27,"name":"sentry.io: 59/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#sentry.io"},{"@type":"ListItem","position":28,"name":"ruby-lang.org: 58/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#ruby-lang.org"},{"@type":"ListItem","position":29,"name":"pypi.org: 56/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#pypi.org"},{"@type":"ListItem","position":30,"name":"webpack.js.org: 56/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#webpack.js.org"},{"@type":"ListItem","position":31,"name":"dev.to: 55/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#dev.to"},{"@type":"ListItem","position":32,"name":"gitlab.com: 54/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#gitlab.com"},{"@type":"ListItem","position":33,"name":"github.com: 53/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#github.com"},{"@type":"ListItem","position":34,"name":"developer.mozilla.org: 50/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#developer.mozilla.org"},{"@type":"ListItem","position":35,"name":"angular.dev: 47/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#angular.dev"},{"@type":"ListItem","position":36,"name":"deno.com: 46/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#deno.com"},{"@type":"ListItem","position":37,"name":"postgresql.org: 46/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#postgresql.org"},{"@type":"ListItem","position":38,"name":"dotnet.microsoft.com: 45/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#dotnet.microsoft.com"},{"@type":"ListItem","position":39,"name":"eslint.org: 44/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#eslint.org"},{"@type":"ListItem","position":40,"name":"kubernetes.io: 42/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#kubernetes.io"},{"@type":"ListItem","position":41,"name":"php.net: 40/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#php.net"},{"@type":"ListItem","position":42,"name":"svelte.dev: 39/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#svelte.dev"},{"@type":"ListItem","position":43,"name":"react.dev: 38/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#react.dev"},{"@type":"ListItem","position":44,"name":"vitejs.dev: 38/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#vitejs.dev"},{"@type":"ListItem","position":45,"name":"playwright.dev: 36/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#playwright.dev"},{"@type":"ListItem","position":46,"name":"prettier.io: 36/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#prettier.io"},{"@type":"ListItem","position":47,"name":"drupal.org: 31/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#drupal.org"},{"@type":"ListItem","position":48,"name":"python.org: 30/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#python.org"},{"@type":"ListItem","position":49,"name":"bitbucket.org: 25/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#bitbucket.org"},{"@type":"ListItem","position":50,"name":"go.dev: 22/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#go.dev"},{"@type":"ListItem","position":51,"name":"jquery.com: 22/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#jquery.com"},{"@type":"ListItem","position":52,"name":"astro.build: 20/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#astro.build"},{"@type":"ListItem","position":53,"name":"sqlite.org: 16/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#sqlite.org"},{"@type":"ListItem","position":54,"name":"tailwindcss.com: 4/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#tailwindcss.com"},{"@type":"ListItem","position":55,"name":"typescriptlang.org: 4/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#typescriptlang.org"},{"@type":"ListItem","position":56,"name":"rust-lang.org: 0/100, grade F","url":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard#rust-lang.org"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://freetools.codered-engine.workers.dev/"},{"@type":"ListItem","position":2,"name":"AI readiness leaderboard","item":"https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard"}]}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="/">Free AI checks <span>by CodeRed Engine</span></a>
+<nav aria-label="Main">
+<a href="/tools">Tools</a>
+<a href="/guides">Guides</a>
+<a href="/api">Developer API</a>
+<a href="/">English</a>
+<a href="https://apify.com/codered_engine" rel="noopener">Apify tools</a>
+</nav></div></header>
+<main id="main"><div class="wrap"><div class="crumbs"><a href="/">Start</a> / <a href="/tools">Prüfungen</a> / KI-Readiness-Rangliste</div>
+<p class="eyebrow">Gemessen, nicht geschätzt</p>
+<h1>KI-Readiness-Rangliste: 60 Entwickler-Websites, gemessen</h1>
+<p class="lead">Wir haben dieselben 11 Prüfungen wie im bezahlten Audit auf 60 bekannte Entwickler-Websites angewendet, je einmal, am 13 December 2026, 02:36-02:37 UTC. 56 Websites haben geantwortet und eine Punktzahl erhalten. Die Tabelle zeigt, was die Prüfung an diesem Tag gemessen hat, mehr nicht.</p>
+<div class="statgrid">
+<div class="stat"><b>56</b><span>gemessene Websites</span></div>
+<div class="stat"><b>54</b><span>Durchschnitt</span></div>
+<div class="stat"><b>57</b><span>Median</span></div>
+<div class="stat"><b>92</b><span>höchste Punktzahl</span></div>
+<div class="stat"><b>56/56</b><span>offen für alle 6 KI-Crawler</span></div>
+</div>
+<h2>Die Tabelle</h2>
+<p class="small muted">Über die Spaltenköpfe nach Punktzahl, Website oder Note sortieren. Die letzte Spalte nennt die drei Prüfungen mit dem größten Punktverlust und die erreichten Punkte. Jede Zeile verlinkt auf die Website selbst.</p>
+<div class="card" style="overflow:auto;margin:18px 0"><table>
+<thead><tr><th>#</th><th><a href="/de/ai-readiness-leaderboard?sort=site">Website</a></th><th><a href="/de/ai-readiness-leaderboard?sort=score" style="color:#e9effb">Punkte ↓</a></th><th><a href="/de/ai-readiness-leaderboard?sort=grade">Note</a></th><th><a href="/de/ai-readiness-leaderboard?sort=weakest">Drei schwächste Prüfungen</a></th></tr></thead>
+<tbody>
+<tr><td>1</td><td><a href="https://www.cloudflare.com/" rel="noopener nofollow">cloudflare.com</a></td><td><strong>92</strong></td><td><span class="grade pass" style="width:38px;height:38px;font-size:15px">A</span></td><td class="small"><span class="muted">Security headers</span> 80 · <span class="muted">JSON-LD</span> 80 · <span class="muted">llms.txt</span> 100</td></tr>
+<tr><td>2</td><td><a href="https://auth0.com/" rel="noopener nofollow">auth0.com</a></td><td><strong>87</strong></td><td><span class="grade pass" style="width:38px;height:38px;font-size:15px">B</span></td><td class="small"><span class="muted">Security headers</span> 80 · <span class="muted">JSON-LD</span> 80 · <span class="muted">AI crawler rules</span> 90</td></tr>
+<tr><td>3</td><td><a href="https://fly.io/" rel="noopener nofollow">fly.io</a></td><td><strong>87</strong></td><td><span class="grade pass" style="width:38px;height:38px;font-size:15px">B</span></td><td class="small"><span class="muted">Security headers</span> 70 · <span class="muted">JSON-LD</span> 80 · <span class="muted">AI crawler rules</span> 90</td></tr>
+<tr><td>4</td><td><a href="https://www.prisma.io/" rel="noopener nofollow">prisma.io</a></td><td><strong>83</strong></td><td><span class="grade pass" style="width:38px;height:38px;font-size:15px">B</span></td><td class="small"><span class="muted">Security headers</span> 60 · <span class="muted">JSON-LD</span> 80 · <span class="muted">AI crawler rules</span> 90</td></tr>
+<tr><td>5</td><td><a href="https://supabase.com/" rel="noopener nofollow">supabase.com</a></td><td><strong>83</strong></td><td><span class="grade pass" style="width:38px;height:38px;font-size:15px">B</span></td><td class="small"><span class="muted">Security headers</span> 60 · <span class="muted">JSON-LD</span> 80 · <span class="muted">AI crawler rules</span> 90</td></tr>
+<tr><td>6</td><td><a href="https://vercel.com/" rel="noopener nofollow">vercel.com</a></td><td><strong>81</strong></td><td><span class="grade pass" style="width:38px;height:38px;font-size:15px">B</span></td><td class="small"><span class="muted">Security headers</span> 60 · <span class="muted">JSON-LD</span> 60 · <span class="muted">AI crawler rules</span> 90</td></tr>
+<tr><td>7</td><td><a href="https://www.digitalocean.com/" rel="noopener nofollow">digitalocean.com</a></td><td><strong>78</strong></td><td><span class="grade warn" style="width:38px;height:38px;font-size:15px">C</span></td><td class="small"><span class="muted">Security headers</span> 10 · <span class="muted">AI crawler rules</span> 90 · <span class="muted">XML sitemap</span> 90</td></tr>
+<tr><td>8</td><td><a href="https://www.algolia.com/" rel="noopener nofollow">algolia.com</a></td><td><strong>76</strong></td><td><span class="grade warn" style="width:38px;height:38px;font-size:15px">C</span></td><td class="small"><span class="muted">llms.txt</span> 57 · <span class="muted">Security headers</span> 65 · <span class="muted">JSON-LD</span> 80</td></tr>
+<tr><td>9</td><td><a href="https://railway.com/" rel="noopener nofollow">railway.app</a></td><td><strong>76</strong></td><td><span class="grade warn" style="width:38px;height:38px;font-size:15px">C</span></td><td class="small"><span class="muted">Security headers</span> 30 · <span class="muted">JSON-LD</span> 80 · <span class="muted">llms.txt</span> 89</td></tr>
+<tr><td>10</td><td><a href="https://redis.io/" rel="noopener nofollow">redis.io</a></td><td><strong>76</strong></td><td><span class="grade warn" style="width:38px;height:38px;font-size:15px">C</span></td><td class="small"><span class="muted">Security headers</span> 30 · <span class="muted">JSON-LD</span> 60 · <span class="muted">llms.txt</span> 89</td></tr>
+<tr><td>11</td><td><a href="https://wordpress.org/" rel="noopener nofollow">wordpress.org</a></td><td><strong>76</strong></td><td><span class="grade warn" style="width:38px;height:38px;font-size:15px">C</span></td><td class="small"><span class="muted">Security headers</span> 10 · <span class="muted">JSON-LD</span> 80 · <span class="muted">llms.txt</span> 89</td></tr>
+<tr><td>12</td><td><a href="https://grafana.com/" rel="noopener nofollow">grafana.com</a></td><td><strong>75</strong></td><td><span class="grade warn" style="width:38px;height:38px;font-size:15px">C</span></td><td class="small"><span class="muted">Security headers</span> 30 · <span class="muted">JSON-LD</span> 60 · <span class="muted">AI crawler rules</span> 90</td></tr>
+<tr><td>13</td><td><a href="https://www.twilio.com/en-us" rel="noopener nofollow">twilio.com</a></td><td><strong>73</strong></td><td><span class="grade warn" style="width:38px;height:38px;font-size:15px">C</span></td><td class="small"><span class="muted">Security headers</span> 45 · <span class="muted">llms.txt</span> 60 · <span class="muted">JSON-LD</span> 80</td></tr>
+<tr><td>14</td><td><a href="https://www.datadoghq.com/" rel="noopener nofollow">datadog.com</a></td><td><strong>71</strong></td><td><span class="grade warn" style="width:38px;height:38px;font-size:15px">C</span></td><td class="small"><span class="muted">JSON-LD</span> 0 · <span class="muted">Security headers</span> 80 · <span class="muted">llms.txt</span> 84</td></tr>
+<tr><td>15</td><td><a href="https://www.elastic.co/" rel="noopener nofollow">elastic.co</a></td><td><strong>71</strong></td><td><span class="grade warn" style="width:38px;height:38px;font-size:15px">C</span></td><td class="small"><span class="muted">Security headers</span> 30 · <span class="muted">JSON-LD</span> 40 · <span class="muted">AI crawler rules</span> 90</td></tr>
+<tr><td>16</td><td><a href="https://neon.com/" rel="noopener nofollow">neon.tech</a></td><td><strong>71</strong></td><td><span class="grade warn" style="width:38px;height:38px;font-size:15px">C</span></td><td class="small"><span class="muted">Security headers</span> 20 · <span class="muted">JSON-LD</span> 60 · <span class="muted">AI crawler rules</span> 90</td></tr>
+<tr><td>17</td><td><a href="https://stripe.com/" rel="noopener nofollow">stripe.com</a></td><td><strong>71</strong></td><td><span class="grade warn" style="width:38px;height:38px;font-size:15px">C</span></td><td class="small"><span class="muted">XML sitemap</span> 10 · <span class="muted">Security headers</span> 70 · <span class="muted">JSON-LD</span> 80</td></tr>
+<tr><td>18</td><td><a href="https://bun.sh/" rel="noopener nofollow">bun.sh</a></td><td><strong>70</strong></td><td><span class="grade warn" style="width:38px;height:38px;font-size:15px">C</span></td><td class="small"><span class="muted">Security headers</span> 20 · <span class="muted">AI crawler rules</span> 80 · <span class="muted">JSON-LD</span> 80</td></tr>
+<tr><td>19</td><td><a href="https://www.mongodb.com/" rel="noopener nofollow">mongodb.com</a></td><td><strong>68</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">D</span></td><td class="small"><span class="muted">Security headers</span> 0 · <span class="muted">JSON-LD</span> 60 · <span class="muted">llms.txt</span> 89</td></tr>
+<tr><td>20</td><td><a href="https://planetscale.com/" rel="noopener nofollow">planetscale.com</a></td><td><strong>66</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">D</span></td><td class="small"><span class="muted">Security headers</span> 0 · <span class="muted">JSON-LD</span> 60 · <span class="muted">llms.txt</span> 89</td></tr>
+<tr><td>21</td><td><a href="https://www.docker.com/" rel="noopener nofollow">docker.com</a></td><td><strong>64</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">D</span></td><td class="small"><span class="muted">llms.txt</span> 0 · <span class="muted">JSON-LD</span> 60 · <span class="muted">Security headers</span> 70</td></tr>
+<tr><td>22</td><td><a href="https://nextjs.org/" rel="noopener nofollow">nextjs.org</a></td><td><strong>64</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">D</span></td><td class="small"><span class="muted">AI crawler rules</span> 0 · <span class="muted">Security headers</span> 60 · <span class="muted">JSON-LD</span> 80</td></tr>
+<tr><td>23</td><td><a href="https://www.netlify.com/" rel="noopener nofollow">netlify.com</a></td><td><strong>63</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">D</span></td><td class="small"><span class="muted">XML sitemap</span> 10 · <span class="muted">Security headers</span> 30 · <span class="muted">JSON-LD</span> 80</td></tr>
+<tr><td>24</td><td><a href="https://nodejs.org/en" rel="noopener nofollow">nodejs.org</a></td><td><strong>63</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">D</span></td><td class="small"><span class="muted">JSON-LD</span> 0 · <span class="muted">Security headers</span> 35 · <span class="muted">llms.txt</span> 89</td></tr>
+<tr><td>25</td><td><a href="https://vuejs.org/" rel="noopener nofollow">vuejs.org</a></td><td><strong>61</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">D</span></td><td class="small"><span class="muted">JSON-LD</span> 0 · <span class="muted">Security headers</span> 50 · <span class="muted">llms.txt</span> 76</td></tr>
+<tr><td>26</td><td><a href="https://posthog.com/" rel="noopener nofollow">posthog.com</a></td><td><strong>60</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">D</span></td><td class="small"><span class="muted">JSON-LD</span> 0 · <span class="muted">Security headers</span> 20 · <span class="muted">AI crawler rules</span> 90</td></tr>
+<tr><td>27</td><td><a href="https://sentry.io/welcome/" rel="noopener nofollow">sentry.io</a></td><td><strong>59</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">Security headers</span> 0 · <span class="muted">XML sitemap</span> 50 · <span class="muted">JSON-LD</span> 60</td></tr>
+<tr><td>28</td><td><a href="https://www.ruby-lang.org/" rel="noopener nofollow">ruby-lang.org</a></td><td><strong>58</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">Security headers</span> 0 · <span class="muted">JSON-LD</span> 0 · <span class="muted">AI crawler rules</span> 90</td></tr>
+<tr><td>29</td><td><a href="https://pypi.org/" rel="noopener nofollow">pypi.org</a></td><td><strong>56</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">llms.txt</span> 0 · <span class="muted">JSON-LD</span> 0 · <span class="muted">AI crawler rules</span> 90</td></tr>
+<tr><td>30</td><td><a href="https://webpack.js.org/" rel="noopener nofollow">webpack.js.org</a></td><td><strong>56</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">JSON-LD</span> 0 · <span class="muted">Security headers</span> 20 · <span class="muted">AI crawler rules</span> 80</td></tr>
+<tr><td>31</td><td><a href="https://dev.to/" rel="noopener nofollow">dev.to</a></td><td><strong>55</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">JSON-LD</span> 0 · <span class="muted">XML sitemap</span> 10 · <span class="muted">Security headers</span> 80</td></tr>
+<tr><td>32</td><td><a href="https://about.gitlab.com/" rel="noopener nofollow">gitlab.com</a></td><td><strong>54</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">llms.txt</span> 0 · <span class="muted">Security headers</span> 20 · <span class="muted">AI crawler rules</span> 80</td></tr>
+<tr><td>33</td><td><a href="https://github.com/" rel="noopener nofollow">github.com</a></td><td><strong>53</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">JSON-LD</span> 0 · <span class="muted">XML sitemap</span> 10 · <span class="muted">Security headers</span> 60</td></tr>
+<tr><td>34</td><td><a href="https://developer.mozilla.org/en-US/" rel="noopener nofollow">developer.mozilla.org</a></td><td><strong>50</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">llms.txt</span> 0 · <span class="muted">JSON-LD</span> 0 · <span class="muted">Security headers</span> 60</td></tr>
+<tr><td>35</td><td><a href="https://angular.dev/" rel="noopener nofollow">angular.dev</a></td><td><strong>47</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">JSON-LD</span> 0 · <span class="muted">Security headers</span> 30 · <span class="muted">llms.txt</span> 35</td></tr>
+<tr><td>36</td><td><a href="https://deno.com/" rel="noopener nofollow">deno.com</a></td><td><strong>46</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">JSON-LD</span> 0 · <span class="muted">llms.txt</span> 40 · <span class="muted">XML sitemap</span> 40</td></tr>
+<tr><td>37</td><td><a href="https://www.postgresql.org/" rel="noopener nofollow">postgresql.org</a></td><td><strong>46</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">llms.txt</span> 0 · <span class="muted">JSON-LD</span> 0 · <span class="muted">Security headers</span> 40</td></tr>
+<tr><td>38</td><td><a href="https://dotnet.microsoft.com/en-us/" rel="noopener nofollow">dotnet.microsoft.com</a></td><td><strong>45</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">llms.txt</span> 0 · <span class="muted">JSON-LD</span> 0 · <span class="muted">Security headers</span> 45</td></tr>
+<tr><td>39</td><td><a href="https://eslint.org/" rel="noopener nofollow">eslint.org</a></td><td><strong>44</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">llms.txt</span> 0 · <span class="muted">JSON-LD</span> 0 · <span class="muted">Security headers</span> 30</td></tr>
+<tr><td>40</td><td><a href="https://kubernetes.io/" rel="noopener nofollow">kubernetes.io</a></td><td><strong>42</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">llms.txt</span> 0 · <span class="muted">JSON-LD</span> 0 · <span class="muted">Security headers</span> 20</td></tr>
+<tr><td>41</td><td><a href="https://www.php.net/" rel="noopener nofollow">php.net</a></td><td><strong>40</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">llms.txt</span> 0 · <span class="muted">JSON-LD</span> 0 · <span class="muted">Security headers</span> 40</td></tr>
+<tr><td>42</td><td><a href="https://svelte.dev/" rel="noopener nofollow">svelte.dev</a></td><td><strong>39</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">JSON-LD</span> 0 · <span class="muted">XML sitemap</span> 0 · <span class="muted">Security headers</span> 20</td></tr>
+<tr><td>43</td><td><a href="https://react.dev/" rel="noopener nofollow">react.dev</a></td><td><strong>38</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">JSON-LD</span> 0 · <span class="muted">XML sitemap</span> 0 · <span class="muted">Security headers</span> 20</td></tr>
+<tr><td>44</td><td><a href="https://vite.dev/" rel="noopener nofollow">vitejs.dev</a></td><td><strong>38</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">AI crawler rules</span> 0 · <span class="muted">JSON-LD</span> 0 · <span class="muted">Security headers</span> 20</td></tr>
+<tr><td>45</td><td><a href="https://playwright.dev/" rel="noopener nofollow">playwright.dev</a></td><td><strong>36</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">llms.txt</span> 0 · <span class="muted">JSON-LD</span> 0 · <span class="muted">Security headers</span> 20</td></tr>
+<tr><td>46</td><td><a href="https://prettier.io/" rel="noopener nofollow">prettier.io</a></td><td><strong>36</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">AI crawler rules</span> 0 · <span class="muted">JSON-LD</span> 0 · <span class="muted">Security headers</span> 20</td></tr>
+<tr><td>47</td><td><a href="https://new.drupal.org/" rel="noopener nofollow">drupal.org</a></td><td><strong>31</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">llms.txt</span> 0 · <span class="muted">JSON-LD</span> 0 · <span class="muted">XML sitemap</span> 0</td></tr>
+<tr><td>48</td><td><a href="https://www.python.org/" rel="noopener nofollow">python.org</a></td><td><strong>30</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">llms.txt</span> 0 · <span class="muted">XML sitemap</span> 0 · <span class="muted">Security headers</span> 30</td></tr>
+<tr><td>49</td><td><a href="https://bitbucket.org/" rel="noopener nofollow">bitbucket.org</a></td><td><strong>25</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">llms.txt</span> 0 · <span class="muted">JSON-LD</span> 0 · <span class="muted">XML sitemap</span> 0</td></tr>
+<tr><td>50</td><td><a href="https://go.dev/" rel="noopener nofollow">go.dev</a></td><td><strong>22</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">llms.txt</span> 0 · <span class="muted">JSON-LD</span> 0 · <span class="muted">XML sitemap</span> 0</td></tr>
+<tr><td>51</td><td><a href="https://jquery.com/" rel="noopener nofollow">jquery.com</a></td><td><strong>22</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">llms.txt</span> 0 · <span class="muted">JSON-LD</span> 0 · <span class="muted">Security headers</span> 10</td></tr>
+<tr><td>52</td><td><a href="https://astro.build/" rel="noopener nofollow">astro.build</a></td><td><strong>20</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">llms.txt</span> 0 · <span class="muted">Security headers</span> 0 · <span class="muted">JSON-LD</span> 0</td></tr>
+<tr><td>53</td><td><a href="https://sqlite.org/" rel="noopener nofollow">sqlite.org</a></td><td><strong>16</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">llms.txt</span> 0 · <span class="muted">Security headers</span> 0 · <span class="muted">JSON-LD</span> 0</td></tr>
+<tr><td>54</td><td><a href="https://tailwindcss.com/" rel="noopener nofollow">tailwindcss.com</a></td><td><strong>4</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">llms.txt</span> 0 · <span class="muted">AI crawler rules</span> 0 · <span class="muted">JSON-LD</span> 0</td></tr>
+<tr><td>55</td><td><a href="https://www.typescriptlang.org/" rel="noopener nofollow">typescriptlang.org</a></td><td><strong>4</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">llms.txt</span> 0 · <span class="muted">AI crawler rules</span> 0 · <span class="muted">JSON-LD</span> 0</td></tr>
+<tr><td>56</td><td><a href="https://rust-lang.org/" rel="noopener nofollow">rust-lang.org</a></td><td><strong>0</strong></td><td><span class="grade fail" style="width:38px;height:38px;font-size:15px">F</span></td><td class="small"><span class="muted">llms.txt</span> 0 · <span class="muted">AI crawler rules</span> 0 · <span class="muted">Security headers</span> 0</td></tr>
+</tbody></table></div>
+<h2>Was gemessen wurde, und wann</h2>
+<p>Jede Website hatte einen Lauf am <strong>13 December 2026, 02:36-02:37 UTC</strong>. Der Lauf hat fünf öffentliche Adressen gelesen: Startseite, <code>/robots.txt</code>, <code>/llms.txt</code>, <code>/llms-full.txt</code> und <code>/sitemap.xml</code>. Daraus entstehen 11 Messpunkte: fünf Prüfungen mit je 20 Punkten und, innerhalb der Crawler-Prüfung, sechs Crawler-Regeln mit je 10 Punkten.</p>
+<ul class="plain"><li>Ein Lauf pro Website. Keine Wiederholung, kein Best-of-two.</li><li>User-Agent: FreetoolsBot/1.0, derselbe Agent wie im kostenlosen Checker, mit Link auf diese Website.</li><li>Höchstens 2 Anfragen pro Sekunde an einen Host, mit 900 ms Abstand, und 3 Websites gleichzeitig.</li><li>Ein Host, der zweimal 429 oder 5xx geantwortet hat, wird als „nicht gemessen“ geführt und übersprungen. Eine Startseite ohne Status 200 (Sperre, Login-Wand oder kaputte Seite) erhält gar keine Punktzahl. Keine Wiederholungsschleife, kein Proxy, keine geänderten Header gegen eine Sperre.</li><li>Die Punktzahl ist der gerundete Mittelwert der fünf Prüfungen. Noten: A ab 90, B ab 80, C ab 70, D ab 60, F darunter. Dieselben Grenzen wie im Checker.</li><li>Datum und Uhrzeit im JSON sind der UTC-Start des Laufs für diese Website.</li></ul>
+<h3>Nicht gemessen (4)</h3>
+<p class="small muted">Diese Websites haben zweimal mit 429 oder 5xx geantwortet, oder ihre Startseite hatte keinen Status 200. Sie wurden deshalb nicht bewertet und stehen weder in der Tabelle noch im Ranking.</p>
+<ul class="plain"><li><strong>stackoverflow.com</strong> <span class="muted small">HTTP 403 at / (blocked or broken, not scored)</span></li><li><strong>npmjs.com</strong> <span class="muted small">HTTP 403 at / (blocked or broken, not scored)</span></li><li><strong>crates.io</strong> <span class="muted small">HTTP 404 at / (blocked or broken, not scored)</span></li><li><strong>hashicorp.com</strong> <span class="muted small">429 at / twice</span></li></ul>
+<p class="small muted">Die Rohdaten stehen in einer JSON-Datei mit jeder Zeile: endgültige URL, HTTP-Status, Punktzahl, Note, Punkte je Prüfung, die sechs Crawler-Ergebnisse und der UTC-Zeitstempel.</p>
+<p><a class="btn secondary small" href="/ai-readiness-leaderboard.json" download>Rohes JSON herunterladen</a></p>
+<h2>Was hier nicht steht</h2>
+<ul class="plain"><li>Eine Seite und vier Dateien im Wurzelverzeichnis einer Domain. Die Prüfung liest nicht die ganze Website, und eine Docs-Subdomain wird nur gemessen, wenn sie die Adresse in der Tabelle ist.</li><li>Die sechs Crawler-Regeln gelten nur für den Pfad /. Eine Website kann einen Bot auf /blog sperren und hier trotzdem gut abschneiden.</li><li>llms.txt ist eine veröffentlichte Konvention, kein Standard, den jede Engine liest. Eine hohe Punktzahl ist kein Versprechen, dass ein KI-Produkt die Website zitiert.</li><li>Eine Punktzahl sagt nichts über die Qualität der Texte, die Ladezeit oder das Suchranking. Sie misst, wie leicht eine Maschine die Website lesen und auswerten kann.</li><li>Punktzahlen ändern sich. Das ist eine Momentaufnahme eines Tages, kein laufender Monitor, und die Seite aktualisiert sich nicht selbst.</li></ul>
+<h2>Das sind ungefragte Prüfungen</h2>
+<p>Wir arbeiten für keine Website auf dieser Liste, und keine Website hat diese Prüfung bestellt. Jede Adresse ist eine öffentliche Seite, abgerufen wie von jedem Crawler. Wir speichern keine personenbezogenen Daten und lesen keine Seite hinter einem Login. Wenn Sie eine dieser Websites betreiben und die Zeile entfernt haben möchten, sagen Sie es, und wir nehmen sie heraus. Die Liste enthält öffentliche Daten über öffentliche Seiten, und wir korrigieren jede falsche Zeile.</p>
+<section class="card" id="audit" style="margin:30px 0">
+<p class="eyebrow">Der nächste Schritt</p>
+<h2 style="margin:6px 0 8px;font-size:21px">Diese Tabelle ist die kostenlose Version</h2>
+<p style="margin:0 0 10px;max-width:68ch">Die Rangliste liest eine Seite und vier Dateien pro Website. Das bezahlte Audit liest jedes Template, jede Crawler-Regel und die ganze Sitemap, und Sie erhalten ein bewertetes PDF, eine fertige llms.txt, die genauen robots.txt-Zeilen und eine Nachprüfung in 7 Tagen.</p>
+<p style="margin:0 0 14px;max-width:68ch">Ein vollständiges Audit einer Website: der vollständige Elf-Punkte-Bericht als bewertetes PDF, eine fertige llms.txt, die genauen robots.txt-Zeilen und eine Nachprüfung in 7 Tagen. 149 US-Dollar, in 24 Stunden.</p>
+<p style="margin:0"><a class="btn small" href="https://audit-api.codered-engine.workers.dev/pricing?utm_source=freetools&amp;utm_medium=leaderboard&amp;utm_campaign=ai-readiness-leaderboard" rel="noopener">Was im Audit für 149 US-Dollar steckt</a></p>
+</section>
+<h2>Prüfen Sie zuerst Ihre eigene Website</h2>
+<p>Der kostenlose Check prüft dieselben 11 Punkte auf Ihrer Domain in etwa zwei Sekunden. Sie sehen die Punktzahl, die Punkte je Prüfung und die genaue Korrektur für jeden fehlenden Punkt. Ohne Konto.</p>
+<form class="checkform" method="post" action="/check">
+<label for="url">Ihre Domain</label>
+<div class="row">
+<input id="url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="example.com" value="" required>
+<button type="submit">Run the free check</button>
+</div>
+<p class="hint">Five checks, about two seconds. No account. The result page is cached for 24 hours and can be shared.</p>
+</form>
+<p class="small muted"><a href="/ai-readiness-leaderboard" hreflang="en">Dieselbe Seite auf Englisch</a> · <a href="/leaderboard">Rangliste der gespeicherten Checks</a> · <a href="/ai-readiness-check">Ein-Minuten-Check</a> · <a href="/tools">Alle kostenlosen Prüfungen</a></p></div></main>
+<footer class="site"><div class="wrap cols">
+<div>
+<strong style="color:#cfd9ec">Free AI readiness checks</strong>
+<p class="small" style="margin:6px 0 0;max-width:34ch">Five checks that run here, free, in about two seconds. Deep audits are on Apify.</p>
+</div>
+<div><span class="small">Free tools</span><ul><li><a href="/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="/tools/robots-ai-checker">robots.txt AI crawler checker</a></li><li><a href="/tools/security-headers-grader">Security headers grader</a></li><li><a href="/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="/tools/sitemap-checker">XML sitemap checker</a></li></ul></div>
+<div><span class="small">Site</span><ul>
+<li><a href="/r">Recent saved checks</a></li>
+<li><a href="/for">By platform</a></li>
+<li><a href="/guides">All guides</a></li>
+<li><a href="/de/">Guides in German</a></li>
+<li><a href="/sitemap.xml">sitemap.xml</a></li>
+<li><a href="/llms.txt">llms.txt</a></li>
+<li><a href="/robots.txt">robots.txt</a></li>
+</ul></div>
+<div><span class="small">CodeRed Engine</span><ul>
+<li><a href="https://apify.com/codered_engine" rel="noopener">Apify profile</a></li>
+<li><a href="https://agentready.codered-engine.workers.dev" rel="noopener">Agent Ready Audit site</a></li>
+</ul></div>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An AI crawler access checklist for any site · CodeRed Engineering Blog</title>
+<meta name="description" content="A short, ordered checklist for server rules, robots.txt, bot protection and response codes that decide whether AI crawlers can read a site at all.">
+<link rel="canonical" href="https://blog.codered-engine.workers.dev/ai-crawler-access-checklist/">
+
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CodeRed Engineering Blog">
+<meta property="og:title" content="An AI crawler access checklist for any site · CodeRed Engineering Blog">
+<meta property="og:description" content="A short, ordered checklist for server rules, robots.txt, bot protection and response codes that decide whether AI crawlers can read a site at all.">
+<meta property="og:url" content="https://blog.codered-engine.workers.dev/ai-crawler-access-checklist/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="An AI crawler access checklist for any site · CodeRed Engineering Blog">
+<meta name="twitter:description" content="A short, ordered checklist for server rules, robots.txt, bot protection and response codes that decide whether AI crawlers can read a site at all.">
+<link rel="alternate" type="application/rss+xml" title="CodeRed Engineering Blog (EN)" href="/rss.xml">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://blog.codered-engine.workers.dev/ai-crawler-access-checklist/#article","headline":"An AI crawler access checklist for any site","name":"An AI crawler access checklist for any site","description":"A short, ordered checklist for server rules, robots.txt, bot protection and response codes that decide whether AI crawlers can read a site at all.","datePublished":"2026-11-07T09:00:00+00:00","dateModified":"2026-11-07T09:00:00+00:00","inLanguage":"en","isAccessibleForFree":true,"mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.codered-engine.workers.dev/ai-crawler-access-checklist/"},"url":"https://blog.codered-engine.workers.dev/ai-crawler-access-checklist/","articleSection":"Agent readiness","author":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"},"publisher":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blog.codered-engine.workers.dev/"},{"@type":"ListItem","position":2,"name":"Agent readiness","item":"https://blog.codered-engine.workers.dev/topic/agent-readiness/"},{"@type":"ListItem","position":3,"name":"An AI crawler access checklist for any site","item":"https://blog.codered-engine.workers.dev/ai-crawler-access-checklist/"}]},{"@type":"FAQPage","@id":"https://blog.codered-engine.workers.dev/ai-crawler-access-checklist/#faq","mainEntity":[{"@type":"Question","name":"Should I allow all AI crawlers?","acceptedAnswer":{"@type":"Answer","text":"That is a business decision, not a technical one. Allowing them costs bandwidth and may expose content to summarization. Blocking them removes the chance that an agent recommends or quotes the page. Pick per crawler and write the reason down, so a later firewall change does not silently reverse it."}},{"@type":"Question","name":"Does a robots.txt block stop AI crawlers?","acceptedAnswer":{"@type":"Answer","text":"Only for crawlers that respect the file. It is a convention, not an access control. If a block must be enforced, apply it at the firewall or with an authenticated origin, and keep the robots.txt rule as a stated policy."}},{"@type":"Question","name":"Why does a page return 403 only to crawlers?","acceptedAnswer":{"@type":"Answer","text":"Because a protection layer matches on something other than the URL: missing browser headers, a datacenter IP, a TLS fingerprint, or a rate counter. Find the rule that fires and add an exception for the crawler, or serve the same content to all clients. When the page arrives but the facts differ, the cause is not access, and why an AI agent sees a different page than your browser covers it."}}]}]}</script>
+<meta property="article:published_time" content="2026-11-07">
+<meta property="article:section" content="Agent readiness">
+<style>
+:root{--ink:#17181c;--muted:#5c6068;--line:#e2e3e7;--bg:#fdfdfc;--panel:#f5f5f3;--accent:#1b4d3e;--accent-soft:#e7efeb;--warn:#7a3b12}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-serif,Georgia,"Times New Roman",serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem .75rem;z-index:9}
+header.site{border-bottom:1px solid var(--line);background:var(--bg)}
+header.site .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;padding-top:.9rem;padding-bottom:.9rem}
+.brand{font:600 1.05rem/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+nav.top{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font:500 .9rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+nav.top a{color:var(--muted);text-decoration:none;padding:.15rem 0}
+nav.top a:hover{color:var(--accent);text-decoration:underline}
+main{padding:2.25rem 0 3rem}
+h1,h2,h3{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.015em}
+h1{font-size:2.05rem;margin:.2rem 0 .9rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem}
+h3{font-size:1.05rem;margin:1.7rem 0 .4rem}
+p{margin:0 0 1rem}
+.crumbs{font:500 .82rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.25rem}
+.crumbs a{color:var(--muted)}
+.meta{font:500 .85rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.4rem}
+.lead{font-size:1.12rem;line-height:1.6;color:#2b2d33;border-left:3px solid var(--accent);padding-left:1rem;margin-bottom:1.75rem}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;margin:0 0 2rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 .55rem}
+.toc ol{margin:0;padding-left:1.15rem}
+.toc li{margin:.28rem 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article pre{background:#1d1f24;color:#eef0f2;border-radius:8px;padding:1rem 1.1rem;overflow-x:auto;font:0.83rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+article code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);padding:.1em .3em;border-radius:4px}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:1.5rem 0;padding:.2rem 1rem;border-left:3px solid var(--line);color:#3a3d44}
+article .table-wrap{overflow-x:auto;margin:1.6rem 0}
+article table{border-collapse:collapse;width:100%;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif}
+article th,article td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+article thead th{background:var(--panel);font-weight:650}
+article tbody tr:nth-child(even){background:#fafaf8}
+article ul,article ol{padding-left:1.3rem;margin:0 0 1.1rem}
+article li{margin:.3rem 0}
+section.block{margin:3.2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line)}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:1.1rem}
+.cards li{margin:0}
+.card-link{display:block;padding:.95rem 1.05rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff}
+.card-link:hover{border-color:#c9cdd3;background:var(--panel)}
+.card-kicker{display:block;font:600 .72rem/1.4 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem}
+.card-title{display:block;font:650 1.02rem/1.35 ui-sans-serif,system-ui,sans-serif;color:var(--ink);margin-bottom:.25rem}
+.card-text{display:block;font-size:.92rem;color:var(--muted);line-height:1.5}
+.hero h1{margin-top:0}
+.hero p{font-size:1.1rem;color:#33363d;max-width:38rem}
+.pill-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.4rem 0 0;padding:0;list-style:none}
+.pill-row a{font:600 .8rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.45rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#fff}
+.pill-row a:hover{color:var(--accent);border-color:#c9cdd3}
+.product-list{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+.product-list li{border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.product-list a{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;text-decoration:none}
+.product-list p{margin:.15rem 0 0;font-size:.9rem;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--panel);padding:2rem 0;font:0.88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+footer.site h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 .5rem;color:#494c53}
+footer.site ul{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+footer.site a{color:#40434a}
+footer.site .cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.tag{display:inline-block;font:600 .72rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.3rem .55rem;margin-right:.35rem}
+.notice{background:var(--accent-soft);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;font-size:.95rem}
+.score-note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:.8rem 1rem;margin:1.6rem 0 0;font:400 .95rem/1.55 ui-sans-serif,system-ui,sans-serif}
+.affiliate{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;background:#fff;font-size:.95rem}
+.affiliate h2{font-size:1.02rem;margin:0 0 .4rem}
+.affiliate-note{font:500 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin:0 0 .6rem}
+.affiliate p{margin:0 0 .7rem}
+.affiliate p:last-child{margin-bottom:0}
+.affiliate-cta{display:inline-block;font:600 .85rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.55rem .8rem;border:1px solid var(--accent);border-radius:6px;color:var(--accent);background:#fff}
+.affiliate-cta:hover{background:var(--accent);color:#fff}
+.leaderboard-line{font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:.75rem .95rem;margin:2rem 0 0}
+.leaderboard-line a{font-weight:600}
+.hire-block{margin:2.2rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--line);max-width:46rem;font:400 .95rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33}
+.hire-block p{margin:0 0 .55rem}
+.hire-block .hire-more{margin:0}
+.hire-block .hire-link{font-weight:600}
+.audit-cta{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:1rem 1.15rem;margin:2.6rem 0 0;background:#fff;font:400 .95rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.audit-cta h2{font:650 1.05rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 .55rem}
+.audit-cta p{margin:0 0 .65rem}
+.audit-cta p:last-child{margin-bottom:0}
+.audit-cta .audit-cta-links{margin:1rem 0 .7rem}
+.audit-cta .audit-cta-buy{display:inline-block;font:600 .9rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.62rem .9rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff}
+.audit-cta .audit-cta-buy:hover{background:#14392e}
+.audit-cta .audit-cta-free{font-size:.88rem;color:var(--muted)}
+.report-figure{margin:1.4rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.report-figure svg{display:block;width:100%;height:auto;max-width:40rem}
+.report-figure figcaption{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:.6rem}
+.data-table{width:100%;border-collapse:collapse;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif;margin:1.2rem 0}
+.data-table caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .45rem}
+.data-table th,.data-table td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.data-table thead th{background:var(--panel);font-weight:650}
+.data-table tbody tr:nth-child(even){background:#fafaf8}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.cite{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:1rem 1.15rem;margin:1.2rem 0 .7rem}
+.cite p{margin:0}
+.cite-line{font:500 .88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:#2b2d33}
+.licence{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+@media (max-width:520px){h1{font-size:1.7rem}body{font-size:16px}.lead{font-size:1.03rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">CodeRed Engineering</a>
+    <nav class="top" aria-label="Main">
+      <a href="/topics/">Topics</a>
+      <a href="/products/">Products</a>
+      <a href="/">All articles</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/de/" hreflang="de" lang="de">Deutsch</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/topic/agent-readiness/">Agent readiness</a></p>
+<h1>An AI crawler access checklist for any site</h1>
+<p class="meta"><time datetime="2026-11-07">November 7, 2026</time> · 5 min read · AI crawler robots checker</p>
+<p class="lead">Before a page can be parsed, it has to be fetched. Access is the first gate of agent readiness, and it is the one most often closed by accident: a firewall rule added for bots in general, a rate limit tuned for human traffic, a challenge page that answers every client without a browser fingerprint. This checklist walks through access in the order a crawler experiences it.</p>
+<nav class="toc" aria-labelledby="toc-heading">
+<h2 id="toc-heading">On this page</h2>
+<ol><li><a href="#step-1-check-the-response-as-the-crawler">Step 1: Check the response as the crawler</a></li><li><a href="#step-2-read-robotstxt-as-a-rule-set">Step 2: Read robots.txt as a rule set</a></li><li><a href="#step-3-check-bot-protection-and-cdn-rules">Step 3: Check bot protection and CDN rules</a></li><li><a href="#step-4-confirm-the-content-is-in-the-response">Step 4: Confirm the content is in the response</a></li><li><a href="#step-5-check-the-headers-that-affect-access">Step 5: Check the headers that affect access</a></li><li><a href="#step-6-make-the-decision-on-purpose">Step 6: Make the decision on purpose</a></li><li><a href="#how-to-do-it-with-ai-crawler-robots-checker">How to do it with AI crawler robots checker</a></li><li><a href="#faq">FAQ</a></li></ol>
+</nav>
+<article class="article-body">
+<h2 id="step-1-check-the-response-as-the-crawler">Step 1: Check the response as the crawler</h2>
+<p>Start with a request that uses a real user agent. Do not test with your browser, because your browser carries cookies, a referrer and a fingerprint that a crawler does not have.</p>
+<pre><code class="language-bash">curl -sS -o /dev/null -w '%{http_code} %{content_type}\n' \
+  -A 'Mozilla/5.0 (compatible; GPTBot/1.0; +https://openai.com/gptbot)' \
+  https://example.com/</code></pre>
+<p>A <code>200</code> with <code>text/html</code> is the baseline. Three other answers usually mean a problem:</p>
+<ul><li><code>403</code> or <code>401</code>: a firewall, WAF rule or authentication layer is in front of the page.</li><li><code>429</code>: a rate limit that counted the crawler as abusive traffic.</li><li><code>200</code> with a challenge page: the body is a JavaScript or captcha screen, not the article.</li></ul>
+<p>Repeat the check for the crawlers you care about. Common user agents include <code>GPTBot</code>, <code>ClaudeBot</code>, <code>PerplexityBot</code>, <code>CCBot</code>, <code>Google-Extended</code> and <code>Bingbot</code>. The string matters less than the path: most protection rules treat all non-browser clients the same way, so one blocked crawler usually means all of them are blocked.</p>
+<h2 id="step-2-read-robotstxt-as-a-rule-set">Step 2: Read robots.txt as a rule set</h2>
+<p><code>robots.txt</code> is served from the site root and read by well-behaved crawlers before they fetch anything. Check three things:</p>
+<ol><li><strong>No blanket block for AI agents.</strong> A <code>User-agent: *</code> with <code>Disallow: /</code> blocks everything that is not named separately. Some sites add this line during a spam wave and forget it.</li><li><strong>Named groups are consistent.</strong> If <code>GPTBot</code> is allowed but <code>CCBot</code> is blocked, be sure that is a decision, not a leftover.</li><li><strong>The sitemap is declared.</strong> One <code>Sitemap:</code> line with an absolute URL saves a discovery step.</li></ol>
+<pre><code class="language-text">User-agent: *
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+Sitemap: https://example.com/sitemap.xml</code></pre>
+<p>One caution: a <code>Disallow</code> rule does not stop a client that ignores it, and an <code>Allow</code> rule does not undo a firewall. <code>robots.txt</code> is a signal of intent. The actual access control lives at the network and application layer.</p>
+<h2 id="step-3-check-bot-protection-and-cdn-rules">Step 3: Check bot protection and CDN rules</h2>
+<p>This is where most accidental blocks come from. The page answers <code>200</code> to <code>curl</code> from your machine, then <code>403</code> from a datacenter IP, or the other way around. Look for:</p>
+<ul><li><strong>Managed bot rules</strong> that score requests by fingerprint and block anything without a browser-like header set.</li><li><strong>IP reputation lists</strong> that include cloud provider ranges, where crawlers often run.</li><li><strong>Rate limits</strong> counted per IP, which can trip a crawler that fetches a sitemap and then many pages.</li><li><strong>Geo rules</strong> that block countries where the crawler's egress sits.</li></ul>
+<p>Test from more than one network if you can. A request from a laptop proves little. The crawler comes from a server, and the rule that stops it may only apply to server traffic.</p>
+<h2 id="step-4-confirm-the-content-is-in-the-response">Step 4: Confirm the content is in the response</h2>
+<p>Access is not only a status code. A page can return <code>200</code>, pass every firewall, and still contain no readable text because the body is rendered by a script.</p>
+<pre><code class="language-bash">curl -sS https://example.com/article | wc -c
+curl -sS https://example.com/article | grep -c '&lt;p'</code></pre>
+<p>A large HTML response with almost no paragraphs is a warning. So is a <code>&lt;div id=&quot;root&quot;&gt;&lt;/div&gt;</code> with the text nowhere in the payload. If the page is a single-page app, decide whether to render on the server for crawlers or to add a static or edge-rendered version. Blocking is cheaper, but it removes the page from the agent's world entirely.</p>
+<h2 id="step-5-check-the-headers-that-affect-access">Step 5: Check the headers that affect access</h2>
+<p>Some responses are readable but awkward for a client to handle:</p>
+<ul><li><strong><code>X-Robots-Tag</code></strong> can carry <code>noindex</code> or <code>noarchive</code> values that are not visible in the HTML.</li><li><strong><code>Vary</code></strong> headers, especially on <code>User-Agent</code>, tell caches that responses differ. If you serve different content to different user agents, make sure the crawler variant is the full one.</li><li><strong><code>Set-Cookie</code></strong> on every request forces clients to manage state they do not need.</li><li><strong><code>Content-Type</code></strong> without a charset can cause a client to guess the encoding, and guessing sometimes fails on non-ASCII text.</li></ul>
+<pre><code class="language-bash">curl -sSI https://example.com/ | grep -iE 'x-robots-tag|vary|set-cookie|content-type'</code></pre>
+<p>None of these is fatal on its own. Together they decide whether a client can fetch the page cheaply and reliably.</p>
+<h2 id="step-6-make-the-decision-on-purpose">Step 6: Make the decision on purpose</h2>
+<p>Access rules should be a written decision, not an accumulation of defaults. For each crawler, choose one of three states:</p>
+<ul><li><strong>Allowed</strong>: the crawler may read the page, and the firewall does not block it.</li><li><strong>Blocked by policy</strong>: <code>robots.txt</code> names the crawler and disallows it, and the firewall may block it too. This is a real choice, for example for content behind a paywall or for a section still in beta.</li><li><strong>Blocked by accident</strong>: the state to look for. A rule meant for scrapers catches an AI crawler, nobody notices, and the page quietly leaves the set of pages that agents can use.</li></ul>
+<p>Write the three lists down. Review them when a CDN or WAF configuration changes, because that is when accidental blocks appear. If the lists show an accidental block and you want the other five checks done on the same site at the same time, <a href="/audit">the audit</a> covers access and the rest in one report.</p>
+<h2 id="how-to-do-it-with-ai-crawler-robots-checker">How to do it with AI crawler robots checker</h2>
+<p>The <a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker">AI crawler robots checker</a> reads a site's <code>robots.txt</code> and shows which AI crawlers it allows, so you can see the gap between intent and rules in one view.</p>
+<ol><li>Open the checker and enter the site root URL.</li><li>Read the per-crawler result. Look for crawlers that are allowed by <code>*</code> but blocked by a named group, or the reverse.</li><li>Compare the result with the firewall rules from step 3. A crawler allowed in <code>robots.txt</code> and blocked at the edge is still blocked.</li><li>Fix the rules, then re-run the <code>curl</code> check from step 1 to confirm the response changed.</li></ol>
+<p>For the wider picture, read <a href="/what-is-agent-readiness/">What agent readiness means for a website</a> and <a href="/why-ai-agents-cannot-read-your-site/">Why AI agents cannot read your site</a>. The first explains how access fits into the full chain, and the second lists the failure modes that look like access problems but are not.</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="should-i-allow-all-ai-crawlers">Should I allow all AI crawlers?</h3>
+<p>That is a business decision, not a technical one. Allowing them costs bandwidth and may expose content to summarization. Blocking them removes the chance that an agent recommends or quotes the page. Pick per crawler and write the reason down, so a later firewall change does not silently reverse it.</p>
+<h3 id="does-a-robotstxt-block-stop-ai-crawlers">Does a robots.txt block stop AI crawlers?</h3>
+<p>Only for crawlers that respect the file. It is a convention, not an access control. If a block must be enforced, apply it at the firewall or with an authenticated origin, and keep the <code>robots.txt</code> rule as a stated policy.</p>
+<h3 id="why-does-a-page-return-403-only-to-crawlers">Why does a page return 403 only to crawlers?</h3>
+<p>Because a protection layer matches on something other than the URL: missing browser headers, a datacenter IP, a TLS fingerprint, or a rate counter. Find the rule that fires and add an exception for the crawler, or serve the same content to all clients. When the page arrives but the facts differ, the cause is not access, and <a href="/why-ai-agent-sees-different-page/">why an AI agent sees a different page than your browser</a> covers it.</p>
+</article>
+<section class="hire-block" data-offer="audit">
+<p>If the question on this page is your own site, the AI readiness audit answers it with a measurement: eleven checks on up to ten pages, a score out of 100, the evidence behind every finding and a fix list in the order to work through it. It costs $149 once, the report arrives within 24 hours, and every check reads a public page, so no login changes hands.</p>
+<p class="hire-more"><a class="hire-link" href="https://hire.codered-engine.workers.dev/" rel="noopener">The AI readiness audit for one site, $149</a></p>
+</section>
+
+<p class="score-note">Run the same checks on your own site: <a href="https://freetools.codered-engine.workers.dev/score">the free AI-readiness score</a> reads one URL and returns a number out of 100, with one line of evidence per check and no signup.</p>
+<div class="notice"><strong>Check it with:</strong> <a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker" rel="noopener">AI crawler robots checker</a>. Browser tool that shows which AI crawlers a robots.txt allows.</div>
+<p class="meta hub-link">Prices, one real example and the honest limit: <a href="/website-audit-tools">the free website audit tools</a>.</p>
+
+<p class="meta">Where to go next: the <a href="https://hire.codered-engine.workers.dev/">$149 audit for one site</a>, <a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> for uptime and change monitoring, or the <a href="https://data.codered-engine.workers.dev/">Data API</a> for the index as JSON.</p>
+
+<p class="leaderboard-line">The leaderboard measured 60 well-known developer sites with eleven AI-readiness checks on 13 December 2026 — 56 got a score, the mean was 53.9 out of 100, and every row carries the time it was measured: <a href="https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard" rel="noopener">the AI readiness leaderboard</a>.</p>
+<aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">If you want this checked for you</h2>
+<p>Three dated checks of public sites sit on our proof page: <a href="https://audit-api.codered-engine.workers.dev/proof" rel="noopener">audit-api.codered-engine.workers.dev/proof</a>. Those sites are not customers, and every number there is the audit's own output.</p>
+<p>For your own site we write the same eleven checks by hand: a score out of 100, every finding with its evidence, and the fixes ordered by the points they win back. It costs $149 once, and the report arrives within 24 hours.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="https://audit-api.codered-engine.workers.dev/pricing" rel="noopener">See the $149 audit and what the report includes</a></p>
+<p class="audit-cta-free">Not ready to pay? <a href="https://tools.codered-engine.workers.dev/scan" rel="noopener">The free self-check</a> reads one page and names each check.</p>
+</aside>
+<section class="block"><h2>Keep reading</h2><ul class="product-list"><li><a href="/what-is-agent-readiness/">What agent readiness means for a website</a><p>Agent readiness is the set of signals that let an AI crawler or agent find, parse, trust and use a page. Here is what counts and what does not. <span class="tag">Agent readiness</span></p></li><li><a href="/why-ai-agents-cannot-read-your-site/">Why AI agents cannot read your site</a><p>Most failures are mundane: JavaScript-only content, a blocked crawler, a broken status code or a page that starts with a cookie wall. How to find the cause. <span class="tag">Agent readiness</span></p></li></ul></section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols"><div><h2>Apify Actors</h2><ul><li><a href="https://actorlanding.codered-engine.workers.dev/en/agentready-audit">AgentReady Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/site-health-audit">Site Health Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor">Website Uptime Monitor</a></li><li><a href="https://apify.com/codered_engine/email-auth-drift-monitor">DMARC Monitor</a></li><li><a href="https://apify.com/codered_engine/status-page-watch">Status Page Monitor</a></li><li><a href="https://apify.com/codered_engine/api-contract-drift-monitor">API Contract Drift Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/policy-change-watch">Policy Change Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/seo-regression-watch">SEO Regression Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/sitemap-broken-link-checker">Sitemap Broken Link Checker</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/feed-watch">Feed Watch</a></li></ul></div><div><h2>API and MCP</h2><ul><li><a href="https://audit-api.codered-engine.workers.dev/">AgentReady Audit API</a></li><li><a href="https://data.codered-engine.workers.dev/">Codered Data API</a></li><li><a href="https://agentready-mcp.codered-engine.workers.dev/mcp">AgentReady MCP server</a></li></ul></div><div><h2>Free tools</h2><ul><li><a href="https://freetools.codered-engine.workers.dev/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker">AI crawler robots checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/security-headers-grader">Security headers grader</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/sitemap-checker">Sitemap checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker">ChatGPT visibility checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker">Sitemap and schema checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker">AI agent task checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-readability-checker">AI readability checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/score">AI readiness score</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare">Competitor AI readiness compare</a></li><li><a href="https://tools.codered-engine.workers.dev/robots-txt-generator">robots.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/llms-txt-generator">llms.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/json-ld-generator">JSON-LD generator</a></li><li><a href="https://tools.codered-engine.workers.dev/security-headers">Security headers builder</a></li><li><a href="https://tools.codered-engine.workers.dev/sitemap-checker">Sitemap checker</a></li><li><a href="https://tools.codered-engine.workers.dev/mcp-checker">MCP checker</a></li><li><a href="https://tools.codered-engine.workers.dev/feed-preview">Feed preview</a></li><li><a href="https://tools.codered-engine.workers.dev/uptime-badge">Uptime badge</a></li><li><a href="https://tools.codered-engine.workers.dev/agent-readiness">Agent readiness checker</a></li><li><a href="https://agentready.codered-engine.workers.dev/">AgentReady site</a></li></ul></div><div><h2>Monitoring</h2><ul><li><a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a></li></ul></div></div>
+    <p>No ads. No tracking. No cookies. No newsletter.</p>
+    <p>CodeRed Engineering builds agent-facing audit tools. <a href="/ai.txt">ai.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/rss.xml">RSS</a></p>
+  </div>
+</footer>
+</body>
+</html>

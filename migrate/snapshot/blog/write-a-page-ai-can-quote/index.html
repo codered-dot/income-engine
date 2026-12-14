@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to write a page that an AI assistant can quote correctly · CodeRed Engineering Blog</title>
+<meta name="description" content="Six habits that keep a sentence whole when a reader lifts it: a named subject, one claim, a number with its unit and date, and a visible scope. With before-and-after examples.">
+<link rel="canonical" href="https://blog.codered-engine.workers.dev/write-a-page-ai-can-quote/">
+
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CodeRed Engineering Blog">
+<meta property="og:title" content="How to write a page that an AI assistant can quote correctly · CodeRed Engineering Blog">
+<meta property="og:description" content="Six habits that keep a sentence whole when a reader lifts it: a named subject, one claim, a number with its unit and date, and a visible scope. With before-and-after examples.">
+<meta property="og:url" content="https://blog.codered-engine.workers.dev/write-a-page-ai-can-quote/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="How to write a page that an AI assistant can quote correctly · CodeRed Engineering Blog">
+<meta name="twitter:description" content="Six habits that keep a sentence whole when a reader lifts it: a named subject, one claim, a number with its unit and date, and a visible scope. With before-and-after examples.">
+<link rel="alternate" type="application/rss+xml" title="CodeRed Engineering Blog (EN)" href="/rss.xml">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://blog.codered-engine.workers.dev/write-a-page-ai-can-quote/#article","headline":"How to write a page that an AI assistant can quote correctly","name":"How to write a page that an AI assistant can quote correctly","description":"Six habits that keep a sentence whole when a reader lifts it: a named subject, one claim, a number with its unit and date, and a visible scope. With before-and-after examples.","datePublished":"2026-12-13T09:00:00+00:00","dateModified":"2026-12-13T09:00:00+00:00","inLanguage":"en","isAccessibleForFree":true,"mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.codered-engine.workers.dev/write-a-page-ai-can-quote/"},"url":"https://blog.codered-engine.workers.dev/write-a-page-ai-can-quote/","articleSection":"Structured data","author":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"},"publisher":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blog.codered-engine.workers.dev/"},{"@type":"ListItem","position":2,"name":"Structured data","item":"https://blog.codered-engine.workers.dev/topic/structured-data/"},{"@type":"ListItem","position":3,"name":"How to write a page that an AI assistant can quote correctly","item":"https://blog.codered-engine.workers.dev/write-a-page-ai-can-quote/"}]},{"@type":"FAQPage","@id":"https://blog.codered-engine.workers.dev/write-a-page-ai-can-quote/#faq","mainEntity":[{"@type":"Question","name":"Does structured data make an assistant quote my page?","acceptedAnswer":{"@type":"Answer","text":"No vendor documents that, and we have seen no evidence of it. JSON-LD gives a parser typed facts that match the page. The sentence an assistant quotes still has to exist in the text."}},{"@type":"Question","name":"Should I write short sentences for machines?","acceptedAnswer":{"@type":"Answer","text":"Write short sentences for readers. A sentence that names its subject and carries one claim is easier for a person to scan and easier to lift without context. The two goals point the same way, and a page written for a machine alone reads badly to the customer."}},{"@type":"Question","name":"Can an assistant quote a page behind a login?","acceptedAnswer":{"@type":"Answer","text":"Only if it can reach the page. A login wall, a consent gate or a bot challenge stops the fetch, and no wording helps after that. Make the page fetchable first. Why AI agents cannot read your site lists the ways that fetch fails."}}]}]}</script>
+<meta property="article:published_time" content="2026-12-13">
+<meta property="article:section" content="Structured data">
+<style>
+:root{--ink:#17181c;--muted:#5c6068;--line:#e2e3e7;--bg:#fdfdfc;--panel:#f5f5f3;--accent:#1b4d3e;--accent-soft:#e7efeb;--warn:#7a3b12}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-serif,Georgia,"Times New Roman",serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem .75rem;z-index:9}
+header.site{border-bottom:1px solid var(--line);background:var(--bg)}
+header.site .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;padding-top:.9rem;padding-bottom:.9rem}
+.brand{font:600 1.05rem/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+nav.top{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font:500 .9rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+nav.top a{color:var(--muted);text-decoration:none;padding:.15rem 0}
+nav.top a:hover{color:var(--accent);text-decoration:underline}
+main{padding:2.25rem 0 3rem}
+h1,h2,h3{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.015em}
+h1{font-size:2.05rem;margin:.2rem 0 .9rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem}
+h3{font-size:1.05rem;margin:1.7rem 0 .4rem}
+p{margin:0 0 1rem}
+.crumbs{font:500 .82rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.25rem}
+.crumbs a{color:var(--muted)}
+.meta{font:500 .85rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.4rem}
+.lead{font-size:1.12rem;line-height:1.6;color:#2b2d33;border-left:3px solid var(--accent);padding-left:1rem;margin-bottom:1.75rem}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;margin:0 0 2rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 .55rem}
+.toc ol{margin:0;padding-left:1.15rem}
+.toc li{margin:.28rem 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article pre{background:#1d1f24;color:#eef0f2;border-radius:8px;padding:1rem 1.1rem;overflow-x:auto;font:0.83rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+article code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);padding:.1em .3em;border-radius:4px}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:1.5rem 0;padding:.2rem 1rem;border-left:3px solid var(--line);color:#3a3d44}
+article .table-wrap{overflow-x:auto;margin:1.6rem 0}
+article table{border-collapse:collapse;width:100%;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif}
+article th,article td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+article thead th{background:var(--panel);font-weight:650}
+article tbody tr:nth-child(even){background:#fafaf8}
+article ul,article ol{padding-left:1.3rem;margin:0 0 1.1rem}
+article li{margin:.3rem 0}
+section.block{margin:3.2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line)}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:1.1rem}
+.cards li{margin:0}
+.card-link{display:block;padding:.95rem 1.05rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff}
+.card-link:hover{border-color:#c9cdd3;background:var(--panel)}
+.card-kicker{display:block;font:600 .72rem/1.4 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem}
+.card-title{display:block;font:650 1.02rem/1.35 ui-sans-serif,system-ui,sans-serif;color:var(--ink);margin-bottom:.25rem}
+.card-text{display:block;font-size:.92rem;color:var(--muted);line-height:1.5}
+.hero h1{margin-top:0}
+.hero p{font-size:1.1rem;color:#33363d;max-width:38rem}
+.pill-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.4rem 0 0;padding:0;list-style:none}
+.pill-row a{font:600 .8rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.45rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#fff}
+.pill-row a:hover{color:var(--accent);border-color:#c9cdd3}
+.product-list{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+.product-list li{border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.product-list a{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;text-decoration:none}
+.product-list p{margin:.15rem 0 0;font-size:.9rem;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--panel);padding:2rem 0;font:0.88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+footer.site h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 .5rem;color:#494c53}
+footer.site ul{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+footer.site a{color:#40434a}
+footer.site .cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.tag{display:inline-block;font:600 .72rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.3rem .55rem;margin-right:.35rem}
+.notice{background:var(--accent-soft);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;font-size:.95rem}
+.score-note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:.8rem 1rem;margin:1.6rem 0 0;font:400 .95rem/1.55 ui-sans-serif,system-ui,sans-serif}
+.affiliate{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;background:#fff;font-size:.95rem}
+.affiliate h2{font-size:1.02rem;margin:0 0 .4rem}
+.affiliate-note{font:500 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin:0 0 .6rem}
+.affiliate p{margin:0 0 .7rem}
+.affiliate p:last-child{margin-bottom:0}
+.affiliate-cta{display:inline-block;font:600 .85rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.55rem .8rem;border:1px solid var(--accent);border-radius:6px;color:var(--accent);background:#fff}
+.affiliate-cta:hover{background:var(--accent);color:#fff}
+.leaderboard-line{font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:.75rem .95rem;margin:2rem 0 0}
+.leaderboard-line a{font-weight:600}
+.hire-block{margin:2.2rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--line);max-width:46rem;font:400 .95rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33}
+.hire-block p{margin:0 0 .55rem}
+.hire-block .hire-more{margin:0}
+.hire-block .hire-link{font-weight:600}
+.audit-cta{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:1rem 1.15rem;margin:2.6rem 0 0;background:#fff;font:400 .95rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.audit-cta h2{font:650 1.05rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 .55rem}
+.audit-cta p{margin:0 0 .65rem}
+.audit-cta p:last-child{margin-bottom:0}
+.audit-cta .audit-cta-links{margin:1rem 0 .7rem}
+.audit-cta .audit-cta-buy{display:inline-block;font:600 .9rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.62rem .9rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff}
+.audit-cta .audit-cta-buy:hover{background:#14392e}
+.audit-cta .audit-cta-free{font-size:.88rem;color:var(--muted)}
+.report-figure{margin:1.4rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.report-figure svg{display:block;width:100%;height:auto;max-width:40rem}
+.report-figure figcaption{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:.6rem}
+.data-table{width:100%;border-collapse:collapse;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif;margin:1.2rem 0}
+.data-table caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .45rem}
+.data-table th,.data-table td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.data-table thead th{background:var(--panel);font-weight:650}
+.data-table tbody tr:nth-child(even){background:#fafaf8}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.cite{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:1rem 1.15rem;margin:1.2rem 0 .7rem}
+.cite p{margin:0}
+.cite-line{font:500 .88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:#2b2d33}
+.licence{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+@media (max-width:520px){h1{font-size:1.7rem}body{font-size:16px}.lead{font-size:1.03rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">CodeRed Engineering</a>
+    <nav class="top" aria-label="Main">
+      <a href="/topics/">Topics</a>
+      <a href="/products/">Products</a>
+      <a href="/">All articles</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/de/" hreflang="de" lang="de">Deutsch</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/topic/structured-data/">Structured data</a></p>
+<h1>How to write a page that an AI assistant can quote correctly</h1>
+<p class="meta"><time datetime="2026-12-13">December 13, 2026</time> · 5 min read · JSON-LD checker</p>
+<p class="lead">A page is easy for an AI assistant to quote when each key sentence stands on its own: it names its subject, makes one claim, gives the number, the unit and the date, and sits under a heading that says what the claim is about. You do not need a special format to be quotable. You need text that keeps its meaning when a reader lifts one sentence out of the page.</p>
+<nav class="toc" aria-labelledby="toc-heading">
+<h2 id="toc-heading">On this page</h2>
+<ol><li><a href="#what-a-quotable-sentence-contains">What a quotable sentence contains</a></li><li><a href="#put-the-answer-in-the-first-paragraph">Put the answer in the first paragraph</a></li><li><a href="#write-numbers-so-they-survive-the-copy">Write numbers so they survive the copy</a></li><li><a href="#keep-the-facts-in-the-html-and-copy-them-into-json-ld">Keep the facts in the HTML, and copy them into JSON-LD</a></li><li><a href="#make-the-page-easy-to-keep-not-only-easy-to-read">Make the page easy to keep, not only easy to read</a></li><li><a href="#how-to-do-it-with-the-json-ld-checker">How to do it with the JSON-LD checker</a></li><li><a href="#faq">FAQ</a></li></ol>
+</nav>
+<article class="article-body">
+<h2 id="what-a-quotable-sentence-contains">What a quotable sentence contains</h2>
+<p>A quote is a sentence without its neighbours. If the meaning depends on the paragraph above, the sentence survives the copy and loses the point. Six habits carry most of the work.</p>
+<div class="table-wrap"><table><thead><tr><th>Habit</th><th>Weak</th><th>Strong</th></tr></thead><tbody><tr><td>Name the subject</td><td>It costs $149 and takes one day.</td><td>The CodeRed audit costs $149 and the report arrives within 24 hours.</td></tr><tr><td>One claim per sentence</td><td>The file is optional, it has no permission rules, and a missing file costs nothing, which surprises people.</td><td>An llms.txt file is optional. It grants no permission. A missing file costs nothing.</td></tr><tr><td>Number, unit, date</td><td>The re-check happens soon after.</td><td>A report paid on 13 December 2026 gets its re-check by 20 December 2026.</td></tr><tr><td>Define, then explain</td><td>That is why the crawler stops.</td><td>Cloaking is serving different facts to a crawler than to a visitor. A crawler that receives a different page stops trusting the site.</td></tr><tr><td>Say the scope</td><td>Most sites fail this check.</td><td>Of the 167 home pages our index scored on 11 December 2026, all 167 failed the sitemap check.</td></tr><tr><td>Keep the date visible</td><td>(no date on the page)</td><td>Checked 13 December 2026.</td></tr></tbody></table></div>
+<p>The right column is not shorter or more technical. It is more liftable.</p>
+<h2 id="put-the-answer-in-the-first-paragraph">Put the answer in the first paragraph</h2>
+<p>An assistant that reads a page has to decide what the page is about before it can quote it. A first paragraph that answers the question gives it a sentence to use. A first paragraph that introduces the topic gives it nothing.</p>
+<p>Compare:</p>
+<ul><li>&quot;In this article we look at llms.txt and why it matters for AI search.&quot;</li><li>&quot;An llms.txt file is optional. No search engine requires it, and a missing file costs nothing.&quot;</li></ul>
+<p>The second version can be quoted as it stands. The first cannot, because it describes the article instead of answering the question.</p>
+<p>The same rule applies to every section. Open with the claim, then give the evidence, then the exception. A reader who stops after one sentence should still have the answer.</p>
+<h2 id="write-numbers-so-they-survive-the-copy">Write numbers so they survive the copy</h2>
+<p>A number without a unit, a date and a scope is a rumour. &quot;Most sites fail the sitemap check&quot; is not checkable; &quot;all 167 home pages scored on 11 December 2026 failed the sitemap check&quot; is, because the table is published in <a href="/state-of-ai-readiness-december-2026/">the December 2026 report</a>.</p>
+<p>Three habits make a number usable:</p>
+<ol><li><strong>Unit and currency.</strong> Write <code>$149</code>, <code>24 hours</code>, <code>50,000 URLs</code>, not &quot;a low price&quot;, &quot;fast&quot; or &quot;a lot&quot;.</li><li><strong>Date.</strong> Put the date next to the figure, in the text, not only in a metadata field. A quote that carries the date stays true after the number changes.</li><li><strong>Scope.</strong> Say what was measured and on how many items. One page, 167 pages, one run, a daily series: each one is a different claim.</li></ol>
+<p>This is the rule we apply to our own pages. The <a href="https://freetools.codered-engine.workers.dev/score">free AI-readiness score</a> reports a number out of 100 for one URL, and the result names the checks behind it, so the number can be repeated with its context.</p>
+<h2 id="keep-the-facts-in-the-html-and-copy-them-into-json-ld">Keep the facts in the HTML, and copy them into JSON-LD</h2>
+<p>An assistant can quote text it can fetch. Facts that exist only in JSON-LD are claims without a visible source, and facts that exist only in an image cannot be copied at all.</p>
+<p>The order that works:</p>
+<ol><li>Write the fact once, in a sentence, in the HTML.</li><li>Repeat the same value in JSON-LD: <code>headline</code>, <code>datePublished</code>, <code>price</code>, <code>name</code>, <code>address</code>.</li><li>Keep every value identical to the visible page. A price in the markup and another price in the text is a reason to quote neither.</li></ol>
+<p>Structured data does not make an assistant quote a page. It removes a reason not to, because the parser gets the same values the reader sees. The details are in <a href="/structured-data-for-agent-discovery/">structured data that helps agents understand a page</a>.</p>
+<h2 id="make-the-page-easy-to-keep-not-only-easy-to-read">Make the page easy to keep, not only easy to read</h2>
+<p>An assistant that quotes a page usually links to it. A stable URL with a visible date is easier to cite than a page that moves.</p>
+<ul><li>One canonical URL per page, and redirects that point at it.</li><li>A visible publication date and, when the page changes, an updated date.</li><li>Headings that name the subject, so a section can be quoted with its label.</li><li>A table for comparison, because a row keeps its header when it is extracted.</li></ul>
+<p>Tables are the most underused tool on a normal content page. A comparison written as five paragraphs becomes five strings; the same comparison as a table keeps the row and the column with it.</p>
+<h2 id="how-to-do-it-with-the-json-ld-checker">How to do it with the JSON-LD checker</h2>
+<p>The <a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a> parses every structured-data block on a URL and reports the fields it could not read.</p>
+<ol><li>Paste the page URL and run the check.</li><li>Read the parsed nodes. If a block does not parse, fix the syntax before you change any value.</li><li>Compare three values with the visible page: the headline, the date and the entity name.</li><li>Correct the HTML first, then the markup. A block that is right and a page that is wrong is still a wrong page.</li><li>Run the checker again after the deploy, because a template change can drop the block.</li></ol>
+<p>The markup side of the same job is in <a href="/semantic-html-for-ai-agents/">semantic HTML that AI agents can actually use</a>. If the page never reaches the assistant at all, the cause is earlier, and <a href="/why-ai-agent-sees-different-page/">why an AI agent sees a different page than your browser</a> covers it.</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="does-structured-data-make-an-assistant-quote-my-page">Does structured data make an assistant quote my page?</h3>
+<p>No vendor documents that, and we have seen no evidence of it. JSON-LD gives a parser typed facts that match the page. The sentence an assistant quotes still has to exist in the text.</p>
+<h3 id="should-i-write-short-sentences-for-machines">Should I write short sentences for machines?</h3>
+<p>Write short sentences for readers. A sentence that names its subject and carries one claim is easier for a person to scan and easier to lift without context. The two goals point the same way, and a page written for a machine alone reads badly to the customer.</p>
+<h3 id="can-an-assistant-quote-a-page-behind-a-login">Can an assistant quote a page behind a login?</h3>
+<p>Only if it can reach the page. A login wall, a consent gate or a bot challenge stops the fetch, and no wording helps after that. Make the page fetchable first. <a href="/why-ai-agents-cannot-read-your-site/">Why AI agents cannot read your site</a> lists the ways that fetch fails.</p>
+</article>
+<section class="hire-block" data-offer="audit">
+<p>If the question on this page is your own site, the AI readiness audit answers it with a measurement: eleven checks on up to ten pages, a score out of 100, the evidence behind every finding and a fix list in the order to work through it. It costs $149 once, the report arrives within 24 hours, and every check reads a public page, so no login changes hands.</p>
+<p class="hire-more"><a class="hire-link" href="https://hire.codered-engine.workers.dev/" rel="noopener">The AI readiness audit for one site, $149</a></p>
+</section>
+
+
+<div class="notice"><strong>Check it with:</strong> <a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker" rel="noopener">JSON-LD checker</a>. Browser tool that parses JSON-LD blocks and reports invalid fields.</div>
+<p class="meta hub-link">Prices, one real example and the honest limit: <a href="/website-audit-tools">the free website audit tools</a>.</p>
+
+<p class="meta">Where to go next: the <a href="https://hire.codered-engine.workers.dev/">$149 audit for one site</a>, <a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> for uptime and change monitoring, or the <a href="https://data.codered-engine.workers.dev/">Data API</a> for the index as JSON.</p>
+
+<p class="leaderboard-line">The leaderboard measured 60 well-known developer sites with eleven AI-readiness checks on 13 December 2026 — 56 got a score, the mean was 53.9 out of 100, and every row carries the time it was measured: <a href="https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard" rel="noopener">the AI readiness leaderboard</a>.</p>
+<aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">If you want this checked for you</h2>
+<p>Three dated checks of public sites sit on our proof page: <a href="https://audit-api.codered-engine.workers.dev/proof" rel="noopener">audit-api.codered-engine.workers.dev/proof</a>. Those sites are not customers, and every number there is the audit's own output.</p>
+<p>For your own site we write the same eleven checks by hand: a score out of 100, every finding with its evidence, and the fixes ordered by the points they win back. It costs $149 once, and the report arrives within 24 hours.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="https://audit-api.codered-engine.workers.dev/pricing" rel="noopener">See the $149 audit and what the report includes</a></p>
+<p class="audit-cta-free">Not ready to pay? <a href="https://tools.codered-engine.workers.dev/scan" rel="noopener">The free self-check</a> reads one page and names each check.</p>
+</aside>
+<section class="block"><h2>Keep reading</h2><ul class="product-list"><li><a href="/why-ai-agent-sees-different-page/">Why an AI agent sees a different page than your browser</a><p>A bot challenge, an A/B test, a consent wall, a geo rule, a cache variant or a client-side render can answer a crawler with different bytes. How to find which one, with two requests and one hash. <span class="tag">Agent readiness</span></p></li><li><a href="/semantic-html-for-ai-agents/">Semantic HTML that AI agents can actually use</a><p>Landmarks, headings, lists and real links carry meaning that a parser can keep. A practical pass over the markup agents depend on. <span class="tag">Agent readiness</span></p></li></ul></section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols"><div><h2>Apify Actors</h2><ul><li><a href="https://actorlanding.codered-engine.workers.dev/en/agentready-audit">AgentReady Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/site-health-audit">Site Health Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor">Website Uptime Monitor</a></li><li><a href="https://apify.com/codered_engine/email-auth-drift-monitor">DMARC Monitor</a></li><li><a href="https://apify.com/codered_engine/status-page-watch">Status Page Monitor</a></li><li><a href="https://apify.com/codered_engine/api-contract-drift-monitor">API Contract Drift Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/policy-change-watch">Policy Change Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/seo-regression-watch">SEO Regression Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/sitemap-broken-link-checker">Sitemap Broken Link Checker</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/feed-watch">Feed Watch</a></li></ul></div><div><h2>API and MCP</h2><ul><li><a href="https://audit-api.codered-engine.workers.dev/">AgentReady Audit API</a></li><li><a href="https://data.codered-engine.workers.dev/">Codered Data API</a></li><li><a href="https://agentready-mcp.codered-engine.workers.dev/mcp">AgentReady MCP server</a></li></ul></div><div><h2>Free tools</h2><ul><li><a href="https://freetools.codered-engine.workers.dev/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker">AI crawler robots checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/security-headers-grader">Security headers grader</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/sitemap-checker">Sitemap checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker">ChatGPT visibility checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker">Sitemap and schema checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker">AI agent task checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-readability-checker">AI readability checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/score">AI readiness score</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare">Competitor AI readiness compare</a></li><li><a href="https://tools.codered-engine.workers.dev/robots-txt-generator">robots.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/llms-txt-generator">llms.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/json-ld-generator">JSON-LD generator</a></li><li><a href="https://tools.codered-engine.workers.dev/security-headers">Security headers builder</a></li><li><a href="https://tools.codered-engine.workers.dev/sitemap-checker">Sitemap checker</a></li><li><a href="https://tools.codered-engine.workers.dev/mcp-checker">MCP checker</a></li><li><a href="https://tools.codered-engine.workers.dev/feed-preview">Feed preview</a></li><li><a href="https://tools.codered-engine.workers.dev/uptime-badge">Uptime badge</a></li><li><a href="https://tools.codered-engine.workers.dev/agent-readiness">Agent readiness checker</a></li><li><a href="https://agentready.codered-engine.workers.dev/">AgentReady site</a></li></ul></div><div><h2>Monitoring</h2><ul><li><a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a></li></ul></div></div>
+    <p>No ads. No tracking. No cookies. No newsletter.</p>
+    <p>CodeRed Engineering builds agent-facing audit tools. <a href="/ai.txt">ai.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/rss.xml">RSS</a></p>
+  </div>
+</footer>
+</body>
+</html>

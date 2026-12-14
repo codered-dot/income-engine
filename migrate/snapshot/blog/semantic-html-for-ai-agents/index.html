@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semantic HTML that AI agents can actually use · CodeRed Engineering Blog</title>
+<meta name="description" content="Landmarks, headings, lists and real links carry meaning that a parser can keep. A practical pass over the markup agents depend on.">
+<link rel="canonical" href="https://blog.codered-engine.workers.dev/semantic-html-for-ai-agents/">
+
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CodeRed Engineering Blog">
+<meta property="og:title" content="Semantic HTML that AI agents can actually use · CodeRed Engineering Blog">
+<meta property="og:description" content="Landmarks, headings, lists and real links carry meaning that a parser can keep. A practical pass over the markup agents depend on.">
+<meta property="og:url" content="https://blog.codered-engine.workers.dev/semantic-html-for-ai-agents/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Semantic HTML that AI agents can actually use · CodeRed Engineering Blog">
+<meta name="twitter:description" content="Landmarks, headings, lists and real links carry meaning that a parser can keep. A practical pass over the markup agents depend on.">
+<link rel="alternate" type="application/rss+xml" title="CodeRed Engineering Blog (EN)" href="/rss.xml">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://blog.codered-engine.workers.dev/semantic-html-for-ai-agents/#article","headline":"Semantic HTML that AI agents can actually use","name":"Semantic HTML that AI agents can actually use","description":"Landmarks, headings, lists and real links carry meaning that a parser can keep. A practical pass over the markup agents depend on.","datePublished":"2026-11-08T09:00:00+00:00","dateModified":"2026-11-08T09:00:00+00:00","inLanguage":"en","isAccessibleForFree":true,"mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.codered-engine.workers.dev/semantic-html-for-ai-agents/"},"url":"https://blog.codered-engine.workers.dev/semantic-html-for-ai-agents/","articleSection":"Agent readiness","author":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"},"publisher":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blog.codered-engine.workers.dev/"},{"@type":"ListItem","position":2,"name":"Agent readiness","item":"https://blog.codered-engine.workers.dev/topic/agent-readiness/"},{"@type":"ListItem","position":3,"name":"Semantic HTML that AI agents can actually use","item":"https://blog.codered-engine.workers.dev/semantic-html-for-ai-agents/"}]},{"@type":"FAQPage","@id":"https://blog.codered-engine.workers.dev/semantic-html-for-ai-agents/#faq","mainEntity":[{"@type":"Question","name":"Does semantic HTML change how the page looks?","acceptedAnswer":{"@type":"Answer","text":"No. The elements carry meaning; CSS decides appearance. Swapping a \u003cdiv> for \u003cmain> or a clickable div for an anchor needs a small style check, but the layout does not change by itself."}},{"@type":"Question","name":"Are ARIA attributes a substitute for semantic elements?","acceptedAnswer":{"@type":"Answer","text":"No. Native elements have behaviour and meaning that ARIA only describes. Use \u003cbutton>, \u003cnav>, \u003cmain> and real headings first. Add ARIA when a custom widget genuinely has no native equivalent."}},{"@type":"Question","name":"Can a page be agent-ready without perfect HTML?","acceptedAnswer":{"@type":"Answer","text":"Yes. Many pages work well with a few flaws. The problems that matter most are missing main content in the response, a missing outline and links that are not links. Fix those first, then the smaller issues."}}]}]}</script>
+<meta property="article:published_time" content="2026-11-08">
+<meta property="article:section" content="Agent readiness">
+<style>
+:root{--ink:#17181c;--muted:#5c6068;--line:#e2e3e7;--bg:#fdfdfc;--panel:#f5f5f3;--accent:#1b4d3e;--accent-soft:#e7efeb;--warn:#7a3b12}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-serif,Georgia,"Times New Roman",serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem .75rem;z-index:9}
+header.site{border-bottom:1px solid var(--line);background:var(--bg)}
+header.site .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;padding-top:.9rem;padding-bottom:.9rem}
+.brand{font:600 1.05rem/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+nav.top{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font:500 .9rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+nav.top a{color:var(--muted);text-decoration:none;padding:.15rem 0}
+nav.top a:hover{color:var(--accent);text-decoration:underline}
+main{padding:2.25rem 0 3rem}
+h1,h2,h3{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.015em}
+h1{font-size:2.05rem;margin:.2rem 0 .9rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem}
+h3{font-size:1.05rem;margin:1.7rem 0 .4rem}
+p{margin:0 0 1rem}
+.crumbs{font:500 .82rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.25rem}
+.crumbs a{color:var(--muted)}
+.meta{font:500 .85rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.4rem}
+.lead{font-size:1.12rem;line-height:1.6;color:#2b2d33;border-left:3px solid var(--accent);padding-left:1rem;margin-bottom:1.75rem}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;margin:0 0 2rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 .55rem}
+.toc ol{margin:0;padding-left:1.15rem}
+.toc li{margin:.28rem 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article pre{background:#1d1f24;color:#eef0f2;border-radius:8px;padding:1rem 1.1rem;overflow-x:auto;font:0.83rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+article code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);padding:.1em .3em;border-radius:4px}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:1.5rem 0;padding:.2rem 1rem;border-left:3px solid var(--line);color:#3a3d44}
+article .table-wrap{overflow-x:auto;margin:1.6rem 0}
+article table{border-collapse:collapse;width:100%;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif}
+article th,article td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+article thead th{background:var(--panel);font-weight:650}
+article tbody tr:nth-child(even){background:#fafaf8}
+article ul,article ol{padding-left:1.3rem;margin:0 0 1.1rem}
+article li{margin:.3rem 0}
+section.block{margin:3.2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line)}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:1.1rem}
+.cards li{margin:0}
+.card-link{display:block;padding:.95rem 1.05rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff}
+.card-link:hover{border-color:#c9cdd3;background:var(--panel)}
+.card-kicker{display:block;font:600 .72rem/1.4 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem}
+.card-title{display:block;font:650 1.02rem/1.35 ui-sans-serif,system-ui,sans-serif;color:var(--ink);margin-bottom:.25rem}
+.card-text{display:block;font-size:.92rem;color:var(--muted);line-height:1.5}
+.hero h1{margin-top:0}
+.hero p{font-size:1.1rem;color:#33363d;max-width:38rem}
+.pill-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.4rem 0 0;padding:0;list-style:none}
+.pill-row a{font:600 .8rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.45rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#fff}
+.pill-row a:hover{color:var(--accent);border-color:#c9cdd3}
+.product-list{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+.product-list li{border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.product-list a{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;text-decoration:none}
+.product-list p{margin:.15rem 0 0;font-size:.9rem;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--panel);padding:2rem 0;font:0.88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+footer.site h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 .5rem;color:#494c53}
+footer.site ul{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+footer.site a{color:#40434a}
+footer.site .cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.tag{display:inline-block;font:600 .72rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.3rem .55rem;margin-right:.35rem}
+.notice{background:var(--accent-soft);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;font-size:.95rem}
+.score-note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:.8rem 1rem;margin:1.6rem 0 0;font:400 .95rem/1.55 ui-sans-serif,system-ui,sans-serif}
+.affiliate{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;background:#fff;font-size:.95rem}
+.affiliate h2{font-size:1.02rem;margin:0 0 .4rem}
+.affiliate-note{font:500 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin:0 0 .6rem}
+.affiliate p{margin:0 0 .7rem}
+.affiliate p:last-child{margin-bottom:0}
+.affiliate-cta{display:inline-block;font:600 .85rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.55rem .8rem;border:1px solid var(--accent);border-radius:6px;color:var(--accent);background:#fff}
+.affiliate-cta:hover{background:var(--accent);color:#fff}
+.leaderboard-line{font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:.75rem .95rem;margin:2rem 0 0}
+.leaderboard-line a{font-weight:600}
+.hire-block{margin:2.2rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--line);max-width:46rem;font:400 .95rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33}
+.hire-block p{margin:0 0 .55rem}
+.hire-block .hire-more{margin:0}
+.hire-block .hire-link{font-weight:600}
+.audit-cta{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:1rem 1.15rem;margin:2.6rem 0 0;background:#fff;font:400 .95rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.audit-cta h2{font:650 1.05rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 .55rem}
+.audit-cta p{margin:0 0 .65rem}
+.audit-cta p:last-child{margin-bottom:0}
+.audit-cta .audit-cta-links{margin:1rem 0 .7rem}
+.audit-cta .audit-cta-buy{display:inline-block;font:600 .9rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.62rem .9rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff}
+.audit-cta .audit-cta-buy:hover{background:#14392e}
+.audit-cta .audit-cta-free{font-size:.88rem;color:var(--muted)}
+.report-figure{margin:1.4rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.report-figure svg{display:block;width:100%;height:auto;max-width:40rem}
+.report-figure figcaption{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:.6rem}
+.data-table{width:100%;border-collapse:collapse;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif;margin:1.2rem 0}
+.data-table caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .45rem}
+.data-table th,.data-table td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.data-table thead th{background:var(--panel);font-weight:650}
+.data-table tbody tr:nth-child(even){background:#fafaf8}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.cite{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:1rem 1.15rem;margin:1.2rem 0 .7rem}
+.cite p{margin:0}
+.cite-line{font:500 .88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:#2b2d33}
+.licence{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+@media (max-width:520px){h1{font-size:1.7rem}body{font-size:16px}.lead{font-size:1.03rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">CodeRed Engineering</a>
+    <nav class="top" aria-label="Main">
+      <a href="/topics/">Topics</a>
+      <a href="/products/">Products</a>
+      <a href="/">All articles</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/de/" hreflang="de" lang="de">Deutsch</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/topic/agent-readiness/">Agent readiness</a></p>
+<h1>Semantic HTML that AI agents can actually use</h1>
+<p class="meta"><time datetime="2026-11-08">November 8, 2026</time> · 6 min read · Agent readiness checker</p>
+<p class="lead">A browser shows you a page. A parser shows an agent a tree. Semantic HTML is what keeps the second view close to the first: landmarks say which region is which, headings give the outline, lists keep items together, and real links say where they go. When those signals are missing, an agent has to guess, and guesses lose content.</p>
+<nav class="toc" aria-labelledby="toc-heading">
+<h2 id="toc-heading">On this page</h2>
+<ol><li><a href="#what-semantic-html-means-in-practice">What semantic HTML means in practice</a></li><li><a href="#why-agents-depend-on-it-more-than-browsers-do">Why agents depend on it more than browsers do</a></li><li><a href="#a-five-minute-markup-pass">A five-minute markup pass</a></li><li><a href="#patterns-that-look-fine-and-are-not">Patterns that look fine and are not</a></li><li><a href="#test-with-a-parser-not-a-screenshot">Test with a parser, not a screenshot</a></li><li><a href="#how-to-do-it-with-agent-readiness-checker">How to do it with Agent readiness checker</a></li><li><a href="#faq">FAQ</a></li></ol>
+</nav>
+<article class="article-body">
+<h2 id="what-semantic-html-means-in-practice">What semantic HTML means in practice</h2>
+<p>Semantic markup uses an element for what it is, not for how it looks. In practice that is a short list of choices made once per page:</p>
+<ul><li><code>&lt;main&gt;</code> wraps the content that exists for this URL. One per page.</li><li><code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;footer&gt;</code> and <code>&lt;aside&gt;</code> mark the regions around it. A <code>&lt;nav&gt;</code> inside the header is fine; a second nav for a table of contents is fine too.</li><li><code>&lt;article&gt;</code> holds a self-contained unit: a blog post, a card, a comment. <code>&lt;section&gt;</code> groups a heading and its content.</li><li><code>&lt;h1&gt;</code> to <code>&lt;h6&gt;</code> form the outline. One <code>&lt;h1&gt;</code> per page, no skipped levels that hide structure.</li><li><code>&lt;p&gt;</code> for paragraphs, <code>&lt;ul&gt;</code> and <code>&lt;ol&gt;</code> for lists, <code>&lt;blockquote&gt;</code> for quotes, <code>&lt;time datetime=&quot;...&quot;&gt;</code> for dates.</li><li><code>&lt;a href&gt;</code> for navigation, <code>&lt;button&gt;</code> for actions. An anchor with no <code>href</code> is not a link.</li><li><code>&lt;label&gt;</code> tied to its input, <code>&lt;table&gt;</code> with <code>&lt;th&gt;</code> for tabular data only.</li></ul>
+<p>Everything else is layout. A <code>&lt;div&gt;</code> is fine for layout, as long as the meaning is carried by the elements around it.</p>
+<h2 id="why-agents-depend-on-it-more-than-browsers-do">Why agents depend on it more than browsers do</h2>
+<p>A browser has CSS, a paint pipeline and a human who can see the result. A parser has none of that. Content extraction is largely a judgement about where the main text is, and that judgement uses tags, density and link ratios as evidence.</p>
+<ul><li><strong>Readability algorithms look for the container.</strong> A page whose article lives in <code>&lt;main&gt;</code> is easier to extract than the same text spread over eight siblings inside a <code>&lt;div id=&quot;page&quot;&gt;</code> with a sidebar inside it.</li><li><strong>Navigation is built from links.</strong> An agent that wants to go deeper follows <code>&lt;a href&gt;</code> values. A card implemented as a clickable <code>&lt;div&gt;</code> with a JavaScript handler is not a link; it is a dead end.</li><li><strong>Headings become the document outline.</strong> A page with no headings, or with every heading set at <code>h3</code> for visual size, gives a parser a flat blob. Summaries and quote selection work better against a real outline.</li><li><strong>Lists survive serialisation.</strong> A price table made of floated divs becomes an unordered set of strings. A <code>&lt;ul&gt;</code> with one item per row keeps the association.</li><li><strong>Accessible names help both readers.</strong> An icon button with <code>aria-label=&quot;Close dialog&quot;</code> is usable by a screen reader and clear to an agent. An icon with no accessible name is a mystery square.</li></ul>
+<p>This is why the accessible version of a page is usually the machine-readable version as well. Both need the same structural facts.</p>
+<h2 id="a-five-minute-markup-pass">A five-minute markup pass</h2>
+<p>Open the page source, not the rendered inspector, and check these items in order.</p>
+<p><strong>One <code>main</code>, one <code>h1</code>.</strong> Confirm the article is inside <code>&lt;main&gt;</code> and that the <code>h1</code> matches the page title.</p>
+<pre><code class="language-html">&lt;body&gt;
+  &lt;header&gt;
+    &lt;nav aria-label=&quot;Main&quot;&gt;
+      &lt;a href=&quot;/&quot;&gt;Home&lt;/a&gt;
+      &lt;a href=&quot;/docs/&quot;&gt;Docs&lt;/a&gt;
+    &lt;/nav&gt;
+  &lt;/header&gt;
+  &lt;main&gt;
+    &lt;article&gt;
+      &lt;h1&gt;Rotate an API key&lt;/h1&gt;
+      &lt;p&gt;...&lt;/p&gt;
+    &lt;/article&gt;
+  &lt;/main&gt;
+  &lt;footer&gt;...&lt;/footer&gt;
+&lt;/body&gt;</code></pre>
+<p><strong>Headings in order.</strong> Read the <code>h1</code>–<code>h6</code> tags as a list. If the sequence jumps from <code>h2</code> to <code>h4</code>, or if a heading is really a label (&quot;Free plan&quot;), change the element.</p>
+<p><strong>Real links.</strong> Search the source for <code>onclick</code> and for anchors without <code>href</code>. Each one should be a <code>&lt;button&gt;</code> or a real link. This matters most for navigation and for cards.</p>
+<p><strong>Descriptive anchor text.</strong> &quot;Read the pricing guide&quot; tells a parser what is on the other side. &quot;Click here&quot; and &quot;Read more&quot; do not, and a list of five &quot;Read more&quot; links is unusable without the surrounding card text.</p>
+<p><strong>Lists for lists.</strong> Steps, features, requirements and menu items belong in <code>&lt;ul&gt;</code> or <code>&lt;ol&gt;</code>. If the source has ten sibling <code>&lt;p&gt;</code> tags that begin with a dash, the parser sees ten paragraphs, not a list.</p>
+<p><strong>One source of order.</strong> The reading order should follow the DOM. If the visual order comes from CSS <code>order</code> or from a grid reflow, the text arrives in a different sequence than a person reads.</p>
+<h2 id="patterns-that-look-fine-and-are-not">Patterns that look fine and are not</h2>
+<p>Some habits break extraction in ways that a screenshot never shows.</p>
+<ul><li><strong>Clickable divs.</strong> Add a real <code>&lt;a&gt;</code> inside, or make the whole element an anchor. Keep the click handler if you like, but keep the link.</li><li><strong>Icon-only controls with no name.</strong> Add <code>aria-label</code>, or visually hidden text. A <code>&lt;button&gt;&lt;svg ...&gt;&lt;/svg&gt;&lt;/button&gt;</code> with no name is announced as &quot;button&quot;.</li><li><strong>Headings chosen by size.</strong> Use CSS to size text. Use heading levels to structure the document.</li><li><strong>ARIA instead of HTML.</strong> <code>&lt;div role=&quot;heading&quot; aria-level=&quot;2&quot;&gt;</code> works in some tools, but native elements work everywhere. ARIA should repair, not replace.</li><li><strong>A nav built from a <code>&lt;ul&gt;</code> of <code>&lt;li&gt;</code> with <code>role=&quot;presentation&quot;</code>.</strong> The roles remove the list semantics that were the point.</li><li><strong>Content inside <code>&lt;template&gt;</code>, <code>&lt;noscript&gt;</code> fallbacks or a modal that is always in the DOM.</strong> An extractor may keep hidden text out, or may pull it into the wrong section. Put the main text in the main flow.</li></ul>
+<p>None of these requires a redesign. They are edits to a handful of elements.</p>
+<h2 id="test-with-a-parser-not-a-screenshot">Test with a parser, not a screenshot</h2>
+<p>Two cheap checks catch most of it.</p>
+<pre><code class="language-bash">curl -sS https://example.com/page | grep -oE '&lt;(main|article|h1|h2|nav|ul|a )[^&gt;]*&gt;' | head -40
+curl -sS https://example.com/page | sed 's/&lt;[^&gt;]*&gt;/ /g' | tr -s ' \n' ' \n' | head -60</code></pre>
+<p>The first shows whether the semantic elements exist in the payload. The second shows what is left when the tags are removed: if that text reads as a coherent article, an extractor will probably do well. If it starts with a cookie banner, a menu and a newsletter box, the main content is buried.</p>
+<p>A screen reader pass adds the other half: tab through the page and confirm that the focus order matches the reading order and that each control has a name.</p>
+<p>The <a href="https://tools.codered-engine.workers.dev/agent-readiness">Agent readiness checker</a> runs the structural checks on one URL: headings, landmarks, link text, server-rendered text and structured data.</p>
+<p>The markup also decides whether one sentence can be lifted without its neighbours, and <a href="/write-a-page-ai-can-quote/">how to write a page an AI assistant can quote</a> covers that side of the same work.</p>
+<h2 id="how-to-do-it-with-agent-readiness-checker">How to do it with Agent readiness checker</h2>
+<ol><li>Open the <a href="https://tools.codered-engine.workers.dev/agent-readiness">Agent readiness checker</a> and enter the page URL.</li><li>Read the structural findings first. Fix anything about missing <code>main</code>, missing <code>h1</code>, skipped heading levels or anchors without <code>href</code>.</li><li>Re-run the checker after each batch of edits. Markup changes are cheap; a broken template is not.</li><li>If the page is part of a template, fix the template, not the single page. The same missing <code>main</code> usually appears on hundreds of URLs.</li></ol>
+<p>For the full chain around this work, start with <a href="/what-is-agent-readiness/">What agent readiness means for a website</a>. If the content is missing from the response entirely, the cause is usually outside the markup, and <a href="/why-ai-agents-cannot-read-your-site/">Why AI agents cannot read your site</a> lists those causes.</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="does-semantic-html-change-how-the-page-looks">Does semantic HTML change how the page looks?</h3>
+<p>No. The elements carry meaning; CSS decides appearance. Swapping a <code>&lt;div&gt;</code> for <code>&lt;main&gt;</code> or a clickable div for an anchor needs a small style check, but the layout does not change by itself.</p>
+<h3 id="are-aria-attributes-a-substitute-for-semantic-elements">Are ARIA attributes a substitute for semantic elements?</h3>
+<p>No. Native elements have behaviour and meaning that ARIA only describes. Use <code>&lt;button&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code> and real headings first. Add ARIA when a custom widget genuinely has no native equivalent.</p>
+<h3 id="can-a-page-be-agent-ready-without-perfect-html">Can a page be agent-ready without perfect HTML?</h3>
+<p>Yes. Many pages work well with a few flaws. The problems that matter most are missing main content in the response, a missing outline and links that are not links. Fix those first, then the smaller issues.</p>
+</article>
+<section class="hire-block" data-offer="audit">
+<p>If the question on this page is your own site, the AI readiness audit answers it with a measurement: eleven checks on up to ten pages, a score out of 100, the evidence behind every finding and a fix list in the order to work through it. It costs $149 once, the report arrives within 24 hours, and every check reads a public page, so no login changes hands.</p>
+<p class="hire-more"><a class="hire-link" href="https://hire.codered-engine.workers.dev/" rel="noopener">The AI readiness audit for one site, $149</a></p>
+</section>
+
+
+<div class="notice"><strong>Check it with:</strong> <a href="https://tools.codered-engine.workers.dev/agent-readiness" rel="noopener">Agent readiness checker</a>. Tool that checks a page for the signals agents need.</div>
+<p class="meta hub-link">Prices, one real example and the honest limit: <a href="/website-audit-tools">the free website audit tools</a>.</p>
+
+<p class="meta">Where to go next: the <a href="https://hire.codered-engine.workers.dev/">$149 audit for one site</a>, <a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> for uptime and change monitoring, or the <a href="https://data.codered-engine.workers.dev/">Data API</a> for the index as JSON.</p>
+
+<p class="leaderboard-line">The leaderboard measured 60 well-known developer sites with eleven AI-readiness checks on 13 December 2026 — 56 got a score, the mean was 53.9 out of 100, and every row carries the time it was measured: <a href="https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard" rel="noopener">the AI readiness leaderboard</a>.</p>
+<aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">If you want this checked for you</h2>
+<p>Three dated checks of public sites sit on our proof page: <a href="https://audit-api.codered-engine.workers.dev/proof" rel="noopener">audit-api.codered-engine.workers.dev/proof</a>. Those sites are not customers, and every number there is the audit's own output.</p>
+<p>For your own site we write the same eleven checks by hand: a score out of 100, every finding with its evidence, and the fixes ordered by the points they win back. It costs $149 once, and the report arrives within 24 hours.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="https://audit-api.codered-engine.workers.dev/pricing" rel="noopener">See the $149 audit and what the report includes</a></p>
+<p class="audit-cta-free">Not ready to pay? <a href="https://tools.codered-engine.workers.dev/scan" rel="noopener">The free self-check</a> reads one page and names each check.</p>
+</aside>
+<section class="block"><h2>Keep reading</h2><ul class="product-list"><li><a href="/what-is-agent-readiness/">What agent readiness means for a website</a><p>Agent readiness is the set of signals that let an AI crawler or agent find, parse, trust and use a page. Here is what counts and what does not. <span class="tag">Agent readiness</span></p></li><li><a href="/why-ai-agents-cannot-read-your-site/">Why AI agents cannot read your site</a><p>Most failures are mundane: JavaScript-only content, a blocked crawler, a broken status code or a page that starts with a cookie wall. How to find the cause. <span class="tag">Agent readiness</span></p></li></ul></section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols"><div><h2>Apify Actors</h2><ul><li><a href="https://actorlanding.codered-engine.workers.dev/en/agentready-audit">AgentReady Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/site-health-audit">Site Health Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor">Website Uptime Monitor</a></li><li><a href="https://apify.com/codered_engine/email-auth-drift-monitor">DMARC Monitor</a></li><li><a href="https://apify.com/codered_engine/status-page-watch">Status Page Monitor</a></li><li><a href="https://apify.com/codered_engine/api-contract-drift-monitor">API Contract Drift Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/policy-change-watch">Policy Change Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/seo-regression-watch">SEO Regression Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/sitemap-broken-link-checker">Sitemap Broken Link Checker</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/feed-watch">Feed Watch</a></li></ul></div><div><h2>API and MCP</h2><ul><li><a href="https://audit-api.codered-engine.workers.dev/">AgentReady Audit API</a></li><li><a href="https://data.codered-engine.workers.dev/">Codered Data API</a></li><li><a href="https://agentready-mcp.codered-engine.workers.dev/mcp">AgentReady MCP server</a></li></ul></div><div><h2>Free tools</h2><ul><li><a href="https://freetools.codered-engine.workers.dev/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker">AI crawler robots checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/security-headers-grader">Security headers grader</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/sitemap-checker">Sitemap checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker">ChatGPT visibility checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker">Sitemap and schema checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker">AI agent task checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-readability-checker">AI readability checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/score">AI readiness score</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare">Competitor AI readiness compare</a></li><li><a href="https://tools.codered-engine.workers.dev/robots-txt-generator">robots.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/llms-txt-generator">llms.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/json-ld-generator">JSON-LD generator</a></li><li><a href="https://tools.codered-engine.workers.dev/security-headers">Security headers builder</a></li><li><a href="https://tools.codered-engine.workers.dev/sitemap-checker">Sitemap checker</a></li><li><a href="https://tools.codered-engine.workers.dev/mcp-checker">MCP checker</a></li><li><a href="https://tools.codered-engine.workers.dev/feed-preview">Feed preview</a></li><li><a href="https://tools.codered-engine.workers.dev/uptime-badge">Uptime badge</a></li><li><a href="https://tools.codered-engine.workers.dev/agent-readiness">Agent readiness checker</a></li><li><a href="https://agentready.codered-engine.workers.dev/">AgentReady site</a></li></ul></div><div><h2>Monitoring</h2><ul><li><a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a></li></ul></div></div>
+    <p>No ads. No tracking. No cookies. No newsletter.</p>
+    <p>CodeRed Engineering builds agent-facing audit tools. <a href="/ai.txt">ai.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/rss.xml">RSS</a></p>
+  </div>
+</footer>
+</body>
+</html>

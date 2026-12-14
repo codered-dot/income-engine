@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A keyboard navigation audit you can finish · CodeRed Engineering Blog</title>
+<meta name="description" content="Tab through the page, watch focus, open every menu, close it with Escape and log what breaks. A test plan that needs no special hardware.">
+<link rel="canonical" href="https://blog.codered-engine.workers.dev/keyboard-navigation-audit/">
+
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CodeRed Engineering Blog">
+<meta property="og:title" content="A keyboard navigation audit you can finish · CodeRed Engineering Blog">
+<meta property="og:description" content="Tab through the page, watch focus, open every menu, close it with Escape and log what breaks. A test plan that needs no special hardware.">
+<meta property="og:url" content="https://blog.codered-engine.workers.dev/keyboard-navigation-audit/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="A keyboard navigation audit you can finish · CodeRed Engineering Blog">
+<meta name="twitter:description" content="Tab through the page, watch focus, open every menu, close it with Escape and log what breaks. A test plan that needs no special hardware.">
+<link rel="alternate" type="application/rss+xml" title="CodeRed Engineering Blog (EN)" href="/rss.xml">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://blog.codered-engine.workers.dev/keyboard-navigation-audit/#article","headline":"A keyboard navigation audit you can finish","name":"A keyboard navigation audit you can finish","description":"Tab through the page, watch focus, open every menu, close it with Escape and log what breaks. A test plan that needs no special hardware.","datePublished":"2026-11-27T09:00:00+00:00","dateModified":"2026-11-27T09:00:00+00:00","inLanguage":"en","isAccessibleForFree":true,"mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.codered-engine.workers.dev/keyboard-navigation-audit/"},"url":"https://blog.codered-engine.workers.dev/keyboard-navigation-audit/","articleSection":"Accessibility","author":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"},"publisher":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blog.codered-engine.workers.dev/"},{"@type":"ListItem","position":2,"name":"Accessibility","item":"https://blog.codered-engine.workers.dev/topic/accessibility/"},{"@type":"ListItem","position":3,"name":"A keyboard navigation audit you can finish","item":"https://blog.codered-engine.workers.dev/keyboard-navigation-audit/"}]},{"@type":"FAQPage","@id":"https://blog.codered-engine.workers.dev/keyboard-navigation-audit/#faq","mainEntity":[{"@type":"Question","name":"How long does a keyboard audit take?","acceptedAnswer":{"@type":"Answer","text":"About thirty minutes for a simple page and longer for a form-heavy template. The first pass on a new site is slower because every component is new. Later passes on the same templates are much faster."}},{"@type":"Question","name":"Do I need a screen reader too?","acceptedAnswer":{"@type":"Answer","text":"A keyboard pass finds focus and order problems. A screen reader adds announcements, reading order and form behaviour. Test with at least one screen reader, such as NVDA on Windows or VoiceOver on macOS, before calling a component done."}},{"@type":"Question","name":"Is a focus outline required by WCAG?","acceptedAnswer":{"@type":"Answer","text":"Yes. WCAG 2.2 requires a visible focus indicator for keyboard-operable components, and the indicator must be visible enough not to be missed. Removing the outline without a replacement fails the criterion."}}]}]}</script>
+<meta property="article:published_time" content="2026-11-27">
+<meta property="article:section" content="Accessibility">
+<style>
+:root{--ink:#17181c;--muted:#5c6068;--line:#e2e3e7;--bg:#fdfdfc;--panel:#f5f5f3;--accent:#1b4d3e;--accent-soft:#e7efeb;--warn:#7a3b12}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-serif,Georgia,"Times New Roman",serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem .75rem;z-index:9}
+header.site{border-bottom:1px solid var(--line);background:var(--bg)}
+header.site .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;padding-top:.9rem;padding-bottom:.9rem}
+.brand{font:600 1.05rem/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+nav.top{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font:500 .9rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+nav.top a{color:var(--muted);text-decoration:none;padding:.15rem 0}
+nav.top a:hover{color:var(--accent);text-decoration:underline}
+main{padding:2.25rem 0 3rem}
+h1,h2,h3{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.015em}
+h1{font-size:2.05rem;margin:.2rem 0 .9rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem}
+h3{font-size:1.05rem;margin:1.7rem 0 .4rem}
+p{margin:0 0 1rem}
+.crumbs{font:500 .82rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.25rem}
+.crumbs a{color:var(--muted)}
+.meta{font:500 .85rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.4rem}
+.lead{font-size:1.12rem;line-height:1.6;color:#2b2d33;border-left:3px solid var(--accent);padding-left:1rem;margin-bottom:1.75rem}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;margin:0 0 2rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 .55rem}
+.toc ol{margin:0;padding-left:1.15rem}
+.toc li{margin:.28rem 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article pre{background:#1d1f24;color:#eef0f2;border-radius:8px;padding:1rem 1.1rem;overflow-x:auto;font:0.83rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+article code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);padding:.1em .3em;border-radius:4px}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:1.5rem 0;padding:.2rem 1rem;border-left:3px solid var(--line);color:#3a3d44}
+article .table-wrap{overflow-x:auto;margin:1.6rem 0}
+article table{border-collapse:collapse;width:100%;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif}
+article th,article td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+article thead th{background:var(--panel);font-weight:650}
+article tbody tr:nth-child(even){background:#fafaf8}
+article ul,article ol{padding-left:1.3rem;margin:0 0 1.1rem}
+article li{margin:.3rem 0}
+section.block{margin:3.2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line)}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:1.1rem}
+.cards li{margin:0}
+.card-link{display:block;padding:.95rem 1.05rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff}
+.card-link:hover{border-color:#c9cdd3;background:var(--panel)}
+.card-kicker{display:block;font:600 .72rem/1.4 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem}
+.card-title{display:block;font:650 1.02rem/1.35 ui-sans-serif,system-ui,sans-serif;color:var(--ink);margin-bottom:.25rem}
+.card-text{display:block;font-size:.92rem;color:var(--muted);line-height:1.5}
+.hero h1{margin-top:0}
+.hero p{font-size:1.1rem;color:#33363d;max-width:38rem}
+.pill-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.4rem 0 0;padding:0;list-style:none}
+.pill-row a{font:600 .8rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.45rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#fff}
+.pill-row a:hover{color:var(--accent);border-color:#c9cdd3}
+.product-list{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+.product-list li{border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.product-list a{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;text-decoration:none}
+.product-list p{margin:.15rem 0 0;font-size:.9rem;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--panel);padding:2rem 0;font:0.88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+footer.site h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 .5rem;color:#494c53}
+footer.site ul{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+footer.site a{color:#40434a}
+footer.site .cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.tag{display:inline-block;font:600 .72rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.3rem .55rem;margin-right:.35rem}
+.notice{background:var(--accent-soft);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;font-size:.95rem}
+.score-note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:.8rem 1rem;margin:1.6rem 0 0;font:400 .95rem/1.55 ui-sans-serif,system-ui,sans-serif}
+.affiliate{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;background:#fff;font-size:.95rem}
+.affiliate h2{font-size:1.02rem;margin:0 0 .4rem}
+.affiliate-note{font:500 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin:0 0 .6rem}
+.affiliate p{margin:0 0 .7rem}
+.affiliate p:last-child{margin-bottom:0}
+.affiliate-cta{display:inline-block;font:600 .85rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.55rem .8rem;border:1px solid var(--accent);border-radius:6px;color:var(--accent);background:#fff}
+.affiliate-cta:hover{background:var(--accent);color:#fff}
+.leaderboard-line{font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:.75rem .95rem;margin:2rem 0 0}
+.leaderboard-line a{font-weight:600}
+.hire-block{margin:2.2rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--line);max-width:46rem;font:400 .95rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33}
+.hire-block p{margin:0 0 .55rem}
+.hire-block .hire-more{margin:0}
+.hire-block .hire-link{font-weight:600}
+.audit-cta{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:1rem 1.15rem;margin:2.6rem 0 0;background:#fff;font:400 .95rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.audit-cta h2{font:650 1.05rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 .55rem}
+.audit-cta p{margin:0 0 .65rem}
+.audit-cta p:last-child{margin-bottom:0}
+.audit-cta .audit-cta-links{margin:1rem 0 .7rem}
+.audit-cta .audit-cta-buy{display:inline-block;font:600 .9rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.62rem .9rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff}
+.audit-cta .audit-cta-buy:hover{background:#14392e}
+.audit-cta .audit-cta-free{font-size:.88rem;color:var(--muted)}
+.report-figure{margin:1.4rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.report-figure svg{display:block;width:100%;height:auto;max-width:40rem}
+.report-figure figcaption{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:.6rem}
+.data-table{width:100%;border-collapse:collapse;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif;margin:1.2rem 0}
+.data-table caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .45rem}
+.data-table th,.data-table td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.data-table thead th{background:var(--panel);font-weight:650}
+.data-table tbody tr:nth-child(even){background:#fafaf8}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.cite{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:1rem 1.15rem;margin:1.2rem 0 .7rem}
+.cite p{margin:0}
+.cite-line{font:500 .88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:#2b2d33}
+.licence{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+@media (max-width:520px){h1{font-size:1.7rem}body{font-size:16px}.lead{font-size:1.03rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">CodeRed Engineering</a>
+    <nav class="top" aria-label="Main">
+      <a href="/topics/">Topics</a>
+      <a href="/products/">Products</a>
+      <a href="/">All articles</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/de/" hreflang="de" lang="de">Deutsch</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/topic/accessibility/">Accessibility</a></p>
+<h1>A keyboard navigation audit you can finish</h1>
+<p class="meta"><time datetime="2026-11-27">November 27, 2026</time> · 5 min read · Site Health Audit</p>
+<p class="lead">A keyboard navigation audit is a manual pass through a page with no mouse: <code>Tab</code>, <code>Shift+Tab</code>, <code>Enter</code>, <code>Space</code>, arrow keys and <code>Escape</code>. It takes about thirty minutes per template and finds problems that automated tools cannot see, such as focus that disappears, a dialog that traps the user, or a menu that only responds to hover.</p>
+<nav class="toc" aria-labelledby="toc-heading">
+<h2 id="toc-heading">On this page</h2>
+<ol><li><a href="#set-up-the-test">Set up the test</a></li><li><a href="#the-first-pass-focus-and-order">The first pass: focus and order</a></li><li><a href="#the-second-pass-components">The second pass: components</a></li><li><a href="#log-it-so-someone-can-fix-it">Log it so someone can fix it</a></li><li><a href="#add-it-to-the-release-routine">Add it to the release routine</a></li><li><a href="#how-to-do-it-with-site-health-audit">How to do it with Site Health Audit</a></li><li><a href="#faq">FAQ</a></li></ol>
+</nav>
+<article class="article-body">
+<h2 id="set-up-the-test">Set up the test</h2>
+<p>You do not need special hardware or a screen reader for the first pass, though a screen reader is worth adding later.</p>
+<ol><li>Use a normal browser with a fresh profile, so extensions and saved focus state do not interfere.</li><li>Open the page, click once in the address bar, and press <code>Tab</code>.</li><li>Do not touch the mouse again until the pass is finished.</li><li>Note the browser, operating system and page URL in the log. Focus behaviour differs slightly between platforms, and the note makes a bug reproducible.</li></ol>
+<p>Test one template at a time: home, article, form, search results, account settings, checkout. Each has its own interactive components, and each can fail differently. If this is the first accessibility pass on the site, start with <a href="/accessibility-basics/">accessibility basics that also help machines</a>, which covers structure, names and contrast.</p>
+<h2 id="the-first-pass-focus-and-order">The first pass: focus and order</h2>
+<p>Start at the top and work down. For every stop, record three things: what is focused, whether you can see it, and what happens when you activate it.</p>
+<ul><li><strong>The skip link.</strong> The first <code>Tab</code> should reveal a &quot;Skip to content&quot; link. <code>Enter</code> should move focus into the main region, not just scroll the page.</li><li><strong>Visible focus.</strong> Every focused element needs an indicator with enough contrast. If you cannot tell which element is focused, the pass stops being useful. Check <code>:focus-visible</code> styles and look for <code>outline: none</code> in the CSS.</li><li><strong>Order.</strong> Focus should follow the visual order. A common defect is a button that appears above the form in the layout but comes last in the DOM.</li><li><strong>Focus under sticky elements.</strong> If the page has a fixed header, confirm the focused element is not hidden behind it. Scroll padding or a scroll margin on focus targets fixes this.</li><li><strong>No surprises.</strong> Focus should not jump to the top of the page, open a popup, or submit a form when you only tab to a control.</li></ul>
+<p>A quick way to see the whole path is to take a screenshot after each <code>Tab</code>, or to log <code>document.activeElement</code> in the console. The log makes the order visible without guessing. Image and label problems are a different pass: <a href="/alt-text-guide/">alt text that carries information</a> covers what a screen reader hears in place of a picture.</p>
+<h2 id="the-second-pass-components">The second pass: components</h2>
+<p>Static pages are the easy part. The defects usually live in components:</p>
+<p><strong>Menus and dropdowns.</strong> A menu button should open with <code>Enter</code> or <code>Space</code>, move focus into the menu, allow arrow-key navigation, close with <code>Escape</code>, and return focus to the button. A menu that opens on hover only is unreachable.</p>
+<p><strong>Dialogs.</strong> Opening a dialog should move focus into it. <code>Tab</code> should cycle inside while it is open. <code>Escape</code> should close it, and focus should return to the element that opened it. Background content should not be focusable while the dialog is open, which usually means <code>inert</code> on the rest of the page.</p>
+<p><strong>Tabs.</strong> Arrow keys should move between tabs, and <code>Tab</code> should move out of the tab list into the panel. A tab list that requires <code>Tab</code> for every tab adds stops for no benefit.</p>
+<p><strong>Forms.</strong> <code>Enter</code> in a text input should submit or do nothing predictable. Custom selects should support typing, arrows and <code>Escape</code>. A date picker should have a text input alternative.</p>
+<p><strong>Carousels and sliders.</strong> Every control needs a keyboard path: previous, next, pause. Auto-advancing content should pause on focus and provide a stop control.</p>
+<p><strong>Links that are buttons.</strong> An <code>&lt;a href=&quot;#&quot;&gt;</code> with a click handler does not respond to <code>Space</code>, does not show as a button, and breaks the browser's link menu. Use <code>&lt;button&gt;</code>.</p>
+<p>For each component, the question is the same: can I do everything with the keyboard that a mouse user can do, without a hidden trick?</p>
+<h2 id="log-it-so-someone-can-fix-it">Log it so someone can fix it</h2>
+<p>A useful finding has five fields:</p>
+<ul><li><strong>Page and step.</strong> &quot;Checkout, step 2&quot; plus the <code>Tab</code> count.</li><li><strong>Expected.</strong> &quot;Focus moves into the dialog.&quot;</li><li><strong>Actual.</strong> &quot;Focus stays on the page behind the dialog.&quot;</li><li><strong>Severity.</strong> Blocking, serious, or minor.</li><li><strong>Evidence.</strong> A screenshot or a short recording. Focus problems are hard to describe and easy to show.</li></ul>
+<p>Severity keeps the list actionable. A keyboard trap in a dialog is blocking. A focus ring with low contrast is serious. A tab order that is slightly odd but still usable is minor.</p>
+<p>Fix structural problems first: missing labels, non-semantic buttons, traps. Those usually clear several findings at once. Then polish focus styles and order.</p>
+<h2 id="add-it-to-the-release-routine">Add it to the release routine</h2>
+<p>One audit is a snapshot. Components change, and a new modal can reintroduce a trap.</p>
+<ul><li>Add a keyboard pass to the checklist for any change that adds or edits an interactive component.</li><li>Keep a small set of test pages that cover the main templates.</li><li>Run an automated accessibility scan in continuous integration to catch the mechanical errors between manual passes.</li><li>Re-test the fixes with the keyboard, not only with the scanner.</li></ul>
+<p>Automation is a filter, not a replacement. It can find a missing label or a contrast failure on a static element. It cannot tell you that <code>Escape</code> closes the wrong layer or that focus returns to the wrong button.</p>
+<h2 id="how-to-do-it-with-site-health-audit">How to do it with Site Health Audit</h2>
+<p>The keyboard pass is manual: no scanner can press Tab for you. Use the automated run to clear the markup that breaks it.</p>
+<ol><li>Open <a href="https://actorlanding.codered-engine.workers.dev/en/site-health-audit">Site Health Audit</a> and give it the page URL.</li><li>Use the report to clear structural errors before the manual pass: a second H1, links that do not resolve, images without alt text.</li><li>Run the keyboard pass on the same page, starting with <code>Tab</code> from the address bar.</li><li>Fix findings in order of severity and re-test each one with the keyboard.</li><li>Keep the final report and the keyboard log together, so the next pass starts from a known baseline.</li></ol>
+<p>The Actor covers the markup a machine can check; the keyboard pass covers the behaviour a person experiences. Both are needed for a page that works.</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="how-long-does-a-keyboard-audit-take">How long does a keyboard audit take?</h3>
+<p>About thirty minutes for a simple page and longer for a form-heavy template. The first pass on a new site is slower because every component is new. Later passes on the same templates are much faster.</p>
+<h3 id="do-i-need-a-screen-reader-too">Do I need a screen reader too?</h3>
+<p>A keyboard pass finds focus and order problems. A screen reader adds announcements, reading order and form behaviour. Test with at least one screen reader, such as NVDA on Windows or VoiceOver on macOS, before calling a component done.</p>
+<h3 id="is-a-focus-outline-required-by-wcag">Is a focus outline required by WCAG?</h3>
+<p>Yes. WCAG 2.2 requires a visible focus indicator for keyboard-operable components, and the indicator must be visible enough not to be missed. Removing the outline without a replacement fails the criterion.</p>
+</article>
+
+
+
+<div class="notice"><strong>Check it with:</strong> <a href="https://actorlanding.codered-engine.workers.dev/en/site-health-audit" rel="noopener">Site Health Audit</a>. Apify Actor that runs the technical checks a site needs in one pass.</div>
+<p class="meta hub-link">Prices, one real example and the honest limit: <a href="/website-audit-tools">the free website audit tools</a>.</p>
+
+<p class="meta">Where to go next: the <a href="https://hire.codered-engine.workers.dev/">$149 audit for one site</a>, <a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> for uptime and change monitoring, or the <a href="https://data.codered-engine.workers.dev/">Data API</a> for the index as JSON.</p>
+<aside class="affiliate">
+<h2>After the manual tab pass</h2>
+<p class="affiliate-note">Referral link: if you buy through this link, CodeRed Engineering may earn a commission at no extra cost to you. The advice above is the same with or without it.</p>
+<p>A scanner catches missing focus styles and empty links; it cannot judge whether the order makes sense. Run the tab pass above first, then use the scanner to catch what a person misses.</p>
+<p><a class="affiliate-cta" href="/go/equalize-digital" rel="sponsored nofollow noopener">Open Accessibility Checker</a></p>
+</aside>
+
+<aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">If you want this checked for you</h2>
+<p>Three dated checks of public sites sit on our proof page: <a href="https://audit-api.codered-engine.workers.dev/proof" rel="noopener">audit-api.codered-engine.workers.dev/proof</a>. Those sites are not customers, and every number there is the audit's own output.</p>
+<p>For your own site we write the same eleven checks by hand: a score out of 100, every finding with its evidence, and the fixes ordered by the points they win back. It costs $149 once, and the report arrives within 24 hours.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="https://audit-api.codered-engine.workers.dev/pricing" rel="noopener">See the $149 audit and what the report includes</a></p>
+<p class="audit-cta-free">Not ready to pay? <a href="https://tools.codered-engine.workers.dev/scan" rel="noopener">The free self-check</a> reads one page and names each check.</p>
+</aside>
+<section class="block"><h2>Keep reading</h2><ul class="product-list"><li><a href="/accessibility-basics/">Accessibility basics that also help machines</a><p>Labels, focus order, contrast and error messages. The accessible version of a page is usually the version an agent can parse. <span class="tag">Accessibility</span></p></li><li><a href="/alt-text-guide/">Alt text that carries information</a><p>When an image needs alt text, when it needs an empty alt, and why a filename is not a description. With patterns for charts and screenshots. <span class="tag">Accessibility</span></p></li></ul></section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols"><div><h2>Apify Actors</h2><ul><li><a href="https://actorlanding.codered-engine.workers.dev/en/agentready-audit">AgentReady Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/site-health-audit">Site Health Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor">Website Uptime Monitor</a></li><li><a href="https://apify.com/codered_engine/email-auth-drift-monitor">DMARC Monitor</a></li><li><a href="https://apify.com/codered_engine/status-page-watch">Status Page Monitor</a></li><li><a href="https://apify.com/codered_engine/api-contract-drift-monitor">API Contract Drift Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/policy-change-watch">Policy Change Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/seo-regression-watch">SEO Regression Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/sitemap-broken-link-checker">Sitemap Broken Link Checker</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/feed-watch">Feed Watch</a></li></ul></div><div><h2>API and MCP</h2><ul><li><a href="https://audit-api.codered-engine.workers.dev/">AgentReady Audit API</a></li><li><a href="https://data.codered-engine.workers.dev/">Codered Data API</a></li><li><a href="https://agentready-mcp.codered-engine.workers.dev/mcp">AgentReady MCP server</a></li></ul></div><div><h2>Free tools</h2><ul><li><a href="https://freetools.codered-engine.workers.dev/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker">AI crawler robots checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/security-headers-grader">Security headers grader</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/sitemap-checker">Sitemap checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker">ChatGPT visibility checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker">Sitemap and schema checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker">AI agent task checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-readability-checker">AI readability checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/score">AI readiness score</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare">Competitor AI readiness compare</a></li><li><a href="https://tools.codered-engine.workers.dev/robots-txt-generator">robots.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/llms-txt-generator">llms.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/json-ld-generator">JSON-LD generator</a></li><li><a href="https://tools.codered-engine.workers.dev/security-headers">Security headers builder</a></li><li><a href="https://tools.codered-engine.workers.dev/sitemap-checker">Sitemap checker</a></li><li><a href="https://tools.codered-engine.workers.dev/mcp-checker">MCP checker</a></li><li><a href="https://tools.codered-engine.workers.dev/feed-preview">Feed preview</a></li><li><a href="https://tools.codered-engine.workers.dev/uptime-badge">Uptime badge</a></li><li><a href="https://tools.codered-engine.workers.dev/agent-readiness">Agent readiness checker</a></li><li><a href="https://agentready.codered-engine.workers.dev/">AgentReady site</a></li></ul></div><div><h2>Monitoring</h2><ul><li><a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a></li></ul></div></div>
+    <p>No ads. No tracking. No cookies. No newsletter.</p>
+    <p>CodeRed Engineering builds agent-facing audit tools. <a href="/ai.txt">ai.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/rss.xml">RSS</a></p>
+  </div>
+</footer>
+</body>
+</html>

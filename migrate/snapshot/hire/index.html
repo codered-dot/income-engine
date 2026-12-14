@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI-readiness audit in 24 hours, $149 — CodeRed Engine</title>
+<meta name="description" content="Your site, ready for AI search: eleven checks, a score out of 100, raw evidence and a ranked fix list in 24 hours. $149 fixed, no call.">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<link rel="canonical" href="https://hire.codered-engine.workers.dev/">
+<link rel="alternate" hreflang="en" href="https://hire.codered-engine.workers.dev/">
+<link rel="alternate" hreflang="de" href="https://hire.codered-engine.workers.dev/de/">
+<link rel="alternate" hreflang="x-default" href="https://hire.codered-engine.workers.dev/">
+<link rel="alternate" type="text/markdown" href="/index.md" title="This page as Markdown">
+<link rel="alternate" type="application/json" href="/openapi.json" title="OpenAPI description of the audit engine">
+<link rel="alternate" type="application/rss+xml" href="/feed.xml" title="CodeRed Engine feed">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0b4bd0">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI-readiness audit in 24 hours, $149">
+<meta property="og:description" content="Eleven checks, a score out of 100, raw evidence and a ranked fix list. One URL in, one report out, in 24 hours.">
+<meta property="og:url" content="https://hire.codered-engine.workers.dev/">
+<meta property="og:site_name" content="CodeRed Engine">
+<meta property="og:locale" content="en">
+<meta property="og:image" content="https://hire.codered-engine.workers.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI readiness audit: eleven checks, a score out of 100, report in 24 hours, $149.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hire.codered-engine.workers.dev/og.png">
+<style>
+:root{--ink:#101418;--mut:#59636d;--line:#e2e7ec;--soft:#f6f8fa;--accent:#0b4bd0;--ok:#0a7a3f}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:740px;margin:0 auto;padding:0 20px}
+a{color:var(--accent)}
+a:focus-visible,.btn:focus-visible{outline:3px solid #93b4f5;outline-offset:2px}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px}
+.brand{font-weight:700;letter-spacing:-.01em;text-decoration:none;color:var(--ink);font-size:16px}
+.lang{display:flex;gap:6px;font-size:14px}
+.lang a{padding:5px 9px;border:1px solid var(--line);border-radius:7px;text-decoration:none;color:var(--mut)}
+.lang a[aria-current]{background:var(--soft);color:var(--ink);font-weight:600}
+main{padding:34px 0 10px}
+h1{font-size:clamp(28px,6.2vw,40px);line-height:1.14;letter-spacing:-.022em;margin:0 0 14px}
+.lead{font-size:clamp(17px,2.2vw,19px);color:#2a333b;margin:0 0 10px}
+.meta{color:var(--mut);font-size:15px;margin:0 0 24px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:650;padding:14px 22px;border-radius:9px;font-size:16px;border:1px solid var(--accent)}
+.btn.ghost{background:#fff;color:var(--accent)}
+.btn small{display:block;font-weight:400;font-size:12.5px;opacity:.85;margin-top:2px}
+h2{font-size:clamp(21px,3.4vw,26px);letter-spacing:-.015em;margin:44px 0 6px}
+h3{font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0 0 18px;font-size:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:22px 22px 20px;margin:0 0 16px}
+.card .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 2px}
+.price{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.price span{font-size:13px;font-weight:500;color:var(--mut);letter-spacing:0}
+ol,ul{padding-left:22px;margin:10px 0 0}
+li{margin:7px 0}
+ul.check{list-style:none;padding:0;margin:12px 0 0}
+ul.check li{position:relative;padding-left:26px;margin:9px 0}
+ul.check li::before{content:"✓";position:absolute;left:0;top:0;color:var(--ok);font-weight:700}
+.pts{display:inline-block;min-width:34px;text-align:right;color:var(--mut);font-size:13.5px;font-variant-numeric:tabular-nums}
+.dl{margin:12px 0 0}
+.dl div{padding:11px 0;border-bottom:1px solid var(--line)}
+.dl div:last-child{border-bottom:0}
+.dl a{font-weight:600;text-decoration:none}
+.dl p{margin:2px 0 0;color:var(--mut);font-size:15px}
+.note{background:var(--soft);border-left:3px solid var(--accent);padding:14px 16px;border-radius:0 8px 8px 0;margin:18px 0 0;font-size:15.5px}
+.faq h3{margin:22px 0 2px;font-size:17px}
+.faq p{margin:0;color:#2a333b}
+footer{border-top:1px solid var(--line);margin:44px 0 0;padding:20px 0 56px;color:var(--mut);font-size:14px}
+footer p{margin:0 0 8px}
+@media (max-width:560px){.btn{width:100%;text-align:center}}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://hire.codered-engine.workers.dev/#org",
+      "name": "CodeRed Engine",
+      "url": "https://hire.codered-engine.workers.dev/",
+      "email": "codered.engine@gmail.com",
+      "description": "One-person studio that measures what an AI agent and a search crawler can read on a website, and gives the buyer the files that change it.",
+      "sameAs": ["https://contra.com/s/YQZEXZ2r-ai-readiness-audit-with-llmstxt","https://contra.com/s/goOBMEYO-spreadsheet-and-apps-script-repair-in-24-hours"],
+      "founder": { "@type": "Organization", "name": "CodeRed Engine" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://hire.codered-engine.workers.dev/#site",
+      "url": "https://hire.codered-engine.workers.dev/",
+      "name": "CodeRed Engine",
+      "publisher": { "@id": "https://hire.codered-engine.workers.dev/#org" },
+      "inLanguage": ["en", "de"]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://hire.codered-engine.workers.dev/#page",
+      "url": "https://hire.codered-engine.workers.dev/",
+      "name": "AI-readiness audit in 24 hours, $149",
+      "description": "Eleven checks, a score out of 100 and a ranked fix list in 24 hours, with raw evidence for every finding.",
+      "isPartOf": { "@id": "https://hire.codered-engine.workers.dev/#site" },
+      "about": { "@id": "https://hire.codered-engine.workers.dev/#org" },
+      "inLanguage": "en",
+      "datePublished": "2026-12-13",
+      "dateModified": "2026-12-13"
+    },
+    {
+      "@type": "Service",
+      "@id": "https://hire.codered-engine.workers.dev/#audit",
+      "name": "AI readiness audit of one site",
+      "serviceType": "AI readiness audit",
+      "provider": { "@id": "https://hire.codered-engine.workers.dev/#org" },
+      "areaServed": "Worldwide",
+      "description": "Eleven checks on one site, up to ten pages, a score out of 100, the raw evidence for every finding, a ranked fix list and the llms.txt file, in 24 hours.",
+      "offers": {
+        "@type": "Offer",
+        "price": "149",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock",
+        "url": "https://buy.stripe.com/dRm3cyb2a9skcP7dKg4ko1j",
+        "description": "One site, one report, 24 hours."
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://hire.codered-engine.workers.dev/#repair",
+      "name": "Spreadsheet and Apps Script repair",
+      "serviceType": "Spreadsheet automation repair",
+      "provider": { "@id": "https://hire.codered-engine.workers.dev/#org" },
+      "areaServed": "Worldwide",
+      "description": "One spreadsheet file repaired: a broken formula or a broken Apps Script, the cause explained, and the fix tested, in 24 hours.",
+      "offers": {
+        "@type": "Offer",
+        "price": "99",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock",
+        "url": "https://contra.com/s/goOBMEYO-spreadsheet-and-apps-script-repair-in-24-hours",
+        "description": "One file, one fix, 24 hours."
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://hire.codered-engine.workers.dev/#retainer",
+      "name": "AI readiness retainer for agencies",
+      "serviceType": "AI readiness audit retainer",
+      "provider": { "@id": "https://hire.codered-engine.workers.dev/#org" },
+      "areaServed": "Worldwide",
+      "description": "Five AI readiness audits a month for an agency, one scored report per site, monthly rescan, priority on fixes. Message first.",
+      "offers": {
+        "@type": "Offer",
+        "price": "390",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock",
+        "url": "https://contra.com/s/YQZEXZ2r-ai-readiness-audit-with-llmstxt",
+        "description": "Five sites a month, billed monthly."
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://hire.codered-engine.workers.dev/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What do I send after I pay?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "One URL and, if you have them, the three pages that matter most. Nothing else. The report is public information about your site, so no login and no access are needed."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How fast is the report?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Within 24 hours of the payment, usually the same day. The date and the UTC time of the check are printed in the report."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do you need access to my site?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Every check reads a public page, a public file or a response header. If a fix needs your CMS, you get the exact text to paste."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can you promise that ChatGPT will cite my site?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, and nobody can. The report shows what a machine can read and what blocks it. It does not promise a ranking, a mention or traffic."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if my site already scores well?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You get a short report that says so, the checks that already pass, and the llms.txt file you were missing. If I see before the work starts that the audit would find nothing worth $149, I say so and you do not pay."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://hire.codered-engine.workers.dev/#breadcrumb",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://hire.codered-engine.workers.dev/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="/">CodeRed Engine</a>
+    <nav class="lang" aria-label="Language">
+      <a href="/" hreflang="en" aria-current="page">English</a>
+      <a href="/de/" hreflang="de" lang="de">Deutsch</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <h1>Your site, ready for AI search — a scored report in 24 hours.</h1>
+    <p class="lead">Send one URL. Get eleven checks, a score out of 100, the raw evidence behind every finding and a fix list in the order I would do it.</p>
+    <p class="meta">Fixed price · 24-hour delivery · public pages only, no access needed · English or German</p>
+    <p class="actions">
+      <a class="btn" href="https://buy.stripe.com/dRm3cyb2a9skcP7dKg4ko1j">Audit my site — $149<small>Stripe checkout, card or wallet</small></a>
+      <a class="btn ghost" href="https://audit-api.codered-engine.workers.dev/proof">See a real report<small>One run, raw output</small></a>
+    </p>
+
+    <h2>Three ways to buy</h2>
+    <p class="sub">Each one is a fixed price and a fixed date. No call, no proposal, no subscription you forget to cancel.</p>
+
+    <article class="card">
+      <div class="top">
+        <h3>1. AI readiness audit, one site</h3>
+        <p class="price">$149 <span>· 24 hours</span></p>
+      </div>
+      <p>A scored report on one site, up to ten pages. You see what an AI agent gets from your site, and what it never reaches.</p>
+      <ul class="check">
+        <li>Eleven checks, 100 points, one score</li>
+        <li>The evidence for every finding: URL, HTTP status, header or file, UTC time</li>
+        <li>A finished <code>llms.txt</code>, written from your own sitemap</li>
+        <li>The exact lines to add to <code>robots.txt</code></li>
+        <li>A fix list in the order I would do it, first item first</li>
+        <li>A re-check of your fixes within 7 days, both scores side by side</li>
+      </ul>
+      <p style="margin:16px 0 0"><a class="btn" href="https://buy.stripe.com/dRm3cyb2a9skcP7dKg4ko1j">Pay $149 — start the audit</a></p>
+      <p class="meta" style="margin:10px 0 0">Checkout asks for your site URL. If you miss that field, reply to the receipt with the URL. The 24 hours start when the payment lands.</p>
+    </article>
+
+    <article class="card">
+      <div class="top">
+        <h3>2. Spreadsheet and Apps Script repair</h3>
+        <p class="price">$99 <span>· 24 hours</span></p>
+      </div>
+      <p>One file, one fix. A formula that returns the wrong number, a script that stopped, a sheet that breaks when a row is added.</p>
+      <ul class="check">
+        <li>One spreadsheet or one Apps Script, repaired and tested</li>
+        <li>The cause in plain words, not a rewritten file you cannot read</li>
+        <li>A short note on what changed and how to keep it working</li>
+        <li>One round of questions in the delivery chat, free</li>
+      </ul>
+      <p style="margin:16px 0 0"><a class="btn" href="https://contra.com/s/goOBMEYO-spreadsheet-and-apps-script-repair-in-24-hours">Order the repair — $99</a></p>
+      <p class="meta" style="margin:10px 0 0">Ordered and paid on Contra. The delivery chat is there too.</p>
+    </article>
+
+    <article class="card">
+      <div class="top">
+        <h3>3. Audit retainer, five sites a month</h3>
+        <p class="price">$390 <span>· per month</span></p>
+      </div>
+      <p>For an agency that ships client sites and needs a number before launch, every month.</p>
+      <ul class="check">
+        <li>Five audits a month, one scored report per site</li>
+        <li>A rescan of each site the following month, so you see the trend</li>
+        <li>Priority on fixes, and a short call when a launch is close</li>
+        <li>One invoice a month, cancel any month</li>
+      </ul>
+      <p style="margin:16px 0 0"><a class="btn" href="https://contra.com/s/YQZEXZ2r-ai-readiness-audit-with-llmstxt">Message first — $390 a month</a></p>
+      <p class="meta" style="margin:10px 0 0">Message me before you order the retainer, so we agree the five sites and the start date.</p>
+    </article>
+
+    <h2>Proof, not claims</h2>
+    <p class="sub">I have no client testimonials. This service is new. What I have is measurement, published.</p>
+    <div class="dl">
+      <div>
+        <a href="https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard">The AI readiness leaderboard</a>
+        <p>Scores of public sites, from the same engine that writes your report. It shows that the number is measured, not written by hand.</p>
+      </div>
+      <div>
+        <a href="https://audit-api.codered-engine.workers.dev/proof">One real report, raw</a>
+        <p>Three public sites, the eleven checks, the evidence and the score, exactly as the engine returned them.</p>
+      </div>
+      <div>
+        <a href="https://blog.codered-engine.workers.dev/case-studies/supabase-com">Case study: supabase.com — 88/100, grade B+</a>
+        <p>It shows a high score with five of eleven checks passed, and it names the six that did not. A good score is not a clean bill of health.</p>
+      </div>
+      <div>
+        <a href="https://blog.codered-engine.workers.dev/case-studies/cloudflare-developers">Case study: developers.cloudflare.com — 83/100, grade B</a>
+        <p>It shows a large documentation site losing points on things a smaller site can fix in an afternoon.</p>
+      </div>
+      <div>
+        <a href="https://blog.codered-engine.workers.dev/case-studies/linear-app">Case study: linear.app — 70/100, grade C-</a>
+        <p>It shows a fast, well-built product site that an AI agent still cannot fully read, and says which parts.</p>
+      </div>
+    </div>
+    <p class="note">These are my own runs on public sites, not paying clients. I write the score the engine returns, including when it is bad news. The three scores above were captured on 13 December, before two corrections to the engine; the live engine may score the same page slightly differently.</p>
+    <p class="meta" style="margin-top:14px">The engine is public. <a href="/openapi.json">The API description</a> covers both endpoints, and <a href="https://agentready.codered-engine.workers.dev/api/audit">/api/audit</a> is the one that scores a URL. You can run it yourself before you buy.</p>
+
+    <h2>Our own page: 50, then 100. The full working is open.</h2>
+    <p class="sub">On 13 December this page scored <strong>50 out of 100</strong> on our own audit. The engine received 6,752 bytes of gzip instead of the 22,393 bytes of HTML, so every structural check failed. We fixed the delivery, then two checks that were wrong. It now scores <strong>100 out of 100</strong>.</p>
+    <div class="dl">
+      <div>
+        <a href="/sample/">One page, 50 to 100: the full working</a>
+        <p>Every failing check with its evidence quoted from the page as it was, the fix in the order I would give it to a client, and the re-run, check by check. The numbers are the runs, not a summary.</p>
+      </div>
+    </div>
+    <p class="note">That page is my own site, not a client's. I show it because it is the one page I can publish end to end without anyone's permission.</p>
+
+    <h2>What you get, exactly</h2>
+    <p class="sub">Eleven checks, 100 points. One section per check, each with its evidence.</p>
+    <ul class="check">
+      <li><b>AI crawler access</b> <span class="pts">10</span> — what <code>robots.txt</code> lets GPTBot, ClaudeBot, PerplexityBot, Google-Extended and CCBot read.</li>
+      <li><b>llms.txt</b> <span class="pts">10</span> — does it exist, does it parse, does it list the pages that matter, and is there an <code>llms-full.txt</code>.</li>
+      <li><b>MCP discovery</b> <span class="pts">6</span> — is there a server card at <code>/.well-known/mcp/server-card.json</code> that an agent can read and use.</li>
+      <li><b>Markdown negotiation</b> <span class="pts">8</span> — does the page return clean Markdown when an agent asks for it with <code>Accept: text/markdown</code>.</li>
+      <li><b>Sitemap freshness</b> <span class="pts">6</span> — a sitemap that exists, parses, and carries recent dates.</li>
+      <li><b>Structured data</b> <span class="pts">12</span> — valid JSON-LD for the organization, the page, the service, the offers and the questions.</li>
+      <li><b>Semantic HTML</b> <span class="pts">12</span> — landmarks, one <code>h1</code>, headings in order, labels on links and images.</li>
+      <li><b>Content extractability</b> <span class="pts">12</span> — is the text in the raw HTML, or does it only appear after JavaScript runs.</li>
+      <li><b>Answer-engine signals</b> <span class="pts">12</span> — short direct answers, dates, numbers, and a clear answer to the question the page is about.</li>
+      <li><b>Machine interfaces</b> <span class="pts">6</span> — an OpenAPI description, a feed, and a discovery link an agent can follow.</li>
+      <li><b>Performance and safety</b> <span class="pts">6</span> — HTTPS, time to first byte, page weight, compression, and the six security headers.</li>
+    </ul>
+    <p style="margin-top:18px"><b>The evidence format.</b> Every finding carries four things: the URL that was fetched, the HTTP status it returned, the header value or file content that produced the finding, and the UTC time of the check. You can repeat every line yourself, and the report names the command that does it.</p>
+    <p><b>The delivery time.</b> One working day, 24 hours from payment. You get a PDF and the two files to upload, in one email.</p>
+
+    <h2>What this is not</h2>
+    <ul>
+      <li><b>No ranking promise.</b> I do not promise a position in Google, a mention in ChatGPT, or traffic of any kind. Nobody can.</li>
+      <li><b>No work on a site I cannot fetch.</b> If your site sits behind a login, a paywall or a bot wall, I say so in the first message and you do not pay.</li>
+      <li><b>No fixes in the $149.</b> The audit tells you what to change and gives you the files. Doing the work is a separate quote, after you have seen the report.</li>
+      <li><b>No access to your accounts.</b> I do not ask for a login, a CMS password or a hosting key. Everything I check is public.</li>
+    </ul>
+
+    <h2 class="faq">Questions a buyer asks</h2>
+    <h3>What do I send after I pay?</h3>
+    <p>One URL, and the three pages that matter most if you have a preference. Nothing else.</p>
+    <h3>How fast is the report?</h3>
+    <p>Within 24 hours of the payment, usually the same day. The report prints the date and the UTC time of the run.</p>
+    <h3>Do you need access to my site?</h3>
+    <p>No. Every check reads a public page, a public file or a response header. If a fix needs your CMS, you get the exact text to paste.</p>
+    <h3>Can you promise that ChatGPT will cite my site?</h3>
+    <p>No, and nobody can. The report shows what a machine can read and what blocks it.</p>
+    <h3>What if my site already scores well?</h3>
+    <p>You get a short report that says so, and the <code>llms.txt</code> you were missing. If I see before the work starts that the audit would find nothing worth $149, I say so and you do not pay.</p>
+
+    <h2>One way to reach me</h2>
+    <p>Email reaches me directly. There is no form on this page, because a form that silently drops a message is worse than an address you can see.</p>
+    <p><a href="mailto:codered.engine@gmail.com?subject=AI%20readiness%20audit">codered.engine@gmail.com</a> · <a href="https://contra.com/s/YQZEXZ2r-ai-readiness-audit-with-llmstxt">Contra profile and services</a></p>
+    <p class="meta">I answer in English or German, usually within a few hours. Send the URL and I will tell you what I would check first, before you pay anything.</p>
+
+    <footer>
+      <p class="legal"><a href="https://www.fiverr.com/codered_engine/audit-your-website-for-ai-search-and-deliver-a-scored-report-in-24h" rel="noopener">Order on Fiverr</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:codered.engine@gmail.com">codered.engine@gmail.com</a></p>
+      <p>CodeRed Engine · one person, who writes the report and signs it.</p>
+      <p>This page is a static file on Cloudflare Workers. No cookies, no tracker, no analytics, no external font, no script in the page.</p>
+      <p>Prices in US dollars, as of 13 December 2026.</p>
+    </footer>
+  </div>
+</main>
+</body>
+</html>

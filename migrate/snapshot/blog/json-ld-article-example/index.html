@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON-LD Article schema example, field by field · CodeRed Engineering Blog</title>
+<meta name="description" content="One Article block with every property explained: which ones search and AI systems use, which are optional, and the dates that are usually wrong.">
+<link rel="canonical" href="https://blog.codered-engine.workers.dev/json-ld-article-example/">
+<link rel="alternate" hreflang="en" href="https://blog.codered-engine.workers.dev/json-ld-article-example/">
+<link rel="alternate" hreflang="de" href="https://blog.codered-engine.workers.dev/de/article-schema-beispiel/">
+<link rel="alternate" hreflang="x-default" href="https://blog.codered-engine.workers.dev/json-ld-article-example/">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CodeRed Engineering Blog">
+<meta property="og:title" content="JSON-LD Article schema example, field by field · CodeRed Engineering Blog">
+<meta property="og:description" content="One Article block with every property explained: which ones search and AI systems use, which are optional, and the dates that are usually wrong.">
+<meta property="og:url" content="https://blog.codered-engine.workers.dev/json-ld-article-example/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="JSON-LD Article schema example, field by field · CodeRed Engineering Blog">
+<meta name="twitter:description" content="One Article block with every property explained: which ones search and AI systems use, which are optional, and the dates that are usually wrong.">
+<link rel="alternate" type="application/rss+xml" title="CodeRed Engineering Blog (EN)" href="/rss.xml">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://blog.codered-engine.workers.dev/json-ld-article-example/#article","headline":"JSON-LD Article schema example, field by field","name":"JSON-LD Article schema example, field by field","description":"One Article block with every property explained: which ones search and AI systems use, which are optional, and the dates that are usually wrong.","datePublished":"2026-12-10T09:00:00+00:00","dateModified":"2026-12-10T09:00:00+00:00","inLanguage":"en","isAccessibleForFree":true,"mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.codered-engine.workers.dev/json-ld-article-example/"},"url":"https://blog.codered-engine.workers.dev/json-ld-article-example/","articleSection":"Structured data","author":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"},"publisher":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blog.codered-engine.workers.dev/"},{"@type":"ListItem","position":2,"name":"Structured data","item":"https://blog.codered-engine.workers.dev/topic/structured-data/"},{"@type":"ListItem","position":3,"name":"JSON-LD Article schema example, field by field","item":"https://blog.codered-engine.workers.dev/json-ld-article-example/"}]},{"@type":"FAQPage","@id":"https://blog.codered-engine.workers.dev/json-ld-article-example/#faq","mainEntity":[{"@type":"Question","name":"Does the Article block have to be JSON-LD?","acceptedAnswer":{"@type":"Answer","text":"No, but it is the format to choose. Microdata and RDFa express the same facts and are harder to keep consistent across templates. JSON-LD sits in one place and diffs cleanly in code review."}},{"@type":"Question","name":"Can one page declare both Article and BlogPosting?","acceptedAnswer":{"@type":"Answer","text":"It can, but it should not. Pick the type that matches the page and keep one entity per URL. Two types for one article make the page harder to describe, not richer."}},{"@type":"Question","name":"What happens if the headline in the markup differs from the H1?","acceptedAnswer":{"@type":"Answer","text":"A validator reports a mismatch, and a parser has to decide which title is real. Make the two identical, and update both when the title changes."}}]}]}</script>
+<meta property="article:published_time" content="2026-12-10">
+<meta property="article:section" content="Structured data">
+<style>
+:root{--ink:#17181c;--muted:#5c6068;--line:#e2e3e7;--bg:#fdfdfc;--panel:#f5f5f3;--accent:#1b4d3e;--accent-soft:#e7efeb;--warn:#7a3b12}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-serif,Georgia,"Times New Roman",serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem .75rem;z-index:9}
+header.site{border-bottom:1px solid var(--line);background:var(--bg)}
+header.site .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;padding-top:.9rem;padding-bottom:.9rem}
+.brand{font:600 1.05rem/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+nav.top{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font:500 .9rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+nav.top a{color:var(--muted);text-decoration:none;padding:.15rem 0}
+nav.top a:hover{color:var(--accent);text-decoration:underline}
+main{padding:2.25rem 0 3rem}
+h1,h2,h3{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.015em}
+h1{font-size:2.05rem;margin:.2rem 0 .9rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem}
+h3{font-size:1.05rem;margin:1.7rem 0 .4rem}
+p{margin:0 0 1rem}
+.crumbs{font:500 .82rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.25rem}
+.crumbs a{color:var(--muted)}
+.meta{font:500 .85rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.4rem}
+.lead{font-size:1.12rem;line-height:1.6;color:#2b2d33;border-left:3px solid var(--accent);padding-left:1rem;margin-bottom:1.75rem}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;margin:0 0 2rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 .55rem}
+.toc ol{margin:0;padding-left:1.15rem}
+.toc li{margin:.28rem 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article pre{background:#1d1f24;color:#eef0f2;border-radius:8px;padding:1rem 1.1rem;overflow-x:auto;font:0.83rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+article code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);padding:.1em .3em;border-radius:4px}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:1.5rem 0;padding:.2rem 1rem;border-left:3px solid var(--line);color:#3a3d44}
+article .table-wrap{overflow-x:auto;margin:1.6rem 0}
+article table{border-collapse:collapse;width:100%;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif}
+article th,article td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+article thead th{background:var(--panel);font-weight:650}
+article tbody tr:nth-child(even){background:#fafaf8}
+article ul,article ol{padding-left:1.3rem;margin:0 0 1.1rem}
+article li{margin:.3rem 0}
+section.block{margin:3.2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line)}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:1.1rem}
+.cards li{margin:0}
+.card-link{display:block;padding:.95rem 1.05rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff}
+.card-link:hover{border-color:#c9cdd3;background:var(--panel)}
+.card-kicker{display:block;font:600 .72rem/1.4 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem}
+.card-title{display:block;font:650 1.02rem/1.35 ui-sans-serif,system-ui,sans-serif;color:var(--ink);margin-bottom:.25rem}
+.card-text{display:block;font-size:.92rem;color:var(--muted);line-height:1.5}
+.hero h1{margin-top:0}
+.hero p{font-size:1.1rem;color:#33363d;max-width:38rem}
+.pill-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.4rem 0 0;padding:0;list-style:none}
+.pill-row a{font:600 .8rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.45rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#fff}
+.pill-row a:hover{color:var(--accent);border-color:#c9cdd3}
+.product-list{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+.product-list li{border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.product-list a{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;text-decoration:none}
+.product-list p{margin:.15rem 0 0;font-size:.9rem;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--panel);padding:2rem 0;font:0.88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+footer.site h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 .5rem;color:#494c53}
+footer.site ul{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+footer.site a{color:#40434a}
+footer.site .cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.tag{display:inline-block;font:600 .72rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.3rem .55rem;margin-right:.35rem}
+.notice{background:var(--accent-soft);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;font-size:.95rem}
+.score-note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:.8rem 1rem;margin:1.6rem 0 0;font:400 .95rem/1.55 ui-sans-serif,system-ui,sans-serif}
+.affiliate{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;background:#fff;font-size:.95rem}
+.affiliate h2{font-size:1.02rem;margin:0 0 .4rem}
+.affiliate-note{font:500 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin:0 0 .6rem}
+.affiliate p{margin:0 0 .7rem}
+.affiliate p:last-child{margin-bottom:0}
+.affiliate-cta{display:inline-block;font:600 .85rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.55rem .8rem;border:1px solid var(--accent);border-radius:6px;color:var(--accent);background:#fff}
+.affiliate-cta:hover{background:var(--accent);color:#fff}
+.leaderboard-line{font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:.75rem .95rem;margin:2rem 0 0}
+.leaderboard-line a{font-weight:600}
+.hire-block{margin:2.2rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--line);max-width:46rem;font:400 .95rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33}
+.hire-block p{margin:0 0 .55rem}
+.hire-block .hire-more{margin:0}
+.hire-block .hire-link{font-weight:600}
+.audit-cta{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:1rem 1.15rem;margin:2.6rem 0 0;background:#fff;font:400 .95rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.audit-cta h2{font:650 1.05rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 .55rem}
+.audit-cta p{margin:0 0 .65rem}
+.audit-cta p:last-child{margin-bottom:0}
+.audit-cta .audit-cta-links{margin:1rem 0 .7rem}
+.audit-cta .audit-cta-buy{display:inline-block;font:600 .9rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.62rem .9rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff}
+.audit-cta .audit-cta-buy:hover{background:#14392e}
+.audit-cta .audit-cta-free{font-size:.88rem;color:var(--muted)}
+.report-figure{margin:1.4rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.report-figure svg{display:block;width:100%;height:auto;max-width:40rem}
+.report-figure figcaption{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:.6rem}
+.data-table{width:100%;border-collapse:collapse;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif;margin:1.2rem 0}
+.data-table caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .45rem}
+.data-table th,.data-table td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.data-table thead th{background:var(--panel);font-weight:650}
+.data-table tbody tr:nth-child(even){background:#fafaf8}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.cite{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:1rem 1.15rem;margin:1.2rem 0 .7rem}
+.cite p{margin:0}
+.cite-line{font:500 .88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:#2b2d33}
+.licence{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+@media (max-width:520px){h1{font-size:1.7rem}body{font-size:16px}.lead{font-size:1.03rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">CodeRed Engineering</a>
+    <nav class="top" aria-label="Main">
+      <a href="/topics/">Topics</a>
+      <a href="/products/">Products</a>
+      <a href="/">All articles</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/de/" hreflang="de" lang="de">Deutsch</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/topic/structured-data/">Structured data</a></p>
+<h1>JSON-LD Article schema example, field by field</h1>
+<p class="meta"><time datetime="2026-12-10">December 10, 2026</time> · 4 min read · JSON-LD checker</p>
+<p class="lead">An Article block tells a parser what this page is: a piece of writing with a headline, an author, a publication date and a main URL. The example below is complete, and every property in it is explained in the table further down.</p>
+<nav class="toc" aria-labelledby="toc-heading">
+<h2 id="toc-heading">On this page</h2>
+<ol><li><a href="#a-complete-article-block">A complete Article block</a></li><li><a href="#property-by-property">Property by property</a></li><li><a href="#the-values-that-are-usually-wrong">The values that are usually wrong</a></li><li><a href="#one-block-per-page-more-entities-in-one-graph">One block per page, more entities in one graph</a></li><li><a href="#how-to-do-it-with-the-json-ld-generator">How to do it with the JSON-LD generator</a></li><li><a href="#faq">FAQ</a></li></ol>
+</nav>
+<article class="article-body">
+<p>Use <code>Article</code> for a general article and <code>BlogPosting</code> or <code>NewsArticle</code> when the page really is one of those. Pick one type per page. Declaring <code>Article</code> and <code>BlogPosting</code> on the same URL gives a parser two descriptions of one thing and no rule for which wins.</p>
+<h2 id="a-complete-article-block">A complete Article block</h2>
+<pre><code class="language-json">{
+  &quot;@context&quot;: &quot;https://schema.org&quot;,
+  &quot;@type&quot;: &quot;Article&quot;,
+  &quot;@id&quot;: &quot;https://example.com/guides/cache-headers/#article&quot;,
+  &quot;headline&quot;: &quot;Cache headers for a static site&quot;,
+  &quot;description&quot;: &quot;Which cache headers a static site needs, what each one does, and how to test the response.&quot;,
+  &quot;datePublished&quot;: &quot;2026-03-04T09:00:00+00:00&quot;,
+  &quot;dateModified&quot;: &quot;2026-11-18T11:30:00+00:00&quot;,
+  &quot;inLanguage&quot;: &quot;en&quot;,
+  &quot;url&quot;: &quot;https://example.com/guides/cache-headers/&quot;,
+  &quot;mainEntityOfPage&quot;: {
+    &quot;@type&quot;: &quot;WebPage&quot;,
+    &quot;@id&quot;: &quot;https://example.com/guides/cache-headers/&quot;
+  },
+  &quot;image&quot;: &quot;https://example.com/img/cache-headers-cover.png&quot;,
+  &quot;author&quot;: {
+    &quot;@type&quot;: &quot;Person&quot;,
+    &quot;name&quot;: &quot;Sam Okafor&quot;,
+    &quot;url&quot;: &quot;https://example.com/about/&quot;
+  },
+  &quot;publisher&quot;: {
+    &quot;@type&quot;: &quot;Organization&quot;,
+    &quot;name&quot;: &quot;Example Studio&quot;,
+    &quot;url&quot;: &quot;https://example.com/&quot;,
+    &quot;logo&quot;: {
+      &quot;@type&quot;: &quot;ImageObject&quot;,
+      &quot;url&quot;: &quot;https://example.com/img/logo.png&quot;
+    }
+  },
+  &quot;articleSection&quot;: &quot;Performance&quot;,
+  &quot;isAccessibleForFree&quot;: true
+}</code></pre>
+<p>Three details in that block matter more than the rest. <code>@id</code> is the page URL plus <code>#article</code>, so another block can reference this article instead of repeating it. <code>mainEntityOfPage</code> points at the page that carries the article. <code>dateModified</code> is the date the content changed, not the date of the last deploy.</p>
+<h2 id="property-by-property">Property by property</h2>
+<div class="table-wrap"><table><thead><tr><th>Property</th><th>Required or recommended</th><th>Example value</th></tr></thead><tbody><tr><td><code>headline</code></td><td>Required</td><td><code>Cache headers for a static site</code></td></tr><tr><td><code>image</code></td><td>Required for rich results</td><td>Absolute URL to a real image, at least 1200 px wide</td></tr><tr><td><code>datePublished</code></td><td>Required</td><td>ISO 8601 with a time zone: <code>2026-03-04T09:00:00+00:00</code></td></tr><tr><td><code>author</code></td><td>Required</td><td>A <code>Person</code> or <code>Organization</code> with a <code>name</code> and a real <code>url</code></td></tr><tr><td><code>publisher</code></td><td>Required for rich results</td><td>An <code>Organization</code> with <code>name</code>, <code>url</code> and <code>logo</code></td></tr><tr><td><code>dateModified</code></td><td>Recommended</td><td>The last real edit, not the build time</td></tr><tr><td><code>description</code></td><td>Recommended</td><td>One or two sentences, matching the page summary</td></tr><tr><td><code>mainEntityOfPage</code></td><td>Recommended</td><td>A <code>WebPage</code> whose <code>@id</code> is the canonical URL</td></tr><tr><td><code>@id</code></td><td>Recommended</td><td>Canonical URL plus <code>#article</code></td></tr><tr><td><code>inLanguage</code></td><td>Recommended</td><td><code>en</code>, <code>de</code>, <code>fr-CA</code></td></tr><tr><td><code>articleSection</code></td><td>Optional</td><td>The section or category name</td></tr></tbody></table></div>
+<p>&quot;Required&quot; here means required by a validator or by the search engine's published rules. A missing required property is an error. A missing recommended property is a warning that costs you context.</p>
+<h2 id="the-values-that-are-usually-wrong">The values that are usually wrong</h2>
+<p>Four fields break more often than the others.</p>
+<p><strong>The headline.</strong> It must be the title a reader sees, not the SEO title with a brand suffix and a year. A 90-word headline is also a red flag: keep it to the actual title.</p>
+<p><strong>The dates.</strong> <code>datePublished</code> and <code>dateModified</code> must be ISO 8601 with an offset. <code>2026-03-04</code> alone is accepted by some parsers and rejected by others, and a date without a zone is ambiguous for anyone outside UTC. The most common real error is <code>dateModified</code> set to the deploy timestamp, which tells a parser the page changed when only the build ran.</p>
+<p><strong>The image.</strong> It has to be an absolute URL that returns an image, not a page. A relative path, a URL behind a login, or a file that 404s all fail. Check that the URL resolves on its own.</p>
+<p><strong>The author and publisher.</strong> Use entities you can identify. A <code>Person</code> with a name and a profile URL beats a string. An <code>Organization</code> needs a <code>logo</code>, not a text name alone, if you want rich results. Do not list authors who did not write the page. A byline that exists only in markup is a false claim, and it is easy to check.</p>
+<h2 id="one-block-per-page-more-entities-in-one-graph">One block per page, more entities in one graph</h2>
+<p>A site usually needs more than an article description. Breadcrumbs, a FAQ section and an organization all belong on the same page. Put them in one <code>@graph</code> array, each with its own <code>@id</code>, rather than in several unrelated <code>&lt;script&gt;</code> blocks:</p>
+<pre><code class="language-json">{
+  &quot;@context&quot;: &quot;https://schema.org&quot;,
+  &quot;@graph&quot;: [
+    { &quot;@type&quot;: &quot;Article&quot;, &quot;@id&quot;: &quot;https://example.com/guides/cache-headers/#article&quot;, &quot;headline&quot;: &quot;Cache headers for a static site&quot; },
+    { &quot;@type&quot;: &quot;BreadcrumbList&quot;, &quot;@id&quot;: &quot;https://example.com/guides/cache-headers/#breadcrumb&quot;, &quot;itemListElement&quot;: [] },
+    { &quot;@type&quot;: &quot;Organization&quot;, &quot;@id&quot;: &quot;https://example.com/#org&quot;, &quot;name&quot;: &quot;Example Studio&quot; }
+  ]
+}</code></pre>
+<p>Then reference the shared entities by <code>@id</code> from the article: <code>&quot;publisher&quot;: { &quot;@id&quot;: &quot;https://example.com/#org&quot; }</code>. One definition, used everywhere. The graph stays smaller and the values cannot drift apart between pages.</p>
+<p>Keep the block in the HTML response. A block injected by a client-side script is invisible to anything that does not run JavaScript, and that includes some crawlers and most command-line checks.</p>
+<h2 id="how-to-do-it-with-the-json-ld-generator">How to do it with the JSON-LD generator</h2>
+<p>The <a href="https://tools.codered-engine.workers.dev/json-ld-generator">JSON-LD generator</a> writes the Article block from the values you enter, so the property names and the nesting are correct before you paste anything.</p>
+<ol><li>Open the generator and pick Article.</li><li>Enter the canonical URL and the headline exactly as the page shows them.</li><li>Add the published and modified dates with a time zone.</li><li>Add the author and the publisher, including the logo URL.</li><li>Generate the block, paste it into the article template and leave <code>@id</code> values stable.</li><li>Fetch the live URL and confirm the block is in the source, not only in the rendered page.</li></ol>
+<p>For a check on the page as it is served, the free <a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a> parses each URL you give it and reports missing properties and wrong types. It needs no account, so it fits in a release checklist. For a score across a whole site, <a href="https://actorlanding.codered-engine.workers.dev/en/agentready-audit">AgentReady Audit</a> reads structured data as one of its 11 checks, at $30 per 1,000 sites.</p>
+<p>The rest of this series is on <a href="/ai-readiness/">the AI readiness hub</a>, which links every article, the free tools and the daily scoring project. A FAQ block on the same page has its own rules: see <a href="/faqpage-schema-example/">FAQPage schema example you can paste</a>. And if the page is fine but nothing reads it, work through <a href="/make-site-readable-by-ai-agents/">How to make your site readable by AI agents</a>.</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="does-the-article-block-have-to-be-json-ld">Does the Article block have to be JSON-LD?</h3>
+<p>No, but it is the format to choose. Microdata and RDFa express the same facts and are harder to keep consistent across templates. JSON-LD sits in one place and diffs cleanly in code review.</p>
+<h3 id="can-one-page-declare-both-article-and-blogposting">Can one page declare both Article and BlogPosting?</h3>
+<p>It can, but it should not. Pick the type that matches the page and keep one entity per URL. Two types for one article make the page harder to describe, not richer.</p>
+<h3 id="what-happens-if-the-headline-in-the-markup-differs-from-the-h1">What happens if the headline in the markup differs from the H1?</h3>
+<p>A validator reports a mismatch, and a parser has to decide which title is real. Make the two identical, and update both when the title changes.</p>
+</article>
+<section class="hire-block" data-offer="audit">
+<p>If the question on this page is your own site, the AI readiness audit answers it with a measurement: eleven checks on up to ten pages, a score out of 100, the evidence behind every finding and a fix list in the order to work through it. It costs $149 once, the report arrives within 24 hours, and every check reads a public page, so no login changes hands.</p>
+<p class="hire-more"><a class="hire-link" href="https://hire.codered-engine.workers.dev/" rel="noopener">The AI readiness audit for one site, $149</a></p>
+</section>
+
+
+<div class="notice"><strong>Check it with:</strong> <a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker" rel="noopener">JSON-LD checker</a>. Browser tool that parses JSON-LD blocks and reports invalid fields.</div>
+<p class="meta hub-link">Prices, one real example and the honest limit: <a href="/website-audit-tools">the free website audit tools</a>.</p>
+
+<p class="meta">Where to go next: the <a href="https://hire.codered-engine.workers.dev/">$149 audit for one site</a>, <a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> for uptime and change monitoring, or the <a href="https://data.codered-engine.workers.dev/">Data API</a> for the index as JSON.</p>
+
+<p class="leaderboard-line">The leaderboard measured 60 well-known developer sites with eleven AI-readiness checks on 13 December 2026 — 56 got a score, the mean was 53.9 out of 100, and every row carries the time it was measured: <a href="https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard" rel="noopener">the AI readiness leaderboard</a>.</p>
+<aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">If you want this checked for you</h2>
+<p>Three dated checks of public sites sit on our proof page: <a href="https://audit-api.codered-engine.workers.dev/proof" rel="noopener">audit-api.codered-engine.workers.dev/proof</a>. Those sites are not customers, and every number there is the audit's own output.</p>
+<p>For your own site we write the same eleven checks by hand: a score out of 100, every finding with its evidence, and the fixes ordered by the points they win back. It costs $149 once, and the report arrives within 24 hours.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="https://audit-api.codered-engine.workers.dev/pricing" rel="noopener">See the $149 audit and what the report includes</a></p>
+<p class="audit-cta-free">Not ready to pay? <a href="https://tools.codered-engine.workers.dev/scan" rel="noopener">The free self-check</a> reads one page and names each check.</p>
+</aside>
+<section class="block"><h2>Keep reading</h2><ul class="product-list"><li><a href="/faqpage-schema-example/">FAQPage schema example you can paste</a><p>A complete FAQPage JSON-LD block that matches the visible page, plus the three rules that decide whether a parser accepts it. <span class="tag">Structured data</span></p></li><li><a href="/make-site-readable-by-ai-agents/">How to make your site readable by AI agents</a><p>Three layers decide the result: the fetch, the parse and the trust signals. A pass you can run on one page today, with the command for each check. <span class="tag">Agent readiness</span></p></li></ul></section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols"><div><h2>Apify Actors</h2><ul><li><a href="https://actorlanding.codered-engine.workers.dev/en/agentready-audit">AgentReady Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/site-health-audit">Site Health Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor">Website Uptime Monitor</a></li><li><a href="https://apify.com/codered_engine/email-auth-drift-monitor">DMARC Monitor</a></li><li><a href="https://apify.com/codered_engine/status-page-watch">Status Page Monitor</a></li><li><a href="https://apify.com/codered_engine/api-contract-drift-monitor">API Contract Drift Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/policy-change-watch">Policy Change Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/seo-regression-watch">SEO Regression Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/sitemap-broken-link-checker">Sitemap Broken Link Checker</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/feed-watch">Feed Watch</a></li></ul></div><div><h2>API and MCP</h2><ul><li><a href="https://audit-api.codered-engine.workers.dev/">AgentReady Audit API</a></li><li><a href="https://data.codered-engine.workers.dev/">Codered Data API</a></li><li><a href="https://agentready-mcp.codered-engine.workers.dev/mcp">AgentReady MCP server</a></li></ul></div><div><h2>Free tools</h2><ul><li><a href="https://freetools.codered-engine.workers.dev/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker">AI crawler robots checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/security-headers-grader">Security headers grader</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/sitemap-checker">Sitemap checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker">ChatGPT visibility checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker">Sitemap and schema checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker">AI agent task checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-readability-checker">AI readability checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/score">AI readiness score</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare">Competitor AI readiness compare</a></li><li><a href="https://tools.codered-engine.workers.dev/robots-txt-generator">robots.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/llms-txt-generator">llms.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/json-ld-generator">JSON-LD generator</a></li><li><a href="https://tools.codered-engine.workers.dev/security-headers">Security headers builder</a></li><li><a href="https://tools.codered-engine.workers.dev/sitemap-checker">Sitemap checker</a></li><li><a href="https://tools.codered-engine.workers.dev/mcp-checker">MCP checker</a></li><li><a href="https://tools.codered-engine.workers.dev/feed-preview">Feed preview</a></li><li><a href="https://tools.codered-engine.workers.dev/uptime-badge">Uptime badge</a></li><li><a href="https://tools.codered-engine.workers.dev/agent-readiness">Agent readiness checker</a></li><li><a href="https://agentready.codered-engine.workers.dev/">AgentReady site</a></li></ul></div><div><h2>Monitoring</h2><ul><li><a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a></li></ul></div></div>
+    <p>No ads. No tracking. No cookies. No newsletter.</p>
+    <p>CodeRed Engineering builds agent-facing audit tools. <a href="/ai.txt">ai.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/rss.xml">RSS</a></p>
+  </div>
+</footer>
+</body>
+</html>

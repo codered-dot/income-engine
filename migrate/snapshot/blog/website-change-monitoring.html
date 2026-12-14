@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website change monitoring with alerts · CodeRed Engineering Blog</title>
+<meta name="description" content="Checks a page on a schedule and sends one message when the title, canonical, noindex, status, TLS date or DMARC record changes. Free, $9 or $29 a month.">
+<link rel="canonical" href="https://blog.codered-engine.workers.dev/website-change-monitoring">
+<link rel="alternate" hreflang="en" href="https://blog.codered-engine.workers.dev/website-change-monitoring">
+<link rel="alternate" hreflang="de" href="https://blog.codered-engine.workers.dev/de/website-ueberwachen">
+<link rel="alternate" hreflang="x-default" href="https://blog.codered-engine.workers.dev/website-change-monitoring">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CodeRed Engineering Blog">
+<meta property="og:title" content="Website change monitoring with alerts · CodeRed Engineering Blog">
+<meta property="og:description" content="Checks a page on a schedule and sends one message when the title, canonical, noindex, status, TLS date or DMARC record changes. Free, $9 or $29 a month.">
+<meta property="og:url" content="https://blog.codered-engine.workers.dev/website-change-monitoring">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Website change monitoring with alerts · CodeRed Engineering Blog">
+<meta name="twitter:description" content="Checks a page on a schedule and sends one message when the title, canonical, noindex, status, TLS date or DMARC record changes. Free, $9 or $29 a month.">
+<link rel="alternate" type="application/rss+xml" title="CodeRed Engineering Blog (EN)" href="/rss.xml">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://blog.codered-engine.workers.dev/website-change-monitoring#page","name":"Website change monitoring with alerts","description":"Checks a page on a schedule and sends one message when the title, canonical, noindex, status, TLS date or DMARC record changes. Free, $9 or $29 a month.","url":"https://blog.codered-engine.workers.dev/website-change-monitoring","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"CodeRed Engineering Blog","url":"https://blog.codered-engine.workers.dev"}},{"@type":"Product","@id":"https://blog.codered-engine.workers.dev/website-change-monitoring#codered-watch","name":"Codered Watch Pro","description":"Hosted website monitoring: uptime, change detection, SPF and DMARC drift, and status pages, with webhook alerts.","brand":{"@type":"Brand","name":"Codered"},"offers":[{"@type":"Offer","name":"Free","price":"0.00","priceCurrency":"USD","url":"https://codered-watch.codered-engine.workers.dev/","availability":"https://schema.org/InStock","seller":{"@type":"Organization","name":"Codered","url":"https://blog.codered-engine.workers.dev"}},{"@type":"Offer","name":"Pro","price":"9.00","priceCurrency":"USD","url":"https://codered-watch.codered-engine.workers.dev/pricing","availability":"https://schema.org/InStock","seller":{"@type":"Organization","name":"Codered","url":"https://blog.codered-engine.workers.dev"}},{"@type":"Offer","name":"Team","price":"29.00","priceCurrency":"USD","url":"https://codered-watch.codered-engine.workers.dev/pricing","availability":"https://schema.org/InStock","seller":{"@type":"Organization","name":"Codered","url":"https://blog.codered-engine.workers.dev"}}]},{"@type":"FAQPage","@id":"https://blog.codered-engine.workers.dev/website-change-monitoring#faq","mainEntity":[{"@type":"Question","name":"What is website change monitoring?","acceptedAnswer":{"@type":"Answer","text":"A scheduled fetch of a page, compared with the previous fetch, that tells you what changed. It covers the values that break a site quietly: the title, the canonical link, a noindex, hreflang, the status code, and the DNS records that carry mail authentication."}},{"@type":"Question","name":"How often does it check?","acceptedAnswer":{"@type":"Answer","text":"The interval belongs to the plan. Free is 2 monitors every 60 minutes, Pro is 20 monitors every 5 minutes, Team is 100 monitors every minute. The cron cannot promise an exact second, and the page says so."}},{"@type":"Question","name":"Does it send SMS or a phone call?","acceptedAnswer":{"@type":"Answer","text":"No. It sends one short message to Slack, Discord or your own webhook. If you need a phone call at 3 a.m., this is not the product to buy."}},{"@type":"Question","name":"Is there an uptime guarantee?","acceptedAnswer":{"@type":"Answer","text":"No. It is best effort, from Cloudflare's network, with no SLA. Checks run from more than one place, but the interval is not a contract."}},{"@type":"Question","name":"What happens when a check fails?","acceptedAnswer":{"@type":"Answer","text":"The failure is recorded and sent. A single failed check is shown as one failed check, not as a month of downtime, and the history shows each run."}},{"@type":"Question","name":"Can I watch a page I do not own?","acceptedAnswer":{"@type":"Answer","text":"Yes. That is the common case: a supplier's terms, a competitor's pricing page, a vendor's status page, a policy you have to follow."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blog.codered-engine.workers.dev/"},{"@type":"ListItem","position":2,"name":"Website change monitoring with alerts","item":"https://blog.codered-engine.workers.dev/website-change-monitoring"}]},{"@type":"ItemList","@id":"https://blog.codered-engine.workers.dev/website-change-monitoring#sources","name":"Sources","itemListElement":[{"@type":"ListItem","position":1,"name":"Codered Watch pricing","url":"https://codered-watch.codered-engine.workers.dev/pricing"}]}]}</script>
+
+<style>
+:root{--ink:#17181c;--muted:#5c6068;--line:#e2e3e7;--bg:#fdfdfc;--panel:#f5f5f3;--accent:#1b4d3e;--accent-soft:#e7efeb;--warn:#7a3b12}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-serif,Georgia,"Times New Roman",serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem .75rem;z-index:9}
+header.site{border-bottom:1px solid var(--line);background:var(--bg)}
+header.site .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;padding-top:.9rem;padding-bottom:.9rem}
+.brand{font:600 1.05rem/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+nav.top{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font:500 .9rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+nav.top a{color:var(--muted);text-decoration:none;padding:.15rem 0}
+nav.top a:hover{color:var(--accent);text-decoration:underline}
+main{padding:2.25rem 0 3rem}
+h1,h2,h3{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.015em}
+h1{font-size:2.05rem;margin:.2rem 0 .9rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem}
+h3{font-size:1.05rem;margin:1.7rem 0 .4rem}
+p{margin:0 0 1rem}
+.crumbs{font:500 .82rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.25rem}
+.crumbs a{color:var(--muted)}
+.meta{font:500 .85rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.4rem}
+.lead{font-size:1.12rem;line-height:1.6;color:#2b2d33;border-left:3px solid var(--accent);padding-left:1rem;margin-bottom:1.75rem}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;margin:0 0 2rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 .55rem}
+.toc ol{margin:0;padding-left:1.15rem}
+.toc li{margin:.28rem 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article pre{background:#1d1f24;color:#eef0f2;border-radius:8px;padding:1rem 1.1rem;overflow-x:auto;font:0.83rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+article code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);padding:.1em .3em;border-radius:4px}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:1.5rem 0;padding:.2rem 1rem;border-left:3px solid var(--line);color:#3a3d44}
+article .table-wrap{overflow-x:auto;margin:1.6rem 0}
+article table{border-collapse:collapse;width:100%;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif}
+article th,article td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+article thead th{background:var(--panel);font-weight:650}
+article tbody tr:nth-child(even){background:#fafaf8}
+article ul,article ol{padding-left:1.3rem;margin:0 0 1.1rem}
+article li{margin:.3rem 0}
+section.block{margin:3.2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line)}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:1.1rem}
+.cards li{margin:0}
+.card-link{display:block;padding:.95rem 1.05rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff}
+.card-link:hover{border-color:#c9cdd3;background:var(--panel)}
+.card-kicker{display:block;font:600 .72rem/1.4 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem}
+.card-title{display:block;font:650 1.02rem/1.35 ui-sans-serif,system-ui,sans-serif;color:var(--ink);margin-bottom:.25rem}
+.card-text{display:block;font-size:.92rem;color:var(--muted);line-height:1.5}
+.hero h1{margin-top:0}
+.hero p{font-size:1.1rem;color:#33363d;max-width:38rem}
+.pill-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.4rem 0 0;padding:0;list-style:none}
+.pill-row a{font:600 .8rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.45rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#fff}
+.pill-row a:hover{color:var(--accent);border-color:#c9cdd3}
+.product-list{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+.product-list li{border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.product-list a{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;text-decoration:none}
+.product-list p{margin:.15rem 0 0;font-size:.9rem;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--panel);padding:2rem 0;font:0.88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+footer.site h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 .5rem;color:#494c53}
+footer.site ul{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+footer.site a{color:#40434a}
+footer.site .cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.tag{display:inline-block;font:600 .72rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.3rem .55rem;margin-right:.35rem}
+.notice{background:var(--accent-soft);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;font-size:.95rem}
+.score-note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:.8rem 1rem;margin:1.6rem 0 0;font:400 .95rem/1.55 ui-sans-serif,system-ui,sans-serif}
+.affiliate{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;background:#fff;font-size:.95rem}
+.affiliate h2{font-size:1.02rem;margin:0 0 .4rem}
+.affiliate-note{font:500 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin:0 0 .6rem}
+.affiliate p{margin:0 0 .7rem}
+.affiliate p:last-child{margin-bottom:0}
+.affiliate-cta{display:inline-block;font:600 .85rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.55rem .8rem;border:1px solid var(--accent);border-radius:6px;color:var(--accent);background:#fff}
+.affiliate-cta:hover{background:var(--accent);color:#fff}
+.leaderboard-line{font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:.75rem .95rem;margin:2rem 0 0}
+.leaderboard-line a{font-weight:600}
+.hire-block{margin:2.2rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--line);max-width:46rem;font:400 .95rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33}
+.hire-block p{margin:0 0 .55rem}
+.hire-block .hire-more{margin:0}
+.hire-block .hire-link{font-weight:600}
+.audit-cta{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:1rem 1.15rem;margin:2.6rem 0 0;background:#fff;font:400 .95rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.audit-cta h2{font:650 1.05rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 .55rem}
+.audit-cta p{margin:0 0 .65rem}
+.audit-cta p:last-child{margin-bottom:0}
+.audit-cta .audit-cta-links{margin:1rem 0 .7rem}
+.audit-cta .audit-cta-buy{display:inline-block;font:600 .9rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.62rem .9rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff}
+.audit-cta .audit-cta-buy:hover{background:#14392e}
+.audit-cta .audit-cta-free{font-size:.88rem;color:var(--muted)}
+.report-figure{margin:1.4rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.report-figure svg{display:block;width:100%;height:auto;max-width:40rem}
+.report-figure figcaption{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:.6rem}
+.data-table{width:100%;border-collapse:collapse;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif;margin:1.2rem 0}
+.data-table caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .45rem}
+.data-table th,.data-table td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.data-table thead th{background:var(--panel);font-weight:650}
+.data-table tbody tr:nth-child(even){background:#fafaf8}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.cite{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:1rem 1.15rem;margin:1.2rem 0 .7rem}
+.cite p{margin:0}
+.cite-line{font:500 .88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:#2b2d33}
+.licence{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+@media (max-width:520px){h1{font-size:1.7rem}body{font-size:16px}.lead{font-size:1.03rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">CodeRed Engineering</a>
+    <nav class="top" aria-label="Main">
+      <a href="/topics/">Topics</a>
+      <a href="/products/">Products</a>
+      <a href="/">All articles</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/de/" hreflang="de" lang="de">Deutsch</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / Website change monitoring</p>
+<h1>Know when a page changes, not only when it is down</h1>
+<p class="lead">Most damage to a small site is quiet: a CMS update drops the canonical, a plugin adds a noindex, a certificate is about to expire, someone edits a DMARC record. None of these make the site unreachable. All of them cost money later. Codered Watch checks the values and sends one short message when one of them changes.</p>
+
+<section class="block"><h2>What you get</h2>
+<ul>
+<li><strong>Uptime:</strong> HTTP status, response time, page title and the days left on the TLS certificate.</li>
+<li><strong>Change detection:</strong> title, canonical, noindex, hreflang and status code, compared with the previous run.</li>
+<li><strong>Mail authentication:</strong> the SPF and DMARC TXT records, read over DNS-over-HTTPS, with the change recorded and sent.</li>
+<li><strong>Status pages:</strong> Statuspage, Instatus, Better Stack or an RSS feed, with provider incidents recorded as incidents on your account.</li>
+<li><strong>One message out:</strong> Slack, Discord or your own webhook. No dashboard login needed to know.</li>
+</ul>
+<h3>What it costs</h3>
+<div class="table-wrap"><table class="data-table">
+<caption>Prices as they stand on the product page</caption>
+<thead><tr><th scope="col">Plan</th><th scope="col">Price</th><th scope="col">What you get</th></tr></thead>
+<tbody><tr><td><strong>Free</strong></td><td class="num">$0</td><td>2 monitors, each checked every 60 minutes, one webhook, a public status page.</td></tr><tr><td><strong>Pro</strong></td><td class="num">$9 a month</td><td>20 monitors, each checked every 5 minutes.</td></tr><tr><td><strong>Team</strong></td><td class="num">$29 a month</td><td>100 monitors, each checked every minute.</td></tr></tbody>
+</table></div>
+<p class="meta">One price per account. No per-seat charge.</p></section>
+
+<section class="block"><h2>A real check, run today</h2>
+<p class="meta">One real check the build ran at <time datetime="2026-12-12T01:40:34.982Z">December 12, 2026, 01:40 UTC</time> against <code>https://www.netlify.com/</code>. The product records these same fields on a schedule.</p>
+<div class="table-wrap"><table class="data-table">
+<caption>The record for https://www.netlify.com/, with the values that fire an alert when they change</caption>
+<thead><tr><th scope="col">Field</th><th scope="col">Value</th><th scope="col">Alert when</th></tr></thead>
+<tbody><tr><td>HTTP status</td><td>200</td><td>it is not the status you expect</td></tr><tr><td>Time to first byte</td><td>139 ms</td><td>it crosses your threshold, if you set one</td></tr><tr><td>Page title</td><td>Where apps come to life | Netlify</td><td>it differs from the last run</td></tr><tr><td>Canonical</td><td>https://www.netlify.com/</td><td>it appears, vanishes or points elsewhere</td></tr><tr><td>TLS certificate valid until</td><td><time datetime="2027-02-05T23:59:59.000Z">February 5, 2027, 23:59 UTC</time></td><td>the days left drop below your warning line</td></tr><tr><td>DMARC record</td><td><code>v=DMARC1; p=reject; rua=mailto:fexahwip@ag.dmarcian.com; ruf=mailto:fexahwip@fr.dmarcian.com; fo=1</code></td><td>the TXT record changes, is removed or stops parsing</td></tr></tbody>
+</table></div>
+<p class="meta">DMARC was read over DNS-over-HTTPS for <code>_dmarc.netlify.com</code> at <time datetime="2026-12-12T01:40:34.982Z">December 12, 2026, 01:40 UTC</time>. The certificate came from the TLS handshake with the same host.</p>
+<p>An alert carries the field that moved, the value before and the value after. This page does not print an alert body it did not receive: the table is the real check, and the alert is that record plus a diff.</p>
+<p><a class="affiliate-cta" href="https://codered-watch.codered-engine.workers.dev/signup" rel="noopener">Start free, no card</a></p></section>
+
+<section class="block"><h2>What the paid tier adds, and what it does not</h2>
+<p><strong>It adds monitors and speed.</strong> Free gives 2 monitors at 60 minutes. Pro gives 20 at 5 minutes for $9 a month. Team gives 100 at 1 minute for $29. The check list is the same on all three.</p>
+<p><strong>It does not add an SLA.</strong> There is no uptime guarantee and no page promising one. The service runs on Cloudflare from several places, best effort.</p>
+<p><strong>It does not read the whole page.</strong> Change detection compares the head values that break a site, not every sentence. For a policy page where the obligation is in the body, use a sentence-level monitor instead: <a href="https://actorlanding.codered-engine.workers.dev/en/policy-change-watch" rel="noopener">Policy Change Monitor</a>.</p>
+<p><strong>Unknown is not down.</strong> A certificate date that cannot be read from Certificate Transparency is reported as unknown, and the page says so rather than alerting you for a guess.</p></section>
+
+<section class="block"><h2>The comparison that matters</h2>
+<p>UptimeRobot has a free plan with five-minute checks and a much larger free monitor count. If that is what you need, it is the better buy, and the comparison page says so in plain words: <a href="/website-change-monitoring/uptimerobot-alternative">Codered Watch and UptimeRobot, side by side</a>.</p>
+<p>Best next step:</p>
+<ul class="product-list"><li><a href="https://codered-watch.codered-engine.workers.dev/" rel="noopener">Codered Watch</a><p>Hosted uptime and change monitoring with a public status page, webhook alerts and four monitor types.</p></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor" rel="noopener">Website Uptime Monitor</a><p>Apify Actor that checks URLs on a schedule and records status and latency.</p></li><li><a href="https://apify.com/codered_engine/status-page-watch" rel="noopener">Status Page Monitor</a><p>Apify Actor that watches public status pages and reports new incidents, resolutions and component changes.</p></li></ul></section>
+
+<section class="block"><h2>Questions buyers actually type</h2>
+<h3>What is website change monitoring?</h3>
+<p>A scheduled fetch of a page, compared with the previous fetch, that tells you what changed. It covers the values that break a site quietly: the title, the canonical link, a noindex, hreflang, the status code, and the DNS records that carry mail authentication.</p>
+<h3>How often does it check?</h3>
+<p>The interval belongs to the plan. Free is 2 monitors every 60 minutes, Pro is 20 monitors every 5 minutes, Team is 100 monitors every minute. The cron cannot promise an exact second, and the page says so.</p>
+<h3>Does it send SMS or a phone call?</h3>
+<p>No. It sends one short message to Slack, Discord or your own webhook. If you need a phone call at 3 a.m., this is not the product to buy.</p>
+<h3>Is there an uptime guarantee?</h3>
+<p>No. It is best effort, from Cloudflare's network, with no SLA. Checks run from more than one place, but the interval is not a contract.</p>
+<h3>What happens when a check fails?</h3>
+<p>The failure is recorded and sent. A single failed check is shown as one failed check, not as a month of downtime, and the history shows each run.</p>
+<h3>Can I watch a page I do not own?</h3>
+<p>Yes. That is the common case: a supplier's terms, a competitor's pricing page, a vendor's status page, a policy you have to follow.</p></section>
+<section class="block"><h2>Where the facts come from</h2>
+<ul class="product-list"><li><a href="https://codered-watch.codered-engine.workers.dev/pricing" rel="noopener">Codered Watch, pricing</a><p>Plan limits and both prices above come from this page.</p></li><li><a href="https://codered-watch.codered-engine.workers.dev/" rel="noopener">Codered Watch, product page</a><p>The four monitor types and the alert channels.</p></li></ul></section><p class="leaderboard-line">The leaderboard measured 60 well-known developer sites with eleven AI-readiness checks on 13 December 2026 — 56 got a score, the mean was 53.9 out of 100, and every row carries the time it was measured: <a href="https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard" rel="noopener">the AI readiness leaderboard</a>.</p><aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">If you want this checked for you</h2>
+<p>Three dated checks of public sites sit on our proof page: <a href="https://audit-api.codered-engine.workers.dev/proof" rel="noopener">audit-api.codered-engine.workers.dev/proof</a>. Those sites are not customers, and every number there is the audit's own output.</p>
+<p>For your own site we write the same eleven checks by hand: a score out of 100, every finding with its evidence, and the fixes ordered by the points they win back. It costs $149 once, and the report arrives within 24 hours.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="https://audit-api.codered-engine.workers.dev/pricing" rel="noopener">See the $149 audit and what the report includes</a></p>
+<p class="audit-cta-free">Not ready to pay? <a href="https://tools.codered-engine.workers.dev/scan" rel="noopener">The free self-check</a> reads one page and names each check.</p>
+</aside>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols"><div><h2>Apify Actors</h2><ul><li><a href="https://actorlanding.codered-engine.workers.dev/en/agentready-audit">AgentReady Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/site-health-audit">Site Health Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor">Website Uptime Monitor</a></li><li><a href="https://apify.com/codered_engine/email-auth-drift-monitor">DMARC Monitor</a></li><li><a href="https://apify.com/codered_engine/status-page-watch">Status Page Monitor</a></li><li><a href="https://apify.com/codered_engine/api-contract-drift-monitor">API Contract Drift Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/policy-change-watch">Policy Change Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/seo-regression-watch">SEO Regression Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/sitemap-broken-link-checker">Sitemap Broken Link Checker</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/feed-watch">Feed Watch</a></li></ul></div><div><h2>API and MCP</h2><ul><li><a href="https://audit-api.codered-engine.workers.dev/">AgentReady Audit API</a></li><li><a href="https://data.codered-engine.workers.dev/">Codered Data API</a></li><li><a href="https://agentready-mcp.codered-engine.workers.dev/mcp">AgentReady MCP server</a></li></ul></div><div><h2>Free tools</h2><ul><li><a href="https://freetools.codered-engine.workers.dev/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker">AI crawler robots checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/security-headers-grader">Security headers grader</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/sitemap-checker">Sitemap checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker">ChatGPT visibility checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker">Sitemap and schema checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker">AI agent task checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-readability-checker">AI readability checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/score">AI readiness score</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare">Competitor AI readiness compare</a></li><li><a href="https://tools.codered-engine.workers.dev/robots-txt-generator">robots.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/llms-txt-generator">llms.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/json-ld-generator">JSON-LD generator</a></li><li><a href="https://tools.codered-engine.workers.dev/security-headers">Security headers builder</a></li><li><a href="https://tools.codered-engine.workers.dev/sitemap-checker">Sitemap checker</a></li><li><a href="https://tools.codered-engine.workers.dev/mcp-checker">MCP checker</a></li><li><a href="https://tools.codered-engine.workers.dev/feed-preview">Feed preview</a></li><li><a href="https://tools.codered-engine.workers.dev/uptime-badge">Uptime badge</a></li><li><a href="https://tools.codered-engine.workers.dev/agent-readiness">Agent readiness checker</a></li><li><a href="https://agentready.codered-engine.workers.dev/">AgentReady site</a></li></ul></div><div><h2>Monitoring</h2><ul><li><a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a></li></ul></div></div>
+    <p>No ads. No tracking. No cookies. No newsletter.</p>
+    <p>CodeRed Engineering builds agent-facing audit tools. <a href="/ai.txt">ai.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/rss.xml">RSS</a></p>
+  </div>
+</footer>
+</body>
+</html>

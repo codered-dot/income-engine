@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codered Watch: the public status page, explained · CodeRed Engineering Blog</title>
+<meta name="description" content="What Codered Watch checks, what its public status page shows, the plans as they stand today, and the limits of a check from one network.">
+<link rel="canonical" href="https://blog.codered-engine.workers.dev/codered-watch-status-page/">
+
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CodeRed Engineering Blog">
+<meta property="og:title" content="Codered Watch: the public status page, explained · CodeRed Engineering Blog">
+<meta property="og:description" content="What Codered Watch checks, what its public status page shows, the plans as they stand today, and the limits of a check from one network.">
+<meta property="og:url" content="https://blog.codered-engine.workers.dev/codered-watch-status-page/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Codered Watch: the public status page, explained · CodeRed Engineering Blog">
+<meta name="twitter:description" content="What Codered Watch checks, what its public status page shows, the plans as they stand today, and the limits of a check from one network.">
+<link rel="alternate" type="application/rss+xml" title="CodeRed Engineering Blog (EN)" href="/rss.xml">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://blog.codered-engine.workers.dev/codered-watch-status-page/#article","headline":"Codered Watch: the public status page, explained","name":"Codered Watch: the public status page, explained","description":"What Codered Watch checks, what its public status page shows, the plans as they stand today, and the limits of a check from one network.","datePublished":"2026-12-11T09:00:00+00:00","dateModified":"2026-12-11T09:00:00+00:00","inLanguage":"en","isAccessibleForFree":true,"mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.codered-engine.workers.dev/codered-watch-status-page/"},"url":"https://blog.codered-engine.workers.dev/codered-watch-status-page/","articleSection":"Uptime","author":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"},"publisher":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blog.codered-engine.workers.dev/"},{"@type":"ListItem","position":2,"name":"Uptime","item":"https://blog.codered-engine.workers.dev/topic/uptime/"},{"@type":"ListItem","position":3,"name":"Codered Watch: the public status page, explained","item":"https://blog.codered-engine.workers.dev/codered-watch-status-page/"}]},{"@type":"FAQPage","@id":"https://blog.codered-engine.workers.dev/codered-watch-status-page/#faq","mainEntity":[{"@type":"Question","name":"Is the public status page indexed by search engines?","acceptedAnswer":{"@type":"Answer","text":"It is a normal public page, so it can be found and linked, and the random slug means it will not be discovered by guessing a company name. Treat it as public information: do not put customer names or internal hostnames on a monitor you share."}},{"@type":"Question","name":"What happens to the page when I delete a monitor?","acceptedAnswer":{"@type":"Answer","text":"The monitor, its checks and its incidents are deleted with it, and the page stops showing them. Deleting the whole account removes every row the product holds for you, including the page, sessions and the stored webhook URL."}},{"@type":"Question","name":"Can I use it as my only uptime check?","acceptedAnswer":{"@type":"Answer","text":"No, and the terms say so. One network sees one path to your site. A check from Cloudflare can pass while a customer on a different network fails, so pair it with a second source or a synthetic test that runs from where your users are."}}]}]}</script>
+<meta property="article:published_time" content="2026-12-11">
+<meta property="article:section" content="Uptime">
+<style>
+:root{--ink:#17181c;--muted:#5c6068;--line:#e2e3e7;--bg:#fdfdfc;--panel:#f5f5f3;--accent:#1b4d3e;--accent-soft:#e7efeb;--warn:#7a3b12}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-serif,Georgia,"Times New Roman",serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem .75rem;z-index:9}
+header.site{border-bottom:1px solid var(--line);background:var(--bg)}
+header.site .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;padding-top:.9rem;padding-bottom:.9rem}
+.brand{font:600 1.05rem/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+nav.top{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font:500 .9rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+nav.top a{color:var(--muted);text-decoration:none;padding:.15rem 0}
+nav.top a:hover{color:var(--accent);text-decoration:underline}
+main{padding:2.25rem 0 3rem}
+h1,h2,h3{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.015em}
+h1{font-size:2.05rem;margin:.2rem 0 .9rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem}
+h3{font-size:1.05rem;margin:1.7rem 0 .4rem}
+p{margin:0 0 1rem}
+.crumbs{font:500 .82rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.25rem}
+.crumbs a{color:var(--muted)}
+.meta{font:500 .85rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.4rem}
+.lead{font-size:1.12rem;line-height:1.6;color:#2b2d33;border-left:3px solid var(--accent);padding-left:1rem;margin-bottom:1.75rem}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;margin:0 0 2rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 .55rem}
+.toc ol{margin:0;padding-left:1.15rem}
+.toc li{margin:.28rem 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article pre{background:#1d1f24;color:#eef0f2;border-radius:8px;padding:1rem 1.1rem;overflow-x:auto;font:0.83rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+article code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);padding:.1em .3em;border-radius:4px}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:1.5rem 0;padding:.2rem 1rem;border-left:3px solid var(--line);color:#3a3d44}
+article .table-wrap{overflow-x:auto;margin:1.6rem 0}
+article table{border-collapse:collapse;width:100%;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif}
+article th,article td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+article thead th{background:var(--panel);font-weight:650}
+article tbody tr:nth-child(even){background:#fafaf8}
+article ul,article ol{padding-left:1.3rem;margin:0 0 1.1rem}
+article li{margin:.3rem 0}
+section.block{margin:3.2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line)}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:1.1rem}
+.cards li{margin:0}
+.card-link{display:block;padding:.95rem 1.05rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff}
+.card-link:hover{border-color:#c9cdd3;background:var(--panel)}
+.card-kicker{display:block;font:600 .72rem/1.4 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem}
+.card-title{display:block;font:650 1.02rem/1.35 ui-sans-serif,system-ui,sans-serif;color:var(--ink);margin-bottom:.25rem}
+.card-text{display:block;font-size:.92rem;color:var(--muted);line-height:1.5}
+.hero h1{margin-top:0}
+.hero p{font-size:1.1rem;color:#33363d;max-width:38rem}
+.pill-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.4rem 0 0;padding:0;list-style:none}
+.pill-row a{font:600 .8rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.45rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#fff}
+.pill-row a:hover{color:var(--accent);border-color:#c9cdd3}
+.product-list{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+.product-list li{border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.product-list a{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;text-decoration:none}
+.product-list p{margin:.15rem 0 0;font-size:.9rem;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--panel);padding:2rem 0;font:0.88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+footer.site h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 .5rem;color:#494c53}
+footer.site ul{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+footer.site a{color:#40434a}
+footer.site .cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.tag{display:inline-block;font:600 .72rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.3rem .55rem;margin-right:.35rem}
+.notice{background:var(--accent-soft);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;font-size:.95rem}
+.score-note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:.8rem 1rem;margin:1.6rem 0 0;font:400 .95rem/1.55 ui-sans-serif,system-ui,sans-serif}
+.affiliate{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;background:#fff;font-size:.95rem}
+.affiliate h2{font-size:1.02rem;margin:0 0 .4rem}
+.affiliate-note{font:500 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin:0 0 .6rem}
+.affiliate p{margin:0 0 .7rem}
+.affiliate p:last-child{margin-bottom:0}
+.affiliate-cta{display:inline-block;font:600 .85rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.55rem .8rem;border:1px solid var(--accent);border-radius:6px;color:var(--accent);background:#fff}
+.affiliate-cta:hover{background:var(--accent);color:#fff}
+.leaderboard-line{font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:.75rem .95rem;margin:2rem 0 0}
+.leaderboard-line a{font-weight:600}
+.hire-block{margin:2.2rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--line);max-width:46rem;font:400 .95rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33}
+.hire-block p{margin:0 0 .55rem}
+.hire-block .hire-more{margin:0}
+.hire-block .hire-link{font-weight:600}
+.audit-cta{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:1rem 1.15rem;margin:2.6rem 0 0;background:#fff;font:400 .95rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.audit-cta h2{font:650 1.05rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 .55rem}
+.audit-cta p{margin:0 0 .65rem}
+.audit-cta p:last-child{margin-bottom:0}
+.audit-cta .audit-cta-links{margin:1rem 0 .7rem}
+.audit-cta .audit-cta-buy{display:inline-block;font:600 .9rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.62rem .9rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff}
+.audit-cta .audit-cta-buy:hover{background:#14392e}
+.audit-cta .audit-cta-free{font-size:.88rem;color:var(--muted)}
+.report-figure{margin:1.4rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.report-figure svg{display:block;width:100%;height:auto;max-width:40rem}
+.report-figure figcaption{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:.6rem}
+.data-table{width:100%;border-collapse:collapse;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif;margin:1.2rem 0}
+.data-table caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .45rem}
+.data-table th,.data-table td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.data-table thead th{background:var(--panel);font-weight:650}
+.data-table tbody tr:nth-child(even){background:#fafaf8}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.cite{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:1rem 1.15rem;margin:1.2rem 0 .7rem}
+.cite p{margin:0}
+.cite-line{font:500 .88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:#2b2d33}
+.licence{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+@media (max-width:520px){h1{font-size:1.7rem}body{font-size:16px}.lead{font-size:1.03rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">CodeRed Engineering</a>
+    <nav class="top" aria-label="Main">
+      <a href="/topics/">Topics</a>
+      <a href="/products/">Products</a>
+      <a href="/">All articles</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/de/" hreflang="de" lang="de">Deutsch</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/topic/uptime/">Uptime</a></p>
+<h1>Codered Watch: the public status page, explained</h1>
+<p class="meta"><time datetime="2026-12-11">December 11, 2026</time> · 5 min read · Codered Watch</p>
+<p class="lead">A status page is a promise that the next failure will be visible while it is happening, not in a support email a day later. Codered Watch is our monitoring product, and every monitor gets a public page with a random slug that you can share with customers.</p>
+<nav class="toc" aria-labelledby="toc-heading">
+<h2 id="toc-heading">On this page</h2>
+<ol><li><a href="#what-a-monitor-records">What a monitor records</a></li><li><a href="#what-the-public-status-page-shows">What the public status page shows</a></li><li><a href="#where-our-own-page-stands">Where our own page stands</a></li><li><a href="#the-plans-as-they-stand-today">The plans as they stand today</a></li><li><a href="#what-a-check-cannot-prove">What a check cannot prove</a></li><li><a href="#how-to-do-it-with-codered-watch">How to do it with Codered Watch</a></li><li><a href="#faq">FAQ</a></li></ol>
+</nav>
+<article class="article-body">
+<p>This page describes what the product checks, what the public page shows, and what it cannot prove. It also states plainly where our own page stands, because a status page that hides a failure is worse than no page at all.</p>
+<h2 id="what-a-monitor-records">What a monitor records</h2>
+<p>Four kinds of monitor exist, and each one records a different thing.</p>
+<p><strong>Uptime.</strong> The check requests a URL, records the HTTP status, the response time, the days left on the TLS certificate and the page title. A changed title counts as a change. That last detail is the useful one: a page can return 200 and still be the wrong page.</p>
+<p><strong>Status pages.</strong> Point a monitor at a Statuspage, Instatus or Better Stack page, or at an RSS feed, and it records new incidents, resolutions and component changes. The incident stays in the record instead of scrolling out of a feed.</p>
+<p><strong>DMARC and SPF.</strong> The check reads the DNS records on a domain and reports when someone edits them. A mail policy that drifts is silent until mail starts failing.</p>
+<p><strong>SEO regression.</strong> The check reads title, canonical, noindex, hreflang and status code on a schedule. A CMS update that adds <code>noindex</code> deindexes a page without touching the design, and this is the check that sees it.</p>
+<p>Alerts go to the webhook you provide: Slack, Discord or a generic endpoint. There is no inbox to watch and no app to install.</p>
+<h2 id="what-the-public-status-page-shows">What the public status page shows</h2>
+<p>Each account gets a public page under a random slug. The page needs no login, and it carries the current state of every monitor, the recent checks and the incidents with their start and end times. When a monitor is paused, the page says paused rather than green.</p>
+<p>Two design choices are worth naming. The first is that history is kept so the page and the dashboard can show it, and deleting the monitor deletes its checks with it. The second is that visitors get no cookie. The only cookie the product sets is <code>cw_session</code>, and only after you sign in, with HttpOnly, Secure and SameSite=Lax. There is no analytics script, no pixel and no third-party embed on any page, including the public one.</p>
+<p>The slug is random on purpose: the page is shareable without being guessable, so an old monitor cannot be found by trying a company name.</p>
+<h2 id="where-our-own-page-stands">Where our own page stands</h2>
+<p>Our public page is not published yet. The slug is created with the account, and we have not put ours in front of readers. So this article cannot yet say &quot;here is the page&quot; and link it; doing that would mean linking a URL that does not exist, and that is the one thing a status page must never do.</p>
+<p>What is public today is the blog's own health endpoint: <a href="https://blog.codered-engine.workers.dev/health">blog.codered-engine.workers.dev/health</a> answers with JSON that names the service, the article counts and the build date. It is not a status page, because it does not keep history and it does not know when it last failed. It is a fact you can check right now, and it is honest about being one.</p>
+<p>When our page is published, it will carry the same things every other page carries: the current state of the blog, the checks behind it, and each incident with a start and an end. It will sit on the Watch domain and use the same random slug, so there will be no separate system to trust.</p>
+<h2 id="the-plans-as-they-stand-today">The plans as they stand today</h2>
+<p>The free plan is 2 monitors, checked every 60 minutes, with no card. Pro is 20 monitors every 5 minutes at $9 per month, and Team is 100 monitors every 1 minute at $29 per month.</p>
+<p>Payment is not open yet: the checkout buttons are disabled and no card is taken. That sentence is in the product's terms, and it is worth repeating here because a pricing table without it would be a claim the product cannot back. Everything on the free plan works today; the paid plans exist as limits and as prices, not as things you can buy.</p>
+<h2 id="what-a-check-cannot-prove">What a check cannot prove</h2>
+<p>The terms say the checks are best effort, and they mean it. A check runs from Cloudflare's network, so what it sees can differ from what your customer sees on a mobile connection behind a different route. A 200 from one location does not prove the page is fast or correct everywhere.</p>
+<p>A status page also cannot prove that an incident was handled well. It can show that a check failed at 14:02 and passed at 14:19. Whether customers were told, and whether the fix holds, is a separate job.</p>
+<p>The honest use is narrow: watch the URLs that carry money, alert to a channel a person reads, and keep the public page current. Do not treat it as your only safety net, and do not let a green page stand in for a test.</p>
+<h2 id="how-to-do-it-with-codered-watch">How to do it with Codered Watch</h2>
+<p><a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> is the hosted product: add a URL, a status page or a domain, paste a webhook, and the checks run on the plan interval. The free tier covers two monitors at one check per hour, which is enough to see whether the idea fits before you pay for anything.</p>
+<p>If you already run your own checks, the pieces are separate and composable: the <a href="/uptime-monitoring-guide/">uptime monitoring guide</a> covers intervals and failure thresholds, the <a href="/status-page-guide/">status page guide</a> covers what a public page should say, and <a href="/statuspage-api/">How to read a vendor status page from code</a> covers the JSON behind someone else's page.</p>
+<p>For the page itself, the rule from the <a href="/uptime-badge-guide/">uptime badge guide</a> applies here too: a stale badge is worse than no badge. A status page that stops updating without saying so is the same failure with more words.</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="is-the-public-status-page-indexed-by-search-engines">Is the public status page indexed by search engines?</h3>
+<p>It is a normal public page, so it can be found and linked, and the random slug means it will not be discovered by guessing a company name. Treat it as public information: do not put customer names or internal hostnames on a monitor you share.</p>
+<h3 id="what-happens-to-the-page-when-i-delete-a-monitor">What happens to the page when I delete a monitor?</h3>
+<p>The monitor, its checks and its incidents are deleted with it, and the page stops showing them. Deleting the whole account removes every row the product holds for you, including the page, sessions and the stored webhook URL.</p>
+<h3 id="can-i-use-it-as-my-only-uptime-check">Can I use it as my only uptime check?</h3>
+<p>No, and the terms say so. One network sees one path to your site. A check from Cloudflare can pass while a customer on a different network fails, so pair it with a second source or a synthetic test that runs from where your users are.</p>
+</article>
+
+
+
+<div class="notice"><strong>Check it with:</strong> <a href="https://codered-watch.codered-engine.workers.dev/" rel="noopener">Codered Watch</a>. Hosted uptime and change monitoring with a public status page, webhook alerts and four monitor types.</div>
+<p class="meta hub-link">Prices, one real example and the honest limit: <a href="/website-change-monitoring">website change monitoring, with its prices</a>.</p>
+
+<p class="meta">Where to go next: the <a href="https://hire.codered-engine.workers.dev/">$149 audit for one site</a>, <a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> for uptime and change monitoring, or the <a href="https://data.codered-engine.workers.dev/">Data API</a> for the index as JSON.</p>
+
+
+<aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">If you want this checked for you</h2>
+<p>Three dated checks of public sites sit on our proof page: <a href="https://audit-api.codered-engine.workers.dev/proof" rel="noopener">audit-api.codered-engine.workers.dev/proof</a>. Those sites are not customers, and every number there is the audit's own output.</p>
+<p>For your own site we write the same eleven checks by hand: a score out of 100, every finding with its evidence, and the fixes ordered by the points they win back. It costs $149 once, and the report arrives within 24 hours.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="https://audit-api.codered-engine.workers.dev/pricing" rel="noopener">See the $149 audit and what the report includes</a></p>
+<p class="audit-cta-free">Not ready to pay? <a href="https://tools.codered-engine.workers.dev/scan" rel="noopener">The free self-check</a> reads one page and names each check.</p>
+</aside>
+<section class="block"><h2>Keep reading</h2><ul class="product-list"><li><a href="/status-page-guide/">A status page without ceremony</a><p>What a small status page needs: current state, recent incidents and a plain explanation. What it must never do: hide a failure. <span class="tag">Uptime</span></p></li><li><a href="/uptime-monitoring-guide/">Uptime monitoring that reports the truth</a><p>Choose intervals, locations and failure thresholds that match the site. A check that fires once is noise, not an incident. <span class="tag">Uptime</span></p></li></ul></section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols"><div><h2>Apify Actors</h2><ul><li><a href="https://actorlanding.codered-engine.workers.dev/en/agentready-audit">AgentReady Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/site-health-audit">Site Health Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor">Website Uptime Monitor</a></li><li><a href="https://apify.com/codered_engine/email-auth-drift-monitor">DMARC Monitor</a></li><li><a href="https://apify.com/codered_engine/status-page-watch">Status Page Monitor</a></li><li><a href="https://apify.com/codered_engine/api-contract-drift-monitor">API Contract Drift Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/policy-change-watch">Policy Change Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/seo-regression-watch">SEO Regression Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/sitemap-broken-link-checker">Sitemap Broken Link Checker</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/feed-watch">Feed Watch</a></li></ul></div><div><h2>API and MCP</h2><ul><li><a href="https://audit-api.codered-engine.workers.dev/">AgentReady Audit API</a></li><li><a href="https://data.codered-engine.workers.dev/">Codered Data API</a></li><li><a href="https://agentready-mcp.codered-engine.workers.dev/mcp">AgentReady MCP server</a></li></ul></div><div><h2>Free tools</h2><ul><li><a href="https://freetools.codered-engine.workers.dev/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker">AI crawler robots checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/security-headers-grader">Security headers grader</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/sitemap-checker">Sitemap checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker">ChatGPT visibility checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker">Sitemap and schema checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker">AI agent task checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-readability-checker">AI readability checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/score">AI readiness score</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare">Competitor AI readiness compare</a></li><li><a href="https://tools.codered-engine.workers.dev/robots-txt-generator">robots.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/llms-txt-generator">llms.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/json-ld-generator">JSON-LD generator</a></li><li><a href="https://tools.codered-engine.workers.dev/security-headers">Security headers builder</a></li><li><a href="https://tools.codered-engine.workers.dev/sitemap-checker">Sitemap checker</a></li><li><a href="https://tools.codered-engine.workers.dev/mcp-checker">MCP checker</a></li><li><a href="https://tools.codered-engine.workers.dev/feed-preview">Feed preview</a></li><li><a href="https://tools.codered-engine.workers.dev/uptime-badge">Uptime badge</a></li><li><a href="https://tools.codered-engine.workers.dev/agent-readiness">Agent readiness checker</a></li><li><a href="https://agentready.codered-engine.workers.dev/">AgentReady site</a></li></ul></div><div><h2>Monitoring</h2><ul><li><a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a></li></ul></div></div>
+    <p>No ads. No tracking. No cookies. No newsletter.</p>
+    <p>CodeRed Engineering builds agent-facing audit tools. <a href="/ai.txt">ai.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/rss.xml">RSS</a></p>
+  </div>
+</footer>
+</body>
+</html>

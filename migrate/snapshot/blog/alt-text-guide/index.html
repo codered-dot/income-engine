@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alt text that carries information · CodeRed Engineering Blog</title>
+<meta name="description" content="When an image needs alt text, when it needs an empty alt, and why a filename is not a description. With patterns for charts and screenshots.">
+<link rel="canonical" href="https://blog.codered-engine.workers.dev/alt-text-guide/">
+
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CodeRed Engineering Blog">
+<meta property="og:title" content="Alt text that carries information · CodeRed Engineering Blog">
+<meta property="og:description" content="When an image needs alt text, when it needs an empty alt, and why a filename is not a description. With patterns for charts and screenshots.">
+<meta property="og:url" content="https://blog.codered-engine.workers.dev/alt-text-guide/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Alt text that carries information · CodeRed Engineering Blog">
+<meta name="twitter:description" content="When an image needs alt text, when it needs an empty alt, and why a filename is not a description. With patterns for charts and screenshots.">
+<link rel="alternate" type="application/rss+xml" title="CodeRed Engineering Blog (EN)" href="/rss.xml">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://blog.codered-engine.workers.dev/alt-text-guide/#article","headline":"Alt text that carries information","name":"Alt text that carries information","description":"When an image needs alt text, when it needs an empty alt, and why a filename is not a description. With patterns for charts and screenshots.","datePublished":"2026-11-26T09:00:00+00:00","dateModified":"2026-11-26T09:00:00+00:00","inLanguage":"en","isAccessibleForFree":true,"mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.codered-engine.workers.dev/alt-text-guide/"},"url":"https://blog.codered-engine.workers.dev/alt-text-guide/","articleSection":"Accessibility","author":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"},"publisher":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blog.codered-engine.workers.dev/"},{"@type":"ListItem","position":2,"name":"Accessibility","item":"https://blog.codered-engine.workers.dev/topic/accessibility/"},{"@type":"ListItem","position":3,"name":"Alt text that carries information","item":"https://blog.codered-engine.workers.dev/alt-text-guide/"}]},{"@type":"FAQPage","@id":"https://blog.codered-engine.workers.dev/alt-text-guide/#faq","mainEntity":[{"@type":"Question","name":"Does alt text help SEO?","acceptedAnswer":{"@type":"Answer","text":"It helps when it describes the image accurately, because it is one more signal about the page content. It does not help when it is a list of keywords. Write for the person who cannot see the image, and the search benefit follows or does not."}},{"@type":"Question","name":"Should decorative images have an empty alt or no alt at all?","acceptedAnswer":{"@type":"Answer","text":"Use alt=\"\". An empty attribute is an explicit statement that the image is decorative. A missing attribute leaves the browser to guess, and some screen readers announce the filename."}},{"@type":"Question","name":"How long should alt text be?","acceptedAnswer":{"@type":"Answer","text":"As short as the information allows. Most images need one sentence under about 125 characters. A chart or diagram may need a short alt text plus a longer description in the page body."}}]}]}</script>
+<meta property="article:published_time" content="2026-11-26">
+<meta property="article:section" content="Accessibility">
+<style>
+:root{--ink:#17181c;--muted:#5c6068;--line:#e2e3e7;--bg:#fdfdfc;--panel:#f5f5f3;--accent:#1b4d3e;--accent-soft:#e7efeb;--warn:#7a3b12}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-serif,Georgia,"Times New Roman",serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem .75rem;z-index:9}
+header.site{border-bottom:1px solid var(--line);background:var(--bg)}
+header.site .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;padding-top:.9rem;padding-bottom:.9rem}
+.brand{font:600 1.05rem/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+nav.top{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font:500 .9rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+nav.top a{color:var(--muted);text-decoration:none;padding:.15rem 0}
+nav.top a:hover{color:var(--accent);text-decoration:underline}
+main{padding:2.25rem 0 3rem}
+h1,h2,h3{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.015em}
+h1{font-size:2.05rem;margin:.2rem 0 .9rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem}
+h3{font-size:1.05rem;margin:1.7rem 0 .4rem}
+p{margin:0 0 1rem}
+.crumbs{font:500 .82rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.25rem}
+.crumbs a{color:var(--muted)}
+.meta{font:500 .85rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.4rem}
+.lead{font-size:1.12rem;line-height:1.6;color:#2b2d33;border-left:3px solid var(--accent);padding-left:1rem;margin-bottom:1.75rem}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;margin:0 0 2rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 .55rem}
+.toc ol{margin:0;padding-left:1.15rem}
+.toc li{margin:.28rem 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article pre{background:#1d1f24;color:#eef0f2;border-radius:8px;padding:1rem 1.1rem;overflow-x:auto;font:0.83rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+article code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);padding:.1em .3em;border-radius:4px}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:1.5rem 0;padding:.2rem 1rem;border-left:3px solid var(--line);color:#3a3d44}
+article .table-wrap{overflow-x:auto;margin:1.6rem 0}
+article table{border-collapse:collapse;width:100%;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif}
+article th,article td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+article thead th{background:var(--panel);font-weight:650}
+article tbody tr:nth-child(even){background:#fafaf8}
+article ul,article ol{padding-left:1.3rem;margin:0 0 1.1rem}
+article li{margin:.3rem 0}
+section.block{margin:3.2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line)}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:1.1rem}
+.cards li{margin:0}
+.card-link{display:block;padding:.95rem 1.05rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff}
+.card-link:hover{border-color:#c9cdd3;background:var(--panel)}
+.card-kicker{display:block;font:600 .72rem/1.4 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem}
+.card-title{display:block;font:650 1.02rem/1.35 ui-sans-serif,system-ui,sans-serif;color:var(--ink);margin-bottom:.25rem}
+.card-text{display:block;font-size:.92rem;color:var(--muted);line-height:1.5}
+.hero h1{margin-top:0}
+.hero p{font-size:1.1rem;color:#33363d;max-width:38rem}
+.pill-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.4rem 0 0;padding:0;list-style:none}
+.pill-row a{font:600 .8rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.45rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#fff}
+.pill-row a:hover{color:var(--accent);border-color:#c9cdd3}
+.product-list{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+.product-list li{border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.product-list a{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;text-decoration:none}
+.product-list p{margin:.15rem 0 0;font-size:.9rem;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--panel);padding:2rem 0;font:0.88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+footer.site h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 .5rem;color:#494c53}
+footer.site ul{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+footer.site a{color:#40434a}
+footer.site .cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.tag{display:inline-block;font:600 .72rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.3rem .55rem;margin-right:.35rem}
+.notice{background:var(--accent-soft);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;font-size:.95rem}
+.score-note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:.8rem 1rem;margin:1.6rem 0 0;font:400 .95rem/1.55 ui-sans-serif,system-ui,sans-serif}
+.affiliate{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;background:#fff;font-size:.95rem}
+.affiliate h2{font-size:1.02rem;margin:0 0 .4rem}
+.affiliate-note{font:500 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin:0 0 .6rem}
+.affiliate p{margin:0 0 .7rem}
+.affiliate p:last-child{margin-bottom:0}
+.affiliate-cta{display:inline-block;font:600 .85rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.55rem .8rem;border:1px solid var(--accent);border-radius:6px;color:var(--accent);background:#fff}
+.affiliate-cta:hover{background:var(--accent);color:#fff}
+.leaderboard-line{font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:.75rem .95rem;margin:2rem 0 0}
+.leaderboard-line a{font-weight:600}
+.hire-block{margin:2.2rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--line);max-width:46rem;font:400 .95rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33}
+.hire-block p{margin:0 0 .55rem}
+.hire-block .hire-more{margin:0}
+.hire-block .hire-link{font-weight:600}
+.audit-cta{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:1rem 1.15rem;margin:2.6rem 0 0;background:#fff;font:400 .95rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.audit-cta h2{font:650 1.05rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 .55rem}
+.audit-cta p{margin:0 0 .65rem}
+.audit-cta p:last-child{margin-bottom:0}
+.audit-cta .audit-cta-links{margin:1rem 0 .7rem}
+.audit-cta .audit-cta-buy{display:inline-block;font:600 .9rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.62rem .9rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff}
+.audit-cta .audit-cta-buy:hover{background:#14392e}
+.audit-cta .audit-cta-free{font-size:.88rem;color:var(--muted)}
+.report-figure{margin:1.4rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.report-figure svg{display:block;width:100%;height:auto;max-width:40rem}
+.report-figure figcaption{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:.6rem}
+.data-table{width:100%;border-collapse:collapse;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif;margin:1.2rem 0}
+.data-table caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .45rem}
+.data-table th,.data-table td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.data-table thead th{background:var(--panel);font-weight:650}
+.data-table tbody tr:nth-child(even){background:#fafaf8}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.cite{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:1rem 1.15rem;margin:1.2rem 0 .7rem}
+.cite p{margin:0}
+.cite-line{font:500 .88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:#2b2d33}
+.licence{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+@media (max-width:520px){h1{font-size:1.7rem}body{font-size:16px}.lead{font-size:1.03rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">CodeRed Engineering</a>
+    <nav class="top" aria-label="Main">
+      <a href="/topics/">Topics</a>
+      <a href="/products/">Products</a>
+      <a href="/">All articles</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/de/" hreflang="de" lang="de">Deutsch</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/topic/accessibility/">Accessibility</a></p>
+<h1>Alt text that carries information</h1>
+<p class="meta"><time datetime="2026-11-26">November 26, 2026</time> · 5 min read · Site Health Audit</p>
+<p class="lead">Alt text is the text alternative for an image. A screen reader reads it in place of the picture, a browser shows it when the image fails to load, and a parser that cannot see pixels uses it to understand what the image adds. The goal is not to describe the file. The goal is to pass on the information the image carries.</p>
+<nav class="toc" aria-labelledby="toc-heading">
+<h2 id="toc-heading">On this page</h2>
+<ol><li><a href="#decide-what-the-image-is-for">Decide what the image is for</a></li><li><a href="#write-the-text">Write the text</a></li><li><a href="#patterns-that-work">Patterns that work</a></li><li><a href="#mistakes-to-avoid">Mistakes to avoid</a></li><li><a href="#test-the-result">Test the result</a></li><li><a href="#how-to-do-it-with-site-health-audit">How to do it with Site Health Audit</a></li><li><a href="#faq">FAQ</a></li></ol>
+</nav>
+<article class="article-body">
+<h2 id="decide-what-the-image-is-for">Decide what the image is for</h2>
+<p>Before writing a word, classify the image. The answer decides the markup:</p>
+<ul><li><strong>Decorative.</strong> It adds no information: a divider, a background flourish, a stock photo next to a heading. Use <code>alt=&quot;&quot;</code>. An empty alt tells assistive technology to skip it. A missing alt attribute makes the reader announce the filename or the URL.</li><li><strong>Informative.</strong> It shows something the text does not: a chart, a screenshot, a diagram, a product photo. Describe the information, not the pixels.</li><li><strong>Functional.</strong> It is the only content of a link or button, such as a search icon. The alt text must describe the action: <code>alt=&quot;Search&quot;</code>.</li><li><strong>Text in an image.</strong> A logo with a wordmark, a screenshot of a code block, a poster. Repeat the text exactly in the alt attribute, and consider whether it should be real text instead.</li><li><strong>Complex.</strong> A chart with several series, a detailed diagram. Give a short alt text and a longer description nearby, in the page text or a linked page.</li></ul>
+<p>One image can be decorative on one page and informative on another. The classification belongs to the use, not to the file. It is one part of the wider baseline in <a href="/accessibility-basics/">accessibility basics that also help machines</a>.</p>
+<h2 id="write-the-text">Write the text</h2>
+<p>Good alt text is short, specific and free of &quot;image of&quot;. A screen reader already announces that the element is an image, so the phrase wastes the listener's time.</p>
+<ul><li><strong>Chart.</strong> &quot;Revenue by quarter, 2024 to 2026. Growth is flat in 2024 and rises through 2025.&quot; The trend is the information, not the colours.</li><li><strong>Screenshot of a form.</strong> &quot;Checkout form with email, card number and a disabled Pay button.&quot; Say what matters in the context.</li><li><strong>Product photo.</strong> &quot;Black canvas backpack, front view, with two side pockets.&quot; A shopper cannot see the image, so describe what a shopper would check.</li><li><strong>Team photo.</strong> Usually decorative on an about page, unless the caption names people. If names matter, put them in the caption and use <code>alt=&quot;&quot;</code>.</li><li><strong>Logo in a header.</strong> If the logo is inside the home link, <code>alt=&quot;Example Inc home&quot;</code> describes the destination. If the company name is already in text next to it, the logo can be decorative.</li></ul>
+<p>Keep it under about 125 characters when you can. That is a guideline, not a limit; a complex chart may need more, and a long description may belong in the body text.</p>
+<h2 id="patterns-that-work">Patterns that work</h2>
+<p><strong>Icons in buttons.</strong> The button needs a name. If the icon is an <code>&lt;svg&gt;</code>, add <code>aria-hidden=&quot;true&quot;</code> to the SVG and put the name on the button with <code>aria-label</code> or visible text. If it is an <code>&lt;img&gt;</code>, the alt text is the name.</p>
+<p><strong>Avatars next to a name.</strong> The name is already text, so the avatar is decorative: <code>alt=&quot;&quot;</code>. Repeating the name in alt text makes the screen reader say it twice.</p>
+<p><strong>Charts.</strong> Put the takeaway in the alt text and the data in a table or a list below the chart. That serves screen reader users and anyone who wants the numbers.</p>
+<p><strong>Code screenshots.</strong> Do not use them. Paste the code as text in a <code>&lt;pre&gt;&lt;code&gt;</code> block. It is selectable, searchable, translatable and readable by every client.</p>
+<p><strong>Images of text in marketing.</strong> If the text must be an image for design reasons, repeat it exactly in the alt attribute. Better: use real text with a web font.</p>
+<h2 id="mistakes-to-avoid">Mistakes to avoid</h2>
+<ul><li><strong>The filename.</strong> <code>alt=&quot;hero-final-v3.jpg&quot;</code> is noise. So is <code>alt=&quot;IMG_2043&quot;</code>.</li><li><strong>Keyword stuffing.</strong> Alt text is not an SEO field. A list of search terms makes the page worse for a listener and does not help ranking.</li><li><strong>&quot;Image of&quot; and &quot;Picture of&quot;.</strong> The role is already announced.</li><li><strong>Empty alt on informative images.</strong> This hides the image from assistive technology. It is correct only for decoration.</li><li><strong>Missing alt on decorative images.</strong> Some validators flag it, and some screen readers fall back to the filename.</li><li><strong>Duplicating the caption.</strong> If the caption already says it, the alt text should add something or be empty.</li><li><strong>Alt text on CSS background images.</strong> There is no alt attribute for a background image. If the image carries meaning, it belongs in an <code>&lt;img&gt;</code>.</li></ul>
+<h2 id="test-the-result">Test the result</h2>
+<p>Three checks find most problems:</p>
+<ol><li><strong>Turn images off.</strong> In the browser developer tools, disable images and reload. The page should still make sense, and the alt text should read like a sentence, not a label.</li><li><strong>Inspect the accessibility tree.</strong> The browser shows the computed name for each image. If it is the URL, the alt attribute is missing.</li><li><strong>Listen.</strong> A screen reader reads the page in context. Alt text that looked fine in a list can sound wrong between two paragraphs.</li></ol>
+<p>Automated audits catch missing alt attributes and some empty ones. They cannot judge whether the text is useful. That judgement stays with the author. For the rest of the page, run <a href="/keyboard-navigation-audit/">a keyboard navigation audit you can finish</a> as a separate pass.</p>
+<h2 id="how-to-do-it-with-site-health-audit">How to do it with Site Health Audit</h2>
+<ol><li>Open <a href="https://actorlanding.codered-engine.workers.dev/en/site-health-audit">Site Health Audit</a> and give it the pages that carry images.</li><li>Read the column for missing alt text. It counts images without an alt attribute, page by page.</li><li>Fix the mechanical errors first, then rewrite the informative alt texts by hand.</li><li>Run it again after the fix and compare the count for the same URL.</li><li>Add alt text to the content checklist for new pages, so the review happens before publish.</li></ol>
+<p>The Actor reports that an image has no alt attribute. It cannot tell you that a chart description misses the trend, so keep the manual pass.</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="does-alt-text-help-seo">Does alt text help SEO?</h3>
+<p>It helps when it describes the image accurately, because it is one more signal about the page content. It does not help when it is a list of keywords. Write for the person who cannot see the image, and the search benefit follows or does not.</p>
+<h3 id="should-decorative-images-have-an-empty-alt-or-no-alt-at-all">Should decorative images have an empty alt or no alt at all?</h3>
+<p>Use <code>alt=&quot;&quot;</code>. An empty attribute is an explicit statement that the image is decorative. A missing attribute leaves the browser to guess, and some screen readers announce the filename.</p>
+<h3 id="how-long-should-alt-text-be">How long should alt text be?</h3>
+<p>As short as the information allows. Most images need one sentence under about 125 characters. A chart or diagram may need a short alt text plus a longer description in the page body.</p>
+</article>
+
+
+
+<div class="notice"><strong>Check it with:</strong> <a href="https://actorlanding.codered-engine.workers.dev/en/site-health-audit" rel="noopener">Site Health Audit</a>. Apify Actor that runs the technical checks a site needs in one pass.</div>
+<p class="meta hub-link">Prices, one real example and the honest limit: <a href="/website-audit-tools">the free website audit tools</a>.</p>
+
+<p class="meta">Where to go next: the <a href="https://hire.codered-engine.workers.dev/">$149 audit for one site</a>, <a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> for uptime and change monitoring, or the <a href="https://data.codered-engine.workers.dev/">Data API</a> for the index as JSON.</p>
+<aside class="affiliate">
+<h2>To find the images you missed</h2>
+<p class="affiliate-note">Referral link: if you buy through this link, CodeRed Engineering may earn a commission at no extra cost to you. The advice above is the same with or without it.</p>
+<p>Accessibility Checker lists images without alt text or with a filename as alt text, per page. The patterns above tell you what to write for each of them.</p>
+<p><a class="affiliate-cta" href="/go/equalize-digital" rel="sponsored nofollow noopener">Open Accessibility Checker</a></p>
+</aside>
+
+<aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">If you want this checked for you</h2>
+<p>Three dated checks of public sites sit on our proof page: <a href="https://audit-api.codered-engine.workers.dev/proof" rel="noopener">audit-api.codered-engine.workers.dev/proof</a>. Those sites are not customers, and every number there is the audit's own output.</p>
+<p>For your own site we write the same eleven checks by hand: a score out of 100, every finding with its evidence, and the fixes ordered by the points they win back. It costs $149 once, and the report arrives within 24 hours.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="https://audit-api.codered-engine.workers.dev/pricing" rel="noopener">See the $149 audit and what the report includes</a></p>
+<p class="audit-cta-free">Not ready to pay? <a href="https://tools.codered-engine.workers.dev/scan" rel="noopener">The free self-check</a> reads one page and names each check.</p>
+</aside>
+<section class="block"><h2>Keep reading</h2><ul class="product-list"><li><a href="/accessibility-basics/">Accessibility basics that also help machines</a><p>Labels, focus order, contrast and error messages. The accessible version of a page is usually the version an agent can parse. <span class="tag">Accessibility</span></p></li><li><a href="/keyboard-navigation-audit/">A keyboard navigation audit you can finish</a><p>Tab through the page, watch focus, open every menu, close it with Escape and log what breaks. A test plan that needs no special hardware. <span class="tag">Accessibility</span></p></li></ul></section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols"><div><h2>Apify Actors</h2><ul><li><a href="https://actorlanding.codered-engine.workers.dev/en/agentready-audit">AgentReady Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/site-health-audit">Site Health Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor">Website Uptime Monitor</a></li><li><a href="https://apify.com/codered_engine/email-auth-drift-monitor">DMARC Monitor</a></li><li><a href="https://apify.com/codered_engine/status-page-watch">Status Page Monitor</a></li><li><a href="https://apify.com/codered_engine/api-contract-drift-monitor">API Contract Drift Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/policy-change-watch">Policy Change Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/seo-regression-watch">SEO Regression Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/sitemap-broken-link-checker">Sitemap Broken Link Checker</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/feed-watch">Feed Watch</a></li></ul></div><div><h2>API and MCP</h2><ul><li><a href="https://audit-api.codered-engine.workers.dev/">AgentReady Audit API</a></li><li><a href="https://data.codered-engine.workers.dev/">Codered Data API</a></li><li><a href="https://agentready-mcp.codered-engine.workers.dev/mcp">AgentReady MCP server</a></li></ul></div><div><h2>Free tools</h2><ul><li><a href="https://freetools.codered-engine.workers.dev/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker">AI crawler robots checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/security-headers-grader">Security headers grader</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/sitemap-checker">Sitemap checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker">ChatGPT visibility checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker">Sitemap and schema checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker">AI agent task checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-readability-checker">AI readability checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/score">AI readiness score</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare">Competitor AI readiness compare</a></li><li><a href="https://tools.codered-engine.workers.dev/robots-txt-generator">robots.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/llms-txt-generator">llms.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/json-ld-generator">JSON-LD generator</a></li><li><a href="https://tools.codered-engine.workers.dev/security-headers">Security headers builder</a></li><li><a href="https://tools.codered-engine.workers.dev/sitemap-checker">Sitemap checker</a></li><li><a href="https://tools.codered-engine.workers.dev/mcp-checker">MCP checker</a></li><li><a href="https://tools.codered-engine.workers.dev/feed-preview">Feed preview</a></li><li><a href="https://tools.codered-engine.workers.dev/uptime-badge">Uptime badge</a></li><li><a href="https://tools.codered-engine.workers.dev/agent-readiness">Agent readiness checker</a></li><li><a href="https://agentready.codered-engine.workers.dev/">AgentReady site</a></li></ul></div><div><h2>Monitoring</h2><ul><li><a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a></li></ul></div></div>
+    <p>No ads. No tracking. No cookies. No newsletter.</p>
+    <p>CodeRed Engineering builds agent-facing audit tools. <a href="/ai.txt">ai.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/rss.xml">RSS</a></p>
+  </div>
+</footer>
+</body>
+</html>

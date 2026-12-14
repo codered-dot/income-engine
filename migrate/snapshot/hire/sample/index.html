@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One page, 50 to 100: the full working — CodeRed Engine</title>
+<meta name="description" content="Our own sales page scored 50 out of 100 on our own audit. Every failing check, the evidence, the fix and the re-run, with the exact numbers.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://hire.codered-engine.workers.dev/sample/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="One page, 50 to 100: the full working">
+<meta property="og:description" content="The failing checks, the evidence quoted from the page as it was, the fix in order, and the re-run. This is our own page, not a client.">
+<meta property="og:url" content="https://hire.codered-engine.workers.dev/sample/">
+<meta property="og:site_name" content="CodeRed Engine">
+<meta property="og:image" content="https://hire.codered-engine.workers.dev/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/json" href="/openapi.json" title="OpenAPI description of the audit engine">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"Organization","@id":"https://hire.codered-engine.workers.dev/#org","name":"CodeRed Engine","url":"https://hire.codered-engine.workers.dev/","logo":"https://hire.codered-engine.workers.dev/og.png"},
+ {"@type":"WebSite","@id":"https://hire.codered-engine.workers.dev/#site","name":"CodeRed Engine","url":"https://hire.codered-engine.workers.dev/","publisher":{"@id":"https://hire.codered-engine.workers.dev/#org"}},
+ {"@type":"WebPage","@id":"https://hire.codered-engine.workers.dev/sample/#page","url":"https://hire.codered-engine.workers.dev/sample/","name":"One page, 50 to 100: the full working","isPartOf":{"@id":"https://hire.codered-engine.workers.dev/#site"},"about":{"@id":"https://hire.codered-engine.workers.dev/#org"}},
+ {"@type":"Service","@id":"https://hire.codered-engine.workers.dev/sample/#service","name":"AI-readiness audit of one site","serviceType":"Website audit for AI agents","provider":{"@id":"https://hire.codered-engine.workers.dev/#org"},"offers":{"@type":"Offer","price":"149","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://hire.codered-engine.workers.dev/"}},
+ {"@type":"FAQPage","@id":"https://hire.codered-engine.workers.dev/sample/#faq","mainEntity":[
+  {"@type":"Question","name":"Why does the sample use your own site?","acceptedAnswer":{"@type":"Answer","text":"Because it is the only page we can publish end to end without a client's permission. The numbers are the two runs, not a summary."}},
+  {"@type":"Question","name":"Did the score change the price?","acceptedAnswer":{"@type":"Answer","text":"No. The audit is 149 US dollars, fixed, delivered within 24 hours. The price did not move when the page score moved."}}]},
+ {"@type":"BreadcrumbList","itemListElement":[
+  {"@type":"ListItem","position":1,"name":"CodeRed Engine","item":"https://hire.codered-engine.workers.dev/"},
+  {"@type":"ListItem","position":2,"name":"Sample report","item":"https://hire.codered-engine.workers.dev/sample/"}]}
+]}
+</script>
+<style>
+:root{--ink:#12161f;--mut:#5b6472;--line:#e3e7ef;--bg:#fbfcfe;--acc:#0b4bd0;--good:#0a7a44;--bad:#b42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{padding-top:24px}
+nav a{margin-right:16px;color:var(--acc);text-decoration:none;font-weight:600;font-size:14px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:28px 0 12px}
+h2{font-size:22px;margin:38px 0 10px}
+h3{font-size:17px;margin:22px 0 6px}
+p{margin:0 0 14px}
+.lede{font-size:18px;color:var(--mut)}
+.big{display:flex;gap:18px;flex-wrap:wrap;margin:26px 0}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 18px;background:#fff;min-width:170px}
+.card b{display:block;font-size:30px;line-height:1.1}
+.card span{color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:14px;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+thead th{background:#f2f5fa}
+td ul{margin:0;padding-left:16px}
+.k{color:var(--mut)}
+.note{background:#fff;border-left:3px solid var(--acc);padding:12px 14px;border-radius:6px;font-size:14px}
+footer{margin:44px auto 60px;color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+code{background:#f2f5fa;padding:1px 5px;border-radius:4px;font-size:13px}
+@media(max-width:560px){thead{display:none}tr{display:block;border:1px solid var(--line);border-radius:8px;margin-bottom:10px;background:#fff}th,td{display:block;border:0;border-bottom:1px solid var(--line)}td:last-child{border-bottom:0}}
+</style>
+</head>
+<body>
+<header>
+  <nav aria-label="Main"><a href="/">CodeRed Engine</a><a href="/#price">Price</a><a href="https://audit-api.codered-engine.workers.dev/proof">Raw report</a><a href="https://agentready.codered-engine.workers.dev/api/audit">The audit API</a></nav>
+</header>
+<main>
+  <h1>One page, 50 to 100: the full working</h1>
+  <p class="lede">This is our own sales page, not a client. On 13 December it scored 50 out of 100 on our own audit. It now scores 100. Below is every failing check, the evidence quoted from the page as it was, what we changed, and the re-run.</p>
+
+  <div class="big">
+    <div class="card"><span>Before, 2026-12-13 09:29 UTC</span><b>50 / 100</b><span>grade F</span></div>
+    <div class="card"><span>After the page fix, 2026-12-13 09:41 UTC</span><b>98 / 100</b><span>grade A+</span></div>
+    <div class="card"><span>After the check fix, 2026-12-13 09:48 UTC</span><b>100 / 100</b><span>grade A+</span></div>
+  </div>
+
+  <h2>1. What failed, and what the page looked like</h2>
+  <p>The audit read the page, scored it 50, and named these faults. Each line quotes the evidence the engine returned.</p>
+  <table>
+    <thead><tr><th scope="col">Check</th><th scope="col">What it reported</th><th scope="col">Points lost</th><th scope="col">Evidence, as returned</th></tr></thead>
+    <tbody>
+    <tr>
+      <th scope="row">llms-txt</th>
+      <td>llms.txt found with 0 links.</td>
+      <td>2</td>
+      <td><ul><li><span class="k">Title line:</span> missing &quot;# Site name&quot; heading</li>
+<li><span class="k">Curated links:</span> 0 Markdown links</li></ul></td>
+    </tr>
+    <tr>
+      <th scope="row">markdown-negotiation</th>
+      <td>The server returns Markdown when asked. Agents get clean text, not parsed HTML.</td>
+      <td>2</td>
+      <td><ul><li><span class="k">Markdown body:</span> no heading or link syntax found</li></ul></td>
+    </tr>
+    <tr>
+      <th scope="row">sitemap</th>
+      <td>Sitemap found but it lists no pages.</td>
+      <td>3</td>
+      <td><ul><li><span class="k">Format:</span> not a sitemap</li>
+<li><span class="k">Entries:</span> 0 URLs</li>
+<li><span class="k">Newest lastmod:</span> no &lt;lastmod&gt; values</li></ul></td>
+    </tr>
+    <tr>
+      <th scope="row">structured-data</th>
+      <td>No JSON-LD. An agent must infer the business, offer and answers from prose.</td>
+      <td>12</td>
+      <td><ul><li><span class="k">JSON-LD blocks:</span> 0 found, 0 valid with schema.org context</li>
+<li><span class="k">Types found:</span> none</li>
+<li><span class="k">Coverage:</span> missing Organization, Product or Service, FAQPage, BreadcrumbList</li></ul></td>
+    </tr>
+    <tr>
+      <th scope="row">semantic-html</th>
+      <td>Semantic gaps: H1, landmarks.</td>
+      <td>10</td>
+      <td><ul><li><span class="k">H1:</span> none</li>
+<li><span class="k">Heading order:</span> no headings</li>
+<li><span class="k">Landmarks:</span> missing main, nav, header/footer</li></ul></td>
+    </tr>
+    <tr>
+      <th scope="row">extractability</th>
+      <td>Extraction gaps: paragraph shape.</td>
+      <td>3</td>
+      <td><ul><li><span class="k">Paragraph length:</span> no paragraphs</li></ul></td>
+    </tr>
+    <tr>
+      <th scope="row">answer-signals</th>
+      <td>Missing or weak: title, meta description, canonical, Open Graph image/description, Q&amp;A block.</td>
+      <td>12</td>
+      <td><ul><li><span class="k">Title:</span> missing</li>
+<li><span class="k">Meta description:</span> missing</li>
+<li><span class="k">Canonical:</span> missing</li></ul></td>
+    </tr>
+    <tr>
+      <th scope="row">machine-interfaces</th>
+      <td>Interface gaps: OpenAPI, RSS/Atom feed, API link, discovery link</td>
+      <td>5</td>
+      <td><ul><li><span class="k">OpenAPI:</span> not found at /openapi.json or /.well-known/openapi.json</li>
+<li><span class="k">Feed:</span> feed found but not RSS or Atom</li>
+<li><span class="k">API link:</span> no /api or api. link in the page</li></ul></td>
+    </tr>
+    <tr>
+      <th scope="row">performance-safety</th>
+      <td>Performance and safety issues: no compression.</td>
+      <td>1</td>
+      <td><ul><li><span class="k">Compression:</span> no content-encoding header</li></ul></td>
+    </tr>
+    </tbody>
+  </table>
+  <p class="note">All of it was false about the content: the page already had a title, one H1, landmarks, JSON-LD, a canonical and Open Graph tags. The engine was not wrong about what it received. It received 6752 bytes of gzip and read it as text.</p>
+
+  <h2>2. What we changed, in the order we would tell a client</h2>
+  <h3>First: serve the bytes you say you serve</h3>
+  <p>A request without an <code>Accept-Encoding</code> header got a gzip body and no <code>Content-Encoding</code> header. A browser guessed and looked fine. A crawler or an audit tool cannot guess. The page now sends plain bytes and never claims an encoding. The edge compresses for clients that ask, and sets the header itself.</p>
+  <h3>Second: answer an agent that asks for Markdown</h3>
+  <p>The Markdown already existed at <code>/index.md</code> (7,500 bytes). It was not served at the page address. Now <code>Accept: text/markdown</code> on <code>/</code> and <code>/de/</code> returns that file with <code>text/markdown</code>.</p>
+  <h3>Third: fix the instrument, not the score</h3>
+  <p>Two points still came from the engine, not the page. One check called a correct <code>identity</code> answer a fault. Another looked for an API link only in <code>&lt;head&gt;</code>, so the visible link to <code>/api/audit</code> was invisible. Both are fixed in the engine, with tests. They add up to two points for any site that deserves them, and nothing for a site that does not.</p>
+
+  <h2>3. The re-run, check by check</h2>
+  <table>
+    <thead><tr><th scope="col">Check</th><th scope="col">Before</th><th scope="col">After the page fix</th><th scope="col">After the check fix</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row">robots-ai</th>
+        <td>10/10</td>
+        <td>10/10</td>
+        <td><strong>10/10</strong></td>
+        <td>pass</td>
+      </tr>
+      <tr>
+        <th scope="row">llms-txt</th>
+        <td>8/10</td>
+        <td>10/10</td>
+        <td><strong>10/10</strong></td>
+        <td>pass</td>
+      </tr>
+      <tr>
+        <th scope="row">mcp</th>
+        <td>6/6</td>
+        <td>6/6</td>
+        <td><strong>6/6</strong></td>
+        <td>pass</td>
+      </tr>
+      <tr>
+        <th scope="row">markdown-negotiation</th>
+        <td>6/8</td>
+        <td>8/8</td>
+        <td><strong>8/8</strong></td>
+        <td>pass</td>
+      </tr>
+      <tr>
+        <th scope="row">sitemap</th>
+        <td>3/6</td>
+        <td>6/6</td>
+        <td><strong>6/6</strong></td>
+        <td>pass</td>
+      </tr>
+      <tr>
+        <th scope="row">structured-data</th>
+        <td>0/12</td>
+        <td>12/12</td>
+        <td><strong>12/12</strong></td>
+        <td>pass</td>
+      </tr>
+      <tr>
+        <th scope="row">semantic-html</th>
+        <td>2/12</td>
+        <td>12/12</td>
+        <td><strong>12/12</strong></td>
+        <td>pass</td>
+      </tr>
+      <tr>
+        <th scope="row">extractability</th>
+        <td>9/12</td>
+        <td>12/12</td>
+        <td><strong>12/12</strong></td>
+        <td>pass</td>
+      </tr>
+      <tr>
+        <th scope="row">answer-signals</th>
+        <td>0/12</td>
+        <td>12/12</td>
+        <td><strong>12/12</strong></td>
+        <td>pass</td>
+      </tr>
+      <tr>
+        <th scope="row">machine-interfaces</th>
+        <td>1/6</td>
+        <td>5/6</td>
+        <td><strong>6/6</strong></td>
+        <td>pass</td>
+      </tr>
+      <tr>
+        <th scope="row">performance-safety</th>
+        <td>5/6</td>
+        <td>5/6</td>
+        <td><strong>6/6</strong></td>
+        <td>pass</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>Measured with the same endpoint, <code>POST /v1/audit</code> on <code>audit-api.codered-engine.workers.dev</code>. Before: 2026-12-13 09:29 UTC. After the page fix: 2026-12-13 09:41 UTC. After the check fix: 2026-12-13 09:48 UTC. The three numbers are three real runs. None of them is rounded.</p>
+
+  <h2>What this does and does not prove</h2>
+  <p>It proves the tool finds a real fault that a person cannot see in a browser, and that the fix can be measured. It does not prove a client site will score 100. Most sites lose points for content they never wrote: no JSON-LD, no FAQ, no feed. That is the work the report names.</p>
+  <p>The case-study scores linked from the front page were captured before the two check corrections. This page states the date of every number it shows, and so should any report we send.</p>
+
+  <h2>Questions this page raises</h2>
+  <h3>Why does the sample use your own site?</h3>
+  <p>Because it is the only page I can publish end to end without a client's permission. A client report stays private unless the client says otherwise.</p>
+  <h3>Did the score change the price?</h3>
+  <p>No. The audit is 149 US dollars, fixed, delivered within 24 hours. The price did not move when the page score moved.</p>
+
+  <p><a href="/">Back to the offer</a> · <a href="https://audit-api.codered-engine.workers.dev/proof">The raw API report</a></p>
+</main>
+<footer>CodeRed Engine · This page is our own site. No client work is shown here. Written 13 December 2026.</footer>
+</body>
+</html><p class="legal"><a href="https://www.fiverr.com/codered_engine/audit-your-website-for-ai-search-and-deliver-a-scored-report-in-24h" rel="noopener">Order on Fiverr</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:codered.engine@gmail.com">codered.engine@gmail.com</a></p>
+      

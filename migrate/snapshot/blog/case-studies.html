@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case studies: three public sites, measured with our audit · CodeRed Engineering Blog</title>
+<meta name="description" content="Our own audit, run on supabase.com, linear.app and developer.mozilla.org. Every score, every evidence row, every request and the UTC time of the run, published in full.">
+<link rel="canonical" href="https://blog.codered-engine.workers.dev/case-studies">
+<link rel="alternate" hreflang="en" href="https://blog.codered-engine.workers.dev/case-studies">
+<link rel="alternate" hreflang="de" href="https://blog.codered-engine.workers.dev/de/fallstudien">
+<link rel="alternate" hreflang="x-default" href="https://blog.codered-engine.workers.dev/case-studies">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CodeRed Engineering Blog">
+<meta property="og:title" content="Case studies: three public sites, measured with our audit · CodeRed Engineering Blog">
+<meta property="og:description" content="Our own audit, run on supabase.com, linear.app and developer.mozilla.org. Every score, every evidence row, every request and the UTC time of the run, published in full.">
+<meta property="og:url" content="https://blog.codered-engine.workers.dev/case-studies">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Case studies: three public sites, measured with our audit · CodeRed Engineering Blog">
+<meta name="twitter:description" content="Our own audit, run on supabase.com, linear.app and developer.mozilla.org. Every score, every evidence row, every request and the UTC time of the run, published in full.">
+<link rel="alternate" type="application/rss+xml" title="CodeRed Engineering Blog (EN)" href="/rss.xml">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://blog.codered-engine.workers.dev/case-studies#page","name":"Case studies: three public sites, measured with our audit","description":"Our own audit, run on supabase.com, linear.app and developer.mozilla.org. Every score, every evidence row, every request and the UTC time of the run, published in full.","url":"https://blog.codered-engine.workers.dev/case-studies","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"CodeRed Engineering Blog","url":"https://blog.codered-engine.workers.dev"}},{"@type":"ItemList","@id":"https://blog.codered-engine.workers.dev/case-studies#list","name":"Case studies: three public sites, measured with our audit","numberOfItems":3,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://blog.codered-engine.workers.dev/case-studies/supabase-com","name":"supabase.com: 88/100"},{"@type":"ListItem","position":2,"url":"https://blog.codered-engine.workers.dev/case-studies/cloudflare-developers","name":"developers.cloudflare.com: 83/100"},{"@type":"ListItem","position":3,"url":"https://blog.codered-engine.workers.dev/case-studies/linear-app","name":"linear.app: 70/100"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blog.codered-engine.workers.dev/"},{"@type":"ListItem","position":2,"name":"Case studies","item":"https://blog.codered-engine.workers.dev/case-studies"}]},{"@type":"FAQPage","@id":"https://blog.codered-engine.workers.dev/case-studies#faq","mainEntity":[{"@type":"Question","name":"Who chose these sites?","acceptedAnswer":{"@type":"Answer","text":"We did. None of them is a customer and none paid for the check. They cover a developer platform, a documentation site and a SaaS marketing site, and all three home pages are public."}},{"@type":"Question","name":"Is this fair to the sites?","acceptedAnswer":{"@type":"Answer","text":"Each page prints the engine's own evidence, including what it could not see. Where a site loses points, the page lists the same fix a buyer receives. A site owner can ask us to remove a page."}},{"@type":"Question","name":"What do the scores compare?","acceptedAnswer":{"@type":"Answer","text":"One home page per site, measured on the same day with the same eleven checks. The scores are not a ranking of the sites against each other; each number describes one page at one time."}}]}]}</script>
+<style>
+.case-score{display:flex;flex-wrap:wrap;align-items:baseline;gap:.6rem 1rem;border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;background:#fff;margin:1.4rem 0}
+.case-score strong{font:700 2.3rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:-.02em}
+.case-score span{font:500 .9rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+.case-check{border-top:1px solid var(--line);padding-top:1.1rem;margin-top:1.4rem}
+.case-check h3{margin-top:0}
+.case-status{font:600 .78rem/1.4 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 .4rem}
+.case-summary{color:#2b2d33}
+.case-summary .tag{text-transform:none;letter-spacing:0;font-weight:500}
+.evidence{list-style:none;padding:0;margin:.6rem 0 1rem;font:0.86rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.evidence li{display:flex;gap:.5rem;padding:.28rem 0;border-bottom:1px solid #f0f0ee;flex-wrap:wrap}
+.evidence .flag{flex:0 0 3rem;color:var(--muted);font-weight:600}
+.evidence .gap .flag{color:var(--warn)}
+.evidence .label{flex:0 0 12rem;color:var(--muted)}
+.evidence .value{flex:1 1 12rem;word-break:break-word}
+.gain{background:var(--panel);border-radius:8px;padding:.85rem 1rem;margin:0}
+.gain strong{font-family:ui-sans-serif,system-ui,sans-serif}
+.gain ol{margin:.5rem 0 0;padding-left:1.2rem}
+.gain li{margin:.25rem 0}
+.fix-note{font:500 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin:.4rem 0 0}
+.case-note{font:500 .85rem/1.6 ui-sans-serif,system-ui,sans-serif;color:var(--muted);border-top:1px solid var(--line);margin-top:2.2rem;padding-top:1rem}
+.case-cta{display:inline-block;font:600 .95rem/1.2 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.7rem 1rem;border:1px solid var(--accent);border-radius:6px;color:var(--accent);background:#fff;margin-top:.3rem}
+.case-cta:hover{background:var(--accent);color:#fff}
+.log-table{font-size:.82rem}
+.log-table td code{background:none;padding:0;word-break:break-all}
+.case-header-value{word-break:break-word}
+.probe{font:0.82rem/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);margin:.2rem 0 .5rem}
+.probe code{background:none;padding:0;word-break:break-all}
+.probe .tag{font-size:.66rem}
+@media (max-width:520px){.evidence .label{flex:0 0 100%}}
+</style>
+<style>
+:root{--ink:#17181c;--muted:#5c6068;--line:#e2e3e7;--bg:#fdfdfc;--panel:#f5f5f3;--accent:#1b4d3e;--accent-soft:#e7efeb;--warn:#7a3b12}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-serif,Georgia,"Times New Roman",serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem .75rem;z-index:9}
+header.site{border-bottom:1px solid var(--line);background:var(--bg)}
+header.site .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;padding-top:.9rem;padding-bottom:.9rem}
+.brand{font:600 1.05rem/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+nav.top{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font:500 .9rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+nav.top a{color:var(--muted);text-decoration:none;padding:.15rem 0}
+nav.top a:hover{color:var(--accent);text-decoration:underline}
+main{padding:2.25rem 0 3rem}
+h1,h2,h3{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.015em}
+h1{font-size:2.05rem;margin:.2rem 0 .9rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem}
+h3{font-size:1.05rem;margin:1.7rem 0 .4rem}
+p{margin:0 0 1rem}
+.crumbs{font:500 .82rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.25rem}
+.crumbs a{color:var(--muted)}
+.meta{font:500 .85rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.4rem}
+.lead{font-size:1.12rem;line-height:1.6;color:#2b2d33;border-left:3px solid var(--accent);padding-left:1rem;margin-bottom:1.75rem}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;margin:0 0 2rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 .55rem}
+.toc ol{margin:0;padding-left:1.15rem}
+.toc li{margin:.28rem 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article pre{background:#1d1f24;color:#eef0f2;border-radius:8px;padding:1rem 1.1rem;overflow-x:auto;font:0.83rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+article code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);padding:.1em .3em;border-radius:4px}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:1.5rem 0;padding:.2rem 1rem;border-left:3px solid var(--line);color:#3a3d44}
+article .table-wrap{overflow-x:auto;margin:1.6rem 0}
+article table{border-collapse:collapse;width:100%;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif}
+article th,article td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+article thead th{background:var(--panel);font-weight:650}
+article tbody tr:nth-child(even){background:#fafaf8}
+article ul,article ol{padding-left:1.3rem;margin:0 0 1.1rem}
+article li{margin:.3rem 0}
+section.block{margin:3.2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line)}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:1.1rem}
+.cards li{margin:0}
+.card-link{display:block;padding:.95rem 1.05rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff}
+.card-link:hover{border-color:#c9cdd3;background:var(--panel)}
+.card-kicker{display:block;font:600 .72rem/1.4 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem}
+.card-title{display:block;font:650 1.02rem/1.35 ui-sans-serif,system-ui,sans-serif;color:var(--ink);margin-bottom:.25rem}
+.card-text{display:block;font-size:.92rem;color:var(--muted);line-height:1.5}
+.hero h1{margin-top:0}
+.hero p{font-size:1.1rem;color:#33363d;max-width:38rem}
+.pill-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.4rem 0 0;padding:0;list-style:none}
+.pill-row a{font:600 .8rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.45rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#fff}
+.pill-row a:hover{color:var(--accent);border-color:#c9cdd3}
+.product-list{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+.product-list li{border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.product-list a{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;text-decoration:none}
+.product-list p{margin:.15rem 0 0;font-size:.9rem;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--panel);padding:2rem 0;font:0.88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+footer.site h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 .5rem;color:#494c53}
+footer.site ul{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+footer.site a{color:#40434a}
+footer.site .cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.tag{display:inline-block;font:600 .72rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.3rem .55rem;margin-right:.35rem}
+.notice{background:var(--accent-soft);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;font-size:.95rem}
+.score-note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:.8rem 1rem;margin:1.6rem 0 0;font:400 .95rem/1.55 ui-sans-serif,system-ui,sans-serif}
+.affiliate{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;background:#fff;font-size:.95rem}
+.affiliate h2{font-size:1.02rem;margin:0 0 .4rem}
+.affiliate-note{font:500 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin:0 0 .6rem}
+.affiliate p{margin:0 0 .7rem}
+.affiliate p:last-child{margin-bottom:0}
+.affiliate-cta{display:inline-block;font:600 .85rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.55rem .8rem;border:1px solid var(--accent);border-radius:6px;color:var(--accent);background:#fff}
+.affiliate-cta:hover{background:var(--accent);color:#fff}
+.leaderboard-line{font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:.75rem .95rem;margin:2rem 0 0}
+.leaderboard-line a{font-weight:600}
+.hire-block{margin:2.2rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--line);max-width:46rem;font:400 .95rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33}
+.hire-block p{margin:0 0 .55rem}
+.hire-block .hire-more{margin:0}
+.hire-block .hire-link{font-weight:600}
+.audit-cta{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:1rem 1.15rem;margin:2.6rem 0 0;background:#fff;font:400 .95rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.audit-cta h2{font:650 1.05rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 .55rem}
+.audit-cta p{margin:0 0 .65rem}
+.audit-cta p:last-child{margin-bottom:0}
+.audit-cta .audit-cta-links{margin:1rem 0 .7rem}
+.audit-cta .audit-cta-buy{display:inline-block;font:600 .9rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.62rem .9rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff}
+.audit-cta .audit-cta-buy:hover{background:#14392e}
+.audit-cta .audit-cta-free{font-size:.88rem;color:var(--muted)}
+.report-figure{margin:1.4rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.report-figure svg{display:block;width:100%;height:auto;max-width:40rem}
+.report-figure figcaption{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:.6rem}
+.data-table{width:100%;border-collapse:collapse;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif;margin:1.2rem 0}
+.data-table caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .45rem}
+.data-table th,.data-table td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.data-table thead th{background:var(--panel);font-weight:650}
+.data-table tbody tr:nth-child(even){background:#fafaf8}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.cite{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:1rem 1.15rem;margin:1.2rem 0 .7rem}
+.cite p{margin:0}
+.cite-line{font:500 .88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:#2b2d33}
+.licence{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+@media (max-width:520px){h1{font-size:1.7rem}body{font-size:16px}.lead{font-size:1.03rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">CodeRed Engineering</a>
+    <nav class="top" aria-label="Main">
+      <a href="/topics/">Topics</a>
+      <a href="/products/">Products</a>
+      <a href="/">All articles</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/de/" hreflang="de" lang="de">Deutsch</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / Case studies</p>
+<h1>Three public sites, measured with our own audit</h1>
+<p class="lead">We ran the audit we sell on three sites we do not work for, in three shapes: a developer platform, a documentation site and a SaaS marketing site. Each page publishes the complete result, including the checks that score zero.</p>
+<p>These are unsolicited, public checks on sites we do not work for. Supabase, Cloudflare and Linear are not customers, did not pay for these checks and did not ask for them.</p>
+<table class="data-table">
+<caption>Measured on December 13, 2026. Every score carries its UTC time and evidence files on the case page.</caption>
+<thead><tr><th>Site</th><th>Shape</th><th>Score</th><th>Grade</th><th>Checks</th><th>Run (UTC)</th></tr></thead>
+<tbody>
+<tr>
+<td><a href="/case-studies/supabase-com">supabase.com</a></td>
+<td>Developer platform</td>
+<td class="num">88</td>
+<td>B+</td>
+<td>5 at full marks · 6 at part marks · 0 at zero</td>
+<td><time datetime="2026-12-13T00:08:53.571Z">December 13, 2026, 00:08:53 UTC</time></td>
+</tr>
+<tr>
+<td><a href="/case-studies/cloudflare-developers">developers.cloudflare.com</a></td>
+<td>Documentation site</td>
+<td class="num">83</td>
+<td>B</td>
+<td>7 at full marks · 3 at part marks · 1 at zero</td>
+<td><time datetime="2026-12-13T00:17:37.234Z">December 13, 2026, 00:17:37 UTC</time></td>
+</tr>
+<tr>
+<td><a href="/case-studies/linear-app">linear.app</a></td>
+<td>SaaS marketing site</td>
+<td class="num">70</td>
+<td>C-</td>
+<td>5 at full marks · 3 at part marks · 3 at zero</td>
+<td><time datetime="2026-12-13T00:06:02.034Z">December 13, 2026, 00:06:02 UTC</time></td>
+</tr>
+</tbody>
+</table>
+<section class="block">
+<h2>supabase.com: 88 of 100 (B+)</h2>
+<p>A hosted Postgres platform with a wide documentation surface. It has the highest score in this set, and no check scores zero.</p>
+<p>Look first at structured data: the JSON-LD describes the organization and the offer, but no FAQPage and no BreadcrumbList were found.</p>
+<p><a href="/case-studies/supabase-com">The full check, with every piece of evidence</a></p>
+</section>
+<section class="block">
+<h2>developers.cloudflare.com: 83 of 100 (B)</h2>
+<p>The developer documentation for Cloudflare's platform. Seven of the eleven checks score full marks, more than any other site in this set.</p>
+<p>Look first at machine interfaces: no OpenAPI file, no RSS or Atom feed and no API link were found on the home page, so that check scores zero.</p>
+<p><a href="/case-studies/cloudflare-developers">The full check, with every piece of evidence</a></p>
+</section>
+<section class="block">
+<h2>linear.app: 70 of 100 (C-)</h2>
+<p>A project and issue tracker sold by subscription. It publishes llms.txt and serves Markdown, and its home page carries no JSON-LD at all.</p>
+<p>Look first at structured data: no JSON-LD block was found on the home page, so the 12 points for that check stay on the table.</p>
+<p><a href="/case-studies/linear-app">The full check, with every piece of evidence</a></p>
+</section>
+<section class="block">
+<h2>How we ran it</h2>
+<ul><li>The same engine the paid audit uses: eleven checks, 100 points, version 0.1.0.</li><li>The live audit service measured one home page per site, with the user agent <code>AgentReadyBot/0.1</code>. It reads robots.txt first and stops when the file disallows the path.</li><li>A second run of the same engine in our workspace recorded every request, so each page can show the URL, the HTTP status and the deciding header.</li><li>No JavaScript was executed, no login was used and no cookie was sent. The service keeps no visitor data.</li></ul>
+</section>
+<section class="block">
+<h2>Where the numbers come from</h2>
+<p>Each case page links two JSON files: the exact response of the live audit service, and the request log of the second run. Both carry a SHA-256 hash, so you can compare the file with the bytes we published.</p>
+</section>
+<section class="block">
+<h2>What these checks cannot see</h2>
+<ul><li>JavaScript-only content. No headless browser ran, so the engine read the HTML the server sent and can only flag an app shell.</li><li>More than one page. Each check reads one URL. A paid audit covers up to ten pages, and another page can lose points the home page keeps.</li><li>Content quality, design, traffic and rankings. The score says nothing about whether the writing is good, the design works or the site ranks.</li><li>What an AI answer will do. No check here can promise a citation or a mention in an AI answer.</li><li>Bot protection beyond robots.txt. The engine reads robots.txt for <code>AgentReadyBot</code>; it does not test a CDN's bot management, a login or a CAPTCHA.</li><li>Child sitemaps. It reads the first sitemap or sitemap index it finds, not every child file.</li><li>A performance score. The time to first byte is one sample from one network, not a field measurement.</li></ul>
+</section>
+<section class="block" id="faq">
+<h2>Questions about these pages</h2>
+<h3>Who chose these sites?</h3>
+<p>We did. None of them is a customer and none paid for the check. They cover a developer platform, a documentation site and a SaaS marketing site, and all three home pages are public.</p>
+<h3>Is this fair to the sites?</h3>
+<p>Each page prints the engine's own evidence, including what it could not see. Where a site loses points, the page lists the same fix a buyer receives. A site owner can ask us to remove a page.</p>
+<h3>What do the scores compare?</h3>
+<p>One home page per site, measured on the same day with the same eleven checks. The scores are not a ranking of the sites against each other; each number describes one page at one time.</p>
+</section>
+<section class="hire-block" data-offer="audit">
+<p>These sites are public, and none of them is a customer. The same audit can run on a site you own: eleven checks on up to ten pages, a score out of 100, the evidence behind every finding and a fix list in the order to work through it, within 24 hours for $149. Every check reads a public page, so you hand over no login.</p>
+<p class="hire-more"><a class="hire-link" href="https://hire.codered-engine.workers.dev/" rel="noopener">The AI readiness audit for one site, $149</a></p>
+</section>
+<p class="leaderboard-line">The leaderboard measured 60 well-known developer sites with eleven AI-readiness checks on 13 December 2026 — 56 got a score, the mean was 53.9 out of 100, and every row carries the time it was measured: <a href="https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard" rel="noopener">the AI readiness leaderboard</a>.</p>
+<aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">If you want this checked for you</h2>
+<p>Three dated checks of public sites sit on our proof page: <a href="https://audit-api.codered-engine.workers.dev/proof" rel="noopener">audit-api.codered-engine.workers.dev/proof</a>. Those sites are not customers, and every number there is the audit's own output.</p>
+<p>For your own site we write the same eleven checks by hand: a score out of 100, every finding with its evidence, and the fixes ordered by the points they win back. It costs $149 once, and the report arrives within 24 hours.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="https://audit-api.codered-engine.workers.dev/pricing" rel="noopener">See the $149 audit and what the report includes</a></p>
+<p class="audit-cta-free">Not ready to pay? <a href="https://tools.codered-engine.workers.dev/scan" rel="noopener">The free self-check</a> reads one page and names each check.</p>
+</aside>
+<p class="case-cta-line"><a class="case-cta" href="/audit">Run the same audit on your own site</a></p>
+<p class="fix-note">The same eleven checks, on up to ten pages, with the files the site is missing.</p>
+<p class="case-note">These are public, non-client checks. If a site owner asks us to remove a page, we remove it. Write to <a href="mailto:hello@codered-engine.workers.dev">hello@codered-engine.workers.dev</a>.</p>
+<p class="meta">Deutsch: <a href="/de/fallstudien" hreflang="de" lang="de">Fallstudien: drei öffentliche Websites, mit unserem Audit gemessen</a></p>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols"><div><h2>Apify Actors</h2><ul><li><a href="https://actorlanding.codered-engine.workers.dev/en/agentready-audit">AgentReady Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/site-health-audit">Site Health Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor">Website Uptime Monitor</a></li><li><a href="https://apify.com/codered_engine/email-auth-drift-monitor">DMARC Monitor</a></li><li><a href="https://apify.com/codered_engine/status-page-watch">Status Page Monitor</a></li><li><a href="https://apify.com/codered_engine/api-contract-drift-monitor">API Contract Drift Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/policy-change-watch">Policy Change Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/seo-regression-watch">SEO Regression Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/sitemap-broken-link-checker">Sitemap Broken Link Checker</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/feed-watch">Feed Watch</a></li></ul></div><div><h2>API and MCP</h2><ul><li><a href="https://audit-api.codered-engine.workers.dev/">AgentReady Audit API</a></li><li><a href="https://data.codered-engine.workers.dev/">Codered Data API</a></li><li><a href="https://agentready-mcp.codered-engine.workers.dev/mcp">AgentReady MCP server</a></li></ul></div><div><h2>Free tools</h2><ul><li><a href="https://freetools.codered-engine.workers.dev/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker">AI crawler robots checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/security-headers-grader">Security headers grader</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/sitemap-checker">Sitemap checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker">ChatGPT visibility checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker">Sitemap and schema checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker">AI agent task checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-readability-checker">AI readability checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/score">AI readiness score</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare">Competitor AI readiness compare</a></li><li><a href="https://tools.codered-engine.workers.dev/robots-txt-generator">robots.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/llms-txt-generator">llms.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/json-ld-generator">JSON-LD generator</a></li><li><a href="https://tools.codered-engine.workers.dev/security-headers">Security headers builder</a></li><li><a href="https://tools.codered-engine.workers.dev/sitemap-checker">Sitemap checker</a></li><li><a href="https://tools.codered-engine.workers.dev/mcp-checker">MCP checker</a></li><li><a href="https://tools.codered-engine.workers.dev/feed-preview">Feed preview</a></li><li><a href="https://tools.codered-engine.workers.dev/uptime-badge">Uptime badge</a></li><li><a href="https://tools.codered-engine.workers.dev/agent-readiness">Agent readiness checker</a></li><li><a href="https://agentready.codered-engine.workers.dev/">AgentReady site</a></li></ul></div><div><h2>Monitoring</h2><ul><li><a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a></li></ul></div></div>
+    <p>No ads. No tracking. No cookies. No newsletter.</p>
+    <p>CodeRed Engineering builds agent-facing audit tools. <a href="/ai.txt">ai.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/rss.xml">RSS</a></p>
+  </div>
+</footer>
+</body>
+</html>

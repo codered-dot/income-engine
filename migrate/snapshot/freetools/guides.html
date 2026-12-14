@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guides for AI readiness | Free AI checks</title>
+<meta name="description" content="Seventy-four plain-English guides on llms.txt, AI crawlers, security headers, structured data and sitemaps. One question per page.">
+<link rel="canonical" href="https://freetools.codered-engine.workers.dev/guides">
+
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free AI checks by CodeRed Engine">
+<meta property="og:title" content="Guides for AI readiness | Free AI checks">
+<meta property="og:description" content="Seventy-four plain-English guides on llms.txt, AI crawlers, security headers, structured data and sitemaps. One question per page.">
+<meta property="og:url" content="https://freetools.codered-engine.workers.dev/guides">
+<meta property="og:image" content="https://freetools.codered-engine.workers.dev/og/home.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://freetools.codered-engine.workers.dev/og/home.png">
+<meta name="twitter:title" content="Guides for AI readiness | Free AI checks">
+<meta name="twitter:description" content="Seventy-four plain-English guides on llms.txt, AI crawlers, security headers, structured data and sitemaps. One question per page.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#080b12;--panel:#111826;--panel2:#0d1421;--line:#1e2a3d;--text:#e9effb;--muted:#93a4c2;--accent:#5b83ff;--pass:#3ddc84;--warn:#ffb020;--fail:#ff5d5d;--radius:14px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:#9db4ff;text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:1000px;margin:0 auto;padding:0 20px}
+header.site{border-bottom:1px solid var(--line);background:rgba(8,11,18,.9);position:sticky;top:0;z-index:10;backdrop-filter:blur(8px)}
+header.site .wrap{display:flex;align-items:center;gap:18px;min-height:60px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text);font-size:15px}
+.brand span{color:var(--accent)}
+header.site nav{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap;font-size:14px}
+header.site nav a{color:var(--muted)}
+header.site nav a:hover{color:var(--text)}
+main{padding:34px 0 60px;min-height:60vh}
+h1{font-size:clamp(26px,4.4vw,40px);line-height:1.15;letter-spacing:-.02em;margin:6px 0 14px}
+h2{font-size:clamp(20px,2.6vw,26px);line-height:1.25;margin:34px 0 10px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0}
+p{margin:0 0 14px}
+.lead{font-size:18px;color:#cfd9ec}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--accent);font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.grid{display:grid;gap:14px}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.three{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.hero{padding:14px 0 6px}
+.hero p{max-width:62ch}
+form.checkform{margin:22px 0 8px}
+form.checkform label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+form.checkform .row{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text],input[type=url],input[type=password]{flex:1 1 260px;min-width:0;background:#0c1320;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:13px 14px;font-size:16px}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+button,.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:13px 20px;font-size:15px;font-weight:650;cursor:pointer}
+button:hover,.btn:hover{background:#4a72f0;text-decoration:none}
+.btn.secondary{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.secondary:hover{background:#162034}
+.btn.small{padding:9px 14px;font-size:14px}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+.notice{border-left:3px solid var(--warn);background:#1a1508;color:#ffd88a;padding:12px 14px;border-radius:8px;margin:16px 0}
+.notice.error{border-color:var(--fail);background:#1d0f10;color:#ffc3c3}
+.scorebar{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:22px 0 8px}
+.scorenum{font-size:64px;line-height:1;font-weight:800;letter-spacing:-.04em}
+.scorenum small{font-size:20px;color:var(--muted);font-weight:600}
+.grade{font-size:20px;font-weight:700;border:2px solid var(--line);border-radius:999px;width:52px;height:52px;display:grid;place-items:center}
+.grade.pass{border-color:var(--pass);color:var(--pass)}
+.grade.warn{border-color:var(--warn);color:var(--warn)}
+.grade.fail{border-color:var(--fail);color:var(--fail)}
+.meter{height:8px;background:#1a2333;border-radius:999px;overflow:hidden;margin:10px 0 18px}
+.meter i{display:block;height:100%;background:var(--accent)}
+.badge{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.pass{color:var(--pass);border-color:#1d5a3a;background:#0e2018}
+.badge.warn{color:var(--warn);border-color:#5c4512;background:#1f1808}
+.badge.fail{color:var(--fail);border-color:#5e2020;background:#200e0e}
+.check{padding:18px 20px}
+.check header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.check header .pts{margin-left:auto;font-size:13px;color:var(--muted)}
+.findings{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.findings li{display:flex;gap:10px;font-size:14px;line-height:1.5}
+.mark{flex:0 0 18px;font-weight:800;line-height:1.5}
+.mark.ok{color:var(--pass)}
+.mark.no{color:var(--fail)}
+.findings code{background:#0a1120;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12.5px;word-break:break-word}
+.fix{color:#ffd88a}
+.checks{display:grid;gap:14px;margin:22px 0}
+pre{background:#070c16;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.55;margin:0 0 8px}
+pre code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+.caption{font-size:12.5px;color:var(--muted);margin:0 0 6px}
+.cta{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,#141d31,#0f1626);border:1px solid #26365a;border-radius:var(--radius);padding:22px;margin:32px 0}
+.cta h2{margin:0 0 6px;font-size:20px}
+.cta p{margin:0;color:#c9d5ea;max-width:60ch;font-size:14.5px}
+.cta .price{color:var(--muted);font-size:13px;margin-top:6px}
+ul.plain{margin:0 0 14px;padding-left:20px}
+ul.plain li{margin-bottom:6px}
+ol.steps{padding-left:22px;margin:0 0 14px}
+ol.steps li{margin-bottom:8px}
+.toolcard{display:flex;flex-direction:column;gap:6px}
+.toolcard h3 a{color:var(--text)}
+.toollist{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.linklist{columns:2;column-gap:26px;font-size:14.5px;list-style:none;padding:0;margin:10px 0}
+.linklist li{margin-bottom:9px;break-inside:avoid}
+@media (max-width:640px){.linklist{columns:1}}
+.example{border:1px dashed #2b3a56;border-radius:var(--radius);padding:20px;background:var(--panel2);margin:26px 0}
+.example .check{margin-top:14px;background:var(--panel)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+details summary{cursor:pointer;font-weight:650}
+details p{margin:10px 0 0;color:#c9d5ea}
+footer.site{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13.5px}
+footer.site .cols{display:flex;gap:34px;flex-wrap:wrap;justify-content:space-between}
+footer.site a{color:#a9b8d4}
+footer.site ul{list-style:none;padding:0;margin:6px 0 0}
+footer.site li{margin-bottom:5px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.statgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:20px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat b{display:block;font-size:28px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted)}
+.crumbs{font-size:13px;color:var(--muted);margin-bottom:10px}
+.crumbs a{color:var(--muted)}
+.share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0}
+.share input{font-size:13.5px;padding:10px 12px;background:#0c1320;border:1px solid var(--line);border-radius:8px;color:var(--text);flex:1 1 320px}
+.policyform h2{margin-top:30px}
+.policyagents{list-style:none;padding:0;margin:16px 0;display:grid;gap:10px}
+.policyagents li{padding:14px 16px}
+.checkline{display:flex;gap:9px;align-items:flex-start;font-size:15px;cursor:pointer}
+.checkline input{margin-top:4px;flex:0 0 auto}
+.policyfield{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+.policyfield input{width:100%;margin-top:6px}
+.copied{background:#1d5a3a}
+.scorelist{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}
+.scorerow{display:flex;gap:10px;align-items:baseline;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.scorerow .badge{flex:0 0 auto}
+.scorerow-main{flex:1 1 auto;line-height:1.5}
+.scorerow-pts{white-space:nowrap;flex:0 0 auto}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:10px;top:8px;background:#fff;color:#000;padding:8px 12px;position:fixed;z-index:99;border-radius:6px}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"AI readiness guides","url":"https://freetools.codered-engine.workers.dev/guides","hasPart":[{"@type":"Article","headline":"What is llms.txt?","url":"https://freetools.codered-engine.workers.dev/p/what-is-llms-txt"},{"@type":"Article","headline":"How to add llms.txt","url":"https://freetools.codered-engine.workers.dev/p/how-to-add-llms-txt"},{"@type":"Article","headline":"robots.txt for AI crawlers","url":"https://freetools.codered-engine.workers.dev/p/robots-txt-for-ai-crawlers"},{"@type":"Article","headline":"Does my site work for AI agents?","url":"https://freetools.codered-engine.workers.dev/p/does-my-site-work-for-ai-agents"},{"@type":"Article","headline":"llms.txt format, line by line","url":"https://freetools.codered-engine.workers.dev/p/llms-txt-format"},{"@type":"Article","headline":"llms.txt validator","url":"https://freetools.codered-engine.workers.dev/p/llms-txt-validator"},{"@type":"Article","headline":"llms.txt vs robots.txt","url":"https://freetools.codered-engine.workers.dev/p/llms-txt-vs-robots-txt"},{"@type":"Article","headline":"llms.txt for WordPress","url":"https://freetools.codered-engine.workers.dev/p/llms-txt-for-wordpress"},{"@type":"Article","headline":"llms.txt for Shopify stores","url":"https://freetools.codered-engine.workers.dev/p/llms-txt-for-shopify"},{"@type":"Article","headline":"llms.txt in Next.js","url":"https://freetools.codered-engine.workers.dev/p/llms-txt-nextjs"},{"@type":"Article","headline":"Does ChatGPT use llms.txt?","url":"https://freetools.codered-engine.workers.dev/p/does-chatgpt-use-llms-txt"},{"@type":"Article","headline":"llms.txt examples","url":"https://freetools.codered-engine.workers.dev/p/llms-txt-examples"},{"@type":"Article","headline":"llms.txt returns 404 or HTML","url":"https://freetools.codered-engine.workers.dev/p/llms-txt-404-error"},{"@type":"Article","headline":"llms-full.txt","url":"https://freetools.codered-engine.workers.dev/p/llms-full-txt"},{"@type":"Article","headline":"Why GPTBot cannot read my site","url":"https://freetools.codered-engine.workers.dev/p/why-gptbot-cannot-read-my-site"},{"@type":"Article","headline":"How to allow GPTBot in robots.txt","url":"https://freetools.codered-engine.workers.dev/p/allow-gptbot-in-robots-txt"},{"@type":"Article","headline":"How to block GPTBot in robots.txt","url":"https://freetools.codered-engine.workers.dev/p/block-gptbot-in-robots-txt"},{"@type":"Article","headline":"ClaudeBot robots.txt rules","url":"https://freetools.codered-engine.workers.dev/p/claudebot-robots-txt"},{"@type":"Article","headline":"PerplexityBot robots.txt rules","url":"https://freetools.codered-engine.workers.dev/p/perplexitybot-robots-txt"},{"@type":"Article","headline":"Google-Extended in robots.txt","url":"https://freetools.codered-engine.workers.dev/p/google-extended-robots-txt"},{"@type":"Article","headline":"CCBot robots.txt rules","url":"https://freetools.codered-engine.workers.dev/p/ccbot-robots-txt"},{"@type":"Article","headline":"ChatGPT-User vs GPTBot","url":"https://freetools.codered-engine.workers.dev/p/chatgpt-user-vs-gptbot"},{"@type":"Article","headline":"List of AI crawlers and user agents","url":"https://freetools.codered-engine.workers.dev/p/list-of-ai-crawlers"},{"@type":"Article","headline":"robots.txt wildcard not working","url":"https://freetools.codered-engine.workers.dev/p/robots-txt-wildcard-not-working"},{"@type":"Article","headline":"AI agent readiness checklist","url":"https://freetools.codered-engine.workers.dev/p/ai-agent-readiness-checklist"},{"@type":"Article","headline":"Why AI agents cannot read my website","url":"https://freetools.codered-engine.workers.dev/p/why-ai-agents-cannot-read-my-website"},{"@type":"Article","headline":"Do AI crawlers run JavaScript?","url":"https://freetools.codered-engine.workers.dev/p/do-ai-crawlers-run-javascript"},{"@type":"Article","headline":"Cloudflare blocking AI crawlers","url":"https://freetools.codered-engine.workers.dev/p/cloudflare-blocking-ai-crawlers"},{"@type":"Article","headline":"Make your website readable by AI","url":"https://freetools.codered-engine.workers.dev/p/make-website-readable-by-ai"},{"@type":"Article","headline":"Structured data for AI agents","url":"https://freetools.codered-engine.workers.dev/p/schema-for-ai-agents"},{"@type":"Article","headline":"Semantic HTML for AI agents","url":"https://freetools.codered-engine.workers.dev/p/semantic-html-for-ai-agents"},{"@type":"Article","headline":"No traffic from AI search","url":"https://freetools.codered-engine.workers.dev/p/ai-search-traffic-not-coming"},{"@type":"Article","headline":"WordPress site not readable by AI","url":"https://freetools.codered-engine.workers.dev/p/wordpress-site-not-readable-by-ai"},{"@type":"Article","headline":"How to check if my site is AI ready","url":"https://freetools.codered-engine.workers.dev/p/check-if-site-is-ai-ready"},{"@type":"Article","headline":"What are security headers?","url":"https://freetools.codered-engine.workers.dev/p/what-are-security-headers"},{"@type":"Article","headline":"HSTS header missing","url":"https://freetools.codered-engine.workers.dev/p/strict-transport-security-missing"},{"@type":"Article","headline":"Content-Security-Policy basics","url":"https://freetools.codered-engine.workers.dev/p/content-security-policy-basics"},{"@type":"Article","headline":"X-Frame-Options vs frame-ancestors","url":"https://freetools.codered-engine.workers.dev/p/x-frame-options-vs-frame-ancestors"},{"@type":"Article","headline":"Referrer-Policy: what leaks and what to set","url":"https://freetools.codered-engine.workers.dev/p/referrer-policy-guide"},{"@type":"Article","headline":"Permissions-Policy header","url":"https://freetools.codered-engine.workers.dev/p/permissions-policy-guide"},{"@type":"Article","headline":"Why is my security headers grade low?","url":"https://freetools.codered-engine.workers.dev/p/low-security-headers-grade"},{"@type":"Article","headline":"Add security headers in Cloudflare","url":"https://freetools.codered-engine.workers.dev/p/cloudflare-security-headers"},{"@type":"Article","headline":"Security headers for WordPress","url":"https://freetools.codered-engine.workers.dev/p/wordpress-security-headers"},{"@type":"Article","headline":"Security headers in Next.js","url":"https://freetools.codered-engine.workers.dev/p/nextjs-security-headers"},{"@type":"Article","headline":"What is JSON-LD?","url":"https://freetools.codered-engine.workers.dev/p/what-is-json-ld"},{"@type":"Article","headline":"Organization schema markup","url":"https://freetools.codered-engine.workers.dev/p/organization-schema-markup"},{"@type":"Article","headline":"WebSite schema and SearchAction","url":"https://freetools.codered-engine.workers.dev/p/website-schema-searchaction"},{"@type":"Article","headline":"FAQ schema markup","url":"https://freetools.codered-engine.workers.dev/p/faq-schema-markup"},{"@type":"Article","headline":"Article schema markup","url":"https://freetools.codered-engine.workers.dev/p/article-schema-markup"},{"@type":"Article","headline":"JSON-LD errors and how to fix them","url":"https://freetools.codered-engine.workers.dev/p/json-ld-errors"},{"@type":"Article","headline":"JSON-LD vs Microdata","url":"https://freetools.codered-engine.workers.dev/p/json-ld-vs-microdata"},{"@type":"Article","headline":"Structured data for AI search","url":"https://freetools.codered-engine.workers.dev/p/structured-data-for-ai-search"},{"@type":"Article","headline":"sitemap.xml not found","url":"https://freetools.codered-engine.workers.dev/p/sitemap-not-found"},{"@type":"Article","headline":"Sitemap index vs urlset","url":"https://freetools.codered-engine.workers.dev/p/sitemap-index-vs-urlset"},{"@type":"Article","headline":"What is sitemap.xml?","url":"https://freetools.codered-engine.workers.dev/p/what-is-sitemap-xml"},{"@type":"Article","headline":"Sitemap errors in Google Search Console","url":"https://freetools.codered-engine.workers.dev/p/sitemap-errors-search-console"},{"@type":"Article","headline":"How many URLs fit in one sitemap?","url":"https://freetools.codered-engine.workers.dev/p/how-many-urls-in-a-sitemap"},{"@type":"Article","headline":"Broken links in your sitemap","url":"https://freetools.codered-engine.workers.dev/p/sitemap-broken-links"},{"@type":"Article","headline":"How to add a sitemap to robots.txt","url":"https://freetools.codered-engine.workers.dev/p/sitemap-in-robots-txt"},{"@type":"Article","headline":"Submit your sitemap in Search Console","url":"https://freetools.codered-engine.workers.dev/p/google-search-console-sitemap"},{"@type":"Article","headline":"Check if a website is down","url":"https://freetools.codered-engine.workers.dev/p/check-if-website-is-down"},{"@type":"Article","headline":"SSL certificate expiry check","url":"https://freetools.codered-engine.workers.dev/p/ssl-certificate-expiry"},{"@type":"Article","headline":"Website uptime monitoring","url":"https://freetools.codered-engine.workers.dev/p/website-uptime-monitoring"},{"@type":"Article","headline":"RSS feed broken: five things to check","url":"https://freetools.codered-engine.workers.dev/p/rss-feed-broken"}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="/">Free AI checks <span>by CodeRed Engine</span></a>
+<nav aria-label="Main">
+<a href="/tools">Tools</a>
+<a href="/guides">Guides</a>
+<a href="/api">Developer API</a>
+<a href="/de/">Deutsch</a>
+<a href="https://apify.com/codered_engine" rel="noopener">Apify tools</a>
+</nav></div></header>
+<main id="main"><div class="wrap"><div class="crumbs"><a href="/">Home</a> / Guides</div>
+<h1>Guides: one question, one answer</h1>
+<p class="lead">Every page here answers one real question about AI crawlers, llms.txt, structured data, headers or sitemaps. Each one shows a live example result and links to the free check that measures the thing it describes.</p>
+<form class="checkform" method="post" action="/check">
+<label for="url">Domain to check</label>
+<div class="row">
+<input id="url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="example.com" value="" required>
+<button type="submit">Run the free check</button>
+</div>
+<p class="hint">Five checks, about two seconds. No account. The result page is cached for 24 hours and can be shared.</p>
+</form>
+<section><h2>llms.txt</h2>
+<ul class="linklist"><li><a href="/p/what-is-llms-txt">What is llms.txt?</a><br><span class="muted small">what is llms.txt</span></li><li><a href="/p/how-to-add-llms-txt">How to add llms.txt</a><br><span class="muted small">how to add llms.txt</span></li><li><a href="/p/does-my-site-work-for-ai-agents">Does my site work for AI agents?</a><br><span class="muted small">does my site work for AI agents</span></li><li><a href="/p/llms-txt-format">llms.txt format, line by line</a><br><span class="muted small">llms.txt format example</span></li><li><a href="/p/llms-txt-validator">llms.txt validator</a><br><span class="muted small">llms.txt validator</span></li><li><a href="/p/llms-txt-vs-robots-txt">llms.txt vs robots.txt</a><br><span class="muted small">llms.txt vs robots.txt</span></li><li><a href="/p/llms-txt-for-wordpress">llms.txt for WordPress</a><br><span class="muted small">llms.txt for WordPress</span></li><li><a href="/p/llms-txt-for-shopify">llms.txt for Shopify stores</a><br><span class="muted small">llms.txt for Shopify</span></li><li><a href="/p/llms-txt-nextjs">llms.txt in Next.js</a><br><span class="muted small">llms.txt Next.js</span></li><li><a href="/p/does-chatgpt-use-llms-txt">Does ChatGPT use llms.txt?</a><br><span class="muted small">does ChatGPT use llms.txt</span></li><li><a href="/p/llms-txt-examples">llms.txt examples</a><br><span class="muted small">llms.txt examples</span></li><li><a href="/p/llms-txt-404-error">llms.txt returns 404 or HTML</a><br><span class="muted small">llms.txt 404 error</span></li><li><a href="/p/llms-full-txt">llms-full.txt</a><br><span class="muted small">llms-full.txt</span></li><li><a href="/p/ai-agent-readiness-checklist">AI agent readiness checklist</a><br><span class="muted small">AI agent readiness checklist</span></li><li><a href="/p/wordpress-site-not-readable-by-ai">WordPress site not readable by AI</a><br><span class="muted small">WordPress site not readable by AI</span></li><li><a href="/p/check-if-site-is-ai-ready">How to check if my site is AI ready</a><br><span class="muted small">how to check if my site is AI ready</span></li></ul></section><section><h2>AI crawlers and robots.txt</h2>
+<ul class="linklist"><li><a href="/p/robots-txt-for-ai-crawlers">robots.txt for AI crawlers</a><br><span class="muted small">robots.txt for AI crawlers</span></li><li><a href="/p/why-gptbot-cannot-read-my-site">Why GPTBot cannot read my site</a><br><span class="muted small">why GPTBot cannot read my site</span></li><li><a href="/p/allow-gptbot-in-robots-txt">How to allow GPTBot in robots.txt</a><br><span class="muted small">how to allow GPTBot in robots.txt</span></li><li><a href="/p/block-gptbot-in-robots-txt">How to block GPTBot in robots.txt</a><br><span class="muted small">how to block GPTBot</span></li><li><a href="/p/claudebot-robots-txt">ClaudeBot robots.txt rules</a><br><span class="muted small">ClaudeBot robots.txt</span></li><li><a href="/p/perplexitybot-robots-txt">PerplexityBot robots.txt rules</a><br><span class="muted small">PerplexityBot robots.txt</span></li><li><a href="/p/google-extended-robots-txt">Google-Extended in robots.txt</a><br><span class="muted small">Google-Extended robots.txt</span></li><li><a href="/p/ccbot-robots-txt">CCBot robots.txt rules</a><br><span class="muted small">CCBot robots.txt</span></li><li><a href="/p/chatgpt-user-vs-gptbot">ChatGPT-User vs GPTBot</a><br><span class="muted small">ChatGPT-User vs GPTBot</span></li><li><a href="/p/list-of-ai-crawlers">List of AI crawlers and user agents</a><br><span class="muted small">list of AI crawlers</span></li><li><a href="/p/robots-txt-wildcard-not-working">robots.txt wildcard not working</a><br><span class="muted small">robots.txt wildcard not working</span></li><li><a href="/p/cloudflare-blocking-ai-crawlers">Cloudflare blocking AI crawlers</a><br><span class="muted small">Cloudflare blocking AI crawlers</span></li></ul></section><section><h2>Structured data</h2>
+<ul class="linklist"><li><a href="/p/why-ai-agents-cannot-read-my-website">Why AI agents cannot read my website</a><br><span class="muted small">why AI agents cannot read my website</span></li><li><a href="/p/do-ai-crawlers-run-javascript">Do AI crawlers run JavaScript?</a><br><span class="muted small">do AI crawlers run JavaScript</span></li><li><a href="/p/make-website-readable-by-ai">Make your website readable by AI</a><br><span class="muted small">make my website readable by AI</span></li><li><a href="/p/schema-for-ai-agents">Structured data for AI agents</a><br><span class="muted small">structured data for AI agents</span></li><li><a href="/p/semantic-html-for-ai-agents">Semantic HTML for AI agents</a><br><span class="muted small">semantic HTML for AI agents</span></li><li><a href="/p/what-is-json-ld">What is JSON-LD?</a><br><span class="muted small">what is JSON-LD</span></li><li><a href="/p/organization-schema-markup">Organization schema markup</a><br><span class="muted small">Organization schema markup</span></li><li><a href="/p/website-schema-searchaction">WebSite schema and SearchAction</a><br><span class="muted small">WebSite schema SearchAction</span></li><li><a href="/p/faq-schema-markup">FAQ schema markup</a><br><span class="muted small">FAQ schema markup</span></li><li><a href="/p/article-schema-markup">Article schema markup</a><br><span class="muted small">Article schema markup</span></li><li><a href="/p/json-ld-errors">JSON-LD errors and how to fix them</a><br><span class="muted small">JSON-LD errors</span></li><li><a href="/p/json-ld-vs-microdata">JSON-LD vs Microdata</a><br><span class="muted small">JSON-LD vs Microdata</span></li><li><a href="/p/structured-data-for-ai-search">Structured data for AI search</a><br><span class="muted small">structured data for AI search</span></li></ul></section><section><h2>Security headers</h2>
+<ul class="linklist"><li><a href="/p/what-are-security-headers">What are security headers?</a><br><span class="muted small">what are security headers</span></li><li><a href="/p/strict-transport-security-missing">HSTS header missing</a><br><span class="muted small">HSTS header missing</span></li><li><a href="/p/content-security-policy-basics">Content-Security-Policy basics</a><br><span class="muted small">Content-Security-Policy example</span></li><li><a href="/p/x-frame-options-vs-frame-ancestors">X-Frame-Options vs frame-ancestors</a><br><span class="muted small">X-Frame-Options vs frame-ancestors</span></li><li><a href="/p/referrer-policy-guide">Referrer-Policy: what leaks and what to set</a><br><span class="muted small">Referrer-Policy header</span></li><li><a href="/p/permissions-policy-guide">Permissions-Policy header</a><br><span class="muted small">Permissions-Policy header</span></li><li><a href="/p/low-security-headers-grade">Why is my security headers grade low?</a><br><span class="muted small">why is my security headers grade low</span></li><li><a href="/p/cloudflare-security-headers">Add security headers in Cloudflare</a><br><span class="muted small">add security headers in Cloudflare</span></li><li><a href="/p/wordpress-security-headers">Security headers for WordPress</a><br><span class="muted small">security headers WordPress</span></li><li><a href="/p/nextjs-security-headers">Security headers in Next.js</a><br><span class="muted small">security headers Next.js</span></li><li><a href="/p/check-if-website-is-down">Check if a website is down</a><br><span class="muted small">check if website is down</span></li><li><a href="/p/ssl-certificate-expiry">SSL certificate expiry check</a><br><span class="muted small">SSL certificate expiry check</span></li><li><a href="/p/website-uptime-monitoring">Website uptime monitoring</a><br><span class="muted small">website uptime monitoring</span></li></ul></section><section><h2>Sitemaps, uptime and feeds</h2>
+<ul class="linklist"><li><a href="/p/ai-search-traffic-not-coming">No traffic from AI search</a><br><span class="muted small">no traffic from AI search</span></li><li><a href="/p/sitemap-not-found">sitemap.xml not found</a><br><span class="muted small">sitemap.xml not found</span></li><li><a href="/p/sitemap-index-vs-urlset">Sitemap index vs urlset</a><br><span class="muted small">sitemap index vs urlset</span></li><li><a href="/p/what-is-sitemap-xml">What is sitemap.xml?</a><br><span class="muted small">what is sitemap.xml</span></li><li><a href="/p/sitemap-errors-search-console">Sitemap errors in Google Search Console</a><br><span class="muted small">sitemap errors Google Search Console</span></li><li><a href="/p/how-many-urls-in-a-sitemap">How many URLs fit in one sitemap?</a><br><span class="muted small">how many URLs in a sitemap</span></li><li><a href="/p/sitemap-broken-links">Broken links in your sitemap</a><br><span class="muted small">sitemap broken links</span></li><li><a href="/p/sitemap-in-robots-txt">How to add a sitemap to robots.txt</a><br><span class="muted small">add sitemap to robots.txt</span></li><li><a href="/p/google-search-console-sitemap">Submit your sitemap in Search Console</a><br><span class="muted small">submit sitemap to Google Search Console</span></li><li><a href="/p/rss-feed-broken">RSS feed broken: five things to check</a><br><span class="muted small">RSS feed broken</span></li></ul></section>
+<section><h2>Deutsch</h2>
+<ul class="linklist"><li><a href="/de/was-ist-llms-txt">Was ist llms.txt?</a><br><span class="muted small">was ist llms.txt</span></li><li><a href="/de/llms-txt-hinzufuegen">llms.txt hinzufügen</a><br><span class="muted small">llms.txt hinzufügen</span></li><li><a href="/de/llms-txt-validieren">llms.txt validieren</a><br><span class="muted small">llms.txt validieren</span></li><li><a href="/de/robots-txt-fuer-ki-crawler">robots.txt für KI-Crawler</a><br><span class="muted small">robots.txt für KI-Crawler</span></li><li><a href="/de/gptbot-blockieren">GPTBot blockieren</a><br><span class="muted small">GPTBot blockieren</span></li><li><a href="/de/gptbot-kann-seite-nicht-lesen">Warum GPTBot meine Seite nicht lesen kann</a><br><span class="muted small">warum kann GPTBot meine Seite nicht lesen</span></li><li><a href="/de/ki-agenten-website-check">Ist meine Website für KI-Agenten bereit?</a><br><span class="muted small">ist meine Website für KI-Agenten bereit</span></li><li><a href="/de/sicherheitsheader-pruefen">Sicherheitsheader prüfen</a><br><span class="muted small">sicherheitsheader prüfen</span></li><li><a href="/de/json-ld-fehler-finden">JSON-LD-Fehler finden</a><br><span class="muted small">JSON-LD Fehler finden</span></li><li><a href="/de/sitemap-fehlt">Sitemap fehlt</a><br><span class="muted small">sitemap fehlt</span></li></ul></section>
+<section class="card" id="next-step" style="margin:34px 0">
+<h2 style="margin:0 0 10px;font-size:21px">Want this for every page, in your own tools?</h2>
+<p style="margin:0 0 12px;max-width:68ch">This free check reads one domain. The AI Readiness Index holds the same kind of scored data for 300 sites, as JSON. A free key is 100 calls a day, 20 bulk pulls and 10 domains per compare. Pro is $19 a month: 10,000 calls a month, 25 domains per compare and every recorded day of change history.</p>
+
+<p style="margin:12px 0 14px"><a class="btn small" href="/go/free?p=guides-index">Get a free key</a> <a class="btn secondary small" href="/go/pro?p=guides-index">See what Pro adds</a></p>
+<p class="small muted" style="margin:0">Need a deep audit once instead? <a href="/go/agentready-audit?p=guides-index" rel="sponsored noopener">Agent Ready Audit</a> on Apify, from $0.05 per run.</p>
+</section></div></main>
+<footer class="site"><div class="wrap cols">
+<div>
+<strong style="color:#cfd9ec">Free AI readiness checks</strong>
+<p class="small" style="margin:6px 0 0;max-width:34ch">Five checks that run here, free, in about two seconds. Deep audits are on Apify.</p>
+</div>
+<div><span class="small">Free tools</span><ul><li><a href="/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="/tools/robots-ai-checker">robots.txt AI crawler checker</a></li><li><a href="/tools/security-headers-grader">Security headers grader</a></li><li><a href="/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="/tools/sitemap-checker">XML sitemap checker</a></li></ul></div>
+<div><span class="small">Site</span><ul>
+<li><a href="/r">Recent saved checks</a></li>
+<li><a href="/for">By platform</a></li>
+<li><a href="/guides">All guides</a></li>
+<li><a href="/de/">Guides in German</a></li>
+<li><a href="/sitemap.xml">sitemap.xml</a></li>
+<li><a href="/llms.txt">llms.txt</a></li>
+<li><a href="/robots.txt">robots.txt</a></li>
+</ul></div>
+<div><span class="small">CodeRed Engine</span><ul>
+<li><a href="https://apify.com/codered_engine" rel="noopener">Apify profile</a></li>
+<li><a href="https://agentready.codered-engine.workers.dev" rel="noopener">Agent Ready Audit site</a></li>
+</ul></div>
+</div></footer>
+</body>
+</html>

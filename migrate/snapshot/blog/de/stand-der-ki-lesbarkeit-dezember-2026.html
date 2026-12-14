@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Der Stand der KI-Lesbarkeit, Dezember 2026 · CodeRed Engineering Blog</title>
+<meta name="description" content="Ein Datenbericht über 167 öffentliche Startseiten, erhoben am 11. Dezember 2026: Noten, Prüfungen, Kategorien und die Grenzen der Messung.">
+<link rel="canonical" href="https://blog.codered-engine.workers.dev/de/stand-der-ki-lesbarkeit-dezember-2026">
+<link rel="alternate" hreflang="en" href="https://blog.codered-engine.workers.dev/state-of-ai-readiness-december-2026">
+<link rel="alternate" hreflang="de" href="https://blog.codered-engine.workers.dev/de/stand-der-ki-lesbarkeit-dezember-2026">
+<link rel="alternate" hreflang="x-default" href="https://blog.codered-engine.workers.dev/state-of-ai-readiness-december-2026">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CodeRed Engineering Blog">
+<meta property="og:title" content="Der Stand der KI-Lesbarkeit, Dezember 2026 · CodeRed Engineering Blog">
+<meta property="og:description" content="Ein Datenbericht über 167 öffentliche Startseiten, erhoben am 11. Dezember 2026: Noten, Prüfungen, Kategorien und die Grenzen der Messung.">
+<meta property="og:url" content="https://blog.codered-engine.workers.dev/de/stand-der-ki-lesbarkeit-dezember-2026">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Der Stand der KI-Lesbarkeit, Dezember 2026 · CodeRed Engineering Blog">
+<meta name="twitter:description" content="Ein Datenbericht über 167 öffentliche Startseiten, erhoben am 11. Dezember 2026: Noten, Prüfungen, Kategorien und die Grenzen der Messung.">
+<link rel="alternate" type="application/rss+xml" title="CodeRed Engineering Blog (DE)" href="/de/rss.xml">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://blog.codered-engine.workers.dev/de/stand-der-ki-lesbarkeit-dezember-2026#report","headline":"Der Stand der KI-Lesbarkeit, Dezember 2026","name":"Der Stand der KI-Lesbarkeit, Dezember 2026","description":"Ein Datenbericht über 167 öffentliche Startseiten, erhoben am 11. Dezember 2026: Noten, Prüfungen, Kategorien und die Grenzen der Messung.","url":"https://blog.codered-engine.workers.dev/de/stand-der-ki-lesbarkeit-dezember-2026","inLanguage":"de","datePublished":"2026-12-11","dateModified":"2026-12-11T04:17:06.829Z","isAccessibleForFree":true,"license":"https://creativecommons.org/licenses/by/4.0/","author":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"},"publisher":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"},"isBasedOn":{"@type":"Dataset","name":"AI Readiness Index, December 2026 snapshot","url":"https://huggingface.co/datasets/codered-engine/ai-readiness-index","dateModified":"2026-12-11T04:17:06.829Z","license":"https://creativecommons.org/licenses/by/4.0/","creator":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"}}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Startseite","item":"https://blog.codered-engine.workers.dev/de/"},{"@type":"ListItem","position":2,"name":"AI readiness","item":"https://blog.codered-engine.workers.dev/ai-readiness"},{"@type":"ListItem","position":3,"name":"Der Stand der KI-Lesbarkeit, Dezember 2026","item":"https://blog.codered-engine.workers.dev/de/stand-der-ki-lesbarkeit-dezember-2026"}]}]}</script>
+<meta property="article:published_time" content="2026-12-11T04:17:06.829Z">
+<meta property="article:modified_time" content="2026-12-11T04:17:06.829Z">
+<style>
+:root{--ink:#17181c;--muted:#5c6068;--line:#e2e3e7;--bg:#fdfdfc;--panel:#f5f5f3;--accent:#1b4d3e;--accent-soft:#e7efeb;--warn:#7a3b12}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-serif,Georgia,"Times New Roman",serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem .75rem;z-index:9}
+header.site{border-bottom:1px solid var(--line);background:var(--bg)}
+header.site .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;padding-top:.9rem;padding-bottom:.9rem}
+.brand{font:600 1.05rem/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+nav.top{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font:500 .9rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+nav.top a{color:var(--muted);text-decoration:none;padding:.15rem 0}
+nav.top a:hover{color:var(--accent);text-decoration:underline}
+main{padding:2.25rem 0 3rem}
+h1,h2,h3{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.015em}
+h1{font-size:2.05rem;margin:.2rem 0 .9rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem}
+h3{font-size:1.05rem;margin:1.7rem 0 .4rem}
+p{margin:0 0 1rem}
+.crumbs{font:500 .82rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.25rem}
+.crumbs a{color:var(--muted)}
+.meta{font:500 .85rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.4rem}
+.lead{font-size:1.12rem;line-height:1.6;color:#2b2d33;border-left:3px solid var(--accent);padding-left:1rem;margin-bottom:1.75rem}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;margin:0 0 2rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 .55rem}
+.toc ol{margin:0;padding-left:1.15rem}
+.toc li{margin:.28rem 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article pre{background:#1d1f24;color:#eef0f2;border-radius:8px;padding:1rem 1.1rem;overflow-x:auto;font:0.83rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+article code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);padding:.1em .3em;border-radius:4px}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:1.5rem 0;padding:.2rem 1rem;border-left:3px solid var(--line);color:#3a3d44}
+article .table-wrap{overflow-x:auto;margin:1.6rem 0}
+article table{border-collapse:collapse;width:100%;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif}
+article th,article td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+article thead th{background:var(--panel);font-weight:650}
+article tbody tr:nth-child(even){background:#fafaf8}
+article ul,article ol{padding-left:1.3rem;margin:0 0 1.1rem}
+article li{margin:.3rem 0}
+section.block{margin:3.2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line)}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:1.1rem}
+.cards li{margin:0}
+.card-link{display:block;padding:.95rem 1.05rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff}
+.card-link:hover{border-color:#c9cdd3;background:var(--panel)}
+.card-kicker{display:block;font:600 .72rem/1.4 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem}
+.card-title{display:block;font:650 1.02rem/1.35 ui-sans-serif,system-ui,sans-serif;color:var(--ink);margin-bottom:.25rem}
+.card-text{display:block;font-size:.92rem;color:var(--muted);line-height:1.5}
+.hero h1{margin-top:0}
+.hero p{font-size:1.1rem;color:#33363d;max-width:38rem}
+.pill-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.4rem 0 0;padding:0;list-style:none}
+.pill-row a{font:600 .8rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.45rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#fff}
+.pill-row a:hover{color:var(--accent);border-color:#c9cdd3}
+.product-list{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+.product-list li{border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.product-list a{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;text-decoration:none}
+.product-list p{margin:.15rem 0 0;font-size:.9rem;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--panel);padding:2rem 0;font:0.88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+footer.site h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 .5rem;color:#494c53}
+footer.site ul{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+footer.site a{color:#40434a}
+footer.site .cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.tag{display:inline-block;font:600 .72rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.3rem .55rem;margin-right:.35rem}
+.notice{background:var(--accent-soft);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;font-size:.95rem}
+.score-note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:.8rem 1rem;margin:1.6rem 0 0;font:400 .95rem/1.55 ui-sans-serif,system-ui,sans-serif}
+.affiliate{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;background:#fff;font-size:.95rem}
+.affiliate h2{font-size:1.02rem;margin:0 0 .4rem}
+.affiliate-note{font:500 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin:0 0 .6rem}
+.affiliate p{margin:0 0 .7rem}
+.affiliate p:last-child{margin-bottom:0}
+.affiliate-cta{display:inline-block;font:600 .85rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.55rem .8rem;border:1px solid var(--accent);border-radius:6px;color:var(--accent);background:#fff}
+.affiliate-cta:hover{background:var(--accent);color:#fff}
+.leaderboard-line{font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:.75rem .95rem;margin:2rem 0 0}
+.leaderboard-line a{font-weight:600}
+.hire-block{margin:2.2rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--line);max-width:46rem;font:400 .95rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33}
+.hire-block p{margin:0 0 .55rem}
+.hire-block .hire-more{margin:0}
+.hire-block .hire-link{font-weight:600}
+.audit-cta{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:1rem 1.15rem;margin:2.6rem 0 0;background:#fff;font:400 .95rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.audit-cta h2{font:650 1.05rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 .55rem}
+.audit-cta p{margin:0 0 .65rem}
+.audit-cta p:last-child{margin-bottom:0}
+.audit-cta .audit-cta-links{margin:1rem 0 .7rem}
+.audit-cta .audit-cta-buy{display:inline-block;font:600 .9rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.62rem .9rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff}
+.audit-cta .audit-cta-buy:hover{background:#14392e}
+.audit-cta .audit-cta-free{font-size:.88rem;color:var(--muted)}
+.report-figure{margin:1.4rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.report-figure svg{display:block;width:100%;height:auto;max-width:40rem}
+.report-figure figcaption{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:.6rem}
+.data-table{width:100%;border-collapse:collapse;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif;margin:1.2rem 0}
+.data-table caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .45rem}
+.data-table th,.data-table td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.data-table thead th{background:var(--panel);font-weight:650}
+.data-table tbody tr:nth-child(even){background:#fafaf8}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.cite{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:1rem 1.15rem;margin:1.2rem 0 .7rem}
+.cite p{margin:0}
+.cite-line{font:500 .88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:#2b2d33}
+.licence{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+@media (max-width:520px){h1{font-size:1.7rem}body{font-size:16px}.lead{font-size:1.03rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/de/">CodeRed Engineering</a>
+    <nav class="top" aria-label="Main">
+      <a href="/de/topics/">Themen</a>
+      <a href="/products/">Produkte</a>
+      <a href="/de/">Alle Artikel</a>
+      <a href="/de/rss.xml">RSS</a>
+      <a href="/" hreflang="en" lang="en">English</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+<p class="crumbs"><a href="/de/">Startseite</a> / <a href="/ai-readiness">AI readiness</a> / Datenbericht</p>
+<h1>Der Stand der KI-Lesbarkeit, Dezember 2026</h1>
+<p class="meta">Datenbericht · <time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time> · 300 Domains gelistet, 167 bewertet</p>
+<p class="lead">Am 11. Dezember 2026, 04:17 UTC enthielt der AI Readiness Index 300 öffentliche Startseiten. 167 hatten eine vollständige Bewertung, 133 nicht: Sie sperrten den Crawler, verweigerten die Anfrage oder antworteten nicht rechtzeitig. Der Median der 167 liegt bei 49 von 100 Punkten. Eine Seite erreichte die Note B, keine ein A.</p>
+<div class="block" id="download">
+<p><a href="/report/state-of-ai-readiness-december-2026.pdf">Den Bericht herunterladen (PDF, 12 Seiten)</a></p>
+<p class="cite-line">Der Stand der KI-Lesbarkeit, Dezember 2026. CodeRed Engineering, Dezember 2026. https://blog.codered-engine.workers.dev/de/stand-der-ki-lesbarkeit-dezember-2026</p>
+</div>
+
+<section class="block"><h2>Die Liste auf einen Blick</h2>
+<div class="table-wrap"><table class="data-table">
+<caption>Die Liste auf einen Blick. Erhoben am 11. Dezember 2026, 04:17 UTC.</caption>
+<thead><tr><th scope="col">Zahl</th><th scope="col">Wert</th><th scope="col">Erhoben</th></tr></thead>
+<tbody>
+<tr><td>Gelistete Domains</td><td class="num" data-figure="state-listed">300</td><td><time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time></td></tr>
+<tr><td>Bewertete Seiten</td><td class="num" data-figure="state-scored">167</td><td><time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time></td></tr>
+<tr><td>Ohne Bewertung</td><td class="num" data-figure="state-unscored">133</td><td><time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time></td></tr>
+<tr><td>Median der Punktzahl</td><td class="num" data-figure="state-median">49</td><td><time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time></td></tr>
+<tr><td>Mittelwert</td><td class="num" data-figure="state-mean">49,1</td><td><time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time></td></tr>
+<tr><td>Niedrigster Wert</td><td class="num" data-figure="state-min">8</td><td><time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time></td></tr>
+<tr><td>Unteres Quartil</td><td class="num" data-figure="state-q1">42</td><td><time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time></td></tr>
+<tr><td>Oberes Quartil</td><td class="num" data-figure="state-q3">57</td><td><time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time></td></tr>
+<tr><td>Bester Wert</td><td class="num" data-figure="state-max">84</td><td><time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time></td></tr>
+<tr><td>Seiten mit 60 oder mehr</td><td class="num" data-figure="state-ge60">36</td><td><time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time></td></tr>
+<tr><td>Seiten mit 80 oder mehr</td><td class="num" data-figure="state-ge80">1</td><td><time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time></td></tr>
+</tbody></table></div>
+<p>Anteile sind auf eine Nachkommastelle gerundet. Die Summen in den Tabellen ergeben die bewertete Menge.</p></section>
+
+<section class="block"><h2>So wurde gemessen</h2>
+<p>Jede bewertete Startseite wurde einmal abgerufen und mit 11 festen Prüfungen getestet, zusammen 100 Punkte. Die Punktzahl ist die Summe der Prüfpunkte. Methodenversion 1.0.0. Die Daten stammen aus der API unter <code>https://data.codered-engine.workers.dev</code>; der Abruf erfolgte am 11. Dezember 2026, 04:17 UTC.</p>
+<div class="table-wrap"><table class="data-table">
+<caption>Die 11 Prüfungen und ihre Punkte, über 167 Seiten. Erhoben am <time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time>.</caption>
+<thead><tr><th scope="col">Prüfung</th><th scope="col">Max.</th><th scope="col">Ø Punkte</th><th scope="col">Null</th><th scope="col">Teilweise</th><th scope="col">Voll</th></tr></thead>
+<tbody><tr><td>XML-Sitemap</td><td class="num">6</td><td class="num" data-figure="state-check-sitemap-mean">0</td><td class="num" data-figure="state-check-sitemap-fail">167</td><td class="num">0</td><td class="num">0</td></tr><tr><td>Markdown-Aushandlung</td><td class="num">8</td><td class="num" data-figure="state-check-markdown-negotiation-mean">0,8</td><td class="num" data-figure="state-check-markdown-negotiation-fail">151</td><td class="num">0</td><td class="num">16</td></tr><tr><td>MCP-Endpunkt</td><td class="num">6</td><td class="num" data-figure="state-check-mcp-mean">0,4</td><td class="num" data-figure="state-check-mcp-fail">148</td><td class="num">14</td><td class="num">5</td></tr><tr><td>Maschinenschnittstellen</td><td class="num">6</td><td class="num" data-figure="state-check-machine-interfaces-mean">0,2</td><td class="num" data-figure="state-check-machine-interfaces-fail">141</td><td class="num">26</td><td class="num">0</td></tr><tr><td>llms.txt-Datei</td><td class="num">10</td><td class="num" data-figure="state-check-llms-txt-mean">3,1</td><td class="num" data-figure="state-check-llms-txt-fail">103</td><td class="num">56</td><td class="num">8</td></tr><tr><td>Strukturierte Daten</td><td class="num">12</td><td class="num" data-figure="state-check-structured-data-mean">3,6</td><td class="num" data-figure="state-check-structured-data-fail">72</td><td class="num">95</td><td class="num">0</td></tr><tr><td>KI-Crawler-Zugriff</td><td class="num">10</td><td class="num" data-figure="state-check-robots-ai-mean">8,9</td><td class="num" data-figure="state-check-robots-ai-fail">12</td><td class="num">12</td><td class="num">143</td></tr><tr><td>Inhaltsextraktion</td><td class="num">12</td><td class="num" data-figure="state-check-extractability-mean">9,8</td><td class="num" data-figure="state-check-extractability-fail">7</td><td class="num">99</td><td class="num">61</td></tr><tr><td>Antwortsignale</td><td class="num">12</td><td class="num" data-figure="state-check-answer-signals-mean">7,8</td><td class="num" data-figure="state-check-answer-signals-fail">3</td><td class="num">162</td><td class="num">2</td></tr><tr><td>Performance und Sicherheit</td><td class="num">6</td><td class="num" data-figure="state-check-performance-safety-mean">5,2</td><td class="num" data-figure="state-check-performance-safety-fail">0</td><td class="num">115</td><td class="num">52</td></tr><tr><td>Semantisches HTML</td><td class="num">12</td><td class="num" data-figure="state-check-semantic-html-mean">8,9</td><td class="num" data-figure="state-check-semantic-html-fail">0</td><td class="num">112</td><td class="num">55</td></tr></tbody>
+</table></div>
+<p>„Null“ heißt: Die Prüfung fand nichts Verwertbares. „Teilweise“ heißt: einige Punkte. „Voll“ verlangt alle Punkte der Prüfung.</p></section>
+
+<section class="block" id="finding-1"><h2>1. Vier von fünf Seiten haben die Note F</h2>
+<p><time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time>: 131 der 167 bewerteten Seiten (78,4 %) erhielten ein F. 25 bekamen ein D, 10 ein C und 1 ein B. Keine Seite erreichte A oder A+. Die Notenstufen sind fest: A+ 95–100, A 88–94, B 80–87, C 70–79, D 60–69, F unter 60.</p>
+<p>Der Median liegt bei 49. 36 Seiten (<span data-figure="state-ge60-share">21,6 %</span>) erreichen 60 oder mehr; nur 1 erreicht 80 oder mehr. Der beste Wert ist 84 (netlify.com), der schlechteste 8 (dw.com).</p>
+<figure class="report-figure">
+<svg viewBox="0 0 640 196" role="img" aria-labelledby="state-chart-grades-title state-chart-grades-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="state-chart-grades-title">Noten der 167 bewerteten Seiten</title>
+<desc id="state-chart-grades-desc">A+: 0; A: 0; B: 1; C: 10; D: 25; F: 131</desc>
+<line x1="173" y1="8" x2="173" y2="188" stroke="#e2e3e7"></line>
+<g>
+<text x="0" y="23" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">A+</text>
+<rect x="178" y="12" width="2" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="187" y="24" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">0 (0 %)</text>
+</g>
+<g>
+<text x="0" y="53" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">A</text>
+<rect x="178" y="42" width="2" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="187" y="54" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">0 (0 %)</text>
+</g>
+<g>
+<text x="0" y="83" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">B</text>
+<rect x="178" y="72" width="3" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="188" y="84" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">1 (0,6 %)</text>
+</g>
+<g>
+<text x="0" y="113" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">C</text>
+<rect x="178" y="102" width="25" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="210" y="114" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">10 (6 %)</text>
+</g>
+<g>
+<text x="0" y="143" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">D</text>
+<rect x="178" y="132" width="63" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="248" y="144" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">25 (15 %)</text>
+</g>
+<g>
+<text x="0" y="173" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">F</text>
+<rect x="178" y="162" width="330" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="515" y="174" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">131 (78,4 %)</text>
+</g>
+</svg>
+<figcaption><span class="fig-label">Abbildung 1.</span> Noten der 167 bewerteten Seiten. Jeder Balken ist eine Note; die Zahlen stehen auch in der Tabelle. <time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time>.</figcaption>
+</figure>
+<div class="table-wrap"><table class="data-table">
+<caption>Noten der 167 bewerteten Seiten. Erhoben am 11. Dezember 2026, 04:17 UTC.</caption>
+<thead><tr><th scope="col">Note</th><th scope="col">Seiten</th><th scope="col">Anteil</th></tr></thead>
+<tbody><tr><td>A+</td><td class="num" data-figure="state-grade-A-plus">0</td><td>0 %</td></tr><tr><td>A</td><td class="num" data-figure="state-grade-A">0</td><td>0 %</td></tr><tr><td>B</td><td class="num" data-figure="state-grade-B">1</td><td>0,6 %</td></tr><tr><td>C</td><td class="num" data-figure="state-grade-C">10</td><td>6 %</td></tr><tr><td>D</td><td class="num" data-figure="state-grade-D">25</td><td>15 %</td></tr><tr><td>F</td><td class="num" data-figure="state-grade-F">131</td><td>78,4 %</td></tr></tbody>
+</table></div></section>
+
+<section class="block" id="finding-2"><h2>2. Die Mitte der Liste ist schmal</h2>
+<p><time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time>: Die Hälfte der bewerteten Seiten liegt zwischen 42 und 57 Punkten. 57 Seiten fallen in 40–49, 40 in 50–59; zusammen sind das 97 von 167. Nur 3 liegen unter 20, nur 1 über 80.</p>
+<p>Die Liste verteilt sich nicht über die ganze Skala. Sie sammelt sich in den Vierzigern und Fünfzigern, mit einem kurzen oberen Ende und einem etwas längeren unteren Ende.</p>
+<figure class="report-figure">
+<svg viewBox="0 0 640 316" role="img" aria-labelledby="state-chart-bands-title state-chart-bands-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="state-chart-bands-title">Punktzahl in Zehnerschritten, 167 Seiten</title>
+<desc id="state-chart-bands-desc">0–9: 1; 10–19: 2; 20–29: 8; 30–39: 23; 40–49: 57; 50–59: 40; 60–69: 25; 70–79: 10; 80–89: 1; 90–100: 0</desc>
+<line x1="173" y1="8" x2="173" y2="308" stroke="#e2e3e7"></line>
+<g>
+<text x="0" y="23" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">0–9</text>
+<rect x="178" y="12" width="6" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="191" y="24" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">1 (0,6 %)</text>
+</g>
+<g>
+<text x="0" y="53" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">10–19</text>
+<rect x="178" y="42" width="12" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="197" y="54" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">2 (1,2 %)</text>
+</g>
+<g>
+<text x="0" y="83" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">20–29</text>
+<rect x="178" y="72" width="46" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="231" y="84" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">8 (4,8 %)</text>
+</g>
+<g>
+<text x="0" y="113" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">30–39</text>
+<rect x="178" y="102" width="133" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="318" y="114" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">23 (13,8 %)</text>
+</g>
+<g>
+<text x="0" y="143" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">40–49</text>
+<rect x="178" y="132" width="330" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="515" y="144" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">57 (34,1 %)</text>
+</g>
+<g>
+<text x="0" y="173" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">50–59</text>
+<rect x="178" y="162" width="232" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="417" y="174" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">40 (24 %)</text>
+</g>
+<g>
+<text x="0" y="203" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">60–69</text>
+<rect x="178" y="192" width="145" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="330" y="204" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">25 (15 %)</text>
+</g>
+<g>
+<text x="0" y="233" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">70–79</text>
+<rect x="178" y="222" width="58" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="243" y="234" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">10 (6 %)</text>
+</g>
+<g>
+<text x="0" y="263" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">80–89</text>
+<rect x="178" y="252" width="6" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="191" y="264" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">1 (0,6 %)</text>
+</g>
+<g>
+<text x="0" y="293" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">90–100</text>
+<rect x="178" y="282" width="2" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="187" y="294" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">0 (0 %)</text>
+</g>
+</svg>
+<figcaption><span class="fig-label">Abbildung 2.</span> Punktzahl in Zehnerschritten. Die Balken sind auf die größte Gruppe skaliert, nicht auf 100. <time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time>.</figcaption>
+</figure>
+<div class="table-wrap"><table class="data-table">
+<caption>Punktzahl in Zehnerschritten, 167 Seiten. Erhoben am 11. Dezember 2026, 04:17 UTC.</caption>
+<thead><tr><th scope="col">Punkte</th><th scope="col">Seiten</th><th scope="col">Anteil</th></tr></thead>
+<tbody><tr><td>0–9</td><td class="num" data-figure="state-band-0-9">1</td><td>0,6 %</td></tr><tr><td>10–19</td><td class="num" data-figure="state-band-10-19">2</td><td>1,2 %</td></tr><tr><td>20–29</td><td class="num" data-figure="state-band-20-29">8</td><td>4,8 %</td></tr><tr><td>30–39</td><td class="num" data-figure="state-band-30-39">23</td><td>13,8 %</td></tr><tr><td>40–49</td><td class="num" data-figure="state-band-40-49">57</td><td>34,1 %</td></tr><tr><td>50–59</td><td class="num" data-figure="state-band-50-59">40</td><td>24 %</td></tr><tr><td>60–69</td><td class="num" data-figure="state-band-60-69">25</td><td>15 %</td></tr><tr><td>70–79</td><td class="num" data-figure="state-band-70-79">10</td><td>6 %</td></tr><tr><td>80–89</td><td class="num" data-figure="state-band-80-89">1</td><td>0,6 %</td></tr><tr><td>90–100</td><td class="num" data-figure="state-band-90-100">0</td><td>0 %</td></tr></tbody>
+</table></div></section>
+
+<section class="block" id="finding-3"><h2>3. Die Maschinendateien kosten die Punkte</h2>
+<p><time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time>: Die Sitemap-Prüfung gab allen <span data-figure="state-sitemap-fail">167</span> Seiten null Punkte. Eine so gleichmäßige Zahl sagt mehr über die Regel als über das Web; wir werten sie deshalb nicht als Befund (siehe Grenzen). Ohne sie scheitert die Markdown-Aushandlung am häufigsten: 151 Seiten (90,4 %). Danach folgen MCP mit 148 (88,6 %), die Maschinenschnittstellen mit 141 (84,4 %) und llms.txt mit 103 (61,7 %).</p>
+<p>Am anderen Ende stehen die Prüfungen, die die meisten Seiten bestehen: KI-Crawler-Zugriff (143 voll, 12 teilweise) und semantisches HTML (55 voll, 112 teilweise, kein Null). Ein „voll“ verlangt alle Punkte; deshalb zählt auch der teilweise Anteil: 164 Seiten holen einige Punkte für Antwortsignale, aber nur 2 alle.</p>
+<figure class="report-figure">
+<svg viewBox="0 0 640 346" role="img" aria-labelledby="state-chart-checks-title state-chart-checks-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="state-chart-checks-title">Anteil der Seiten ohne Punkt je Prüfung</title>
+<desc id="state-chart-checks-desc">XML-Sitemap: 167 (100%); Markdown-Aushandlung: 151 (90.4%); MCP-Endpunkt: 148 (88.6%); Maschinenschnittstellen: 141 (84.4%); llms.txt-Datei: 103 (61.7%); Strukturierte Daten: 72 (43.1%); KI-Crawler-Zugriff: 12 (7.2%); Inhaltsextraktion: 7 (4.2%); Antwortsignale: 3 (1.8%); Performance und Sicherheit: 0 (0%); Semantisches HTML: 0 (0%)</desc>
+<line x1="181" y1="8" x2="181" y2="338" stroke="#e2e3e7"></line>
+<g>
+<text x="0" y="23" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">XML-Sitemap</text>
+<rect x="186" y="12" width="322" height="16" rx="2" fill="#8b8f97"></rect>
+<text x="515" y="24" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">167 (100 %)</text>
+</g>
+<g>
+<text x="0" y="53" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">Markdown-Aushandlung</text>
+<rect x="186" y="42" width="291" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="484" y="54" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">151 (90,4 %)</text>
+</g>
+<g>
+<text x="0" y="83" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">MCP-Endpunkt</text>
+<rect x="186" y="72" width="285" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="478" y="84" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">148 (88,6 %)</text>
+</g>
+<g>
+<text x="0" y="113" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">Maschinenschnittstellen</text>
+<rect x="186" y="102" width="272" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="465" y="114" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">141 (84,4 %)</text>
+</g>
+<g>
+<text x="0" y="143" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">llms.txt-Datei</text>
+<rect x="186" y="132" width="199" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="392" y="144" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">103 (61,7 %)</text>
+</g>
+<g>
+<text x="0" y="173" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">Strukturierte Daten</text>
+<rect x="186" y="162" width="139" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="332" y="174" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">72 (43,1 %)</text>
+</g>
+<g>
+<text x="0" y="203" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">KI-Crawler-Zugriff</text>
+<rect x="186" y="192" width="23" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="216" y="204" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">12 (7,2 %)</text>
+</g>
+<g>
+<text x="0" y="233" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">Inhaltsextraktion</text>
+<rect x="186" y="222" width="14" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="207" y="234" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">7 (4,2 %)</text>
+</g>
+<g>
+<text x="0" y="263" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">Antwortsignale</text>
+<rect x="186" y="252" width="6" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="199" y="264" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">3 (1,8 %)</text>
+</g>
+<g>
+<text x="0" y="293" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">Performance und Sicherheit</text>
+<rect x="186" y="282" width="2" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="195" y="294" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">0 (0 %)</text>
+</g>
+<g>
+<text x="0" y="323" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">Semantisches HTML</text>
+<rect x="186" y="312" width="2" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="195" y="324" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">0 (0 %)</text>
+</g>
+</svg>
+<figcaption><span class="fig-label">Abbildung 3.</span> Anteil der Seiten ohne Punkt je Prüfung. Der graue Balken ist die Sitemap-Prüfung: null Punkte für alle Seiten, deshalb keine Aussage über Sitemaps. <time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time>.</figcaption>
+</figure>
+</section>
+
+<section class="block" id="finding-4"><h2>4. Crawler-Zugriff ist die Ausnahme</h2>
+<p><time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time>: 143 der 167 Seiten (85,6 %) erhielten die volle Punktzahl für den KI-Crawler-Zugriff in der robots.txt, 12 teilweise und 12 keine. Eine robots.txt, die den Prüf-Crawler zulässt, ist die billigste der 11 Prüfungen, und die meisten Seiten erfüllen sie bereits.</p>
+<figure class="report-figure">
+<svg viewBox="0 0 640 106" role="img" aria-labelledby="state-chart-robots-title state-chart-robots-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="state-chart-robots-title">KI-Crawler-Zugriff in robots.txt</title>
+<desc id="state-chart-robots-desc">143 / 12 / 12</desc>
+<line x1="173" y1="8" x2="173" y2="98" stroke="#e2e3e7"></line>
+<g>
+<text x="0" y="23" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">Volle Punktzahl</text>
+<rect x="178" y="12" width="283" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="468" y="24" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">143 (85,6 %)</text>
+</g>
+<g>
+<text x="0" y="53" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">Teilweise</text>
+<rect x="178" y="42" width="24" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="209" y="54" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">12</text>
+</g>
+<g>
+<text x="0" y="83" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">Null</text>
+<rect x="178" y="72" width="24" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="209" y="84" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">12</text>
+</g>
+</svg>
+<figcaption><span class="fig-label">Abbildung 4.</span> Ergebnis der robots.txt-Prüfung. Die Balken sind auf die 167 bewerteten Seiten skaliert. <time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time>.</figcaption>
+</figure>
+<div class="table-wrap"><table class="data-table">
+<thead><tr><th scope="col">Ergebnis</th><th scope="col">Seiten</th><th scope="col">Anteil</th></tr></thead>
+<tbody>
+<tr><td>Volle Punktzahl</td><td class="num" data-figure="state-robots-pass">143</td><td data-figure="state-robots-pass-share">85,6 %</td></tr>
+<tr><td>Teilweise</td><td class="num" data-figure="state-robots-partial">12</td><td>7,2 %</td></tr>
+<tr><td>Null</td><td class="num" data-figure="state-robots-fail">12</td><td>7,2 %</td></tr>
+</tbody></table></div></section>
+
+<section class="block" id="finding-5"><h2>5. Nur zwei von fünf Seiten liefern llms.txt</h2>
+<p><time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time>: 64 Seiten (38,3 %) holten mindestens einen Punkt für llms.txt. 8 (4,8 %) erreichten alle 10 Punkte, 56 einen Teil. 103 Seiten (61,7 %) lieferten nichts, was die Prüfung verwenden konnte.</p>
+<p>„Mindestens ein Punkt“ ist die Messgrenze: Eine Datei, die existiert, aber unbrauchbar ist, zählt hier nicht als Angebot.</p>
+<figure class="report-figure">
+<svg viewBox="0 0 640 106" role="img" aria-labelledby="state-chart-llms-title state-chart-llms-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="state-chart-llms-title">llms.txt: volle, teilweise und keine Punkte</title>
+<desc id="state-chart-llms-desc">8 / 56 / 103</desc>
+<line x1="173" y1="8" x2="173" y2="98" stroke="#e2e3e7"></line>
+<g>
+<text x="0" y="23" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">Volle Punktzahl</text>
+<rect x="178" y="12" width="16" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="201" y="24" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">8 (4,8 %)</text>
+</g>
+<g>
+<text x="0" y="53" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">Teilweise</text>
+<rect x="178" y="42" width="111" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="296" y="54" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">56</text>
+</g>
+<g>
+<text x="0" y="83" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">Nichts Verwertbares</text>
+<rect x="178" y="72" width="204" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="389" y="84" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">103</text>
+</g>
+</svg>
+<figcaption><span class="fig-label">Abbildung 5.</span> llms.txt nach Punkten. Ein voller Punktwert verlangt eine vollständige, verwendbare Datei. <time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time>.</figcaption>
+</figure>
+<div class="table-wrap"><table class="data-table">
+<thead><tr><th scope="col">Ergebnis</th><th scope="col">Seiten</th><th scope="col">Anteil</th></tr></thead>
+<tbody>
+<tr><td>Volle Punktzahl</td><td class="num" data-figure="state-llms-complete">8</td><td>4,8 %</td></tr>
+<tr><td>Teilweise</td><td class="num" data-figure="state-llms-partial">56</td><td>33,5 %</td></tr>
+<tr><td>Nichts Verwertbares</td><td class="num" data-figure="state-llms-none">103</td><td>61,7 %</td></tr>
+<tr><td>Mindestens ein Punkt</td><td class="num" data-figure="state-llms-served">64</td><td data-figure="state-llms-served-share">38,3 %</td></tr>
+</tbody></table></div></section>
+
+<section class="block" id="finding-6"><h2>6. SaaS führt, E-Commerce liegt hinten</h2>
+<p><time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time>: Der Median liegt bei 60 für SaaS (27 Seiten) und bei 38,5 für E-Commerce (12 Seiten), ein Abstand von 21,5 Punkten. Danach folgen Entwickler mit 54 (17), KI mit 53 (19), Finanzen mit 48,5 (22), Bildung mit 46,5 (24), Behörden mit 45 (15), Reisen mit 44 (11) und Nachrichten mit 42,5 (20).</p>
+<p>Die Gruppen sind unterschiedlich groß, und die Zuordnung stammt von uns. Lesen Sie den Abstand als Beschreibung dieser Liste, nicht als Beweis, dass eine Art von Website besser gebaut ist.</p>
+<figure class="report-figure">
+<svg viewBox="0 0 640 286" role="img" aria-labelledby="state-chart-categories-title state-chart-categories-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="state-chart-categories-title">Median der Punktzahl je Kategorie</title>
+<desc id="state-chart-categories-desc">SaaS: 60 (n=27); Entwickler: 54 (n=17); KI: 53 (n=19); Finanzen: 48.5 (n=22); Bildung: 46.5 (n=24); Behörden: 45 (n=15); Reisen: 44 (n=11); Nachrichten: 42.5 (n=20); E-Commerce: 38.5 (n=12)</desc>
+<line x1="173" y1="8" x2="173" y2="278" stroke="#e2e3e7"></line>
+<g>
+<text x="0" y="23" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">SaaS (n=27)</text>
+<rect x="178" y="12" width="198" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="383" y="24" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">60</text>
+</g>
+<g>
+<text x="0" y="53" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">Entwickler (n=17)</text>
+<rect x="178" y="42" width="178" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="363" y="54" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">54</text>
+</g>
+<g>
+<text x="0" y="83" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">KI (n=19)</text>
+<rect x="178" y="72" width="175" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="360" y="84" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">53</text>
+</g>
+<g>
+<text x="0" y="113" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">Finanzen (n=22)</text>
+<rect x="178" y="102" width="160" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="345" y="114" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">48,5</text>
+</g>
+<g>
+<text x="0" y="143" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">Bildung (n=24)</text>
+<rect x="178" y="132" width="153" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="338" y="144" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">46,5</text>
+</g>
+<g>
+<text x="0" y="173" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">Behörden (n=15)</text>
+<rect x="178" y="162" width="149" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="334" y="174" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">45</text>
+</g>
+<g>
+<text x="0" y="203" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">Reisen (n=11)</text>
+<rect x="178" y="192" width="145" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="330" y="204" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">44</text>
+</g>
+<g>
+<text x="0" y="233" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">Nachrichten (n=20)</text>
+<rect x="178" y="222" width="140" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="325" y="234" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">42,5</text>
+</g>
+<g>
+<text x="0" y="263" font-size="11" fill="#3a3d44" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">E-Commerce (n=12)</text>
+<rect x="178" y="252" width="127" height="16" rx="2" fill="#1b4d3e"></rect>
+<text x="312" y="264" font-size="11" fill="#17181c" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">38,5</text>
+</g>
+</svg>
+<figcaption><span class="fig-label">Abbildung 6.</span> Median der Punktzahl je Kategorie, mit der Zahl der Seiten in Klammern. <time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time>.</figcaption>
+</figure>
+<div class="table-wrap"><table class="data-table">
+<caption>Median je Kategorie, 167 Seiten. Erhoben am 11. Dezember 2026, 04:17 UTC.</caption>
+<thead><tr><th scope="col">Kategorie</th><th scope="col">Seiten</th><th scope="col">Median</th><th scope="col">Spanne</th></tr></thead>
+<tbody><tr><td>SaaS</td><td class="num" data-figure="state-category-saas-count">27</td><td class="num" data-figure="state-category-saas-median">60</td><td class="num">44–78</td></tr><tr><td>Entwickler</td><td class="num" data-figure="state-category-developer-count">17</td><td class="num" data-figure="state-category-developer-median">54</td><td class="num">24–84</td></tr><tr><td>KI</td><td class="num" data-figure="state-category-ai-count">19</td><td class="num" data-figure="state-category-ai-median">53</td><td class="num">25–74</td></tr><tr><td>Finanzen</td><td class="num" data-figure="state-category-finance-count">22</td><td class="num" data-figure="state-category-finance-median">48,5</td><td class="num">36–64</td></tr><tr><td>Bildung</td><td class="num" data-figure="state-category-education-count">24</td><td class="num" data-figure="state-category-education-median">46,5</td><td class="num">17–68</td></tr><tr><td>Behörden</td><td class="num" data-figure="state-category-government-count">15</td><td class="num" data-figure="state-category-government-median">45</td><td class="num">31–55</td></tr><tr><td>Reisen</td><td class="num" data-figure="state-category-travel-count">11</td><td class="num" data-figure="state-category-travel-median">44</td><td class="num">18–64</td></tr><tr><td>Nachrichten</td><td class="num" data-figure="state-category-news-count">20</td><td class="num" data-figure="state-category-news-median">42,5</td><td class="num">8–59</td></tr><tr><td>E-Commerce</td><td class="num" data-figure="state-category-ecommerce-count">12</td><td class="num" data-figure="state-category-ecommerce-median">38,5</td><td class="num">21–62</td></tr></tbody>
+</table></div></section>
+
+<section class="block" id="finding-7"><h2>7. Ein Drittel der Liste sperrt den Crawler</h2>
+<p><time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time>: Von den 300 gelisteten Domains sperren 98 (<span data-figure="state-blocked-robots-share">32,7 %</span>) den Prüf-Crawler in der robots.txt. 25 verweigern die Anfrage mit einem HTTP-Fehler, 4 begrenzen die Rate, 4 laufen in eine Zeitüberschreitung und 2 leiten auf eine andere Domain um. Zusammen haben 133 Domains (44,3 %) keine Bewertung.</p>
+<p>Eine Sperre ist eine Entscheidung, kein Defekt. Aber kein Assistent kann eine Seite zitieren, die er nicht abrufen kann. Die Sperre wird aus der Sicht des Prüf-Crawlers gezählt, nicht als allgemeine Aussage über die Seite.</p>
+<figure class="report-figure">
+<svg viewBox="0 0 640 96" role="img" aria-labelledby="state-chart-population-title state-chart-population-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="state-chart-population-title">Die 300 gelisteten Domains am 11. Dezember 2026, 04:17 UTC</title>
+<desc id="state-chart-population-desc">bewertet 167 · robots.txt 98; HTTP-Fehler 25 · Rate-Limit 4 · timeout 4 · Weiterleitung 2</desc>
+<rect x="1" y="8" width="355" height="38" fill="#1b4d3e"><title>bewertet: 167</title></rect><rect x="356" y="8" width="208" height="38" fill="#7a3b12"><title>robots.txt: 98</title></rect><rect x="564" y="8" width="53" height="38" fill="#a5643b"><title>HTTP-Fehler: 25</title></rect><rect x="617" y="8" width="9" height="38" fill="#c99a76"><title>Rate-Limit: 4</title></rect><rect x="626" y="8" width="9" height="38" fill="#dcc2ae"><title>timeout: 4</title></rect><rect x="635" y="8" width="4" height="38" fill="#b9bcc2"><title>Weiterleitung: 2</title></rect>
+<text x="1" y="66" font-size="10.5" fill="#5c6068" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">bewertet 167 · robots.txt 98</text>
+<text x="1" y="84" font-size="10.5" fill="#5c6068" font-family="ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">HTTP-Fehler 25 · Rate-Limit 4 · timeout 4 · Weiterleitung 2</text>
+</svg>
+<figcaption><span class="fig-label">Abbildung 7.</span> Die 300 gelisteten Domains nach Ergebnis des Laufs. Jeder Abschnitt nennt seine Zahl. <time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time>.</figcaption>
+</figure>
+<div class="table-wrap"><table class="data-table">
+<caption>Warum 133 Domains keine Bewertung haben. Erhoben am 11. Dezember 2026, 04:17 UTC.</caption>
+<thead><tr><th scope="col">Grund</th><th scope="col">Domains</th><th scope="col">Anteil der 300</th></tr></thead>
+<tbody><tr><td>robots.txt sperrt den Crawler</td><td class="num" data-figure="state-reason-robots-blocked">98</td><td>32,7 %</td></tr><tr><td>HTTP-Fehler</td><td class="num" data-figure="state-reason-http-error">25</td><td>8,3 %</td></tr><tr><td>Ratenbegrenzung</td><td class="num" data-figure="state-reason-rate-limited">4</td><td>1,3 %</td></tr><tr><td>Zeitüberschreitung</td><td class="num" data-figure="state-reason-timeout">4</td><td>1,3 %</td></tr><tr><td>Weiterleitung auf eine andere Domain</td><td class="num" data-figure="state-reason-blocked-url">2</td><td>0,7 %</td></tr>
+<tr><td><strong>Zusammen</strong></td><td class="num" data-figure="state-blocked-unscored">133</td><td data-figure="state-blocked-share">44,3 %</td></tr></tbody>
+</table></div></section>
+
+<section class="block"><h2>Die 20 besten Domains</h2>
+<p>Rang, Punktzahl und Note, wie der Index sie am 11. Dezember 2026, 04:17 UTC führte. Bei Gleichstand entscheidet der Index, nicht dieser Bericht. Jede Domain trägt ein eigenes Prüfdatum; die Tabelle ist der Stand des Index, kein gleichzeitiger Crawl.</p>
+<div class="table-wrap"><table class="data-table">
+<caption>Die 20 besten Domains nach Punktzahl, Stand 11. Dezember 2026, 04:17 UTC.</caption>
+<thead><tr><th scope="col">#</th><th scope="col">Domain</th><th scope="col">Kategorie</th><th scope="col">Punkte</th><th scope="col">Note</th></tr></thead>
+<tbody><tr><td class="num">1</td><td><a href="https://netlify.com/" rel="noopener">netlify.com</a></td><td>Entwickler</td><td class="num">84</td><td>B</td></tr><tr><td class="num">2</td><td><a href="https://intercom.com/" rel="noopener">intercom.com</a></td><td>SaaS</td><td class="num">78</td><td>C</td></tr><tr><td class="num">3</td><td><a href="https://cloudflare.com/" rel="noopener">cloudflare.com</a></td><td>Entwickler</td><td class="num">74</td><td>C</td></tr><tr><td class="num">4</td><td><a href="https://runpod.io/" rel="noopener">runpod.io</a></td><td>KI</td><td class="num">74</td><td>C</td></tr><tr><td class="num">5</td><td><a href="https://vercel.com/" rel="noopener">vercel.com</a></td><td>Entwickler</td><td class="num">72</td><td>C</td></tr><tr><td class="num">6</td><td><a href="https://heroku.com/" rel="noopener">heroku.com</a></td><td>Entwickler</td><td class="num">71</td><td>C</td></tr><tr><td class="num">7</td><td><a href="https://notion.com/" rel="noopener">notion.com</a></td><td>SaaS</td><td class="num">71</td><td>C</td></tr><tr><td class="num">8</td><td><a href="https://redis.io/" rel="noopener">redis.io</a></td><td>Entwickler</td><td class="num">71</td><td>C</td></tr><tr><td class="num">9</td><td><a href="https://atlassian.com/" rel="noopener">atlassian.com</a></td><td>SaaS</td><td class="num">70</td><td>C</td></tr><tr><td class="num">10</td><td><a href="https://gitlab.com/" rel="noopener">gitlab.com</a></td><td>Entwickler</td><td class="num">70</td><td>C</td></tr><tr><td class="num">11</td><td><a href="https://monday.com/" rel="noopener">monday.com</a></td><td>SaaS</td><td class="num">70</td><td>C</td></tr><tr><td class="num">12</td><td><a href="https://coursera.org/" rel="noopener">coursera.org</a></td><td>Bildung</td><td class="num">68</td><td>D</td></tr><tr><td class="num">13</td><td><a href="https://digitalocean.com/" rel="noopener">digitalocean.com</a></td><td>Entwickler</td><td class="num">67</td><td>D</td></tr><tr><td class="num">14</td><td><a href="https://dropbox.com/" rel="noopener">dropbox.com</a></td><td>SaaS</td><td class="num">67</td><td>D</td></tr><tr><td class="num">15</td><td><a href="https://hubspot.com/" rel="noopener">hubspot.com</a></td><td>SaaS</td><td class="num">66</td><td>D</td></tr><tr><td class="num">16</td><td><a href="https://squarespace.com/" rel="noopener">squarespace.com</a></td><td>SaaS</td><td class="num">66</td><td>D</td></tr><tr><td class="num">17</td><td><a href="https://zendesk.com/" rel="noopener">zendesk.com</a></td><td>SaaS</td><td class="num">66</td><td>D</td></tr><tr><td class="num">18</td><td><a href="https://mailchimp.com/" rel="noopener">mailchimp.com</a></td><td>SaaS</td><td class="num">65</td><td>D</td></tr><tr><td class="num">19</td><td><a href="https://typeform.com/" rel="noopener">typeform.com</a></td><td>SaaS</td><td class="num">65</td><td>D</td></tr><tr><td class="num">20</td><td><a href="https://barclays.co.uk/" rel="noopener">barclays.co.uk</a></td><td>Finanzen</td><td class="num">64</td><td>D</td></tr></tbody>
+</table></div></section>
+
+<section class="block"><h2>Was dieser Bericht nicht sagen kann</h2>
+<ul>
+<li><strong>Eine Seite pro Domain.</strong> Der Audit hat die Startseite einmal abgerufen. Eine gute Startseite kann eine kaputte Produktseite oder einen unbrauchbaren Checkout verdecken.</li>
+<li><strong>Feste Regeln.</strong> 11 Prüfungen, 100 Punkte, Methodenversion 1.0.0. Die Regeln sind unsere. Ein anderes Regelwerk ergibt eine andere Rangliste.</li>
+<li><strong>133 von 300 ausgeschlossen.</strong> 98 robots-blockiert (32,7 %), 25 HTTP-Fehler, 4 Ratenbegrenzungen, 4 Zeitüberschreitungen und 2 Weiterleitungen. Sie gelten nicht als schlecht, sie fehlen.</li>
+<li><strong>Die Sitemap-Prüfung ist unbrauchbar.</strong> Sie gab allen 167 Seiten null Punkte. Ein gleichmäßiger Nullwert weist auf die Regel hin, nicht auf das Web. Die 6 Sitemap-Punkte sind für jede Seite null und ändern die Reihenfolge nicht; über Sitemaps sagt der Bericht nichts.</li>
+<li><strong>Der laufende Bericht liest denselben Index über einen anderen Feed.</strong> Er kann eine andere Zahl bewerteter Seiten zeigen. Jede Seite nennt das Datum ihres eigenen Stands; vergleichen Sie Daten, nicht Seiten.</li>
+<li><strong>Momentaufnahme.</strong> 11. Dezember 2026, 04:17 UTC. Jede Domain trägt ein eigenes Prüfdatum; die Liste ist der Stand des Index an diesem Tag. Ein früherer vergleichbarer Stand liegt nicht vor, deshalb gibt es keine Aussage über einen Trend.</li>
+<li><strong>Keine Kausalität.</strong> Eine hohe Punktzahl beweist keinen Traffic, kein Ranking und keinen Umsatz. Eine niedrige Punktzahl beweist nicht, dass Menschen die Seite nicht nutzen können.</li>
+<li><strong>Kategorien sind unsere.</strong> Die Gruppen umfassen 11 bis 27 Seiten.</li>
+</ul></section>
+
+<section class="block"><h2>Zitieren</h2>
+<p>Der folgende Absatz ist zum Kopieren gedacht. Die Quellenzeile darunter gehört dazu.</p>
+<div class="cite"><p>CodeRed Engineering (2026). Der Stand der KI-Lesbarkeit, Dezember 2026. CodeRed Engineering Blog. https://blog.codered-engine.workers.dev/de/stand-der-ki-lesbarkeit-dezember-2026. Daten erhoben am 11. Dezember 2026, 04:17 UTC.</p></div>
+<p class="cite-line"><strong>Quellenzeile:</strong> CodeRed Engineering, https://blog.codered-engine.workers.dev/de/stand-der-ki-lesbarkeit-dezember-2026, 11. Dezember 2026, 04:17 UTC</p>
+<p class="cite-line"><strong>PDF:</strong> <a href="/report/state-of-ai-readiness-december-2026.pdf">state-of-ai-readiness-december-2026.pdf</a> (12 Seiten)</p>
+<table class="data-table">
+<caption>Quellen und Lizenz</caption>
+<tbody>
+<tr><td>Datensatz</td><td><a href="https://huggingface.co/datasets/codered-engine/ai-readiness-index" rel="noopener">huggingface.co/datasets/codered-engine/ai-readiness-index</a></td></tr>
+<tr><td>API</td><td><code>https://data.codered-engine.workers.dev</code> — <code>/v1/scores</code>, <code>/v1/domain/{domain}</code></td></tr>
+<tr><td>Methode</td><td>1.0.0</td></tr>
+<tr><td>Abruf</td><td><time datetime="2026-12-11T04:17:06.829Z">11. Dezember 2026, 04:17 UTC</time></td></tr>
+<tr><td>Lizenz</td><td><a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a></td></tr>
+</tbody></table>
+<p>Der Datensatz liegt auf Hugging Face: <a href="https://huggingface.co/datasets/codered-engine/ai-readiness-index" rel="noopener">codered-engine/ai-readiness-index</a>. Text und Zahlen dürfen mit der Quellenzeile unter CC BY 4.0 übernommen werden.</p>
+</section>
+
+<section class="block"><h2>Prüfen Sie die eigene Seite</h2>
+<p>Dieser Bericht beschreibt eine feste Liste. Ihre eigene Adresse steht vielleicht nicht darin. Der Scan prüft sie ohne Konto, und der laufende Bericht zeigt die Zahlen, die sich bewegen.</p>
+<ul class="product-list">
+<li><a href="https://tools.codered-engine.workers.dev/de/scan" rel="noopener">Kostenloser Scan</a><p>Eine URL einfügen und die Prüfungen einzeln sehen.</p></li>
+<li><a href="https://aiindex.codered-engine.workers.dev/" rel="noopener">Der AI Readiness Index</a><p>Die vollständige Rangliste und die Prüfungen je Domain.</p></li>
+<li><a href="/state-of-ai-readiness-december-2026" hreflang="en" lang="en">The State of AI Readiness, December 2026</a><p>Diese Seite in der anderen Sprache.</p></li>
+</ul>
+<p>Der laufende Bericht, der die API stündlich liest: <a href="/ai-readiness-report">Der Stand der KI-Lesbarkeit</a>. Alle Artikel und Werkzeuge: <a href="/de/ki-sichtbarkeit">KI-Sichtbarkeit auf Deutsch</a>.</p></section><section class="hire-block" data-offer="audit">
+<p>Dieser Bericht misst öffentliche Websites mit unserer Engine. Das bezahlte Audit richtet dieselbe Messung auf eine Website, die Ihnen gehört: elf Prüfungen, eine Punktzahl von 100, der Beleg zu jedem Befund und eine Korrekturliste in der Reihenfolge der Arbeit, innerhalb von 24 Stunden für 149 US-Dollar.</p>
+<p class="hire-more"><a class="hire-link" href="https://hire.codered-engine.workers.dev/de/" rel="noopener">Das Audit zur KI-Lesbarkeit für eine Website, 149 US-Dollar</a></p>
+</section><p class="leaderboard-line">Die Rangliste hat am 13. Dezember 2026 60 bekannte Entwickler-Websites mit elf Prüfungen zur KI-Lesbarkeit gemessen — 56 erhielten eine Punktzahl, der Mittelwert liegt bei 53,9 von 100, und jede Zeile nennt den Zeitpunkt der Messung: <a href="https://freetools.codered-engine.workers.dev/de/ai-readiness-leaderboard" rel="noopener">die Rangliste zur KI-Lesbarkeit</a>.</p><aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">Wenn Sie das für Ihre Website prüfen lassen wollen</h2>
+<p>Drei datierte Prüfungen öffentlicher Websites stehen auf unserer Belegseite: <a href="https://audit-api.codered-engine.workers.dev/proof/de" rel="noopener">audit-api.codered-engine.workers.dev/proof/de</a>. Diese Websites sind keine Kunden, und jede Zahl dort ist die Ausgabe des Audits selbst.</p>
+<p>Für Ihre eigene Website schreiben wir dieselben elf Prüfungen von Hand: eine Punktzahl von 100, jeden Befund mit Beleg und die Korrekturen, sortiert nach den Punkten, die sie zurückbringen. Das kostet einmalig 149 US-Dollar, und der Bericht kommt innerhalb von 24 Stunden.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="https://audit-api.codered-engine.workers.dev/pricing/de" rel="noopener">Das Audit für 149 US-Dollar ansehen</a></p>
+<p class="audit-cta-free">Sie wollen noch nicht zahlen? <a href="https://tools.codered-engine.workers.dev/de/scan" rel="noopener">Der kostenlose Scan</a> liest eine Seite und nennt jede Prüfung.</p>
+</aside>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols"><div><h2>Apify Actors</h2><ul><li><a href="https://actorlanding.codered-engine.workers.dev/de/agentready-audit">AgentReady Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/site-health-audit">Site Health Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/website-uptime-monitor">Website Uptime Monitor</a></li><li><a href="https://apify.com/codered_engine/email-auth-drift-monitor">DMARC Monitor</a></li><li><a href="https://apify.com/codered_engine/status-page-watch">Status Page Monitor</a></li><li><a href="https://apify.com/codered_engine/api-contract-drift-monitor">API Contract Drift Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/policy-change-watch">Policy Change Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/seo-regression-watch">SEO Regression Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/sitemap-broken-link-checker">Sitemap Broken Link Checker</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/feed-watch">Feed Watch</a></li></ul></div><div><h2>API und MCP</h2><ul><li><a href="https://audit-api.codered-engine.workers.dev/">AgentReady Audit API</a></li><li><a href="https://data.codered-engine.workers.dev/">Codered Data API</a></li><li><a href="https://agentready-mcp.codered-engine.workers.dev/mcp">AgentReady MCP server</a></li></ul></div><div><h2>Kostenlose Werkzeuge</h2><ul><li><a href="https://freetools.codered-engine.workers.dev/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker">AI crawler robots checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/security-headers-grader">Security headers grader</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/sitemap-checker">Sitemap checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker">ChatGPT visibility checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker">Sitemap and schema checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker">AI agent task checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-readability-checker">AI readability checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/score">AI readiness score</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare">Competitor AI readiness compare</a></li><li><a href="https://tools.codered-engine.workers.dev/de/robots-txt-generator">robots.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/de/llms-txt-generator">llms.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/de/json-ld-generator">JSON-LD generator</a></li><li><a href="https://tools.codered-engine.workers.dev/de/security-headers">Security headers builder</a></li><li><a href="https://tools.codered-engine.workers.dev/de/sitemap-checker">Sitemap checker</a></li><li><a href="https://tools.codered-engine.workers.dev/de/mcp-checker">MCP checker</a></li><li><a href="https://tools.codered-engine.workers.dev/de/feed-preview">Feed preview</a></li><li><a href="https://tools.codered-engine.workers.dev/de/uptime-badge">Uptime badge</a></li><li><a href="https://tools.codered-engine.workers.dev/de/agent-readiness">Agent readiness checker</a></li><li><a href="https://agentready.codered-engine.workers.dev/">AgentReady site</a></li></ul></div><div><h2>Monitoring</h2><ul><li><a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a></li></ul></div></div>
+    <p>Keine Werbung. Kein Tracking. Keine Cookies. Kein Newsletter.</p>
+    <p>CodeRed Engineering entwickelt Prüfwerkzeuge für Agenten. <a href="/ai.txt">ai.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/rss.xml">RSS</a></p>
+  </div>
+</footer>
+</body>
+</html>

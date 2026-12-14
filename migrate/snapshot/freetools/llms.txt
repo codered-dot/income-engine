@@ -1,0 +1,108 @@
+# Free AI checks by CodeRed Engine
+
+> Ten free checks for AI-agent readiness: five file checks (llms.txt, robots.txt rules for AI crawlers, security headers, JSON-LD, sitemaps) and five agent tests (what an AI reads, ChatGPT access, sitemap and schema use, agent tasks, competitor compare). Results are cached for 24 hours and shareable.
+
+Each check runs in a Cloudflare Worker in about two seconds. The paid deep audits run on Apify; the index data and the change history are on the Codered Data API.
+
+## File checks
+- [llms.txt checker](https://freetools.codered-engine.workers.dev/tools/llms-txt-checker): Does the site publish llms.txt, is the format valid, what is missing.
+- [robots.txt AI crawler checker](https://freetools.codered-engine.workers.dev/tools/robots-ai-checker): See if GPTBot, ClaudeBot, PerplexityBot and Google-Extended are allowed.
+- [Security headers grader](https://freetools.codered-engine.workers.dev/tools/security-headers-grader): Grade the seven response headers that matter, with a fix for each gap.
+- [JSON-LD checker](https://freetools.codered-engine.workers.dev/tools/json-ld-checker): Find the structured data, test that it parses and see which types are missing.
+- [XML sitemap checker](https://freetools.codered-engine.workers.dev/tools/sitemap-checker): Is there a sitemap, is it valid, how many URLs, and does robots.txt list it.
+
+## Agent tests
+- [AI readability checker](https://freetools.codered-engine.workers.dev/tools/ai-readability-checker): What an AI reads on your page: text, headings, alt text and meta.
+- [ChatGPT visibility checker](https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker): Can GPTBot, ChatGPT-User and OAI-SearchBot fetch and read the site?
+- [Sitemap and schema checker for AI](https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker): Can an agent use your sitemap URLs and your JSON-LD to understand the site?
+- [AI agent task checker](https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker): Can an agent finish a task: find the form, fill it in and submit it?
+- [Competitor AI readiness compare](https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare): Run the five checks on two domains and see who scores better, and where.
+
+## One score for any URL
+- [AI readiness score checker](https://freetools.codered-engine.workers.dev/score): type one URL and get a score out of 100, a grade and the eleven checks with one line of evidence each, free and without a signup; the paid report adds the full evidence, the ordered fixes, a permanent report page and a PDF
+
+## Generator
+- [AI crawler policy generator](https://freetools.codered-engine.workers.dev/tools/ai-crawler-policy-generator): writes the robots.txt groups for the AI crawlers you allow and the start of an llms.txt, from a rule table
+- [llms.txt generator](https://freetools.codered-engine.workers.dev/llms-txt-generator): builds a complete llms.txt from a site's own pages, with the status and the exact source of every title and description
+- [llms.txt-Generator](https://freetools.codered-engine.workers.dev/de/llms-txt-generator): dieselbe Datei auf Deutsch, mit denselben Quellenangaben
+
+## Core guides
+- [What is llms.txt?](https://freetools.codered-engine.workers.dev/p/what-is-llms-txt): what is llms.txt
+- [How to add llms.txt](https://freetools.codered-engine.workers.dev/p/how-to-add-llms-txt): how to add llms.txt
+- [robots.txt for AI crawlers](https://freetools.codered-engine.workers.dev/p/robots-txt-for-ai-crawlers): robots.txt for AI crawlers
+- [Does my site work for AI agents?](https://freetools.codered-engine.workers.dev/p/does-my-site-work-for-ai-agents): does my site work for AI agents
+- [llms.txt format, line by line](https://freetools.codered-engine.workers.dev/p/llms-txt-format): llms.txt format example
+- [llms.txt validator](https://freetools.codered-engine.workers.dev/p/llms-txt-validator): llms.txt validator
+- [llms.txt vs robots.txt](https://freetools.codered-engine.workers.dev/p/llms-txt-vs-robots-txt): llms.txt vs robots.txt
+- [llms.txt for WordPress](https://freetools.codered-engine.workers.dev/p/llms-txt-for-wordpress): llms.txt for WordPress
+- [llms.txt for Shopify stores](https://freetools.codered-engine.workers.dev/p/llms-txt-for-shopify): llms.txt for Shopify
+- [llms.txt in Next.js](https://freetools.codered-engine.workers.dev/p/llms-txt-nextjs): llms.txt Next.js
+- [Does ChatGPT use llms.txt?](https://freetools.codered-engine.workers.dev/p/does-chatgpt-use-llms-txt): does ChatGPT use llms.txt
+- [llms.txt examples](https://freetools.codered-engine.workers.dev/p/llms-txt-examples): llms.txt examples
+- [llms.txt returns 404 or HTML](https://freetools.codered-engine.workers.dev/p/llms-txt-404-error): llms.txt 404 error
+- [llms-full.txt](https://freetools.codered-engine.workers.dev/p/llms-full-txt): llms-full.txt
+- [Why GPTBot cannot read my site](https://freetools.codered-engine.workers.dev/p/why-gptbot-cannot-read-my-site): why GPTBot cannot read my site
+- [How to allow GPTBot in robots.txt](https://freetools.codered-engine.workers.dev/p/allow-gptbot-in-robots-txt): how to allow GPTBot in robots.txt
+- [How to block GPTBot in robots.txt](https://freetools.codered-engine.workers.dev/p/block-gptbot-in-robots-txt): how to block GPTBot
+- [ClaudeBot robots.txt rules](https://freetools.codered-engine.workers.dev/p/claudebot-robots-txt): ClaudeBot robots.txt
+- [PerplexityBot robots.txt rules](https://freetools.codered-engine.workers.dev/p/perplexitybot-robots-txt): PerplexityBot robots.txt
+- [Google-Extended in robots.txt](https://freetools.codered-engine.workers.dev/p/google-extended-robots-txt): Google-Extended robots.txt
+- [CCBot robots.txt rules](https://freetools.codered-engine.workers.dev/p/ccbot-robots-txt): CCBot robots.txt
+- [ChatGPT-User vs GPTBot](https://freetools.codered-engine.workers.dev/p/chatgpt-user-vs-gptbot): ChatGPT-User vs GPTBot
+- [List of AI crawlers and user agents](https://freetools.codered-engine.workers.dev/p/list-of-ai-crawlers): list of AI crawlers
+- [robots.txt wildcard not working](https://freetools.codered-engine.workers.dev/p/robots-txt-wildcard-not-working): robots.txt wildcard not working
+
+## More guides
+- [All guides](https://freetools.codered-engine.workers.dev/guides): every question we answer, grouped by topic
+- [Recent saved checks](https://freetools.codered-engine.workers.dev/r): the newest domains scored, newest first, each with a full page
+- [Sitemap](https://freetools.codered-engine.workers.dev/sitemap.xml): complete URL list
+- [Saved pages sitemap](https://freetools.codered-engine.workers.dev/sitemap-results.xml): the newest saved result pages, comparison pages and the hub, with real lastmod dates
+
+## Leaderboard
+- [AI readiness leaderboard](https://freetools.codered-engine.workers.dev/leaderboard): the 3 highest scores in the index, one row per domain, by each domain's newest saved check
+- [Publishes llms.txt](https://freetools.codered-engine.workers.dev/leaderboard/publishes-llms-txt): 2 of the 3 sites on the list
+- [Allows all six AI crawlers](https://freetools.codered-engine.workers.dev/leaderboard/open-to-ai-crawlers): 1 of the 3 sites on the list
+- [apify.com 79/100](https://freetools.codered-engine.workers.dev/leaderboard/apify.com): rank 1, checked 2026-12-11
+- [stripe.com 71/100](https://freetools.codered-engine.workers.dev/leaderboard/stripe.com): rank 2, checked 2026-12-11
+- [neverssl.com 5/100](https://freetools.codered-engine.workers.dev/leaderboard/neverssl.com): rank 3, checked 2026-12-12
+- [Leaderboard JSON](https://freetools.codered-engine.workers.dev/leaderboard.json): the same rows as data
+
+## Measured leaderboard
+- [AI readiness leaderboard: 60 developer sites](https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard): the same 11 checks the paid audit uses, run once on 56 well-known developer sites on 13 December 2026, 02:36-02:37 UTC, with the three weakest checks per site
+- [KI-Readiness-Rangliste](https://freetools.codered-engine.workers.dev/de/ai-readiness-leaderboard): dieselben Messungen auf Deutsch
+- [Raw JSON](https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard.json): every row with the final URL, HTTP status, score, points per check, the six crawler results and the UTC timestamp
+
+## API
+- [Free JSON API](https://freetools.codered-engine.workers.dev/api): one GET request returns the score and the five checks as JSON
+- [Free data key](https://data.codered-engine.workers.dev/#quickstart): 100 calls a day on the AI Readiness Index, no card
+- [Pricing](https://data.codered-engine.workers.dev/pricing): the paid plan, $19 a month
+
+## By platform
+- [WordPress: what it does by default](https://freetools.codered-engine.workers.dev/for/wordpress): 6 claims, each with the vendor doc link, the exact steps and the traps
+- [Shopify: what it does by default](https://freetools.codered-engine.workers.dev/for/shopify): 8 claims, each with the vendor doc link, the exact steps and the traps
+- [Wix: what it does by default](https://freetools.codered-engine.workers.dev/for/wix): 7 claims, each with the vendor doc link, the exact steps and the traps
+- [Webflow: what it does by default](https://freetools.codered-engine.workers.dev/for/webflow): 7 claims, each with the vendor doc link, the exact steps and the traps
+- [Squarespace: what it does by default](https://freetools.codered-engine.workers.dev/for/squarespace): 7 claims, each with the vendor doc link, the exact steps and the traps
+- [Ghost: what it does by default](https://freetools.codered-engine.workers.dev/for/ghost): 7 claims, each with the vendor doc link, the exact steps and the traps
+- [Drupal: what it does by default](https://freetools.codered-engine.workers.dev/for/drupal): 7 claims, each with the vendor doc link, the exact steps and the traps
+- [Netlify: what it does by default](https://freetools.codered-engine.workers.dev/for/netlify): 5 claims, each with the vendor doc link, the exact steps and the traps
+- [WordPress und KI-Agenten: was die Plattform tut, was Sie ändern](https://freetools.codered-engine.workers.dev/de/fuer/wordpress): dieselben Aussagen auf Deutsch
+- [Shopify und KI-Agenten: die Datei, die Sie schon haben](https://freetools.codered-engine.workers.dev/de/fuer/shopify): dieselben Aussagen auf Deutsch
+- [Wix und KI-Agenten: eine erzeugte Datei, die Sie einfrieren](https://freetools.codered-engine.workers.dev/de/fuer/wix): dieselben Aussagen auf Deutsch
+- [Webflow und KI-Agenten: ein Upload, eine Tarifgrenze](https://freetools.codered-engine.workers.dev/de/fuer/webflow): dieselben Aussagen auf Deutsch
+- [Squarespace und KI-Agenten: ein Textfeld, keine Datei](https://freetools.codered-engine.workers.dev/de/fuer/squarespace): dieselben Aussagen auf Deutsch
+- [Ghost und KI-Agenten: Themes, Tarife und Mitgliederbeiträge](https://freetools.codered-engine.workers.dev/de/fuer/ghost): dieselben Aussagen auf Deutsch
+- [Drupal und KI-Agenten: die Datei, die ein Update ersetzt](https://freetools.codered-engine.workers.dev/de/fuer/drupal): dieselben Aussagen auf Deutsch
+- [Netlify und KI-Agenten: was der Build in den Ordner legt](https://freetools.codered-engine.workers.dev/de/fuer/netlify): dieselben Aussagen auf Deutsch
+
+## Optional
+- [Was ist llms.txt?](https://freetools.codered-engine.workers.dev/de/was-ist-llms-txt): was ist llms.txt
+- [llms.txt hinzufügen](https://freetools.codered-engine.workers.dev/de/llms-txt-hinzufuegen): llms.txt hinzufügen
+- [llms.txt validieren](https://freetools.codered-engine.workers.dev/de/llms-txt-validieren): llms.txt validieren
+- [robots.txt für KI-Crawler](https://freetools.codered-engine.workers.dev/de/robots-txt-fuer-ki-crawler): robots.txt für KI-Crawler
+- [GPTBot blockieren](https://freetools.codered-engine.workers.dev/de/gptbot-blockieren): GPTBot blockieren
+- [Warum GPTBot meine Seite nicht lesen kann](https://freetools.codered-engine.workers.dev/de/gptbot-kann-seite-nicht-lesen): warum kann GPTBot meine Seite nicht lesen
+- [Ist meine Website für KI-Agenten bereit?](https://freetools.codered-engine.workers.dev/de/ki-agenten-website-check): ist meine Website für KI-Agenten bereit
+- [Sicherheitsheader prüfen](https://freetools.codered-engine.workers.dev/de/sicherheitsheader-pruefen): sicherheitsheader prüfen
+- [JSON-LD-Fehler finden](https://freetools.codered-engine.workers.dev/de/json-ld-fehler-finden): JSON-LD Fehler finden
+- [Sitemap fehlt](https://freetools.codered-engine.workers.dev/de/sitemap-fehlt): sitemap fehlt

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why AI agents cannot read my website | Free AI checks</title>
+<meta name="description" content="Five reasons an AI agent gets nothing from your site: blocked crawlers, empty HTML, broken markup, no page map and a wall in front of the text.">
+<link rel="canonical" href="https://freetools.codered-engine.workers.dev/p/why-ai-agents-cannot-read-my-website">
+
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free AI checks by CodeRed Engine">
+<meta property="og:title" content="Why AI agents cannot read my website">
+<meta property="og:description" content="Five reasons an AI agent gets nothing from your site: blocked crawlers, empty HTML, broken markup, no page map and a wall in front of the text.">
+<meta property="og:url" content="https://freetools.codered-engine.workers.dev/p/why-ai-agents-cannot-read-my-website">
+<meta property="og:image" content="https://freetools.codered-engine.workers.dev/og/p/why-ai-agents-cannot-read-my-website.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://freetools.codered-engine.workers.dev/og/p/why-ai-agents-cannot-read-my-website.png">
+<meta name="twitter:title" content="Why AI agents cannot read my website">
+<meta name="twitter:description" content="Five reasons an AI agent gets nothing from your site: blocked crawlers, empty HTML, broken markup, no page map and a wall in front of the text.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#080b12;--panel:#111826;--panel2:#0d1421;--line:#1e2a3d;--text:#e9effb;--muted:#93a4c2;--accent:#5b83ff;--pass:#3ddc84;--warn:#ffb020;--fail:#ff5d5d;--radius:14px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:#9db4ff;text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:1000px;margin:0 auto;padding:0 20px}
+header.site{border-bottom:1px solid var(--line);background:rgba(8,11,18,.9);position:sticky;top:0;z-index:10;backdrop-filter:blur(8px)}
+header.site .wrap{display:flex;align-items:center;gap:18px;min-height:60px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text);font-size:15px}
+.brand span{color:var(--accent)}
+header.site nav{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap;font-size:14px}
+header.site nav a{color:var(--muted)}
+header.site nav a:hover{color:var(--text)}
+main{padding:34px 0 60px;min-height:60vh}
+h1{font-size:clamp(26px,4.4vw,40px);line-height:1.15;letter-spacing:-.02em;margin:6px 0 14px}
+h2{font-size:clamp(20px,2.6vw,26px);line-height:1.25;margin:34px 0 10px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0}
+p{margin:0 0 14px}
+.lead{font-size:18px;color:#cfd9ec}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--accent);font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.grid{display:grid;gap:14px}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.three{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.hero{padding:14px 0 6px}
+.hero p{max-width:62ch}
+form.checkform{margin:22px 0 8px}
+form.checkform label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+form.checkform .row{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text],input[type=url],input[type=password]{flex:1 1 260px;min-width:0;background:#0c1320;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:13px 14px;font-size:16px}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+button,.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:13px 20px;font-size:15px;font-weight:650;cursor:pointer}
+button:hover,.btn:hover{background:#4a72f0;text-decoration:none}
+.btn.secondary{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.secondary:hover{background:#162034}
+.btn.small{padding:9px 14px;font-size:14px}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+.notice{border-left:3px solid var(--warn);background:#1a1508;color:#ffd88a;padding:12px 14px;border-radius:8px;margin:16px 0}
+.notice.error{border-color:var(--fail);background:#1d0f10;color:#ffc3c3}
+.scorebar{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:22px 0 8px}
+.scorenum{font-size:64px;line-height:1;font-weight:800;letter-spacing:-.04em}
+.scorenum small{font-size:20px;color:var(--muted);font-weight:600}
+.grade{font-size:20px;font-weight:700;border:2px solid var(--line);border-radius:999px;width:52px;height:52px;display:grid;place-items:center}
+.grade.pass{border-color:var(--pass);color:var(--pass)}
+.grade.warn{border-color:var(--warn);color:var(--warn)}
+.grade.fail{border-color:var(--fail);color:var(--fail)}
+.meter{height:8px;background:#1a2333;border-radius:999px;overflow:hidden;margin:10px 0 18px}
+.meter i{display:block;height:100%;background:var(--accent)}
+.badge{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.pass{color:var(--pass);border-color:#1d5a3a;background:#0e2018}
+.badge.warn{color:var(--warn);border-color:#5c4512;background:#1f1808}
+.badge.fail{color:var(--fail);border-color:#5e2020;background:#200e0e}
+.check{padding:18px 20px}
+.check header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.check header .pts{margin-left:auto;font-size:13px;color:var(--muted)}
+.findings{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.findings li{display:flex;gap:10px;font-size:14px;line-height:1.5}
+.mark{flex:0 0 18px;font-weight:800;line-height:1.5}
+.mark.ok{color:var(--pass)}
+.mark.no{color:var(--fail)}
+.findings code{background:#0a1120;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12.5px;word-break:break-word}
+.fix{color:#ffd88a}
+.checks{display:grid;gap:14px;margin:22px 0}
+pre{background:#070c16;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.55;margin:0 0 8px}
+pre code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+.caption{font-size:12.5px;color:var(--muted);margin:0 0 6px}
+.cta{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,#141d31,#0f1626);border:1px solid #26365a;border-radius:var(--radius);padding:22px;margin:32px 0}
+.cta h2{margin:0 0 6px;font-size:20px}
+.cta p{margin:0;color:#c9d5ea;max-width:60ch;font-size:14.5px}
+.cta .price{color:var(--muted);font-size:13px;margin-top:6px}
+ul.plain{margin:0 0 14px;padding-left:20px}
+ul.plain li{margin-bottom:6px}
+ol.steps{padding-left:22px;margin:0 0 14px}
+ol.steps li{margin-bottom:8px}
+.toolcard{display:flex;flex-direction:column;gap:6px}
+.toolcard h3 a{color:var(--text)}
+.toollist{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.linklist{columns:2;column-gap:26px;font-size:14.5px;list-style:none;padding:0;margin:10px 0}
+.linklist li{margin-bottom:9px;break-inside:avoid}
+@media (max-width:640px){.linklist{columns:1}}
+.example{border:1px dashed #2b3a56;border-radius:var(--radius);padding:20px;background:var(--panel2);margin:26px 0}
+.example .check{margin-top:14px;background:var(--panel)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+details summary{cursor:pointer;font-weight:650}
+details p{margin:10px 0 0;color:#c9d5ea}
+footer.site{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13.5px}
+footer.site .cols{display:flex;gap:34px;flex-wrap:wrap;justify-content:space-between}
+footer.site a{color:#a9b8d4}
+footer.site ul{list-style:none;padding:0;margin:6px 0 0}
+footer.site li{margin-bottom:5px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.statgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:20px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat b{display:block;font-size:28px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted)}
+.crumbs{font-size:13px;color:var(--muted);margin-bottom:10px}
+.crumbs a{color:var(--muted)}
+.share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0}
+.share input{font-size:13.5px;padding:10px 12px;background:#0c1320;border:1px solid var(--line);border-radius:8px;color:var(--text);flex:1 1 320px}
+.policyform h2{margin-top:30px}
+.policyagents{list-style:none;padding:0;margin:16px 0;display:grid;gap:10px}
+.policyagents li{padding:14px 16px}
+.checkline{display:flex;gap:9px;align-items:flex-start;font-size:15px;cursor:pointer}
+.checkline input{margin-top:4px;flex:0 0 auto}
+.policyfield{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+.policyfield input{width:100%;margin-top:6px}
+.copied{background:#1d5a3a}
+.scorelist{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}
+.scorerow{display:flex;gap:10px;align-items:baseline;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.scorerow .badge{flex:0 0 auto}
+.scorerow-main{flex:1 1 auto;line-height:1.5}
+.scorerow-pts{white-space:nowrap;flex:0 0 auto}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:10px;top:8px;background:#fff;color:#000;padding:8px 12px;position:fixed;z-index:99;border-radius:6px}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Why AI agents cannot read my website","description":"Five reasons an AI agent gets nothing from your site: blocked crawlers, empty HTML, broken markup, no page map and a wall in front of the text.","inLanguage":"en","datePublished":"2026-12-01","dateModified":"2026-12-09","author":{"@type":"Organization","name":"CodeRed Engine","url":"https://apify.com/codered_engine"},"publisher":{"@type":"Organization","name":"CodeRed Engine","url":"https://apify.com/codered_engine","logo":{"@type":"ImageObject","url":"https://freetools.codered-engine.workers.dev/favicon.svg"}},"mainEntityOfPage":"https://freetools.codered-engine.workers.dev/p/why-ai-agents-cannot-read-my-website"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://freetools.codered-engine.workers.dev/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://freetools.codered-engine.workers.dev/guides"},{"@type":"ListItem","position":3,"name":"Why AI agents cannot read my website","item":"https://freetools.codered-engine.workers.dev/p/why-ai-agents-cannot-read-my-website"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I see exactly what an AI crawler sees?","acceptedAnswer":{"@type":"Answer","text":"Yes. Fetch the page with the crawler's user agent and inspect the body. That is what the crawler receives, minus any JavaScript it chooses to run."}},{"@type":"Question","name":"Will my site rank lower if AI agents cannot read it?","acceptedAnswer":{"@type":"Answer","text":"Google Search uses its own crawler and rendering pipeline, so AI readability is not a direct ranking factor. The risk is losing answers and citations in AI tools where a competitor is readable."}},{"@type":"Question","name":"Is a PDF or an image of my text enough?","acceptedAnswer":{"@type":"Answer","text":"No. Text in images is not in the HTML. PDFs can be parsed, but the reading is slower and less reliable. Keep the main text as HTML."}}]}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="/">Free AI checks <span>by CodeRed Engine</span></a>
+<nav aria-label="Main">
+<a href="/tools">Tools</a>
+<a href="/guides">Guides</a>
+<a href="/api">Developer API</a>
+<a href="/de/">Deutsch</a>
+<a href="https://apify.com/codered_engine" rel="noopener">Apify tools</a>
+</nav></div></header>
+<main id="main"><div class="wrap"><div class="crumbs"><a href="/">Home</a> / <a href="/guides">Guides</a> / Why AI agents cannot read my website</div>
+<p class="eyebrow">why AI agents cannot read my website</p>
+<h1>Why AI agents cannot read my website</h1>
+<p class="lead">Five reasons an AI agent gets nothing from your site: blocked crawlers, empty HTML, broken markup, no page map and a wall in front of the text.</p>
+<p>When an AI agent gets nothing useful from a site, the cause is almost never the design. It is one of five mechanical problems, and each one has a direct test you can run in a terminal.</p>
+<p>Start with the raw HTML. Run curl -s https://your-site.com/ | head -40. What you see there is what a crawler without JavaScript sees. If the words of your main offer are absent, nothing further in this list matters.</p>
+<h2>Cause 1: the text needs JavaScript</h2>
+<p>Single-page apps often return a document with a title, a script bundle and an empty root div. The browser builds the page. A crawler that does not execute scripts gets the empty shell and moves on.</p>
+<p>This is the most common cause we see on SaaS marketing sites. The fix is to render the page on the server: Next.js with server components, Astro with static output, SvelteKit with SSR, or a prerender step in front of the app.</p>
+<div><p class="caption">Compare what the server sends with what the browser shows</p><pre><code>curl -s https://example.com/pricing | grep -c &quot;per month&quot;
+# 0 means the price text is added by JavaScript
+curl -s https://example.com/pricing | wc -c
+# under a few kilobytes usually means an empty shell</code></pre></div>
+<h2>Cause 2: a firewall or bot rule blocks the agent</h2>
+<p>A 403 for a non-browser user agent stops the read before robots.txt is even fetched. Managed WAF rules, bot fight mode and some rate limit rules treat AI crawlers as unwanted traffic by default.</p>
+<p>Look at your edge logs for requests with user agents that contain GPTBot, ClaudeBot, PerplexityBot or CCBot. If they are blocked at the edge, fix the rule. Editing robots.txt will not help.</p>
+<h2>Cause 3: the page has no machine-readable meaning</h2>
+<p>A page built from nested divs with class names like card-3f9a tells an agent nothing about which part is the title, which is the price and which is the date. JSON-LD fills that gap without a redesign.</p>
+<p>Add a JSON-LD block with Organization and WebSite to the home page, and Article to each article. Keep every value true to the visible text. Broken JSON is worse than none, because it is ignored in silence.</p>
+<div><p class="caption">A minimal Article object</p><pre><code>{&quot;@context&quot;:&quot;https://schema.org&quot;,&quot;@type&quot;:&quot;Article&quot;,&quot;headline&quot;:&quot;How to add llms.txt&quot;,&quot;datePublished&quot;:&quot;2026-11-02&quot;,&quot;author&quot;:{&quot;@type&quot;:&quot;Person&quot;,&quot;name&quot;:&quot;Jo Blue&quot;},&quot;publisher&quot;:{&quot;@type&quot;:&quot;Organization&quot;,&quot;name&quot;:&quot;Northwind&quot;}}</code></pre></div>
+<h2>Cause 4: the agent cannot find the right page</h2>
+<p>An agent that starts at the home page follows a handful of links and stops. If pricing, docs and the comparison page are four clicks deep, they may never be reached. A sitemap and an llms.txt put those URLs in front of the agent at the start.</p>
+<p>Both files must be at the root of the domain and must return 200 with plain text or XML, not your app shell.</p>
+<h2>Cause 5: a wall sits in front of the text</h2>
+<p>Cookie consent layers that hide the whole page until a click, newsletter popups that cover the article, and login walls all remove the content from the agent&#39;s view. Consent banners are a legal requirement in many places, so the solution is a banner that does not block the text, not no banner.</p>
+<p>Test the page with JavaScript on but without interaction. If the text is behind a fixed overlay in the DOM, it is still in the response and can be read. If the text is not in the response until a click, the agent does not get it.</p>
+<section class="example" id="example">
+<p class="eyebrow">Live example output</p>
+<h2 style="margin-top:6px">JSON-LD for example-consulting.com</h2>
+<p class="small muted">This site returns 200 with correct headers, but the body is a single empty div. There is no text and no JSON-LD for an agent to read, so the page fails the structured data check. This block is produced by the same checker code that runs the free check, on a fixed example site.</p>
+<div class="scorebar" style="margin:14px 0 6px">
+<div class="scorenum" style="font-size:40px">61<small>/100</small></div>
+<span class="grade fail">D</span>
+<span class="small muted">Example site, checked 2026-12-09</span>
+</div>
+<article class="card check" id="check-jsonld">
+<header><h3>JSON-LD</h3><span class="badge fail">Fail</span><span class="pts">0/100</span></header>
+<p class="muted small" style="margin:8px 0 0">No JSON-LD on the home page.</p>
+<ul class="findings"><li><span class="mark no" aria-hidden="true">✕</span>
+<div><strong>Has JSON-LD</strong> <span class="muted">No JSON-LD block found.</span><br><span class="fix">Fix: Add one &lt;script type=&quot;application/ld+json&quot;&gt; block with Organization and WebSite.</span></div></li><li><span class="mark no" aria-hidden="true">✕</span>
+<div><strong>Blocks are valid JSON</strong> <span class="muted">All blocks parse.</span></div></li><li><span class="mark no" aria-hidden="true">✕</span>
+<div><strong>Organization with name and url</strong> <span class="muted">No Organization object.</span><br><span class="fix">Fix: Add {&quot;@type&quot;:&quot;Organization&quot;,&quot;name&quot;:&quot;...&quot;,&quot;url&quot;:&quot;...&quot;,&quot;logo&quot;:&quot;...&quot;}.</span></div></li><li><span class="mark no" aria-hidden="true">✕</span>
+<div><strong>WebSite with name and url</strong> <span class="muted">No WebSite object.</span><br><span class="fix">Fix: Add {&quot;@type&quot;:&quot;WebSite&quot;,&quot;name&quot;:&quot;...&quot;,&quot;url&quot;:&quot;...&quot;}, and a SearchAction if the site has search.</span></div></li><li><span class="mark no" aria-hidden="true">✕</span>
+<div><strong>Content or FAQ markup</strong> <span class="muted">No Article or FAQPage markup.</span><br><span class="fix">Fix: Mark up articles with Article and question pages with FAQPage.</span></div></li></ul>
+</article>
+<p class="small" style="margin-top:12px"><a href="/examples/noSchema">See the full five-check result for this example</a> · <a href="/check">Check your own domain</a></p>
+</section>
+<p class="small" style="margin-top:-6px">Test the page itself: <a href="/tools/ai-sitemap-schema-checker">Is your sitemap and schema usable by AI?</a></p>
+<section class="card" id="next-step" style="margin:34px 0">
+<h2 style="margin:0 0 10px;font-size:21px">Want this for every page, in your own tools?</h2>
+<p style="margin:0 0 12px;max-width:68ch">This free check reads one domain. The AI Readiness Index holds the same kind of scored data for 300 sites, as JSON. A free key is 100 calls a day, 20 bulk pulls and 10 domains per compare. Pro is $19 a month: 10,000 calls a month, 25 domains per compare and every recorded day of change history.</p>
+
+<p style="margin:12px 0 14px"><a class="btn small" href="/go/free?p=g-why-ai-agents-cannot-read-my-website">Get a free key</a> <a class="btn secondary small" href="/go/pro?p=g-why-ai-agents-cannot-read-my-website">See what Pro adds</a></p>
+<p class="small muted" style="margin:0">Need a deep audit once instead? <a href="/go/agentready-audit?p=g-why-ai-agents-cannot-read-my-website" rel="sponsored noopener">Agent Ready Audit</a> on Apify, from $0.05 per run.</p>
+</section>
+<h2 id="faq">Common questions</h2>
+<h3 style="margin:22px 0 6px">Can I see exactly what an AI crawler sees?</h3><p>Yes. Fetch the page with the crawler&#39;s user agent and inspect the body. That is what the crawler receives, minus any JavaScript it chooses to run.</p>
+<h3 style="margin:22px 0 6px">Will my site rank lower if AI agents cannot read it?</h3><p>Google Search uses its own crawler and rendering pipeline, so AI readability is not a direct ranking factor. The risk is losing answers and citations in AI tools where a competitor is readable.</p>
+<h3 style="margin:22px 0 6px">Is a PDF or an image of my text enough?</h3><p>No. Text in images is not in the HTML. PDFs can be parsed, but the reading is slower and less reliable. Keep the main text as HTML.</p>
+<h2>Related guides</h2>
+<ul class="plain"><li><a href="/p/do-ai-crawlers-run-javascript">Do AI crawlers run JavaScript?</a> <span class="muted small">— do AI crawlers run JavaScript</span></li><li><a href="/p/make-website-readable-by-ai">Make your website readable by AI</a> <span class="muted small">— make my website readable by AI</span></li><li><a href="/p/semantic-html-for-ai-agents">Semantic HTML for AI agents</a> <span class="muted small">— semantic HTML for AI agents</span></li><li><a href="/p/does-my-site-work-for-ai-agents">Does my site work for AI agents?</a> <span class="muted small">— does my site work for AI agents</span></li></ul>
+
+<h2>Check your own domain</h2>
+<form class="checkform" method="post" action="/check">
+<label for="url">Domain to check</label>
+<div class="row">
+<input id="url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="example.com" value="" required>
+<button type="submit">Run the free check</button>
+</div>
+<p class="hint">Five checks, about two seconds. No account. The result page is cached for 24 hours and can be shared.</p>
+</form>
+<p class="small muted" style="margin-top:18px"><a href="/guides">Guides</a> · <a href="/tools">All free checks</a> · <a href="/sitemap.xml">sitemap.xml</a></p></div></main>
+<footer class="site"><div class="wrap cols">
+<div>
+<strong style="color:#cfd9ec">Free AI readiness checks</strong>
+<p class="small" style="margin:6px 0 0;max-width:34ch">Five checks that run here, free, in about two seconds. Deep audits are on Apify.</p>
+</div>
+<div><span class="small">Free tools</span><ul><li><a href="/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="/tools/robots-ai-checker">robots.txt AI crawler checker</a></li><li><a href="/tools/security-headers-grader">Security headers grader</a></li><li><a href="/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="/tools/sitemap-checker">XML sitemap checker</a></li></ul></div>
+<div><span class="small">Site</span><ul>
+<li><a href="/r">Recent saved checks</a></li>
+<li><a href="/for">By platform</a></li>
+<li><a href="/guides">All guides</a></li>
+<li><a href="/de/">Guides in German</a></li>
+<li><a href="/sitemap.xml">sitemap.xml</a></li>
+<li><a href="/llms.txt">llms.txt</a></li>
+<li><a href="/robots.txt">robots.txt</a></li>
+</ul></div>
+<div><span class="small">CodeRed Engine</span><ul>
+<li><a href="https://apify.com/codered_engine" rel="noopener">Apify profile</a></li>
+<li><a href="https://agentready.codered-engine.workers.dev" rel="noopener">Agent Ready Audit site</a></li>
+</ul></div>
+</div></footer>
+</body>
+</html>

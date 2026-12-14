@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQPage-Schema als JSON-LD: ein Beispiel zum Einfügen · CodeRed Engineering Blog</title>
+<meta name="description" content="Ein vollständiger FAQPage-Block, die vier Regeln dahinter und was das Markup leistet, nachdem Google die FAQ-Snippets am 7. Mai 2026 abgeschaltet hat.">
+<link rel="canonical" href="https://blog.codered-engine.workers.dev/de/faq-schema-beispiel/">
+<link rel="alternate" hreflang="en" href="https://blog.codered-engine.workers.dev/faqpage-schema-example/">
+<link rel="alternate" hreflang="de" href="https://blog.codered-engine.workers.dev/de/faq-schema-beispiel/">
+<link rel="alternate" hreflang="x-default" href="https://blog.codered-engine.workers.dev/faqpage-schema-example/">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CodeRed Engineering Blog">
+<meta property="og:title" content="FAQPage-Schema als JSON-LD: ein Beispiel zum Einfügen · CodeRed Engineering Blog">
+<meta property="og:description" content="Ein vollständiger FAQPage-Block, die vier Regeln dahinter und was das Markup leistet, nachdem Google die FAQ-Snippets am 7. Mai 2026 abgeschaltet hat.">
+<meta property="og:url" content="https://blog.codered-engine.workers.dev/de/faq-schema-beispiel/">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="FAQPage-Schema als JSON-LD: ein Beispiel zum Einfügen · CodeRed Engineering Blog">
+<meta name="twitter:description" content="Ein vollständiger FAQPage-Block, die vier Regeln dahinter und was das Markup leistet, nachdem Google die FAQ-Snippets am 7. Mai 2026 abgeschaltet hat.">
+<link rel="alternate" type="application/rss+xml" title="CodeRed Engineering Blog (DE)" href="/de/rss.xml">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://blog.codered-engine.workers.dev/de/faq-schema-beispiel/#article","headline":"FAQPage-Schema als JSON-LD: ein Beispiel zum Einfügen","name":"FAQPage-Schema als JSON-LD: ein Beispiel zum Einfügen","description":"Ein vollständiger FAQPage-Block, die vier Regeln dahinter und was das Markup leistet, nachdem Google die FAQ-Snippets am 7. Mai 2026 abgeschaltet hat.","datePublished":"2026-12-10T09:00:00+00:00","dateModified":"2026-12-10T09:00:00+00:00","inLanguage":"de","isAccessibleForFree":true,"mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.codered-engine.workers.dev/de/faq-schema-beispiel/"},"url":"https://blog.codered-engine.workers.dev/de/faq-schema-beispiel/","articleSection":"Strukturierte Daten","author":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"},"publisher":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Startseite","item":"https://blog.codered-engine.workers.dev/de/"},{"@type":"ListItem","position":2,"name":"Strukturierte Daten","item":"https://blog.codered-engine.workers.dev/de/topic/structured-data/"},{"@type":"ListItem","position":3,"name":"FAQPage-Schema als JSON-LD: ein Beispiel zum Einfügen","item":"https://blog.codered-engine.workers.dev/de/faq-schema-beispiel/"}]},{"@type":"FAQPage","@id":"https://blog.codered-engine.workers.dev/de/faq-schema-beispiel/#faq","mainEntity":[{"@type":"Question","name":"Bringt FAQPage noch Sterne oder aufklappbare Fragen?","acceptedAnswer":{"@type":"Answer","text":"Nein. Google hat das Rich Result am 7. Mai 2026 abgeschaltet. Das Markup bleibt gültig, erzeugt aber keine Darstellung in der Suche, und Google hat keine Funktion angekündigt, die es wieder einführt."}},{"@type":"Question","name":"Soll ich das Markup dann entfernen?","acceptedAnswer":{"@type":"Answer","text":"Nicht nötig. Es schadet laut Google nicht, und andere Suchmaschinen und Werkzeuge lesen es weiter. Entfernen Sie es nur, wenn der Text und das Markup auseinanderlaufen und die Pflege mehr kostet als der Nutzen."}},{"@type":"Question","name":"Gehört FAQPage auf jede Seite mit Fragen?","acceptedAnswer":{"@type":"Answer","text":"Nur auf Seiten, deren Hauptinhalt ein FAQ ist oder die einen eigenen FAQ-Abschnitt haben. Ein einzelnes Frage-Antwort-Paar in einem Blogbeitrag reicht für einen eigenen Block nicht aus; dort passt Article besser."}}]}]}</script>
+<meta property="article:published_time" content="2026-12-10">
+<meta property="article:section" content="Strukturierte Daten">
+<style>
+:root{--ink:#17181c;--muted:#5c6068;--line:#e2e3e7;--bg:#fdfdfc;--panel:#f5f5f3;--accent:#1b4d3e;--accent-soft:#e7efeb;--warn:#7a3b12}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-serif,Georgia,"Times New Roman",serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem .75rem;z-index:9}
+header.site{border-bottom:1px solid var(--line);background:var(--bg)}
+header.site .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;padding-top:.9rem;padding-bottom:.9rem}
+.brand{font:600 1.05rem/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+nav.top{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font:500 .9rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+nav.top a{color:var(--muted);text-decoration:none;padding:.15rem 0}
+nav.top a:hover{color:var(--accent);text-decoration:underline}
+main{padding:2.25rem 0 3rem}
+h1,h2,h3{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.015em}
+h1{font-size:2.05rem;margin:.2rem 0 .9rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem}
+h3{font-size:1.05rem;margin:1.7rem 0 .4rem}
+p{margin:0 0 1rem}
+.crumbs{font:500 .82rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.25rem}
+.crumbs a{color:var(--muted)}
+.meta{font:500 .85rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.4rem}
+.lead{font-size:1.12rem;line-height:1.6;color:#2b2d33;border-left:3px solid var(--accent);padding-left:1rem;margin-bottom:1.75rem}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;margin:0 0 2rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 .55rem}
+.toc ol{margin:0;padding-left:1.15rem}
+.toc li{margin:.28rem 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article pre{background:#1d1f24;color:#eef0f2;border-radius:8px;padding:1rem 1.1rem;overflow-x:auto;font:0.83rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+article code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);padding:.1em .3em;border-radius:4px}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:1.5rem 0;padding:.2rem 1rem;border-left:3px solid var(--line);color:#3a3d44}
+article .table-wrap{overflow-x:auto;margin:1.6rem 0}
+article table{border-collapse:collapse;width:100%;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif}
+article th,article td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+article thead th{background:var(--panel);font-weight:650}
+article tbody tr:nth-child(even){background:#fafaf8}
+article ul,article ol{padding-left:1.3rem;margin:0 0 1.1rem}
+article li{margin:.3rem 0}
+section.block{margin:3.2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line)}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:1.1rem}
+.cards li{margin:0}
+.card-link{display:block;padding:.95rem 1.05rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff}
+.card-link:hover{border-color:#c9cdd3;background:var(--panel)}
+.card-kicker{display:block;font:600 .72rem/1.4 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem}
+.card-title{display:block;font:650 1.02rem/1.35 ui-sans-serif,system-ui,sans-serif;color:var(--ink);margin-bottom:.25rem}
+.card-text{display:block;font-size:.92rem;color:var(--muted);line-height:1.5}
+.hero h1{margin-top:0}
+.hero p{font-size:1.1rem;color:#33363d;max-width:38rem}
+.pill-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.4rem 0 0;padding:0;list-style:none}
+.pill-row a{font:600 .8rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.45rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#fff}
+.pill-row a:hover{color:var(--accent);border-color:#c9cdd3}
+.product-list{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+.product-list li{border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.product-list a{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;text-decoration:none}
+.product-list p{margin:.15rem 0 0;font-size:.9rem;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--panel);padding:2rem 0;font:0.88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+footer.site h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 .5rem;color:#494c53}
+footer.site ul{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+footer.site a{color:#40434a}
+footer.site .cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.tag{display:inline-block;font:600 .72rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.3rem .55rem;margin-right:.35rem}
+.notice{background:var(--accent-soft);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;font-size:.95rem}
+.score-note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:.8rem 1rem;margin:1.6rem 0 0;font:400 .95rem/1.55 ui-sans-serif,system-ui,sans-serif}
+.affiliate{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;background:#fff;font-size:.95rem}
+.affiliate h2{font-size:1.02rem;margin:0 0 .4rem}
+.affiliate-note{font:500 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin:0 0 .6rem}
+.affiliate p{margin:0 0 .7rem}
+.affiliate p:last-child{margin-bottom:0}
+.affiliate-cta{display:inline-block;font:600 .85rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.55rem .8rem;border:1px solid var(--accent);border-radius:6px;color:var(--accent);background:#fff}
+.affiliate-cta:hover{background:var(--accent);color:#fff}
+.leaderboard-line{font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:.75rem .95rem;margin:2rem 0 0}
+.leaderboard-line a{font-weight:600}
+.hire-block{margin:2.2rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--line);max-width:46rem;font:400 .95rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33}
+.hire-block p{margin:0 0 .55rem}
+.hire-block .hire-more{margin:0}
+.hire-block .hire-link{font-weight:600}
+.audit-cta{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:1rem 1.15rem;margin:2.6rem 0 0;background:#fff;font:400 .95rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.audit-cta h2{font:650 1.05rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 .55rem}
+.audit-cta p{margin:0 0 .65rem}
+.audit-cta p:last-child{margin-bottom:0}
+.audit-cta .audit-cta-links{margin:1rem 0 .7rem}
+.audit-cta .audit-cta-buy{display:inline-block;font:600 .9rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.62rem .9rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff}
+.audit-cta .audit-cta-buy:hover{background:#14392e}
+.audit-cta .audit-cta-free{font-size:.88rem;color:var(--muted)}
+.report-figure{margin:1.4rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.report-figure svg{display:block;width:100%;height:auto;max-width:40rem}
+.report-figure figcaption{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:.6rem}
+.data-table{width:100%;border-collapse:collapse;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif;margin:1.2rem 0}
+.data-table caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .45rem}
+.data-table th,.data-table td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.data-table thead th{background:var(--panel);font-weight:650}
+.data-table tbody tr:nth-child(even){background:#fafaf8}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.cite{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:1rem 1.15rem;margin:1.2rem 0 .7rem}
+.cite p{margin:0}
+.cite-line{font:500 .88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:#2b2d33}
+.licence{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+@media (max-width:520px){h1{font-size:1.7rem}body{font-size:16px}.lead{font-size:1.03rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/de/">CodeRed Engineering</a>
+    <nav class="top" aria-label="Main">
+      <a href="/de/topics/">Themen</a>
+      <a href="/products/">Produkte</a>
+      <a href="/de/">Alle Artikel</a>
+      <a href="/de/rss.xml">RSS</a>
+      <a href="/" hreflang="en" lang="en">English</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+<p class="crumbs"><a href="/de/">Startseite</a> / <a href="/de/topic/structured-data/">Strukturierte Daten</a></p>
+<h1>FAQPage-Schema als JSON-LD: ein Beispiel zum Einfügen</h1>
+<p class="meta"><time datetime="2026-12-10">10. Dezember 2026</time> · 4 Minuten Lesezeit · JSON-LD checker</p>
+<p class="lead">Ein FAQPage-Block ist ein einzelnes <code>&lt;script type=&quot;application/ld+json&quot;&gt;</code> mit einer Liste aus Frage und Antwort. Google zeigt dafür seit dem 7. Mai 2026 keine aufklappbaren Snippets mehr, das Markup bleibt aber gültig und sagt Maschinen, welche Textstelle welche Frage beantwortet. Einbauen lohnt es sich, wenn der FAQ-Abschnitt ohnehin auf der Seite steht – nicht als Taktik für Sterne in der Suche.</p>
+<nav class="toc" aria-labelledby="toc-heading">
+<h2 id="toc-heading">Auf dieser Seite</h2>
+<ol><li><a href="#was-das-markup-2026-noch-leistet">Was das Markup 2026 noch leistet</a></li><li><a href="#das-vollständige-beispiel">Das vollständige Beispiel</a></li><li><a href="#die-vier-regeln-an-denen-prüfungen-scheitern">Die vier Regeln, an denen Prüfungen scheitern</a></li><li><a href="#ein-beispiel-mit-vier-typischen-fehlern">Ein Beispiel mit vier typischen Fehlern</a></li><li><a href="#ein-durchgearbeitetes-beispiel">Ein durchgearbeitetes Beispiel</a></li><li><a href="#so-prüfen-sie-es-mit-dem-json-ld-checker">So prüfen Sie es mit dem JSON-LD-Checker</a></li><li><a href="#faq">FAQ</a></li></ol>
+</nav>
+<article class="article-body">
+<h2 id="was-das-markup-2026-noch-leistet">Was das Markup 2026 noch leistet</h2>
+<p>Google hat das Rich Result für FAQ am 7. Mai 2026 abgeschaltet, die zugehörige Dokumentation im Juni 2026 entfernt und den Typ aus dem Test für Rich-Suchergebnisse genommen. Was bleibt, ist die Aussage aus Googles Richtlinien: Strukturierte Daten, die Google nicht für eine Funktion nutzt, verursachen keine Probleme. Man verliert also nichts, wenn der Block schon da ist.</p>
+<p>Der Nutzen liegt an einer anderen Stelle. <code>FAQPage</code> ist weiter ein Typ der schema.org-Vokabeln, und Google zählt ihn zu den am häufigsten verwendeten Typen. Ein Parser, der eine Seite für eine Antwort zusammenfasst, findet damit Frage und Antwort als Paar, statt sie aus Überschriften und Absätzen zu raten. Ob ein Assistent das nutzt, sagt kein Anbieter zu. Dass die Paare eindeutig sind, ist trotzdem ein Vorteil gegenüber einer Seite, auf der Fragen nur als fett gesetzte Zeilen vorkommen.</p>
+<h2 id="das-vollständige-beispiel">Das vollständige Beispiel</h2>
+<p>Der Block gehört in den <code>&lt;head&gt;</code> oder ans Ende des <code>&lt;body&gt;</code>. Er beschreibt genau die Fragen, die auf der Seite sichtbar sind:</p>
+<pre><code class="language-html">&lt;script type=&quot;application/ld+json&quot;&gt;
+{
+  &quot;@context&quot;: &quot;https://schema.org&quot;,
+  &quot;@type&quot;: &quot;FAQPage&quot;,
+  &quot;@id&quot;: &quot;https://beispiel.de/preise/#faq&quot;,
+  &quot;mainEntity&quot;: [
+    {
+      &quot;@type&quot;: &quot;Question&quot;,
+      &quot;name&quot;: &quot;Was kostet eine Badrenovierung?&quot;,
+      &quot;acceptedAnswer&quot;: {
+        &quot;@type&quot;: &quot;Answer&quot;,
+        &quot;text&quot;: &quot;Für ein Bad mit sechs Quadratmetern rechnen wir mit 9.000 bis 14.000 Euro, abhängig von Leitungen und Fliesen.&quot;
+      }
+    },
+    {
+      &quot;@type&quot;: &quot;Question&quot;,
+      &quot;name&quot;: &quot;Wie lange dauert die Renovierung?&quot;,
+      &quot;acceptedAnswer&quot;: {
+        &quot;@type&quot;: &quot;Answer&quot;,
+        &quot;text&quot;: &quot;In der Regel drei bis vier Wochen. Bei einer reinen Fliesenerneuerung sind es sieben bis zehn Werktage.&quot;
+      }
+    }
+  ]
+}
+&lt;/script&gt;</code></pre>
+<p>Drei Dinge sind daran wichtig. <code>mainEntity</code> ist eine Liste, auch bei einer einzigen Frage. Jede Frage hat genau ein <code>acceptedAnswer</code>-Objekt, keine Liste. Und <code>@id</code> macht den Block adressierbar, damit ein zweiter Block auf derselben Seite ihn referenzieren kann, statt eine zweite FAQPage zu erzeugen.</p>
+<h2 id="die-vier-regeln-an-denen-prüfungen-scheitern">Die vier Regeln, an denen Prüfungen scheitern</h2>
+<ol><li><strong>Der Text muss auf der Seite stehen.</strong> Google verlangt, dass die ausgezeichneten Angaben für Besucher sichtbar sind. Eine Frage im Markup, die im HTML fehlt, ist ein Regelverstoß, kein Trick.</li><li><strong>FAQPage oder QAPage, nicht beides.</strong> <code>FAQPage</code> beschreibt eine Seite, auf der der Betreiber Fragen und Antworten geschrieben hat. Hat eine Frage mehrere Antworten von Nutzern, ist es <code>QAPage</code>.</li><li><strong>Eine FAQPage pro Seite.</strong> Zwei Blöcke mit demselben Typ erzeugen zwei Entitäten für dieselbe Adresse. Legen Sie einen Block an und hängen Sie weitere Fragen in <code>mainEntity</code>.</li><li><strong>Die Feldnamen sind englisch.</strong> <code>frage</code>, <code>antwort</code> oder <code>hauptteil</code> sind keine schema.org-Eigenschaften. Ein Prüfwerkzeug meldet sie als unbekannt, manche Parser ignorieren sie still.</li></ol>
+<h2 id="ein-beispiel-mit-vier-typischen-fehlern">Ein Beispiel mit vier typischen Fehlern</h2>
+<p>Die Meldungen der Prüfwerkzeuge klingen technisch, die Ursachen sind es selten:</p>
+<div class="table-wrap"><table><thead><tr><th>Fehler</th><th>Meldung</th><th>Korrektur</th></tr></thead><tbody><tr><td><code>acceptedAnswer</code> als Liste</td><td>erwarteter Typ <code>Answer</code></td><td>ein Objekt statt eines Arrays</td></tr><tr><td>Frage fehlt im sichtbaren Text</td><td>Markup ohne Entsprechung</td><td>Abschnitt anlegen oder Frage entfernen</td></tr><tr><td>Zwei FAQPage-Blöcke</td><td>doppelte Entität</td><td>einen Block, weitere Fragen in <code>mainEntity</code></td></tr><tr><td>Deutsches Feld <code>frage</code></td><td>unbekannte Eigenschaft</td><td>englische schema.org-Namen verwenden</td></tr></tbody></table></div>
+<p>Der zweite Fall ist der häufigste und der einzige, der Folgen hat. Alles andere ist ein Fehler in der Datei, den ein Parser reparieren oder ignorieren kann. Eine Frage, die nur im Markup existiert, beschreibt eine Seite, die es nicht gibt.</p>
+<h2 id="ein-durchgearbeitetes-beispiel">Ein durchgearbeitetes Beispiel</h2>
+<p>Eine Beratungsseite hat einen FAQ-Abschnitt mit sechs Fragen, der Block enthält aber nur vier. Zwei Fragen wurden beim Relaunch aus dem Text gestrichen und im JSON-LD vergessen. Die Prüfung meldet keinen Syntaxfehler, weil der Block gültig ist. Erst der Abgleich von Hand zeigt die Lücke.</p>
+<p>Die Reparatur ist eine Entscheidung pro Frage: Zurück in den Text oder aus dem Markup entfernen. Danach prüfen Sie die Seite mit einem Werkzeug, das den sichtbaren Text mit dem Markup vergleicht, und tragen <code>@id</code> mit der kanonischen Adresse nach. Beim nächsten Relaunch gehört der Block in dieselbe Vorlage wie der Text, damit beide nicht wieder auseinanderlaufen.</p>
+<h2 id="so-prüfen-sie-es-mit-dem-json-ld-checker">So prüfen Sie es mit dem JSON-LD-Checker</h2>
+<ol><li>Öffnen Sie den kostenlosen <a href="https://tools.codered-engine.workers.dev/de/json-ld-generator">JSON-LD-Generator</a> und bauen Sie den Block aus Ihren Fragen. Er prüft die Struktur schon beim Tippen.</li><li>Kopieren Sie das Ergebnis in Ihre Vorlage, nicht in eine einzelne Seite. Ein Block pro Template deckt alle Seiten ab, die dieses Template nutzen.</li><li>Prüfen Sie eine Seite mit dem kostenlosen <a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD-Checker</a>. Er liest den Block, wie ein Parser ihn liest, und meldet fehlende Felder und falsche Typen.</li><li>Vergleichen Sie die Zahl der Fragen im Markup mit der Zahl auf der Seite. Weichen sie ab, entscheiden Sie pro Frage, wo sie fehlt.</li><li>Wiederholen Sie die Prüfung nach jedem Theme-Update. Genau dabei gehen solche Blöcke verloren.</li></ol>
+<p>Beide Werkzeuge sind kostenlos und brauchen kein Konto. Für den Grundaufbau genügt der Generator. Soll die Prüfung in einem größeren Lauf stecken, bewertet <a href="https://actorlanding.codered-engine.workers.dev/de/agentready-audit">AgentReady Audit</a> strukturierte Daten als eine seiner 11 Prüfungen, für 30 USD pro 1.000 Seiten. Wie <code>Article</code> und <code>FAQPage</code> zusammenspielen, steht in <a href="/de/strukturierte-daten-json-ld/">Strukturierte Daten mit JSON-LD</a>, und was die Meldungen im Einzelnen bedeuten, in <a href="/de/json-ld-fehler/">JSON-LD-Fehler lesen und beheben</a>. Alle deutschen Anleitungen stehen in der Übersicht <a href="/de/ki-sichtbarkeit/">KI-Sichtbarkeit auf Deutsch</a>.</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="bringt-faqpage-noch-sterne-oder-aufklappbare-fragen">Bringt FAQPage noch Sterne oder aufklappbare Fragen?</h3>
+<p>Nein. Google hat das Rich Result am 7. Mai 2026 abgeschaltet. Das Markup bleibt gültig, erzeugt aber keine Darstellung in der Suche, und Google hat keine Funktion angekündigt, die es wieder einführt.</p>
+<h3 id="soll-ich-das-markup-dann-entfernen">Soll ich das Markup dann entfernen?</h3>
+<p>Nicht nötig. Es schadet laut Google nicht, und andere Suchmaschinen und Werkzeuge lesen es weiter. Entfernen Sie es nur, wenn der Text und das Markup auseinanderlaufen und die Pflege mehr kostet als der Nutzen.</p>
+<h3 id="gehört-faqpage-auf-jede-seite-mit-fragen">Gehört FAQPage auf jede Seite mit Fragen?</h3>
+<p>Nur auf Seiten, deren Hauptinhalt ein FAQ ist oder die einen eigenen FAQ-Abschnitt haben. Ein einzelnes Frage-Antwort-Paar in einem Blogbeitrag reicht für einen eigenen Block nicht aus; dort passt <code>Article</code> besser.</p>
+</article>
+<section class="hire-block" data-offer="audit">
+<p>Wenn es auf dieser Seite um Ihre eigene Website geht, beantwortet das Audit zur KI-Lesbarkeit die Frage mit einer Messung: elf Prüfungen auf bis zu zehn Seiten, eine Punktzahl von 100, der Beleg zu jedem Befund und eine Korrekturliste in der Reihenfolge der Arbeit. Es kostet einmalig 149 US-Dollar, der Bericht kommt innerhalb von 24 Stunden, und jede Prüfung liest eine öffentliche Seite; Sie geben also keine Zugangsdaten heraus.</p>
+<p class="hire-more"><a class="hire-link" href="https://hire.codered-engine.workers.dev/de/" rel="noopener">Das Audit zur KI-Lesbarkeit für eine Website, 149 US-Dollar</a></p>
+</section>
+
+
+<div class="notice"><strong>Prüfen mit:</strong> <a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker" rel="noopener">JSON-LD checker</a>. Browser tool that parses JSON-LD blocks and reports invalid fields.</div>
+<p class="meta hub-link">Preise, ein echtes Beispiel und die Grenze des Angebots: <a href="/de/website-check-kostenlos">die kostenlosen Website-Prüfwerkzeuge</a>.</p>
+<p class="meta">Alle deutschen Artikel und Prüfungen auf einer Seite: <a href="/de/ki-sichtbarkeit/">KI-Sichtbarkeit auf Deutsch</a>.</p>
+<p class="meta">Weiter geht es hier: das <a href="https://hire.codered-engine.workers.dev/de/">Audit für eine Website, 149 US-Dollar</a>, <a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> für Verfügbarkeit und Änderungen, oder die <a href="https://data.codered-engine.workers.dev/">Data API</a> für den Index als JSON.</p>
+
+<p class="leaderboard-line">Die Rangliste hat am 13. Dezember 2026 60 bekannte Entwickler-Websites mit elf Prüfungen zur KI-Lesbarkeit gemessen — 56 erhielten eine Punktzahl, der Mittelwert liegt bei 53,9 von 100, und jede Zeile nennt den Zeitpunkt der Messung: <a href="https://freetools.codered-engine.workers.dev/de/ai-readiness-leaderboard" rel="noopener">die Rangliste zur KI-Lesbarkeit</a>.</p>
+<aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">Wenn Sie das für Ihre Website prüfen lassen wollen</h2>
+<p>Drei datierte Prüfungen öffentlicher Websites stehen auf unserer Belegseite: <a href="https://audit-api.codered-engine.workers.dev/proof/de" rel="noopener">audit-api.codered-engine.workers.dev/proof/de</a>. Diese Websites sind keine Kunden, und jede Zahl dort ist die Ausgabe des Audits selbst.</p>
+<p>Für Ihre eigene Website schreiben wir dieselben elf Prüfungen von Hand: eine Punktzahl von 100, jeden Befund mit Beleg und die Korrekturen, sortiert nach den Punkten, die sie zurückbringen. Das kostet einmalig 149 US-Dollar, und der Bericht kommt innerhalb von 24 Stunden.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="https://audit-api.codered-engine.workers.dev/pricing/de" rel="noopener">Das Audit für 149 US-Dollar ansehen</a></p>
+<p class="audit-cta-free">Sie wollen noch nicht zahlen? <a href="https://tools.codered-engine.workers.dev/de/scan" rel="noopener">Der kostenlose Scan</a> liest eine Seite und nennt jede Prüfung.</p>
+</aside>
+<section class="block"><h2>Weiterlesen</h2><ul class="product-list"><li><a href="/de/strukturierte-daten-json-ld/">Strukturierte Daten mit JSON-LD richtig einsetzen</a><p>Article, FAQPage und BreadcrumbList decken die Grundlagen ab. Worauf es ankommt, damit die Daten zur sichtbaren Seite passen. <span class="tag">Strukturierte Daten</span></p></li><li><a href="/de/json-ld-fehler/">JSON-LD-Fehler lesen und beheben</a><p>Syntaxfehler, falsche Werttypen, fehlende Pflichtfelder und URLs, die nicht zur kanonischen Adresse passen. Was die Meldungen bedeuten. <span class="tag">Strukturierte Daten</span></p></li></ul></section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols"><div><h2>Apify Actors</h2><ul><li><a href="https://actorlanding.codered-engine.workers.dev/de/agentready-audit">AgentReady Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/site-health-audit">Site Health Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/website-uptime-monitor">Website Uptime Monitor</a></li><li><a href="https://apify.com/codered_engine/email-auth-drift-monitor">DMARC Monitor</a></li><li><a href="https://apify.com/codered_engine/status-page-watch">Status Page Monitor</a></li><li><a href="https://apify.com/codered_engine/api-contract-drift-monitor">API Contract Drift Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/policy-change-watch">Policy Change Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/seo-regression-watch">SEO Regression Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/sitemap-broken-link-checker">Sitemap Broken Link Checker</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/feed-watch">Feed Watch</a></li></ul></div><div><h2>API und MCP</h2><ul><li><a href="https://audit-api.codered-engine.workers.dev/">AgentReady Audit API</a></li><li><a href="https://data.codered-engine.workers.dev/">Codered Data API</a></li><li><a href="https://agentready-mcp.codered-engine.workers.dev/mcp">AgentReady MCP server</a></li></ul></div><div><h2>Kostenlose Werkzeuge</h2><ul><li><a href="https://freetools.codered-engine.workers.dev/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker">AI crawler robots checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/security-headers-grader">Security headers grader</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/sitemap-checker">Sitemap checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker">ChatGPT visibility checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker">Sitemap and schema checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker">AI agent task checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-readability-checker">AI readability checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/score">AI readiness score</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare">Competitor AI readiness compare</a></li><li><a href="https://tools.codered-engine.workers.dev/de/robots-txt-generator">robots.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/de/llms-txt-generator">llms.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/de/json-ld-generator">JSON-LD generator</a></li><li><a href="https://tools.codered-engine.workers.dev/de/security-headers">Security headers builder</a></li><li><a href="https://tools.codered-engine.workers.dev/de/sitemap-checker">Sitemap checker</a></li><li><a href="https://tools.codered-engine.workers.dev/de/mcp-checker">MCP checker</a></li><li><a href="https://tools.codered-engine.workers.dev/de/feed-preview">Feed preview</a></li><li><a href="https://tools.codered-engine.workers.dev/de/uptime-badge">Uptime badge</a></li><li><a href="https://tools.codered-engine.workers.dev/de/agent-readiness">Agent readiness checker</a></li><li><a href="https://agentready.codered-engine.workers.dev/">AgentReady site</a></li></ul></div><div><h2>Monitoring</h2><ul><li><a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a></li></ul></div></div>
+    <p>Keine Werbung. Kein Tracking. Keine Cookies. Kein Newsletter.</p>
+    <p>CodeRed Engineering entwickelt Prüfwerkzeuge für Agenten. <a href="/ai.txt">ai.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/rss.xml">RSS</a></p>
+  </div>
+</footer>
+</body>
+</html>

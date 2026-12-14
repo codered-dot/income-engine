@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warum ChatGPT meine Website nicht sieht · CodeRed Engineering Blog</title>
+<meta name="description" content="Meist sind es drei Ursachen: ein gesperrter Crawler, eine Seite ohne Inhalt im HTML oder ein falscher Statuscode. So prüfen Sie jede davon.">
+<link rel="canonical" href="https://blog.codered-engine.workers.dev/de/chatgpt-sieht-website-nicht/">
+<link rel="alternate" hreflang="en" href="https://blog.codered-engine.workers.dev/chatgpt-not-see-site/">
+<link rel="alternate" hreflang="de" href="https://blog.codered-engine.workers.dev/de/chatgpt-sieht-website-nicht/">
+<link rel="alternate" hreflang="x-default" href="https://blog.codered-engine.workers.dev/chatgpt-not-see-site/">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CodeRed Engineering Blog">
+<meta property="og:title" content="Warum ChatGPT meine Website nicht sieht · CodeRed Engineering Blog">
+<meta property="og:description" content="Meist sind es drei Ursachen: ein gesperrter Crawler, eine Seite ohne Inhalt im HTML oder ein falscher Statuscode. So prüfen Sie jede davon.">
+<meta property="og:url" content="https://blog.codered-engine.workers.dev/de/chatgpt-sieht-website-nicht/">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Warum ChatGPT meine Website nicht sieht · CodeRed Engineering Blog">
+<meta name="twitter:description" content="Meist sind es drei Ursachen: ein gesperrter Crawler, eine Seite ohne Inhalt im HTML oder ein falscher Statuscode. So prüfen Sie jede davon.">
+<link rel="alternate" type="application/rss+xml" title="CodeRed Engineering Blog (DE)" href="/de/rss.xml">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://blog.codered-engine.workers.dev/de/chatgpt-sieht-website-nicht/#article","headline":"Warum ChatGPT meine Website nicht sieht","name":"Warum ChatGPT meine Website nicht sieht","description":"Meist sind es drei Ursachen: ein gesperrter Crawler, eine Seite ohne Inhalt im HTML oder ein falscher Statuscode. So prüfen Sie jede davon.","datePublished":"2026-12-10T09:00:00+00:00","dateModified":"2026-12-10T09:00:00+00:00","inLanguage":"de","isAccessibleForFree":true,"mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.codered-engine.workers.dev/de/chatgpt-sieht-website-nicht/"},"url":"https://blog.codered-engine.workers.dev/de/chatgpt-sieht-website-nicht/","articleSection":"Agent-Readiness","author":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"},"publisher":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Startseite","item":"https://blog.codered-engine.workers.dev/de/"},{"@type":"ListItem","position":2,"name":"Agent-Readiness","item":"https://blog.codered-engine.workers.dev/de/topic/agent-readiness/"},{"@type":"ListItem","position":3,"name":"Warum ChatGPT meine Website nicht sieht","item":"https://blog.codered-engine.workers.dev/de/chatgpt-sieht-website-nicht/"}]},{"@type":"FAQPage","@id":"https://blog.codered-engine.workers.dev/de/chatgpt-sieht-website-nicht/#faq","mainEntity":[{"@type":"Question","name":"Wird meine Seite sofort zitiert, wenn der Abruf wieder erlaubt ist?","acceptedAnswer":{"@type":"Answer","text":"Nein. Der Bot muss die Seite erneut crawlen, und die Antworten werden aus einem Index gebaut, der nicht in Echtzeit aktualisiert wird. Rechnen Sie mit Tagen, nicht mit Minuten, und prüfen Sie den Abruf im Server-Log, statt auf eine sofortige Antwort zu warten."}},{"@type":"Question","name":"Reicht es, GPTBot in robots.txt zu erlauben?","acceptedAnswer":{"@type":"Answer","text":"Das hängt davon ab, welchen Crawler Sie meinen. GPTBot betrifft das Training, OAI-SearchBot den Suchindex und ChatGPT-User den Abruf auf ausdrückliche Anfrage. Erlauben Sie den Agenten, dessen Funktion Sie wollen, und prüfen Sie danach, ob die Firewall nicht doch blockiert."}},{"@type":"Question","name":"Hilft eine llms.txt gegen fehlende Zitate?","acceptedAnswer":{"@type":"Answer","text":"Nur indirekt. Die Datei nennt einem Client die wichtigsten Seiten, sie ändert aber nichts an einer Sperre, an fehlendem HTML oder an einer unklaren Aussage. Beheben Sie zuerst Abruf und Lesbarkeit, dann ist die Datei eine sinnvolle Ergänzung."}}]}]}</script>
+<meta property="article:published_time" content="2026-12-10">
+<meta property="article:section" content="Agent-Readiness">
+<style>
+:root{--ink:#17181c;--muted:#5c6068;--line:#e2e3e7;--bg:#fdfdfc;--panel:#f5f5f3;--accent:#1b4d3e;--accent-soft:#e7efeb;--warn:#7a3b12}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-serif,Georgia,"Times New Roman",serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem .75rem;z-index:9}
+header.site{border-bottom:1px solid var(--line);background:var(--bg)}
+header.site .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;padding-top:.9rem;padding-bottom:.9rem}
+.brand{font:600 1.05rem/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+nav.top{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font:500 .9rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+nav.top a{color:var(--muted);text-decoration:none;padding:.15rem 0}
+nav.top a:hover{color:var(--accent);text-decoration:underline}
+main{padding:2.25rem 0 3rem}
+h1,h2,h3{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.015em}
+h1{font-size:2.05rem;margin:.2rem 0 .9rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem}
+h3{font-size:1.05rem;margin:1.7rem 0 .4rem}
+p{margin:0 0 1rem}
+.crumbs{font:500 .82rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.25rem}
+.crumbs a{color:var(--muted)}
+.meta{font:500 .85rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.4rem}
+.lead{font-size:1.12rem;line-height:1.6;color:#2b2d33;border-left:3px solid var(--accent);padding-left:1rem;margin-bottom:1.75rem}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;margin:0 0 2rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 .55rem}
+.toc ol{margin:0;padding-left:1.15rem}
+.toc li{margin:.28rem 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article pre{background:#1d1f24;color:#eef0f2;border-radius:8px;padding:1rem 1.1rem;overflow-x:auto;font:0.83rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+article code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);padding:.1em .3em;border-radius:4px}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:1.5rem 0;padding:.2rem 1rem;border-left:3px solid var(--line);color:#3a3d44}
+article .table-wrap{overflow-x:auto;margin:1.6rem 0}
+article table{border-collapse:collapse;width:100%;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif}
+article th,article td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+article thead th{background:var(--panel);font-weight:650}
+article tbody tr:nth-child(even){background:#fafaf8}
+article ul,article ol{padding-left:1.3rem;margin:0 0 1.1rem}
+article li{margin:.3rem 0}
+section.block{margin:3.2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line)}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:1.1rem}
+.cards li{margin:0}
+.card-link{display:block;padding:.95rem 1.05rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff}
+.card-link:hover{border-color:#c9cdd3;background:var(--panel)}
+.card-kicker{display:block;font:600 .72rem/1.4 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem}
+.card-title{display:block;font:650 1.02rem/1.35 ui-sans-serif,system-ui,sans-serif;color:var(--ink);margin-bottom:.25rem}
+.card-text{display:block;font-size:.92rem;color:var(--muted);line-height:1.5}
+.hero h1{margin-top:0}
+.hero p{font-size:1.1rem;color:#33363d;max-width:38rem}
+.pill-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.4rem 0 0;padding:0;list-style:none}
+.pill-row a{font:600 .8rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.45rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#fff}
+.pill-row a:hover{color:var(--accent);border-color:#c9cdd3}
+.product-list{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+.product-list li{border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.product-list a{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;text-decoration:none}
+.product-list p{margin:.15rem 0 0;font-size:.9rem;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--panel);padding:2rem 0;font:0.88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+footer.site h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 .5rem;color:#494c53}
+footer.site ul{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+footer.site a{color:#40434a}
+footer.site .cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.tag{display:inline-block;font:600 .72rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.3rem .55rem;margin-right:.35rem}
+.notice{background:var(--accent-soft);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;font-size:.95rem}
+.score-note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:.8rem 1rem;margin:1.6rem 0 0;font:400 .95rem/1.55 ui-sans-serif,system-ui,sans-serif}
+.affiliate{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;background:#fff;font-size:.95rem}
+.affiliate h2{font-size:1.02rem;margin:0 0 .4rem}
+.affiliate-note{font:500 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin:0 0 .6rem}
+.affiliate p{margin:0 0 .7rem}
+.affiliate p:last-child{margin-bottom:0}
+.affiliate-cta{display:inline-block;font:600 .85rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.55rem .8rem;border:1px solid var(--accent);border-radius:6px;color:var(--accent);background:#fff}
+.affiliate-cta:hover{background:var(--accent);color:#fff}
+.leaderboard-line{font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:.75rem .95rem;margin:2rem 0 0}
+.leaderboard-line a{font-weight:600}
+.hire-block{margin:2.2rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--line);max-width:46rem;font:400 .95rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33}
+.hire-block p{margin:0 0 .55rem}
+.hire-block .hire-more{margin:0}
+.hire-block .hire-link{font-weight:600}
+.audit-cta{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:1rem 1.15rem;margin:2.6rem 0 0;background:#fff;font:400 .95rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.audit-cta h2{font:650 1.05rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 .55rem}
+.audit-cta p{margin:0 0 .65rem}
+.audit-cta p:last-child{margin-bottom:0}
+.audit-cta .audit-cta-links{margin:1rem 0 .7rem}
+.audit-cta .audit-cta-buy{display:inline-block;font:600 .9rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.62rem .9rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff}
+.audit-cta .audit-cta-buy:hover{background:#14392e}
+.audit-cta .audit-cta-free{font-size:.88rem;color:var(--muted)}
+.report-figure{margin:1.4rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.report-figure svg{display:block;width:100%;height:auto;max-width:40rem}
+.report-figure figcaption{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:.6rem}
+.data-table{width:100%;border-collapse:collapse;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif;margin:1.2rem 0}
+.data-table caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .45rem}
+.data-table th,.data-table td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.data-table thead th{background:var(--panel);font-weight:650}
+.data-table tbody tr:nth-child(even){background:#fafaf8}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.cite{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:1rem 1.15rem;margin:1.2rem 0 .7rem}
+.cite p{margin:0}
+.cite-line{font:500 .88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:#2b2d33}
+.licence{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+@media (max-width:520px){h1{font-size:1.7rem}body{font-size:16px}.lead{font-size:1.03rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/de/">CodeRed Engineering</a>
+    <nav class="top" aria-label="Main">
+      <a href="/de/topics/">Themen</a>
+      <a href="/products/">Produkte</a>
+      <a href="/de/">Alle Artikel</a>
+      <a href="/de/rss.xml">RSS</a>
+      <a href="/" hreflang="en" lang="en">English</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+<p class="crumbs"><a href="/de/">Startseite</a> / <a href="/de/topic/agent-readiness/">Agent-Readiness</a></p>
+<h1>Warum ChatGPT meine Website nicht sieht</h1>
+<p class="meta"><time datetime="2026-12-10">10. Dezember 2026</time> · 6 Minuten Lesezeit · AgentReady Audit</p>
+<p class="lead">ChatGPT sieht eine Website meist dann nicht, wenn der Abruf scheitert, der Text nur per JavaScript entsteht oder die Seite zwar lesbar, aber nicht belegbar ist. Diese drei Ursachen lassen sich in dieser Reihenfolge prüfen, und die erste Prüfung dauert eine Minute.</p>
+<nav class="toc" aria-labelledby="toc-heading">
+<h2 id="toc-heading">Auf dieser Seite</h2>
+<ol><li><a href="#drei-ebenen-auf-denen-die-sichtbarkeit-verloren-geht">Drei Ebenen, auf denen die Sichtbarkeit verloren geht</a></li><li><a href="#ebene-1-der-abruf-scheitert">Ebene 1: Der Abruf scheitert</a></li><li><a href="#ebene-2-die-seite-ist-da-aber-nicht-lesbar">Ebene 2: Die Seite ist da, aber nicht lesbar</a></li><li><a href="#ebene-3-gelesen-aber-nicht-zitiert">Ebene 3: Gelesen, aber nicht zitiert</a></li><li><a href="#symptom-ursache-prüfung">Symptom, Ursache, Prüfung</a></li><li><a href="#ein-durchgearbeitetes-beispiel">Ein durchgearbeitetes Beispiel</a></li><li><a href="#so-prüfen-sie-es-mit-dem-agent-readiness-checker">So prüfen Sie es mit dem Agent-Readiness-Checker</a></li><li><a href="#faq">FAQ</a></li></ol>
+</nav>
+<article class="article-body">
+<h2 id="drei-ebenen-auf-denen-die-sichtbarkeit-verloren-geht">Drei Ebenen, auf denen die Sichtbarkeit verloren geht</h2>
+<p>Ein Assistent antwortet nicht mit einem Link, sondern mit einem Satz. Damit Ihre Seite in diesem Satz vorkommt, müssen drei Dinge zusammenpassen: Der Bot muss die Seite abrufen dürfen, er muss den Inhalt ohne Umwege lesen können, und er muss eine Aussage finden, die er mit Quelle wiedergeben kann.</p>
+<p>OpenAI dokumentiert drei Crawler mit unterschiedlichen Aufgaben. <code>GPTBot</code> sammelt Inhalte für das Training, <code>OAI-SearchBot</code> baut den Index für die Suche in ChatGPT auf, und <code>ChatGPT-User</code> ruft eine Seite ab, wenn ein Nutzer ausdrücklich danach fragt. Eine Sperre für einen dieser Agenten wirkt sich also anders aus als eine Sperre für die anderen. Wer alle drei in <code>robots.txt</code> ausschließt, darf sich nicht wundern, wenn die Seite in Antworten nicht auftaucht.</p>
+<h2 id="ebene-1-der-abruf-scheitert">Ebene 1: Der Abruf scheitert</h2>
+<p>Der häufigste Grund ist keine Suchmaschinenoptimierung, sondern eine Regel oder eine Firewall. Prüfen Sie der Reihe nach:</p>
+<ul><li><strong><code>robots.txt</code>.</strong> Ein <code>Disallow: /</code> in der Gruppe <code>User-agent: *</code> gilt auch für Bots, die nicht ausdrücklich genannt sind. Ein <code>Disallow</code> in der Gruppe <code>GPTBot</code> trifft nur diesen einen Agenten.</li><li><strong>Bot-Schutz am Rand.</strong> Cloudflare, ein WAF oder eine Regel gegen „verdächtige“ Clients liefert einem Bot schnell <code>403</code> oder eine Challenge-Seite. Der Browser des Besuchers sieht davon nichts.</li><li><strong>Weiterleitungen und Fehler.</strong> Eine Kette aus drei <code>301</code>, ein <code>500</code> auf der kanonischen URL oder ein Zertifikatsfehler beendet den Abruf, bevor Inhalt entsteht.</li><li><strong>Ratenlimit.</strong> Ein kurzer Burst von Anfragen wird gedrosselt, und der Bot bekommt <code>429</code>. Das sieht wie ein Zugriffsverbot aus, ist aber eine Lastbremse.</li></ul>
+<p>Der Test ist ein einziger Aufruf mit dem User-Agent des Bots:</p>
+<pre><code class="language-bash">curl -sSI -A &quot;OAI-SearchBot/1.0&quot; https://example.com/seite | head -n 12</code></pre>
+<p>Steht dort <code>200</code> und ein <code>content-type: text/html</code>, ist der Abruf in Ordnung. Steht dort <code>403</code>, <code>429</code> oder <code>503</code>, liegt das Problem vor dem Inhalt.</p>
+<h2 id="ebene-2-die-seite-ist-da-aber-nicht-lesbar">Ebene 2: Die Seite ist da, aber nicht lesbar</h2>
+<p>Ein <code>200</code> beweist nur, dass HTML ankommt. Es beweist nicht, dass der Text darin steht. Zwei Fälle sind häufig:</p>
+<p><strong>Die Seite rendert im Browser.</strong> Ein Shop oder ein Dashboard liefert ein leeres Grundgerüst aus, und der Text entsteht erst durch ein Skript. Ein Crawler, der kein JavaScript ausführt, sieht dann eine Navigation und ein <code>div</code> ohne Inhalt. Prüfen Sie das mit einem Abruf ohne Browser:</p>
+<pre><code class="language-bash">curl -s -A &quot;OAI-SearchBot/1.0&quot; https://example.com/seite | grep -c &quot;Ihr Suchbegriff&quot;</code></pre>
+<p>Zählt der Befehl <code>0</code>, steht der Text nicht im ausgelieferten HTML. Die Lösung ist Server-Rendering, statische Generierung oder eine Vorlage, die den Kerninhalt bereits im ersten HTML enthält.</p>
+<p><strong>Die Seite versteckt den Text.</strong> Eine Cookie-Zustimmung, die den Inhalt erst nach einem Klick zeigt, ein Accordion mit leerem Markup oder eine Preisliste als Bild sind für einen Parser nicht vorhanden. Prüfen Sie, ob Überschriften, Absätze, Listen und Tabellen im HTML stehen und ob der Hauptinhalt ohne Interaktion sichtbar ist.</p>
+<p>Ein dritter Fall: Der Inhalt ist da, aber hundert Menüpunkte stehen davor. Ein Modell findet den relevanten Satz dann schwer. Ordnen Sie den Hauptinhalt vorn ein, und halten Sie die Navigation kurz.</p>
+<h2 id="ebene-3-gelesen-aber-nicht-zitiert">Ebene 3: Gelesen, aber nicht zitiert</h2>
+<p>Wenn der Abruf klappt und der Text lesbar ist, bleibt die Auswahl. Ein Assistent zitiert eine Seite, wenn er eine konkrete Aussage belegen kann. Drei Dinge helfen dabei mehr als jede Keyword-Liste:</p>
+<ul><li><strong>Eine Antwort im ersten Absatz.</strong> Wer die Frage in zwei Sätzen beantwortet, gibt dem Modell eine Passage, die es übernehmen kann.</li><li><strong>Belege in der Seite.</strong> Ein Datum, ein Name der Organisation, ein Verweis auf eine Norm oder eine Spezifikation. Ohne solche Angaben bleibt die Aussage eine Behauptung.</li><li><strong>Eindeutige Adressen.</strong> Eine Seite, die unter drei URLs mit unterschiedlichem Inhalt erreichbar ist, liefert drei Versionen derselben Aussage. Ein canonical und eine Sprache pro URL lösen das.</li></ul>
+<p>Strukturierte Daten helfen an dieser Stelle, weil sie dieselben Fakten maschinenlesbar wiederholen. Ein <code>Article</code>-Block mit Datum und Herausgeber und eine <code>Organization</code> mit Name und URL sind der kleinste sinnvolle Satz. Wichtig ist, dass die Werte im JSON-LD zu dem passen, was auf der Seite steht. Ein Datum, das nur im Markup steht, ist kein Beleg.</p>
+<h2 id="symptom-ursache-prüfung">Symptom, Ursache, Prüfung</h2>
+<div class="table-wrap"><table><thead><tr><th>Symptom</th><th>Übliche Ursache</th><th>Wie prüfen</th></tr></thead><tbody><tr><td>Seite fehlt in jeder Antwort</td><td><code>robots.txt</code> sperrt alle Bots</td><td><code>curl</code> der Datei, Gruppe <code>*</code> lesen</td></tr><tr><td>Bot bekommt <code>403</code> oder <code>429</code></td><td>Firewall, WAF oder Ratenlimit</td><td>Abruf mit Bot-User-Agent</td></tr><tr><td>Seite antwortet <code>200</code>, Text fehlt</td><td>Rendering im Browser</td><td><code>curl</code> plus <code>grep</code> auf einen Satz</td></tr><tr><td>Zitat nennt eine alte Fassung</td><td>mehrere URLs, kein canonical</td><td><code>link rel=&quot;canonical&quot;</code> vergleichen</td></tr><tr><td>Zitat ohne Datum und Herausgeber</td><td>keine Belege im Text oder JSON-LD</td><td><code>Article</code>-Block und sichtbares Datum</td></tr><tr><td>Nur Teile der Seite erscheinen</td><td>Text in Bildern oder Akkordeons</td><td>HTML auf Überschriften und Absätze prüfen</td></tr></tbody></table></div>
+<p>In den meisten Fällen liegt der Fehler in der ersten oder zweiten Zeile.</p>
+<h2 id="ein-durchgearbeitetes-beispiel">Ein durchgearbeitetes Beispiel</h2>
+<p>Eine Produktseite liefert im Browser alles korrekt. Der Abruf mit <code>OAI-SearchBot/1.0</code> ergibt <code>403</code>, weil eine WAF-Regel alle Clients ohne Browserkennung blockiert. Nach einer Ausnahme für den dokumentierten Bot kommt <code>200</code>, aber der Text fehlt: Die Seite besteht aus einem Gerüst, das per Skript gefüllt wird.</p>
+<p>Die Reparatur hat drei Schritte: Die WAF erlaubt den Bot und protokolliert die Anfragen. Der Server rendert Produkttext, Preise und Beschreibung direkt in das HTML; das Skript verbessert nur die Darstellung. Die Seite bekommt einen <code>Article</code>-Block mit denselben Werten und ein sichtbares Datum. Danach findet der <code>grep</code> den Produktnamen, und die Seite ist zitierbar.</p>
+<h2 id="so-prüfen-sie-es-mit-dem-agent-readiness-checker">So prüfen Sie es mit dem Agent-Readiness-Checker</h2>
+<ol><li>Öffnen Sie den <a href="https://tools.codered-engine.workers.dev/de/agent-readiness">Agent-Readiness-Checker</a>.</li><li>Tragen Sie die URL einer Seite ein, die in Antworten fehlt. Nehmen Sie nicht die Startseite, sondern die Seite mit der eigentlichen Aussage.</li><li>Lesen Sie das Ergebnis von oben nach unten. Blockierte Abrufe und fehlender Text stehen vor den Feinschliff-Themen.</li><li>Beheben Sie zuerst alles, was den Abruf verhindert, und prüfen Sie danach erneut. Ein zweiter Lauf zeigt, ob der Fix gewirkt hat.</li><li>Wiederholen Sie die Prüfung für eine zweite Seite aus demselben Template. Ein Fehler im Template betrifft alle Seiten.</li></ol>
+<p>Der Checker arbeitet ohne Konto und ohne Schlüssel. Wenn Sie alle elf Prüfungen in einem Bericht brauchen, mit Punktzahl und Reihenfolge der Korrekturen, übernimmt das der <a href="https://actorlanding.codered-engine.workers.dev/de/agentready-audit">AgentReady Audit</a> für 0,03 USD pro Website.</p>
+<p>Wer nach dem Abruf weitermacht, findet die Details in <a href="/de/website-fuer-ki-agenten/">Website für KI-Agenten lesbar machen</a>. Und wenn Sie überlegen, ob eine zusätzliche Datei hilft, lesen Sie <a href="/de/llms-txt-brauche-ich/">Brauche ich eine llms.txt?</a>. Einen Überblick über alle Prüfungen und Werkzeuge gibt <a href="/ai-readiness/">die Übersicht zur KI-Lesbarkeit</a>. Den Mechanismus im Ganzen erklärt <a href="/de/warum-kann-chatgpt-meine-website-nicht-lesen/">warum ChatGPT meine Website nicht lesen kann</a>.</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="wird-meine-seite-sofort-zitiert-wenn-der-abruf-wieder-erlaubt-ist">Wird meine Seite sofort zitiert, wenn der Abruf wieder erlaubt ist?</h3>
+<p>Nein. Der Bot muss die Seite erneut crawlen, und die Antworten werden aus einem Index gebaut, der nicht in Echtzeit aktualisiert wird. Rechnen Sie mit Tagen, nicht mit Minuten, und prüfen Sie den Abruf im Server-Log, statt auf eine sofortige Antwort zu warten.</p>
+<h3 id="reicht-es-gptbot-in-robotstxt-zu-erlauben">Reicht es, GPTBot in robots.txt zu erlauben?</h3>
+<p>Das hängt davon ab, welchen Crawler Sie meinen. <code>GPTBot</code> betrifft das Training, <code>OAI-SearchBot</code> den Suchindex und <code>ChatGPT-User</code> den Abruf auf ausdrückliche Anfrage. Erlauben Sie den Agenten, dessen Funktion Sie wollen, und prüfen Sie danach, ob die Firewall nicht doch blockiert.</p>
+<h3 id="hilft-eine-llmstxt-gegen-fehlende-zitate">Hilft eine llms.txt gegen fehlende Zitate?</h3>
+<p>Nur indirekt. Die Datei nennt einem Client die wichtigsten Seiten, sie ändert aber nichts an einer Sperre, an fehlendem HTML oder an einer unklaren Aussage. Beheben Sie zuerst Abruf und Lesbarkeit, dann ist die Datei eine sinnvolle Ergänzung.</p>
+</article>
+<section class="hire-block" data-offer="audit">
+<p>Wenn es auf dieser Seite um Ihre eigene Website geht, beantwortet das Audit zur KI-Lesbarkeit die Frage mit einer Messung: elf Prüfungen auf bis zu zehn Seiten, eine Punktzahl von 100, der Beleg zu jedem Befund und eine Korrekturliste in der Reihenfolge der Arbeit. Es kostet einmalig 149 US-Dollar, der Bericht kommt innerhalb von 24 Stunden, und jede Prüfung liest eine öffentliche Seite; Sie geben also keine Zugangsdaten heraus.</p>
+<p class="hire-more"><a class="hire-link" href="https://hire.codered-engine.workers.dev/de/" rel="noopener">Das Audit zur KI-Lesbarkeit für eine Website, 149 US-Dollar</a></p>
+</section>
+<p>We also score public sites for how well AI agents can read them: <a href="https://aiindex.codered-engine.workers.dev/">the AI Readiness Index</a> shows the daily ranking and the evidence behind each score.</p>
+
+<div class="notice"><strong>Prüfen mit:</strong> <a href="https://actorlanding.codered-engine.workers.dev/de/agentready-audit" rel="noopener">AgentReady Audit</a>. Apify Actor that scores one page for AI agent readiness and returns fixes.</div>
+<p class="meta hub-link">Preise, ein echtes Beispiel und die Grenze des Angebots: <a href="/de/website-check-kostenlos">die kostenlosen Website-Prüfwerkzeuge</a>.</p>
+<p class="meta">Alle deutschen Artikel und Prüfungen auf einer Seite: <a href="/de/ki-sichtbarkeit/">KI-Sichtbarkeit auf Deutsch</a>.</p>
+<p class="meta">Weiter geht es hier: das <a href="https://hire.codered-engine.workers.dev/de/">Audit für eine Website, 149 US-Dollar</a>, <a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> für Verfügbarkeit und Änderungen, oder die <a href="https://data.codered-engine.workers.dev/">Data API</a> für den Index als JSON.</p>
+
+<p class="leaderboard-line">Die Rangliste hat am 13. Dezember 2026 60 bekannte Entwickler-Websites mit elf Prüfungen zur KI-Lesbarkeit gemessen — 56 erhielten eine Punktzahl, der Mittelwert liegt bei 53,9 von 100, und jede Zeile nennt den Zeitpunkt der Messung: <a href="https://freetools.codered-engine.workers.dev/de/ai-readiness-leaderboard" rel="noopener">die Rangliste zur KI-Lesbarkeit</a>.</p>
+<aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">Wenn Sie das für Ihre Website prüfen lassen wollen</h2>
+<p>Drei datierte Prüfungen öffentlicher Websites stehen auf unserer Belegseite: <a href="https://audit-api.codered-engine.workers.dev/proof/de" rel="noopener">audit-api.codered-engine.workers.dev/proof/de</a>. Diese Websites sind keine Kunden, und jede Zahl dort ist die Ausgabe des Audits selbst.</p>
+<p>Für Ihre eigene Website schreiben wir dieselben elf Prüfungen von Hand: eine Punktzahl von 100, jeden Befund mit Beleg und die Korrekturen, sortiert nach den Punkten, die sie zurückbringen. Das kostet einmalig 149 US-Dollar, und der Bericht kommt innerhalb von 24 Stunden.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="https://audit-api.codered-engine.workers.dev/pricing/de" rel="noopener">Das Audit für 149 US-Dollar ansehen</a></p>
+<p class="audit-cta-free">Sie wollen noch nicht zahlen? <a href="https://tools.codered-engine.workers.dev/de/scan" rel="noopener">Der kostenlose Scan</a> liest eine Seite und nennt jede Prüfung.</p>
+</aside>
+<section class="block"><h2>Weiterlesen</h2><ul class="product-list"><li><a href="/de/website-fuer-ki-agenten/">Website für KI-Agenten lesbar machen</a><p>Abruf, Auswertung und Vertrauen entscheiden, ob ein Agent eine Seite nutzen kann. Eine Prüfung mit Befehl und Erfolgskriterium pro Ebene. <span class="tag">Agent-Readiness</span></p></li><li><a href="/de/llms-txt-brauche-ich/">Brauche ich eine llms.txt? Eine klare Antwort</a><p>Wann die Datei hilft, wann sie nichts ändert und welche fünf Zeilen sich lohnen, wenn Sie sie veröffentlichen. <span class="tag">llms.txt</span></p></li></ul></section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols"><div><h2>Apify Actors</h2><ul><li><a href="https://actorlanding.codered-engine.workers.dev/de/agentready-audit">AgentReady Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/site-health-audit">Site Health Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/website-uptime-monitor">Website Uptime Monitor</a></li><li><a href="https://apify.com/codered_engine/email-auth-drift-monitor">DMARC Monitor</a></li><li><a href="https://apify.com/codered_engine/status-page-watch">Status Page Monitor</a></li><li><a href="https://apify.com/codered_engine/api-contract-drift-monitor">API Contract Drift Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/policy-change-watch">Policy Change Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/seo-regression-watch">SEO Regression Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/sitemap-broken-link-checker">Sitemap Broken Link Checker</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/feed-watch">Feed Watch</a></li></ul></div><div><h2>API und MCP</h2><ul><li><a href="https://audit-api.codered-engine.workers.dev/">AgentReady Audit API</a></li><li><a href="https://data.codered-engine.workers.dev/">Codered Data API</a></li><li><a href="https://agentready-mcp.codered-engine.workers.dev/mcp">AgentReady MCP server</a></li></ul></div><div><h2>Kostenlose Werkzeuge</h2><ul><li><a href="https://freetools.codered-engine.workers.dev/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker">AI crawler robots checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/security-headers-grader">Security headers grader</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/sitemap-checker">Sitemap checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker">ChatGPT visibility checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker">Sitemap and schema checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker">AI agent task checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-readability-checker">AI readability checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/score">AI readiness score</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare">Competitor AI readiness compare</a></li><li><a href="https://tools.codered-engine.workers.dev/de/robots-txt-generator">robots.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/de/llms-txt-generator">llms.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/de/json-ld-generator">JSON-LD generator</a></li><li><a href="https://tools.codered-engine.workers.dev/de/security-headers">Security headers builder</a></li><li><a href="https://tools.codered-engine.workers.dev/de/sitemap-checker">Sitemap checker</a></li><li><a href="https://tools.codered-engine.workers.dev/de/mcp-checker">MCP checker</a></li><li><a href="https://tools.codered-engine.workers.dev/de/feed-preview">Feed preview</a></li><li><a href="https://tools.codered-engine.workers.dev/de/uptime-badge">Uptime badge</a></li><li><a href="https://tools.codered-engine.workers.dev/de/agent-readiness">Agent readiness checker</a></li><li><a href="https://agentready.codered-engine.workers.dev/">AgentReady site</a></li></ul></div><div><h2>Monitoring</h2><ul><li><a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a></li></ul></div></div>
+    <p>Keine Werbung. Kein Tracking. Keine Cookies. Kein Newsletter.</p>
+    <p>CodeRed Engineering entwickelt Prüfwerkzeuge für Agenten. <a href="/ai.txt">ai.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/rss.xml">RSS</a></p>
+  </div>
+</footer>
+</body>
+</html>

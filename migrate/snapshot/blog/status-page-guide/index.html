@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A status page without ceremony · CodeRed Engineering Blog</title>
+<meta name="description" content="What a small status page needs: current state, recent incidents and a plain explanation. What it must never do: hide a failure.">
+<link rel="canonical" href="https://blog.codered-engine.workers.dev/status-page-guide/">
+
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CodeRed Engineering Blog">
+<meta property="og:title" content="A status page without ceremony · CodeRed Engineering Blog">
+<meta property="og:description" content="What a small status page needs: current state, recent incidents and a plain explanation. What it must never do: hide a failure.">
+<meta property="og:url" content="https://blog.codered-engine.workers.dev/status-page-guide/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="A status page without ceremony · CodeRed Engineering Blog">
+<meta name="twitter:description" content="What a small status page needs: current state, recent incidents and a plain explanation. What it must never do: hide a failure.">
+<link rel="alternate" type="application/rss+xml" title="CodeRed Engineering Blog (EN)" href="/rss.xml">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://blog.codered-engine.workers.dev/status-page-guide/#article","headline":"A status page without ceremony","name":"A status page without ceremony","description":"What a small status page needs: current state, recent incidents and a plain explanation. What it must never do: hide a failure.","datePublished":"2026-11-29T09:00:00+00:00","dateModified":"2026-11-29T09:00:00+00:00","inLanguage":"en","isAccessibleForFree":true,"mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.codered-engine.workers.dev/status-page-guide/"},"url":"https://blog.codered-engine.workers.dev/status-page-guide/","articleSection":"Uptime","author":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"},"publisher":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blog.codered-engine.workers.dev/"},{"@type":"ListItem","position":2,"name":"Uptime","item":"https://blog.codered-engine.workers.dev/topic/uptime/"},{"@type":"ListItem","position":3,"name":"A status page without ceremony","item":"https://blog.codered-engine.workers.dev/status-page-guide/"}]},{"@type":"FAQPage","@id":"https://blog.codered-engine.workers.dev/status-page-guide/#faq","mainEntity":[{"@type":"Question","name":"Do I need a status page before I have users?","acceptedAnswer":{"@type":"Answer","text":"You need one when someone depends on the service. A status page makes the first outage cheaper to handle, because the explanation already has a place. A single static page with a timestamp is enough to start."}},{"@type":"Question","name":"How often should I update an open incident?","acceptedAnswer":{"@type":"Answer","text":"At a fixed rhythm you can keep: every 15 minutes for a major outage, every 30 to 60 minutes for a degraded one. A clear next-update time is more useful than frequent vague notes."}},{"@type":"Question","name":"Should the status page stay public during maintenance?","acceptedAnswer":{"@type":"Answer","text":"Yes, with a planned-maintenance entry that states the window and the expected effect. Hiding a planned change makes users report bugs that you already know about."}}]}]}</script>
+<meta property="article:published_time" content="2026-11-29">
+<meta property="article:section" content="Uptime">
+<style>
+:root{--ink:#17181c;--muted:#5c6068;--line:#e2e3e7;--bg:#fdfdfc;--panel:#f5f5f3;--accent:#1b4d3e;--accent-soft:#e7efeb;--warn:#7a3b12}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-serif,Georgia,"Times New Roman",serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem .75rem;z-index:9}
+header.site{border-bottom:1px solid var(--line);background:var(--bg)}
+header.site .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;padding-top:.9rem;padding-bottom:.9rem}
+.brand{font:600 1.05rem/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+nav.top{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font:500 .9rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+nav.top a{color:var(--muted);text-decoration:none;padding:.15rem 0}
+nav.top a:hover{color:var(--accent);text-decoration:underline}
+main{padding:2.25rem 0 3rem}
+h1,h2,h3{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.015em}
+h1{font-size:2.05rem;margin:.2rem 0 .9rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem}
+h3{font-size:1.05rem;margin:1.7rem 0 .4rem}
+p{margin:0 0 1rem}
+.crumbs{font:500 .82rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.25rem}
+.crumbs a{color:var(--muted)}
+.meta{font:500 .85rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.4rem}
+.lead{font-size:1.12rem;line-height:1.6;color:#2b2d33;border-left:3px solid var(--accent);padding-left:1rem;margin-bottom:1.75rem}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;margin:0 0 2rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 .55rem}
+.toc ol{margin:0;padding-left:1.15rem}
+.toc li{margin:.28rem 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article pre{background:#1d1f24;color:#eef0f2;border-radius:8px;padding:1rem 1.1rem;overflow-x:auto;font:0.83rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+article code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);padding:.1em .3em;border-radius:4px}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:1.5rem 0;padding:.2rem 1rem;border-left:3px solid var(--line);color:#3a3d44}
+article .table-wrap{overflow-x:auto;margin:1.6rem 0}
+article table{border-collapse:collapse;width:100%;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif}
+article th,article td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+article thead th{background:var(--panel);font-weight:650}
+article tbody tr:nth-child(even){background:#fafaf8}
+article ul,article ol{padding-left:1.3rem;margin:0 0 1.1rem}
+article li{margin:.3rem 0}
+section.block{margin:3.2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line)}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:1.1rem}
+.cards li{margin:0}
+.card-link{display:block;padding:.95rem 1.05rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff}
+.card-link:hover{border-color:#c9cdd3;background:var(--panel)}
+.card-kicker{display:block;font:600 .72rem/1.4 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem}
+.card-title{display:block;font:650 1.02rem/1.35 ui-sans-serif,system-ui,sans-serif;color:var(--ink);margin-bottom:.25rem}
+.card-text{display:block;font-size:.92rem;color:var(--muted);line-height:1.5}
+.hero h1{margin-top:0}
+.hero p{font-size:1.1rem;color:#33363d;max-width:38rem}
+.pill-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.4rem 0 0;padding:0;list-style:none}
+.pill-row a{font:600 .8rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.45rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#fff}
+.pill-row a:hover{color:var(--accent);border-color:#c9cdd3}
+.product-list{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+.product-list li{border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.product-list a{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;text-decoration:none}
+.product-list p{margin:.15rem 0 0;font-size:.9rem;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--panel);padding:2rem 0;font:0.88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+footer.site h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 .5rem;color:#494c53}
+footer.site ul{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+footer.site a{color:#40434a}
+footer.site .cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.tag{display:inline-block;font:600 .72rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.3rem .55rem;margin-right:.35rem}
+.notice{background:var(--accent-soft);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;font-size:.95rem}
+.score-note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:.8rem 1rem;margin:1.6rem 0 0;font:400 .95rem/1.55 ui-sans-serif,system-ui,sans-serif}
+.affiliate{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;background:#fff;font-size:.95rem}
+.affiliate h2{font-size:1.02rem;margin:0 0 .4rem}
+.affiliate-note{font:500 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin:0 0 .6rem}
+.affiliate p{margin:0 0 .7rem}
+.affiliate p:last-child{margin-bottom:0}
+.affiliate-cta{display:inline-block;font:600 .85rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.55rem .8rem;border:1px solid var(--accent);border-radius:6px;color:var(--accent);background:#fff}
+.affiliate-cta:hover{background:var(--accent);color:#fff}
+.leaderboard-line{font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:.75rem .95rem;margin:2rem 0 0}
+.leaderboard-line a{font-weight:600}
+.hire-block{margin:2.2rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--line);max-width:46rem;font:400 .95rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33}
+.hire-block p{margin:0 0 .55rem}
+.hire-block .hire-more{margin:0}
+.hire-block .hire-link{font-weight:600}
+.audit-cta{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:1rem 1.15rem;margin:2.6rem 0 0;background:#fff;font:400 .95rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.audit-cta h2{font:650 1.05rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 .55rem}
+.audit-cta p{margin:0 0 .65rem}
+.audit-cta p:last-child{margin-bottom:0}
+.audit-cta .audit-cta-links{margin:1rem 0 .7rem}
+.audit-cta .audit-cta-buy{display:inline-block;font:600 .9rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.62rem .9rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff}
+.audit-cta .audit-cta-buy:hover{background:#14392e}
+.audit-cta .audit-cta-free{font-size:.88rem;color:var(--muted)}
+.report-figure{margin:1.4rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.report-figure svg{display:block;width:100%;height:auto;max-width:40rem}
+.report-figure figcaption{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:.6rem}
+.data-table{width:100%;border-collapse:collapse;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif;margin:1.2rem 0}
+.data-table caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .45rem}
+.data-table th,.data-table td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.data-table thead th{background:var(--panel);font-weight:650}
+.data-table tbody tr:nth-child(even){background:#fafaf8}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.cite{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:1rem 1.15rem;margin:1.2rem 0 .7rem}
+.cite p{margin:0}
+.cite-line{font:500 .88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:#2b2d33}
+.licence{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+@media (max-width:520px){h1{font-size:1.7rem}body{font-size:16px}.lead{font-size:1.03rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">CodeRed Engineering</a>
+    <nav class="top" aria-label="Main">
+      <a href="/topics/">Topics</a>
+      <a href="/products/">Products</a>
+      <a href="/">All articles</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/de/" hreflang="de" lang="de">Deutsch</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/topic/uptime/">Uptime</a></p>
+<h1>A status page without ceremony</h1>
+<p class="meta"><time datetime="2026-11-29">November 29, 2026</time> · 5 min read · Website Uptime Monitor</p>
+<p class="lead">A status page is a public page that says whether a service works now and what happened recently. It is useful only when its data comes from the same checks that page the on-call engineer, and when incidents are written down while they are still open.</p>
+<nav class="toc" aria-labelledby="toc-heading">
+<h2 id="toc-heading">On this page</h2>
+<ol><li><a href="#what-belongs-on-the-page">What belongs on the page</a></li><li><a href="#where-the-data-comes-from">Where the data comes from</a></li><li><a href="#write-incidents-while-they-are-open">Write incidents while they are open</a></li><li><a href="#do-not-hide-failures">Do not hide failures</a></li><li><a href="#host-it-away-from-what-it-monitors">Host it away from what it monitors</a></li><li><a href="#make-it-reachable">Make it reachable</a></li><li><a href="#how-to-do-it-with-website-uptime-monitor">How to do it with Website Uptime Monitor</a></li><li><a href="#faq">FAQ</a></li></ol>
+</nav>
+<article class="article-body">
+<h2 id="what-belongs-on-the-page">What belongs on the page</h2>
+<p>Keep the page small and factual. It needs five things:</p>
+<ul><li><strong>Current state per component.</strong> One green dot for the whole product hides the database, the API and the dashboard that fail separately.</li><li><strong>The time of the last check.</strong> A status page without a timestamp is a claim, not a status.</li><li><strong>Open and recent incidents</strong>, newest first, with start time, affected components and the current state.</li><li><strong>Planned maintenance</strong>, with a start and end time, and what users will see.</li><li><strong>A link to more detail</strong>, such as the health endpoint or the changelog for people who want it.</li></ul>
+<p>What it does not need: a newsletter signup, a marketing header, or a score without a definition.</p>
+<h2 id="where-the-data-comes-from">Where the data comes from</h2>
+<p>The page must read from the monitor, not from a document someone updates by hand. Two systems drift within a week, and the hand-maintained one is always the optimistic one.</p>
+<p>There are two ways to connect them:</p>
+<ul><li><strong>Build the page at request time</strong> from the latest check results and increment a &quot;last updated&quot; value.</li><li><strong>Build it on a schedule</strong> and serve the result as a static file. This survives an outage of your own platform, which is exactly when the page matters.</li></ul>
+<p>Either way, publish the same data in a machine format too. A small JSON document with the component states and the incidents is easy to serve, and an AI agent or a build script can read it. The human page and the JSON should never disagree.</p>
+<h2 id="write-incidents-while-they-are-open">Write incidents while they are open</h2>
+<p>An incident note is valuable when it answers: what is affected, what users see, and when the next update comes. Start with those three sentences and stop.</p>
+<p>A useful first update looks like this: &quot;The API is returning <code>502</code> for requests from Europe. Uploads and reads are affected. We are checking the origin. Next update in 20 minutes.&quot;</p>
+<p>Add updates to the same incident instead of rewriting it. Keep the original start time. When it is resolved, say what the cause was and how long it lasted, in plain language. If the cause is not known, say that; a later note can add it.</p>
+<p>Timestamps in UTC, always, with the time zone shown. &quot;09:12 UTC&quot; is unambiguous in a way that &quot;this morning&quot; is not.</p>
+<h2 id="do-not-hide-failures">Do not hide failures</h2>
+<p>A status page that skips small outages is worse than no page at all, because it makes the real outages look suspicious. These habits break trust quickly:</p>
+<ul><li>deleting an incident after recovery;</li><li>editing the start time so the outage looks shorter;</li><li>labelling an unplanned failure as &quot;scheduled maintenance&quot;;</li><li>showing a month of green while the monitor recorded failures.</li></ul>
+<p>Partial degradation is still an incident. Slow responses, one broken endpoint and a failed background job all belong in the history.</p>
+<h2 id="host-it-away-from-what-it-monitors">Host it away from what it monitors</h2>
+<p>If the status page runs on the same platform as the service, a platform outage takes both down. The page then shows nothing during the one event it exists for.</p>
+<p>Options, in order of cost:</p>
+<ol><li>A static page on a separate host, built from the monitor data on a schedule.</li><li>A page on the same host plus a plain text or JSON fallback on another domain.</li><li>A hosted status service with its own infrastructure.</li></ol>
+<p>Also check the access rules. A bot wall, a login or a JavaScript-only page can make the status page unreadable for an agent that wants to know whether the API is running. Serve plain HTML and do not block crawlers.</p>
+<h2 id="make-it-reachable">Make it reachable</h2>
+<p>A status page that nobody can find does not do its job. Add the link to the site footer, the documentation, the <code>llms.txt</code> file and the README of any client library. If you have a public API, include the status URL in the error message for <code>5xx</code> responses, so a developer sees it at the moment it matters.</p>
+<p>Keep the health endpoint and the status page separate. The endpoint is a machine check with a strict contract; the status page is a human explanation. Do not use the page as a check target, and do not use the endpoint as the only source of the page.</p>
+<p>The job in reverse — following a page that someone else runs — is covered by <a href="https://actorlanding.codered-engine.workers.dev/directory#status-page-watch">watching a status page for new incidents</a>, with the price and one real run.</p>
+<h2 id="how-to-do-it-with-website-uptime-monitor">How to do it with Website Uptime Monitor</h2>
+<ol><li>Start a run of the <a href="https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor">Website Uptime Monitor</a> with the endpoints you want to publish.</li><li>Keep the check interval short enough that the page is current: five minutes is normal, one minute for a paid API.</li><li>Feed the run results into the page: component state, last check time and the incident list.</li><li>Publish the same values as JSON at a fixed URL, and link that URL from the HTML page.</li><li>Test the page from a network that is not yours, with cookies off, to confirm it loads when your own session does not.</li></ol>
+<p>The <a href="/uptime-monitoring-guide/">uptime monitoring guide</a> covers the thresholds that should create an incident, and the <a href="/uptime-badge-guide/">uptime badge guide</a> covers the small number many teams put in a README.</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="do-i-need-a-status-page-before-i-have-users">Do I need a status page before I have users?</h3>
+<p>You need one when someone depends on the service. A status page makes the first outage cheaper to handle, because the explanation already has a place. A single static page with a timestamp is enough to start.</p>
+<h3 id="how-often-should-i-update-an-open-incident">How often should I update an open incident?</h3>
+<p>At a fixed rhythm you can keep: every 15 minutes for a major outage, every 30 to 60 minutes for a degraded one. A clear next-update time is more useful than frequent vague notes.</p>
+<h3 id="should-the-status-page-stay-public-during-maintenance">Should the status page stay public during maintenance?</h3>
+<p>Yes, with a planned-maintenance entry that states the window and the expected effect. Hiding a planned change makes users report bugs that you already know about.</p>
+</article>
+
+
+
+<div class="notice"><strong>Check it with:</strong> <a href="https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor" rel="noopener">Website Uptime Monitor</a>. Apify Actor that checks URLs on a schedule and records status and latency.</div>
+<p class="meta hub-link">Prices, one real example and the honest limit: <a href="/website-change-monitoring">website change monitoring, with its prices</a>.</p>
+
+<p class="meta">Where to go next: the <a href="https://hire.codered-engine.workers.dev/">$149 audit for one site</a>, <a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> for uptime and change monitoring, or the <a href="https://data.codered-engine.workers.dev/">Data API</a> for the index as JSON.</p>
+<aside class="affiliate">
+<h2>A status page with a real check behind it</h2>
+<p class="affiliate-note">Referral link: if you buy through this link, CodeRed Engineering may earn a commission at no extra cost to you. The advice above is the same with or without it.</p>
+<p>UptimeRobot can show the current state of each monitor on a public page. A status page is only worth reading when a check runs behind it, not when someone updates it by hand.</p>
+<p><a class="affiliate-cta" href="/go/uptimerobot" rel="sponsored nofollow noopener">Open UptimeRobot</a></p>
+</aside>
+
+<aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">If you want this checked for you</h2>
+<p>Three dated checks of public sites sit on our proof page: <a href="https://audit-api.codered-engine.workers.dev/proof" rel="noopener">audit-api.codered-engine.workers.dev/proof</a>. Those sites are not customers, and every number there is the audit's own output.</p>
+<p>For your own site we write the same eleven checks by hand: a score out of 100, every finding with its evidence, and the fixes ordered by the points they win back. It costs $149 once, and the report arrives within 24 hours.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="https://audit-api.codered-engine.workers.dev/pricing" rel="noopener">See the $149 audit and what the report includes</a></p>
+<p class="audit-cta-free">Not ready to pay? <a href="https://tools.codered-engine.workers.dev/scan" rel="noopener">The free self-check</a> reads one page and names each check.</p>
+</aside>
+<section class="block"><h2>Keep reading</h2><ul class="product-list"><li><a href="/uptime-monitoring-guide/">Uptime monitoring that reports the truth</a><p>Choose intervals, locations and failure thresholds that match the site. A check that fires once is noise, not an incident. <span class="tag">Uptime</span></p></li><li><a href="/uptime-badge-guide/">Uptime badges: useful, easy to fake</a><p>A badge is a claim about monitoring. How to generate one, what it should show, and why a stale badge is worse than no badge. <span class="tag">Uptime</span></p></li></ul></section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols"><div><h2>Apify Actors</h2><ul><li><a href="https://actorlanding.codered-engine.workers.dev/en/agentready-audit">AgentReady Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/site-health-audit">Site Health Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor">Website Uptime Monitor</a></li><li><a href="https://apify.com/codered_engine/email-auth-drift-monitor">DMARC Monitor</a></li><li><a href="https://apify.com/codered_engine/status-page-watch">Status Page Monitor</a></li><li><a href="https://apify.com/codered_engine/api-contract-drift-monitor">API Contract Drift Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/policy-change-watch">Policy Change Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/seo-regression-watch">SEO Regression Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/sitemap-broken-link-checker">Sitemap Broken Link Checker</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/feed-watch">Feed Watch</a></li></ul></div><div><h2>API and MCP</h2><ul><li><a href="https://audit-api.codered-engine.workers.dev/">AgentReady Audit API</a></li><li><a href="https://data.codered-engine.workers.dev/">Codered Data API</a></li><li><a href="https://agentready-mcp.codered-engine.workers.dev/mcp">AgentReady MCP server</a></li></ul></div><div><h2>Free tools</h2><ul><li><a href="https://freetools.codered-engine.workers.dev/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker">AI crawler robots checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/security-headers-grader">Security headers grader</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/sitemap-checker">Sitemap checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker">ChatGPT visibility checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker">Sitemap and schema checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker">AI agent task checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-readability-checker">AI readability checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/score">AI readiness score</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare">Competitor AI readiness compare</a></li><li><a href="https://tools.codered-engine.workers.dev/robots-txt-generator">robots.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/llms-txt-generator">llms.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/json-ld-generator">JSON-LD generator</a></li><li><a href="https://tools.codered-engine.workers.dev/security-headers">Security headers builder</a></li><li><a href="https://tools.codered-engine.workers.dev/sitemap-checker">Sitemap checker</a></li><li><a href="https://tools.codered-engine.workers.dev/mcp-checker">MCP checker</a></li><li><a href="https://tools.codered-engine.workers.dev/feed-preview">Feed preview</a></li><li><a href="https://tools.codered-engine.workers.dev/uptime-badge">Uptime badge</a></li><li><a href="https://tools.codered-engine.workers.dev/agent-readiness">Agent readiness checker</a></li><li><a href="https://agentready.codered-engine.workers.dev/">AgentReady site</a></li></ul></div><div><h2>Monitoring</h2><ul><li><a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a></li></ul></div></div>
+    <p>No ads. No tracking. No cookies. No newsletter.</p>
+    <p>CodeRed Engineering builds agent-facing audit tools. <a href="/ai.txt">ai.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/rss.xml">RSS</a></p>
+  </div>
+</footer>
+</body>
+</html>

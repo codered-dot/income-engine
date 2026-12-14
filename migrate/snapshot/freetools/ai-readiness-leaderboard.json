@@ -1,0 +1,4136 @@
+{
+  "name": "AI readiness leaderboard: 60 developer sites",
+  "description": "One measured run per site of 11 AI readiness checks: llms.txt, robots.txt rules for six AI crawlers, security headers, JSON-LD and sitemap, on 60 public developer sites.",
+  "url": "/ai-readiness-leaderboard",
+  "got": "2026-12-13T02:37:29.663Z",
+  "startedAt": "2026-12-13T02:36:02.180Z",
+  "engine": "Free AI checks engine (freetools): five checks plus the six AI crawler rules, 11 measured points per site",
+  "userAgent": "FreetoolsBot/1.0 (+https://freetools.codered-engine.workers.dev/readme)",
+  "method": {
+    "sites": 60,
+    "urls": [
+      "/",
+      "/robots.txt",
+      "/llms.txt",
+      "/llms-full.txt",
+      "/sitemap.xml"
+    ],
+    "requestsPerHostPerSecond": "at most 2, with 900 ms between requests",
+    "rule": "429 or 5xx twice on one host: the site is marked not measured and not retried",
+    "proxy": false
+  },
+  "count": 56,
+  "notMeasured": [
+    {
+      "domain": "stackoverflow.com",
+      "reason": "HTTP 403 at / (blocked or broken, not scored)",
+      "at": "2026-12-13T02:36:06.152Z"
+    },
+    {
+      "domain": "npmjs.com",
+      "reason": "HTTP 403 at / (blocked or broken, not scored)",
+      "at": "2026-12-13T02:37:10.855Z"
+    },
+    {
+      "domain": "crates.io",
+      "reason": "HTTP 404 at / (blocked or broken, not scored)",
+      "at": "2026-12-13T02:37:14.678Z"
+    },
+    {
+      "domain": "hashicorp.com",
+      "reason": "429 at / twice",
+      "at": "2026-12-13T02:37:22.845Z"
+    }
+  ],
+  "variableMeasured": "AI readiness score out of 100",
+  "rows": [
+    {
+      "rank": 1,
+      "domain": "cloudflare.com",
+      "url": "https://cloudflare.com/",
+      "finalUrl": "https://www.cloudflare.com/",
+      "httpStatus": 200,
+      "score": 92,
+      "grade": "A",
+      "at": "2026-12-13T02:36:43.663Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 100,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 100,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 80,
+          "status": "warn"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 80,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 100,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "Security headers",
+        "JSON-LD",
+        "llms.txt"
+      ]
+    },
+    {
+      "rank": 2,
+      "domain": "auth0.com",
+      "url": "https://auth0.com/",
+      "finalUrl": "https://auth0.com/",
+      "httpStatus": 200,
+      "score": 87,
+      "grade": "B",
+      "at": "2026-12-13T02:37:02.085Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 94,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 80,
+          "status": "warn"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 80,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 90,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "Security headers",
+        "JSON-LD",
+        "AI crawler rules"
+      ]
+    },
+    {
+      "rank": 3,
+      "domain": "fly.io",
+      "url": "https://fly.io/",
+      "finalUrl": "https://fly.io/",
+      "httpStatus": 200,
+      "score": 87,
+      "grade": "B",
+      "at": "2026-12-13T02:36:54.066Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 94,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 70,
+          "status": "warn"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 80,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 100,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "Security headers",
+        "JSON-LD",
+        "AI crawler rules"
+      ]
+    },
+    {
+      "rank": 4,
+      "domain": "prisma.io",
+      "url": "https://prisma.io/",
+      "finalUrl": "https://www.prisma.io/",
+      "httpStatus": 200,
+      "score": 83,
+      "grade": "B",
+      "at": "2026-12-13T02:36:39.628Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 94,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 60,
+          "status": "warn"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 80,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 90,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "Security headers",
+        "JSON-LD",
+        "AI crawler rules"
+      ]
+    },
+    {
+      "rank": 5,
+      "domain": "supabase.com",
+      "url": "https://supabase.com/",
+      "finalUrl": "https://supabase.com/",
+      "httpStatus": 200,
+      "score": 83,
+      "grade": "B",
+      "at": "2026-12-13T02:36:44.643Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 94,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 60,
+          "status": "warn"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 80,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 90,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "Security headers",
+        "JSON-LD",
+        "AI crawler rules"
+      ]
+    },
+    {
+      "rank": 6,
+      "domain": "vercel.com",
+      "url": "https://vercel.com/",
+      "finalUrl": "https://vercel.com/",
+      "httpStatus": 200,
+      "score": 81,
+      "grade": "B",
+      "at": "2026-12-13T02:36:39.840Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 95,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 60,
+          "status": "warn"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 60,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 100,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "Security headers",
+        "JSON-LD",
+        "AI crawler rules"
+      ]
+    },
+    {
+      "rank": 7,
+      "domain": "digitalocean.com",
+      "url": "https://digitalocean.com/",
+      "finalUrl": "https://www.digitalocean.com/",
+      "httpStatus": 200,
+      "score": 78,
+      "grade": "C",
+      "at": "2026-12-13T02:36:43.852Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 100,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 10,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 100,
+          "status": "pass"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 90,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "Security headers",
+        "AI crawler rules",
+        "XML sitemap"
+      ]
+    },
+    {
+      "rank": 8,
+      "domain": "algolia.com",
+      "url": "https://algolia.com/",
+      "finalUrl": "https://www.algolia.com/",
+      "httpStatus": 200,
+      "score": 76,
+      "grade": "C",
+      "at": "2026-12-13T02:37:05.076Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 57,
+          "status": "warn"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 65,
+          "status": "warn"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 80,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 90,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "Security headers",
+        "JSON-LD"
+      ]
+    },
+    {
+      "rank": 9,
+      "domain": "railway.app",
+      "url": "https://railway.app/",
+      "finalUrl": "https://railway.com/",
+      "httpStatus": 200,
+      "score": 76,
+      "grade": "C",
+      "at": "2026-12-13T02:36:57.106Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 89,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 30,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 80,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 90,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "Security headers",
+        "JSON-LD",
+        "llms.txt"
+      ]
+    },
+    {
+      "rank": 10,
+      "domain": "redis.io",
+      "url": "https://redis.io/",
+      "finalUrl": "https://redis.io/",
+      "httpStatus": 200,
+      "score": 76,
+      "grade": "C",
+      "at": "2026-12-13T02:36:48.758Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 89,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 100,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 30,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 60,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 100,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "Security headers",
+        "JSON-LD",
+        "llms.txt"
+      ]
+    },
+    {
+      "rank": 11,
+      "domain": "wordpress.org",
+      "url": "https://wordpress.org/",
+      "finalUrl": "https://wordpress.org/",
+      "httpStatus": 200,
+      "score": 76,
+      "grade": "C",
+      "at": "2026-12-13T02:37:14.761Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 89,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 100,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 10,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 80,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 100,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "Security headers",
+        "JSON-LD",
+        "llms.txt"
+      ]
+    },
+    {
+      "rank": 12,
+      "domain": "grafana.com",
+      "url": "https://grafana.com/",
+      "finalUrl": "https://grafana.com/",
+      "httpStatus": 200,
+      "score": 75,
+      "grade": "C",
+      "at": "2026-12-13T02:37:06.877Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 94,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 30,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 60,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 100,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "Security headers",
+        "JSON-LD",
+        "AI crawler rules"
+      ]
+    },
+    {
+      "rank": 13,
+      "domain": "twilio.com",
+      "url": "https://twilio.com/",
+      "finalUrl": "https://www.twilio.com/en-us",
+      "httpStatus": 200,
+      "score": 73,
+      "grade": "C",
+      "at": "2026-12-13T02:37:01.626Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 60,
+          "status": "warn"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 45,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 80,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 90,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "Security headers",
+        "llms.txt",
+        "JSON-LD"
+      ]
+    },
+    {
+      "rank": 14,
+      "domain": "datadog.com",
+      "url": "https://datadog.com/",
+      "finalUrl": "https://www.datadoghq.com/",
+      "httpStatus": 200,
+      "score": 71,
+      "grade": "C",
+      "at": "2026-12-13T02:37:06.414Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 84,
+          "status": "warn"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 80,
+          "status": "warn"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 100,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "JSON-LD",
+        "Security headers",
+        "llms.txt"
+      ]
+    },
+    {
+      "rank": 15,
+      "domain": "elastic.co",
+      "url": "https://elastic.co/",
+      "finalUrl": "https://www.elastic.co/",
+      "httpStatus": 200,
+      "score": 71,
+      "grade": "C",
+      "at": "2026-12-13T02:36:53.180Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 95,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 30,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 40,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 100,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "Security headers",
+        "JSON-LD",
+        "AI crawler rules"
+      ]
+    },
+    {
+      "rank": 16,
+      "domain": "neon.tech",
+      "url": "https://neon.tech/",
+      "finalUrl": "https://neon.com/",
+      "httpStatus": 200,
+      "score": 71,
+      "grade": "C",
+      "at": "2026-12-13T02:36:57.459Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 94,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 20,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 60,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 90,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "Security headers",
+        "JSON-LD",
+        "AI crawler rules"
+      ]
+    },
+    {
+      "rank": 17,
+      "domain": "stripe.com",
+      "url": "https://stripe.com/",
+      "finalUrl": "https://stripe.com/",
+      "httpStatus": 200,
+      "score": 71,
+      "grade": "C",
+      "at": "2026-12-13T02:37:01.193Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 95,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 100,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 70,
+          "status": "warn"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 80,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 10,
+          "status": "fail"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "XML sitemap",
+        "Security headers",
+        "JSON-LD"
+      ]
+    },
+    {
+      "rank": 18,
+      "domain": "bun.sh",
+      "url": "https://bun.sh/",
+      "finalUrl": "https://bun.sh/",
+      "httpStatus": 200,
+      "score": 70,
+      "grade": "C",
+      "at": "2026-12-13T02:36:19.702Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 88,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 80,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 20,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 80,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 80,
+          "status": "warn"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "Security headers",
+        "AI crawler rules",
+        "JSON-LD"
+      ]
+    },
+    {
+      "rank": 19,
+      "domain": "mongodb.com",
+      "url": "https://mongodb.com/",
+      "finalUrl": "https://www.mongodb.com/",
+      "httpStatus": 200,
+      "score": 68,
+      "grade": "D",
+      "at": "2026-12-13T02:36:47.778Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 89,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 100,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 60,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 90,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "Security headers",
+        "JSON-LD",
+        "llms.txt"
+      ]
+    },
+    {
+      "rank": 20,
+      "domain": "planetscale.com",
+      "url": "https://planetscale.com/",
+      "finalUrl": "https://planetscale.com/",
+      "httpStatus": 200,
+      "score": 66,
+      "grade": "D",
+      "at": "2026-12-13T02:36:58.141Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 89,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 60,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 90,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "Security headers",
+        "JSON-LD",
+        "llms.txt"
+      ]
+    },
+    {
+      "rank": 21,
+      "domain": "docker.com",
+      "url": "https://docker.com/",
+      "finalUrl": "https://www.docker.com/",
+      "httpStatus": 200,
+      "score": 64,
+      "grade": "D",
+      "at": "2026-12-13T02:37:19.255Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 70,
+          "status": "warn"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 60,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 100,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "JSON-LD",
+        "Security headers"
+      ]
+    },
+    {
+      "rank": 22,
+      "domain": "nextjs.org",
+      "url": "https://nextjs.org/",
+      "finalUrl": "https://nextjs.org/",
+      "httpStatus": 200,
+      "score": 64,
+      "grade": "D",
+      "at": "2026-12-13T02:36:28.072Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 89,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 0,
+          "status": "warn"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 60,
+          "status": "warn"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 80,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 90,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "AI crawler rules",
+        "Security headers",
+        "JSON-LD"
+      ]
+    },
+    {
+      "rank": 23,
+      "domain": "netlify.com",
+      "url": "https://netlify.com/",
+      "finalUrl": "https://www.netlify.com/",
+      "httpStatus": 200,
+      "score": 63,
+      "grade": "D",
+      "at": "2026-12-13T02:36:40.484Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 95,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 100,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 30,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 80,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 10,
+          "status": "fail"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "XML sitemap",
+        "Security headers",
+        "JSON-LD"
+      ]
+    },
+    {
+      "rank": 24,
+      "domain": "nodejs.org",
+      "url": "https://nodejs.org/",
+      "finalUrl": "https://nodejs.org/en",
+      "httpStatus": 200,
+      "score": 63,
+      "grade": "D",
+      "at": "2026-12-13T02:36:10.052Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 89,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 35,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 100,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "JSON-LD",
+        "Security headers",
+        "llms.txt"
+      ]
+    },
+    {
+      "rank": 25,
+      "domain": "vuejs.org",
+      "url": "https://vuejs.org/",
+      "finalUrl": "https://vuejs.org/",
+      "httpStatus": 200,
+      "score": 61,
+      "grade": "D",
+      "at": "2026-12-13T02:36:26.977Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 76,
+          "status": "warn"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 50,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 90,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "JSON-LD",
+        "Security headers",
+        "llms.txt"
+      ]
+    },
+    {
+      "rank": 26,
+      "domain": "posthog.com",
+      "url": "https://posthog.com/",
+      "finalUrl": "https://posthog.com/",
+      "httpStatus": 200,
+      "score": 60,
+      "grade": "D",
+      "at": "2026-12-13T02:37:10.852Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 100,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 20,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 90,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "JSON-LD",
+        "Security headers",
+        "AI crawler rules"
+      ]
+    },
+    {
+      "rank": 27,
+      "domain": "sentry.io",
+      "url": "https://sentry.io/",
+      "finalUrl": "https://sentry.io/welcome/",
+      "httpStatus": 200,
+      "score": 59,
+      "grade": "F",
+      "at": "2026-12-13T02:37:10.059Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 94,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 60,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 50,
+          "status": "warn"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "Security headers",
+        "XML sitemap",
+        "JSON-LD"
+      ]
+    },
+    {
+      "rank": 28,
+      "domain": "ruby-lang.org",
+      "url": "https://ruby-lang.org/",
+      "finalUrl": "https://www.ruby-lang.org/",
+      "httpStatus": 200,
+      "score": 58,
+      "grade": "F",
+      "at": "2026-12-13T02:36:15.726Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 100,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 100,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "Security headers",
+        "JSON-LD",
+        "AI crawler rules"
+      ]
+    },
+    {
+      "rank": 29,
+      "domain": "pypi.org",
+      "url": "https://pypi.org/",
+      "finalUrl": "https://pypi.org/",
+      "httpStatus": 200,
+      "score": 56,
+      "grade": "F",
+      "at": "2026-12-13T02:37:14.584Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 100,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "JSON-LD",
+        "AI crawler rules"
+      ]
+    },
+    {
+      "rank": 30,
+      "domain": "webpack.js.org",
+      "url": "https://webpack.js.org/",
+      "finalUrl": "https://webpack.js.org/",
+      "httpStatus": 200,
+      "score": 56,
+      "grade": "F",
+      "at": "2026-12-13T02:37:25.902Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 100,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 80,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 20,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 80,
+          "status": "warn"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "JSON-LD",
+        "Security headers",
+        "AI crawler rules"
+      ]
+    },
+    {
+      "rank": 31,
+      "domain": "dev.to",
+      "url": "https://dev.to/",
+      "finalUrl": "https://dev.to/",
+      "httpStatus": 200,
+      "score": 55,
+      "grade": "F",
+      "at": "2026-12-13T02:36:07.581Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 95,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 80,
+          "status": "warn"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 10,
+          "status": "fail"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "JSON-LD",
+        "XML sitemap",
+        "Security headers"
+      ]
+    },
+    {
+      "rank": 32,
+      "domain": "gitlab.com",
+      "url": "https://gitlab.com/",
+      "finalUrl": "https://about.gitlab.com/",
+      "httpStatus": 200,
+      "score": 54,
+      "grade": "F",
+      "at": "2026-12-13T02:36:02.256Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 80,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 20,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 80,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 90,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "Security headers",
+        "AI crawler rules"
+      ]
+    },
+    {
+      "rank": 33,
+      "domain": "github.com",
+      "url": "https://github.com/",
+      "finalUrl": "https://github.com/",
+      "httpStatus": 200,
+      "score": 53,
+      "grade": "F",
+      "at": "2026-12-13T02:36:02.181Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 94,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 100,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 60,
+          "status": "warn"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 10,
+          "status": "fail"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "JSON-LD",
+        "XML sitemap",
+        "Security headers"
+      ]
+    },
+    {
+      "rank": 34,
+      "domain": "developer.mozilla.org",
+      "url": "https://developer.mozilla.org/",
+      "finalUrl": "https://developer.mozilla.org/en-US/",
+      "httpStatus": 200,
+      "score": 50,
+      "grade": "F",
+      "at": "2026-12-13T02:36:09.144Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 60,
+          "status": "warn"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 100,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "JSON-LD",
+        "Security headers"
+      ]
+    },
+    {
+      "rank": 35,
+      "domain": "angular.dev",
+      "url": "https://angular.dev/",
+      "finalUrl": "https://angular.dev/",
+      "httpStatus": 200,
+      "score": 47,
+      "grade": "F",
+      "at": "2026-12-13T02:36:31.721Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 35,
+          "status": "warn"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 80,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 30,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 90,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "JSON-LD",
+        "Security headers",
+        "llms.txt"
+      ]
+    },
+    {
+      "rank": 36,
+      "domain": "deno.com",
+      "url": "https://deno.com/",
+      "finalUrl": "https://deno.com/",
+      "httpStatus": 200,
+      "score": 46,
+      "grade": "F",
+      "at": "2026-12-13T02:36:17.729Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 40,
+          "status": "warn"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 80,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 70,
+          "status": "warn"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 40,
+          "status": "warn"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "JSON-LD",
+        "llms.txt",
+        "XML sitemap"
+      ]
+    },
+    {
+      "rank": 37,
+      "domain": "postgresql.org",
+      "url": "https://postgresql.org/",
+      "finalUrl": "https://www.postgresql.org/",
+      "httpStatus": 200,
+      "score": 46,
+      "grade": "F",
+      "at": "2026-12-13T02:36:47.973Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 40,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 100,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "JSON-LD",
+        "Security headers"
+      ]
+    },
+    {
+      "rank": 38,
+      "domain": "dotnet.microsoft.com",
+      "url": "https://dotnet.microsoft.com/",
+      "finalUrl": "https://dotnet.microsoft.com/en-us/",
+      "httpStatus": 200,
+      "score": 45,
+      "grade": "F",
+      "at": "2026-12-13T02:36:23.108Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 45,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 90,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "JSON-LD",
+        "Security headers"
+      ]
+    },
+    {
+      "rank": 39,
+      "domain": "eslint.org",
+      "url": "https://eslint.org/",
+      "finalUrl": "https://eslint.org/",
+      "httpStatus": 200,
+      "score": 44,
+      "grade": "F",
+      "at": "2026-12-13T02:37:22.902Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 30,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 100,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "JSON-LD",
+        "Security headers"
+      ]
+    },
+    {
+      "rank": 40,
+      "domain": "kubernetes.io",
+      "url": "https://kubernetes.io/",
+      "finalUrl": "https://kubernetes.io/",
+      "httpStatus": 200,
+      "score": 42,
+      "grade": "F",
+      "at": "2026-12-13T02:37:18.980Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 20,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 100,
+          "status": "pass"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "JSON-LD",
+        "Security headers"
+      ]
+    },
+    {
+      "rank": 41,
+      "domain": "php.net",
+      "url": "https://php.net/",
+      "finalUrl": "https://www.php.net/",
+      "httpStatus": 200,
+      "score": 40,
+      "grade": "F",
+      "at": "2026-12-13T02:36:17.165Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 80,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 40,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 80,
+          "status": "warn"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "JSON-LD",
+        "Security headers"
+      ]
+    },
+    {
+      "rank": 42,
+      "domain": "svelte.dev",
+      "url": "https://svelte.dev/",
+      "finalUrl": "https://svelte.dev/",
+      "httpStatus": 200,
+      "score": 39,
+      "grade": "F",
+      "at": "2026-12-13T02:36:27.823Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 94,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 80,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 20,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 0,
+          "status": "fail"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "JSON-LD",
+        "XML sitemap",
+        "Security headers"
+      ]
+    },
+    {
+      "rank": 43,
+      "domain": "react.dev",
+      "url": "https://react.dev/",
+      "finalUrl": "https://react.dev/",
+      "httpStatus": 200,
+      "score": 38,
+      "grade": "F",
+      "at": "2026-12-13T02:36:24.264Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 89,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 80,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 20,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 0,
+          "status": "fail"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "JSON-LD",
+        "XML sitemap",
+        "Security headers"
+      ]
+    },
+    {
+      "rank": 44,
+      "domain": "vitejs.dev",
+      "url": "https://vitejs.dev/",
+      "finalUrl": "https://vite.dev/",
+      "httpStatus": 200,
+      "score": 38,
+      "grade": "F",
+      "at": "2026-12-13T02:36:35.435Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 88,
+          "status": "pass"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 0,
+          "status": "warn"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 20,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 80,
+          "status": "warn"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "AI crawler rules",
+        "JSON-LD",
+        "Security headers"
+      ]
+    },
+    {
+      "rank": 45,
+      "domain": "playwright.dev",
+      "url": "https://playwright.dev/",
+      "finalUrl": "https://playwright.dev/",
+      "httpStatus": 200,
+      "score": 36,
+      "grade": "F",
+      "at": "2026-12-13T02:36:36.621Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 80,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 20,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 80,
+          "status": "warn"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "JSON-LD",
+        "Security headers"
+      ]
+    },
+    {
+      "rank": 46,
+      "domain": "prettier.io",
+      "url": "https://prettier.io/",
+      "finalUrl": "https://prettier.io/",
+      "httpStatus": 200,
+      "score": 36,
+      "grade": "F",
+      "at": "2026-12-13T02:37:23.842Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 82,
+          "status": "warn"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 0,
+          "status": "warn"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 20,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 80,
+          "status": "warn"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "AI crawler rules",
+        "JSON-LD",
+        "Security headers"
+      ]
+    },
+    {
+      "rank": 47,
+      "domain": "drupal.org",
+      "url": "https://drupal.org/",
+      "finalUrl": "https://new.drupal.org/",
+      "httpStatus": 200,
+      "score": 31,
+      "grade": "F",
+      "at": "2026-12-13T02:37:18.444Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 80,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 75,
+          "status": "warn"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 0,
+          "status": "fail"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "JSON-LD",
+        "XML sitemap"
+      ]
+    },
+    {
+      "rank": 48,
+      "domain": "python.org",
+      "url": "https://python.org/",
+      "finalUrl": "https://www.python.org/",
+      "httpStatus": 200,
+      "score": 30,
+      "grade": "F",
+      "at": "2026-12-13T02:36:11.592Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 80,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 30,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 40,
+          "status": "warn"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 0,
+          "status": "fail"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "XML sitemap",
+        "Security headers"
+      ]
+    },
+    {
+      "rank": 49,
+      "domain": "bitbucket.org",
+      "url": "https://bitbucket.org/",
+      "finalUrl": "https://bitbucket.org/",
+      "httpStatus": 200,
+      "score": 25,
+      "grade": "F",
+      "at": "2026-12-13T02:36:02.257Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 80,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 45,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 0,
+          "status": "fail"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "JSON-LD",
+        "XML sitemap"
+      ]
+    },
+    {
+      "rank": 50,
+      "domain": "go.dev",
+      "url": "https://go.dev/",
+      "finalUrl": "https://go.dev/",
+      "httpStatus": 200,
+      "score": 22,
+      "grade": "F",
+      "at": "2026-12-13T02:36:13.058Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 80,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 30,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 0,
+          "status": "fail"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "JSON-LD",
+        "XML sitemap"
+      ]
+    },
+    {
+      "rank": 51,
+      "domain": "jquery.com",
+      "url": "https://jquery.com/",
+      "finalUrl": "https://jquery.com/",
+      "httpStatus": 200,
+      "score": 22,
+      "grade": "F",
+      "at": "2026-12-13T02:36:35.033Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 10,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 10,
+          "status": "fail"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "JSON-LD",
+        "Security headers"
+      ]
+    },
+    {
+      "rank": 52,
+      "domain": "astro.build",
+      "url": "https://astro.build/",
+      "finalUrl": "https://astro.build/",
+      "httpStatus": 200,
+      "score": 20,
+      "grade": "F",
+      "at": "2026-12-13T02:36:31.136Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 90,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 10,
+          "status": "fail"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "Security headers",
+        "JSON-LD"
+      ]
+    },
+    {
+      "rank": 53,
+      "domain": "sqlite.org",
+      "url": "https://sqlite.org/",
+      "finalUrl": "https://sqlite.org/",
+      "httpStatus": 200,
+      "score": 16,
+      "grade": "F",
+      "at": "2026-12-13T02:36:52.559Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 80,
+          "status": "pass"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 0,
+          "status": "fail"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "Security headers",
+        "JSON-LD"
+      ]
+    },
+    {
+      "rank": 54,
+      "domain": "tailwindcss.com",
+      "url": "https://tailwindcss.com/",
+      "finalUrl": "https://tailwindcss.com/",
+      "httpStatus": 200,
+      "score": 4,
+      "grade": "F",
+      "at": "2026-12-13T02:36:31.928Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 0,
+          "status": "warn"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 20,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 0,
+          "status": "fail"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "AI crawler rules",
+        "JSON-LD"
+      ]
+    },
+    {
+      "rank": 55,
+      "domain": "typescriptlang.org",
+      "url": "https://typescriptlang.org/",
+      "finalUrl": "https://www.typescriptlang.org/",
+      "httpStatus": 200,
+      "score": 4,
+      "grade": "F",
+      "at": "2026-12-13T02:36:22.172Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 0,
+          "status": "warn"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 20,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 0,
+          "status": "fail"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "AI crawler rules",
+        "JSON-LD"
+      ]
+    },
+    {
+      "rank": 56,
+      "domain": "rust-lang.org",
+      "url": "https://rust-lang.org/",
+      "finalUrl": "https://rust-lang.org/",
+      "httpStatus": 200,
+      "score": 0,
+      "grade": "F",
+      "at": "2026-12-13T02:36:14.062Z",
+      "checks": [
+        {
+          "id": "llms",
+          "label": "llms.txt",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "robots",
+          "label": "AI crawler rules",
+          "points": 0,
+          "status": "warn"
+        },
+        {
+          "id": "headers",
+          "label": "Security headers",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "jsonld",
+          "label": "JSON-LD",
+          "points": 0,
+          "status": "fail"
+        },
+        {
+          "id": "sitemap",
+          "label": "XML sitemap",
+          "points": 0,
+          "status": "fail"
+        }
+      ],
+      "crawlers": [
+        {
+          "bot": "GPTBot",
+          "ok": true
+        },
+        {
+          "bot": "ClaudeBot",
+          "ok": true
+        },
+        {
+          "bot": "PerplexityBot",
+          "ok": true
+        },
+        {
+          "bot": "Google-Extended",
+          "ok": true
+        },
+        {
+          "bot": "CCBot",
+          "ok": true
+        },
+        {
+          "bot": "ChatGPT-User",
+          "ok": true
+        }
+      ],
+      "weakest": [
+        "llms.txt",
+        "AI crawler rules",
+        "Security headers"
+      ]
+    }
+  ]
+}

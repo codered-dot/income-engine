@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>llms.txt vs robots.txt: different jobs · CodeRed Engineering Blog</title>
+<meta name="description" content="robots.txt sets crawl permission. llms.txt gives context. They do not replace each other, and mixing the two causes real mistakes.">
+<link rel="canonical" href="https://blog.codered-engine.workers.dev/llms-txt-vs-robots-txt/">
+
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CodeRed Engineering Blog">
+<meta property="og:title" content="llms.txt vs robots.txt: different jobs · CodeRed Engineering Blog">
+<meta property="og:description" content="robots.txt sets crawl permission. llms.txt gives context. They do not replace each other, and mixing the two causes real mistakes.">
+<meta property="og:url" content="https://blog.codered-engine.workers.dev/llms-txt-vs-robots-txt/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="llms.txt vs robots.txt: different jobs · CodeRed Engineering Blog">
+<meta name="twitter:description" content="robots.txt sets crawl permission. llms.txt gives context. They do not replace each other, and mixing the two causes real mistakes.">
+<link rel="alternate" type="application/rss+xml" title="CodeRed Engineering Blog (EN)" href="/rss.xml">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://blog.codered-engine.workers.dev/llms-txt-vs-robots-txt/#article","headline":"llms.txt vs robots.txt: different jobs","name":"llms.txt vs robots.txt: different jobs","description":"robots.txt sets crawl permission. llms.txt gives context. They do not replace each other, and mixing the two causes real mistakes.","datePublished":"2026-11-12T09:00:00+00:00","dateModified":"2026-11-12T09:00:00+00:00","inLanguage":"en","isAccessibleForFree":true,"mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.codered-engine.workers.dev/llms-txt-vs-robots-txt/"},"url":"https://blog.codered-engine.workers.dev/llms-txt-vs-robots-txt/","articleSection":"llms.txt","author":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"},"publisher":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blog.codered-engine.workers.dev/"},{"@type":"ListItem","position":2,"name":"llms.txt","item":"https://blog.codered-engine.workers.dev/topic/llms-txt/"},{"@type":"ListItem","position":3,"name":"llms.txt vs robots.txt: different jobs","item":"https://blog.codered-engine.workers.dev/llms-txt-vs-robots-txt/"}]},{"@type":"FAQPage","@id":"https://blog.codered-engine.workers.dev/llms-txt-vs-robots-txt/#faq","mainEntity":[{"@type":"Question","name":"Does llms.txt override robots.txt?","acceptedAnswer":{"@type":"Answer","text":"No. llms.txt has no permission semantics. If robots.txt disallows a path, or a firewall blocks the crawler, a link in llms.txt does not change that."}},{"@type":"Question","name":"Do I need both files?","acceptedAnswer":{"@type":"Answer","text":"Yes, if you want both jobs done. robots.txt is the crawl policy that every crawler looks for. llms.txt is the curated map that AI clients may use. One does not replace the other."}},{"@type":"Question","name":"Can I block AI training but still be readable to AI search?","acceptedAnswer":{"@type":"Answer","text":"Sometimes, by naming the crawlers in robots.txt and adding firewall rules for the ones you want to stop. The result depends on which crawler each product uses, and some products share a crawler for search and training. Test each user agent separately before you publish the policy."}}]}]}</script>
+<meta property="article:published_time" content="2026-11-12">
+<meta property="article:section" content="llms.txt">
+<style>
+:root{--ink:#17181c;--muted:#5c6068;--line:#e2e3e7;--bg:#fdfdfc;--panel:#f5f5f3;--accent:#1b4d3e;--accent-soft:#e7efeb;--warn:#7a3b12}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-serif,Georgia,"Times New Roman",serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem .75rem;z-index:9}
+header.site{border-bottom:1px solid var(--line);background:var(--bg)}
+header.site .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;padding-top:.9rem;padding-bottom:.9rem}
+.brand{font:600 1.05rem/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+nav.top{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font:500 .9rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+nav.top a{color:var(--muted);text-decoration:none;padding:.15rem 0}
+nav.top a:hover{color:var(--accent);text-decoration:underline}
+main{padding:2.25rem 0 3rem}
+h1,h2,h3{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.015em}
+h1{font-size:2.05rem;margin:.2rem 0 .9rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem}
+h3{font-size:1.05rem;margin:1.7rem 0 .4rem}
+p{margin:0 0 1rem}
+.crumbs{font:500 .82rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.25rem}
+.crumbs a{color:var(--muted)}
+.meta{font:500 .85rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.4rem}
+.lead{font-size:1.12rem;line-height:1.6;color:#2b2d33;border-left:3px solid var(--accent);padding-left:1rem;margin-bottom:1.75rem}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;margin:0 0 2rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 .55rem}
+.toc ol{margin:0;padding-left:1.15rem}
+.toc li{margin:.28rem 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article pre{background:#1d1f24;color:#eef0f2;border-radius:8px;padding:1rem 1.1rem;overflow-x:auto;font:0.83rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+article code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);padding:.1em .3em;border-radius:4px}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:1.5rem 0;padding:.2rem 1rem;border-left:3px solid var(--line);color:#3a3d44}
+article .table-wrap{overflow-x:auto;margin:1.6rem 0}
+article table{border-collapse:collapse;width:100%;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif}
+article th,article td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+article thead th{background:var(--panel);font-weight:650}
+article tbody tr:nth-child(even){background:#fafaf8}
+article ul,article ol{padding-left:1.3rem;margin:0 0 1.1rem}
+article li{margin:.3rem 0}
+section.block{margin:3.2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line)}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:1.1rem}
+.cards li{margin:0}
+.card-link{display:block;padding:.95rem 1.05rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff}
+.card-link:hover{border-color:#c9cdd3;background:var(--panel)}
+.card-kicker{display:block;font:600 .72rem/1.4 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem}
+.card-title{display:block;font:650 1.02rem/1.35 ui-sans-serif,system-ui,sans-serif;color:var(--ink);margin-bottom:.25rem}
+.card-text{display:block;font-size:.92rem;color:var(--muted);line-height:1.5}
+.hero h1{margin-top:0}
+.hero p{font-size:1.1rem;color:#33363d;max-width:38rem}
+.pill-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.4rem 0 0;padding:0;list-style:none}
+.pill-row a{font:600 .8rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.45rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#fff}
+.pill-row a:hover{color:var(--accent);border-color:#c9cdd3}
+.product-list{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+.product-list li{border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.product-list a{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;text-decoration:none}
+.product-list p{margin:.15rem 0 0;font-size:.9rem;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--panel);padding:2rem 0;font:0.88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+footer.site h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 .5rem;color:#494c53}
+footer.site ul{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+footer.site a{color:#40434a}
+footer.site .cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.tag{display:inline-block;font:600 .72rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.3rem .55rem;margin-right:.35rem}
+.notice{background:var(--accent-soft);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;font-size:.95rem}
+.score-note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:.8rem 1rem;margin:1.6rem 0 0;font:400 .95rem/1.55 ui-sans-serif,system-ui,sans-serif}
+.affiliate{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;background:#fff;font-size:.95rem}
+.affiliate h2{font-size:1.02rem;margin:0 0 .4rem}
+.affiliate-note{font:500 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin:0 0 .6rem}
+.affiliate p{margin:0 0 .7rem}
+.affiliate p:last-child{margin-bottom:0}
+.affiliate-cta{display:inline-block;font:600 .85rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.55rem .8rem;border:1px solid var(--accent);border-radius:6px;color:var(--accent);background:#fff}
+.affiliate-cta:hover{background:var(--accent);color:#fff}
+.leaderboard-line{font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:.75rem .95rem;margin:2rem 0 0}
+.leaderboard-line a{font-weight:600}
+.hire-block{margin:2.2rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--line);max-width:46rem;font:400 .95rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33}
+.hire-block p{margin:0 0 .55rem}
+.hire-block .hire-more{margin:0}
+.hire-block .hire-link{font-weight:600}
+.audit-cta{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:1rem 1.15rem;margin:2.6rem 0 0;background:#fff;font:400 .95rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.audit-cta h2{font:650 1.05rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 .55rem}
+.audit-cta p{margin:0 0 .65rem}
+.audit-cta p:last-child{margin-bottom:0}
+.audit-cta .audit-cta-links{margin:1rem 0 .7rem}
+.audit-cta .audit-cta-buy{display:inline-block;font:600 .9rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.62rem .9rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff}
+.audit-cta .audit-cta-buy:hover{background:#14392e}
+.audit-cta .audit-cta-free{font-size:.88rem;color:var(--muted)}
+.report-figure{margin:1.4rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.report-figure svg{display:block;width:100%;height:auto;max-width:40rem}
+.report-figure figcaption{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:.6rem}
+.data-table{width:100%;border-collapse:collapse;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif;margin:1.2rem 0}
+.data-table caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .45rem}
+.data-table th,.data-table td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.data-table thead th{background:var(--panel);font-weight:650}
+.data-table tbody tr:nth-child(even){background:#fafaf8}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.cite{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:1rem 1.15rem;margin:1.2rem 0 .7rem}
+.cite p{margin:0}
+.cite-line{font:500 .88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:#2b2d33}
+.licence{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+@media (max-width:520px){h1{font-size:1.7rem}body{font-size:16px}.lead{font-size:1.03rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">CodeRed Engineering</a>
+    <nav class="top" aria-label="Main">
+      <a href="/topics/">Topics</a>
+      <a href="/products/">Products</a>
+      <a href="/">All articles</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/de/" hreflang="de" lang="de">Deutsch</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/topic/llms-txt/">llms.txt</a></p>
+<h1>llms.txt vs robots.txt: different jobs</h1>
+<p class="meta"><time datetime="2026-11-12">November 12, 2026</time> · 5 min read · robots.txt generator</p>
+<p class="lead"><code>robots.txt</code> sets crawl permission. <code>llms.txt</code> gives context. They sit at the same root, they are both plain text, and they do different jobs. Mixing them up leads to a site that either blocks the clients it wanted to invite or invites clients to pages it meant to protect.</p>
+<nav class="toc" aria-labelledby="toc-heading">
+<h2 id="toc-heading">On this page</h2>
+<ol><li><a href="#two-files-two-jobs">Two files, two jobs</a></li><li><a href="#what-robotstxt-controls">What robots.txt controls</a></li><li><a href="#what-llmstxt-provides">What llms.txt provides</a></li><li><a href="#where-they-touch">Where they touch</a></li><li><a href="#mistakes-that-come-from-mixing-them">Mistakes that come from mixing them</a></li><li><a href="#a-correct-pair-for-one-site">A correct pair for one site</a></li><li><a href="#how-to-do-it-with-robotstxt-generator">How to do it with robots.txt generator</a></li><li><a href="#faq">FAQ</a></li></ol>
+</nav>
+<article class="article-body">
+<h2 id="two-files-two-jobs">Two files, two jobs</h2>
+<p><code>robots.txt</code> is a rule set for crawlers. It says which user agents may fetch which paths, and where the sitemap is. It is old, widely supported, and followed by well-behaved crawlers as a matter of convention rather than enforcement.</p>
+<p><code>llms.txt</code> is a map for AI clients. It lists a small set of important pages with a one-line note on each. It does not grant or deny access. It is a pointer file, written in Markdown, read by clients that choose to fetch it.</p>
+<p>Put in one line: <code>robots.txt</code> answers &quot;may I crawl this?&quot;, <code>llms.txt</code> answers &quot;what is worth reading here?&quot;.</p>
+<h2 id="what-robotstxt-controls">What robots.txt controls</h2>
+<p>A <code>robots.txt</code> file is read from the site root and applies to the whole host. The parts that matter for AI traffic:</p>
+<ul><li><strong>User-agent groups.</strong> A group for <code>*</code> applies to everything not named separately. Named groups override the wildcard for that agent.</li><li><strong>Allow and Disallow paths.</strong> Prefix matching, with <code>*</code> and <code>$</code> for wildcards in most implementations.</li><li><strong>Crawl-delay.</strong> Supported by some crawlers, ignored by others. Do not rely on it for load control; use rate limits at the edge.</li><li><strong>Sitemap.</strong> An absolute URL to the sitemap. One line, no group needed.</li></ul>
+<p>A block in <code>robots.txt</code> is a request. A crawler that ignores it will still fetch the page, and a firewall that blocks the crawler makes the file irrelevant. This is why <code>robots.txt</code> is a policy statement, not a security control.</p>
+<h2 id="what-llmstxt-provides">What llms.txt provides</h2>
+<p><code>llms.txt</code> is a curated list. It has no permission semantics. A few practical consequences follow:</p>
+<ul><li><strong>It can point at a blocked page.</strong> The link still appears; the fetch still fails. Nothing in the file changes the crawler's rules.</li><li><strong>It can list a page a crawler cannot parse.</strong> A link to a JavaScript-only page gives a client a URL that returns an empty shell. The file is correct and the result is still useless.</li><li><strong>It is not read by search engines for ranking.</strong> It is read by AI clients and tools that choose to look for it.</li><li><strong>It has no standard enforcement.</strong> There is no validator that every client agrees on, which is why a checker and a link test are worth running.</li></ul>
+<p>The value of the file is selection and context. It tells a client which pages matter and what each one contains. That is a different job from permission.</p>
+<h2 id="where-they-touch">Where they touch</h2>
+<p>The two files do overlap in one place: discovery. <code>robots.txt</code> points at the sitemap. The sitemap lists every canonical URL. <code>llms.txt</code> picks the handful that deserve a note. A healthy site has all three, each doing its part:</p>
+<ol><li><code>robots.txt</code> states the crawl policy and names the sitemap.</li><li>The sitemap lists canonical URLs with <code>lastmod</code> dates.</li><li><code>llms.txt</code> gives the short, annotated entry points.</li></ol>
+<p>The other overlap is policy. If you decide to block a crawler for training but allow it for search, the decision belongs in <code>robots.txt</code> and possibly at the firewall. It does not belong in <code>llms.txt</code>, and a line there will not enforce anything.</p>
+<h2 id="mistakes-that-come-from-mixing-them">Mistakes that come from mixing them</h2>
+<p>These are the ones that show up in real audits:</p>
+<ul><li><strong><code>Disallow</code> lines inside <code>llms.txt</code>.</strong> They do nothing. A client that reads <code>llms.txt</code> is not looking for crawl rules there.</li><li><strong>A note in <code>robots.txt</code> that points to <code>llms.txt</code> as if it were a rule.</strong> A comment is fine, but the crawler will not act on it.</li><li><strong>Blocking in <code>robots.txt</code> and expecting the pages to disappear from summaries.</strong> Some clients respect the block; others already have the content. The block changes future crawling, not past copies.</li><li><strong>Allowing everything in <code>robots.txt</code> and assuming that is enough for agents.</strong> It is not. Access also depends on the firewall, and readability depends on the markup.</li><li><strong>Using <code>llms.txt</code> as a sitemap.</strong> A file with every URL and no notes is harder to use than the sitemap and duplicates maintenance.</li><li><strong>Forgetting the sitemap line.</strong> The most common omission in a small <code>robots.txt</code>. It costs one line and helps every crawler.</li></ul>
+<h2 id="a-correct-pair-for-one-site">A correct pair for one site</h2>
+<p>Here is a pair that agrees with itself. The policy allows AI crawlers, the sitemap is declared, and <code>llms.txt</code> lists the pages a client should open first.</p>
+<pre><code class="language-text">User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /search
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+Sitemap: https://example.com/sitemap.xml</code></pre>
+<pre><code class="language-text"># Example Docs
+
+&gt; Documentation for a hosted search API with SDKs and a REST endpoint.
+
+## Start
+
+- [Quickstart](https://example.com/docs/quickstart): index a first collection and run a query.
+- [API reference](https://example.com/docs/api): endpoints, auth and errors.
+
+## Product
+
+- [Pricing](https://example.com/pricing): plans and query limits.
+- [Status](https://example.com/status): current service state.</code></pre>
+<p>Notice what is missing: no <code>Disallow</code> in <code>llms.txt</code>, no note about AI training in <code>robots.txt</code>, and no page in <code>llms.txt</code> that <code>robots.txt</code> blocks. That consistency is the point. A client that reads both files gets one story.</p>
+<h2 id="how-to-do-it-with-robotstxt-generator">How to do it with robots.txt generator</h2>
+<p>The <a href="https://tools.codered-engine.workers.dev/robots-txt-generator">robots.txt generator</a> builds the rule file from the crawlers and paths you choose, so the syntax is right before you deploy it.</p>
+<ol><li>Open the generator and add the user-agent groups. Start with <code>*</code>, then add the AI crawlers you want to treat differently.</li><li>Add the paths to block, one prefix per line. Keep the list short and specific.</li><li>Add the sitemap URL.</li><li>Generate the file, save it as <code>robots.txt</code> and deploy it at the root.</li><li>Fetch <code>https://your-site/robots.txt</code> and confirm the response is <code>text/plain</code> and the rules are the ones you meant.</li></ol>
+<p>Then write the <code>llms.txt</code> file separately, from the same page list that builds the sitemap. The format and the server details are in <a href="/llms-txt-guide/">llms.txt: a practical guide for site owners</a>, and the cases that go wrong are in <a href="/llms-txt-mistakes/">Common llms.txt mistakes and how to fix them</a>.</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="does-llmstxt-override-robotstxt">Does llms.txt override robots.txt?</h3>
+<p>No. <code>llms.txt</code> has no permission semantics. If <code>robots.txt</code> disallows a path, or a firewall blocks the crawler, a link in <code>llms.txt</code> does not change that.</p>
+<h3 id="do-i-need-both-files">Do I need both files?</h3>
+<p>Yes, if you want both jobs done. <code>robots.txt</code> is the crawl policy that every crawler looks for. <code>llms.txt</code> is the curated map that AI clients may use. One does not replace the other.</p>
+<h3 id="can-i-block-ai-training-but-still-be-readable-to-ai-search">Can I block AI training but still be readable to AI search?</h3>
+<p>Sometimes, by naming the crawlers in <code>robots.txt</code> and adding firewall rules for the ones you want to stop. The result depends on which crawler each product uses, and some products share a crawler for search and training. Test each user agent separately before you publish the policy.</p>
+</article>
+<section class="hire-block" data-offer="audit">
+<p>If the question on this page is your own site, the AI readiness audit answers it with a measurement: eleven checks on up to ten pages, a score out of 100, the evidence behind every finding and a fix list in the order to work through it. It costs $149 once, the report arrives within 24 hours, and every check reads a public page, so no login changes hands.</p>
+<p class="hire-more"><a class="hire-link" href="https://hire.codered-engine.workers.dev/" rel="noopener">The AI readiness audit for one site, $149</a></p>
+</section>
+
+<p class="score-note">Run the same checks on your own site: <a href="https://freetools.codered-engine.workers.dev/score">the free AI-readiness score</a> reads one URL and returns a number out of 100, with one line of evidence per check and no signup.</p>
+<div class="notice"><strong>Check it with:</strong> <a href="https://tools.codered-engine.workers.dev/robots-txt-generator" rel="noopener">robots.txt generator</a>. Form that builds a robots.txt with AI crawler rules.</div>
+<p class="meta hub-link">Prices, one real example and the honest limit: <a href="/website-audit-tools">the free website audit tools</a>.</p>
+
+<p class="meta">Where to go next: the <a href="https://hire.codered-engine.workers.dev/">$149 audit for one site</a>, <a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> for uptime and change monitoring, or the <a href="https://data.codered-engine.workers.dev/">Data API</a> for the index as JSON.</p>
+
+<p class="leaderboard-line">The leaderboard measured 60 well-known developer sites with eleven AI-readiness checks on 13 December 2026 — 56 got a score, the mean was 53.9 out of 100, and every row carries the time it was measured: <a href="https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard" rel="noopener">the AI readiness leaderboard</a>.</p>
+<aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">If you want this checked for you</h2>
+<p>Three dated checks of public sites sit on our proof page: <a href="https://audit-api.codered-engine.workers.dev/proof" rel="noopener">audit-api.codered-engine.workers.dev/proof</a>. Those sites are not customers, and every number there is the audit's own output.</p>
+<p>For your own site we write the same eleven checks by hand: a score out of 100, every finding with its evidence, and the fixes ordered by the points they win back. It costs $149 once, and the report arrives within 24 hours.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="https://audit-api.codered-engine.workers.dev/pricing" rel="noopener">See the $149 audit and what the report includes</a></p>
+<p class="audit-cta-free">Not ready to pay? <a href="https://tools.codered-engine.workers.dev/scan" rel="noopener">The free self-check</a> reads one page and names each check.</p>
+</aside>
+<section class="block"><h2>Keep reading</h2><ul class="product-list"><li><a href="/llms-txt-guide/">llms.txt: a practical guide for site owners</a><p>What llms.txt is, where it goes, what belongs in it and how to keep it correct. Includes a worked example and a validation step. <span class="tag">llms.txt</span></p></li><li><a href="/llms-txt-mistakes/">Common llms.txt mistakes and how to fix them</a><p>Wrong media type, missing links, absolute paths that 404, a stale file and a file that repeats the sitemap. Each one is easy to check. <span class="tag">llms.txt</span></p></li></ul></section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols"><div><h2>Apify Actors</h2><ul><li><a href="https://actorlanding.codered-engine.workers.dev/en/agentready-audit">AgentReady Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/site-health-audit">Site Health Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor">Website Uptime Monitor</a></li><li><a href="https://apify.com/codered_engine/email-auth-drift-monitor">DMARC Monitor</a></li><li><a href="https://apify.com/codered_engine/status-page-watch">Status Page Monitor</a></li><li><a href="https://apify.com/codered_engine/api-contract-drift-monitor">API Contract Drift Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/policy-change-watch">Policy Change Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/seo-regression-watch">SEO Regression Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/sitemap-broken-link-checker">Sitemap Broken Link Checker</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/feed-watch">Feed Watch</a></li></ul></div><div><h2>API and MCP</h2><ul><li><a href="https://audit-api.codered-engine.workers.dev/">AgentReady Audit API</a></li><li><a href="https://data.codered-engine.workers.dev/">Codered Data API</a></li><li><a href="https://agentready-mcp.codered-engine.workers.dev/mcp">AgentReady MCP server</a></li></ul></div><div><h2>Free tools</h2><ul><li><a href="https://freetools.codered-engine.workers.dev/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker">AI crawler robots checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/security-headers-grader">Security headers grader</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/sitemap-checker">Sitemap checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker">ChatGPT visibility checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker">Sitemap and schema checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker">AI agent task checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-readability-checker">AI readability checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/score">AI readiness score</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare">Competitor AI readiness compare</a></li><li><a href="https://tools.codered-engine.workers.dev/robots-txt-generator">robots.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/llms-txt-generator">llms.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/json-ld-generator">JSON-LD generator</a></li><li><a href="https://tools.codered-engine.workers.dev/security-headers">Security headers builder</a></li><li><a href="https://tools.codered-engine.workers.dev/sitemap-checker">Sitemap checker</a></li><li><a href="https://tools.codered-engine.workers.dev/mcp-checker">MCP checker</a></li><li><a href="https://tools.codered-engine.workers.dev/feed-preview">Feed preview</a></li><li><a href="https://tools.codered-engine.workers.dev/uptime-badge">Uptime badge</a></li><li><a href="https://tools.codered-engine.workers.dev/agent-readiness">Agent readiness checker</a></li><li><a href="https://agentready.codered-engine.workers.dev/">AgentReady site</a></li></ul></div><div><h2>Monitoring</h2><ul><li><a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a></li></ul></div></div>
+    <p>No ads. No tracking. No cookies. No newsletter.</p>
+    <p>CodeRed Engineering builds agent-facing audit tools. <a href="/ai.txt">ai.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/rss.xml">RSS</a></p>
+  </div>
+</footer>
+</body>
+</html>

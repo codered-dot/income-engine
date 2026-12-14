@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>robots.txt generator for AI crawlers: block GPTBot, keep search | Free AI checks</title>
+<meta name="description" content="Write a robots.txt for AI crawlers: tick the bots to allow, keep search answers open while training is blocked, and copy the file. Plus an llms.txt start. Free, no account.">
+<link rel="canonical" href="https://freetools.codered-engine.workers.dev/tools/ai-crawler-policy-generator">
+
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free AI checks by CodeRed Engine">
+<meta property="og:title" content="robots.txt generator for AI crawlers">
+<meta property="og:description" content="Write a robots.txt for AI crawlers: tick the bots to allow, keep search answers open while training is blocked, and copy the file. Plus an llms.txt start. Free, no account.">
+<meta property="og:url" content="https://freetools.codered-engine.workers.dev/tools/ai-crawler-policy-generator">
+<meta property="og:image" content="https://freetools.codered-engine.workers.dev/og/tools/ai-crawler-policy-generator.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://freetools.codered-engine.workers.dev/og/tools/ai-crawler-policy-generator.png">
+<meta name="twitter:title" content="robots.txt generator for AI crawlers">
+<meta name="twitter:description" content="Write a robots.txt for AI crawlers: tick the bots to allow, keep search answers open while training is blocked, and copy the file. Plus an llms.txt start. Free, no account.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#080b12;--panel:#111826;--panel2:#0d1421;--line:#1e2a3d;--text:#e9effb;--muted:#93a4c2;--accent:#5b83ff;--pass:#3ddc84;--warn:#ffb020;--fail:#ff5d5d;--radius:14px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:#9db4ff;text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:1000px;margin:0 auto;padding:0 20px}
+header.site{border-bottom:1px solid var(--line);background:rgba(8,11,18,.9);position:sticky;top:0;z-index:10;backdrop-filter:blur(8px)}
+header.site .wrap{display:flex;align-items:center;gap:18px;min-height:60px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text);font-size:15px}
+.brand span{color:var(--accent)}
+header.site nav{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap;font-size:14px}
+header.site nav a{color:var(--muted)}
+header.site nav a:hover{color:var(--text)}
+main{padding:34px 0 60px;min-height:60vh}
+h1{font-size:clamp(26px,4.4vw,40px);line-height:1.15;letter-spacing:-.02em;margin:6px 0 14px}
+h2{font-size:clamp(20px,2.6vw,26px);line-height:1.25;margin:34px 0 10px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0}
+p{margin:0 0 14px}
+.lead{font-size:18px;color:#cfd9ec}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--accent);font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.grid{display:grid;gap:14px}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.three{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.hero{padding:14px 0 6px}
+.hero p{max-width:62ch}
+form.checkform{margin:22px 0 8px}
+form.checkform label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+form.checkform .row{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text],input[type=url],input[type=password]{flex:1 1 260px;min-width:0;background:#0c1320;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:13px 14px;font-size:16px}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+button,.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:13px 20px;font-size:15px;font-weight:650;cursor:pointer}
+button:hover,.btn:hover{background:#4a72f0;text-decoration:none}
+.btn.secondary{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.secondary:hover{background:#162034}
+.btn.small{padding:9px 14px;font-size:14px}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+.notice{border-left:3px solid var(--warn);background:#1a1508;color:#ffd88a;padding:12px 14px;border-radius:8px;margin:16px 0}
+.notice.error{border-color:var(--fail);background:#1d0f10;color:#ffc3c3}
+.scorebar{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:22px 0 8px}
+.scorenum{font-size:64px;line-height:1;font-weight:800;letter-spacing:-.04em}
+.scorenum small{font-size:20px;color:var(--muted);font-weight:600}
+.grade{font-size:20px;font-weight:700;border:2px solid var(--line);border-radius:999px;width:52px;height:52px;display:grid;place-items:center}
+.grade.pass{border-color:var(--pass);color:var(--pass)}
+.grade.warn{border-color:var(--warn);color:var(--warn)}
+.grade.fail{border-color:var(--fail);color:var(--fail)}
+.meter{height:8px;background:#1a2333;border-radius:999px;overflow:hidden;margin:10px 0 18px}
+.meter i{display:block;height:100%;background:var(--accent)}
+.badge{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.pass{color:var(--pass);border-color:#1d5a3a;background:#0e2018}
+.badge.warn{color:var(--warn);border-color:#5c4512;background:#1f1808}
+.badge.fail{color:var(--fail);border-color:#5e2020;background:#200e0e}
+.check{padding:18px 20px}
+.check header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.check header .pts{margin-left:auto;font-size:13px;color:var(--muted)}
+.findings{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.findings li{display:flex;gap:10px;font-size:14px;line-height:1.5}
+.mark{flex:0 0 18px;font-weight:800;line-height:1.5}
+.mark.ok{color:var(--pass)}
+.mark.no{color:var(--fail)}
+.findings code{background:#0a1120;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12.5px;word-break:break-word}
+.fix{color:#ffd88a}
+.checks{display:grid;gap:14px;margin:22px 0}
+pre{background:#070c16;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.55;margin:0 0 8px}
+pre code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+.caption{font-size:12.5px;color:var(--muted);margin:0 0 6px}
+.cta{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,#141d31,#0f1626);border:1px solid #26365a;border-radius:var(--radius);padding:22px;margin:32px 0}
+.cta h2{margin:0 0 6px;font-size:20px}
+.cta p{margin:0;color:#c9d5ea;max-width:60ch;font-size:14.5px}
+.cta .price{color:var(--muted);font-size:13px;margin-top:6px}
+ul.plain{margin:0 0 14px;padding-left:20px}
+ul.plain li{margin-bottom:6px}
+ol.steps{padding-left:22px;margin:0 0 14px}
+ol.steps li{margin-bottom:8px}
+.toolcard{display:flex;flex-direction:column;gap:6px}
+.toolcard h3 a{color:var(--text)}
+.toollist{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.linklist{columns:2;column-gap:26px;font-size:14.5px;list-style:none;padding:0;margin:10px 0}
+.linklist li{margin-bottom:9px;break-inside:avoid}
+@media (max-width:640px){.linklist{columns:1}}
+.example{border:1px dashed #2b3a56;border-radius:var(--radius);padding:20px;background:var(--panel2);margin:26px 0}
+.example .check{margin-top:14px;background:var(--panel)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+details summary{cursor:pointer;font-weight:650}
+details p{margin:10px 0 0;color:#c9d5ea}
+footer.site{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13.5px}
+footer.site .cols{display:flex;gap:34px;flex-wrap:wrap;justify-content:space-between}
+footer.site a{color:#a9b8d4}
+footer.site ul{list-style:none;padding:0;margin:6px 0 0}
+footer.site li{margin-bottom:5px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.statgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:20px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat b{display:block;font-size:28px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted)}
+.crumbs{font-size:13px;color:var(--muted);margin-bottom:10px}
+.crumbs a{color:var(--muted)}
+.share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0}
+.share input{font-size:13.5px;padding:10px 12px;background:#0c1320;border:1px solid var(--line);border-radius:8px;color:var(--text);flex:1 1 320px}
+.policyform h2{margin-top:30px}
+.policyagents{list-style:none;padding:0;margin:16px 0;display:grid;gap:10px}
+.policyagents li{padding:14px 16px}
+.checkline{display:flex;gap:9px;align-items:flex-start;font-size:15px;cursor:pointer}
+.checkline input{margin-top:4px;flex:0 0 auto}
+.policyfield{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+.policyfield input{width:100%;margin-top:6px}
+.copied{background:#1d5a3a}
+.scorelist{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}
+.scorerow{display:flex;gap:10px;align-items:baseline;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.scorerow .badge{flex:0 0 auto}
+.scorerow-main{flex:1 1 auto;line-height:1.5}
+.scorerow-pts{white-space:nowrap;flex:0 0 auto}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:10px;top:8px;background:#fff;color:#000;padding:8px 12px;position:fixed;z-index:99;border-radius:6px}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"AI crawler policy generator","url":"https://freetools.codered-engine.workers.dev/tools/ai-crawler-policy-generator","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Writes a robots.txt section for the AI crawlers you allow, with per-agent rules, and the start of an llms.txt."},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://freetools.codered-engine.workers.dev/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://freetools.codered-engine.workers.dev/tools"},{"@type":"ListItem","position":3,"name":"AI crawler policy generator","item":"https://freetools.codered-engine.workers.dev/tools/ai-crawler-policy-generator"}]}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="/">Free AI checks <span>by CodeRed Engine</span></a>
+<nav aria-label="Main">
+<a href="/tools">Tools</a>
+<a href="/guides">Guides</a>
+<a href="/api">Developer API</a>
+<a href="/de/">Deutsch</a>
+<a href="https://apify.com/codered_engine" rel="noopener">Apify tools</a>
+</nav></div></header>
+<main id="main"><div class="wrap"><div class="crumbs"><a href="/">Home</a> / <a href="/tools">Tools</a> / AI crawler policy generator</div>
+<p class="eyebrow">Generator</p>
+<h1>robots.txt for AI crawlers, written from your choices</h1>
+<p class="lead">Tick the crawlers you allow. Keep search answers open while you block training. The page then writes the robots.txt groups and the start of an llms.txt, ready to copy. Every line comes from a rule in code, never from a model.</p>
+<p>The checkers tell you that a bot is blocked. This page writes the fix: one line per bot, in the exact shape a crawler reads, so a site can block GPTBot and still appear in ChatGPT search.</p>
+<form class="policyform" method="get" action="/tools/ai-crawler-policy-generator">
+<input type="hidden" name="go" value="1">
+<h2>1. Crawlers to allow</h2>
+<p class="small muted">The ten user agents this site checks. Each one has a purpose and a link to the live check.</p>
+<ul class="policyagents"><li class="card">
+<label class="checkline"><input type="checkbox" name="a" value="GPTBot">
+<span><strong>GPTBot</strong> <span class="muted small">OpenAI, training</span></span></label>
+<p class="small muted" style="margin:6px 0 0">Reads pages for OpenAI model training. <a href="/tools/chatgpt-visibility-checker">Check it with ChatGPT</a></p>
+</li>
+<li class="card">
+<label class="checkline"><input type="checkbox" name="a" value="OAI-SearchBot" checked>
+<span><strong>OAI-SearchBot</strong> <span class="muted small">OpenAI, search</span></span></label>
+<p class="small muted" style="margin:6px 0 0">Builds the index behind ChatGPT search answers. <a href="/tools/chatgpt-visibility-checker">Check it with ChatGPT</a></p>
+</li>
+<li class="card">
+<label class="checkline"><input type="checkbox" name="a" value="ChatGPT-User" checked>
+<span><strong>ChatGPT-User</strong> <span class="muted small">OpenAI, search</span></span></label>
+<p class="small muted" style="margin:6px 0 0">Opens a page when a ChatGPT user asks about it. <a href="/tools/chatgpt-visibility-checker">Check it with ChatGPT</a></p>
+</li>
+<li class="card">
+<label class="checkline"><input type="checkbox" name="a" value="ClaudeBot">
+<span><strong>ClaudeBot</strong> <span class="muted small">Anthropic, training</span></span></label>
+<p class="small muted" style="margin:6px 0 0">Reads pages for Claude training data. <a href="/tools/robots-ai-checker">Check it live</a></p>
+</li>
+<li class="card">
+<label class="checkline"><input type="checkbox" name="a" value="PerplexityBot" checked>
+<span><strong>PerplexityBot</strong> <span class="muted small">Perplexity, search</span></span></label>
+<p class="small muted" style="margin:6px 0 0">Builds the Perplexity answer index. <a href="/tools/robots-ai-checker">Check it live</a></p>
+</li>
+<li class="card">
+<label class="checkline"><input type="checkbox" name="a" value="Google-Extended">
+<span><strong>Google-Extended</strong> <span class="muted small">Google, training</span></span></label>
+<p class="small muted" style="margin:6px 0 0">Controls Gemini and Vertex AI training use. It does not change Google Search. <a href="/tools/robots-ai-checker">Check it live</a></p>
+</li>
+<li class="card">
+<label class="checkline"><input type="checkbox" name="a" value="CCBot">
+<span><strong>CCBot</strong> <span class="muted small">Common Crawl, training</span></span></label>
+<p class="small muted" style="margin:6px 0 0">Feeds the public Common Crawl corpus, which many models train on. <a href="/tools/robots-ai-checker">Check it live</a></p>
+</li>
+<li class="card">
+<label class="checkline"><input type="checkbox" name="a" value="Bytespider" checked disabled>
+<span><strong>Bytespider</strong> <span class="muted small">ByteDance, both</span></span></label>
+<p class="small muted" style="margin:6px 0 0">Fetches pages for ByteDance search and for its models. <a href="/tools/robots-ai-checker">Check it live</a> <span style="color:var(--warn)">Stays open: search visibility is on.</span></p>
+</li>
+<li class="card">
+<label class="checkline"><input type="checkbox" name="a" value="Amazonbot" checked>
+<span><strong>Amazonbot</strong> <span class="muted small">Amazon, search</span></span></label>
+<p class="small muted" style="margin:6px 0 0">Fetches pages for Amazon search answers and Alexa. <a href="/tools/robots-ai-checker">Check it live</a></p>
+</li>
+<li class="card">
+<label class="checkline"><input type="checkbox" name="a" value="Applebot-Extended">
+<span><strong>Applebot-Extended</strong> <span class="muted small">Apple, training</span></span></label>
+<p class="small muted" style="margin:6px 0 0">The training control for Apple Intelligence. Applebot itself stays on for Search and Siri. <a href="/tools/robots-ai-checker">Check it live</a></p>
+</li></ul>
+<h2>2. Search visibility</h2>
+<label class="checkline"><input type="checkbox" name="search" value="1" checked> Keep search visibility while training is blocked</label>
+<p class="small muted" style="margin:8px 0 0">On: a crawler that feeds answers stays allowed even when its box is clear. A crawler that only trains models stays blocked.</p>
+<h2>3. Sitemap and site name (optional)</h2>
+<label class="policyfield">Sitemap URL
+<input type="url" name="sitemap" value="" placeholder="https://example.com/sitemap.xml">
+</label>
+<label class="policyfield">Site name for llms.txt
+<input type="text" name="name" value="" placeholder="Acme">
+</label>
+<p style="margin:20px 0 0"><button type="submit">Write the files</button></p>
+</form>
+
+<h2>Your robots.txt section</h2>
+<p class="small muted">5 allowed, 5 blocked. Paste it into the robots.txt you already have, keep the lines that close private paths, and keep one Sitemap: line.</p>
+<pre id="robots-out"><code># AI crawler policy. The rules below are what crawlers read; the comments are for people.
+# Generated by a rule table, not by a model.
+# https://freetools.codered-engine.workers.dev/tools/ai-crawler-policy-generator
+# Add these groups to the robots.txt you already have. Keep the lines that close
+# private paths, and keep one Sitemap: line.
+
+# Every crawler not named below stays open.
+User-agent: *
+Allow: /
+
+# GPTBot (OpenAI), training crawler: blocked here.
+User-agent: GPTBot
+Disallow: /
+
+# OAI-SearchBot (OpenAI), search crawler: allowed here.
+User-agent: OAI-SearchBot
+Allow: /
+
+# ChatGPT-User (OpenAI), search crawler: allowed here.
+User-agent: ChatGPT-User
+Allow: /
+
+# ClaudeBot (Anthropic), training crawler: blocked here.
+User-agent: ClaudeBot
+Disallow: /
+
+# PerplexityBot (Perplexity), search crawler: allowed here.
+User-agent: PerplexityBot
+Allow: /
+
+# Google-Extended (Google), training crawler: blocked here.
+User-agent: Google-Extended
+Disallow: /
+
+# CCBot (Common Crawl), training crawler: blocked here.
+User-agent: CCBot
+Disallow: /
+
+# Bytespider (ByteDance), search and training crawler: allowed here.
+User-agent: Bytespider
+Allow: /
+
+# Amazonbot (Amazon), search crawler: allowed here.
+User-agent: Amazonbot
+Allow: /
+
+# Applebot-Extended (Apple), training crawler: blocked here.
+User-agent: Applebot-Extended
+Disallow: /
+</code></pre>
+<p><button type="button" class="btn small" data-copy="robots-out" data-label="Copy robots.txt">Copy robots.txt</button></p>
+<h2>Your llms.txt start</h2>
+<p class="small muted">Replace example.com with your address, then add the three or four pages that answer your readers' questions. Keep one link per line.</p>
+<pre id="llms-out"><code># Your site name
+
+&gt; One sentence on what the site is, who it is for, and what a reader can do here.
+
+## Start here
+- [Homepage](https://example.com/): the page a reader should open first
+</code></pre>
+<p><button type="button" class="btn small" data-copy="llms-out" data-label="Copy llms.txt">Copy llms.txt</button></p>
+<h2>What the file says</h2>
+<div class="card" style="overflow:auto;padding:0">
+<table><thead><tr><th>Crawler</th><th>Purpose</th><th>In this file</th><th>Why</th></tr></thead><tbody>
+<tr><td>GPTBot</td><td class="small muted">OpenAI, training</td><td>Blocked</td><td class="small muted">Blocked: training crawler, not ticked.</td></tr>
+<tr><td>OAI-SearchBot</td><td class="small muted">OpenAI, search</td><td>Allowed</td><td class="small muted">Allowed: you ticked it.</td></tr>
+<tr><td>ChatGPT-User</td><td class="small muted">OpenAI, search</td><td>Allowed</td><td class="small muted">Allowed: you ticked it.</td></tr>
+<tr><td>ClaudeBot</td><td class="small muted">Anthropic, training</td><td>Blocked</td><td class="small muted">Blocked: training crawler, not ticked.</td></tr>
+<tr><td>PerplexityBot</td><td class="small muted">Perplexity, search</td><td>Allowed</td><td class="small muted">Allowed: you ticked it.</td></tr>
+<tr><td>Google-Extended</td><td class="small muted">Google, training</td><td>Blocked</td><td class="small muted">Blocked: training crawler, not ticked.</td></tr>
+<tr><td>CCBot</td><td class="small muted">Common Crawl, training</td><td>Blocked</td><td class="small muted">Blocked: training crawler, not ticked.</td></tr>
+<tr><td>Bytespider</td><td class="small muted">ByteDance, both</td><td>Allowed</td><td class="small muted">Allowed: search visibility is on, so a search crawler stays open.</td></tr>
+<tr><td>Amazonbot</td><td class="small muted">Amazon, search</td><td>Allowed</td><td class="small muted">Allowed: you ticked it.</td></tr>
+<tr><td>Applebot-Extended</td><td class="small muted">Apple, training</td><td>Blocked</td><td class="small muted">Blocked: training crawler, not ticked.</td></tr>
+</tbody></table>
+</div>
+<h2>How the page decides</h2>
+<p>Each bot has one purpose: search, training, or both. A tick writes <code>User-agent: &lt;bot&gt;</code> with <code>Allow: /</code>. A clear box writes <code>Disallow: /</code> under that bot's own name, never as one wildcard line that takes search with it. With search visibility on, a bot whose job is search stays allowed even when its box is clear. The wildcard group stays open, so Googlebot, Bingbot and every bot not on this list keep working.</p>
+<h2>Why there is no ai.txt</h2>
+<p>ai.txt is a proposal, not a standard: no major AI crawler documents reading it, and the name covers more than one format, so robots.txt is the file to write.</p>
+<h2>Check the live file</h2>
+<ul class="plain">
+<li><a href="/tools/robots-ai-checker">robots.txt AI crawler checker</a> <span class="muted small">— reads your live file and names the line that blocks a bot.</span></li>
+<li><a href="/tools/chatgpt-visibility-checker">ChatGPT visibility checker</a> <span class="muted small">— GPTBot, OAI-SearchBot and ChatGPT-User, plus llms.txt and the text on the page.</span></li>
+<li><a href="/tools/llms-txt-checker">llms.txt checker</a> <span class="muted small">— does the new llms.txt parse, and what is missing.</span></li>
+</ul>
+<p class="small muted">The two checkers read seven of the ten bots. Bytespider, Amazonbot and Applebot-Extended are not in them yet; the groups still apply to them, because robots.txt matches a bot by name.</p>
+<section class="card" id="next-step" style="margin:34px 0">
+<h2 style="margin:0 0 10px;font-size:21px">Want this for every page, in your own tools?</h2>
+<p style="margin:0 0 12px;max-width:68ch">This free check reads one domain. The AI Readiness Index holds the same kind of scored data for 300 sites, as JSON. A free key is 100 calls a day, 20 bulk pulls and 10 domains per compare. Pro is $19 a month: 10,000 calls a month, 25 domains per compare and every recorded day of change history.</p>
+
+<p style="margin:12px 0 14px"><a class="btn small" href="/go/free?p=tool-ai-crawler-policy-generator">Get a free key</a> <a class="btn secondary small" href="/go/pro?p=tool-ai-crawler-policy-generator">See what Pro adds</a></p>
+<p class="small muted" style="margin:0">Need a deep audit once instead? <a href="/go/agentready-audit?p=tool-ai-crawler-policy-generator" rel="sponsored noopener">Agent Ready Audit</a> on Apify, from $0.05 per run.</p>
+</section>
+<p class="small muted"><a href="/tools">All free checks</a> · <a href="/guides">All guides</a> · <a href="/leaderboard">AI readiness leaderboard</a></p>
+<script>
+document.querySelectorAll("[data-copy]").forEach(function (button) {
+  button.addEventListener("click", function () {
+    var box = document.getElementById(button.getAttribute("data-copy"));
+    if (!box) return;
+    var done = function (text) {
+      button.textContent = text;
+      button.classList.add("copied");
+      setTimeout(function () {
+        button.classList.remove("copied");
+        button.textContent = button.getAttribute("data-label");
+      }, 1800);
+    };
+    // A browser may refuse the clipboard. Select the block instead, so the
+    // reader can copy it with the keyboard and the button still answers.
+    var pick = function () {
+      var range = document.createRange();
+      range.selectNodeContents(box);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      done("Press Ctrl+C");
+    };
+    if (!navigator.clipboard || !navigator.clipboard.writeText) { pick(); return; }
+    navigator.clipboard.writeText(box.textContent).then(function () { done("Copied"); }, pick);
+  });
+});
+</script></div></main>
+<footer class="site"><div class="wrap cols">
+<div>
+<strong style="color:#cfd9ec">Free AI readiness checks</strong>
+<p class="small" style="margin:6px 0 0;max-width:34ch">Five checks that run here, free, in about two seconds. Deep audits are on Apify.</p>
+</div>
+<div><span class="small">Free tools</span><ul><li><a href="/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="/tools/robots-ai-checker">robots.txt AI crawler checker</a></li><li><a href="/tools/security-headers-grader">Security headers grader</a></li><li><a href="/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="/tools/sitemap-checker">XML sitemap checker</a></li></ul></div>
+<div><span class="small">Site</span><ul>
+<li><a href="/r">Recent saved checks</a></li>
+<li><a href="/for">By platform</a></li>
+<li><a href="/guides">All guides</a></li>
+<li><a href="/de/">Guides in German</a></li>
+<li><a href="/sitemap.xml">sitemap.xml</a></li>
+<li><a href="/llms.txt">llms.txt</a></li>
+<li><a href="/robots.txt">robots.txt</a></li>
+</ul></div>
+<div><span class="small">CodeRed Engine</span><ul>
+<li><a href="https://apify.com/codered_engine" rel="noopener">Apify profile</a></li>
+<li><a href="https://agentready.codered-engine.workers.dev" rel="noopener">Agent Ready Audit site</a></li>
+</ul></div>
+</div></footer>
+</body>
+</html>

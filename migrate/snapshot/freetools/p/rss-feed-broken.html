@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RSS feed broken? Check these five things | Free AI checks</title>
+<meta name="description" content="An RSS feed that stopped updating, returns HTML or fails validation breaks every reader and every agent that watches it. Here is the fix order.">
+<link rel="canonical" href="https://freetools.codered-engine.workers.dev/p/rss-feed-broken">
+
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free AI checks by CodeRed Engine">
+<meta property="og:title" content="RSS feed broken: five things to check">
+<meta property="og:description" content="An RSS feed that stopped updating, returns HTML or fails validation breaks every reader and every agent that watches it. Here is the fix order.">
+<meta property="og:url" content="https://freetools.codered-engine.workers.dev/p/rss-feed-broken">
+<meta property="og:image" content="https://freetools.codered-engine.workers.dev/og/p/rss-feed-broken.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://freetools.codered-engine.workers.dev/og/p/rss-feed-broken.png">
+<meta name="twitter:title" content="RSS feed broken: five things to check">
+<meta name="twitter:description" content="An RSS feed that stopped updating, returns HTML or fails validation breaks every reader and every agent that watches it. Here is the fix order.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#080b12;--panel:#111826;--panel2:#0d1421;--line:#1e2a3d;--text:#e9effb;--muted:#93a4c2;--accent:#5b83ff;--pass:#3ddc84;--warn:#ffb020;--fail:#ff5d5d;--radius:14px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:#9db4ff;text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:1000px;margin:0 auto;padding:0 20px}
+header.site{border-bottom:1px solid var(--line);background:rgba(8,11,18,.9);position:sticky;top:0;z-index:10;backdrop-filter:blur(8px)}
+header.site .wrap{display:flex;align-items:center;gap:18px;min-height:60px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text);font-size:15px}
+.brand span{color:var(--accent)}
+header.site nav{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap;font-size:14px}
+header.site nav a{color:var(--muted)}
+header.site nav a:hover{color:var(--text)}
+main{padding:34px 0 60px;min-height:60vh}
+h1{font-size:clamp(26px,4.4vw,40px);line-height:1.15;letter-spacing:-.02em;margin:6px 0 14px}
+h2{font-size:clamp(20px,2.6vw,26px);line-height:1.25;margin:34px 0 10px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0}
+p{margin:0 0 14px}
+.lead{font-size:18px;color:#cfd9ec}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--accent);font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.grid{display:grid;gap:14px}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.three{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.hero{padding:14px 0 6px}
+.hero p{max-width:62ch}
+form.checkform{margin:22px 0 8px}
+form.checkform label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+form.checkform .row{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text],input[type=url],input[type=password]{flex:1 1 260px;min-width:0;background:#0c1320;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:13px 14px;font-size:16px}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+button,.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:13px 20px;font-size:15px;font-weight:650;cursor:pointer}
+button:hover,.btn:hover{background:#4a72f0;text-decoration:none}
+.btn.secondary{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.secondary:hover{background:#162034}
+.btn.small{padding:9px 14px;font-size:14px}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+.notice{border-left:3px solid var(--warn);background:#1a1508;color:#ffd88a;padding:12px 14px;border-radius:8px;margin:16px 0}
+.notice.error{border-color:var(--fail);background:#1d0f10;color:#ffc3c3}
+.scorebar{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:22px 0 8px}
+.scorenum{font-size:64px;line-height:1;font-weight:800;letter-spacing:-.04em}
+.scorenum small{font-size:20px;color:var(--muted);font-weight:600}
+.grade{font-size:20px;font-weight:700;border:2px solid var(--line);border-radius:999px;width:52px;height:52px;display:grid;place-items:center}
+.grade.pass{border-color:var(--pass);color:var(--pass)}
+.grade.warn{border-color:var(--warn);color:var(--warn)}
+.grade.fail{border-color:var(--fail);color:var(--fail)}
+.meter{height:8px;background:#1a2333;border-radius:999px;overflow:hidden;margin:10px 0 18px}
+.meter i{display:block;height:100%;background:var(--accent)}
+.badge{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.pass{color:var(--pass);border-color:#1d5a3a;background:#0e2018}
+.badge.warn{color:var(--warn);border-color:#5c4512;background:#1f1808}
+.badge.fail{color:var(--fail);border-color:#5e2020;background:#200e0e}
+.check{padding:18px 20px}
+.check header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.check header .pts{margin-left:auto;font-size:13px;color:var(--muted)}
+.findings{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.findings li{display:flex;gap:10px;font-size:14px;line-height:1.5}
+.mark{flex:0 0 18px;font-weight:800;line-height:1.5}
+.mark.ok{color:var(--pass)}
+.mark.no{color:var(--fail)}
+.findings code{background:#0a1120;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12.5px;word-break:break-word}
+.fix{color:#ffd88a}
+.checks{display:grid;gap:14px;margin:22px 0}
+pre{background:#070c16;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.55;margin:0 0 8px}
+pre code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+.caption{font-size:12.5px;color:var(--muted);margin:0 0 6px}
+.cta{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,#141d31,#0f1626);border:1px solid #26365a;border-radius:var(--radius);padding:22px;margin:32px 0}
+.cta h2{margin:0 0 6px;font-size:20px}
+.cta p{margin:0;color:#c9d5ea;max-width:60ch;font-size:14.5px}
+.cta .price{color:var(--muted);font-size:13px;margin-top:6px}
+ul.plain{margin:0 0 14px;padding-left:20px}
+ul.plain li{margin-bottom:6px}
+ol.steps{padding-left:22px;margin:0 0 14px}
+ol.steps li{margin-bottom:8px}
+.toolcard{display:flex;flex-direction:column;gap:6px}
+.toolcard h3 a{color:var(--text)}
+.toollist{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.linklist{columns:2;column-gap:26px;font-size:14.5px;list-style:none;padding:0;margin:10px 0}
+.linklist li{margin-bottom:9px;break-inside:avoid}
+@media (max-width:640px){.linklist{columns:1}}
+.example{border:1px dashed #2b3a56;border-radius:var(--radius);padding:20px;background:var(--panel2);margin:26px 0}
+.example .check{margin-top:14px;background:var(--panel)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+details summary{cursor:pointer;font-weight:650}
+details p{margin:10px 0 0;color:#c9d5ea}
+footer.site{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13.5px}
+footer.site .cols{display:flex;gap:34px;flex-wrap:wrap;justify-content:space-between}
+footer.site a{color:#a9b8d4}
+footer.site ul{list-style:none;padding:0;margin:6px 0 0}
+footer.site li{margin-bottom:5px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.statgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:20px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat b{display:block;font-size:28px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted)}
+.crumbs{font-size:13px;color:var(--muted);margin-bottom:10px}
+.crumbs a{color:var(--muted)}
+.share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0}
+.share input{font-size:13.5px;padding:10px 12px;background:#0c1320;border:1px solid var(--line);border-radius:8px;color:var(--text);flex:1 1 320px}
+.policyform h2{margin-top:30px}
+.policyagents{list-style:none;padding:0;margin:16px 0;display:grid;gap:10px}
+.policyagents li{padding:14px 16px}
+.checkline{display:flex;gap:9px;align-items:flex-start;font-size:15px;cursor:pointer}
+.checkline input{margin-top:4px;flex:0 0 auto}
+.policyfield{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+.policyfield input{width:100%;margin-top:6px}
+.copied{background:#1d5a3a}
+.scorelist{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}
+.scorerow{display:flex;gap:10px;align-items:baseline;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.scorerow .badge{flex:0 0 auto}
+.scorerow-main{flex:1 1 auto;line-height:1.5}
+.scorerow-pts{white-space:nowrap;flex:0 0 auto}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:10px;top:8px;background:#fff;color:#000;padding:8px 12px;position:fixed;z-index:99;border-radius:6px}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"RSS feed broken: five things to check","description":"An RSS feed that stopped updating, returns HTML or fails validation breaks every reader and every agent that watches it. Here is the fix order.","inLanguage":"en","datePublished":"2026-12-01","dateModified":"2026-12-09","author":{"@type":"Organization","name":"CodeRed Engine","url":"https://apify.com/codered_engine"},"publisher":{"@type":"Organization","name":"CodeRed Engine","url":"https://apify.com/codered_engine","logo":{"@type":"ImageObject","url":"https://freetools.codered-engine.workers.dev/favicon.svg"}},"mainEntityOfPage":"https://freetools.codered-engine.workers.dev/p/rss-feed-broken"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://freetools.codered-engine.workers.dev/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://freetools.codered-engine.workers.dev/guides"},{"@type":"ListItem","position":3,"name":"RSS feed broken: five things to check","item":"https://freetools.codered-engine.workers.dev/p/rss-feed-broken"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does my feed show old items only?","acceptedAnswer":{"@type":"Answer","text":"Usually a CDN cache or a generator that writes the file only when a full build runs. Check the lastBuildDate and the cache headers on the feed URL."}},{"@type":"Question","name":"Do AI agents read RSS feeds?","acceptedAnswer":{"@type":"Answer","text":"Some do, especially for news and changelogs. A feed is one of the cheapest machine-readable signals a site can publish, next to the sitemap."}},{"@type":"Question","name":"Is an Atom feed better than RSS?","acceptedAnswer":{"@type":"Answer","text":"Atom is stricter and easier to parse correctly. RSS 2.0 is more widely supported. Either works if the dates and IDs are stable."}}]}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="/">Free AI checks <span>by CodeRed Engine</span></a>
+<nav aria-label="Main">
+<a href="/tools">Tools</a>
+<a href="/guides">Guides</a>
+<a href="/api">Developer API</a>
+<a href="/de/">Deutsch</a>
+<a href="https://apify.com/codered_engine" rel="noopener">Apify tools</a>
+</nav></div></header>
+<main id="main"><div class="wrap"><div class="crumbs"><a href="/">Home</a> / <a href="/guides">Guides</a> / RSS feed broken: five things to check</div>
+<p class="eyebrow">RSS feed broken</p>
+<h1>RSS feed broken: five things to check</h1>
+<p class="lead">An RSS feed that stopped updating, returns HTML or fails validation breaks every reader and every agent that watches it. Here is the fix order.</p>
+<p>Readers and agents treat a feed as a contract: new items appear, old items keep their identifiers, and the XML parses. When one of those three breaks, the feed appears empty or frozen even though the site looks fine.</p>
+<p>Start with the raw response, not with the reader. A feed that returns HTML, a 403 or a redirect will look like &quot;no new items&quot; in many clients.</p>
+<h2>1. The response is not XML</h2>
+<p>Open the feed URL and look at the first line. It must start with &lt;?xml or an &lt;rss&gt; / &lt;feed&gt; element. A &lt;!doctype html&gt; means a redirect, an error page, or a rewrite rule that sends the feed path to the app shell.</p>
+<p>Check the content type too. application/rss+xml or application/atom+xml is correct; text/html means the client may refuse the body or parse nothing.</p>
+<h2>2. The GUIDs change on every build</h2>
+<p>Each item needs a stable identifier: guid in RSS, id in Atom. If the generator uses a timestamp, a random value or the full URL with a tracking parameter, every rebuild looks like a feed full of new items, then a feed full of duplicates.</p>
+<p>Use the canonical post URL as the guid with isPermaLink set correctly, or a database id that never changes.</p>
+<div><p class="caption">A stable item</p><pre><code>&lt;item&gt;
+  &lt;title&gt;How we cut query time by 80%&lt;/title&gt;
+  &lt;link&gt;https://example.com/blog/query-time&lt;/link&gt;
+  &lt;guid isPermaLink=&quot;true&quot;&gt;https://example.com/blog/query-time&lt;/guid&gt;
+  &lt;pubDate&gt;Mon, 07 Dec 2026 09:00:00 GMT&lt;/pubDate&gt;
+&lt;/item&gt;</code></pre></div>
+<h2>3. The dates are wrong</h2>
+<p>pubDate must follow RFC 822 and lastBuildDate must move. A feed with a lastBuildDate in the future, or dates in a language other than English, will be sorted to the top or rejected by strict parsers.</p>
+<p>Time zones matter. Use GMT or a numeric offset, and keep the format consistent across items.</p>
+<h2>4. Only the first page of items exists</h2>
+<p>A feed with ten items is fine, but an agent that polls weekly may miss everything published in a busy week. Add a paginated archive feed (rel=next / rel=prev) and keep the IDs stable across pages.</p>
+<p>If the feed is generated from a query, check that the ordering is by publish date and that drafts are excluded. A single draft item can take the top slot and look like an edit.</p>
+<h2>5. Nothing watches it</h2>
+<p>A broken feed can stay broken for weeks because no human opens a reader any more. Add the feed to a watcher that reports item count, last item date and HTTP status on a schedule.</p>
+<p>The same watcher should alert on an empty feed. Zero items is a valid state for a new site, but on a site with 200 posts it is a bug.</p>
+<section class="example" id="example">
+<p class="eyebrow">Live example output</p>
+<h2 style="margin-top:6px">XML sitemap for example-consulting.com</h2>
+<p class="small muted">This site has no sitemap and no structured data, the same maintenance gaps that usually show up in a feed that stopped updating months ago. This block is produced by the same checker code that runs the free check, on a fixed example site.</p>
+<div class="scorebar" style="margin:14px 0 6px">
+<div class="scorenum" style="font-size:40px">61<small>/100</small></div>
+<span class="grade fail">D</span>
+<span class="small muted">Example site, checked 2026-12-09</span>
+</div>
+<article class="card check" id="check-sitemap">
+<header><h3>XML sitemap</h3><span class="badge fail">Fail</span><span class="pts">10/100</span></header>
+<p class="muted small" style="margin:8px 0 0">No usable sitemap.xml at the domain root.</p>
+<ul class="findings"><li><span class="mark no" aria-hidden="true">✕</span>
+<div><strong>sitemap.xml answers with 200</strong> <span class="muted">No answer at /sitemap.xml.</span><br><span class="fix">Fix: Publish an XML sitemap at /sitemap.xml, or point to yours with a Sitemap: line in robots.txt.</span></div></li><li><span class="mark ok" aria-hidden="true">✓</span>
+<div><strong>Declared in robots.txt</strong> <span class="muted">robots.txt has a Sitemap: line.</span></div></li></ul>
+</article>
+<p class="small" style="margin-top:12px"><a href="/examples/noSchema">See the full five-check result for this example</a> · <a href="/check">Check your own domain</a></p>
+</section>
+<p class="small" style="margin-top:-6px">Test the page itself: <a href="/tools/ai-sitemap-schema-checker">Is your sitemap and schema usable by AI?</a></p>
+<section class="card" id="next-step" style="margin:34px 0">
+<h2 style="margin:0 0 10px;font-size:21px">Want this for every page, in your own tools?</h2>
+<p style="margin:0 0 12px;max-width:68ch">This free check reads one domain. The AI Readiness Index holds the same kind of scored data for 300 sites, as JSON. A free key is 100 calls a day, 20 bulk pulls and 10 domains per compare. Pro is $19 a month: 10,000 calls a month, 25 domains per compare and every recorded day of change history.</p>
+
+<p style="margin:12px 0 14px"><a class="btn small" href="/go/free?p=g-rss-feed-broken">Get a free key</a> <a class="btn secondary small" href="/go/pro?p=g-rss-feed-broken">See what Pro adds</a></p>
+<p class="small muted" style="margin:0">Keep checking after today: <a href="/go/watch?p=g-rss-feed-broken">Codered Watch</a> — checks a page every hour: HTTP status, response time, TLS days left, the title, canonical, noindex and hreflang. Free: 2 monitors. Pro: $9 a month for 20 monitors every 5 minutes.</p>
+</section>
+<h2 id="faq">Common questions</h2>
+<h3 style="margin:22px 0 6px">Why does my feed show old items only?</h3><p>Usually a CDN cache or a generator that writes the file only when a full build runs. Check the lastBuildDate and the cache headers on the feed URL.</p>
+<h3 style="margin:22px 0 6px">Do AI agents read RSS feeds?</h3><p>Some do, especially for news and changelogs. A feed is one of the cheapest machine-readable signals a site can publish, next to the sitemap.</p>
+<h3 style="margin:22px 0 6px">Is an Atom feed better than RSS?</h3><p>Atom is stricter and easier to parse correctly. RSS 2.0 is more widely supported. Either works if the dates and IDs are stable.</p>
+<h2>Related guides</h2>
+<ul class="plain"><li><a href="/p/what-is-sitemap-xml">What is sitemap.xml?</a> <span class="muted small">— what is sitemap.xml</span></li><li><a href="/p/check-if-website-is-down">Check if a website is down</a> <span class="muted small">— check if website is down</span></li><li><a href="/p/sitemap-broken-links">Broken links in your sitemap</a> <span class="muted small">— sitemap broken links</span></li><li><a href="/p/do-ai-crawlers-run-javascript">Do AI crawlers run JavaScript?</a> <span class="muted small">— do AI crawlers run JavaScript</span></li></ul>
+
+<h2>Check your own domain</h2>
+<form class="checkform" method="post" action="/check">
+<label for="url">Domain to check</label>
+<div class="row">
+<input id="url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="example.com" value="" required>
+<button type="submit">Run the free check</button>
+</div>
+<p class="hint">Five checks, about two seconds. No account. The result page is cached for 24 hours and can be shared.</p>
+</form>
+<p class="small muted" style="margin-top:18px"><a href="/guides">Guides</a> · <a href="/tools">All free checks</a> · <a href="/sitemap.xml">sitemap.xml</a></p></div></main>
+<footer class="site"><div class="wrap cols">
+<div>
+<strong style="color:#cfd9ec">Free AI readiness checks</strong>
+<p class="small" style="margin:6px 0 0;max-width:34ch">Five checks that run here, free, in about two seconds. Deep audits are on Apify.</p>
+</div>
+<div><span class="small">Free tools</span><ul><li><a href="/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="/tools/robots-ai-checker">robots.txt AI crawler checker</a></li><li><a href="/tools/security-headers-grader">Security headers grader</a></li><li><a href="/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="/tools/sitemap-checker">XML sitemap checker</a></li></ul></div>
+<div><span class="small">Site</span><ul>
+<li><a href="/r">Recent saved checks</a></li>
+<li><a href="/for">By platform</a></li>
+<li><a href="/guides">All guides</a></li>
+<li><a href="/de/">Guides in German</a></li>
+<li><a href="/sitemap.xml">sitemap.xml</a></li>
+<li><a href="/llms.txt">llms.txt</a></li>
+<li><a href="/robots.txt">robots.txt</a></li>
+</ul></div>
+<div><span class="small">CodeRed Engine</span><ul>
+<li><a href="https://apify.com/codered_engine" rel="noopener">Apify profile</a></li>
+<li><a href="https://agentready.codered-engine.workers.dev" rel="noopener">Agent Ready Audit site</a></li>
+</ul></div>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,59 @@
+{
+  "name": "AI Readiness leaderboard",
+  "url": "https://freetools.codered-engine.workers.dev/leaderboard",
+  "description": "The 3 highest AI readiness scores in the index, one row per domain, by each domain's newest saved check.",
+  "asOf": "2026-12-12T14:49:57.252Z",
+  "builtAt": "2026-12-14T01:54:47.363Z",
+  "count": 3,
+  "pool": {
+    "rows": 3,
+    "complete": true,
+    "limit": 300
+  },
+  "categories": [
+    {
+      "slug": "publishes-llms-txt",
+      "label": "Publishes llms.txt",
+      "count": 2,
+      "url": "https://freetools.codered-engine.workers.dev/leaderboard/publishes-llms-txt"
+    },
+    {
+      "slug": "open-to-ai-crawlers",
+      "label": "Allows all six AI crawlers",
+      "count": 1,
+      "url": "https://freetools.codered-engine.workers.dev/leaderboard/open-to-ai-crawlers"
+    }
+  ],
+  "rows": [
+    {
+      "rank": 1,
+      "domain": "apify.com",
+      "score": 79,
+      "grade": "C",
+      "category": "publishes-llms-txt",
+      "lastCheck": "2026-12-11",
+      "url": "https://freetools.codered-engine.workers.dev/leaderboard/apify.com",
+      "audit": "https://freetools.codered-engine.workers.dev/r/191zzeug"
+    },
+    {
+      "rank": 2,
+      "domain": "stripe.com",
+      "score": 71,
+      "grade": "C",
+      "category": "publishes-llms-txt",
+      "lastCheck": "2026-12-11",
+      "url": "https://freetools.codered-engine.workers.dev/leaderboard/stripe.com",
+      "audit": "https://freetools.codered-engine.workers.dev/r/s45rke1h"
+    },
+    {
+      "rank": 3,
+      "domain": "neverssl.com",
+      "score": 5,
+      "grade": "F",
+      "category": "open-to-ai-crawlers",
+      "lastCheck": "2026-12-12",
+      "url": "https://freetools.codered-engine.workers.dev/leaderboard/neverssl.com",
+      "audit": "https://freetools.codered-engine.workers.dev/r/o5l9awv1"
+    }
+  ]
+}

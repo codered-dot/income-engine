@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The AI readiness index, as an API · CodeRed Engineering Blog</title>
+<meta name="description" content="One call returns a domain's score, grade, rank and all 11 checks. What the index holds, what a real response contains, and three builds that fit in an afternoon.">
+<link rel="canonical" href="https://blog.codered-engine.workers.dev/ai-readiness-index-api/">
+<link rel="alternate" hreflang="en" href="https://blog.codered-engine.workers.dev/ai-readiness-index-api/">
+<link rel="alternate" hreflang="de" href="https://blog.codered-engine.workers.dev/de/ki-readiness-index-api/">
+<link rel="alternate" hreflang="x-default" href="https://blog.codered-engine.workers.dev/ai-readiness-index-api/">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CodeRed Engineering Blog">
+<meta property="og:title" content="The AI readiness index, as an API · CodeRed Engineering Blog">
+<meta property="og:description" content="One call returns a domain's score, grade, rank and all 11 checks. What the index holds, what a real response contains, and three builds that fit in an afternoon.">
+<meta property="og:url" content="https://blog.codered-engine.workers.dev/ai-readiness-index-api/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="The AI readiness index, as an API · CodeRed Engineering Blog">
+<meta name="twitter:description" content="One call returns a domain's score, grade, rank and all 11 checks. What the index holds, what a real response contains, and three builds that fit in an afternoon.">
+<link rel="alternate" type="application/rss+xml" title="CodeRed Engineering Blog (EN)" href="/rss.xml">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://blog.codered-engine.workers.dev/ai-readiness-index-api/#article","headline":"The AI readiness index, as an API","name":"The AI readiness index, as an API","description":"One call returns a domain's score, grade, rank and all 11 checks. What the index holds, what a real response contains, and three builds that fit in an afternoon.","datePublished":"2026-12-10T09:00:00+00:00","dateModified":"2026-12-10T09:00:00+00:00","inLanguage":"en","isAccessibleForFree":true,"mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.codered-engine.workers.dev/ai-readiness-index-api/"},"url":"https://blog.codered-engine.workers.dev/ai-readiness-index-api/","articleSection":"API and tools","author":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"},"publisher":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blog.codered-engine.workers.dev/"},{"@type":"ListItem","position":2,"name":"API and tools","item":"https://blog.codered-engine.workers.dev/topic/developer-api/"},{"@type":"ListItem","position":3,"name":"The AI readiness index, as an API","item":"https://blog.codered-engine.workers.dev/ai-readiness-index-api/"}]},{"@type":"FAQPage","@id":"https://blog.codered-engine.workers.dev/ai-readiness-index-api/#faq","mainEntity":[{"@type":"Question","name":"Do I need a key to read the index site?","acceptedAnswer":{"@type":"Answer","text":"No. The ranking site is public and needs no key. The key is for the JSON API, where every call counts against a daily quota."}},{"@type":"Question","name":"How fresh is one record?","acceptedAnswer":{"@type":"Answer","text":"The crawl runs once a day, starting at 05:41 UTC. Every record carries checked_at, so you can decide whether a score is old enough to matter before you display it."}},{"@type":"Question","name":"What happens when a domain is not in the index?","acceptedAnswer":{"@type":"Answer","text":"You get a 404 with domain_not_found. The index is a fixed list of public sites, not a scanner on demand; for any other URL use the free checker."}}]}]}</script>
+<meta property="article:published_time" content="2026-12-10">
+<meta property="article:section" content="API and tools">
+<style>
+:root{--ink:#17181c;--muted:#5c6068;--line:#e2e3e7;--bg:#fdfdfc;--panel:#f5f5f3;--accent:#1b4d3e;--accent-soft:#e7efeb;--warn:#7a3b12}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-serif,Georgia,"Times New Roman",serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem .75rem;z-index:9}
+header.site{border-bottom:1px solid var(--line);background:var(--bg)}
+header.site .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;padding-top:.9rem;padding-bottom:.9rem}
+.brand{font:600 1.05rem/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+nav.top{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font:500 .9rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+nav.top a{color:var(--muted);text-decoration:none;padding:.15rem 0}
+nav.top a:hover{color:var(--accent);text-decoration:underline}
+main{padding:2.25rem 0 3rem}
+h1,h2,h3{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.015em}
+h1{font-size:2.05rem;margin:.2rem 0 .9rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem}
+h3{font-size:1.05rem;margin:1.7rem 0 .4rem}
+p{margin:0 0 1rem}
+.crumbs{font:500 .82rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.25rem}
+.crumbs a{color:var(--muted)}
+.meta{font:500 .85rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.4rem}
+.lead{font-size:1.12rem;line-height:1.6;color:#2b2d33;border-left:3px solid var(--accent);padding-left:1rem;margin-bottom:1.75rem}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;margin:0 0 2rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 .55rem}
+.toc ol{margin:0;padding-left:1.15rem}
+.toc li{margin:.28rem 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article pre{background:#1d1f24;color:#eef0f2;border-radius:8px;padding:1rem 1.1rem;overflow-x:auto;font:0.83rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+article code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);padding:.1em .3em;border-radius:4px}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:1.5rem 0;padding:.2rem 1rem;border-left:3px solid var(--line);color:#3a3d44}
+article .table-wrap{overflow-x:auto;margin:1.6rem 0}
+article table{border-collapse:collapse;width:100%;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif}
+article th,article td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+article thead th{background:var(--panel);font-weight:650}
+article tbody tr:nth-child(even){background:#fafaf8}
+article ul,article ol{padding-left:1.3rem;margin:0 0 1.1rem}
+article li{margin:.3rem 0}
+section.block{margin:3.2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line)}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:1.1rem}
+.cards li{margin:0}
+.card-link{display:block;padding:.95rem 1.05rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff}
+.card-link:hover{border-color:#c9cdd3;background:var(--panel)}
+.card-kicker{display:block;font:600 .72rem/1.4 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem}
+.card-title{display:block;font:650 1.02rem/1.35 ui-sans-serif,system-ui,sans-serif;color:var(--ink);margin-bottom:.25rem}
+.card-text{display:block;font-size:.92rem;color:var(--muted);line-height:1.5}
+.hero h1{margin-top:0}
+.hero p{font-size:1.1rem;color:#33363d;max-width:38rem}
+.pill-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.4rem 0 0;padding:0;list-style:none}
+.pill-row a{font:600 .8rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.45rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#fff}
+.pill-row a:hover{color:var(--accent);border-color:#c9cdd3}
+.product-list{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+.product-list li{border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.product-list a{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;text-decoration:none}
+.product-list p{margin:.15rem 0 0;font-size:.9rem;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--panel);padding:2rem 0;font:0.88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+footer.site h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 .5rem;color:#494c53}
+footer.site ul{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+footer.site a{color:#40434a}
+footer.site .cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.tag{display:inline-block;font:600 .72rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.3rem .55rem;margin-right:.35rem}
+.notice{background:var(--accent-soft);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;font-size:.95rem}
+.score-note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:.8rem 1rem;margin:1.6rem 0 0;font:400 .95rem/1.55 ui-sans-serif,system-ui,sans-serif}
+.affiliate{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;background:#fff;font-size:.95rem}
+.affiliate h2{font-size:1.02rem;margin:0 0 .4rem}
+.affiliate-note{font:500 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin:0 0 .6rem}
+.affiliate p{margin:0 0 .7rem}
+.affiliate p:last-child{margin-bottom:0}
+.affiliate-cta{display:inline-block;font:600 .85rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.55rem .8rem;border:1px solid var(--accent);border-radius:6px;color:var(--accent);background:#fff}
+.affiliate-cta:hover{background:var(--accent);color:#fff}
+.leaderboard-line{font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:.75rem .95rem;margin:2rem 0 0}
+.leaderboard-line a{font-weight:600}
+.hire-block{margin:2.2rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--line);max-width:46rem;font:400 .95rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33}
+.hire-block p{margin:0 0 .55rem}
+.hire-block .hire-more{margin:0}
+.hire-block .hire-link{font-weight:600}
+.audit-cta{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:1rem 1.15rem;margin:2.6rem 0 0;background:#fff;font:400 .95rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.audit-cta h2{font:650 1.05rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 .55rem}
+.audit-cta p{margin:0 0 .65rem}
+.audit-cta p:last-child{margin-bottom:0}
+.audit-cta .audit-cta-links{margin:1rem 0 .7rem}
+.audit-cta .audit-cta-buy{display:inline-block;font:600 .9rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.62rem .9rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff}
+.audit-cta .audit-cta-buy:hover{background:#14392e}
+.audit-cta .audit-cta-free{font-size:.88rem;color:var(--muted)}
+.report-figure{margin:1.4rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.report-figure svg{display:block;width:100%;height:auto;max-width:40rem}
+.report-figure figcaption{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:.6rem}
+.data-table{width:100%;border-collapse:collapse;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif;margin:1.2rem 0}
+.data-table caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .45rem}
+.data-table th,.data-table td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.data-table thead th{background:var(--panel);font-weight:650}
+.data-table tbody tr:nth-child(even){background:#fafaf8}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.cite{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:1rem 1.15rem;margin:1.2rem 0 .7rem}
+.cite p{margin:0}
+.cite-line{font:500 .88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:#2b2d33}
+.licence{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+@media (max-width:520px){h1{font-size:1.7rem}body{font-size:16px}.lead{font-size:1.03rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">CodeRed Engineering</a>
+    <nav class="top" aria-label="Main">
+      <a href="/topics/">Topics</a>
+      <a href="/products/">Products</a>
+      <a href="/">All articles</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/de/" hreflang="de" lang="de">Deutsch</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/topic/developer-api/">API and tools</a></p>
+<h1>The AI readiness index, as an API</h1>
+<p class="meta"><time datetime="2026-12-10">December 10, 2026</time> · 5 min read · Codered Data API</p>
+<p class="lead">The AI Readiness Index is now a JSON API at <code>https://data.codered-engine.workers.dev</code>. One call returns the score, the grade, the rank and all 11 checks for a single domain. A key comes from one POST, with no email and no signup form, and the free plan allows 100 calls a day. Here is what the data is, what a response contains, and three things you can build in an afternoon.</p>
+<nav class="toc" aria-labelledby="toc-heading">
+<h2 id="toc-heading">On this page</h2>
+<ol><li><a href="#what-the-index-contains">What the index contains</a></li><li><a href="#what-one-call-returns">What one call returns</a></li><li><a href="#three-things-you-can-build-in-an-afternoon">Three things you can build in an afternoon</a></li><li><a href="#the-free-tier-and-the-two-paid-plans">The free tier and the two paid plans</a></li><li><a href="#how-to-do-it-with-codered-data-api">How to do it with Codered Data API</a></li><li><a href="#faq">FAQ</a></li></ol>
+</nav>
+<article class="article-body">
+<h2 id="what-the-index-contains">What the index contains</h2>
+<p>Start with <code>/v1/meta</code>. It answers &quot;what is in here&quot; without a second document, and needs a key but no parameters. It returns <code>domain_count</code>, the size of the index today, next to the stable facts: <code>check_count: 11</code>, <code>total_points: 100</code>, <code>category_count: 9</code> and <code>method_version: &quot;1.0.0&quot;</code>.</p>
+<p>So the index holds several hundred public sites. The ones the crawler can fetch are scored, and the rest are listed with the reason they were not. Every scored site keeps one row per day, taken from our daily crawl. Every row has a score out of 100, a grade, a rank, a category and a check time in UTC. The crawl starts at 05:41 UTC each day, so a record you read in the morning describes the site as it was a few hours earlier.</p>
+<p>The 11 checks are the ones the method scores, with the points each can give: AI crawler access 10, llms.txt 10, MCP endpoint 6, markdown negotiation 8, XML sitemap 6, structured data 12, semantic HTML 12, content extractability 12, answer signals 12, machine interfaces 6, and performance and safety 6. They add up to 100. Each check reports a score, a maximum and a status of <code>pass</code>, <code>partial</code> or <code>fail</code>, which is more useful than the total on its own: the total does not say where the missing points went.</p>
+<p>The set changes as sites are added or drop out, so any count printed in a text goes stale. Read <code>domain_count</code> from <code>/v1/meta</code> instead. It is the number of the day, and it is the one to trust, including over this text.</p>
+<h2 id="what-one-call-returns">What one call returns</h2>
+<pre><code>curl https://data.codered-engine.workers.dev/v1/domain/netlify.com \
+  -H &quot;Authorization: Bearer $CODERED_API_KEY&quot;</code></pre>
+<p>The shape of the answer for <code>netlify.com</code>, trimmed to the fields that carry the story. Values that a crawl can change are placeholders; the maximum of each check is fixed.</p>
+<pre><code class="language-json">{
+  &quot;domain&quot;: &quot;netlify.com&quot;,
+  &quot;category&quot;: &quot;developer&quot;,
+  &quot;score&quot;: &quot;&lt;0-100&gt;&quot;,
+  &quot;grade&quot;: &quot;&lt;band&gt;&quot;,
+  &quot;rank&quot;: &quot;&lt;position&gt;&quot;,
+  &quot;checked_at&quot;: &quot;&lt;time of the last crawl&gt;&quot;,
+  &quot;method_version&quot;: &quot;1.0.0&quot;,
+  &quot;checks&quot;: [
+    { &quot;id&quot;: &quot;robots-ai&quot;, &quot;name&quot;: &quot;AI crawler access&quot;, &quot;score&quot;: &quot;&lt;0-10&gt;&quot;, &quot;max&quot;: 10, &quot;status&quot;: &quot;&lt;pass|partial|fail&gt;&quot; },
+    { &quot;id&quot;: &quot;llms-txt&quot;, &quot;name&quot;: &quot;llms.txt file&quot;, &quot;score&quot;: &quot;&lt;0-10&gt;&quot;, &quot;max&quot;: 10, &quot;status&quot;: &quot;&lt;pass|partial|fail&gt;&quot; },
+    { &quot;id&quot;: &quot;mcp&quot;, &quot;name&quot;: &quot;MCP endpoint&quot;, &quot;score&quot;: &quot;&lt;0-6&gt;&quot;, &quot;max&quot;: 6, &quot;status&quot;: &quot;&lt;pass|partial|fail&gt;&quot; },
+    { &quot;id&quot;: &quot;markdown-negotiation&quot;, &quot;name&quot;: &quot;Markdown negotiation&quot;, &quot;score&quot;: &quot;&lt;0-8&gt;&quot;, &quot;max&quot;: 8, &quot;status&quot;: &quot;&lt;pass|partial|fail&gt;&quot; },
+    { &quot;id&quot;: &quot;sitemap&quot;, &quot;name&quot;: &quot;XML sitemap&quot;, &quot;score&quot;: &quot;&lt;0-6&gt;&quot;, &quot;max&quot;: 6, &quot;status&quot;: &quot;&lt;pass|partial|fail&gt;&quot; },
+    { &quot;id&quot;: &quot;structured-data&quot;, &quot;name&quot;: &quot;Structured data&quot;, &quot;score&quot;: &quot;&lt;0-12&gt;&quot;, &quot;max&quot;: 12, &quot;status&quot;: &quot;&lt;pass|partial|fail&gt;&quot; },
+    { &quot;id&quot;: &quot;semantic-html&quot;, &quot;name&quot;: &quot;Semantic HTML&quot;, &quot;score&quot;: &quot;&lt;0-12&gt;&quot;, &quot;max&quot;: 12, &quot;status&quot;: &quot;&lt;pass|partial|fail&gt;&quot; },
+    { &quot;id&quot;: &quot;extractability&quot;, &quot;name&quot;: &quot;Content extractability&quot;, &quot;score&quot;: &quot;&lt;0-12&gt;&quot;, &quot;max&quot;: 12, &quot;status&quot;: &quot;&lt;pass|partial|fail&gt;&quot; },
+    { &quot;id&quot;: &quot;answer-signals&quot;, &quot;name&quot;: &quot;Answer signals&quot;, &quot;score&quot;: &quot;&lt;0-12&gt;&quot;, &quot;max&quot;: 12, &quot;status&quot;: &quot;&lt;pass|partial|fail&gt;&quot; },
+    { &quot;id&quot;: &quot;machine-interfaces&quot;, &quot;name&quot;: &quot;Machine interfaces&quot;, &quot;score&quot;: &quot;&lt;0-6&gt;&quot;, &quot;max&quot;: 6, &quot;status&quot;: &quot;&lt;pass|partial|fail&gt;&quot; },
+    { &quot;id&quot;: &quot;performance-safety&quot;, &quot;name&quot;: &quot;Performance and safety&quot;, &quot;score&quot;: &quot;&lt;0-6&gt;&quot;, &quot;max&quot;: 6, &quot;status&quot;: &quot;&lt;pass|partial|fail&gt;&quot; }
+  ]
+}</code></pre>
+<p>The array is the useful half. <code>sitemap</code> can fail completely on a site that still scores in the high eighties, and <code>machine-interfaces</code> can sit near zero in the same record. A dashboard that shows only the grade hides both.</p>
+<p>Schemes and a leading <code>www.</code> are stripped, so <code>https://www.netlify.com/</code> and <code>netlify.com</code> return the same record. An unknown domain returns 404 with <code>{&quot;error&quot;:{&quot;code&quot;:&quot;domain_not_found&quot;}}</code>, so a caller can tell &quot;not measured&quot; from &quot;measured and bad&quot; without a second request.</p>
+<h2 id="three-things-you-can-build-in-an-afternoon">Three things you can build in an afternoon</h2>
+<h3 id="a-directory-that-ranks-itself">A directory that ranks itself</h3>
+<p>Fetch <code>/v1/scores</code> page by page, store the rows, and render them in rank order. <code>limit</code> defaults to 25 and accepts up to 100, so two pages cover an index of a few hundred rows. A <code>limit</code> above 50 counts as a bulk pull, and the free plan allows 20 of those a day, which is enough for one rebuild.</p>
+<p>Filter with <code>category</code> and <code>grade</code> for a vertical: <code>?category=developer</code> for a developer-tools list, <code>?grade=A</code> for the shortlist. Because the index is re-scored daily, the page re-orders itself without you adding a row by hand. Cache the JSON for the day and rebuild once after the crawl.</p>
+<h3 id="an-alert-when-a-competitors-score-drops">An alert when a competitor's score drops</h3>
+<p>Read <code>/v1/domain/{name}</code> for a short list of domains, store yesterday's <code>score</code> and <code>checks</code>, and compare. Send a message when the total falls, and put the checks that fell in the same message, because &quot;78 to 74&quot; is not actionable and &quot;robots-ai 10 to 4&quot; is.</p>
+<p>One caveat from the live data: <code>/v1/meta</code> reports <code>change_count: 0</code> today, so the index does not hand you a diff you can subscribe to yet. Keep your own previous record; that also covers what the API does not diff yet.</p>
+<h3 id="an-agent-that-checks-a-site-before-it-scrapes-it">An agent that checks a site before it scrapes it</h3>
+<p>Before your agent fetches a target, ask for its record. The <code>robots-ai</code> check is the site's AI crawler access, <code>extractability</code> says whether the content survives without a browser, and <code>markdown-negotiation</code> says whether the server offers a markdown version. An agent that skips a domain with <code>robots-ai</code> at 0 avoids the block it would otherwise hit on the first request.</p>
+<p>One GET, JSON in and out, CORS open for GET: the same code runs in a browser tab and in a worker.</p>
+<h2 id="the-free-tier-and-the-two-paid-plans">The free tier and the two paid plans</h2>
+<p><code>POST /v1/keys</code> returns <code>plan: &quot;free&quot;</code>, <code>limit_per_day: 100</code> and a key that is shown once; only a hash is stored. 100 calls a day covers every example above for a small list, and 20 bulk pulls a day covers the directory.</p>
+<p>Pro is 10,000 calls a day for $19 a month. Team is 100,000 calls a day for $79 a month. Both are billed outside the API and switched on for the key by us, because no payment provider runs in the worker; there is no checkout page to complete. When a quota is spent the API answers 429 with <code>retry_after</code> and <code>resets_at</code>, and the quota resets at 00:00 UTC. Every response carries the state in its headers, so a client can slow down before it is refused.</p>
+<h2 id="how-to-do-it-with-codered-data-api">How to do it with Codered Data API</h2>
+<p>The <a href="https://data.codered-engine.workers.dev/">documentation page</a> lists every endpoint with a live example, and the <a href="https://data.codered-engine.workers.dev/openapi.json">OpenAPI document</a> is there for a client generator.</p>
+<ol><li>Make a key: <code>curl -X POST https://data.codered-engine.workers.dev/v1/keys -d '{}'</code>. Store it as <code>CODERED_API_KEY</code>.</li><li>Read <code>/v1/meta</code> once at start-up. If <code>method_version</code> changed, re-read the check list before you render it.</li><li>Fetch one domain with <code>/v1/domain/{domain}</code> and keep the whole <code>checks</code> array, not only the score.</li><li>Page through <code>/v1/scores?limit=100&amp;offset=0</code> and <code>offset=100</code> for the full set.</li><li>Store one row per domain per day and compare with the previous row. That comparison is the alert.</li></ol>
+<p>For the single-page side of the same question, the <a href="https://tools.codered-engine.workers.dev/agent-readiness">free agent readiness checker</a> scores one URL with no key, and <a href="https://aiindex.codered-engine.workers.dev/">the AI Readiness Index site</a> shows the ranking and the evidence behind each score. The <a href="/ai-readiness-report/">living report</a> reads the same data and shows what the index looks like as a whole.</p>
+<p>New to the subject? <a href="/make-site-readable-by-ai-agents/">How to make your site readable by AI agents</a> covers the layers the checks test, and <a href="/audit-api-quickstart/">the audit API in ten minutes</a> shows the same key-and-call pattern.</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="do-i-need-a-key-to-read-the-index-site">Do I need a key to read the index site?</h3>
+<p>No. The ranking site is public and needs no key. The key is for the JSON API, where every call counts against a daily quota.</p>
+<h3 id="how-fresh-is-one-record">How fresh is one record?</h3>
+<p>The crawl runs once a day, starting at 05:41 UTC. Every record carries <code>checked_at</code>, so you can decide whether a score is old enough to matter before you display it.</p>
+<h3 id="what-happens-when-a-domain-is-not-in-the-index">What happens when a domain is not in the index?</h3>
+<p>You get a 404 with <code>domain_not_found</code>. The index is a fixed list of public sites, not a scanner on demand; for any other URL use the free checker.</p>
+</article>
+
+
+
+<div class="notice"><strong>Check it with:</strong> <a href="https://data.codered-engine.workers.dev/" rel="noopener">Codered Data API</a>. JSON API over the AI Readiness Index: every scored domain with its grade, rank and 11 checks, refreshed daily.</div>
+<p class="meta hub-link">Prices, one real example and the honest limit: <a href="/ai-readiness-api">the AI readiness API, with a live response and its prices</a>.</p>
+
+<p class="meta">Where to go next: the <a href="https://hire.codered-engine.workers.dev/">$149 audit for one site</a>, <a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> for uptime and change monitoring, or the <a href="https://data.codered-engine.workers.dev/">Data API</a> for the index as JSON.</p>
+
+
+<aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">If you want this checked for you</h2>
+<p>Three dated checks of public sites sit on our proof page: <a href="https://audit-api.codered-engine.workers.dev/proof" rel="noopener">audit-api.codered-engine.workers.dev/proof</a>. Those sites are not customers, and every number there is the audit's own output.</p>
+<p>For your own site we write the same eleven checks by hand: a score out of 100, every finding with its evidence, and the fixes ordered by the points they win back. It costs $149 once, and the report arrives within 24 hours.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="https://audit-api.codered-engine.workers.dev/pricing" rel="noopener">See the $149 audit and what the report includes</a></p>
+<p class="audit-cta-free">Not ready to pay? <a href="https://tools.codered-engine.workers.dev/scan" rel="noopener">The free self-check</a> reads one page and names each check.</p>
+</aside>
+<section class="block"><h2>Keep reading</h2><ul class="product-list"><li><a href="/audit-api-quickstart/">The audit API in ten minutes</a><p>Create a key, call the audit endpoint, read the report and store the result. A short start guide with curl, JSON and the error codes to expect. <span class="tag">API and tools</span></p></li><li><a href="/make-site-readable-by-ai-agents/">How to make your site readable by AI agents</a><p>Three layers decide the result: the fetch, the parse and the trust signals. A pass you can run on one page today, with the command for each check. <span class="tag">Agent readiness</span></p></li></ul></section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols"><div><h2>Apify Actors</h2><ul><li><a href="https://actorlanding.codered-engine.workers.dev/en/agentready-audit">AgentReady Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/site-health-audit">Site Health Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor">Website Uptime Monitor</a></li><li><a href="https://apify.com/codered_engine/email-auth-drift-monitor">DMARC Monitor</a></li><li><a href="https://apify.com/codered_engine/status-page-watch">Status Page Monitor</a></li><li><a href="https://apify.com/codered_engine/api-contract-drift-monitor">API Contract Drift Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/policy-change-watch">Policy Change Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/seo-regression-watch">SEO Regression Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/sitemap-broken-link-checker">Sitemap Broken Link Checker</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/feed-watch">Feed Watch</a></li></ul></div><div><h2>API and MCP</h2><ul><li><a href="https://audit-api.codered-engine.workers.dev/">AgentReady Audit API</a></li><li><a href="https://data.codered-engine.workers.dev/">Codered Data API</a></li><li><a href="https://agentready-mcp.codered-engine.workers.dev/mcp">AgentReady MCP server</a></li></ul></div><div><h2>Free tools</h2><ul><li><a href="https://freetools.codered-engine.workers.dev/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker">AI crawler robots checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/security-headers-grader">Security headers grader</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/sitemap-checker">Sitemap checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker">ChatGPT visibility checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker">Sitemap and schema checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker">AI agent task checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-readability-checker">AI readability checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/score">AI readiness score</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare">Competitor AI readiness compare</a></li><li><a href="https://tools.codered-engine.workers.dev/robots-txt-generator">robots.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/llms-txt-generator">llms.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/json-ld-generator">JSON-LD generator</a></li><li><a href="https://tools.codered-engine.workers.dev/security-headers">Security headers builder</a></li><li><a href="https://tools.codered-engine.workers.dev/sitemap-checker">Sitemap checker</a></li><li><a href="https://tools.codered-engine.workers.dev/mcp-checker">MCP checker</a></li><li><a href="https://tools.codered-engine.workers.dev/feed-preview">Feed preview</a></li><li><a href="https://tools.codered-engine.workers.dev/uptime-badge">Uptime badge</a></li><li><a href="https://tools.codered-engine.workers.dev/agent-readiness">Agent readiness checker</a></li><li><a href="https://agentready.codered-engine.workers.dev/">AgentReady site</a></li></ul></div><div><h2>Monitoring</h2><ul><li><a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a></li></ul></div></div>
+    <p>No ads. No tracking. No cookies. No newsletter.</p>
+    <p>CodeRed Engineering builds agent-facing audit tools. <a href="/ai.txt">ai.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/rss.xml">RSS</a></p>
+  </div>
+</footer>
+</body>
+</html>

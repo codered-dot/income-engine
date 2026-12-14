@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uptime monitoring that reports the truth · CodeRed Engineering Blog</title>
+<meta name="description" content="Choose intervals, locations and failure thresholds that match the site. A check that fires once is noise, not an incident.">
+<link rel="canonical" href="https://blog.codered-engine.workers.dev/uptime-monitoring-guide/">
+
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CodeRed Engineering Blog">
+<meta property="og:title" content="Uptime monitoring that reports the truth · CodeRed Engineering Blog">
+<meta property="og:description" content="Choose intervals, locations and failure thresholds that match the site. A check that fires once is noise, not an incident.">
+<meta property="og:url" content="https://blog.codered-engine.workers.dev/uptime-monitoring-guide/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Uptime monitoring that reports the truth · CodeRed Engineering Blog">
+<meta name="twitter:description" content="Choose intervals, locations and failure thresholds that match the site. A check that fires once is noise, not an incident.">
+<link rel="alternate" type="application/rss+xml" title="CodeRed Engineering Blog (EN)" href="/rss.xml">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://blog.codered-engine.workers.dev/uptime-monitoring-guide/#article","headline":"Uptime monitoring that reports the truth","name":"Uptime monitoring that reports the truth","description":"Choose intervals, locations and failure thresholds that match the site. A check that fires once is noise, not an incident.","datePublished":"2026-11-28T09:00:00+00:00","dateModified":"2026-11-28T09:00:00+00:00","inLanguage":"en","isAccessibleForFree":true,"mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.codered-engine.workers.dev/uptime-monitoring-guide/"},"url":"https://blog.codered-engine.workers.dev/uptime-monitoring-guide/","articleSection":"Uptime","author":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"},"publisher":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blog.codered-engine.workers.dev/"},{"@type":"ListItem","position":2,"name":"Uptime","item":"https://blog.codered-engine.workers.dev/topic/uptime/"},{"@type":"ListItem","position":3,"name":"Uptime monitoring that reports the truth","item":"https://blog.codered-engine.workers.dev/uptime-monitoring-guide/"}]},{"@type":"FAQPage","@id":"https://blog.codered-engine.workers.dev/uptime-monitoring-guide/#faq","mainEntity":[{"@type":"Question","name":"What uptime percentage should I aim for?","acceptedAnswer":{"@type":"Answer","text":"There is no universal target. Pick a number that matches what users need, then measure it with a stated interval and set of locations. A monthly review of incidents is more useful than a single percentage."}},{"@type":"Question","name":"Should a check use HEAD or GET?","acceptedAnswer":{"@type":"Answer","text":"Use GET against a small page that does real work. HEAD is cheaper, but some stacks answer it from a cache or not at all, so a HEAD failure does not always mean a user is affected."}},{"@type":"Question","name":"Why does the monitor report downtime when the site opens fine for me?","acceptedAnswer":{"@type":"Answer","text":"The probe is somewhere else. Check DNS, the certificate, the status code it received and whether a WAF blocks datacenter IPs. Open the same URL from a second network before you change anything."}}]}]}</script>
+<meta property="article:published_time" content="2026-11-28">
+<meta property="article:section" content="Uptime">
+<style>
+:root{--ink:#17181c;--muted:#5c6068;--line:#e2e3e7;--bg:#fdfdfc;--panel:#f5f5f3;--accent:#1b4d3e;--accent-soft:#e7efeb;--warn:#7a3b12}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-serif,Georgia,"Times New Roman",serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem .75rem;z-index:9}
+header.site{border-bottom:1px solid var(--line);background:var(--bg)}
+header.site .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;padding-top:.9rem;padding-bottom:.9rem}
+.brand{font:600 1.05rem/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+nav.top{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font:500 .9rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+nav.top a{color:var(--muted);text-decoration:none;padding:.15rem 0}
+nav.top a:hover{color:var(--accent);text-decoration:underline}
+main{padding:2.25rem 0 3rem}
+h1,h2,h3{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.015em}
+h1{font-size:2.05rem;margin:.2rem 0 .9rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem}
+h3{font-size:1.05rem;margin:1.7rem 0 .4rem}
+p{margin:0 0 1rem}
+.crumbs{font:500 .82rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.25rem}
+.crumbs a{color:var(--muted)}
+.meta{font:500 .85rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.4rem}
+.lead{font-size:1.12rem;line-height:1.6;color:#2b2d33;border-left:3px solid var(--accent);padding-left:1rem;margin-bottom:1.75rem}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;margin:0 0 2rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 .55rem}
+.toc ol{margin:0;padding-left:1.15rem}
+.toc li{margin:.28rem 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article pre{background:#1d1f24;color:#eef0f2;border-radius:8px;padding:1rem 1.1rem;overflow-x:auto;font:0.83rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+article code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);padding:.1em .3em;border-radius:4px}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:1.5rem 0;padding:.2rem 1rem;border-left:3px solid var(--line);color:#3a3d44}
+article .table-wrap{overflow-x:auto;margin:1.6rem 0}
+article table{border-collapse:collapse;width:100%;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif}
+article th,article td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+article thead th{background:var(--panel);font-weight:650}
+article tbody tr:nth-child(even){background:#fafaf8}
+article ul,article ol{padding-left:1.3rem;margin:0 0 1.1rem}
+article li{margin:.3rem 0}
+section.block{margin:3.2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line)}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:1.1rem}
+.cards li{margin:0}
+.card-link{display:block;padding:.95rem 1.05rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff}
+.card-link:hover{border-color:#c9cdd3;background:var(--panel)}
+.card-kicker{display:block;font:600 .72rem/1.4 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem}
+.card-title{display:block;font:650 1.02rem/1.35 ui-sans-serif,system-ui,sans-serif;color:var(--ink);margin-bottom:.25rem}
+.card-text{display:block;font-size:.92rem;color:var(--muted);line-height:1.5}
+.hero h1{margin-top:0}
+.hero p{font-size:1.1rem;color:#33363d;max-width:38rem}
+.pill-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.4rem 0 0;padding:0;list-style:none}
+.pill-row a{font:600 .8rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.45rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#fff}
+.pill-row a:hover{color:var(--accent);border-color:#c9cdd3}
+.product-list{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+.product-list li{border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.product-list a{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;text-decoration:none}
+.product-list p{margin:.15rem 0 0;font-size:.9rem;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--panel);padding:2rem 0;font:0.88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+footer.site h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 .5rem;color:#494c53}
+footer.site ul{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+footer.site a{color:#40434a}
+footer.site .cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.tag{display:inline-block;font:600 .72rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.3rem .55rem;margin-right:.35rem}
+.notice{background:var(--accent-soft);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;font-size:.95rem}
+.score-note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:.8rem 1rem;margin:1.6rem 0 0;font:400 .95rem/1.55 ui-sans-serif,system-ui,sans-serif}
+.affiliate{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;background:#fff;font-size:.95rem}
+.affiliate h2{font-size:1.02rem;margin:0 0 .4rem}
+.affiliate-note{font:500 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin:0 0 .6rem}
+.affiliate p{margin:0 0 .7rem}
+.affiliate p:last-child{margin-bottom:0}
+.affiliate-cta{display:inline-block;font:600 .85rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.55rem .8rem;border:1px solid var(--accent);border-radius:6px;color:var(--accent);background:#fff}
+.affiliate-cta:hover{background:var(--accent);color:#fff}
+.leaderboard-line{font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:.75rem .95rem;margin:2rem 0 0}
+.leaderboard-line a{font-weight:600}
+.hire-block{margin:2.2rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--line);max-width:46rem;font:400 .95rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33}
+.hire-block p{margin:0 0 .55rem}
+.hire-block .hire-more{margin:0}
+.hire-block .hire-link{font-weight:600}
+.audit-cta{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:1rem 1.15rem;margin:2.6rem 0 0;background:#fff;font:400 .95rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.audit-cta h2{font:650 1.05rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 .55rem}
+.audit-cta p{margin:0 0 .65rem}
+.audit-cta p:last-child{margin-bottom:0}
+.audit-cta .audit-cta-links{margin:1rem 0 .7rem}
+.audit-cta .audit-cta-buy{display:inline-block;font:600 .9rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.62rem .9rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff}
+.audit-cta .audit-cta-buy:hover{background:#14392e}
+.audit-cta .audit-cta-free{font-size:.88rem;color:var(--muted)}
+.report-figure{margin:1.4rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.report-figure svg{display:block;width:100%;height:auto;max-width:40rem}
+.report-figure figcaption{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:.6rem}
+.data-table{width:100%;border-collapse:collapse;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif;margin:1.2rem 0}
+.data-table caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .45rem}
+.data-table th,.data-table td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.data-table thead th{background:var(--panel);font-weight:650}
+.data-table tbody tr:nth-child(even){background:#fafaf8}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.cite{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:1rem 1.15rem;margin:1.2rem 0 .7rem}
+.cite p{margin:0}
+.cite-line{font:500 .88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:#2b2d33}
+.licence{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+@media (max-width:520px){h1{font-size:1.7rem}body{font-size:16px}.lead{font-size:1.03rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">CodeRed Engineering</a>
+    <nav class="top" aria-label="Main">
+      <a href="/topics/">Topics</a>
+      <a href="/products/">Products</a>
+      <a href="/">All articles</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/de/" hreflang="de" lang="de">Deutsch</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/topic/uptime/">Uptime</a></p>
+<h1>Uptime monitoring that reports the truth</h1>
+<p class="meta"><time datetime="2026-11-28">November 28, 2026</time> · 5 min read · Website Uptime Monitor</p>
+<p class="lead">An uptime monitor sends a request to a URL at a fixed interval, from one or more locations, and records the status code and the response time. The interval, the number of locations and the failure threshold decide whether one slow answer becomes an incident. Get those three settings right and the rest is bookkeeping.</p>
+<nav class="toc" aria-labelledby="toc-heading">
+<h2 id="toc-heading">On this page</h2>
+<ol><li><a href="#decide-what-one-check-measures">Decide what one check measures</a></li><li><a href="#pick-an-interval-that-matches-the-promise">Pick an interval that matches the promise</a></li><li><a href="#probe-from-more-than-one-location">Probe from more than one location</a></li><li><a href="#watch-what-fails-quietly">Watch what fails quietly</a></li><li><a href="#route-alerts-somewhere-a-human-sees-them">Route alerts somewhere a human sees them</a></li><li><a href="#keep-history-and-review-it-monthly">Keep history and review it monthly</a></li><li><a href="#how-to-do-it-with-website-uptime-monitor">How to do it with Website Uptime Monitor</a></li><li><a href="#faq">FAQ</a></li></ol>
+</nav>
+<article class="article-body">
+<h2 id="decide-what-one-check-measures">Decide what one check measures</h2>
+<p>A check is not &quot;is the site up&quot;. It is &quot;did this request, from this place, get this answer in this time&quot;. Write down what you test before you pick a tool.</p>
+<ul><li><strong>Method.</strong> <code>HEAD</code> is cheap, but some servers and CDNs answer <code>HEAD</code> differently from <code>GET</code>, or not at all. Prefer a small <code>GET</code> against a page that does real work, such as the home page or a health endpoint.</li><li><strong>Status code.</strong> A final <code>2xx</code> is healthy. Follow up to three redirects and judge the last one. A <code>401</code> or <code>403</code> can mean the page is protected, not broken, so do not put a protected page behind a plain check.</li><li><strong>Latency.</strong> Record time to first byte and total time. The average hides the pain; watch the 95th percentile over a day.</li><li><strong>Body check.</strong> A page can answer <code>200</code> with &quot;maintenance in progress&quot; or a soft 404. If that matters, assert on a short string in the body.</li><li><strong>Transport.</strong> A valid certificate chain and a current DNS record are part of uptime. A site that answers but has an expired certificate is down for many users.</li></ul>
+<p>Keep the test light. A monitor that runs a full page load every minute is a small load test, not a health check.</p>
+<h2 id="pick-an-interval-that-matches-the-promise">Pick an interval that matches the promise</h2>
+<p>The useful number is detection time: interval multiplied by the failure threshold. A check every 60 seconds with three consecutive failures finds an outage in about three minutes. A check every five minutes with one failure can alert within five minutes but will also alert on a single hiccup.</p>
+<p>Two rules keep this sane:</p>
+<ol><li><strong>Do not alert on the first failure.</strong> Networks drop packets. Use at least two consecutive failures, and let a second location confirm.</li><li><strong>Do not retry inside the same probe.</strong> If you retry three times from one machine you hide the problem and add load. Let another location make its own request.</li></ol>
+<p>Maintenance windows belong in the monitor, not in a calendar reminder. A deploy that restarts the server should not page anyone at 02:00.</p>
+<h2 id="probe-from-more-than-one-location">Probe from more than one location</h2>
+<p>A single probe answers one question: can this one machine reach the site. Users are everywhere, and routing differs by network, country and IP version.</p>
+<ul><li><strong>Two or three regions</strong> catch a CDN edge or a regional load balancer that fails alone.</li><li><strong>IPv4 and IPv6</strong> behave differently more often than teams expect. A broken AAAA record is invisible to an IPv4-only probe.</li><li><strong>Different network types</strong> catch bot protection. A datacenter probe may get <code>403</code> from a WAF that allows residential traffic, and the reverse can also happen.</li><li><strong>Agreement matters.</strong> If two of three locations fail twice, treat it as real. If one of three fails while the others are clean, check that probe's network before you wake someone.</li></ul>
+<p>More locations cost more requests. For a small site, three is enough.</p>
+<h2 id="watch-what-fails-quietly">Watch what fails quietly</h2>
+<p>Hard downtime is easy. These failures are the ones that reach users first:</p>
+<ul><li><strong>Certificate expiry.</strong> Alert 30 and 14 days before the date, then daily in the last week.</li><li><strong>DNS expiry or a removed record.</strong> A domain that lapses can take a day to recover.</li><li><strong>Redirect chains.</strong> Each added hop costs time and can loop. Fail a chain longer than three.</li><li><strong><code>200</code> with the wrong page.</strong> Cache or origin errors often keep the status code and change the content. A body assertion catches it.</li><li><strong>Health endpoints that always say ok.</strong> If <code>/health</code> returns <code>200</code> without checking the database, it measures nothing. Make the endpoint test its dependencies and return <code>503</code> when they fail.</li><li><strong>A dependent service.</strong> If the site calls an API, monitor that API separately so the incident points at the right system.</li></ul>
+<h2 id="route-alerts-somewhere-a-human-sees-them">Route alerts somewhere a human sees them</h2>
+<p>An alert has one job: give the person on call enough to act. Include the URL, the failing status, the location, the time, the last successful check and a link to the status page.</p>
+<p>Then reduce noise:</p>
+<ul><li>one channel per severity, not five;</li><li>a resolved message when the check recovers;</li><li>deduplication so one outage is one thread;</li><li>a named owner for each monitored URL.</li></ul>
+<p>Test the path once by forcing a failure. An alert that has never fired is a guess.</p>
+<h2 id="keep-history-and-review-it-monthly">Keep history and review it monthly</h2>
+<p>Store every check, not only the alerts, for at least 30 days. Then the monthly review has data:</p>
+<ul><li>incidents with start, end and duration;</li><li>the slowest endpoints at the 95th percentile;</li><li>checks that failed and recovered within one interval (flapping);</li><li>certificate and DNS dates that are coming up.</li></ul>
+<p>Define uptime as successful checks divided by total checks, and always state the interval and the locations next to the number. A percentage from a five-minute check in one region is not comparable with one from a one-minute check in four regions.</p>
+<h2 id="how-to-do-it-with-website-uptime-monitor">How to do it with Website Uptime Monitor</h2>
+<ol><li>Open the <a href="https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor">Website Uptime Monitor</a> and start a run with the URLs you want to watch.</li><li>Set the interval and choose more than one location, so a single network cannot decide the result.</li><li>Set the failure threshold to at least two consecutive failures.</li><li>Add a webhook or the output you already read, so the result reaches your alerting.</li><li>Schedule the Actor, then read the dataset after the first day to confirm both the successes and the timing.</li></ol>
+<p>Pair it with a <a href="/status-page-guide/">status page that reports the same data</a> so users and agents see one version of the truth. If you want the short version of the monitoring setup, read <a href="/uptime-badge-guide/">the uptime badge guide</a> before you publish a number anywhere.</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="what-uptime-percentage-should-i-aim-for">What uptime percentage should I aim for?</h3>
+<p>There is no universal target. Pick a number that matches what users need, then measure it with a stated interval and set of locations. A monthly review of incidents is more useful than a single percentage.</p>
+<h3 id="should-a-check-use-head-or-get">Should a check use HEAD or GET?</h3>
+<p>Use <code>GET</code> against a small page that does real work. <code>HEAD</code> is cheaper, but some stacks answer it from a cache or not at all, so a <code>HEAD</code> failure does not always mean a user is affected.</p>
+<h3 id="why-does-the-monitor-report-downtime-when-the-site-opens-fine-for-me">Why does the monitor report downtime when the site opens fine for me?</h3>
+<p>The probe is somewhere else. Check DNS, the certificate, the status code it received and whether a WAF blocks datacenter IPs. Open the same URL from a second network before you change anything.</p>
+</article>
+
+
+
+<div class="notice"><strong>Check it with:</strong> <a href="https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor" rel="noopener">Website Uptime Monitor</a>. Apify Actor that checks URLs on a schedule and records status and latency.</div>
+<p class="meta hub-link">Prices, one real example and the honest limit: <a href="/website-change-monitoring">website change monitoring, with its prices</a>.</p>
+
+<p class="meta">Where to go next: the <a href="https://hire.codered-engine.workers.dev/">$149 audit for one site</a>, <a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> for uptime and change monitoring, or the <a href="https://data.codered-engine.workers.dev/">Data API</a> for the index as JSON.</p>
+<aside class="affiliate">
+<h2>If you do not want to run the checker yourself</h2>
+<p class="affiliate-note">Referral link: if you buy through this link, CodeRed Engineering may earn a commission at no extra cost to you. The advice above is the same with or without it.</p>
+<p>UptimeRobot checks a URL from several locations on a schedule and sends an alert when a check fails. The intervals and thresholds above are the settings you enter there.</p>
+<p><a class="affiliate-cta" href="/go/uptimerobot" rel="sponsored nofollow noopener">Open UptimeRobot</a></p>
+</aside>
+
+<aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">If you want this checked for you</h2>
+<p>Three dated checks of public sites sit on our proof page: <a href="https://audit-api.codered-engine.workers.dev/proof" rel="noopener">audit-api.codered-engine.workers.dev/proof</a>. Those sites are not customers, and every number there is the audit's own output.</p>
+<p>For your own site we write the same eleven checks by hand: a score out of 100, every finding with its evidence, and the fixes ordered by the points they win back. It costs $149 once, and the report arrives within 24 hours.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="https://audit-api.codered-engine.workers.dev/pricing" rel="noopener">See the $149 audit and what the report includes</a></p>
+<p class="audit-cta-free">Not ready to pay? <a href="https://tools.codered-engine.workers.dev/scan" rel="noopener">The free self-check</a> reads one page and names each check.</p>
+</aside>
+<section class="block"><h2>Keep reading</h2><ul class="product-list"><li><a href="/status-page-guide/">A status page without ceremony</a><p>What a small status page needs: current state, recent incidents and a plain explanation. What it must never do: hide a failure. <span class="tag">Uptime</span></p></li><li><a href="/uptime-badge-guide/">Uptime badges: useful, easy to fake</a><p>A badge is a claim about monitoring. How to generate one, what it should show, and why a stale badge is worse than no badge. <span class="tag">Uptime</span></p></li></ul></section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols"><div><h2>Apify Actors</h2><ul><li><a href="https://actorlanding.codered-engine.workers.dev/en/agentready-audit">AgentReady Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/site-health-audit">Site Health Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor">Website Uptime Monitor</a></li><li><a href="https://apify.com/codered_engine/email-auth-drift-monitor">DMARC Monitor</a></li><li><a href="https://apify.com/codered_engine/status-page-watch">Status Page Monitor</a></li><li><a href="https://apify.com/codered_engine/api-contract-drift-monitor">API Contract Drift Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/policy-change-watch">Policy Change Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/seo-regression-watch">SEO Regression Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/sitemap-broken-link-checker">Sitemap Broken Link Checker</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/feed-watch">Feed Watch</a></li></ul></div><div><h2>API and MCP</h2><ul><li><a href="https://audit-api.codered-engine.workers.dev/">AgentReady Audit API</a></li><li><a href="https://data.codered-engine.workers.dev/">Codered Data API</a></li><li><a href="https://agentready-mcp.codered-engine.workers.dev/mcp">AgentReady MCP server</a></li></ul></div><div><h2>Free tools</h2><ul><li><a href="https://freetools.codered-engine.workers.dev/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker">AI crawler robots checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/security-headers-grader">Security headers grader</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/sitemap-checker">Sitemap checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker">ChatGPT visibility checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker">Sitemap and schema checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker">AI agent task checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-readability-checker">AI readability checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/score">AI readiness score</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare">Competitor AI readiness compare</a></li><li><a href="https://tools.codered-engine.workers.dev/robots-txt-generator">robots.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/llms-txt-generator">llms.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/json-ld-generator">JSON-LD generator</a></li><li><a href="https://tools.codered-engine.workers.dev/security-headers">Security headers builder</a></li><li><a href="https://tools.codered-engine.workers.dev/sitemap-checker">Sitemap checker</a></li><li><a href="https://tools.codered-engine.workers.dev/mcp-checker">MCP checker</a></li><li><a href="https://tools.codered-engine.workers.dev/feed-preview">Feed preview</a></li><li><a href="https://tools.codered-engine.workers.dev/uptime-badge">Uptime badge</a></li><li><a href="https://tools.codered-engine.workers.dev/agent-readiness">Agent readiness checker</a></li><li><a href="https://agentready.codered-engine.workers.dev/">AgentReady site</a></li></ul></div><div><h2>Monitoring</h2><ul><li><a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a></li></ul></div></div>
+    <p>No ads. No tracking. No cookies. No newsletter.</p>
+    <p>CodeRed Engineering builds agent-facing audit tools. <a href="/ai.txt">ai.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/rss.xml">RSS</a></p>
+  </div>
+</footer>
+</body>
+</html>

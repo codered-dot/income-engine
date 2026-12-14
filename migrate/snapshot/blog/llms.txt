@@ -1,0 +1,212 @@
+# CodeRed Engineering Blog
+
+> Practical articles about making a website readable, trustworthy and usable for AI crawlers and agents. 60 English articles, 31 German articles. Every article links to a live product page that runs the check. No ads, no tracking, no newsletter.
+
+## Articles (English)
+
+- [What agent readiness means for a website](https://blog.codered-engine.workers.dev/what-is-agent-readiness/): Agent readiness is the set of signals that let an AI crawler or agent find, parse, trust and use a page. Here is what counts and what does not.
+- [An AI crawler access checklist for any site](https://blog.codered-engine.workers.dev/ai-crawler-access-checklist/): A short, ordered checklist for server rules, robots.txt, bot protection and response codes that decide whether AI crawlers can read a site at all.
+- [Semantic HTML that AI agents can actually use](https://blog.codered-engine.workers.dev/semantic-html-for-ai-agents/): Landmarks, headings, lists and real links carry meaning that a parser can keep. A practical pass over the markup agents depend on.
+- [Why AI agents cannot read your site](https://blog.codered-engine.workers.dev/why-ai-agents-cannot-read-your-site/): Most failures are mundane: JavaScript-only content, a blocked crawler, a broken status code or a page that starts with a cookie wall. How to find the cause.
+- [llms.txt: a practical guide for site owners](https://blog.codered-engine.workers.dev/llms-txt-guide/): What llms.txt is, where it goes, what belongs in it and how to keep it correct. Includes a worked example and a validation step.
+- [llms.txt examples that follow the format](https://blog.codered-engine.workers.dev/llms-txt-examples/): Three complete llms.txt files for a documentation site, a product site and a small blog, with notes on each section and what to leave out.
+- [llms.txt vs robots.txt: different jobs](https://blog.codered-engine.workers.dev/llms-txt-vs-robots-txt/): robots.txt sets crawl permission. llms.txt gives context. They do not replace each other, and mixing the two causes real mistakes.
+- [Common llms.txt mistakes and how to fix them](https://blog.codered-engine.workers.dev/llms-txt-mistakes/): Wrong media type, missing links, absolute paths that 404, a stale file and a file that repeats the sitemap. Each one is easy to check.
+- [What an MCP server does, in plain terms](https://blog.codered-engine.workers.dev/what-is-mcp/): The Model Context Protocol gives an AI client a standard way to list and call tools. A short tour of the handshake, the tool list and the transport.
+- [How to test an MCP server before you publish it](https://blog.codered-engine.workers.dev/test-your-mcp-server/): A test sequence for MCP endpoints: transport, initialize, tools/list, one real call and the error paths that break clients.
+- [The MCP tools/list response, field by field](https://blog.codered-engine.workers.dev/mcp-tools-list-explained/): What a client reads from tools/list: name, description, inputSchema and the details that decide whether a tool is called at all.
+- [The audit API in ten minutes](https://blog.codered-engine.workers.dev/audit-api-quickstart/): Create a key, call the audit endpoint, read the report and store the result. A short start guide with curl, JSON and the error codes to expect.
+- [Structured data that helps agents understand a page](https://blog.codered-engine.workers.dev/structured-data-for-agent-discovery/): JSON-LD gives a parser typed facts. Article, Organization and BreadcrumbList cover the basics, if the values match the visible page.
+- [Article schema without the guesswork](https://blog.codered-engine.workers.dev/article-schema-guide/): The properties an Article or BlogPosting block needs, which ones search and AI systems use, and the dates that are most often wrong.
+- [FAQPage schema that stays valid](https://blog.codered-engine.workers.dev/faq-schema-guide/): The FAQPage rules that matter: text that matches the page, one main entity per question, and what to do when answers are collapsed.
+- [JSON-LD validation errors and what they mean](https://blog.codered-engine.workers.dev/json-ld-validation-errors/): Invalid JSON, wrong value types, missing required fields and URLs that do not match the canonical. A field guide to the errors you will see.
+- [Security headers explained without the noise](https://blog.codered-engine.workers.dev/security-headers-explained/): What each response header prevents, which ones are safe to add first, and how to read a grade without chasing a perfect score.
+- [A Content Security Policy you can ship](https://blog.codered-engine.workers.dev/csp-guide/): Start in report-only, collect real violations, then enforce a policy that fits the site. The order matters more than the exact directives.
+- [HSTS and transport security, step by step](https://blog.codered-engine.workers.dev/hsts-and-transport-security/): Strict-Transport-Security has one long-lived effect. How to add it safely, what preload costs, and why redirects come first.
+- [Accessibility basics that also help machines](https://blog.codered-engine.workers.dev/accessibility-basics/): Labels, focus order, contrast and error messages. The accessible version of a page is usually the version an agent can parse.
+- [Alt text that carries information](https://blog.codered-engine.workers.dev/alt-text-guide/): When an image needs alt text, when it needs an empty alt, and why a filename is not a description. With patterns for charts and screenshots.
+- [A keyboard navigation audit you can finish](https://blog.codered-engine.workers.dev/keyboard-navigation-audit/): Tab through the page, watch focus, open every menu, close it with Escape and log what breaks. A test plan that needs no special hardware.
+- [Uptime monitoring that reports the truth](https://blog.codered-engine.workers.dev/uptime-monitoring-guide/): Choose intervals, locations and failure thresholds that match the site. A check that fires once is noise, not an incident.
+- [A status page without ceremony](https://blog.codered-engine.workers.dev/status-page-guide/): What a small status page needs: current state, recent incidents and a plain explanation. What it must never do: hide a failure.
+- [Uptime badges: useful, easy to fake](https://blog.codered-engine.workers.dev/uptime-badge-guide/): A badge is a claim about monitoring. How to generate one, what it should show, and why a stale badge is worse than no badge.
+- [Sitemap hygiene for sites that change](https://blog.codered-engine.workers.dev/sitemap-hygiene/): Canonical URLs only, accurate lastmod, no redirects, no error pages and a size limit that holds. A short pass over a sitemap that drifted.
+- [Run a broken link audit from the sitemap](https://blog.codered-engine.workers.dev/broken-link-audit/): The sitemap is the list of URLs you claim to own. Check each one, then check the links inside each page. A repeatable method with a small script.
+- [Watch sitemap differences, not just totals](https://blog.codered-engine.workers.dev/sitemap-diff-watching/): A sitemap can return 200 and still lose a third of its URLs. Compare snapshots to see what appeared, what vanished and what changed.
+- [RSS feed hygiene for a small site](https://blog.codered-engine.workers.dev/rss-feed-hygiene/): Absolute links, stable GUIDs, valid dates, correct content type and a feed that stays in sync with the pages. The details parsers fail on.
+- [A site health audit you can repeat monthly](https://blog.codered-engine.workers.dev/site-health-audit-guide/): One pass over status codes, headers, structured data, agent access and uptime. What to record so the next audit compares like with like.
+- [Why ChatGPT does not see your site](https://blog.codered-engine.workers.dev/chatgpt-not-see-site/): The usual causes are a blocked crawler, a JavaScript-only page or a page that answers with the wrong status code. How to confirm each one.
+- [Do you need an llms.txt file?](https://blog.codered-engine.workers.dev/llms-txt-needed/): A straight answer for a site owner: when the file helps, when it changes nothing, and the five lines worth writing if you do publish one.
+- [How to make your site readable by AI agents](https://blog.codered-engine.workers.dev/make-site-readable-by-ai-agents/): Three layers decide the result: the fetch, the parse and the trust signals. A pass you can run on one page today, with the command for each check.
+- [FAQPage schema example you can paste](https://blog.codered-engine.workers.dev/faqpage-schema-example/): A complete FAQPage JSON-LD block that matches the visible page, plus the three rules that decide whether a parser accepts it.
+- [How to check whether AI crawlers can reach your site](https://blog.codered-engine.workers.dev/how-to-check-ai-crawler-access/): Five checks in ten minutes: DNS and TLS, robots.txt, firewall rules, server rendering and the status code. Each one has a command and a pass condition.
+- [How to block GPTBot and keep Googlebot](https://blog.codered-engine.workers.dev/block-gptbot-keep-googlebot/): A robots.txt that blocks one crawler without touching another, how to prove Googlebot still gets 200, and what a block does not do.
+- [llms.txt not working: the four causes](https://blog.codered-engine.workers.dev/llms-txt-not-working/): 404, HTML content type, a blocked crawler or stale content. Each cause has a one-command test and a fix for the host.
+- [How to add llms.txt to a Next.js site](https://blog.codered-engine.workers.dev/add-llms-txt-to-nextjs/): A static file in public/ or a route handler that returns text/plain. Both work; the choice depends on how often the page list changes.
+- [What an llms.txt should contain for a small business](https://blog.codered-engine.workers.dev/llms-txt-for-small-business/): Services, prices, opening hours, the contact page and the policies. A five-section example file for a local business, with what to leave out.
+- [JSON-LD Article schema example, field by field](https://blog.codered-engine.workers.dev/json-ld-article-example/): One Article block with every property explained: which ones search and AI systems use, which are optional, and the dates that are usually wrong.
+- [How to test an MCP server with curl](https://blog.codered-engine.workers.dev/test-mcp-server-with-curl/): initialize, then tools/list, with the session header kept between the calls. The JSON bodies to send and what a passing answer looks like.
+- [How to make a single-page app readable by AI crawlers](https://blog.codered-engine.workers.dev/spa-readable-by-ai-crawlers/): What a crawler sees when the page is built in the browser, the three ways to put content in the HTML, and the curl test that proves it worked.
+- [How to check a DMARC record, with real DNS answers](https://blog.codered-engine.workers.dev/check-dmarc-record/): The TXT lookup, the tags that matter, the difference between p=none, quarantine and reject, and the SPF lookup limit that quietly breaks a policy.
+- [How to read a vendor status page from code](https://blog.codered-engine.workers.dev/statuspage-api/): The JSON behind Statuspage, Instatus and Better Stack, the two endpoints worth polling, a component-level incident, and how often to ask.
+- [Catching a breaking API change before your client breaks](https://blog.codered-engine.workers.dev/openapi-diff-breaking-changes/): A diff of two OpenAPI documents, the four changes that break a client, the ones that only look safe, and a schedule that watches for them.
+- [How to watch a vendor's terms of service for changes](https://blog.codered-engine.workers.dev/terms-of-service-change-monitor/): A terms of service change monitor compares the sentences that carry obligations, not the markup, and names the clause that moved and the risk it touches.
+- [SEO regressions that cost money and stay invisible](https://blog.codered-engine.workers.dev/seo-regression-monitor/): A lost canonical, a noindex from a CMS update, an overwritten title, a broken hreflang or a changed status code: how to catch each one on a schedule.
+- [The AI readiness index, as an API](https://blog.codered-engine.workers.dev/ai-readiness-index-api/): One call returns a domain's score, grade, rank and all 11 checks. What the index holds, what a real response contains, and three builds that fit in an afternoon.
+- [Can AI agents read your site? The 11 checks](https://blog.codered-engine.workers.dev/can-ai-agents-read-your-site/): What an AI crawler needs from a page, the 11 checks our index runs with the points each one carries, and the free way to see your own score without an account.
+- [How to check if a page is readable by AI in 60 seconds](https://blog.codered-engine.workers.dev/check-page-ai-readability-60-seconds/): One open endpoint, one real record and one number to start with. A 60-second walkthrough of the free preview, using netlify.com as the worked example.
+- [Accessibility regressions: why one audit is not enough](https://blog.codered-engine.workers.dev/accessibility-regression-monitoring/): A single audit is a photograph of one day. What changes between two runs, how to diff the results, and the limits of what a scanner can see.
+- [Codered Watch: the public status page, explained](https://blog.codered-engine.workers.dev/codered-watch-status-page/): What Codered Watch checks, what its public status page shows, the plans as they stand today, and the limits of a check from one network.
+- [Can ChatGPT read your website? What actually stops it](https://blog.codered-engine.workers.dev/can-chatgpt-read-your-website/): Three OpenAI agents fetch different things, and any one can be blocked by robots.txt, a noindex tag or a bot challenge. Test the path that matters.
+- [Why your sitemap and schema mean nothing to an agent if these three things are wrong](https://blog.codered-engine.workers.dev/sitemap-schema-ai-agents/): An agent needs a sitemap it can find, markup that names an entity, and markup the page backs up. Three failures, three tests and the limits of a checker.
+- [Can an AI agent actually complete a task on your site? Test it in five minutes](https://blog.codered-engine.workers.dev/can-an-agent-complete-a-task/): A form, a label, a live endpoint and a readable reply decide whether an agent can finish a task. Six steps to test one task, and the limits of a page check.
+- [Why can't ChatGPT read my website?](https://blog.codered-engine.workers.dev/why-cant-chatgpt-read-my-website/): Most of the time the fetch never reaches your text: a robots.txt rule, a firewall or a page built by JavaScript. The four parts that decide it, a five-minute check and what our December measurement found.
+- [How to check whether AI can read your website, and what to fix first](https://blog.codered-engine.workers.dev/how-to-check-ai-readability/): The eleven checks that decide whether a crawler can read a site, what each failure costs, and the exact fix. With four plain requests you can run today and a free score.
+- [Why an AI agent sees a different page than your browser](https://blog.codered-engine.workers.dev/why-ai-agent-sees-different-page/): A bot challenge, an A/B test, a consent wall, a geo rule, a cache variant or a client-side render can answer a crawler with different bytes. How to find which one, with two requests and one hash.
+- [How to write a page that an AI assistant can quote correctly](https://blog.codered-engine.workers.dev/write-a-page-ai-can-quote/): Six habits that keep a sentence whole when a reader lifts it: a named subject, one claim, a number with its unit and date, and a visible scope. With before-and-after examples.
+- [How to see whether AI crawlers actually visit your site](https://blog.codered-engine.workers.dev/do-ai-crawlers-visit-your-site/): A user agent in a log is a claim. Count the requests, check the source address against the list the vendor publishes, and know what a hit does not prove.
+
+## Artikel (Deutsch)
+
+- [Agent Readiness einer Website prüfen](https://blog.codered-engine.workers.dev/de/agent-readiness-pruefen/): Was Agent Readiness bedeutet, welche Signale zählen und wie Sie eine Seite Schritt für Schritt prüfen, ohne Werkzeuge zu raten.
+- [llms.txt erstellen: Format, Inhalt und Pflege](https://blog.codered-engine.workers.dev/de/llms-txt-erstellen/): Wohin die Datei gehört, welche Abschnitte sinnvoll sind und wie Sie prüfen, ob Ihr llms.txt korrekt ausgeliefert wird.
+- [MCP-Server testen: Handshake, Tools, Fehlerfälle](https://blog.codered-engine.workers.dev/de/mcp-server-testen/): Eine Testreihe für MCP-Endpunkte: Transport, initialize, tools/list, ein echter Aufruf und die Fehler, die Clients abbrechen lassen.
+- [Strukturierte Daten mit JSON-LD richtig einsetzen](https://blog.codered-engine.workers.dev/de/strukturierte-daten-json-ld/): Article, FAQPage und BreadcrumbList decken die Grundlagen ab. Worauf es ankommt, damit die Daten zur sichtbaren Seite passen.
+- [Security-Header setzen, ohne die Seite zu brechen](https://blog.codered-engine.workers.dev/de/security-header-setzen/): CSP, HSTS und Frame-Regeln in der richtigen Reihenfolge einführen. Erst beobachten, dann erzwingen, dann bewerten.
+- [Barrierefreiheit: die Grundlagen, die zählen](https://blog.codered-engine.workers.dev/de/barrierefreiheit-grundlagen/): Überschriften, Fokus, Kontrast und Fehlermeldungen. Warum die barrierefreie Seite meist auch die maschinenlesbare Seite ist.
+- [Uptime überwachen: Intervalle, Standorte, Schwellen](https://blog.codered-engine.workers.dev/de/uptime-ueberwachen/): Wie Sie Prüfintervalle und Fehlerschwellen wählen, die zur Website passen, und wie aus einem einzelnen Fehler kein Alarm wird.
+- [Sitemap prüfen: die Fehler, die man übersieht](https://blog.codered-engine.workers.dev/de/sitemap-pruefen/): Weiterleitungen, Fehlerseiten, falsche lastmod-Werte und doppelte URLs. Eine Prüfliste mit klaren Befehlen.
+- [KI-Crawler in robots.txt: erlauben oder sperren](https://blog.codered-engine.workers.dev/de/ki-crawler-robots-txt/): Welche User-Agents zählen, wie Sie Ausnahmen sauber formulieren und wie Sie das Ergebnis testen, bevor es live bleibt.
+- [Audit-API nutzen: Schlüssel, Aufruf, Auswertung](https://blog.codered-engine.workers.dev/de/audit-api-nutzen/): Ein Schlüssel, ein Aufruf, ein Bericht. Wie Sie die Audit-API in ein Skript einbauen und die Antwort richtig lesen.
+- [Warum ChatGPT meine Website nicht sieht](https://blog.codered-engine.workers.dev/de/chatgpt-sieht-website-nicht/): Meist sind es drei Ursachen: ein gesperrter Crawler, eine Seite ohne Inhalt im HTML oder ein falscher Statuscode. So prüfen Sie jede davon.
+- [Brauche ich eine llms.txt? Eine klare Antwort](https://blog.codered-engine.workers.dev/de/llms-txt-brauche-ich/): Wann die Datei hilft, wann sie nichts ändert und welche fünf Zeilen sich lohnen, wenn Sie sie veröffentlichen.
+- [Website für KI-Agenten lesbar machen](https://blog.codered-engine.workers.dev/de/website-fuer-ki-agenten/): Abruf, Auswertung und Vertrauen entscheiden, ob ein Agent eine Seite nutzen kann. Eine Prüfung mit Befehl und Erfolgskriterium pro Ebene.
+- [OpenAI-Crawler erkennen: User-Agent, IP-Datei, Logzeile](https://blog.codered-engine.workers.dev/de/openai-crawler-pruefen/): Vier OpenAI-Agenten, vier veröffentlichte IP-Listen und ein Ablauf, mit dem Sie echte von gefälschten Crawler-Aufrufen im Server-Log unterscheiden.
+- [llms.txt in WordPress: Plugin, Datei oder Code](https://blog.codered-engine.workers.dev/de/llms-txt-wordpress/): Yoast, Rank Math und AIOSEO bringen die Datei mit. Drei Wege im Vergleich, das Minimum an Inhalt und die Prüfung nach dem Einbau.
+- [FAQPage-Schema als JSON-LD: ein Beispiel zum Einfügen](https://blog.codered-engine.workers.dev/de/faq-schema-beispiel/): Ein vollständiger FAQPage-Block, die vier Regeln dahinter und was das Markup leistet, nachdem Google die FAQ-Snippets am 7. Mai 2026 abgeschaltet hat.
+- [Article-Schema als JSON-LD: Feld für Feld erklärt](https://blog.codered-engine.workers.dev/de/article-schema-beispiel/): Ein Article-Block mit jedem Feld, die Angaben, die Such- und KI-Systeme tatsächlich lesen, und die zwei Datumswerte, die am häufigsten falsch sind.
+- [JSON-LD-Fehler lesen und beheben](https://blog.codered-engine.workers.dev/de/json-ld-fehler/): Syntaxfehler, falsche Werttypen, fehlende Pflichtfelder und URLs, die nicht zur kanonischen Adresse passen. Was die Meldungen bedeuten.
+- [In Google AI Overviews erscheinen: was den Unterschied macht](https://blog.codered-engine.workers.dev/de/google-ai-overviews/): Eine KI-Übersicht verlinkt Seiten aus dem Google-Index, nicht nur die ersten drei Treffer. Was eine Seite mitbringen muss und was nicht hilft.
+- [Bytespider blockieren: robots.txt und Serverregel](https://blog.codered-engine.workers.dev/de/bytespider-blockieren/): Der Crawler von ByteDance dokumentiert keine IP-Bereiche und hält sich nicht zuverlässig an robots.txt. Was trotzdem hilft und was eine Sperre kostet.
+- [KI-Sichtbarkeit messen: vier Zahlen, die ohne Tool gehen](https://blog.codered-engine.workers.dev/de/ki-sichtbarkeit-messen/): Crawler-Zugriffe, Verweise aus KI-Diensten, ein fester Fragensatz und der Index-Score. Vier Messungen, die Sie selbst erheben können, mit Grenzen.
+- [DMARC-Eintrag prüfen: echte Records lesen](https://blog.codered-engine.workers.dev/de/dmarc-eintrag-pruefen/): Die TXT-Abfrage, die Tags, die zählen, der Unterschied zwischen p=none, quarantine und reject und das SPF-Limit, das eine Policy still bricht.
+- [AGB und Datenschutzerklärung von Anbietern überwachen](https://blog.codered-engine.workers.dev/de/agb-aenderungen-ueberwachen/): Nutzungsbedingungen überwachen heißt Sätze vergleichen, nicht Markup: welche Klausel sich bewegt hat und welche Art von Risiko sie berührt.
+- [SEO-Regressionen erkennen, bevor der Traffic fällt](https://blog.codered-engine.workers.dev/de/seo-regression-erkennen/): Verlorener Canonical, noindex aus einem CMS-Update, überschriebener Titel, defekter hreflang oder geänderter Statuscode: jede Änderung nach Zeitplan finden.
+- [Der AI-Readiness-Index als JSON-API](https://blog.codered-engine.workers.dev/de/ki-readiness-index-api/): Ein Aufruf liefert Punktzahl, Note, Rang und alle 11 Prüfungen einer Domain. Was im Index steht, was eine echte Antwort enthält und drei Projekte für einen Nachmittag.
+- [Ist Ihre Website für KI-Agenten lesbar?](https://blog.codered-engine.workers.dev/de/ist-ihre-website-ki-lesbar/): Was ein KI-Crawler braucht, die 11 Prüfungen unseres Index mit ihren Punkten und der kostenlose Weg zur eigenen Punktzahl ohne Anmeldung.
+- [Barrierefreiheit überwachen statt einmal prüfen](https://blog.codered-engine.workers.dev/de/barrierefreiheit-ueberwachen/): Eine Prüfung ist ein Foto. Was sich zwischen zwei Läufen ändert, wie Sie die Ergebnisse vergleichen und was ein Scanner grundsätzlich nicht sehen kann.
+- [Kann ChatGPT meine Website lesen? Was den Abruf wirklich stoppt](https://blog.codered-engine.workers.dev/de/kann-chatgpt-website-lesen/): Drei OpenAI-Agenten holen Seiten ab, und jeder kann einzeln scheitern. So prüfen Sie robots.txt, Bot-Schutz, noindex und den HTML-Inhalt in fünf Minuten.
+- [Warum Sitemap und Schema für Agenten wertlos sind, wenn drei Dinge fehlen](https://blog.codered-engine.workers.dev/de/sitemap-schema-agenten/): Ein Agent braucht eine auffindbare Sitemap, eine benannte Entität im JSON-LD und Markup, das zur Seite passt. Drei Fehler, ihre Prüfung und die Grenzen.
+- [Kann ein KI-Agent eine Aufgabe auf Ihrer Website abschließen?](https://blog.codered-engine.workers.dev/de/ki-agent-aufgabe-testen/): Formular, Label, echter Endpunkt, lesbare Antwort: So testen Sie in fünf Minuten, ob ein Agent eine Aufgabe abschließen kann, und wo die Grenzen liegen.
+- [Warum kann ChatGPT meine Website nicht lesen?](https://blog.codered-engine.workers.dev/de/warum-kann-chatgpt-meine-website-nicht-lesen/): Meist scheitert der Abruf, bevor der Text ankommt: robots.txt, Firewall oder JavaScript. Die vier Teile, die zählen, eine Prüfung in fünf Minuten und was unsere Messung vom Dezember ergab.
+
+## Topics
+
+- [Agent readiness](https://blog.codered-engine.workers.dev/topic/agent-readiness/): How to make a site readable and usable for AI crawlers and agents: crawler access, semantic HTML, extractable answers and repeatable checks.
+- [llms.txt](https://blog.codered-engine.workers.dev/topic/llms-txt/): The llms.txt file, what belongs in it, how it differs from robots.txt, the common mistakes, and how to test the result.
+- [MCP](https://blog.codered-engine.workers.dev/topic/mcp/): The Model Context Protocol: servers, tools, discovery, and what a working MCP endpoint must return.
+- [Structured data](https://blog.codered-engine.workers.dev/topic/structured-data/): JSON-LD that machines can trust: Article, FAQPage, Organization, validation errors and the schema that agents actually read.
+- [Security headers](https://blog.codered-engine.workers.dev/topic/security-headers/): Response headers that protect a site and tell agents it is safe to use: CSP, HSTS, frame rules and how to grade them.
+- [Accessibility](https://blog.codered-engine.workers.dev/topic/accessibility/): Accessible markup that helps people first and machines second: headings, alt text, keyboard paths and audits that catch real errors.
+- [Uptime](https://blog.codered-engine.workers.dev/topic/uptime/): Monitoring that reports the truth: checks, intervals, status pages, badges and what to do when a check fails.
+- [Sitemaps and feeds](https://blog.codered-engine.workers.dev/topic/sitemaps/): Sitemap hygiene, broken link audits, sitemap diffs and RSS feeds that stay valid.
+- [Change watching](https://blog.codered-engine.workers.dev/topic/change-watching/): Watching a page you do not own: policy sentences, search signals and the checks that catch a quiet change before a customer or a traffic report does.
+- [API and tools](https://blog.codered-engine.workers.dev/topic/developer-api/): How to call the audit API, run checks from a script, and use the free browser tools.
+
+## Product pages
+
+- [AgentReady Audit](https://actorlanding.codered-engine.workers.dev/en/agentready-audit): Apify Actor that scores one page for AI agent readiness and returns fixes.
+- [Site Health Audit](https://actorlanding.codered-engine.workers.dev/en/site-health-audit): Apify Actor that runs the technical checks a site needs in one pass.
+- [Website Uptime Monitor](https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor): Apify Actor that checks URLs on a schedule and records status and latency.
+- [DMARC Monitor](https://apify.com/codered_engine/email-auth-drift-monitor): Apify Actor that checks SPF, DKIM, DMARC, BIMI and MTA-STS for each domain and reports the drift since the last run.
+- [Status Page Monitor](https://apify.com/codered_engine/status-page-watch): Apify Actor that watches public status pages and reports new incidents, resolutions and component changes.
+- [API Contract Drift Monitor](https://apify.com/codered_engine/api-contract-drift-monitor): Apify Actor that compares an API description with the previous run and reports removed fields and changed types.
+- [Policy Change Monitor](https://actorlanding.codered-engine.workers.dev/en/policy-change-watch): Apify Actor that compares a public policy page with the last run and reports the sentences that appeared or vanished, with a risk label.
+- [SEO Regression Monitor](https://actorlanding.codered-engine.workers.dev/en/seo-regression-watch): Apify Actor that reads the head of a page on a schedule and reports a lost canonical, noindex, title, hreflang or JSON-LD block.
+- [Sitemap Broken Link Checker](https://actorlanding.codered-engine.workers.dev/en/sitemap-broken-link-checker): Apify Actor that reads a sitemap and reports every URL that does not return 200.
+- [Feed Watch](https://actorlanding.codered-engine.workers.dev/en/feed-watch): Apify Actor that parses RSS and Atom feeds and reports new items.
+- [AgentReady Audit API](https://audit-api.codered-engine.workers.dev/): HTTP API with one endpoint per check: audit, headers, MCP, sitemap diff.
+- [Codered Data API](https://data.codered-engine.workers.dev/): JSON API over the AI Readiness Index: every scored domain with its grade, rank and 11 checks, refreshed daily.
+- [Codered Watch](https://codered-watch.codered-engine.workers.dev/): Hosted uptime and change monitoring with a public status page, webhook alerts and four monitor types.
+- [AgentReady MCP server](https://agentready-mcp.codered-engine.workers.dev/mcp): Streamable HTTP MCP server with four tools: audit_site, check_llms_txt, check_ai_crawlers, compare_sites.
+- [llms.txt checker](https://freetools.codered-engine.workers.dev/tools/llms-txt-checker): Browser tool that fetches and validates an llms.txt file.
+- [AI crawler robots checker](https://freetools.codered-engine.workers.dev/tools/robots-ai-checker): Browser tool that shows which AI crawlers a robots.txt allows.
+- [Security headers grader](https://freetools.codered-engine.workers.dev/tools/security-headers-grader): Browser tool that grades the response headers of one URL.
+- [JSON-LD checker](https://freetools.codered-engine.workers.dev/tools/json-ld-checker): Browser tool that parses JSON-LD blocks and reports invalid fields.
+- [Sitemap checker](https://freetools.codered-engine.workers.dev/tools/sitemap-checker): Browser tool that reads a sitemap and shows URL problems.
+- [ChatGPT visibility checker](https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker): Browser tool that applies robots.txt to GPTBot, OAI-SearchBot and ChatGPT-User, then reads the home page.
+- [Sitemap and schema checker](https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker): Browser tool that reads a sitemap and the JSON-LD of a home page for agent use.
+- [AI agent task checker](https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker): Browser tool that checks whether a home page has the parts of a task an agent can complete.
+- [AI readability checker](https://freetools.codered-engine.workers.dev/tools/ai-readability-checker): Browser tool that shows what a fetch returns from one page: text, headings, alt text and meta.
+- [AI readiness score](https://freetools.codered-engine.workers.dev/score): Free check that reads one URL and returns a score out of 100 with one line of evidence per check.
+- [Competitor AI readiness compare](https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare): Browser tool that runs five free checks on two domains and names where one is ahead.
+- [robots.txt generator](https://tools.codered-engine.workers.dev/robots-txt-generator): Form that builds a robots.txt with AI crawler rules.
+- [llms.txt generator](https://tools.codered-engine.workers.dev/llms-txt-generator): Form that builds a clean llms.txt from a list of pages.
+- [JSON-LD generator](https://tools.codered-engine.workers.dev/json-ld-generator): Form that builds Article, FAQPage and Organization JSON-LD.
+- [Security headers builder](https://tools.codered-engine.workers.dev/security-headers): Form that writes CSP, HSTS and related header values.
+- [Sitemap checker](https://tools.codered-engine.workers.dev/sitemap-checker): Tool that reads a sitemap and lists URL problems.
+- [MCP checker](https://tools.codered-engine.workers.dev/mcp-checker): Tool that sends an MCP initialize request and shows the answer.
+- [Feed preview](https://tools.codered-engine.workers.dev/feed-preview): Tool that parses RSS or Atom and shows the items.
+- [Uptime badge](https://tools.codered-engine.workers.dev/uptime-badge): Tool that makes an SVG uptime badge for a page.
+- [Agent readiness checker](https://tools.codered-engine.workers.dev/agent-readiness): Tool that checks a page for the signals agents need.
+- [AgentReady site](https://agentready.codered-engine.workers.dev/): Product site for the AgentReady audit and its reports.
+
+## Reports
+
+- [The State of AI Readiness, December 2026](https://blog.codered-engine.workers.dev/state-of-ai-readiness-december-2026): A fixed data report on 167 of 300 listed home pages, taken December 11, 2026.
+- [Der Stand der KI-Lesbarkeit, Dezember 2026](https://blog.codered-engine.workers.dev/de/stand-der-ki-lesbarkeit-dezember-2026): Derselbe Bericht auf Deutsch, mit denselben Zahlen und Datum.
+- [The State of AI Readiness, December 2026 (living report)](https://blog.codered-engine.workers.dev/ai-readiness-report): The same index read live, with a one hour cache and a moving date.
+- [The State of AI Readiness, December 2026 (PDF)](https://blog.codered-engine.workers.dev/report/state-of-ai-readiness-december-2026.pdf): The same report as a 12-page A4 PDF, for offline reading and citation.
+- [AI Readiness Index dataset](https://huggingface.co/datasets/codered-engine/ai-readiness-index): The scored domains, their grades and all 11 checks.
+
+## Weekly digest
+
+- [AI readiness digest](https://blog.codered-engine.workers.dev/digest): every edition, newest first, one per ISO week, built from the public index with no hand edits.
+- [AI readiness digest, 2026-W50](https://blog.codered-engine.workers.dev/digest/2026-W50): Digest 2026-W50: 104 of 300 sites scored, median 47/100, 5 up and 78 down.
+- [Wochenrückblick (Deutsch)](https://blog.codered-engine.workers.dev/de/digest): the same editions in German.
+- [Digest RSS](https://blog.codered-engine.workers.dev/digest/rss.xml): one item per edition.
+
+## The paid audit: price and proof
+
+- [The $149 audit of one site](https://audit-api.codered-engine.workers.dev/pricing): eleven checks, a score out of 100, every finding with its evidence and the fixes ordered by points. Written by hand, one payment, report within 24 hours.
+- [Das Audit für 149 US-Dollar](https://audit-api.codered-engine.workers.dev/pricing/de): dieselben elf Prüfungen und derselbe Bericht auf Deutsch.
+- [Proof: three dated checks of public sites](https://audit-api.codered-engine.workers.dev/proof): raw output from the audit, for sites we do not work for.
+- [Belege: drei datierte Prüfungen](https://audit-api.codered-engine.workers.dev/proof/de): dieselben Prüfungen auf Deutsch.
+
+## Buyer pages
+
+- [AI readiness API: the index as JSON](https://blog.codered-engine.workers.dev/ai-readiness-api): Score, grade, rank and 11 checks per domain, free sample and $19 a month Pro, with a real response from the live endpoint.
+- [Free index JSON, a free key, or Pro](https://blog.codered-engine.workers.dev/ai-readiness-api/free-or-pro): Three routes to the same index, with the limit of each and the jobs where the free one is enough.
+- [Website change monitoring with alerts](https://blog.codered-engine.workers.dev/website-change-monitoring): Uptime, change detection, SPF and DMARC drift and status pages, from $0 to $29 a month, with a real check from this build.
+- [Codered Watch or UptimeRobot](https://blog.codered-engine.workers.dev/website-change-monitoring/uptimerobot-alternative): The published plan limits and prices of both, and the cases where UptimeRobot free is the better buy.
+- [EU tenders API: TED notices as JSON](https://blog.codered-engine.workers.dev/eu-tenders-api): New EU tender notices as one stable shape, $15 per 1,000 notices, with a real notice row and the honest scope.
+- [TED or deadline-feed](https://blog.codered-engine.workers.dev/eu-tenders-api/ted-or-feed): The official gazette is free. When a normalised feed earns its price, and when to use TED instead.
+- [Free website audit tools, and where they stop](https://blog.codered-engine.workers.dev/website-audit-tools): Nine free browser tools and a free JSON endpoint, one real result, and the smallest paid step for volume or a schedule.
+- [Our audit tools and Lighthouse](https://blog.codered-engine.workers.dev/website-audit-tools/vs-lighthouse): Lighthouse is better at performance and accessibility. The one layer it does not test, and which tool answers it.
+- [Website überwachen: Änderung und Ausfall melden](https://blog.codered-engine.workers.dev/de/website-ueberwachen): Verfügbarkeit, Änderungen, SPF und DMARC und Statuspages, von 0 bis 29 US-Dollar pro Monat, mit einem echten Abruf.
+- [Website-Check kostenlos: was er prüft und was nicht](https://blog.codered-engine.workers.dev/de/website-check-kostenlos): Kostenlose Werkzeuge für KI-Crawler-Regeln, llms.txt, Header und JSON-LD, mit einem echten Ergebnis und der Grenze.
+
+## Case studies
+
+- [Case studies](https://blog.codered-engine.workers.dev/case-studies): three public, non-client sites measured with the same audit; every score, evidence row and request is public. German: https://blog.codered-engine.workers.dev/de/fallstudien.
+- [supabase.com: 88/100 for AI agent readiness](https://blog.codered-engine.workers.dev/case-studies/supabase-com): measured 2026-12-13; the live report JSON and the request log are linked on the page.
+- [developers.cloudflare.com: 83/100 for AI agent readiness](https://blog.codered-engine.workers.dev/case-studies/cloudflare-developers): measured 2026-12-13; the live report JSON and the request log are linked on the page.
+- [linear.app: 70/100 for AI agent readiness](https://blog.codered-engine.workers.dev/case-studies/linear-app): measured 2026-12-13; the live report JSON and the request log are linked on the page.
+- [Fallstudien (Deutsch)](https://blog.codered-engine.workers.dev/de/fallstudien): dieselben drei Websites auf Deutsch, mit denselben Zahlen.
+- [supabase.com: 88/100, Fallstudie (Deutsch)](https://blog.codered-engine.workers.dev/de/fallstudien/supabase-com): gemessen am 2026-12-13.
+- [developers.cloudflare.com: 83/100, Fallstudie (Deutsch)](https://blog.codered-engine.workers.dev/de/fallstudien/cloudflare-developers): gemessen am 2026-12-13.
+- [linear.app: 70/100, Fallstudie (Deutsch)](https://blog.codered-engine.workers.dev/de/fallstudien/linear-app): gemessen am 2026-12-13.
+
+## Audit (paid)
+
+- [An AI-readiness audit of one site for $149, in 24 hours](https://blog.codered-engine.workers.dev/audit): One site, eleven checks in six parts, 100 points. A scored PDF report, a finished llms.txt file, the exact robots.txt lines and a re-check within 7 days. $149, card payment.
+- [Lesbarkeit für KI-Agenten: Audit für 149 US-Dollar in 24 Stunden](https://blog.codered-engine.workers.dev/audit/de): Dieselbe Leistung auf Deutsch, mit demselben Zahlungslink. 149 US-Dollar.
+
+## Feeds and indexes
+
+- [Sitemap](https://blog.codered-engine.workers.dev/sitemap.xml): every page on this blog.
+- [Sitemap (English)](https://blog.codered-engine.workers.dev/sitemap-en.xml): the English set, without the German pages.
+- [Sitemap (Deutsch)](https://blog.codered-engine.workers.dev/sitemap-de.xml): the German set, without the English pages.
+- [AI readiness hub](https://blog.codered-engine.workers.dev/ai-readiness): the answered questions, the start-here guides, the free tools and the AI Readiness Index.
+- [RSS (English)](https://blog.codered-engine.workers.dev/rss.xml): the 60 English articles.
+- [RSS (German)](https://blog.codered-engine.workers.dev/de/rss.xml): the 31 German articles.
+- [Product index](https://blog.codered-engine.workers.dev/products/): all product pages in one place.

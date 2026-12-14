@@ -1,0 +1,148 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AgentReady audit API",
+    "version": "1.0.0",
+    "summary": "The engine behind the $149 audit: send one URL, read the eleven checks and their evidence.",
+    "description": "This description covers the public audit engine that CodeRed Engine runs at agentready.codered-engine.workers.dev. It is free and needs no key. The hire page uses it to produce the report a buyer receives. Two endpoints: submit a URL and read the report back by its hash.",
+    "contact": {
+      "name": "CodeRed Engine",
+      "email": "codered.engine@gmail.com",
+      "url": "https://hire.codered-engine.workers.dev/"
+    },
+    "license": {
+      "name": "Public endpoints, used as offered",
+      "url": "https://hire.codered-engine.workers.dev/"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://agentready.codered-engine.workers.dev",
+      "description": "Production engine"
+    }
+  ],
+  "paths": {
+    "/api/audit": {
+      "post": {
+        "operationId": "submitAudit",
+        "summary": "Score one URL on the eleven checks",
+        "description": "Fetches the page as an agent would, runs the eleven checks and returns the score, the grade and a hash. The full report is read from /api/report/{hash}.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["url"],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "The https URL to score, for example https://example.com/"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The audit was run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["hash", "url", "score", "grade"],
+                  "properties": {
+                    "hash": { "type": "string", "description": "Report id, used on /api/report/{hash}" },
+                    "url": { "type": "string", "format": "uri" },
+                    "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+                    "grade": { "type": "string", "example": "B+" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "The url field is missing or not a URL" },
+          "429": { "description": "Too many audits in one minute" },
+          "502": { "description": "The target page could not be fetched" }
+        }
+      }
+    },
+    "/api/report/{hash}": {
+      "get": {
+        "operationId": "readReport",
+        "summary": "Read a full report by its hash",
+        "description": "Returns the whole report: the eleven checks with their weights, status, summary and evidence, plus the ranked fixes.",
+        "parameters": [
+          {
+            "name": "hash",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "The hash returned by /api/audit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["url", "score", "grade", "checks"],
+                  "properties": {
+                    "url": { "type": "string", "format": "uri" },
+                    "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+                    "grade": { "type": "string" },
+                    "fetchedAt": { "type": "string", "format": "date-time", "description": "UTC time of the run" },
+                    "checks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["id", "title", "maxScore", "score", "status", "summary"],
+                        "properties": {
+                          "id": { "type": "string", "example": "extractability" },
+                          "title": { "type": "string" },
+                          "maxScore": { "type": "number" },
+                          "score": { "type": "number" },
+                          "status": { "type": "string", "enum": ["pass", "partial", "fail"] },
+                          "summary": { "type": "string" },
+                          "evidence": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "label": { "type": "string" },
+                                "value": { "type": "string" },
+                                "ok": { "type": "boolean" }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "fixes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": { "type": "string" },
+                          "detail": { "type": "string" },
+                          "checkId": { "type": "string" },
+                          "points": { "type": "number" },
+                          "status": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "description": "No report with that hash" }
+        }
+      }
+    }
+  }
+}

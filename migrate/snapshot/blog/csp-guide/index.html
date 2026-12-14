@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Content Security Policy you can ship · CodeRed Engineering Blog</title>
+<meta name="description" content="Start in report-only, collect real violations, then enforce a policy that fits the site. The order matters more than the exact directives.">
+<link rel="canonical" href="https://blog.codered-engine.workers.dev/csp-guide/">
+
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CodeRed Engineering Blog">
+<meta property="og:title" content="A Content Security Policy you can ship · CodeRed Engineering Blog">
+<meta property="og:description" content="Start in report-only, collect real violations, then enforce a policy that fits the site. The order matters more than the exact directives.">
+<meta property="og:url" content="https://blog.codered-engine.workers.dev/csp-guide/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="A Content Security Policy you can ship · CodeRed Engineering Blog">
+<meta name="twitter:description" content="Start in report-only, collect real violations, then enforce a policy that fits the site. The order matters more than the exact directives.">
+<link rel="alternate" type="application/rss+xml" title="CodeRed Engineering Blog (EN)" href="/rss.xml">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://blog.codered-engine.workers.dev/csp-guide/#article","headline":"A Content Security Policy you can ship","name":"A Content Security Policy you can ship","description":"Start in report-only, collect real violations, then enforce a policy that fits the site. The order matters more than the exact directives.","datePublished":"2026-11-23T09:00:00+00:00","dateModified":"2026-11-23T09:00:00+00:00","inLanguage":"en","isAccessibleForFree":true,"mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.codered-engine.workers.dev/csp-guide/"},"url":"https://blog.codered-engine.workers.dev/csp-guide/","articleSection":"Security headers","author":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"},"publisher":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blog.codered-engine.workers.dev/"},{"@type":"ListItem","position":2,"name":"Security headers","item":"https://blog.codered-engine.workers.dev/topic/security-headers/"},{"@type":"ListItem","position":3,"name":"A Content Security Policy you can ship","item":"https://blog.codered-engine.workers.dev/csp-guide/"}]},{"@type":"FAQPage","@id":"https://blog.codered-engine.workers.dev/csp-guide/#faq","mainEntity":[{"@type":"Question","name":"Does CSP stop cross-site scripting completely?","acceptedAnswer":{"@type":"Answer","text":"No. It blocks scripts from sources the policy does not allow, which stops many injection payloads. It does not remove the vulnerability, and it does not protect against an allowed script that is itself compromised. Fix the injection too."}},{"@type":"Question","name":"Should I use report-only or enforce the policy?","acceptedAnswer":{"@type":"Answer","text":"Use report-only to learn what the site loads, then enforce. A policy that stays in report-only mode protects nothing. The transition usually takes a few days to a few weeks, depending on how many templates and third parties the site has."}},{"@type":"Question","name":"Why do I see violations from browser extensions?","acceptedAnswer":{"@type":"Answer","text":"Extensions run code in the page and can trigger requests that the policy blocks. Their reports often have a chrome-extension:// or similar source. Filter them out before you change the policy; do not add extension origins to it."}}]}]}</script>
+<meta property="article:published_time" content="2026-11-23">
+<meta property="article:section" content="Security headers">
+<style>
+:root{--ink:#17181c;--muted:#5c6068;--line:#e2e3e7;--bg:#fdfdfc;--panel:#f5f5f3;--accent:#1b4d3e;--accent-soft:#e7efeb;--warn:#7a3b12}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-serif,Georgia,"Times New Roman",serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem .75rem;z-index:9}
+header.site{border-bottom:1px solid var(--line);background:var(--bg)}
+header.site .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;padding-top:.9rem;padding-bottom:.9rem}
+.brand{font:600 1.05rem/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+nav.top{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font:500 .9rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+nav.top a{color:var(--muted);text-decoration:none;padding:.15rem 0}
+nav.top a:hover{color:var(--accent);text-decoration:underline}
+main{padding:2.25rem 0 3rem}
+h1,h2,h3{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.015em}
+h1{font-size:2.05rem;margin:.2rem 0 .9rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem}
+h3{font-size:1.05rem;margin:1.7rem 0 .4rem}
+p{margin:0 0 1rem}
+.crumbs{font:500 .82rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.25rem}
+.crumbs a{color:var(--muted)}
+.meta{font:500 .85rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.4rem}
+.lead{font-size:1.12rem;line-height:1.6;color:#2b2d33;border-left:3px solid var(--accent);padding-left:1rem;margin-bottom:1.75rem}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;margin:0 0 2rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 .55rem}
+.toc ol{margin:0;padding-left:1.15rem}
+.toc li{margin:.28rem 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article pre{background:#1d1f24;color:#eef0f2;border-radius:8px;padding:1rem 1.1rem;overflow-x:auto;font:0.83rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+article code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);padding:.1em .3em;border-radius:4px}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:1.5rem 0;padding:.2rem 1rem;border-left:3px solid var(--line);color:#3a3d44}
+article .table-wrap{overflow-x:auto;margin:1.6rem 0}
+article table{border-collapse:collapse;width:100%;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif}
+article th,article td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+article thead th{background:var(--panel);font-weight:650}
+article tbody tr:nth-child(even){background:#fafaf8}
+article ul,article ol{padding-left:1.3rem;margin:0 0 1.1rem}
+article li{margin:.3rem 0}
+section.block{margin:3.2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line)}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:1.1rem}
+.cards li{margin:0}
+.card-link{display:block;padding:.95rem 1.05rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff}
+.card-link:hover{border-color:#c9cdd3;background:var(--panel)}
+.card-kicker{display:block;font:600 .72rem/1.4 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem}
+.card-title{display:block;font:650 1.02rem/1.35 ui-sans-serif,system-ui,sans-serif;color:var(--ink);margin-bottom:.25rem}
+.card-text{display:block;font-size:.92rem;color:var(--muted);line-height:1.5}
+.hero h1{margin-top:0}
+.hero p{font-size:1.1rem;color:#33363d;max-width:38rem}
+.pill-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.4rem 0 0;padding:0;list-style:none}
+.pill-row a{font:600 .8rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.45rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#fff}
+.pill-row a:hover{color:var(--accent);border-color:#c9cdd3}
+.product-list{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+.product-list li{border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.product-list a{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;text-decoration:none}
+.product-list p{margin:.15rem 0 0;font-size:.9rem;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--panel);padding:2rem 0;font:0.88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+footer.site h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 .5rem;color:#494c53}
+footer.site ul{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+footer.site a{color:#40434a}
+footer.site .cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.tag{display:inline-block;font:600 .72rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.3rem .55rem;margin-right:.35rem}
+.notice{background:var(--accent-soft);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;font-size:.95rem}
+.score-note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:.8rem 1rem;margin:1.6rem 0 0;font:400 .95rem/1.55 ui-sans-serif,system-ui,sans-serif}
+.affiliate{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;background:#fff;font-size:.95rem}
+.affiliate h2{font-size:1.02rem;margin:0 0 .4rem}
+.affiliate-note{font:500 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin:0 0 .6rem}
+.affiliate p{margin:0 0 .7rem}
+.affiliate p:last-child{margin-bottom:0}
+.affiliate-cta{display:inline-block;font:600 .85rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.55rem .8rem;border:1px solid var(--accent);border-radius:6px;color:var(--accent);background:#fff}
+.affiliate-cta:hover{background:var(--accent);color:#fff}
+.leaderboard-line{font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:.75rem .95rem;margin:2rem 0 0}
+.leaderboard-line a{font-weight:600}
+.hire-block{margin:2.2rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--line);max-width:46rem;font:400 .95rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33}
+.hire-block p{margin:0 0 .55rem}
+.hire-block .hire-more{margin:0}
+.hire-block .hire-link{font-weight:600}
+.audit-cta{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:1rem 1.15rem;margin:2.6rem 0 0;background:#fff;font:400 .95rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.audit-cta h2{font:650 1.05rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 .55rem}
+.audit-cta p{margin:0 0 .65rem}
+.audit-cta p:last-child{margin-bottom:0}
+.audit-cta .audit-cta-links{margin:1rem 0 .7rem}
+.audit-cta .audit-cta-buy{display:inline-block;font:600 .9rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.62rem .9rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff}
+.audit-cta .audit-cta-buy:hover{background:#14392e}
+.audit-cta .audit-cta-free{font-size:.88rem;color:var(--muted)}
+.report-figure{margin:1.4rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.report-figure svg{display:block;width:100%;height:auto;max-width:40rem}
+.report-figure figcaption{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:.6rem}
+.data-table{width:100%;border-collapse:collapse;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif;margin:1.2rem 0}
+.data-table caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .45rem}
+.data-table th,.data-table td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.data-table thead th{background:var(--panel);font-weight:650}
+.data-table tbody tr:nth-child(even){background:#fafaf8}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.cite{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:1rem 1.15rem;margin:1.2rem 0 .7rem}
+.cite p{margin:0}
+.cite-line{font:500 .88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:#2b2d33}
+.licence{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+@media (max-width:520px){h1{font-size:1.7rem}body{font-size:16px}.lead{font-size:1.03rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">CodeRed Engineering</a>
+    <nav class="top" aria-label="Main">
+      <a href="/topics/">Topics</a>
+      <a href="/products/">Products</a>
+      <a href="/">All articles</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/de/" hreflang="de" lang="de">Deutsch</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/topic/security-headers/">Security headers</a></p>
+<h1>A Content Security Policy you can ship</h1>
+<p class="meta"><time datetime="2026-11-23">November 23, 2026</time> · 5 min read · Security headers builder</p>
+<p class="lead">A Content Security Policy is a response header that lists where a page may load scripts, styles, images, fonts and frames from. It turns a successful script injection from a working attack into a blocked request. It does not fix the injection itself, and it will break a site if you enforce it before you know what the site loads.</p>
+<nav class="toc" aria-labelledby="toc-heading">
+<h2 id="toc-heading">On this page</h2>
+<ol><li><a href="#what-a-policy-can-and-cannot-do">What a policy can and cannot do</a></li><li><a href="#start-in-report-only-mode">Start in report-only mode</a></li><li><a href="#build-the-policy-from-real-traffic">Build the policy from real traffic</a></li><li><a href="#handle-inline-scripts-with-nonces-or-hashes">Handle inline scripts with nonces or hashes</a></li><li><a href="#roll-out-without-breaking-the-site">Roll out without breaking the site</a></li><li><a href="#expect-these-breakages">Expect these breakages</a></li><li><a href="#how-to-do-it-with-the-security-headers-builder">How to do it with the Security headers builder</a></li><li><a href="#faq">FAQ</a></li></ol>
+</nav>
+<article class="article-body">
+<h2 id="what-a-policy-can-and-cannot-do">What a policy can and cannot do</h2>
+<p>CSP restricts sources. <code>script-src 'self'</code> means a script from another origin does not run. <code>object-src 'none'</code> removes plugin content. <code>base-uri 'self'</code> stops an injected <code>&lt;base&gt;</code> tag from rewriting every relative URL on the page. <code>form-action 'self'</code> stops a form from posting credentials to an attacker's host.</p>
+<p>It cannot stop a vulnerability on the server, a leaked API key, or an attacker who can already run code inside an allowed script. A policy is a second line of defence. Input validation and output encoding are the first.</p>
+<p>One property matters during rollout: when a response has several <code>Content-Security-Policy</code> headers, the browser enforces all of them at once. Adding a policy never loosens an existing one, it only narrows. That makes a gradual introduction safe if you use separate policies for separate concerns.</p>
+<h2 id="start-in-report-only-mode">Start in report-only mode</h2>
+<p>The <code>Content-Security-Policy-Report-Only</code> header tells the browser to check requests against the policy and send a report, without blocking anything. Nothing breaks, and you get a list of what the real site loads.</p>
+<p>A reasonable first policy for many sites:</p>
+<pre><code class="language-text">Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /csp-report</code></pre>
+<p>Treat that as a starting point, not a template to deploy unchanged. If the site loads fonts from a font CDN, adds an analytics script, or embeds a video, the policy must name those sources or the site will fail when you enforce it.</p>
+<h2 id="build-the-policy-from-real-traffic">Build the policy from real traffic</h2>
+<p>Report-only mode is only useful if you read the reports. Give the reports an endpoint you control, then wait for a full traffic cycle: weekday and weekend, logged-in and logged-out, every page template.</p>
+<p>For each report, ask one question: is this a legitimate request that the policy must allow, or a real violation?</p>
+<ul><li>A blocked font from your own CDN is a legitimate request. Add the origin to <code>font-src</code>.</li><li>A blocked inline script from a tag manager is legitimate but needs a nonce or hash, not <code>unsafe-inline</code>.</li><li>A blocked script from a domain nobody recognises is exactly what the policy is for. Do not add it without finding the source.</li></ul>
+<p>Grouping reports by <code>blocked-uri</code> and <code>document-uri</code> turns thousands of lines into a short list. Most sites settle on a policy with a handful of origins.</p>
+<h2 id="handle-inline-scripts-with-nonces-or-hashes">Handle inline scripts with nonces or hashes</h2>
+<p><code>'unsafe-inline'</code> in <code>script-src</code> cancels most of the protection, because an injected inline script is allowed again. Two mechanisms replace it:</p>
+<ul><li><strong>Nonce.</strong> Generate a random value per response, put it in the header as <code>'nonce-&lt;value&gt;'</code>, and add the same value to each legitimate inline <code>&lt;script nonce=&quot;...&quot;&gt;</code>. The nonce must be unpredictable and must change on every response.</li><li><strong>Hash.</strong> For a fixed inline script, compute the SHA-256 of its exact contents and add <code>'sha256-...'</code> to the policy. Any change to the script changes the hash.</li></ul>
+<p>Most frameworks have a supported way to inject a nonce into their script tags. Use it rather than editing templates by hand, or the next framework upgrade will drop it.</p>
+<p><code>'strict-dynamic'</code> goes further: it lets a script that already has a nonce load further scripts, and ignores host allowlists in browsers that support it. It suits applications with a trusted loader. It is a poor fit for a site that relies on host allowlists and no nonces.</p>
+<h2 id="roll-out-without-breaking-the-site">Roll out without breaking the site</h2>
+<p>A rollout that ends in enforcement, not in a permanent report-only header:</p>
+<ol><li>Deploy report-only with a reporting endpoint.</li><li>Fix or allow each legitimate violation. Add nonces where inline scripts are real.</li><li>Re-check the reports until the only entries are noise or attacks.</li><li>Switch to enforcing <code>Content-Security-Policy</code>.</li><li>Keep a second, narrow report-only policy for upgrades such as <code>require-trusted-types-for 'script'</code>.</li></ol>
+<p>Step 5 is optional. Steps 1 to 4 are not. Many sites stay in report-only for years, which produces reports and no protection.</p>
+<h2 id="expect-these-breakages">Expect these breakages</h2>
+<ul><li><strong>Inline event handlers.</strong> <code>onclick=&quot;...&quot;</code> needs <code>'unsafe-inline'</code>. Rewrite them as event listeners.</li><li><strong><code>eval</code> and <code>new Function</code>.</strong> They need <code>'unsafe-eval'</code>. Some older libraries require it; most modern ones do not.</li><li><strong>Third-party widgets.</strong> Chat, maps and payment frames need their origins in <code>script-src</code>, <code>frame-src</code> and <code>connect-src</code>.</li><li><strong>Inline styles.</strong> <code>style=&quot;...&quot;</code> attributes need <code>'unsafe-inline'</code> in <code>style-src</code>, or a hash, or a refactor to classes.</li><li><strong>Report noise.</strong> Browser extensions inject scripts into pages and generate violations that are not yours. Filter reports by <code>source-file</code> before you chase them.</li></ul>
+<h2 id="how-to-do-it-with-the-security-headers-builder">How to do it with the Security headers builder</h2>
+<ol><li>Open the <a href="https://tools.codered-engine.workers.dev/security-headers">Security headers builder</a>.</li><li>Select the directives you need and enter the origins the site actually loads.</li><li>Copy the generated header value into your server, CDN or Worker configuration.</li><li>Deploy it as <code>Content-Security-Policy-Report-Only</code> first and collect reports.</li><li>When the reports are clean, rename the header to <code>Content-Security-Policy</code>.</li><li>Verify with <code>curl -sI https://example.com/</code> and confirm the header arrives on HTML pages, not only on the API.</li></ol>
+<p>If you are still deciding which headers to add, the overview in <a href="/security-headers-explained/">security headers explained without the noise</a> puts CSP next to HSTS, framing and referrer rules. If HTTPS itself is not settled yet, read <a href="/hsts-and-transport-security/">HSTS and transport security, step by step</a> before you enforce a policy that assumes HTTPS everywhere.</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="does-csp-stop-cross-site-scripting-completely">Does CSP stop cross-site scripting completely?</h3>
+<p>No. It blocks scripts from sources the policy does not allow, which stops many injection payloads. It does not remove the vulnerability, and it does not protect against an allowed script that is itself compromised. Fix the injection too.</p>
+<h3 id="should-i-use-report-only-or-enforce-the-policy">Should I use report-only or enforce the policy?</h3>
+<p>Use report-only to learn what the site loads, then enforce. A policy that stays in report-only mode protects nothing. The transition usually takes a few days to a few weeks, depending on how many templates and third parties the site has.</p>
+<h3 id="why-do-i-see-violations-from-browser-extensions">Why do I see violations from browser extensions?</h3>
+<p>Extensions run code in the page and can trigger requests that the policy blocks. Their reports often have a <code>chrome-extension://</code> or similar source. Filter them out before you change the policy; do not add extension origins to it.</p>
+</article>
+
+
+
+<div class="notice"><strong>Check it with:</strong> <a href="https://tools.codered-engine.workers.dev/security-headers" rel="noopener">Security headers builder</a>. Form that writes CSP, HSTS and related header values.</div>
+<p class="meta hub-link">Prices, one real example and the honest limit: <a href="/website-audit-tools">the free website audit tools</a>.</p>
+
+<p class="meta">Where to go next: the <a href="https://hire.codered-engine.workers.dev/">$149 audit for one site</a>, <a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> for uptime and change monitoring, or the <a href="https://data.codered-engine.workers.dev/">Data API</a> for the index as JSON.</p>
+
+
+<aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">If you want this checked for you</h2>
+<p>Three dated checks of public sites sit on our proof page: <a href="https://audit-api.codered-engine.workers.dev/proof" rel="noopener">audit-api.codered-engine.workers.dev/proof</a>. Those sites are not customers, and every number there is the audit's own output.</p>
+<p>For your own site we write the same eleven checks by hand: a score out of 100, every finding with its evidence, and the fixes ordered by the points they win back. It costs $149 once, and the report arrives within 24 hours.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="https://audit-api.codered-engine.workers.dev/pricing" rel="noopener">See the $149 audit and what the report includes</a></p>
+<p class="audit-cta-free">Not ready to pay? <a href="https://tools.codered-engine.workers.dev/scan" rel="noopener">The free self-check</a> reads one page and names each check.</p>
+</aside>
+<section class="block"><h2>Keep reading</h2><ul class="product-list"><li><a href="/security-headers-explained/">Security headers explained without the noise</a><p>What each response header prevents, which ones are safe to add first, and how to read a grade without chasing a perfect score. <span class="tag">Security headers</span></p></li><li><a href="/hsts-and-transport-security/">HSTS and transport security, step by step</a><p>Strict-Transport-Security has one long-lived effect. How to add it safely, what preload costs, and why redirects come first. <span class="tag">Security headers</span></p></li></ul></section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols"><div><h2>Apify Actors</h2><ul><li><a href="https://actorlanding.codered-engine.workers.dev/en/agentready-audit">AgentReady Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/site-health-audit">Site Health Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor">Website Uptime Monitor</a></li><li><a href="https://apify.com/codered_engine/email-auth-drift-monitor">DMARC Monitor</a></li><li><a href="https://apify.com/codered_engine/status-page-watch">Status Page Monitor</a></li><li><a href="https://apify.com/codered_engine/api-contract-drift-monitor">API Contract Drift Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/policy-change-watch">Policy Change Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/seo-regression-watch">SEO Regression Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/sitemap-broken-link-checker">Sitemap Broken Link Checker</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/feed-watch">Feed Watch</a></li></ul></div><div><h2>API and MCP</h2><ul><li><a href="https://audit-api.codered-engine.workers.dev/">AgentReady Audit API</a></li><li><a href="https://data.codered-engine.workers.dev/">Codered Data API</a></li><li><a href="https://agentready-mcp.codered-engine.workers.dev/mcp">AgentReady MCP server</a></li></ul></div><div><h2>Free tools</h2><ul><li><a href="https://freetools.codered-engine.workers.dev/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker">AI crawler robots checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/security-headers-grader">Security headers grader</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/sitemap-checker">Sitemap checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker">ChatGPT visibility checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker">Sitemap and schema checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker">AI agent task checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-readability-checker">AI readability checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/score">AI readiness score</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare">Competitor AI readiness compare</a></li><li><a href="https://tools.codered-engine.workers.dev/robots-txt-generator">robots.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/llms-txt-generator">llms.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/json-ld-generator">JSON-LD generator</a></li><li><a href="https://tools.codered-engine.workers.dev/security-headers">Security headers builder</a></li><li><a href="https://tools.codered-engine.workers.dev/sitemap-checker">Sitemap checker</a></li><li><a href="https://tools.codered-engine.workers.dev/mcp-checker">MCP checker</a></li><li><a href="https://tools.codered-engine.workers.dev/feed-preview">Feed preview</a></li><li><a href="https://tools.codered-engine.workers.dev/uptime-badge">Uptime badge</a></li><li><a href="https://tools.codered-engine.workers.dev/agent-readiness">Agent readiness checker</a></li><li><a href="https://agentready.codered-engine.workers.dev/">AgentReady site</a></li></ul></div><div><h2>Monitoring</h2><ul><li><a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a></li></ul></div></div>
+    <p>No ads. No tracking. No cookies. No newsletter.</p>
+    <p>CodeRed Engineering builds agent-facing audit tools. <a href="/ai.txt">ai.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/rss.xml">RSS</a></p>
+  </div>
+</footer>
+</body>
+</html>

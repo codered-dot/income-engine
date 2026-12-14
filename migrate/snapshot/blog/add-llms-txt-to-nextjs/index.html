@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to add llms.txt to a Next.js site · CodeRed Engineering Blog</title>
+<meta name="description" content="A static file in public/ or a route handler that returns text/plain. Both work; the choice depends on how often the page list changes.">
+<link rel="canonical" href="https://blog.codered-engine.workers.dev/add-llms-txt-to-nextjs/">
+
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CodeRed Engineering Blog">
+<meta property="og:title" content="How to add llms.txt to a Next.js site · CodeRed Engineering Blog">
+<meta property="og:description" content="A static file in public/ or a route handler that returns text/plain. Both work; the choice depends on how often the page list changes.">
+<meta property="og:url" content="https://blog.codered-engine.workers.dev/add-llms-txt-to-nextjs/">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="How to add llms.txt to a Next.js site · CodeRed Engineering Blog">
+<meta name="twitter:description" content="A static file in public/ or a route handler that returns text/plain. Both work; the choice depends on how often the page list changes.">
+<link rel="alternate" type="application/rss+xml" title="CodeRed Engineering Blog (EN)" href="/rss.xml">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://blog.codered-engine.workers.dev/add-llms-txt-to-nextjs/#article","headline":"How to add llms.txt to a Next.js site","name":"How to add llms.txt to a Next.js site","description":"A static file in public/ or a route handler that returns text/plain. Both work; the choice depends on how often the page list changes.","datePublished":"2026-12-10T09:00:00+00:00","dateModified":"2026-12-10T09:00:00+00:00","inLanguage":"en","isAccessibleForFree":true,"mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.codered-engine.workers.dev/add-llms-txt-to-nextjs/"},"url":"https://blog.codered-engine.workers.dev/add-llms-txt-to-nextjs/","articleSection":"llms.txt","author":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"},"publisher":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blog.codered-engine.workers.dev/"},{"@type":"ListItem","position":2,"name":"llms.txt","item":"https://blog.codered-engine.workers.dev/topic/llms-txt/"},{"@type":"ListItem","position":3,"name":"How to add llms.txt to a Next.js site","item":"https://blog.codered-engine.workers.dev/add-llms-txt-to-nextjs/"}]},{"@type":"FAQPage","@id":"https://blog.codered-engine.workers.dev/add-llms-txt-to-nextjs/#faq","mainEntity":[{"@type":"Question","name":"Does Next.js serve text/plain for a file in public/?","acceptedAnswer":{"@type":"Answer","text":"Yes. The file is served as a static asset with a MIME type based on the .txt extension, which gives you text/plain. The content type problem appears when a rewrite or a page route answers the path instead."}},{"@type":"Question","name":"Should the route be at app/llms.txt/route.ts or app/llms-txt/route.ts?","acceptedAnswer":{"@type":"Answer","text":"app/llms.txt/route.ts. The folder name is the URL segment, so the first one answers /llms.txt, which is the only address clients look for."}},{"@type":"Question","name":"Can I generate the file at build time instead?","acceptedAnswer":{"@type":"Answer","text":"Yes. A script that runs before next build and writes public/llms.txt is a good middle ground: the content comes from one data source, and the deployed file is a plain asset. Run the checks after the build, because a generate step that fails silently leaves the old file in place."}}]}]}</script>
+<meta property="article:published_time" content="2026-12-10">
+<meta property="article:section" content="llms.txt">
+<style>
+:root{--ink:#17181c;--muted:#5c6068;--line:#e2e3e7;--bg:#fdfdfc;--panel:#f5f5f3;--accent:#1b4d3e;--accent-soft:#e7efeb;--warn:#7a3b12}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-serif,Georgia,"Times New Roman",serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem .75rem;z-index:9}
+header.site{border-bottom:1px solid var(--line);background:var(--bg)}
+header.site .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;padding-top:.9rem;padding-bottom:.9rem}
+.brand{font:600 1.05rem/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+nav.top{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font:500 .9rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+nav.top a{color:var(--muted);text-decoration:none;padding:.15rem 0}
+nav.top a:hover{color:var(--accent);text-decoration:underline}
+main{padding:2.25rem 0 3rem}
+h1,h2,h3{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.015em}
+h1{font-size:2.05rem;margin:.2rem 0 .9rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem}
+h3{font-size:1.05rem;margin:1.7rem 0 .4rem}
+p{margin:0 0 1rem}
+.crumbs{font:500 .82rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.25rem}
+.crumbs a{color:var(--muted)}
+.meta{font:500 .85rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.4rem}
+.lead{font-size:1.12rem;line-height:1.6;color:#2b2d33;border-left:3px solid var(--accent);padding-left:1rem;margin-bottom:1.75rem}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;margin:0 0 2rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 .55rem}
+.toc ol{margin:0;padding-left:1.15rem}
+.toc li{margin:.28rem 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article pre{background:#1d1f24;color:#eef0f2;border-radius:8px;padding:1rem 1.1rem;overflow-x:auto;font:0.83rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+article code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);padding:.1em .3em;border-radius:4px}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:1.5rem 0;padding:.2rem 1rem;border-left:3px solid var(--line);color:#3a3d44}
+article .table-wrap{overflow-x:auto;margin:1.6rem 0}
+article table{border-collapse:collapse;width:100%;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif}
+article th,article td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+article thead th{background:var(--panel);font-weight:650}
+article tbody tr:nth-child(even){background:#fafaf8}
+article ul,article ol{padding-left:1.3rem;margin:0 0 1.1rem}
+article li{margin:.3rem 0}
+section.block{margin:3.2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line)}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:1.1rem}
+.cards li{margin:0}
+.card-link{display:block;padding:.95rem 1.05rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff}
+.card-link:hover{border-color:#c9cdd3;background:var(--panel)}
+.card-kicker{display:block;font:600 .72rem/1.4 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem}
+.card-title{display:block;font:650 1.02rem/1.35 ui-sans-serif,system-ui,sans-serif;color:var(--ink);margin-bottom:.25rem}
+.card-text{display:block;font-size:.92rem;color:var(--muted);line-height:1.5}
+.hero h1{margin-top:0}
+.hero p{font-size:1.1rem;color:#33363d;max-width:38rem}
+.pill-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.4rem 0 0;padding:0;list-style:none}
+.pill-row a{font:600 .8rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.45rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#fff}
+.pill-row a:hover{color:var(--accent);border-color:#c9cdd3}
+.product-list{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+.product-list li{border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.product-list a{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;text-decoration:none}
+.product-list p{margin:.15rem 0 0;font-size:.9rem;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--panel);padding:2rem 0;font:0.88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+footer.site h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 .5rem;color:#494c53}
+footer.site ul{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+footer.site a{color:#40434a}
+footer.site .cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.tag{display:inline-block;font:600 .72rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.3rem .55rem;margin-right:.35rem}
+.notice{background:var(--accent-soft);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;font-size:.95rem}
+.score-note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:.8rem 1rem;margin:1.6rem 0 0;font:400 .95rem/1.55 ui-sans-serif,system-ui,sans-serif}
+.affiliate{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;background:#fff;font-size:.95rem}
+.affiliate h2{font-size:1.02rem;margin:0 0 .4rem}
+.affiliate-note{font:500 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin:0 0 .6rem}
+.affiliate p{margin:0 0 .7rem}
+.affiliate p:last-child{margin-bottom:0}
+.affiliate-cta{display:inline-block;font:600 .85rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.55rem .8rem;border:1px solid var(--accent);border-radius:6px;color:var(--accent);background:#fff}
+.affiliate-cta:hover{background:var(--accent);color:#fff}
+.leaderboard-line{font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:.75rem .95rem;margin:2rem 0 0}
+.leaderboard-line a{font-weight:600}
+.hire-block{margin:2.2rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--line);max-width:46rem;font:400 .95rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33}
+.hire-block p{margin:0 0 .55rem}
+.hire-block .hire-more{margin:0}
+.hire-block .hire-link{font-weight:600}
+.audit-cta{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:1rem 1.15rem;margin:2.6rem 0 0;background:#fff;font:400 .95rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.audit-cta h2{font:650 1.05rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 .55rem}
+.audit-cta p{margin:0 0 .65rem}
+.audit-cta p:last-child{margin-bottom:0}
+.audit-cta .audit-cta-links{margin:1rem 0 .7rem}
+.audit-cta .audit-cta-buy{display:inline-block;font:600 .9rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.62rem .9rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff}
+.audit-cta .audit-cta-buy:hover{background:#14392e}
+.audit-cta .audit-cta-free{font-size:.88rem;color:var(--muted)}
+.report-figure{margin:1.4rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.report-figure svg{display:block;width:100%;height:auto;max-width:40rem}
+.report-figure figcaption{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:.6rem}
+.data-table{width:100%;border-collapse:collapse;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif;margin:1.2rem 0}
+.data-table caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .45rem}
+.data-table th,.data-table td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.data-table thead th{background:var(--panel);font-weight:650}
+.data-table tbody tr:nth-child(even){background:#fafaf8}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.cite{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:1rem 1.15rem;margin:1.2rem 0 .7rem}
+.cite p{margin:0}
+.cite-line{font:500 .88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:#2b2d33}
+.licence{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+@media (max-width:520px){h1{font-size:1.7rem}body{font-size:16px}.lead{font-size:1.03rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/">CodeRed Engineering</a>
+    <nav class="top" aria-label="Main">
+      <a href="/topics/">Topics</a>
+      <a href="/products/">Products</a>
+      <a href="/">All articles</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/de/" hreflang="de" lang="de">Deutsch</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+<p class="crumbs"><a href="/">Home</a> / <a href="/topic/llms-txt/">llms.txt</a></p>
+<h1>How to add llms.txt to a Next.js site</h1>
+<p class="meta"><time datetime="2026-12-10">December 10, 2026</time> · 5 min read · AgentReady Audit</p>
+<p class="lead">Two routes work in the Next.js App Router: put a static <code>llms.txt</code> in <code>public/</code>, or add a route handler at <code>app/llms.txt/route.ts</code> that returns <code>text/plain</code> from your own data. Use the static file for a small site that changes rarely, and the route handler when the list must match code, a CMS or a build step.</p>
+<nav class="toc" aria-labelledby="toc-heading">
+<h2 id="toc-heading">On this page</h2>
+<ol><li><a href="#the-static-file-in-public">The static file in public/</a></li><li><a href="#the-route-handler-in-app">The route handler in app/</a></li><li><a href="#which-approach-fits">Which approach fits</a></li><li><a href="#test-the-result-not-the-intention">Test the result, not the intention</a></li><li><a href="#how-to-do-it-with-the-llmstxt-generator">How to do it with the llms.txt generator</a></li><li><a href="#faq">FAQ</a></li></ol>
+</nav>
+<article class="article-body">
+<p>Both give the file at <code>https://example.com/llms.txt</code>. The difference is who maintains the content and what happens when the site changes.</p>
+<h2 id="the-static-file-in-public">The static file in public/</h2>
+<p>Create <code>public/llms.txt</code>. Next.js serves everything in <code>public/</code> from the root, so the file is available at <code>/llms.txt</code> with no code.</p>
+<pre><code class="language-text"># Example Docs
+
+&gt; Documentation for a hosted search API with SDKs and a REST endpoint.
+
+## Start
+
+- [Quickstart](https://example.com/docs/quickstart): index a first collection and run a query.
+- [API reference](https://example.com/docs/api): endpoints, auth and errors.
+
+## Product
+
+- [Pricing](https://example.com/pricing): plans and query limits.
+- [Status](https://example.com/status): current service state.</code></pre>
+<p>What you get and what you give up:</p>
+<ul><li>Next serves the file with a text MIME type, because the extension is <code>.txt</code>. That is the header you need.</li><li>The file is copied on deploy like any other asset, so there is no runtime cost.</li><li>Nothing checks it. If a page moves, the link breaks and nobody notices until a client reports a dead end.</li></ul>
+<p>That last point is the reason most static files rot. The file is correct on the day it is written.</p>
+<h2 id="the-route-handler-in-app">The route handler in app/</h2>
+<p>When the list should come from data you already have, put a route handler at <code>app/llms.txt/route.ts</code>. The folder name becomes the path, so this file answers <code>/llms.txt</code>.</p>
+<pre><code class="language-ts">// app/llms.txt/route.ts
+import { pages } from &quot;@/lib/pages&quot;;
+
+export const dynamic = &quot;force-static&quot;;
+
+export function GET() {
+  const sections = new Map&lt;string, typeof pages&gt;();
+
+  for (const page of pages) {
+    const list = sections.get(page.section) ?? [];
+    list.push(page);
+    sections.set(page.section, list);
+  }
+
+  const body = [
+    &quot;# Example Docs&quot;,
+    &quot;&quot;,
+    &quot;&gt; Documentation for a hosted search API with SDKs and a REST endpoint.&quot;,
+    &quot;&quot;,
+    ...[...sections].flatMap(([section, items]) =&gt; [
+      `## ${section}`,
+      &quot;&quot;,
+      ...items.map((page) =&gt; `- [${page.title}](${page.url}): ${page.note}`),
+      &quot;&quot;,
+    ]),
+  ].join(&quot;\n&quot;);
+
+  return new Response(body, {
+    headers: {
+      &quot;content-type&quot;: &quot;text/plain; charset=utf-8&quot;,
+      &quot;cache-control&quot;: &quot;public, max-age=3600&quot;,
+    },
+  });
+}</code></pre>
+<p>Four details decide whether this works.</p>
+<ol><li><strong>Set the content type yourself.</strong> A route that returns a plain string gets <code>text/plain; charset=utf-8</code> by default in the App Router, but the explicit header is what makes the intent visible and survives a refactor.</li><li><strong>Return a <code>Response</code>, not JSX.</strong> A route that renders a component returns HTML. The header and the body must both be text.</li><li><strong>Use absolute URLs.</strong> <code>page.url</code> must include the origin. A relative path in the list is a link a client cannot resolve against your site.</li><li><strong>Keep it static when you can.</strong> <code>export const dynamic = &quot;force-static&quot;</code> lets Next render the response at build time, so the file costs nothing per request and changes only when the content does.</li></ol>
+<p>For the Pages Router, the same idea lives in <code>pages/llms.txt.ts</code> with a handler that calls <code>res.setHeader(&quot;Content-Type&quot;, &quot;text/plain; charset=utf-8&quot;)</code> and <code>res.send(body)</code>. The App Router version is shorter and is the one to write for a new site.</p>
+<h2 id="which-approach-fits">Which approach fits</h2>
+<div class="table-wrap"><table><thead><tr><th>Approach</th><th>When to use it</th><th>Trade-off</th></tr></thead><tbody><tr><td><code>public/llms.txt</code></td><td>Small site, list changes a few times a year</td><td>No validation; links can rot silently</td></tr><tr><td><code>app/llms.txt/route.ts</code> with a data file</td><td>List mirrors pages, docs or a CMS</td><td>One more file to maintain, but one source of truth</td></tr><tr><td>Route handler that reads a sitemap or API</td><td>Large site with generated pages</td><td>Needs caching and a failure path if the source is down</td></tr><tr><td>Middleware or a rewrite to an HTML page</td><td>Never for this file</td><td>The response becomes <code>text/html</code> and clients reject it</td></tr></tbody></table></div>
+<p>The last row is the mistake to avoid. A rewrite that sends <code>/llms.txt</code> to a documentation page looks right in a browser and returns HTML. Some clients check the media type and treat the file as missing.</p>
+<h2 id="test-the-result-not-the-intention">Test the result, not the intention</h2>
+<p>Deploy, then ask the server what it sends. Three checks cover the failure modes.</p>
+<pre><code class="language-bash">curl -sI https://example.com/llms.txt | grep -iE '^(HTTP|content-type)'
+curl -s https://example.com/llms.txt | head -n 8
+curl -s https://example.com/llms.txt | grep -c '^- \['</code></pre>
+<p>Expect <code>200</code>, <code>content-type: text/plain; charset=utf-8</code>, a first line that starts with <code>#</code>, and a count that matches the number of entries you meant to publish. If the count is zero, the links are not in the <code>- [title](url): note</code> form the format expects.</p>
+<p>Two Next-specific traps are worth a check of their own:</p>
+<ul><li><strong><code>public/</code> and a route with the same path.</strong> A file at <code>public/llms.txt</code> and a handler at <code>app/llms.txt/route.ts</code> compete for the same URL. Keep one.</li><li><strong>A catch-all route.</strong> If <code>app/[...slug]/page.tsx</code> renders every unknown path, confirm it does not swallow <code>/llms.txt</code>. A static file in <code>public/</code> wins over the router, but a rewrite in <code>next.config.ts</code> can still send it elsewhere.</li></ul>
+<p>If the header comes back as <code>text/html</code>, the request is reaching a page, not your handler. That case and three others are covered in <a href="/llms-txt-not-working/">llms.txt not working: the four causes</a>. If you are still deciding whether the file earns its place, <a href="/llms-txt-needed/">Do you need an llms.txt file?</a> gives the short answer, and <a href="/llms-txt-for-small-business/">What an llms.txt should contain for a small business</a> covers the content for a site without a docs section.</p>
+<h2 id="how-to-do-it-with-the-llmstxt-generator">How to do it with the llms.txt generator</h2>
+<p>The <a href="https://tools.codered-engine.workers.dev/llms-txt-generator">llms.txt generator</a> writes the file body, so you can paste it into <code>public/</code> or into the data file behind the route.</p>
+<ol><li>Open the generator and add the project name and the one-sentence summary.</li><li>Add the pages with absolute URLs, a title and a note each.</li><li>Generate the file and copy the text.</li><li>For the static route, save it as <code>public/llms.txt</code>. For the handler, paste it into the array or the data file that the route reads.</li><li>Deploy and run the three checks above against the live URL.</li><li>Add the checks to the release so the next refactor cannot turn the file into HTML.</li></ol>
+<p>When the file is right, the next question is whether clients can reach the pages it lists. <a href="/how-to-check-ai-crawler-access/">How to check whether AI crawlers can reach your site</a> covers the access layer. A repeatable check of the same URL is the <a href="https://actorlanding.codered-engine.workers.dev/en/agentready-audit">AgentReady Audit</a>, $0.03 per site, which scores the file and the other signals around it. The wider set of pages, tools and scores sits in <a href="/ai-readiness/">the AI readiness hub</a>.</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="does-nextjs-serve-textplain-for-a-file-in-public">Does Next.js serve text/plain for a file in public/?</h3>
+<p>Yes. The file is served as a static asset with a MIME type based on the <code>.txt</code> extension, which gives you <code>text/plain</code>. The content type problem appears when a rewrite or a page route answers the path instead.</p>
+<h3 id="should-the-route-be-at-appllmstxtroutets-or-appllms-txtroutets">Should the route be at app/llms.txt/route.ts or app/llms-txt/route.ts?</h3>
+<p><code>app/llms.txt/route.ts</code>. The folder name is the URL segment, so the first one answers <code>/llms.txt</code>, which is the only address clients look for.</p>
+<h3 id="can-i-generate-the-file-at-build-time-instead">Can I generate the file at build time instead?</h3>
+<p>Yes. A script that runs before <code>next build</code> and writes <code>public/llms.txt</code> is a good middle ground: the content comes from one data source, and the deployed file is a plain asset. Run the checks after the build, because a generate step that fails silently leaves the old file in place.</p>
+</article>
+<section class="hire-block" data-offer="audit">
+<p>If the question on this page is your own site, the AI readiness audit answers it with a measurement: eleven checks on up to ten pages, a score out of 100, the evidence behind every finding and a fix list in the order to work through it. It costs $149 once, the report arrives within 24 hours, and every check reads a public page, so no login changes hands.</p>
+<p class="hire-more"><a class="hire-link" href="https://hire.codered-engine.workers.dev/" rel="noopener">The AI readiness audit for one site, $149</a></p>
+</section>
+
+<p class="score-note">Run the same checks on your own site: <a href="https://freetools.codered-engine.workers.dev/score">the free AI-readiness score</a> reads one URL and returns a number out of 100, with one line of evidence per check and no signup.</p>
+<div class="notice"><strong>Check it with:</strong> <a href="https://actorlanding.codered-engine.workers.dev/en/agentready-audit" rel="noopener">AgentReady Audit</a>. Apify Actor that scores one page for AI agent readiness and returns fixes.</div>
+<p class="meta hub-link">Prices, one real example and the honest limit: <a href="/website-audit-tools">the free website audit tools</a>.</p>
+
+<p class="meta">Where to go next: the <a href="https://hire.codered-engine.workers.dev/">$149 audit for one site</a>, <a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> for uptime and change monitoring, or the <a href="https://data.codered-engine.workers.dev/">Data API</a> for the index as JSON.</p>
+
+<p class="leaderboard-line">The leaderboard measured 60 well-known developer sites with eleven AI-readiness checks on 13 December 2026 — 56 got a score, the mean was 53.9 out of 100, and every row carries the time it was measured: <a href="https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard" rel="noopener">the AI readiness leaderboard</a>.</p>
+<aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">If you want this checked for you</h2>
+<p>Three dated checks of public sites sit on our proof page: <a href="https://audit-api.codered-engine.workers.dev/proof" rel="noopener">audit-api.codered-engine.workers.dev/proof</a>. Those sites are not customers, and every number there is the audit's own output.</p>
+<p>For your own site we write the same eleven checks by hand: a score out of 100, every finding with its evidence, and the fixes ordered by the points they win back. It costs $149 once, and the report arrives within 24 hours.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="https://audit-api.codered-engine.workers.dev/pricing" rel="noopener">See the $149 audit and what the report includes</a></p>
+<p class="audit-cta-free">Not ready to pay? <a href="https://tools.codered-engine.workers.dev/scan" rel="noopener">The free self-check</a> reads one page and names each check.</p>
+</aside>
+<section class="block"><h2>Keep reading</h2><ul class="product-list"><li><a href="/llms-txt-for-small-business/">What an llms.txt should contain for a small business</a><p>Services, prices, opening hours, the contact page and the policies. A five-section example file for a local business, with what to leave out. <span class="tag">llms.txt</span></p></li><li><a href="/llms-txt-not-working/">llms.txt not working: the four causes</a><p>404, HTML content type, a blocked crawler or stale content. Each cause has a one-command test and a fix for the host. <span class="tag">llms.txt</span></p></li></ul></section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols"><div><h2>Apify Actors</h2><ul><li><a href="https://actorlanding.codered-engine.workers.dev/en/agentready-audit">AgentReady Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/site-health-audit">Site Health Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/website-uptime-monitor">Website Uptime Monitor</a></li><li><a href="https://apify.com/codered_engine/email-auth-drift-monitor">DMARC Monitor</a></li><li><a href="https://apify.com/codered_engine/status-page-watch">Status Page Monitor</a></li><li><a href="https://apify.com/codered_engine/api-contract-drift-monitor">API Contract Drift Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/policy-change-watch">Policy Change Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/seo-regression-watch">SEO Regression Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/sitemap-broken-link-checker">Sitemap Broken Link Checker</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/en/feed-watch">Feed Watch</a></li></ul></div><div><h2>API and MCP</h2><ul><li><a href="https://audit-api.codered-engine.workers.dev/">AgentReady Audit API</a></li><li><a href="https://data.codered-engine.workers.dev/">Codered Data API</a></li><li><a href="https://agentready-mcp.codered-engine.workers.dev/mcp">AgentReady MCP server</a></li></ul></div><div><h2>Free tools</h2><ul><li><a href="https://freetools.codered-engine.workers.dev/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker">AI crawler robots checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/security-headers-grader">Security headers grader</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/sitemap-checker">Sitemap checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker">ChatGPT visibility checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker">Sitemap and schema checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker">AI agent task checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-readability-checker">AI readability checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/score">AI readiness score</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare">Competitor AI readiness compare</a></li><li><a href="https://tools.codered-engine.workers.dev/robots-txt-generator">robots.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/llms-txt-generator">llms.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/json-ld-generator">JSON-LD generator</a></li><li><a href="https://tools.codered-engine.workers.dev/security-headers">Security headers builder</a></li><li><a href="https://tools.codered-engine.workers.dev/sitemap-checker">Sitemap checker</a></li><li><a href="https://tools.codered-engine.workers.dev/mcp-checker">MCP checker</a></li><li><a href="https://tools.codered-engine.workers.dev/feed-preview">Feed preview</a></li><li><a href="https://tools.codered-engine.workers.dev/uptime-badge">Uptime badge</a></li><li><a href="https://tools.codered-engine.workers.dev/agent-readiness">Agent readiness checker</a></li><li><a href="https://agentready.codered-engine.workers.dev/">AgentReady site</a></li></ul></div><div><h2>Monitoring</h2><ul><li><a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a></li></ul></div></div>
+    <p>No ads. No tracking. No cookies. No newsletter.</p>
+    <p>CodeRed Engineering builds agent-facing audit tools. <a href="/ai.txt">ai.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/rss.xml">RSS</a></p>
+  </div>
+</footer>
+</body>
+</html>

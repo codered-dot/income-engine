@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free AI readiness checks for any website | Free AI checks</title>
+<meta name="description" content="Run five free checks on any domain: llms.txt, robots.txt rules for AI crawlers, security headers, JSON-LD and sitemaps. Score, fixes and a shareable link.">
+<link rel="canonical" href="https://freetools.codered-engine.workers.dev/">
+
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free AI checks by CodeRed Engine">
+<meta property="og:title" content="Free AI readiness checks">
+<meta property="og:description" content="Run five free checks on any domain: llms.txt, robots.txt rules for AI crawlers, security headers, JSON-LD and sitemaps. Score, fixes and a shareable link.">
+<meta property="og:url" content="https://freetools.codered-engine.workers.dev/">
+<meta property="og:image" content="https://freetools.codered-engine.workers.dev/og/home.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://freetools.codered-engine.workers.dev/og/home.png">
+<meta name="twitter:title" content="Free AI readiness checks">
+<meta name="twitter:description" content="Run five free checks on any domain: llms.txt, robots.txt rules for AI crawlers, security headers, JSON-LD and sitemaps. Score, fixes and a shareable link.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#080b12;--panel:#111826;--panel2:#0d1421;--line:#1e2a3d;--text:#e9effb;--muted:#93a4c2;--accent:#5b83ff;--pass:#3ddc84;--warn:#ffb020;--fail:#ff5d5d;--radius:14px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:#9db4ff;text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:1000px;margin:0 auto;padding:0 20px}
+header.site{border-bottom:1px solid var(--line);background:rgba(8,11,18,.9);position:sticky;top:0;z-index:10;backdrop-filter:blur(8px)}
+header.site .wrap{display:flex;align-items:center;gap:18px;min-height:60px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text);font-size:15px}
+.brand span{color:var(--accent)}
+header.site nav{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap;font-size:14px}
+header.site nav a{color:var(--muted)}
+header.site nav a:hover{color:var(--text)}
+main{padding:34px 0 60px;min-height:60vh}
+h1{font-size:clamp(26px,4.4vw,40px);line-height:1.15;letter-spacing:-.02em;margin:6px 0 14px}
+h2{font-size:clamp(20px,2.6vw,26px);line-height:1.25;margin:34px 0 10px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0}
+p{margin:0 0 14px}
+.lead{font-size:18px;color:#cfd9ec}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--accent);font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.grid{display:grid;gap:14px}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.three{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.hero{padding:14px 0 6px}
+.hero p{max-width:62ch}
+form.checkform{margin:22px 0 8px}
+form.checkform label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+form.checkform .row{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text],input[type=url],input[type=password]{flex:1 1 260px;min-width:0;background:#0c1320;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:13px 14px;font-size:16px}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+button,.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:13px 20px;font-size:15px;font-weight:650;cursor:pointer}
+button:hover,.btn:hover{background:#4a72f0;text-decoration:none}
+.btn.secondary{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.secondary:hover{background:#162034}
+.btn.small{padding:9px 14px;font-size:14px}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+.notice{border-left:3px solid var(--warn);background:#1a1508;color:#ffd88a;padding:12px 14px;border-radius:8px;margin:16px 0}
+.notice.error{border-color:var(--fail);background:#1d0f10;color:#ffc3c3}
+.scorebar{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:22px 0 8px}
+.scorenum{font-size:64px;line-height:1;font-weight:800;letter-spacing:-.04em}
+.scorenum small{font-size:20px;color:var(--muted);font-weight:600}
+.grade{font-size:20px;font-weight:700;border:2px solid var(--line);border-radius:999px;width:52px;height:52px;display:grid;place-items:center}
+.grade.pass{border-color:var(--pass);color:var(--pass)}
+.grade.warn{border-color:var(--warn);color:var(--warn)}
+.grade.fail{border-color:var(--fail);color:var(--fail)}
+.meter{height:8px;background:#1a2333;border-radius:999px;overflow:hidden;margin:10px 0 18px}
+.meter i{display:block;height:100%;background:var(--accent)}
+.badge{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.pass{color:var(--pass);border-color:#1d5a3a;background:#0e2018}
+.badge.warn{color:var(--warn);border-color:#5c4512;background:#1f1808}
+.badge.fail{color:var(--fail);border-color:#5e2020;background:#200e0e}
+.check{padding:18px 20px}
+.check header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.check header .pts{margin-left:auto;font-size:13px;color:var(--muted)}
+.findings{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.findings li{display:flex;gap:10px;font-size:14px;line-height:1.5}
+.mark{flex:0 0 18px;font-weight:800;line-height:1.5}
+.mark.ok{color:var(--pass)}
+.mark.no{color:var(--fail)}
+.findings code{background:#0a1120;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12.5px;word-break:break-word}
+.fix{color:#ffd88a}
+.checks{display:grid;gap:14px;margin:22px 0}
+pre{background:#070c16;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.55;margin:0 0 8px}
+pre code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+.caption{font-size:12.5px;color:var(--muted);margin:0 0 6px}
+.cta{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,#141d31,#0f1626);border:1px solid #26365a;border-radius:var(--radius);padding:22px;margin:32px 0}
+.cta h2{margin:0 0 6px;font-size:20px}
+.cta p{margin:0;color:#c9d5ea;max-width:60ch;font-size:14.5px}
+.cta .price{color:var(--muted);font-size:13px;margin-top:6px}
+ul.plain{margin:0 0 14px;padding-left:20px}
+ul.plain li{margin-bottom:6px}
+ol.steps{padding-left:22px;margin:0 0 14px}
+ol.steps li{margin-bottom:8px}
+.toolcard{display:flex;flex-direction:column;gap:6px}
+.toolcard h3 a{color:var(--text)}
+.toollist{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.linklist{columns:2;column-gap:26px;font-size:14.5px;list-style:none;padding:0;margin:10px 0}
+.linklist li{margin-bottom:9px;break-inside:avoid}
+@media (max-width:640px){.linklist{columns:1}}
+.example{border:1px dashed #2b3a56;border-radius:var(--radius);padding:20px;background:var(--panel2);margin:26px 0}
+.example .check{margin-top:14px;background:var(--panel)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+details summary{cursor:pointer;font-weight:650}
+details p{margin:10px 0 0;color:#c9d5ea}
+footer.site{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13.5px}
+footer.site .cols{display:flex;gap:34px;flex-wrap:wrap;justify-content:space-between}
+footer.site a{color:#a9b8d4}
+footer.site ul{list-style:none;padding:0;margin:6px 0 0}
+footer.site li{margin-bottom:5px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.statgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:20px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat b{display:block;font-size:28px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted)}
+.crumbs{font-size:13px;color:var(--muted);margin-bottom:10px}
+.crumbs a{color:var(--muted)}
+.share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0}
+.share input{font-size:13.5px;padding:10px 12px;background:#0c1320;border:1px solid var(--line);border-radius:8px;color:var(--text);flex:1 1 320px}
+.policyform h2{margin-top:30px}
+.policyagents{list-style:none;padding:0;margin:16px 0;display:grid;gap:10px}
+.policyagents li{padding:14px 16px}
+.checkline{display:flex;gap:9px;align-items:flex-start;font-size:15px;cursor:pointer}
+.checkline input{margin-top:4px;flex:0 0 auto}
+.policyfield{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+.policyfield input{width:100%;margin-top:6px}
+.copied{background:#1d5a3a}
+.scorelist{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}
+.scorerow{display:flex;gap:10px;align-items:baseline;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.scorerow .badge{flex:0 0 auto}
+.scorerow-main{flex:1 1 auto;line-height:1.5}
+.scorerow-pts{white-space:nowrap;flex:0 0 auto}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:10px;top:8px;background:#fff;color:#000;padding:8px 12px;position:fixed;z-index:99;border-radius:6px}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Free AI checks by CodeRed Engine","url":"https://freetools.codered-engine.workers.dev/","inLanguage":"en"},{"@type":"Organization","name":"CodeRed Engine","url":"https://apify.com/codered_engine","sameAs":["https://apify.com/codered_engine"]},{"@type":"ItemList","name":"Free AI readiness checks","itemListElement":[{"@type":"ListItem","position":1,"name":"llms.txt checker","url":"https://freetools.codered-engine.workers.dev/tools/llms-txt-checker"},{"@type":"ListItem","position":2,"name":"robots.txt AI crawler checker","url":"https://freetools.codered-engine.workers.dev/tools/robots-ai-checker"},{"@type":"ListItem","position":3,"name":"Security headers grader","url":"https://freetools.codered-engine.workers.dev/tools/security-headers-grader"},{"@type":"ListItem","position":4,"name":"JSON-LD checker","url":"https://freetools.codered-engine.workers.dev/tools/json-ld-checker"},{"@type":"ListItem","position":5,"name":"XML sitemap checker","url":"https://freetools.codered-engine.workers.dev/tools/sitemap-checker"}]}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="/">Free AI checks <span>by CodeRed Engine</span></a>
+<nav aria-label="Main">
+<a href="/tools">Tools</a>
+<a href="/guides">Guides</a>
+<a href="/api">Developer API</a>
+<a href="/de/">Deutsch</a>
+<a href="https://apify.com/codered_engine" rel="noopener">Apify tools</a>
+</nav></div></header>
+<main id="main"><div class="wrap"><section class="hero">
+<p class="eyebrow">Free tools for AI visibility</p>
+<h1>Is your site readable by AI agents?</h1>
+<p class="lead">Five checks that run here, free, in about two seconds: llms.txt, robots.txt rules for AI crawlers, security headers, JSON-LD and your sitemap. You get a score, the fixes and a link you can share.</p>
+<form class="checkform" method="post" action="/check">
+<label for="url">Domain to check</label>
+<div class="row">
+<input id="url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="example.com" value="" required>
+<button type="submit">Run the free check</button>
+</div>
+<p class="hint">Five checks, about two seconds. No account. The result page is cached for 24 hours and can be shared.</p>
+</form>
+</section>
+<div class="grid three" style="margin:28px 0 12px">
+<a class="card toolcard" href="/tools/llms-txt-checker" style="color:inherit">
+<h3>llms.txt checker</h3>
+<p class="muted small" style="margin:0">Does the site publish llms.txt, is the format valid, what is missing.</p>
+<span class="small" style="color:#9db4ff;margin-top:auto">Open the checker →</span></a><a class="card toolcard" href="/tools/robots-ai-checker" style="color:inherit">
+<h3>robots.txt AI crawler checker</h3>
+<p class="muted small" style="margin:0">See if GPTBot, ClaudeBot, PerplexityBot and Google-Extended are allowed.</p>
+<span class="small" style="color:#9db4ff;margin-top:auto">Open the checker →</span></a><a class="card toolcard" href="/tools/security-headers-grader" style="color:inherit">
+<h3>Security headers grader</h3>
+<p class="muted small" style="margin:0">Grade the seven response headers that matter, with a fix for each gap.</p>
+<span class="small" style="color:#9db4ff;margin-top:auto">Open the checker →</span></a><a class="card toolcard" href="/tools/json-ld-checker" style="color:inherit">
+<h3>JSON-LD checker</h3>
+<p class="muted small" style="margin:0">Find the structured data, test that it parses and see which types are missing.</p>
+<span class="small" style="color:#9db4ff;margin-top:auto">Open the checker →</span></a><a class="card toolcard" href="/tools/sitemap-checker" style="color:inherit">
+<h3>XML sitemap checker</h3>
+<p class="muted small" style="margin:0">Is there a sitemap, is it valid, how many URLs, and does robots.txt list it.</p>
+<span class="small" style="color:#9db4ff;margin-top:auto">Open the checker →</span></a>
+</div>
+<h2>A measured leaderboard you can check</h2>
+<p>We ran the same 11 checks the paid audit uses on 60 well-known developer sites, once each, and published every row: score, grade, the three weakest checks and a UTC timestamp. <a href="/ai-readiness-leaderboard">See the AI readiness leaderboard</a> or <a href="/ai-readiness-leaderboard.json" download>download the raw JSON</a>.</p>
+<h2>Five more tests for agents</h2>
+<p class="muted small">The file checks tell you what is published. These tell you what a reader or an agent can actually do with the site.</p>
+<ul class="linklist"><li><a href="/tools/ai-readability-checker">Can AI read your page?</a><br><span class="muted small">What an AI reads on your page: text, headings, alt text and meta.</span></li><li><a href="/tools/chatgpt-visibility-checker">Can ChatGPT see your site?</a><br><span class="muted small">Can GPTBot, ChatGPT-User and OAI-SearchBot fetch and read the site?</span></li><li><a href="/tools/ai-sitemap-schema-checker">Is your sitemap and schema usable by AI?</a><br><span class="muted small">Can an agent use your sitemap URLs and your JSON-LD to understand the site?</span></li><li><a href="/tools/ai-agent-task-checker">Can AI agents use my website?</a><br><span class="muted small">Can an agent finish a task: find the form, fill it in and submit it?</span></li><li><a href="/tools/competitor-ai-compare">Is your competitor&#39;s site more AI-ready?</a><br><span class="muted small">Run the five checks on two domains and see who scores better, and where.</span></li></ul>
+<h2>What the score means</h2>
+<p>Each check is scored out of 100 and the five scores are averaged. A site that blocks every AI crawler cannot score above 80, and most sites lose points on llms.txt because the file does not exist yet.</p>
+<div class="card">
+<table>
+<thead><tr><th>Score</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td>90-100</td><td>Open to AI crawlers, well described, easy to parse.</td></tr>
+<tr><td>70-89</td><td>Readable, but one or two checks lose real points.</td></tr>
+<tr><td>50-69</td><td>Crawlers can get in, but the meaning is hard to read.</td></tr>
+<tr><td>0-49</td><td>Something blocks AI readers, or the site is not reachable.</td></tr>
+</tbody></table>
+</div>
+<h2>How it works</h2>
+<ol class="steps">
+<li>Enter a domain. The Worker fetches five files: your home page, robots.txt, llms.txt, llms-full.txt and sitemap.xml.</li>
+<li>Each checker reads one file and scores it. No Apify run is needed, so the result is free and fast.</li>
+<li>You get a page at /check/&lt;hash&gt; with the score, the checks, the fixes and an image you can share.</li>
+<li>Results are cached in KV for 24 hours, so a second visit is instant.</li>
+</ol>
+<h2>Guides that answer one question each</h2>
+<ul class="linklist"><li><a href="/p/what-is-llms-txt">What is llms.txt?</a><br><span class="muted small">what is llms.txt</span></li><li><a href="/p/how-to-add-llms-txt">How to add llms.txt</a><br><span class="muted small">how to add llms.txt</span></li><li><a href="/p/robots-txt-for-ai-crawlers">robots.txt for AI crawlers</a><br><span class="muted small">robots.txt for AI crawlers</span></li><li><a href="/p/does-my-site-work-for-ai-agents">Does my site work for AI agents?</a><br><span class="muted small">does my site work for AI agents</span></li><li><a href="/p/llms-txt-format">llms.txt format, line by line</a><br><span class="muted small">llms.txt format example</span></li><li><a href="/p/llms-txt-validator">llms.txt validator</a><br><span class="muted small">llms.txt validator</span></li><li><a href="/p/llms-txt-vs-robots-txt">llms.txt vs robots.txt</a><br><span class="muted small">llms.txt vs robots.txt</span></li><li><a href="/p/llms-txt-for-wordpress">llms.txt for WordPress</a><br><span class="muted small">llms.txt for WordPress</span></li><li><a href="/p/llms-txt-for-shopify">llms.txt for Shopify stores</a><br><span class="muted small">llms.txt for Shopify</span></li><li><a href="/p/llms-txt-nextjs">llms.txt in Next.js</a><br><span class="muted small">llms.txt Next.js</span></li><li><a href="/p/does-chatgpt-use-llms-txt">Does ChatGPT use llms.txt?</a><br><span class="muted small">does ChatGPT use llms.txt</span></li><li><a href="/p/llms-txt-examples">llms.txt examples</a><br><span class="muted small">llms.txt examples</span></li><li><a href="/p/llms-txt-404-error">llms.txt returns 404 or HTML</a><br><span class="muted small">llms.txt 404 error</span></li><li><a href="/p/llms-full-txt">llms-full.txt</a><br><span class="muted small">llms-full.txt</span></li><li><a href="/p/why-gptbot-cannot-read-my-site">Why GPTBot cannot read my site</a><br><span class="muted small">why GPTBot cannot read my site</span></li><li><a href="/p/allow-gptbot-in-robots-txt">How to allow GPTBot in robots.txt</a><br><span class="muted small">how to allow GPTBot in robots.txt</span></li><li><a href="/p/block-gptbot-in-robots-txt">How to block GPTBot in robots.txt</a><br><span class="muted small">how to block GPTBot</span></li><li><a href="/p/claudebot-robots-txt">ClaudeBot robots.txt rules</a><br><span class="muted small">ClaudeBot robots.txt</span></li><li><a href="/p/perplexitybot-robots-txt">PerplexityBot robots.txt rules</a><br><span class="muted small">PerplexityBot robots.txt</span></li><li><a href="/p/google-extended-robots-txt">Google-Extended in robots.txt</a><br><span class="muted small">Google-Extended robots.txt</span></li><li><a href="/p/ccbot-robots-txt">CCBot robots.txt rules</a><br><span class="muted small">CCBot robots.txt</span></li><li><a href="/p/chatgpt-user-vs-gptbot">ChatGPT-User vs GPTBot</a><br><span class="muted small">ChatGPT-User vs GPTBot</span></li><li><a href="/p/list-of-ai-crawlers">List of AI crawlers and user agents</a><br><span class="muted small">list of AI crawlers</span></li><li><a href="/p/robots-txt-wildcard-not-working">robots.txt wildcard not working</a><br><span class="muted small">robots.txt wildcard not working</span></li></ul>
+<p><a href="/guides">All 64 guides</a> · <a href="/de/">10 guides in German</a></p>
+<section class="card" id="next-step" style="margin:34px 0">
+<h2 style="margin:0 0 10px;font-size:21px">Want this for every page, in your own tools?</h2>
+<p style="margin:0 0 12px;max-width:68ch">This free check reads one domain. The AI Readiness Index holds the same kind of scored data for 300 sites, as JSON. A free key is 100 calls a day, 20 bulk pulls and 10 domains per compare. Pro is $19 a month: 10,000 calls a month, 25 domains per compare and every recorded day of change history.</p>
+<p class="caption" style="margin:0 0 6px">Make a free key. The key comes back once.</p>
+<pre><code>curl -X POST https://data.codered-engine.workers.dev/v1/keys \
+  -H &#39;content-type: application/json&#39; \
+  -d &#39;{}&#39;</code></pre>
+<p style="margin:12px 0 14px"><a class="btn small" href="/go/free?p=home">Get a free key</a> <a class="btn secondary small" href="/go/pro?p=home">See what Pro adds</a></p>
+<p class="small muted" style="margin:0">Need a deep audit once instead? <a href="/go/agentready-audit?p=home" rel="sponsored noopener">Agent Ready Audit</a> on Apify, from $0.05 per run.</p>
+</section>
+<h2>About this site</h2>
+<p>These tools are built and run by CodeRed Engine. The free checks cover the five signals that decide whether an AI agent can find, read and trust a site. The paid tools on Apify go deeper: every template, every crawler rule, uptime over time and broken links across the whole sitemap.</p>
+<p class="small muted">No sign-up, no email capture, no ads. One counter per page so we know which guide is useful.</p></div></main>
+<footer class="site"><div class="wrap cols">
+<div>
+<strong style="color:#cfd9ec">Free AI readiness checks</strong>
+<p class="small" style="margin:6px 0 0;max-width:34ch">Five checks that run here, free, in about two seconds. Deep audits are on Apify.</p>
+</div>
+<div><span class="small">Free tools</span><ul><li><a href="/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="/tools/robots-ai-checker">robots.txt AI crawler checker</a></li><li><a href="/tools/security-headers-grader">Security headers grader</a></li><li><a href="/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="/tools/sitemap-checker">XML sitemap checker</a></li></ul></div>
+<div><span class="small">Site</span><ul>
+<li><a href="/r">Recent saved checks</a></li>
+<li><a href="/for">By platform</a></li>
+<li><a href="/guides">All guides</a></li>
+<li><a href="/de/">Guides in German</a></li>
+<li><a href="/sitemap.xml">sitemap.xml</a></li>
+<li><a href="/llms.txt">llms.txt</a></li>
+<li><a href="/robots.txt">robots.txt</a></li>
+</ul></div>
+<div><span class="small">CodeRed Engine</span><ul>
+<li><a href="https://apify.com/codered_engine" rel="noopener">Apify profile</a></li>
+<li><a href="https://agentready.codered-engine.workers.dev" rel="noopener">Agent Ready Audit site</a></li>
+</ul></div>
+</div></footer>
+</body>
+</html>

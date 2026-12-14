@@ -1,0 +1,539 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>CodeRed Engineering Blog</title>
+<link>https://blog.codered-engine.workers.dev/</link>
+<description>Practical writing about agent readiness, llms.txt, MCP, structured data, security headers, accessibility, uptime and sitemap hygiene.</description>
+<language>en</language>
+<lastBuildDate>Fri, 11 Dec 2026 09:00:00 GMT</lastBuildDate>
+<atom:link href="https://blog.codered-engine.workers.dev/rss.xml" rel="self" type="application/rss+xml"/>
+<item>
+<title>The state of AI readiness</title>
+<link>https://blog.codered-engine.workers.dev/ai-readiness-report</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/ai-readiness-report</guid>
+<pubDate>Sun, 13 Dec 2026 18:17:12 GMT</pubDate>
+<category>Report</category>
+<description>Living report: 105 of 300 public sites scored (median 47/100), 190 blocked. Taken December 13, 2026, 18:17 UTC.</description>
+</item>
+<item>
+<title>The State of AI Readiness, December 2026</title>
+<link>https://blog.codered-engine.workers.dev/state-of-ai-readiness-december-2026</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/state-of-ai-readiness-december-2026</guid>
+<pubDate>Fri, 11 Dec 2026 04:17:06 GMT</pubDate>
+<category>Data report</category>
+<description>Data report: 167 of 300 listed home pages scored (median 49/100, 131 at grade F). 98 block the crawler. Snapshot December 11, 2026, 04:17 UTC.</description>
+</item>
+<item>
+<title>AI readiness API: the index as JSON</title>
+<link>https://blog.codered-engine.workers.dev/ai-readiness-api</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/ai-readiness-api</guid>
+<pubDate>Sat, 12 Dec 2026 01:40:35 GMT</pubDate>
+<category>Prices and examples</category>
+<description>Score, grade, rank and 11 checks per domain, free sample and $19 a month Pro, with a real response from the live endpoint.</description>
+</item>
+<item>
+<title>Website change monitoring with alerts</title>
+<link>https://blog.codered-engine.workers.dev/website-change-monitoring</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/website-change-monitoring</guid>
+<pubDate>Sat, 12 Dec 2026 01:40:35 GMT</pubDate>
+<category>Prices and examples</category>
+<description>Uptime, change detection, SPF and DMARC drift and status pages, from $0 to $29 a month, with a real check from this build.</description>
+</item>
+<item>
+<title>EU tenders API: TED notices as JSON</title>
+<link>https://blog.codered-engine.workers.dev/eu-tenders-api</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/eu-tenders-api</guid>
+<pubDate>Sat, 12 Dec 2026 01:40:35 GMT</pubDate>
+<category>Prices and examples</category>
+<description>New EU tender notices as one stable shape, $15 per 1,000 notices, with a real notice row and the honest scope.</description>
+</item>
+<item>
+<title>Free website audit tools, and where they stop</title>
+<link>https://blog.codered-engine.workers.dev/website-audit-tools</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/website-audit-tools</guid>
+<pubDate>Sat, 12 Dec 2026 01:40:35 GMT</pubDate>
+<category>Prices and examples</category>
+<description>Nine free browser tools and a free JSON endpoint, one real result, and the smallest paid step for volume or a schedule.</description>
+</item>
+<item>
+<title>How to check whether AI can read your website, and what to fix first</title>
+<link>https://blog.codered-engine.workers.dev/how-to-check-ai-readability/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/how-to-check-ai-readability/</guid>
+<pubDate>Sun, 13 Dec 2026 09:00:00 GMT</pubDate>
+<category>Agent readiness</category>
+<description>A site is readable by AI when three things are true: a crawler may fetch it, the text it needs is in the HTML the server sends, and the files that explain the site sit where a client expects them. Four plain requests test all three: GET /robots.txt , GET /llms.txt , GET /sitemap.xml , and GET / . Whatever the last one returns is the text every client that does not run JavaScript can see.</description>
+</item>
+<item>
+<title>Why an AI agent sees a different page than your browser</title>
+<link>https://blog.codered-engine.workers.dev/why-ai-agent-sees-different-page/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/why-ai-agent-sees-different-page/</guid>
+<pubDate>Sun, 13 Dec 2026 09:00:00 GMT</pubDate>
+<category>Agent readiness</category>
+<description>An AI agent sees a different page than your browser when a rule in front of the HTML answers the two clients with different bytes. The usual causes are a bot challenge, an A/B test, a consent wall, a geo or personalisation rule, a cache variant or a client-side render. HTTP allows a server to answer one URL in several ways. What it does not do is keep the facts identical for you, and that is the part you have to check.</description>
+</item>
+<item>
+<title>How to write a page that an AI assistant can quote correctly</title>
+<link>https://blog.codered-engine.workers.dev/write-a-page-ai-can-quote/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/write-a-page-ai-can-quote/</guid>
+<pubDate>Sun, 13 Dec 2026 09:00:00 GMT</pubDate>
+<category>Structured data</category>
+<description>A page is easy for an AI assistant to quote when each key sentence stands on its own: it names its subject, makes one claim, gives the number, the unit and the date, and sits under a heading that says what the claim is about. You do not need a special format to be quotable. You need text that keeps its meaning when a reader lifts one sentence out of the page.</description>
+</item>
+<item>
+<title>How to see whether AI crawlers actually visit your site</title>
+<link>https://blog.codered-engine.workers.dev/do-ai-crawlers-visit-your-site/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/do-ai-crawlers-visit-your-site/</guid>
+<pubDate>Sun, 13 Dec 2026 09:00:00 GMT</pubDate>
+<category>Agent readiness</category>
+<description>A user agent in your log is a claim, not proof. To know whether an AI crawler visits your site, count the requests by user agent, then check the source IP against the list the vendor publishes. If the address is not on that list, the request did not come from that crawler, whatever the header says. This page shows the count, the check and what a hit does not prove.</description>
+</item>
+<item>
+<title>Can AI agents read your site? The 11 checks</title>
+<link>https://blog.codered-engine.workers.dev/can-ai-agents-read-your-site/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/can-ai-agents-read-your-site/</guid>
+<pubDate>Fri, 11 Dec 2026 09:00:00 GMT</pubDate>
+<category>Agent readiness</category>
+<description>An AI agent can use a page only after three things happen: it fetches the HTML, it parses meaning out of the markup, and it trusts the answer enough to repeat it. Each step is testable, and each failure looks different from a browser.</description>
+</item>
+<item>
+<title>How to check if a page is readable by AI in 60 seconds</title>
+<link>https://blog.codered-engine.workers.dev/check-page-ai-readability-60-seconds/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/check-page-ai-readability-60-seconds/</guid>
+<pubDate>Fri, 11 Dec 2026 09:00:00 GMT</pubDate>
+<category>Agent readiness</category>
+<description>A 60-second check needs three things: one URL that answers without a key, one record you can read, and one number that tells you where to start. The Codered Data API has all three. This page walks through one real call and reads the record it returns. The values in that answer move with each crawl, so the page shows the shape and you read today's numbers from the live call.</description>
+</item>
+<item>
+<title>Accessibility regressions: why one audit is not enough</title>
+<link>https://blog.codered-engine.workers.dev/accessibility-regression-monitoring/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/accessibility-regression-monitoring/</guid>
+<pubDate>Fri, 11 Dec 2026 09:00:00 GMT</pubDate>
+<category>Accessibility</category>
+<description>An accessibility audit is a photograph. It says what the markup looked like on the day the scanner ran, on the pages you gave it, with the rules that scanner knew. A week later a theme update ships, a form is rebuilt, a plugin loads a new widget, and the photograph is out of date with no warning.</description>
+</item>
+<item>
+<title>Codered Watch: the public status page, explained</title>
+<link>https://blog.codered-engine.workers.dev/codered-watch-status-page/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/codered-watch-status-page/</guid>
+<pubDate>Fri, 11 Dec 2026 09:00:00 GMT</pubDate>
+<category>Uptime</category>
+<description>A status page is a promise that the next failure will be visible while it is happening, not in a support email a day later. Codered Watch is our monitoring product, and every monitor gets a public page with a random slug that you can share with customers.</description>
+</item>
+<item>
+<title>Can ChatGPT read your website? What actually stops it</title>
+<link>https://blog.codered-engine.workers.dev/can-chatgpt-read-your-website/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/can-chatgpt-read-your-website/</guid>
+<pubDate>Fri, 11 Dec 2026 09:00:00 GMT</pubDate>
+<category>Agent readiness</category>
+<description>ChatGPT can read your site only when a fetch reaches a page and the reply contains usable HTML. Three separate OpenAI user agents do that work, and any one of them can be stopped by a robots.txt line, a noindex tag or a bot challenge at the edge. The useful test is not is my site visible to AI but which of the three paths is closed, and where .</description>
+</item>
+<item>
+<title>Why your sitemap and schema mean nothing to an agent if these three things are wrong</title>
+<link>https://blog.codered-engine.workers.dev/sitemap-schema-ai-agents/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/sitemap-schema-ai-agents/</guid>
+<pubDate>Fri, 11 Dec 2026 09:00:00 GMT</pubDate>
+<category>Sitemaps and feeds</category>
+<description>A sitemap and a JSON-LD block help an agent only when it can find the file, tie the markup to a named entity, and trust that the markup matches the page. Three failures break that chain: the sitemap cannot be found or used, the schema names no entity, or the schema describes something the page does not do. Fix those three and the files start to carry weight; leave one broken and the pair adds nothing an agent can act on.</description>
+</item>
+<item>
+<title>Can an AI agent actually complete a task on your site? Test it in five minutes</title>
+<link>https://blog.codered-engine.workers.dev/can-an-agent-complete-a-task/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/can-an-agent-complete-a-task/</guid>
+<pubDate>Fri, 11 Dec 2026 09:00:00 GMT</pubDate>
+<category>Agent readiness</category>
+<description>An agent can complete a task on your site when it can find the task, fill in a real form, submit it to an endpoint that answers, and read the result. Reading a page and using a page are different jobs, and most sites pass the first and fail the second. You can test the outside-in part in five minutes with one form, one fetch and no special tool.</description>
+</item>
+<item>
+<title>Why can't ChatGPT read my website?</title>
+<link>https://blog.codered-engine.workers.dev/why-cant-chatgpt-read-my-website/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/why-cant-chatgpt-read-my-website/</guid>
+<pubDate>Fri, 11 Dec 2026 09:00:00 GMT</pubDate>
+<category>Agent readiness</category>
+<description>Most of the time ChatGPT cannot read your website because the fetch never reaches your text. A robots.txt rule, a firewall rule or a login page stops the request, or the server sends a shell whose words arrive later through JavaScript. The model has nothing to quote, so it answers from a page it could read.</description>
+</item>
+<item>
+<title>Why ChatGPT does not see your site</title>
+<link>https://blog.codered-engine.workers.dev/chatgpt-not-see-site/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/chatgpt-not-see-site/</guid>
+<pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+<category>Agent readiness</category>
+<description>ChatGPT does not browse your site the way a person does. It answers from pages it already fetched, from a search index it can query, or from a live fetch of the one URL it needs. If your page never gets fetched, no amount of good writing will make it appear in an answer. The cause is almost always one of four things, and each one is visible from outside.</description>
+</item>
+<item>
+<title>Do you need an llms.txt file?</title>
+<link>https://blog.codered-engine.workers.dev/llms-txt-needed/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/llms-txt-needed/</guid>
+<pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+<category>llms.txt</category>
+<description>No, you do not need an llms.txt file. No search engine requires one, no AI vendor documents that its assistant reads one, and a missing file costs you nothing in ranking. It is a convention with a published format, not a rule with an enforcement path.</description>
+</item>
+<item>
+<title>How to make your site readable by AI agents</title>
+<link>https://blog.codered-engine.workers.dev/make-site-readable-by-ai-agents/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/make-site-readable-by-ai-agents/</guid>
+<pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+<category>Agent readiness</category>
+<description>Make a page readable by working in three layers: fetchable, parseable, trustworthy. A crawler must get a 200 with the text in the HTML, a parser must find structure it can follow, and the facts must agree with what the page shows. Miss the first layer and the other two do not matter.</description>
+</item>
+<item>
+<title>FAQPage schema example you can paste</title>
+<link>https://blog.codered-engine.workers.dev/faqpage-schema-example/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/faqpage-schema-example/</guid>
+<pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+<category>Structured data</category>
+<description>FAQPage is the schema.org type for a page whose job is to answer a list of questions. The block below is complete and valid: one FAQPage , one mainEntity list, and one Question with an acceptedAnswer for each entry, with text that also appears on the page.</description>
+</item>
+<item>
+<title>How to check whether AI crawlers can reach your site</title>
+<link>https://blog.codered-engine.workers.dev/how-to-check-ai-crawler-access/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/how-to-check-ai-crawler-access/</guid>
+<pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+<category>Agent readiness</category>
+<description>Start with robots.txt , then fetch the page the way the crawler would. If the file allows GPTBot and a request with the GPTBot user agent returns your content with 200 , access is open at the origin.</description>
+</item>
+<item>
+<title>How to block GPTBot and keep Googlebot</title>
+<link>https://blog.codered-engine.workers.dev/block-gptbot-keep-googlebot/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/block-gptbot-keep-googlebot/</guid>
+<pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+<category>llms.txt</category>
+<description>Name GPTBot in its own robots.txt group and disallow it. Googlebot reads the group that names Googlebot , or the wildcard group, so a block aimed at GPTBot leaves Google Search crawling alone.</description>
+</item>
+<item>
+<title>llms.txt not working: the four causes</title>
+<link>https://blog.codered-engine.workers.dev/llms-txt-not-working/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/llms-txt-not-working/</guid>
+<pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+<category>llms.txt</category>
+<description>Four faults explain almost every broken llms.txt : the file answers 404 , it comes back as text/html , a crawler rule or a firewall keeps clients away, or the content is stale or malformed.</description>
+</item>
+<item>
+<title>How to add llms.txt to a Next.js site</title>
+<link>https://blog.codered-engine.workers.dev/add-llms-txt-to-nextjs/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/add-llms-txt-to-nextjs/</guid>
+<pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+<category>llms.txt</category>
+<description>Two routes work in the Next.js App Router: put a static llms.txt in public/ , or add a route handler at app/llms.txt/route.ts that returns text/plain from your own data. Use the static file for a small site that changes rarely, and the route handler when the list must match code, a CMS or a build step.</description>
+</item>
+<item>
+<title>What an llms.txt should contain for a small business</title>
+<link>https://blog.codered-engine.workers.dev/llms-txt-for-small-business/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/llms-txt-for-small-business/</guid>
+<pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+<category>llms.txt</category>
+<description>For a small business site, an llms.txt needs five things: what you sell, what it costs, when you are open, how to reach you, and the policies a customer checks before paying. A file with those five answers a question an assistant can act on; a list of every page does not.</description>
+</item>
+<item>
+<title>JSON-LD Article schema example, field by field</title>
+<link>https://blog.codered-engine.workers.dev/json-ld-article-example/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/json-ld-article-example/</guid>
+<pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+<category>Structured data</category>
+<description>An Article block tells a parser what this page is: a piece of writing with a headline, an author, a publication date and a main URL. The example below is complete, and every property in it is explained in the table further down.</description>
+</item>
+<item>
+<title>How to test an MCP server with curl</title>
+<link>https://blog.codered-engine.workers.dev/test-mcp-server-with-curl/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/test-mcp-server-with-curl/</guid>
+<pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+<category>API and tools</category>
+<description>Send an initialize request to the endpoint with curl , keep the Mcp-Session-Id header from the response, then call tools/list with that header. If both return JSON-RPC results, the transport and the protocol work; if either fails, the error tells you which layer is broken.</description>
+</item>
+<item>
+<title>How to make a single-page app readable by AI crawlers</title>
+<link>https://blog.codered-engine.workers.dev/spa-readable-by-ai-crawlers/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/spa-readable-by-ai-crawlers/</guid>
+<pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+<category>Agent readiness</category>
+<description>A single-page app is readable by AI crawlers when the first HTML response already contains the page text. Server rendering or build-time prerendering gives you that; a client-side fetch that fills the page after load does not, because most AI crawlers fetch HTML once and do not run your JavaScript.</description>
+</item>
+<item>
+<title>How to check a DMARC record, with real DNS answers</title>
+<link>https://blog.codered-engine.workers.dev/check-dmarc-record/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/check-dmarc-record/</guid>
+<pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+<category>Security headers</category>
+<description>A DMARC record is one TXT record at _dmarc. domain . If that name returns no TXT record, the domain publishes no policy, and a receiver falls back to the parent domain or to no policy at all. The p= tag in the answer says whether mail that fails the check is delivered, quarantined or rejected.</description>
+</item>
+<item>
+<title>How to read a vendor status page from code</title>
+<link>https://blog.codered-engine.workers.dev/statuspage-api/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/statuspage-api/</guid>
+<pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+<category>Uptime</category>
+<description>Most vendors publish a status page, and most of those pages are a skin over a JSON endpoint you can read without a key. The endpoint name depends on the platform: Statuspage answers on /api/v2 , Instatus on /summary.json , Better Stack on /index.json . Read the JSON instead of the page, and you get the state, the components and the open incidents in one request.</description>
+</item>
+<item>
+<title>Catching a breaking API change before your client breaks</title>
+<link>https://blog.codered-engine.workers.dev/openapi-diff-breaking-changes/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/openapi-diff-breaking-changes/</guid>
+<pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+<category>API and tools</category>
+<description>A breaking API change is easiest to catch by comparing two copies of the OpenAPI document, not by reading release notes. Store the document you build against, fetch the published one on a schedule, and diff the JSON. Four kinds of change break a generated client, and each appears as a small difference in the file.</description>
+</item>
+<item>
+<title>How to watch a vendor's terms of service for changes</title>
+<link>https://blog.codered-engine.workers.dev/terms-of-service-change-monitor/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/terms-of-service-change-monitor/</guid>
+<pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+<category>Change watching</category>
+<description>A vendor changed one sentence in a privacy policy. The page still answers 200, no deploy ran on your side, and nothing in your stack looks at the text. A terms of service change monitor exists for that one sentence: it holds a clean copy of the page, compares the words on the next run, and hands back what appeared or vanished. The useful part is not the diff. It is knowing which sentence moved and what kind of risk it touches.</description>
+</item>
+<item>
+<title>SEO regressions that cost money and stay invisible</title>
+<link>https://blog.codered-engine.workers.dev/seo-regression-monitor/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/seo-regression-monitor/</guid>
+<pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+<category>Change watching</category>
+<description>A page rarely falls out of search in one step. It loses a line in its head, keeps answering 200, and stops being indexed. Five changes cause most of it, and each is visible in the HTML before it is visible in a traffic report. An SEO regression monitor compares that HTML with the last good copy on a schedule.</description>
+</item>
+<item>
+<title>The AI readiness index, as an API</title>
+<link>https://blog.codered-engine.workers.dev/ai-readiness-index-api/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/ai-readiness-index-api/</guid>
+<pubDate>Thu, 10 Dec 2026 09:00:00 GMT</pubDate>
+<category>API and tools</category>
+<description>The AI Readiness Index is now a JSON API at https://data.codered-engine.workers.dev . One call returns the score, the grade, the rank and all 11 checks for a single domain. A key comes from one POST, with no email and no signup form, and the free plan allows 100 calls a day. Here is what the data is, what a response contains, and three things you can build in an afternoon.</description>
+</item>
+<item>
+<title>A site health audit you can repeat monthly</title>
+<link>https://blog.codered-engine.workers.dev/site-health-audit-guide/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/site-health-audit-guide/</guid>
+<pubDate>Sat, 05 Dec 2026 09:00:00 GMT</pubDate>
+<category>Agent readiness</category>
+<description>A site health audit is one pass over the things that quietly break: status codes, redirects, security headers, structured data, crawler access and links. The value is not the first run. It is the second run, with the same URL list and the same rules, so you can see what changed. A monthly pass of an hour catches the drift that daily monitoring misses because monitoring only checks whether the site answers.</description>
+</item>
+<item>
+<title>RSS feed hygiene for a small site</title>
+<link>https://blog.codered-engine.workers.dev/rss-feed-hygiene/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/rss-feed-hygiene/</guid>
+<pubDate>Fri, 04 Dec 2026 09:00:00 GMT</pubDate>
+<category>Sitemaps and feeds</category>
+<description>A feed is a contract with every reader, podcast app and agent that subscribes to it. The contract has five parts: valid XML, absolute links, stable identifiers, correct dates, and items that still match the live pages.</description>
+</item>
+<item>
+<title>Watch sitemap differences, not just totals</title>
+<link>https://blog.codered-engine.workers.dev/sitemap-diff-watching/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/sitemap-diff-watching/</guid>
+<pubDate>Thu, 03 Dec 2026 09:00:00 GMT</pubDate>
+<category>Sitemaps and feeds</category>
+<description>A sitemap can return 200 and still lose a third of its URLs. Watching the difference between two snapshots shows what appeared, what vanished and what changed, which a URL count alone can never tell you.</description>
+</item>
+<item>
+<title>Run a broken link audit from the sitemap</title>
+<link>https://blog.codered-engine.workers.dev/broken-link-audit/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/broken-link-audit/</guid>
+<pubDate>Wed, 02 Dec 2026 09:00:00 GMT</pubDate>
+<category>Sitemaps and feeds</category>
+<description>A broken link audit starts from the sitemap, requests every URL, records the final status, and then checks the links inside each page that answered 200 . Most dead links are on pages that load fine, so a check of the sitemap alone misses them.</description>
+</item>
+<item>
+<title>Sitemap hygiene for sites that change</title>
+<link>https://blog.codered-engine.workers.dev/sitemap-hygiene/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/sitemap-hygiene/</guid>
+<pubDate>Tue, 01 Dec 2026 09:00:00 GMT</pubDate>
+<category>Sitemaps and feeds</category>
+<description>A sitemap is a list of URLs a site wants indexed. Sitemap hygiene means that every URL in the file is canonical, indexable and returns 200 , that lastmod is true, that the protocol limits are respected, and that the file is generated from the same source as the pages. A sitemap that fails those conditions is a list of claims that do not hold.</description>
+</item>
+<item>
+<title>Uptime badges: useful, easy to fake</title>
+<link>https://blog.codered-engine.workers.dev/uptime-badge-guide/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/uptime-badge-guide/</guid>
+<pubDate>Mon, 30 Nov 2026 09:00:00 GMT</pubDate>
+<category>Uptime</category>
+<description>An uptime badge is a small image that states a monitored URL and a result, usually a percentage. It is useful when it comes from real checks and refreshes on its own. It is harmful when it is a static picture of a number nobody measured.</description>
+</item>
+<item>
+<title>A status page without ceremony</title>
+<link>https://blog.codered-engine.workers.dev/status-page-guide/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/status-page-guide/</guid>
+<pubDate>Sun, 29 Nov 2026 09:00:00 GMT</pubDate>
+<category>Uptime</category>
+<description>A status page is a public page that says whether a service works now and what happened recently. It is useful only when its data comes from the same checks that page the on-call engineer, and when incidents are written down while they are still open.</description>
+</item>
+<item>
+<title>Uptime monitoring that reports the truth</title>
+<link>https://blog.codered-engine.workers.dev/uptime-monitoring-guide/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/uptime-monitoring-guide/</guid>
+<pubDate>Sat, 28 Nov 2026 09:00:00 GMT</pubDate>
+<category>Uptime</category>
+<description>An uptime monitor sends a request to a URL at a fixed interval, from one or more locations, and records the status code and the response time. The interval, the number of locations and the failure threshold decide whether one slow answer becomes an incident. Get those three settings right and the rest is bookkeeping.</description>
+</item>
+<item>
+<title>A keyboard navigation audit you can finish</title>
+<link>https://blog.codered-engine.workers.dev/keyboard-navigation-audit/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/keyboard-navigation-audit/</guid>
+<pubDate>Fri, 27 Nov 2026 09:00:00 GMT</pubDate>
+<category>Accessibility</category>
+<description>A keyboard navigation audit is a manual pass through a page with no mouse: Tab , Shift+Tab , Enter , Space , arrow keys and Escape . It takes about thirty minutes per template and finds problems that automated tools cannot see, such as focus that disappears, a dialog that traps the user, or a menu that only responds to hover.</description>
+</item>
+<item>
+<title>Alt text that carries information</title>
+<link>https://blog.codered-engine.workers.dev/alt-text-guide/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/alt-text-guide/</guid>
+<pubDate>Thu, 26 Nov 2026 09:00:00 GMT</pubDate>
+<category>Accessibility</category>
+<description>Alt text is the text alternative for an image. A screen reader reads it in place of the picture, a browser shows it when the image fails to load, and a parser that cannot see pixels uses it to understand what the image adds. The goal is not to describe the file. The goal is to pass on the information the image carries.</description>
+</item>
+<item>
+<title>Accessibility basics that also help machines</title>
+<link>https://blog.codered-engine.workers.dev/accessibility-basics/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/accessibility-basics/</guid>
+<pubDate>Wed, 25 Nov 2026 09:00:00 GMT</pubDate>
+<category>Accessibility</category>
+<description>An accessible page is a page a person can operate without a mouse, read with text at 200 percent, and understand through a screen reader. That also happens to be a page a machine can parse: real headings, real labels, real buttons and text that is present in the HTML. The overlap is not a coincidence.</description>
+</item>
+<item>
+<title>HSTS and transport security, step by step</title>
+<link>https://blog.codered-engine.workers.dev/hsts-and-transport-security/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/hsts-and-transport-security/</guid>
+<pubDate>Tue, 24 Nov 2026 09:00:00 GMT</pubDate>
+<category>Security headers</category>
+<description>Strict-Transport-Security tells the browser that a host must be reached over HTTPS for a set period. After the first HTTPS response with that header, the browser rewrites later http:// requests to https:// before they leave the machine. No redirect, no plaintext request, no window for a downgrade attack.</description>
+</item>
+<item>
+<title>A Content Security Policy you can ship</title>
+<link>https://blog.codered-engine.workers.dev/csp-guide/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/csp-guide/</guid>
+<pubDate>Mon, 23 Nov 2026 09:00:00 GMT</pubDate>
+<category>Security headers</category>
+<description>A Content Security Policy is a response header that lists where a page may load scripts, styles, images, fonts and frames from. It turns a successful script injection from a working attack into a blocked request. It does not fix the injection itself, and it will break a site if you enforce it before you know what the site loads.</description>
+</item>
+<item>
+<title>Security headers explained without the noise</title>
+<link>https://blog.codered-engine.workers.dev/security-headers-explained/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/security-headers-explained/</guid>
+<pubDate>Sun, 22 Nov 2026 09:00:00 GMT</pubDate>
+<category>Security headers</category>
+<description>Security headers are HTTP response headers that tell the browser to restrict what a page can do: no MIME sniffing, no framing by another site, no referrer leakage, no downgrade to HTTP. Most of them are one line of configuration, and the hard part is not adding them but adding them in an order that does not break the site.</description>
+</item>
+<item>
+<title>JSON-LD validation errors and what they mean</title>
+<link>https://blog.codered-engine.workers.dev/json-ld-validation-errors/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/json-ld-validation-errors/</guid>
+<pubDate>Sat, 21 Nov 2026 09:00:00 GMT</pubDate>
+<category>Structured data</category>
+<description>Most JSON-LD failures are ordinary JSON mistakes, not deep schema problems: a trailing comma, a value that should be an object, a date in the wrong format, or a URL that points nowhere. A validator reports the first error it finds, and fixing it often reveals a second one behind it. Work through the list below in order, from syntax to meaning, and the block will end up valid and true.</description>
+</item>
+<item>
+<title>FAQPage schema that stays valid</title>
+<link>https://blog.codered-engine.workers.dev/faq-schema-guide/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/faq-schema-guide/</guid>
+<pubDate>Fri, 20 Nov 2026 09:00:00 GMT</pubDate>
+<category>Structured data</category>
+<description>FAQPage schema is a JSON-LD block that lists the questions and answers a page shows, using Question and Answer entities. It stays valid when three things are true: every question appears on the page, every answer is the text a reader can see, and each question has exactly one answer. The block describes the FAQ section. It does not create one, and it does not make an answer appear in a search result.</description>
+</item>
+<item>
+<title>Article schema without the guesswork</title>
+<link>https://blog.codered-engine.workers.dev/article-schema-guide/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/article-schema-guide/</guid>
+<pubDate>Thu, 19 Nov 2026 09:00:00 GMT</pubDate>
+<category>Structured data</category>
+<description>Article schema is a JSON-LD block that tells a machine the headline, publish date, author and publisher of a written page. The type is Article , or BlogPosting , NewsArticle or TechArticle when the page is one of those. Get the headline, both dates, the author and the publisher right before you add anything else. Most broken Article blocks fail on a date that moves at render time or a headline that does not match the page.</description>
+</item>
+<item>
+<title>Structured data that helps agents understand a page</title>
+<link>https://blog.codered-engine.workers.dev/structured-data-for-agent-discovery/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/structured-data-for-agent-discovery/</guid>
+<pubDate>Wed, 18 Nov 2026 09:00:00 GMT</pubDate>
+<category>Structured data</category>
+<description>JSON-LD gives a machine a set of typed facts about a page: what the page is, who published it, when it changed, where it sits in the site. An AI crawler that already parsed the visible text can use those facts without guessing. Article, Organization and BreadcrumbList cover the basics for most sites. The one rule that decides whether the data is useful is simple: every value must match what a person sees on the page.</description>
+</item>
+<item>
+<title>The audit API in ten minutes</title>
+<link>https://blog.codered-engine.workers.dev/audit-api-quickstart/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/audit-api-quickstart/</guid>
+<pubDate>Tue, 17 Nov 2026 09:00:00 GMT</pubDate>
+<category>API and tools</category>
+<description>The audit API takes one public URL and returns an agent-readiness report: a score out of 100, a grade, all 11 check results, the failed checks with the points they cost, and a ranked list of fixes. You need one key and one POST request. A free key covers 50 calls a month at 60 requests per minute, which is enough to audit a site and its main pages.</description>
+</item>
+<item>
+<title>The MCP tools/list response, field by field</title>
+<link>https://blog.codered-engine.workers.dev/mcp-tools-list-explained/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/mcp-tools-list-explained/</guid>
+<pubDate>Mon, 16 Nov 2026 09:00:00 GMT</pubDate>
+<category>MCP</category>
+<description>tools/list returns the array of tools a client may call. Each entry has a name , a description , an inputSchema and, in current protocol revisions, optional outputSchema and annotations . The client puts the whole list into the model's context and chooses from it, so the list is not documentation: it is the interface. A vague description or a loose schema directly causes wrong calls.</description>
+</item>
+<item>
+<title>How to test an MCP server before you publish it</title>
+<link>https://blog.codered-engine.workers.dev/test-your-mcp-server/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/test-your-mcp-server/</guid>
+<pubDate>Sun, 15 Nov 2026 09:00:00 GMT</pubDate>
+<category>MCP</category>
+<description>Test an MCP server in the order a client uses it: transport, handshake, tool list, one real call, then the failure paths. Most broken servers fail at step one or two, and a test that starts with the tools hides the cause. A request-level check with curl takes a few minutes and tells you more than a green light in one client.</description>
+</item>
+<item>
+<title>What an MCP server does, in plain terms</title>
+<link>https://blog.codered-engine.workers.dev/what-is-mcp/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/what-is-mcp/</guid>
+<pubDate>Sat, 14 Nov 2026 09:00:00 GMT</pubDate>
+<category>MCP</category>
+<description>MCP, the Model Context Protocol, is a standard way for an AI client to ask a server what it can do and then call those actions. It uses JSON-RPC 2.0 messages over a defined transport. The server publishes tools with descriptions and input schemas; the client lists them, picks one, sends arguments and reads a structured result. That is the whole idea, and the details are where implementations succeed or fail.</description>
+</item>
+<item>
+<title>Common llms.txt mistakes and how to fix them</title>
+<link>https://blog.codered-engine.workers.dev/llms-txt-mistakes/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/llms-txt-mistakes/</guid>
+<pubDate>Fri, 13 Nov 2026 09:00:00 GMT</pubDate>
+<category>llms.txt</category>
+<description>Most llms.txt problems are mechanical, not editorial. The file exists, but it is served with the wrong content type, links to pages that moved, repeats the sitemap, or was written once and never touched again. Each fault is visible in a single request, and each one makes the file less useful than no file at all.</description>
+</item>
+<item>
+<title>llms.txt vs robots.txt: different jobs</title>
+<link>https://blog.codered-engine.workers.dev/llms-txt-vs-robots-txt/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/llms-txt-vs-robots-txt/</guid>
+<pubDate>Thu, 12 Nov 2026 09:00:00 GMT</pubDate>
+<category>llms.txt</category>
+<description>robots.txt sets crawl permission. llms.txt gives context. They sit at the same root, they are both plain text, and they do different jobs. Mixing them up leads to a site that either blocks the clients it wanted to invite or invites clients to pages it meant to protect.</description>
+</item>
+<item>
+<title>llms.txt examples that follow the format</title>
+<link>https://blog.codered-engine.workers.dev/llms-txt-examples/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/llms-txt-examples/</guid>
+<pubDate>Wed, 11 Nov 2026 09:00:00 GMT</pubDate>
+<category>llms.txt</category>
+<description>Three complete llms.txt files cover most sites: a documentation site, a product site and a small blog. They share the same skeleton, and the differences show what to put in each section. Copy the structure, not the content.</description>
+</item>
+<item>
+<title>llms.txt: a practical guide for site owners</title>
+<link>https://blog.codered-engine.workers.dev/llms-txt-guide/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/llms-txt-guide/</guid>
+<pubDate>Tue, 10 Nov 2026 09:00:00 GMT</pubDate>
+<category>llms.txt</category>
+<description>llms.txt is a plain text file at the root of a site that gives an AI client a short, curated map of the pages that matter. It uses Markdown: a title, one summary line, then sections of links with a note on each. It is a convention, not a rule that a crawler must follow. It costs almost nothing to add, and it is easy to get subtly wrong.</description>
+</item>
+<item>
+<title>Why AI agents cannot read your site</title>
+<link>https://blog.codered-engine.workers.dev/why-ai-agents-cannot-read-your-site/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/why-ai-agents-cannot-read-your-site/</guid>
+<pubDate>Mon, 09 Nov 2026 09:00:00 GMT</pubDate>
+<category>Agent readiness</category>
+<description>When an AI agent fails on a page, the cause is almost always one of five things: the crawler is blocked, the text arrives after JavaScript, the URL does not answer 200 , the content sits behind an interaction, or the markup hides the text from a parser. None of these is exotic. All of them are visible from the response, if you look at the response instead of the browser.</description>
+</item>
+<item>
+<title>Semantic HTML that AI agents can actually use</title>
+<link>https://blog.codered-engine.workers.dev/semantic-html-for-ai-agents/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/semantic-html-for-ai-agents/</guid>
+<pubDate>Sun, 08 Nov 2026 09:00:00 GMT</pubDate>
+<category>Agent readiness</category>
+<description>A browser shows you a page. A parser shows an agent a tree. Semantic HTML is what keeps the second view close to the first: landmarks say which region is which, headings give the outline, lists keep items together, and real links say where they go. When those signals are missing, an agent has to guess, and guesses lose content.</description>
+</item>
+<item>
+<title>An AI crawler access checklist for any site</title>
+<link>https://blog.codered-engine.workers.dev/ai-crawler-access-checklist/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/ai-crawler-access-checklist/</guid>
+<pubDate>Sat, 07 Nov 2026 09:00:00 GMT</pubDate>
+<category>Agent readiness</category>
+<description>Before a page can be parsed, it has to be fetched. Access is the first gate of agent readiness, and it is the one most often closed by accident: a firewall rule added for bots in general, a rate limit tuned for human traffic, a challenge page that answers every client without a browser fingerprint. This checklist walks through access in the order a crawler experiences it.</description>
+</item>
+<item>
+<title>What agent readiness means for a website</title>
+<link>https://blog.codered-engine.workers.dev/what-is-agent-readiness/</link>
+<guid isPermaLink="true">https://blog.codered-engine.workers.dev/what-is-agent-readiness/</guid>
+<pubDate>Fri, 06 Nov 2026 09:00:00 GMT</pubDate>
+<category>Agent readiness</category>
+<description>Agent readiness is the measure of how well a page can be found, fetched, parsed and trusted by an AI client with no human in the loop. It is not one setting. It is a chain of small conditions, and the chain breaks at the weakest link. A page can be beautiful, fast and full of useful text and still be unreadable to an agent because a bot wall answered 403 , or because the content only appears after a client-side fetch.</description>
+</item>
+</channel>
+</rss>

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ghost: llms.txt, robots.txt und geschützte Beiträge | Free AI checks</title>
+<meta name="description" content="Ghost schreibt llms.txt und eine Markdown-Fassung jedes Beitrags, und robots.txt ändert sich nur über ein Theme. Was ein Mitgliederbeitrag für einen Agenten ist.">
+<link rel="canonical" href="https://freetools.codered-engine.workers.dev/de/fuer/ghost">
+<link rel="alternate" hreflang="en" href="https://freetools.codered-engine.workers.dev/for/ghost">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free AI checks by CodeRed Engine">
+<meta property="og:title" content="Ghost: llms.txt, robots.txt und geschützte Beiträge | Free AI checks">
+<meta property="og:description" content="Ghost schreibt llms.txt und eine Markdown-Fassung jedes Beitrags, und robots.txt ändert sich nur über ein Theme. Was ein Mitgliederbeitrag für einen Agenten ist.">
+<meta property="og:url" content="https://freetools.codered-engine.workers.dev/de/fuer/ghost">
+<meta property="og:image" content="https://freetools.codered-engine.workers.dev/og/home.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://freetools.codered-engine.workers.dev/og/home.png">
+<meta name="twitter:title" content="Ghost: llms.txt, robots.txt und geschützte Beiträge | Free AI checks">
+<meta name="twitter:description" content="Ghost schreibt llms.txt und eine Markdown-Fassung jedes Beitrags, und robots.txt ändert sich nur über ein Theme. Was ein Mitgliederbeitrag für einen Agenten ist.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#080b12;--panel:#111826;--panel2:#0d1421;--line:#1e2a3d;--text:#e9effb;--muted:#93a4c2;--accent:#5b83ff;--pass:#3ddc84;--warn:#ffb020;--fail:#ff5d5d;--radius:14px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:#9db4ff;text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:1000px;margin:0 auto;padding:0 20px}
+header.site{border-bottom:1px solid var(--line);background:rgba(8,11,18,.9);position:sticky;top:0;z-index:10;backdrop-filter:blur(8px)}
+header.site .wrap{display:flex;align-items:center;gap:18px;min-height:60px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text);font-size:15px}
+.brand span{color:var(--accent)}
+header.site nav{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap;font-size:14px}
+header.site nav a{color:var(--muted)}
+header.site nav a:hover{color:var(--text)}
+main{padding:34px 0 60px;min-height:60vh}
+h1{font-size:clamp(26px,4.4vw,40px);line-height:1.15;letter-spacing:-.02em;margin:6px 0 14px}
+h2{font-size:clamp(20px,2.6vw,26px);line-height:1.25;margin:34px 0 10px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0}
+p{margin:0 0 14px}
+.lead{font-size:18px;color:#cfd9ec}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--accent);font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.grid{display:grid;gap:14px}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.three{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.hero{padding:14px 0 6px}
+.hero p{max-width:62ch}
+form.checkform{margin:22px 0 8px}
+form.checkform label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+form.checkform .row{display:flex;gap:10px;flex-wrap:wrap}
+input[type=text],input[type=url],input[type=password]{flex:1 1 260px;min-width:0;background:#0c1320;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:13px 14px;font-size:16px}
+input:focus{outline:2px solid var(--accent);outline-offset:1px}
+button,.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:13px 20px;font-size:15px;font-weight:650;cursor:pointer}
+button:hover,.btn:hover{background:#4a72f0;text-decoration:none}
+.btn.secondary{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.secondary:hover{background:#162034}
+.btn.small{padding:9px 14px;font-size:14px}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+.notice{border-left:3px solid var(--warn);background:#1a1508;color:#ffd88a;padding:12px 14px;border-radius:8px;margin:16px 0}
+.notice.error{border-color:var(--fail);background:#1d0f10;color:#ffc3c3}
+.scorebar{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:22px 0 8px}
+.scorenum{font-size:64px;line-height:1;font-weight:800;letter-spacing:-.04em}
+.scorenum small{font-size:20px;color:var(--muted);font-weight:600}
+.grade{font-size:20px;font-weight:700;border:2px solid var(--line);border-radius:999px;width:52px;height:52px;display:grid;place-items:center}
+.grade.pass{border-color:var(--pass);color:var(--pass)}
+.grade.warn{border-color:var(--warn);color:var(--warn)}
+.grade.fail{border-color:var(--fail);color:var(--fail)}
+.meter{height:8px;background:#1a2333;border-radius:999px;overflow:hidden;margin:10px 0 18px}
+.meter i{display:block;height:100%;background:var(--accent)}
+.badge{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.pass{color:var(--pass);border-color:#1d5a3a;background:#0e2018}
+.badge.warn{color:var(--warn);border-color:#5c4512;background:#1f1808}
+.badge.fail{color:var(--fail);border-color:#5e2020;background:#200e0e}
+.check{padding:18px 20px}
+.check header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.check header .pts{margin-left:auto;font-size:13px;color:var(--muted)}
+.findings{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.findings li{display:flex;gap:10px;font-size:14px;line-height:1.5}
+.mark{flex:0 0 18px;font-weight:800;line-height:1.5}
+.mark.ok{color:var(--pass)}
+.mark.no{color:var(--fail)}
+.findings code{background:#0a1120;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12.5px;word-break:break-word}
+.fix{color:#ffd88a}
+.checks{display:grid;gap:14px;margin:22px 0}
+pre{background:#070c16;border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;font-size:13.5px;line-height:1.55;margin:0 0 8px}
+pre code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+.caption{font-size:12.5px;color:var(--muted);margin:0 0 6px}
+.cta{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,#141d31,#0f1626);border:1px solid #26365a;border-radius:var(--radius);padding:22px;margin:32px 0}
+.cta h2{margin:0 0 6px;font-size:20px}
+.cta p{margin:0;color:#c9d5ea;max-width:60ch;font-size:14.5px}
+.cta .price{color:var(--muted);font-size:13px;margin-top:6px}
+ul.plain{margin:0 0 14px;padding-left:20px}
+ul.plain li{margin-bottom:6px}
+ol.steps{padding-left:22px;margin:0 0 14px}
+ol.steps li{margin-bottom:8px}
+.toolcard{display:flex;flex-direction:column;gap:6px}
+.toolcard h3 a{color:var(--text)}
+.toollist{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.linklist{columns:2;column-gap:26px;font-size:14.5px;list-style:none;padding:0;margin:10px 0}
+.linklist li{margin-bottom:9px;break-inside:avoid}
+@media (max-width:640px){.linklist{columns:1}}
+.example{border:1px dashed #2b3a56;border-radius:var(--radius);padding:20px;background:var(--panel2);margin:26px 0}
+.example .check{margin-top:14px;background:var(--panel)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+details summary{cursor:pointer;font-weight:650}
+details p{margin:10px 0 0;color:#c9d5ea}
+footer.site{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:13.5px}
+footer.site .cols{display:flex;gap:34px;flex-wrap:wrap;justify-content:space-between}
+footer.site a{color:#a9b8d4}
+footer.site ul{list-style:none;padding:0;margin:6px 0 0}
+footer.site li{margin-bottom:5px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.statgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:20px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat b{display:block;font-size:28px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted)}
+.crumbs{font-size:13px;color:var(--muted);margin-bottom:10px}
+.crumbs a{color:var(--muted)}
+.share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0}
+.share input{font-size:13.5px;padding:10px 12px;background:#0c1320;border:1px solid var(--line);border-radius:8px;color:var(--text);flex:1 1 320px}
+.policyform h2{margin-top:30px}
+.policyagents{list-style:none;padding:0;margin:16px 0;display:grid;gap:10px}
+.policyagents li{padding:14px 16px}
+.checkline{display:flex;gap:9px;align-items:flex-start;font-size:15px;cursor:pointer}
+.checkline input{margin-top:4px;flex:0 0 auto}
+.policyfield{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+.policyfield input{width:100%;margin-top:6px}
+.copied{background:#1d5a3a}
+.scorelist{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}
+.scorerow{display:flex;gap:10px;align-items:baseline;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.scorerow .badge{flex:0 0 auto}
+.scorerow-main{flex:1 1 auto;line-height:1.5}
+.scorerow-pts{white-space:nowrap;flex:0 0 auto}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:10px;top:8px;background:#fff;color:#000;padding:8px 12px;position:fixed;z-index:99;border-radius:6px}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Ghost und KI-Agenten: Themes, Tarife und Mitgliederbeiträge","description":"Ghost schreibt llms.txt und eine Markdown-Fassung jedes Beitrags, und robots.txt ändert sich nur über ein Theme. Was ein Mitgliederbeitrag für einen Agenten ist.","inLanguage":"de","datePublished":"2026-12-12","dateModified":"2026-12-12","author":{"@type":"Organization","name":"CodeRed Engine","url":"https://apify.com/codered_engine"},"mainEntityOfPage":"https://freetools.codered-engine.workers.dev/de/fuer/ghost","about":{"@type":"SoftwareApplication","name":"Ghost","applicationCategory":"WebApplication"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Start","item":"https://freetools.codered-engine.workers.dev/"},{"@type":"ListItem","position":2,"name":"Nach Plattform","item":"https://freetools.codered-engine.workers.dev/for"},{"@type":"ListItem","position":3,"name":"Ghost","item":"https://freetools.codered-engine.workers.dev/de/fuer/ghost"}]}]}</script>
+</head>
+<body class="">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="/">Free AI checks <span>by CodeRed Engine</span></a>
+<nav aria-label="Main">
+<a href="/tools">Tools</a>
+<a href="/guides">Guides</a>
+<a href="/api">Developer API</a>
+<a href="/">English</a>
+<a href="https://apify.com/codered_engine" rel="noopener">Apify tools</a>
+</nav></div></header>
+<main id="main"><div class="wrap"><div class="crumbs"><a href="/">Start</a> / <a href="/for">Nach Plattform</a> / Ghost</div>
+<p class="eyebrow">ghost llms.txt</p>
+<h1>Ghost und KI-Agenten: Themes, Tarife und Mitgliederbeiträge</h1>
+<p class="lead">Ghost ist zum Veröffentlichen gebaut, und das merkt man: Das HTML kommt vom Server, die Sitemap entsteht automatisch, und eine Markdown-Fassung eines Beitrags liegt einen .md-Zusatz entfernt. Für einen Agenten ist das nahe am Ideal.</p>
+<p>Die zwei Grenzen spürt ein Verlag. Änderungen an robots.txt kommen mit einem Theme, und auf Ghost(Pro) braucht ein eigenes Theme den Tarif Creator. Beiträge nur für Mitglieder werden gelistet, ihr Text wird aber nie ausgeliefert.</p>
+
+<h2>Was sie standardmäßig macht</h2>
+<ul class="plain"><li>Ghost liefert eine Standard-robots.txt. Eine robots.txt im Wurzelverzeichnis des Themes ersetzt sie, die Änderung kommt also mit dem Theme und nicht im Admin. <a class="small" href="https://ghost.org/help/modifying-robots-txt" rel="noopener nofollow">ghost.org: modify robots.txt</a></li>
+<li>Auf Ghost(Pro) braucht ein eigenes Theme den Tarif Creator oder höher. Darunter lässt sich robots.txt nicht ändern. <a class="small" href="https://ghost.org/help/modifying-robots-txt" rel="noopener nofollow">ghost.org: modify robots.txt</a></li>
+<li>Ghost kann /llms.txt ausgeben und eine Markdown-Fassung jedes Beitrags, wenn .md an die Adresse angehängt wird. Nur öffentliche Inhalte kommen hinein. <a class="small" href="https://ghost.org/changelog/geo" rel="noopener nofollow">ghost.org: changelog, llms.txt and Markdown</a></li>
+<li>Ein Beitrag nur für Mitglieder erscheint in dieser Datei mit öffentlichem Titel und Auszug. Der geschützte Text bleibt draußen. <a class="small" href="https://ghost.org/changelog/geo" rel="noopener nofollow">ghost.org: changelog, llms.txt and Markdown</a></li>
+<li>Themes sind Handlebars-Templates, die Express ausliefert. Die Inhalte der Publikation erreichen den Browser als HTML vom Server. <a class="small" href="https://ghost.org/docs/themes" rel="noopener nofollow">ghost.org: themes</a></li>
+<li>Die Adresse eines geschützten Beitrags kann indexiert werden, doch der Text erreicht nur Mitglieder, also liest ihn kein Crawler. Die Sitemap listet jeden Beitrag, unabhängig vom Zugang. <a class="small" href="https://ghost.org/help/is-protected-content-indexed/" rel="noopener nofollow">ghost.org: is protected content indexed</a></li>
+<li>Ghost schreibt und aktualisiert die XML-Sitemap selbst. <a class="small" href="https://ghost.org/help/seo" rel="noopener nofollow">ghost.org: SEO</a></li></ul>
+<blockquote class="card" style="margin:18px 0;border-left:3px solid var(--accent)">
+<p class="small muted" style="margin:0 0 8px">Wortlaut der Hersteller-Doku, englisch:</p>
+<p style="margin:0">„URLs with protected content are available to be indexed by the search engines, but protected content on that URL can&#39;t be accessed or crawled.“ <a class="small" href="https://ghost.org/help/is-protected-content-indexed/" rel="noopener nofollow">Ghost</a></p>
+</blockquote>
+
+
+<h2>Die Schritte in Reihenfolge</h2>
+<ol class="steps"><li>Öffnen Sie https://ihre-domain.de/robots.txt. Die Standarddatei von Ghost erlaubt Crawler und verweist auf die Sitemap.</li>
+<li>Für eigene Regeln schreiben Sie eine robots.txt und legen sie im Wurzelverzeichnis Ihres Theme-Ordners ab, neben den Template-Dateien. Theme hochladen und aktivieren. Die Datei im Theme ersetzt die Standarddatei.</li>
+<li>Auf Ghost(Pro) prüfen Sie zuerst Ihren Tarif. Ein eigenes Theme braucht Creator oder höher. Darunter lässt sich robots.txt nicht ändern.</li>
+<li>Öffnen Sie https://ihre-domain.de/llms.txt. Ist die Funktion für Ihre Website an, liegt dort eine Datei, und jeder Beitrag antwortet zusätzlich mit .md am Ende der Adresse.</li>
+<li>Lesen Sie in der Datei einen Mitgliederbeitrag: Sie zeigt den öffentlichen Titel und den Auszug, nicht den geschützten Text.</li>
+<li>Die Sitemap entsteht automatisch und listet jeden Beitrag, unabhängig vom Zugang. Hier gibt es nichts einzurichten.</li>
+<li>Starten Sie die Prüfung unten.</li></ol>
+
+<h2>Was bei Ghost schiefgeht</h2>
+<ul class="plain"><li>Eine Änderung an robots.txt bedeutet, ein Theme zu installieren. In einem niedrigeren Ghost(Pro)-Tarif ist die Änderung gar nicht möglich.</li>
+<li>Die Sitemap listet auch Mitgliederbeiträge. Ein Crawler, der der Sitemap folgt, findet Adressen, deren Text er nicht lesen kann. Er antwortet dann aus dem Auszug und rät.</li></ul>
+
+<h2>Gleiches Verhalten, andere Plattform</h2>
+<ul class="plain"><li><a href="/de/fuer/wordpress">WordPress</a> <span class="muted small">— Auch WordPress erzeugt robots.txt aus Code, aber über einen Filter und nicht über eine Theme-Datei.</span></li>
+<li><a href="/de/fuer/shopify">Shopify</a> <span class="muted small">— Auch Shopify liefert llms.txt von sich aus und lässt sie über das Theme ersetzen.</span></li></ul>
+
+<h2>Eigene Website prüfen</h2>
+<p class="small muted">Eine Seite, etwa zwei Sekunden. Die Ergebnisseite nennt die zwei Dateien zum Reparieren.</p>
+<form class="checkform" method="post" action="/check?src=for-ghost">
+<label for="url">Ihre Domain</label>
+<div class="row">
+<input id="url" name="url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="example.com" value="" required>
+<button type="submit">Kostenlos prüfen</button>
+</div>
+<p class="hint">Fünf Prüfungen, etwa zwei Sekunden. Kein Konto. Die Ergebnisseite bleibt 24 Stunden im Cache und lässt sich teilen.</p>
+</form>
+<section class="card" id="audit" style="margin:26px 0">
+<p class="eyebrow">Nächster Schritt</p>
+<p style="margin:0 0 10px;max-width:68ch">Die Prüfung darüber misst Ihre eigene Website. Das Audit gilt derselben einen Website, von Hand gemacht.</p>
+<p style="margin:0 0 14px;max-width:68ch">Ein vollständiges Audit einer Website: der vollständige Elf-Punkte-Bericht als bewertetes PDF, eine fertige llms.txt, die genauen robots.txt-Zeilen und eine Nachprüfung in 7 Tagen. 149 US-Dollar, in 24 Stunden.</p>
+<p style="margin:0"><a class="btn small" href="/go/audit?p=for-ghost">Was im Audit steckt</a></p>
+</section>
+
+<p class="small muted" style="margin-top:18px"><a href="/for">Alle Plattformen</a> · <a href="/for/ghost" hreflang="en">This page in English</a> · <a href="/de/">Anleitungen</a> · <a href="/tools">Alle kostenlosen Prüfungen</a></p></div></main>
+<footer class="site"><div class="wrap cols">
+<div>
+<strong style="color:#cfd9ec">Free AI readiness checks</strong>
+<p class="small" style="margin:6px 0 0;max-width:34ch">Five checks that run here, free, in about two seconds. Deep audits are on Apify.</p>
+</div>
+<div><span class="small">Free tools</span><ul><li><a href="/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="/tools/robots-ai-checker">robots.txt AI crawler checker</a></li><li><a href="/tools/security-headers-grader">Security headers grader</a></li><li><a href="/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="/tools/sitemap-checker">XML sitemap checker</a></li></ul></div>
+<div><span class="small">Site</span><ul>
+<li><a href="/r">Recent saved checks</a></li>
+<li><a href="/for">By platform</a></li>
+<li><a href="/guides">All guides</a></li>
+<li><a href="/de/">Guides in German</a></li>
+<li><a href="/sitemap.xml">sitemap.xml</a></li>
+<li><a href="/llms.txt">llms.txt</a></li>
+<li><a href="/robots.txt">robots.txt</a></li>
+</ul></div>
+<div><span class="small">CodeRed Engine</span><ul>
+<li><a href="https://apify.com/codered_engine" rel="noopener">Apify profile</a></li>
+<li><a href="https://agentready.codered-engine.workers.dev" rel="noopener">Agent Ready Audit site</a></li>
+</ul></div>
+</div></footer>
+</body>
+</html>

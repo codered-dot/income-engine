@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In Google AI Overviews erscheinen: was den Unterschied macht · CodeRed Engineering Blog</title>
+<meta name="description" content="Eine KI-Übersicht verlinkt Seiten aus dem Google-Index, nicht nur die ersten drei Treffer. Was eine Seite mitbringen muss und was nicht hilft.">
+<link rel="canonical" href="https://blog.codered-engine.workers.dev/de/google-ai-overviews/">
+
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="CodeRed Engineering Blog">
+<meta property="og:title" content="In Google AI Overviews erscheinen: was den Unterschied macht · CodeRed Engineering Blog">
+<meta property="og:description" content="Eine KI-Übersicht verlinkt Seiten aus dem Google-Index, nicht nur die ersten drei Treffer. Was eine Seite mitbringen muss und was nicht hilft.">
+<meta property="og:url" content="https://blog.codered-engine.workers.dev/de/google-ai-overviews/">
+<meta property="og:locale" content="de_DE">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="In Google AI Overviews erscheinen: was den Unterschied macht · CodeRed Engineering Blog">
+<meta name="twitter:description" content="Eine KI-Übersicht verlinkt Seiten aus dem Google-Index, nicht nur die ersten drei Treffer. Was eine Seite mitbringen muss und was nicht hilft.">
+<link rel="alternate" type="application/rss+xml" title="CodeRed Engineering Blog (DE)" href="/de/rss.xml">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://blog.codered-engine.workers.dev/de/google-ai-overviews/#article","headline":"In Google AI Overviews erscheinen: was den Unterschied macht","name":"In Google AI Overviews erscheinen: was den Unterschied macht","description":"Eine KI-Übersicht verlinkt Seiten aus dem Google-Index, nicht nur die ersten drei Treffer. Was eine Seite mitbringen muss und was nicht hilft.","datePublished":"2026-12-10T09:00:00+00:00","dateModified":"2026-12-10T09:00:00+00:00","inLanguage":"de","isAccessibleForFree":true,"mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.codered-engine.workers.dev/de/google-ai-overviews/"},"url":"https://blog.codered-engine.workers.dev/de/google-ai-overviews/","articleSection":"Agent-Readiness","author":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"},"publisher":{"@type":"Organization","name":"CodeRed Engineering","url":"https://blog.codered-engine.workers.dev"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Startseite","item":"https://blog.codered-engine.workers.dev/de/"},{"@type":"ListItem","position":2,"name":"Agent-Readiness","item":"https://blog.codered-engine.workers.dev/de/topic/agent-readiness/"},{"@type":"ListItem","position":3,"name":"In Google AI Overviews erscheinen: was den Unterschied macht","item":"https://blog.codered-engine.workers.dev/de/google-ai-overviews/"}]},{"@type":"FAQPage","@id":"https://blog.codered-engine.workers.dev/de/google-ai-overviews/#faq","mainEntity":[{"@type":"Question","name":"Brauche ich spezielle strukturierte Daten für KI-Übersichten?","acceptedAnswer":{"@type":"Answer","text":"Nein. Google schreibt in seinem Leitfaden, dass die KI-Funktionen keine eigenen strukturierten Daten verlangen. Vorhandenes Markup wie Article hilft Google, Titel und Datum zu lesen, ist aber kein eigener Hebel."}},{"@type":"Question","name":"Reicht es, unter den ersten zehn zu stehen?","acceptedAnswer":{"@type":"Answer","text":"Nein, aber es hilft. In den zitierten Auswertungen stand etwa die Hälfte der Quellen in den Top 10, die andere Hälfte nicht. Entscheidend ist, ob die Seite eine Passage enthält, die die Frage direkt beantwortet."}},{"@type":"Question","name":"Zählt eine KI-Übersicht als Besucher?","acceptedAnswer":{"@type":"Answer","text":"Nur, wenn jemand den Link öffnet. Ein Zitat ohne Klick bringt keine Sitzung, und die Klickrate der organischen Treffer sinkt, wenn eine Übersicht darüber steht. Messen Sie deshalb beides getrennt: Zitate und Sitzungen."}}]}]}</script>
+<meta property="article:published_time" content="2026-12-10">
+<meta property="article:section" content="Agent-Readiness">
+<style>
+:root{--ink:#17181c;--muted:#5c6068;--line:#e2e3e7;--bg:#fdfdfc;--panel:#f5f5f3;--accent:#1b4d3e;--accent-soft:#e7efeb;--warn:#7a3b12}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 ui-serif,Georgia,"Times New Roman",serif}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem .75rem;z-index:9}
+header.site{border-bottom:1px solid var(--line);background:var(--bg)}
+header.site .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;padding-top:.9rem;padding-bottom:.9rem}
+.brand{font:600 1.05rem/1.2 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+nav.top{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font:500 .9rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+nav.top a{color:var(--muted);text-decoration:none;padding:.15rem 0}
+nav.top a:hover{color:var(--accent);text-decoration:underline}
+main{padding:2.25rem 0 3rem}
+h1,h2,h3{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.015em}
+h1{font-size:2.05rem;margin:.2rem 0 .9rem}
+h2{font-size:1.35rem;margin:2.4rem 0 .6rem}
+h3{font-size:1.05rem;margin:1.7rem 0 .4rem}
+p{margin:0 0 1rem}
+.crumbs{font:500 .82rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.25rem}
+.crumbs a{color:var(--muted)}
+.meta{font:500 .85rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-bottom:1.4rem}
+.lead{font-size:1.12rem;line-height:1.6;color:#2b2d33;border-left:3px solid var(--accent);padding-left:1rem;margin-bottom:1.75rem}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem 1.15rem;margin:0 0 2rem;font-family:ui-sans-serif,system-ui,sans-serif;font-size:.9rem}
+.toc h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 .55rem}
+.toc ol{margin:0;padding-left:1.15rem}
+.toc li{margin:.28rem 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article pre{background:#1d1f24;color:#eef0f2;border-radius:8px;padding:1rem 1.1rem;overflow-x:auto;font:0.83rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+article code{font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--panel);padding:.1em .3em;border-radius:4px}
+article pre code{background:none;padding:0;color:inherit}
+article blockquote{margin:1.5rem 0;padding:.2rem 1rem;border-left:3px solid var(--line);color:#3a3d44}
+article .table-wrap{overflow-x:auto;margin:1.6rem 0}
+article table{border-collapse:collapse;width:100%;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif}
+article th,article td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+article thead th{background:var(--panel);font-weight:650}
+article tbody tr:nth-child(even){background:#fafaf8}
+article ul,article ol{padding-left:1.3rem;margin:0 0 1.1rem}
+article li{margin:.3rem 0}
+section.block{margin:3.2rem 0 0;padding-top:1.5rem;border-top:1px solid var(--line)}
+.cards{list-style:none;padding:0;margin:0;display:grid;gap:1.1rem}
+.cards li{margin:0}
+.card-link{display:block;padding:.95rem 1.05rem;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:#fff}
+.card-link:hover{border-color:#c9cdd3;background:var(--panel)}
+.card-kicker{display:block;font:600 .72rem/1.4 ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.3rem}
+.card-title{display:block;font:650 1.02rem/1.35 ui-sans-serif,system-ui,sans-serif;color:var(--ink);margin-bottom:.25rem}
+.card-text{display:block;font-size:.92rem;color:var(--muted);line-height:1.5}
+.hero h1{margin-top:0}
+.hero p{font-size:1.1rem;color:#33363d;max-width:38rem}
+.pill-row{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.4rem 0 0;padding:0;list-style:none}
+.pill-row a{font:600 .8rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.45rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:#fff}
+.pill-row a:hover{color:var(--accent);border-color:#c9cdd3}
+.product-list{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}
+.product-list li{border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.product-list a{font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;text-decoration:none}
+.product-list p{margin:.15rem 0 0;font-size:.9rem;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--panel);padding:2rem 0;font:0.88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+footer.site h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;margin:0 0 .5rem;color:#494c53}
+footer.site ul{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+footer.site a{color:#40434a}
+footer.site .cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.tag{display:inline-block;font:600 .72rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.3rem .55rem;margin-right:.35rem}
+.notice{background:var(--accent-soft);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;font-size:.95rem}
+.score-note{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:.8rem 1rem;margin:1.6rem 0 0;font:400 .95rem/1.55 ui-sans-serif,system-ui,sans-serif}
+.affiliate{border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:1rem 1.15rem;margin:2rem 0 0;background:#fff;font-size:.95rem}
+.affiliate h2{font-size:1.02rem;margin:0 0 .4rem}
+.affiliate-note{font:500 .78rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin:0 0 .6rem}
+.affiliate p{margin:0 0 .7rem}
+.affiliate p:last-child{margin-bottom:0}
+.affiliate-cta{display:inline-block;font:600 .85rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.55rem .8rem;border:1px solid var(--accent);border-radius:6px;color:var(--accent);background:#fff}
+.affiliate-cta:hover{background:var(--accent);color:#fff}
+.leaderboard-line{font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:.75rem .95rem;margin:2rem 0 0}
+.leaderboard-line a{font-weight:600}
+.hire-block{margin:2.2rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--line);max-width:46rem;font:400 .95rem/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33}
+.hire-block p{margin:0 0 .55rem}
+.hire-block .hire-more{margin:0}
+.hire-block .hire-link{font-weight:600}
+.audit-cta{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:1rem 1.15rem;margin:2.6rem 0 0;background:#fff;font:400 .95rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.audit-cta h2{font:650 1.05rem/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 .55rem}
+.audit-cta p{margin:0 0 .65rem}
+.audit-cta p:last-child{margin-bottom:0}
+.audit-cta .audit-cta-links{margin:1rem 0 .7rem}
+.audit-cta .audit-cta-buy{display:inline-block;font:600 .9rem/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;padding:.62rem .9rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff}
+.audit-cta .audit-cta-buy:hover{background:#14392e}
+.audit-cta .audit-cta-free{font-size:.88rem;color:var(--muted)}
+.report-figure{margin:1.4rem 0;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.report-figure svg{display:block;width:100%;height:auto;max-width:40rem}
+.report-figure figcaption{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted);margin-top:.6rem}
+.data-table{width:100%;border-collapse:collapse;font:0.9rem/1.45 ui-sans-serif,system-ui,sans-serif;margin:1.2rem 0}
+.data-table caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .45rem}
+.data-table th,.data-table td{border:1px solid var(--line);padding:.45rem .6rem;text-align:left;vertical-align:top}
+.data-table thead th{background:var(--panel);font-weight:650}
+.data-table tbody tr:nth-child(even){background:#fafaf8}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.cite{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;padding:1rem 1.15rem;margin:1.2rem 0 .7rem}
+.cite p{margin:0}
+.cite-line{font:500 .88rem/1.55 ui-sans-serif,system-ui,sans-serif;color:#2b2d33}
+.licence{font:500 .82rem/1.55 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+@media (max-width:520px){h1{font-size:1.7rem}body{font-size:16px}.lead{font-size:1.03rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/de/">CodeRed Engineering</a>
+    <nav class="top" aria-label="Main">
+      <a href="/de/topics/">Themen</a>
+      <a href="/products/">Produkte</a>
+      <a href="/de/">Alle Artikel</a>
+      <a href="/de/rss.xml">RSS</a>
+      <a href="/" hreflang="en" lang="en">English</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+<p class="crumbs"><a href="/de/">Startseite</a> / <a href="/de/topic/agent-readiness/">Agent-Readiness</a></p>
+<h1>In Google AI Overviews erscheinen: was den Unterschied macht</h1>
+<p class="meta"><time datetime="2026-12-10">10. Dezember 2026</time> · 4 Minuten Lesezeit · Site Health Audit</p>
+<p class="lead">Eine KI-Übersicht in der Google-Suche verlinkt Seiten aus dem Google-Index, und das sind nicht immer die ersten drei Treffer. In einer Auswertung von 600 Suchen aus September 2026 standen 45,7 Prozent der zitierten Seiten nicht unter den ersten zehn Ergebnissen. Erreichbarkeit, ein klarer erster Absatz und ein Platz im Index bringen mehr als jedes Sondermarkup.</p>
+<nav class="toc" aria-labelledby="toc-heading">
+<h2 id="toc-heading">Auf dieser Seite</h2>
+<ol><li><a href="#was-google-selbst-dazu-sagt">Was Google selbst dazu sagt</a></li><li><a href="#warum-platz-eins-nicht-reicht">Warum Platz eins nicht reicht</a></li><li><a href="#drei-dinge-die-eine-seite-mitbringen-muss">Drei Dinge, die eine Seite mitbringen muss</a></li><li><a href="#was-nicht-hilft">Was nicht hilft</a></li><li><a href="#ein-durchgearbeitetes-beispiel">Ein durchgearbeitetes Beispiel</a></li><li><a href="#so-prüfen-sie-es-mit-dem-site-health-audit">So prüfen Sie es mit dem Site Health Audit</a></li><li><a href="#faq">FAQ</a></li></ol>
+</nav>
+<article class="article-body">
+<h2 id="was-google-selbst-dazu-sagt">Was Google selbst dazu sagt</h2>
+<p>Google hat im Dezember 2026 einen eigenen Leitfaden zu den KI-Funktionen der Suche veröffentlicht. Die Kernaussage: Die Funktionen greifen auf dieselben Ranking- und Qualitätssysteme zu wie die normale Suche. Google beschreibt das Verfahren als Abruf aus dem eigenen Index mit anschließender Zusammenfassung, und die verlinkten Seiten sind die Belege für die Antwort.</p>
+<p>Damit sind zwei Dinge gesagt. Erstens bleibt Suchmaschinenoptimierung die Grundlage, nicht ein alter Hut, den man gegen etwas Neues tauscht. Zweitens braucht es kein besonderes Markup: Google schreibt ausdrücklich, dass für die KI-Funktionen keine eigenen strukturierten Daten nötig sind. Wer eine <code>llms.txt</code> als Eintrittskarte verkauft, verkauft etwas anderes als das, was Google beschreibt.</p>
+<h2 id="warum-platz-eins-nicht-reicht">Warum Platz eins nicht reicht</h2>
+<p>Zwei Auswertungen zeigen, wie weit Zitat und Ranking auseinanderliegen. Babel42 hat im September 2026 für 600 Suchen jede zitierte Seite mit dem Ranking verglichen: Nur 8,8 Prozent der zitierten Seiten waren das erste Ergebnis, 45,7 Prozent standen nicht unter den ersten zehn. Surfer SEO hat im selben Monat 405.576 Suchen ausgewertet: 52 Prozent der zitierten Quellen standen in den Top 10, im Schnitt nannte eine Übersicht fünf Quellen, und 78 Prozent der Übersichten enthielten eine Liste.</p>
+<p>Die Zahlen sagen nicht, dass das Ranking egal ist. Sie sagen, dass eine Übersicht aus mehreren Quellen gebaut wird und dass die Auswahl nach Passung läuft, nicht nach Position. Eine Seite auf Platz zwölf, die eine Frage in zwei Sätzen beantwortet, kann zitiert werden. Eine Seite auf Platz eins, die die Antwort erst nach drei Absätzen liefert, wird übersprungen.</p>
+<h2 id="drei-dinge-die-eine-seite-mitbringen-muss">Drei Dinge, die eine Seite mitbringen muss</h2>
+<div class="table-wrap"><table><thead><tr><th>Signal</th><th>Warum es zählt</th><th>Wie prüfen</th></tr></thead><tbody><tr><td>Indexierbarkeit</td><td>Ohne Indexplatz gibt es nichts zu zitieren</td><td><code>site:</code>-Abfrage, Abrufstatus, <code>noindex</code></td></tr><tr><td>Antwort am Anfang</td><td>Der Auszug wird aus dem oberen Teil gebaut</td><td>erster Absatz ohne Vorspann lesen</td></tr><tr><td>Klare Struktur</td><td>Überschriften, Listen und Tabellen lassen sich auswerten</td><td>Seite ohne CSS lesen</td></tr></tbody></table></div>
+<p>Der erste Punkt ist der häufigste Ausfallgrund und der langweiligste. Eine Seite, die <code>noindex</code> trägt, per Firewall gesperrt ist oder deren Inhalt nur im Browser entsteht, taucht in keiner Übersicht auf, egal wie gut der Text ist. Der zweite Punkt entscheidet über die Auswahl: Wer die Frage im ersten Satz beantwortet, gibt dem System eine Passage, die es übernehmen kann, ohne den Rest zu deuten.</p>
+<h2 id="was-nicht-hilft">Was nicht hilft</h2>
+<p>Drei Maßnahmen tauchen in jedem zweiten Ratgeber auf und ändern an der Auswahl nichts:</p>
+<ul><li><strong>Eine <code>llms.txt</code> als Sichtbarkeitshebel.</strong> Google wertet die Datei nicht aus, und die Anbieter der Assistenten nennen sie nicht in ihren Crawler-Dokumentationen. Sie kann als Beschreibung nützlich sein, aber sie erzeugt keinen Indexplatz.</li><li><strong>FAQ-Markup für Sterne.</strong> Google hat das Rich Result am 7. Mai 2026 abgeschaltet. Der Block bleibt gültig, eine Darstellung gibt es nicht mehr.</li><li><strong>Keywords in Überschriften stopfen.</strong> Die Übersicht wird aus Passagen gebaut, die eine Frage beantworten. Eine Überschrift mit drei Synonymen beantwortet nichts.</li></ul>
+<p>Was hilft, ist unspektakulär: eine Seite, die eine Frage vollständig beantwortet, ein Datum, das stimmt, ein Herausgeber, der erkennbar ist, und ein Text, der auch ohne JavaScript lesbar bleibt. Für alles andere fehlt der Beleg.</p>
+<h2 id="ein-durchgearbeitetes-beispiel">Ein durchgearbeitetes Beispiel</h2>
+<p>Eine Preisliste erklärt vier Tarife, der erste Absatz beginnt mit der Geschichte des Unternehmens. In der Übersicht erscheint ein Wettbewerber, dessen Seite kürzer ist und deren erster Satz den Preis nennt.</p>
+<p>Die Änderung ist klein: Die Seite beginnt mit einem Satz, der die Frage beantwortet („Der Tarif für fünf Arbeitsplätze kostet 49 Euro im Monat, der Einstieg 19 Euro.“), danach folgt die Tabelle mit den vier Tarifen, dann die Erklärung. Die Überschriften werden zu Fragen, die Navigation bleibt, wo sie ist. Ob die Seite danach in der Übersicht auftaucht, entscheidet Google; messbar ist nur, dass die Passage jetzt vorhanden ist und zitiert werden könnte.</p>
+<h2 id="so-prüfen-sie-es-mit-dem-site-health-audit">So prüfen Sie es mit dem Site Health Audit</h2>
+<ol><li>Öffnen Sie den kostenlosen <a href="https://tools.codered-engine.workers.dev/de/scan">Scan</a> und tragen Sie die URL der Seite ein, die zitiert werden soll.</li><li>Lesen Sie zuerst den Abrufstatus. Ein <code>403</code>, <code>429</code> oder eine Weiterleitungskette beendet das Thema, bevor der Text zählt.</li><li>Prüfen Sie danach, ob der Hauptinhalt im ausgelieferten HTML steht. Fehlt er, liegt es am Rendering und nicht am Text.</li><li>Lesen Sie die Seite ohne CSS. Wenn die Antwort nicht in den ersten zwei Absätzen steht, schreiben Sie sie dorthin.</li><li>Wiederholen Sie die Prüfung nach jedem Relaunch. Die drei häufigsten Fehler entstehen dabei.</li></ol>
+<p>Der Scan ist kostenlos. Wenn Sie alle elf Prüfungen in einem Bericht brauchen, mit Punktzahl und Reihenfolge, übernimmt das der <a href="https://actorlanding.codered-engine.workers.dev/de/site-health-audit">Site Health Audit</a> für 0,01 USD pro Seite. Wie Sie den Weg dorthin prüfen, steht in <a href="/de/website-fuer-ki-agenten/">Website für KI-Agenten lesbar machen</a>, und wie Sie den Erfolg messen, in <a href="/de/ki-sichtbarkeit-messen/">KI-Sichtbarkeit messen</a>. Alle deutschen Anleitungen stehen in der Übersicht <a href="/de/ki-sichtbarkeit/">KI-Sichtbarkeit auf Deutsch</a>.</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="brauche-ich-spezielle-strukturierte-daten-für-ki-übersichten">Brauche ich spezielle strukturierte Daten für KI-Übersichten?</h3>
+<p>Nein. Google schreibt in seinem Leitfaden, dass die KI-Funktionen keine eigenen strukturierten Daten verlangen. Vorhandenes Markup wie <code>Article</code> hilft Google, Titel und Datum zu lesen, ist aber kein eigener Hebel.</p>
+<h3 id="reicht-es-unter-den-ersten-zehn-zu-stehen">Reicht es, unter den ersten zehn zu stehen?</h3>
+<p>Nein, aber es hilft. In den zitierten Auswertungen stand etwa die Hälfte der Quellen in den Top 10, die andere Hälfte nicht. Entscheidend ist, ob die Seite eine Passage enthält, die die Frage direkt beantwortet.</p>
+<h3 id="zählt-eine-ki-übersicht-als-besucher">Zählt eine KI-Übersicht als Besucher?</h3>
+<p>Nur, wenn jemand den Link öffnet. Ein Zitat ohne Klick bringt keine Sitzung, und die Klickrate der organischen Treffer sinkt, wenn eine Übersicht darüber steht. Messen Sie deshalb beides getrennt: Zitate und Sitzungen.</p>
+</article>
+<section class="hire-block" data-offer="audit">
+<p>Wenn es auf dieser Seite um Ihre eigene Website geht, beantwortet das Audit zur KI-Lesbarkeit die Frage mit einer Messung: elf Prüfungen auf bis zu zehn Seiten, eine Punktzahl von 100, der Beleg zu jedem Befund und eine Korrekturliste in der Reihenfolge der Arbeit. Es kostet einmalig 149 US-Dollar, der Bericht kommt innerhalb von 24 Stunden, und jede Prüfung liest eine öffentliche Seite; Sie geben also keine Zugangsdaten heraus.</p>
+<p class="hire-more"><a class="hire-link" href="https://hire.codered-engine.workers.dev/de/" rel="noopener">Das Audit zur KI-Lesbarkeit für eine Website, 149 US-Dollar</a></p>
+</section>
+
+
+<div class="notice"><strong>Prüfen mit:</strong> <a href="https://actorlanding.codered-engine.workers.dev/de/site-health-audit" rel="noopener">Site Health Audit</a>. Apify Actor that runs the technical checks a site needs in one pass.</div>
+<p class="meta hub-link">Preise, ein echtes Beispiel und die Grenze des Angebots: <a href="/de/website-check-kostenlos">die kostenlosen Website-Prüfwerkzeuge</a>.</p>
+<p class="meta">Alle deutschen Artikel und Prüfungen auf einer Seite: <a href="/de/ki-sichtbarkeit/">KI-Sichtbarkeit auf Deutsch</a>.</p>
+<p class="meta">Weiter geht es hier: das <a href="https://hire.codered-engine.workers.dev/de/">Audit für eine Website, 149 US-Dollar</a>, <a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> für Verfügbarkeit und Änderungen, oder die <a href="https://data.codered-engine.workers.dev/">Data API</a> für den Index als JSON.</p>
+
+<p class="leaderboard-line">Die Rangliste hat am 13. Dezember 2026 60 bekannte Entwickler-Websites mit elf Prüfungen zur KI-Lesbarkeit gemessen — 56 erhielten eine Punktzahl, der Mittelwert liegt bei 53,9 von 100, und jede Zeile nennt den Zeitpunkt der Messung: <a href="https://freetools.codered-engine.workers.dev/de/ai-readiness-leaderboard" rel="noopener">die Rangliste zur KI-Lesbarkeit</a>.</p>
+<aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">Wenn Sie das für Ihre Website prüfen lassen wollen</h2>
+<p>Drei datierte Prüfungen öffentlicher Websites stehen auf unserer Belegseite: <a href="https://audit-api.codered-engine.workers.dev/proof/de" rel="noopener">audit-api.codered-engine.workers.dev/proof/de</a>. Diese Websites sind keine Kunden, und jede Zahl dort ist die Ausgabe des Audits selbst.</p>
+<p>Für Ihre eigene Website schreiben wir dieselben elf Prüfungen von Hand: eine Punktzahl von 100, jeden Befund mit Beleg und die Korrekturen, sortiert nach den Punkten, die sie zurückbringen. Das kostet einmalig 149 US-Dollar, und der Bericht kommt innerhalb von 24 Stunden.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="https://audit-api.codered-engine.workers.dev/pricing/de" rel="noopener">Das Audit für 149 US-Dollar ansehen</a></p>
+<p class="audit-cta-free">Sie wollen noch nicht zahlen? <a href="https://tools.codered-engine.workers.dev/de/scan" rel="noopener">Der kostenlose Scan</a> liest eine Seite und nennt jede Prüfung.</p>
+</aside>
+<section class="block"><h2>Weiterlesen</h2><ul class="product-list"><li><a href="/de/website-fuer-ki-agenten/">Website für KI-Agenten lesbar machen</a><p>Abruf, Auswertung und Vertrauen entscheiden, ob ein Agent eine Seite nutzen kann. Eine Prüfung mit Befehl und Erfolgskriterium pro Ebene. <span class="tag">Agent-Readiness</span></p></li><li><a href="/de/ki-sichtbarkeit-messen/">KI-Sichtbarkeit messen: vier Zahlen, die ohne Tool gehen</a><p>Crawler-Zugriffe, Verweise aus KI-Diensten, ein fester Fragensatz und der Index-Score. Vier Messungen, die Sie selbst erheben können, mit Grenzen. <span class="tag">Agent-Readiness</span></p></li></ul></section>
+  </div>
+</main>
+<footer class="site">
+  <div class="wrap">
+    <div class="cols"><div><h2>Apify Actors</h2><ul><li><a href="https://actorlanding.codered-engine.workers.dev/de/agentready-audit">AgentReady Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/site-health-audit">Site Health Audit</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/website-uptime-monitor">Website Uptime Monitor</a></li><li><a href="https://apify.com/codered_engine/email-auth-drift-monitor">DMARC Monitor</a></li><li><a href="https://apify.com/codered_engine/status-page-watch">Status Page Monitor</a></li><li><a href="https://apify.com/codered_engine/api-contract-drift-monitor">API Contract Drift Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/policy-change-watch">Policy Change Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/seo-regression-watch">SEO Regression Monitor</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/sitemap-broken-link-checker">Sitemap Broken Link Checker</a></li><li><a href="https://actorlanding.codered-engine.workers.dev/de/feed-watch">Feed Watch</a></li></ul></div><div><h2>API und MCP</h2><ul><li><a href="https://audit-api.codered-engine.workers.dev/">AgentReady Audit API</a></li><li><a href="https://data.codered-engine.workers.dev/">Codered Data API</a></li><li><a href="https://agentready-mcp.codered-engine.workers.dev/mcp">AgentReady MCP server</a></li></ul></div><div><h2>Kostenlose Werkzeuge</h2><ul><li><a href="https://freetools.codered-engine.workers.dev/tools/llms-txt-checker">llms.txt checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/robots-ai-checker">AI crawler robots checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/security-headers-grader">Security headers grader</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/json-ld-checker">JSON-LD checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/sitemap-checker">Sitemap checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker">ChatGPT visibility checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-sitemap-schema-checker">Sitemap and schema checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-agent-task-checker">AI agent task checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/ai-readability-checker">AI readability checker</a></li><li><a href="https://freetools.codered-engine.workers.dev/score">AI readiness score</a></li><li><a href="https://freetools.codered-engine.workers.dev/tools/competitor-ai-compare">Competitor AI readiness compare</a></li><li><a href="https://tools.codered-engine.workers.dev/de/robots-txt-generator">robots.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/de/llms-txt-generator">llms.txt generator</a></li><li><a href="https://tools.codered-engine.workers.dev/de/json-ld-generator">JSON-LD generator</a></li><li><a href="https://tools.codered-engine.workers.dev/de/security-headers">Security headers builder</a></li><li><a href="https://tools.codered-engine.workers.dev/de/sitemap-checker">Sitemap checker</a></li><li><a href="https://tools.codered-engine.workers.dev/de/mcp-checker">MCP checker</a></li><li><a href="https://tools.codered-engine.workers.dev/de/feed-preview">Feed preview</a></li><li><a href="https://tools.codered-engine.workers.dev/de/uptime-badge">Uptime badge</a></li><li><a href="https://tools.codered-engine.workers.dev/de/agent-readiness">Agent readiness checker</a></li><li><a href="https://agentready.codered-engine.workers.dev/">AgentReady site</a></li></ul></div><div><h2>Monitoring</h2><ul><li><a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a></li></ul></div></div>
+    <p>Keine Werbung. Kein Tracking. Keine Cookies. Kein Newsletter.</p>
+    <p>CodeRed Engineering entwickelt Prüfwerkzeuge für Agenten. <a href="/ai.txt">ai.txt</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="/rss.xml">RSS</a></p>
+  </div>
+</footer>
+</body>
+</html>
