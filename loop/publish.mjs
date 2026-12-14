@@ -2,6 +2,9 @@
  * CodeRed publish loop.
  * One run = one pass over queue.json. Publishes at most one asset per enabled
  * platform, records each success in ledger.json, prints a short report.
+ *
+ * A platform that fails three times in a row is switched off in
+ * platforms.json and skipped on later runs. The other platforms keep going.
  */
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
@@ -9,6 +12,8 @@ import { existsSync } from "node:fs";
 
 const QUEUE = new URL("./queue.json", import.meta.url);
 const LEDGER = new URL("./ledger.json", import.meta.url);
+const PLATFORM_STATE = new URL("./platforms.json", import.meta.url);
+const MAX_STRIKES = 3;
 
 const platforms = (process.env.LOOP_PLATFORMS || "youtube")
   .split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
@@ -19,6 +24,21 @@ const readJson = async (url, fallback) => (existsSync(url) ? JSON.parse(await re
 
 const queue = await readJson(QUEUE, { items: [] });
 const ledger = await readJson(LEDGER, { records: [] });
+const platformState = await readJson(PLATFORM_STATE, { version: 1, platforms: {} });
+platformState.platforms = platformState.platforms || {};
+
+// Three failures in a row switch one platform off. The rest keep running.
+const stateOf = (name) => {
+  platformState.platforms[name] = platformState.platforms[name] || {
+    enabled: true,
+    strikes: 0,
+    lastError: null,
+    lastOkAt: null,
+    disabledAt: null,
+    disabledReason: null,
+  };
+  return platformState.platforms[name];
+};
 
 // Some asset hosts close the connection for the default undici user agent.
 const UA = "CodeRed-publish-loop/1.0";
@@ -118,18 +138,38 @@ for (const item of queue.items || []) {
     if (uploads >= maxUploads) break;
     const adapter = adapters[platform];
     if (!adapter) { report.push({ item: item.id, platform, skipped: "NO_ADAPTER" }); continue; }
+    const state = stateOf(platform);
+    if (!state.enabled) {
+      report.push({ item: item.id, platform, skipped: "PLATFORM_DISABLED", reason: state.disabledReason });
+      continue;
+    }
     if (alreadyPublished(file.sha256, platform)) { report.push({ item: item.id, platform, skipped: "ALREADY_PUBLISHED" }); continue; }
     try {
       const res = await adapter(item, file.buf);
-      ledger.records.push({ sha256: file.sha256, platform, item: item.id, id: res.id, url: res.url, at: new Date().toISOString(), ok: true, dryRun });
+      const at = new Date().toISOString();
+      ledger.records.push({ sha256: file.sha256, platform, item: item.id, id: res.id, url: res.url, at, ok: true, dryRun });
       report.push({ item: item.id, platform, ok: true, url: res.url });
+      state.strikes = 0;
+      state.lastOkAt = at;
+      state.lastError = null;
       uploads += 1;
     } catch (err) {
-      report.push({ item: item.id, platform, ok: false, error: String(err.message || err).slice(0, 300) });
+      const message = String(err.message || err).slice(0, 300);
+      const state = stateOf(platform);
+      state.strikes = (state.strikes || 0) + 1;
+      state.lastError = message;
+      if (state.strikes >= MAX_STRIKES) {
+        state.enabled = false;
+        state.disabledAt = new Date().toISOString();
+        state.disabledReason = `${MAX_STRIKES} failures in a row: ${message}`;
+      }
+      report.push({ item: item.id, platform, ok: false, error: message, strikes: state.strikes, disabled: !state.enabled });
     }
   }
 }
 
 ledger.updatedAt = new Date().toISOString();
 await writeFile(LEDGER, JSON.stringify(ledger, null, 2) + "\n");
+platformState.updatedAt = ledger.updatedAt;
+await writeFile(PLATFORM_STATE, JSON.stringify(platformState, null, 2) + "\n");
 console.log(JSON.stringify({ at: ledger.updatedAt, platforms, dryRun, uploads, report }, null, 2));
