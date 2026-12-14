@@ -10,7 +10,6 @@
  */
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -27,7 +26,7 @@ function fakeMp4(seconds) {
   mvhd.writeUInt32BE(Math.round(seconds * 1000), 20); // duration
   const moov = Buffer.concat([Buffer.from([0, 0, 0, mvhd.length + 8]), Buffer.from("moov"), mvhd]);
   const ftyp = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from("ftypisom"), Buffer.alloc(16)]);
-  return Buffer.concat([ftyp, moov, Buffer.alloc(64, 1)]);
+  return Buffer.concat([ftyp, moov, Buffer.alloc(4096, 1)]);
 }
 
 test("mp4Duration reads the header without ffprobe", () => {
@@ -153,6 +152,5 @@ test("the browser layer closes the banner, uses the hidden input, ticks both box
   assert.equal(out.ok, true);
   assert.match(out.url, /\/v9abcde-my-video\.html$/);
   assert.equal(posts.length, 1);
-  assert.ok(posts[0].bytes > 1000, "the file bytes reached the form");
-  assert.equal(createHash("sha256").update(fakeMp4(39.6)).digest("hex").length, 64);
+  assert.ok(posts[0].bytes > 4096, `the file bytes reached the form (got ${posts[0].bytes})`);
 });
