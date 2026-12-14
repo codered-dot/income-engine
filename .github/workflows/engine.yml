@@ -72,11 +72,15 @@ jobs:
             const p = process.env.RUNNER_TEMP + "/engine/engine-out.json";
             if (!fs.existsSync(p)) process.exit(0);
             const o = require(p);
+            const trend = o.subject && o.subject.trend;
+            const evidence = trend
+              ? trend.evidenceUrl
+              : "https://en.wikipedia.org/wiki/" + encodeURIComponent(String(o.subject && o.subject.topic || "").replace(/ /g, "_"));
             const lines = [
               "dir=" + (o.episodeDir || ""),
               "topic=" + ((o.subject && o.subject.topic) || ""),
               "id=" + (o.episodeId || ""),
-              "evidence=" + (o.subject && o.subject.trend ? o.subject.trend.evidenceUrl : ""),
+              "evidence=" + evidence,
               "shortOk=" + (o.formats && o.formats.short && o.formats.short.pass ? "1" : "0"),
               "longOk=" + (o.formats && o.formats.long && o.formats.long.pass ? "1" : "0"),
             ];
@@ -89,7 +93,9 @@ jobs:
         if: steps.make.outputs.shortOk == '1' || steps.make.outputs.longOk == '1'
         env:
           TOPIC_EVIDENCE_URL: ${{ steps.make.outputs.evidence }}
-        run: node loop/preflight.mjs "${{ steps.make.outputs.dir }}" "${{ steps.make.outputs.topic }}"
+        run: |
+          set -o pipefail
+          node loop/preflight.mjs "${{ steps.make.outputs.dir }}" "${{ steps.make.outputs.topic }}" | tee "$RUNNER_TEMP/preflight.json"
 
       - name: serve the renders
         if: steps.make.outputs.shortOk == '1' || steps.make.outputs.longOk == '1'
@@ -136,15 +142,13 @@ jobs:
           mkdir -p loop
           if [ -f "$RUNNER_TEMP/engine/engine-out.json" ]; then
             cp "$RUNNER_TEMP/engine/engine-out.json" loop/last-engine.json
-            if [ -d "$RUNNER_TEMP/engine/episode" ]; then
-              mkdir -p loop/last-episode
-              cp "$RUNNER_TEMP"/engine/episode/*/*.txt loop/last-episode/ 2>/dev/null || true
-              cp "$RUNNER_TEMP"/engine/episode/*/*.json loop/last-episode/ 2>/dev/null || true
-            fi
+          fi
+          if [ -f "$RUNNER_TEMP/preflight.json" ]; then
+            cp "$RUNNER_TEMP/preflight.json" loop/last-preflight.json
           fi
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add loop/queue.json loop/ledger.json loop/platforms.json loop/clips.json loop/topics.json loop/last-engine.json loop/last-episode 2>/dev/null || true
+          git add loop/queue.json loop/ledger.json loop/platforms.json loop/clips.json loop/topics.json loop/last-engine.json loop/last-preflight.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "engine: episode run $(date -u +%FT%TZ)"
           git push || echo "push skipped: nothing to keep"
 
