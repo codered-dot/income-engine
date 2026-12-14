@@ -287,8 +287,88 @@ const CHECKER_SCRIPT = `<script>
 })();
 </script>`;
 
+// The Cloudflare account is gone, so every *.codered-engine.workers.dev host is
+// dead. A link to one of those hosts now points at the closest live page on
+// this blog: the matching article where one exists, the offer for the audit
+// links, and the catalogue for the rest. No link leaves for a dead host.
+const DEAD_LINK = /^https:\/\/([a-z0-9-]+)\.codered-engine\.workers\.dev(\/[^"#?]*)?/i;
+
+// key: "<old host>:<old path>", value: [English target, German target]
+const DEAD_TARGETS = {
+  "freetools:/tools/llms-txt-checker": ["/llms-txt-checker/", "/de/llms-txt-brauche-ich/"],
+  "freetools:/tools/robots-ai-checker": ["/how-to-check-ai-crawler-access/", "/de/ki-crawler-robots-txt/"],
+  "freetools:/tools/json-ld-checker": ["/json-ld-validation-errors/", "/de/json-ld-fehler/"],
+  "freetools:/tools/ai-readability-checker": ["/how-to-check-ai-readability/", "/de/ist-ihre-website-ki-lesbar/"],
+  "freetools:/tools/sitemap-checker": ["/sitemap-hygiene/", "/de/sitemap-pruefen/"],
+  "freetools:/tools/ai-sitemap-schema-checker": ["/sitemap-schema-ai-agents/", "/de/sitemap-schema-agenten/"],
+  "freetools:/tools/sitemap-schema-checker": ["/sitemap-schema-ai-agents/", "/de/sitemap-schema-agenten/"],
+  "freetools:/tools/security-headers-grader": ["/security-headers-explained/", "/de/security-header-setzen/"],
+  "freetools:/tools/chatgpt-visibility-checker": ["/can-chatgpt-read-your-website/", "/de/kann-chatgpt-website-lesen/"],
+  "freetools:/tools/ai-agent-task-checker": ["/can-an-agent-complete-a-task/", "/de/ki-agent-aufgabe-testen/"],
+  "freetools:/tools/competitor-ai-compare": ["/website-audit-tools/", "/de/website-check-kostenlos/"],
+  "freetools:/score": ["/ai-readiness/", "/de/ki-sichtbarkeit/"],
+  "freetools:/llms.txt": ["/llms.txt", "/llms.txt"],
+  "agentready:/llms.txt": ["/llms.txt", "/llms.txt"],
+  "freetools:/ai-readiness-leaderboard": ["/ai-readiness-report/", "/de/ai-readiness-report/"],
+  "tools:/scan": ["/check-page-ai-readability-60-seconds/", "/de/ist-ihre-website-ki-lesbar/"],
+  "tools:/agent-readiness": ["/what-is-agent-readiness/", "/de/agent-readiness-pruefen/"],
+  "tools:/llms-txt-generator": ["/llms-txt-guide/", "/de/llms-txt-erstellen/"],
+  "tools:/mcp-checker": ["/test-your-mcp-server/", "/de/mcp-server-testen/"],
+  "tools:/json-ld-generator": ["/json-ld-article-example/", "/de/article-schema-beispiel/"],
+  "tools:/robots-txt-generator": ["/ai-crawler-access-checklist/", "/de/ki-crawler-robots-txt/"],
+  "tools:/uptime-badge": ["/uptime-badge-guide/", "/de/uptime-ueberwachen/"],
+  "tools:/security-headers": ["/security-headers-explained/", "/de/security-header-setzen/"],
+  "tools:/sitemap-checker": ["/sitemap-hygiene/", "/de/sitemap-pruefen/"],
+  "tools:/feed-preview": ["/rss-feed-hygiene/", "/de/website-ueberwachen/"],
+  "tools:/json-ld-checker": ["/json-ld-validation-errors/", "/de/json-ld-fehler/"],
+  "tools:/llms-txt-checker": ["/llms-txt-checker/", "/de/llms-txt-brauche-ich/"],
+  "actorlanding:/en/agentready-audit": ["/audit/", "/audit/de/"],
+  "actorlanding:/de/agentready-audit": ["/audit/", "/audit/de/"],
+  "actorlanding:/en/site-health-audit": ["/site-health-audit-guide/", "/de/website-check-kostenlos/"],
+  "actorlanding:/de/site-health-audit": ["/site-health-audit-guide/", "/de/website-check-kostenlos/"],
+  "actorlanding:/en/policy-change-watch": ["/terms-of-service-change-monitor/", "/de/agb-aenderungen-ueberwachen/"],
+  "actorlanding:/de/policy-change-watch": ["/terms-of-service-change-monitor/", "/de/agb-aenderungen-ueberwachen/"],
+  "actorlanding:/en/website-uptime-monitor": ["/uptime-monitoring-guide/", "/de/uptime-ueberwachen/"],
+  "actorlanding:/de/website-uptime-monitor": ["/uptime-monitoring-guide/", "/de/uptime-ueberwachen/"],
+  "actorlanding:/en/sitemap-broken-link-checker": ["/broken-link-audit/", "/de/sitemap-pruefen/"],
+  "actorlanding:/de/sitemap-broken-link-checker": ["/broken-link-audit/", "/de/sitemap-pruefen/"],
+  "actorlanding:/en/seo-regression-watch": ["/seo-regression-monitor/", "/de/seo-regression-erkennen/"],
+  "actorlanding:/de/seo-regression-watch": ["/seo-regression-monitor/", "/de/seo-regression-erkennen/"],
+  "actorlanding:/en/feed-watch": ["/rss-feed-hygiene/", "/de/website-ueberwachen/"],
+  "actorlanding:/de/feed-watch": ["/rss-feed-hygiene/", "/de/website-ueberwachen/"],
+  "agentready-mcp:/mcp": ["/test-your-mcp-server/", "/de/mcp-server-testen/"],
+  "data:/": ["/ai-readiness-api/", "/de/ki-readiness-index-api/"],
+  "codered-watch:/": ["/website-change-monitoring/", "/de/website-ueberwachen/"],
+  "audit-api:/": ["/audit-api-quickstart/", "/de/audit-api-nutzen/"],
+  "agentready:/": ["/what-is-agent-readiness/", "/de/agent-readiness-pruefen/"],
+  "aiindex:/": ["/ai-readiness/", "/de/ki-sichtbarkeit/"],
+  "deadline-feed:/": ["/eu-tenders-api/", "/de/ki-readiness-index-api/"],
+};
+
+// Anything that is not in the table goes to the catalogue, which lists what the
+// product was and what replaced it.
+const DEAD_DEFAULT = ["/products/", "/de/website-check-kostenlos/"];
+
+function mapDeadLink(url, lang) {
+  const hit = url.match(DEAD_LINK);
+  if (!hit) return null;
+  const host = hit[1].toLowerCase();
+  const raw = (hit[2] || "/").replace(/\/+$/, "");
+  const path = raw === "" ? "/" : raw.split("/de/")[0] && raw.startsWith("/de/") ? raw.slice(3) : raw;
+  const key = `${host}:${path.startsWith("/") ? path : "/" + path}`;
+  const target = DEAD_TARGETS[key] || DEAD_TARGETS[`${host}:/`] || DEAD_DEFAULT;
+  return BASE + target[lang];
+}
+
 function rewriteHtml(html, path) {
   let out = replaceHosts(html);
+
+  // Dead Worker hosts: every href to one moves to a live page on this blog.
+  const lang = path.startsWith("/de/") ? 1 : 0;
+  out = out.replace(/href="(https:\/\/[^"]*codered-engine\.workers\.dev[^"]*)"/g, (match, url) => {
+    const target = mapDeadLink(url, lang);
+    return target ? `href="${target}"` : match;
+  });
 
   // A partner hop becomes a plain link to the partner, with the referral tag
   // the Worker used to add. The rel="sponsored nofollow" is already in the markup.
@@ -300,6 +380,14 @@ function rewriteHtml(html, path) {
   // Root-relative links and assets get the project path.
   out = out.replace(/(href|src)="(\/[^"]*)"/g, (match, attr, value) => `${attr}="${BASE}${value}"`);
   out = out.replace(BASE_MATCH, (match) => normalizeStatic(match));
+
+  // A dead host can also be written out as text, inside an anchor label or a
+  // code block. The visible URL is corrected to the page the link now opens.
+  out = out.replace(/(https?:\/\/)?((?:[a-z0-9-]+\.)?codered-engine\.workers\.dev(?:\/[^\s"'<>)]*)?)/gi, (match, scheme, url) => {
+    const target = mapDeadLink(`https://${url}`, lang);
+    if (!target) return match;
+    return match.slice(0, match.length - url.length - (scheme ? scheme.length : 0)) + target.replace(/^https:\/\//, "");
+  });
 
   if (path === "/llms-txt-checker/") {
     // The tool that this page describes no longer has a host. The page now runs
