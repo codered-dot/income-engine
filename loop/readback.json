@@ -1,0 +1,10 @@
+{
+  "checkedAt": "2026-12-14T01:53:45.572Z",
+  "videoId": "W_tztET9ng8",
+  "url": "https://youtu.be/W_tztET9ng8",
+  "watchUrl": "https://www.youtube.com/watch?v=W_tztET9ng8",
+  "ok": false,
+  "httpStatus": 403,
+  "error": "{\"error\":{\"code\":403,\"message\":\"Request had insufficient authentication scopes.\",\"errors\":[{\"message\":\"Insufficient Permission\",\"domain\":\"global\",\"reason\":\"insufficientPermissions\"}],\"status\":\"PERMISSION_DENIED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"ACCESS_TOKEN_SCOPE_INSUFFICIENT\",\"domain\":\"googleapis.com\",\"metadata\":{\"service\":\"youtube.googleapis.com\",\"method\":\"youtube.api.v3.V3DataVideoService.List\"}}]}}",
+  "note": "videos.list needs an OAuth scope that can read a video back: youtube.readonly or youtube.force-ssl. The upload scope youtube.upload cannot read."
+}
