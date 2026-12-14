@@ -152,12 +152,41 @@ ass.push("", "[Events]");
 ass.push("Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text");
 
 if (useHookCard && script.hook) {
-  ass.push(`Dialogue: 0,${tstamp(0)},${tstamp(hookSegmentSeconds)},Hook,,0,0,0,,{\\fad(120,120)}${esc(script.hook)}`);
+  // The hook is the whole Short: it grows in, holds, then leaves.
+  const hookText = `{\\fad(150,180)\\fscx88\\fscy88\\t(0,260,\\fscx100\\fscy100)}${esc(script.hook)}`;
+  ass.push(`Dialogue: 0,${tstamp(0)},${tstamp(hookSegmentSeconds)},Hook,,0,0,0,,${hookText}`);
+}
+// Shorts are read, not only heard: each caption is cut into two-word beats so it
+// changes with the voice, and the last word of a beat is tinted, which keeps an
+// eye moving across the frame. Long keeps four words a beat so it stays readable.
+const ACCENT = "&H0033D9FF&"; // ASS colours are BGR: amber
+function captionBeats(caption, from, to, per) {
+  const words = String(caption).trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const chunks = [];
+  for (let i = 0; i < words.length; i += per) chunks.push(words.slice(i, i + per));
+  const span = Math.max(0.3, to - from);
+  const slice = span / chunks.length;
+  const events = [];
+  chunks.forEach((chunk, index) => {
+    const start = from + index * slice;
+    const last = chunk[chunk.length - 1];
+    const emphasise = last.length > 2 && !/^(the|and|but|for|with|from|that|this|you|are|was|its)$/i.test(last);
+    // esc() escapes backslashes, so it wraps the words only and never the tags.
+    const body = chunk
+      .map((w, i) => (emphasise && i === chunk.length - 1
+        ? `{\\c${ACCENT}\\b1}${esc(w).toUpperCase()}{\\c&H00FFFFFF&\\b1}`
+        : esc(w)))
+      .join(" ");
+    const text = `{\\fad(60,0)\\fscx108\\fscy108\\t(0,120,\\fscx100\\fscy100)}${body}`;
+    events.push(`Dialogue: 1,${tstamp(start)},${tstamp(start + slice)},Caption,,0,0,0,,${text}`);
+  });
+  return events;
 }
 for (const timing of timings) {
   const from = timing.start ?? 0;
   const to = from + (timing.videoSeconds ?? timing.seconds + spec.gap);
-  ass.push(`Dialogue: 1,${tstamp(from)},${tstamp(to)},Caption,,0,0,0,,${esc(timing.caption)}`);
+  ass.push(...captionBeats(timing.caption, from, to, mode === "long" ? 4 : 2));
 }
 await writeFile(join(work, "captions.ass"), `${ass.join("\n")}\n`);
 
