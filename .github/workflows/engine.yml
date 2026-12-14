@@ -1,8 +1,8 @@
 name: engine
 
 # One episode, no human step: trend -> filmable check -> intake -> script ->
-# render short and long -> preflight -> gate -> publish the short -> thumbnail.
-# The long renders and is kept as an artifact; it is not published.
+# render short and long -> preflight -> gate -> broadcast both files to all five
+# platforms -> thumbnail.
 # Publishes nothing when any check fails, and a failed check turns the run red.
 
 on:
@@ -15,7 +15,10 @@ on:
         description: "clips to pull in"
         default: "5"
   schedule:
-    - cron: "*/20 * * * *"
+    # Two runs a day, not a fixed 20-minute pattern: uploads at the same short
+    # interval look like spam. Each run also waits its own random 0-50 minutes.
+    - cron: "0 6 * * *"
+    - cron: "0 18 * * *"
 
 permissions:
   contents: write
@@ -25,7 +28,7 @@ concurrency: engine-episode
 jobs:
   episode:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,8 +38,22 @@ jobs:
         with:
           node-version: "22"
 
+      - name: wait a random 0-50 minutes
+        # Only a scheduled run waits. A hand-run starts at once.
+        if: github.event_name == 'schedule'
+        run: |
+          DELAY=$((RANDOM % 51))
+          echo "this run starts $DELAY minutes after the hour"
+          sleep $((DELAY * 60))
+
       - name: install ffmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: install the browser
+        # The publisher is a real Chromium with the account cookies, not an API.
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
 
       - name: install voice and font
         run: |
@@ -108,14 +125,8 @@ jobs:
           TOPIC_EVIDENCE_URL: ${{ steps.make.outputs.evidence }}
         run: node loop/preflight.mjs "${{ steps.make.outputs.dir }}" "${{ steps.make.outputs.topic }}"
 
-      - name: gate and publish the short
+      - name: gate the short
         if: steps.make.outputs.shortOk == '1'
-        env:
-          LOOP_PLATFORMS: youtube
-          LOOP_MAX_UPLOADS: "2"
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
           set -euo pipefail
           DIR="${{ steps.make.outputs.dir }}"
@@ -123,16 +134,31 @@ jobs:
           SHA=$(node -e "console.log(require('$DIR/short/render-report.json').sha256)")
           DURATION=$(node -e "console.log(require('$DIR/short/render-report.json').seconds)")
           echo "short sha256 $SHA $DURATION s"
-          # The receipt facts travel with the row: query people search, the demand
-          # evidence the topic step produced, and the real duration. The gate also
-          # writes the Rumble handoff pack for this Short.
           node loop/gate.mjs --episode "$DIR" --file "$FILE" --sha "$SHA" --kind short --category 27 \
             --query "${{ steps.make.outputs.topic }}" \
             --evidence "${{ steps.make.outputs.evidence }}" \
             --demand "${{ steps.make.outputs.demand }}" \
             --duration "$DURATION" > "$RUNNER_TEMP/gate-short.json"
           cat "$RUNNER_TEMP/gate-short.json"
-          GATE_REPORT="$RUNNER_TEMP/gate-short.json" node loop/publish.mjs
+
+      - name: broadcast the Short and the Long to all five platforms
+        # One command, ten links: YouTube, Rumble, Dailymotion, TikTok, Odysee.
+        # loop/PUBLISH.md is the contract. A captcha costs that one platform and
+        # the run carries on with the other four; the ledger stops a second
+        # upload of the same bytes.
+        if: steps.make.outputs.shortOk == '1' || steps.make.outputs.longOk == '1'
+        env:
+          RUMBLE_COOKIES: ${{ secrets.RUMBLE_COOKIES }}
+          DAILYMOTION_COOKIES: ${{ secrets.DAILYMOTION_COOKIES }}
+          TIKTOK_COOKIES: ${{ secrets.TIKTOK_COOKIES }}
+          ODYSEE_COOKIES: ${{ secrets.ODYSEE_COOKIES }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          BROADCAST_SHOTS: ${{ runner.temp }}/shots
+        run: |
+          DIR="${{ steps.make.outputs.dir }}"
+          node loop/broadcast.mjs --episode "$DIR"
 
       - name: thumbnail the short
         if: steps.make.outputs.shortOk == '1'
@@ -147,62 +173,15 @@ jobs:
           DIR="${{ steps.make.outputs.dir }}"
           node loop/thumb.mjs --video "$DIR/short/short.mp4" --kind short --font /tmp/voice/Inter.ttf
 
-      - name: keep the long file, publish nothing
-        # Long videos at 0-1 views on a small channel spend the upload allowance
-        # and give a stranger nothing. The long still renders and is kept here.
-        # It is not gated and not uploaded. loop/gate.mjs and loop/publish.mjs
-        # refuse a long on their own, so a re-added step cannot slip one out.
+      - name: keep a copy of the long file
+        # The Long is published by the broadcast step above. This keeps a copy
+        # next to the run, so a refused Long can be re-published from the
+        # artifact without rendering the episode again.
         if: steps.make.outputs.longOk == '1'
         uses: actions/upload-artifact@v4
         with:
           name: long-${{ github.run_id }}
           path: ${{ steps.make.outputs.dir }}/long/long.mp4
-          retention-days: 14
-          if-no-files-found: warn
-
-      - name: mirror the episode to the other platforms
-        # A token in Actions secrets is the only switch. Dailymotion and Rumble
-        # both take the file from the runner's own disk: add the secret and the
-        # next cycle uploads, with no code change. Odysee and TikTok can only
-        # pull from a public URL, so they stay out until a master is hosted.
-        # A missing credential is reported, never guessed. This step cannot fail
-        # the run: the short path and the report always finish.
-        if: always() && steps.make.outputs.dir != ''
-        continue-on-error: true
-        env:
-          DAILYMOTION_CLIENT_ID: ${{ secrets.DAILYMOTION_CLIENT_ID }}
-          DAILYMOTION_CLIENT_SECRET: ${{ secrets.DAILYMOTION_CLIENT_SECRET }}
-          DAILYMOTION_REFRESH_TOKEN: ${{ secrets.DAILYMOTION_REFRESH_TOKEN }}
-          RUMBLE_ACCESS_TOKEN: ${{ secrets.RUMBLE_ACCESS_TOKEN }}
-        run: |
-          set +e
-          node loop/mirror.mjs --episode "${{ steps.make.outputs.dir }}" --platforms dailymotion,rumble --max 2
-          echo "mirror exit $?"
-
-      - name: pack the Rumble handoff
-        # Rumble takes no upload from a runner and issues no token to us, so the
-        # browser is the only path. The gate already wrote rumble/<id>.json and
-        # its cover; this step puts the pack, the cover and the Short's own MP4
-        # into one artifact, so the upload needs no hosted file and no decision.
-        if: steps.make.outputs.shortOk == '1'
-        continue-on-error: true
-        run: |
-          set +e
-          DIR="${{ steps.make.outputs.dir }}"
-          ID=$(basename "$DIR")
-          mkdir -p "$RUNNER_TEMP/handoff"
-          cp "$DIR/short/short.mp4" "$RUNNER_TEMP/handoff/$ID.mp4"
-          cp "rumble/$ID.json" "$RUNNER_TEMP/handoff/" 2>/dev/null
-          cp "rumble/$ID-cover.jpg" "$RUNNER_TEMP/handoff/" 2>/dev/null
-          ls -la "$RUNNER_TEMP/handoff"
-
-      - name: keep the Rumble handoff
-        if: steps.make.outputs.shortOk == '1'
-        continue-on-error: true
-        uses: actions/upload-artifact@v4
-        with:
-          name: rumble-${{ github.run_id }}
-          path: ${{ runner.temp }}/handoff
           retention-days: 14
           if-no-files-found: warn
 
@@ -218,7 +197,7 @@ jobs:
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
           git add loop/*.json loop/*.jsonl 2>/dev/null || true
-          git add rumble 2>/dev/null || true
+          git add loop/reports 2>/dev/null || true
           git diff --cached --quiet || git commit -m "engine: episode run $(date -u +%FT%TZ)"
           git pull --rebase --autostash origin main || true
           git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice: rows stay in the artifact"
