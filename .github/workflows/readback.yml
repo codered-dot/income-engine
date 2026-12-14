@@ -1,0 +1,53 @@
+name: readback
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "YouTube video id (empty = newest real ledger record)"
+        required: false
+        type: string
+      thumb_url:
+        description: "Custom thumbnail URL to try (optional)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: readback
+  cancel-in-progress: false
+
+jobs:
+  readback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Read the video back
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: node loop/readback.mjs "${{ inputs.video_id }}" "${{ inputs.thumb_url }}"
+
+      - name: Commit the readback
+        if: always()
+        run: |
+          git config user.name "codered-loop"
+          git config user.email "codered-loop@users.noreply.github.com"
+          git add loop/readback.json
+          if git diff --staged --quiet; then
+            echo "readback unchanged"
+          else
+            git commit -m "loop: readback update"
+            git push
+          fi

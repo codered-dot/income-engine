@@ -1,0 +1,130 @@
+/**
+ * Read one published video back through the YouTube Data API and write the
+ * answer to loop/readback.json. It uploads nothing. The only write it can make
+ * is an optional custom thumbnail, and it reports the exact refusal if YouTube
+ * rejects it.
+ *
+ *   node loop/readback.mjs <videoId> [thumbUrl]
+ *
+ * With no videoId it reads the newest real record in loop/ledger.json.
+ */
+import { readFile, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+
+const LEDGER = new URL("./ledger.json", import.meta.url);
+const OUT = new URL("./readback.json", import.meta.url);
+
+const argId = (process.argv[2] || "").trim();
+const thumbUrl = (process.argv[3] || "").trim();
+
+async function youtubeAccessToken() {
+  const { YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN } = process.env;
+  if (!YOUTUBE_CLIENT_ID || !YOUTUBE_CLIENT_SECRET || !YOUTUBE_REFRESH_TOKEN) {
+    throw new Error("MISSING_SECRET:YOUTUBE_CLIENT_ID|YOUTUBE_CLIENT_SECRET|YOUTUBE_REFRESH_TOKEN");
+  }
+  const body = new URLSearchParams({
+    client_id: YOUTUBE_CLIENT_ID,
+    client_secret: YOUTUBE_CLIENT_SECRET,
+    refresh_token: YOUTUBE_REFRESH_TOKEN,
+    grant_type: "refresh_token",
+  });
+  const res = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body,
+  });
+  const json = await res.json();
+  if (!res.ok || !json.access_token) {
+    throw new Error(`youtube token: ${JSON.stringify(json).slice(0, 200)}`);
+  }
+  return json.access_token;
+}
+
+async function newestLedgerId() {
+  if (!existsSync(LEDGER)) return "";
+  const ledger = JSON.parse(await readFile(LEDGER, "utf8"));
+  const rows = (ledger.records || []).filter((r) => r.ok && !r.dryRun && r.id && r.id !== "DRY_RUN");
+  rows.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  return rows.length ? rows[rows.length - 1].id : "";
+}
+
+function secondsOf(iso) {
+  const m = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso || "");
+  if (!m) return null;
+  return Number(m[1] || 0) * 3600 + Number(m[2] || 0) * 60 + Number(m[3] || 0);
+}
+
+async function tryThumbnail(token, videoId) {
+  if (!thumbUrl) return { attempted: false, note: "no thumbnail URL given" };
+  const image = await fetch(thumbUrl, { headers: { "user-agent": "CodeRed-publish-loop/1.0" } });
+  if (!image.ok) {
+    return { attempted: true, ok: false, note: `thumbnail download ${image.status}` };
+  }
+  const bytes = Buffer.from(await image.arrayBuffer());
+  const res = await fetch(
+    `https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${encodeURIComponent(videoId)}`,
+    {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token}`,
+        "content-type": image.headers.get("content-type") || "image/jpeg",
+        "content-length": String(bytes.length),
+      },
+      body: bytes,
+    },
+  );
+  const text = await res.text();
+  return {
+    attempted: true,
+    ok: res.ok,
+    status: res.status,
+    bytes: bytes.length,
+    note: res.ok ? "thumbnail set" : text.slice(0, 400),
+  };
+}
+
+const videoId = argId || (await newestLedgerId());
+if (!videoId) throw new Error("no video id: pass one, or publish first");
+
+const token = await youtubeAccessToken();
+const res = await fetch(
+  `https://www.googleapis.com/youtube/v3/videos?part=snippet,status,contentDetails,processingDetails&id=${encodeURIComponent(videoId)}`,
+  { headers: { authorization: `Bearer ${token}` } },
+);
+const json = await res.json();
+if (!res.ok) throw new Error(`youtube videos.list ${res.status}: ${JSON.stringify(json).slice(0, 300)}`);
+const video = (json.items || [])[0];
+if (!video) throw new Error(`youtube videos.list: no video with id ${videoId}`);
+
+const thumbnail = await tryThumbnail(token, videoId).catch((err) => ({
+  attempted: true,
+  ok: false,
+  note: String(err?.message || err).slice(0, 300),
+}));
+
+const out = {
+  checkedAt: new Date().toISOString(),
+  videoId,
+  url: `https://youtu.be/${videoId}`,
+  watchUrl: `https://www.youtube.com/watch?v=${videoId}`,
+  title: video.snippet?.title ?? null,
+  channelTitle: video.snippet?.channelTitle ?? null,
+  publishedAt: video.snippet?.publishedAt ?? null,
+  privacyStatus: video.status?.privacyStatus ?? null,
+  uploadStatus: video.status?.uploadStatus ?? null,
+  madeForKids: video.status?.madeForKids ?? null,
+  selfDeclaredMadeForKids: video.status?.selfDeclaredMadeForKids ?? null,
+  categoryId: video.snippet?.categoryId ?? null,
+  defaultLanguage: video.snippet?.defaultLanguage ?? null,
+  tags: video.snippet?.tags ?? [],
+  durationIso: video.contentDetails?.duration ?? null,
+  durationSeconds: secondsOf(video.contentDetails?.duration),
+  processingStatus: video.processingDetails?.processingStatus ?? null,
+  processingProgress: video.processingDetails?.processingProgress ?? null,
+  descriptionLength: (video.snippet?.description || "").length,
+  descriptionFirstLine: (video.snippet?.description || "").split("\n")[0] ?? "",
+  thumbnail,
+};
+
+await writeFile(OUT, `${JSON.stringify(out, null, 2)}\n`);
+console.log(JSON.stringify(out, null, 2));
