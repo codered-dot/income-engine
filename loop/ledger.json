@@ -163,7 +163,27 @@
         "error": "The authenticated user doesn't have permissions to upload and set custom video thumbnails.",
         "youtube": "{\"error\":{\"code\":403,\"message\":\"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\"errors\":[{\"message\":\"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\"domain\":\"youtube.thumbnail\",\"reason\":\"forbidden\",\"location\":\"Authorization\",\"locationType\":\"header\"}]}}"
       }
+    },
+    {
+      "sha256": "14abbef6dddd186e98e3fdc2249b5dc9bc41a8d2727a5dc47c40e4874c72c3c9",
+      "platform": "youtube",
+      "item": "2026-12-14-moon-short-1",
+      "id": "jWOXtYuub80",
+      "url": "https://www.youtube.com/watch?v=jWOXtYuub80",
+      "at": "2026-12-14T14:38:19.973Z",
+      "ok": true,
+      "dryRun": false,
+      "query": "Moon",
+      "duration": 31.4,
+      "thumbError": "API_REJECTED",
+      "thumbTriedAt": "2026-12-14T14:38:20.592Z",
+      "thumbDetail": {
+        "bytes": 80557,
+        "status": 403,
+        "error": "The thumbnail can't be set for the specified video. The request might not be properly authorized.",
+        "youtube": "{\"error\":{\"code\":403,\"message\":\"The thumbnail can't be set for the specified video. The request might not be properly authorized.\",\"errors\":[{\"message\":\"The thumbnail can't be set for the specified video. The request might not be properly authorized.\",\"domain\":\"youtube.thumbnail\",\"reason\":\"forbidden\",\"location\":\"videoId\",\"locationType\":\"parameter\"}]}}"
+      }
     }
   ],
-  "updatedAt": "2026-12-14T14:17:09.332Z"
+  "updatedAt": "2026-12-14T14:38:20.592Z"
 }
