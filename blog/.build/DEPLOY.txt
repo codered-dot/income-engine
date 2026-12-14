@@ -1,0 +1,77 @@
+CodeRed blog worker: five articles point at the Apify directory
+==============================================================
+
+Bundle:  blog-worker/worker.js
+SHA-256: 31995b5958503ac6b0877853370c7add07e9d4422899c06e3925d1de42cd7b0e
+Bytes:   1307637
+Base commit: 5fd46a0 (this pack adds one commit on top)
+
+What changed
+------------
+
+Five article bodies gained one link each, in the sentence where the reader is
+already asking that question. Nothing else changed: no new page, no design
+change, no other text. The sitemap carries the same 132 URLs as before.
+
+  /openapi-diff-breaking-changes/  -> /directory#api-contract-drift-monitor
+  /statuspage-api/                 -> /directory#status-page-watch
+  /status-page-guide/              -> /directory#status-page-watch
+  /check-dmarc-record/             -> /directory#email-auth-drift-monitor
+  /de/dmarc-eintrag-pruefen/       -> /directory#email-auth-drift-monitor
+
+The directory lives on another worker (actorlanding). This pack does not touch
+it.
+
+Deploy order
+------------
+
+1) Deploy the worker. Nothing else in the account changes: no new binding, no
+   new KV namespace, no cron seat.
+
+     cd blog
+     npx wrangler deploy
+
+2) ADMIN_TOKEN is only needed by POST /admin/digest/build, which this pack does
+   not change. Set it only if it is missing.
+
+Live checks, in order
+---------------------
+
+  BASE=https://blog.codered-engine.workers.dev
+  DIR=https://actorlanding.codered-engine.workers.dev/directory
+
+  # 1. the five pages answer
+  for p in /openapi-diff-breaking-changes/ /statuspage-api/ \
+           /status-page-guide/ /check-dmarc-record/ \
+           /de/dmarc-eintrag-pruefen/; do
+    printf "%s " "$p"; curl -sS -o /dev/null -w "%{http_code}\n" "$BASE$p"
+  done
+
+  # 2. each page carries its one link, exactly once
+  curl -sS $BASE/openapi-diff-breaking-changes/ | grep -c 'directory#api-contract-drift-monitor'
+  curl -sS $BASE/statuspage-api/ | grep -c 'directory#status-page-watch'
+  curl -sS $BASE/status-page-guide/ | grep -c 'directory#status-page-watch'
+  curl -sS $BASE/check-dmarc-record/ | grep -c 'directory#email-auth-drift-monitor'
+  curl -sS $BASE/de/dmarc-eintrag-pruefen/ | grep -c 'directory#email-auth-drift-monitor'
+
+  # 3. the anchors exist on the live directory
+  curl -sS $DIR | grep -c 'id="api-contract-drift-monitor"'
+  curl -sS $DIR | grep -c 'id="status-page-watch"'
+  curl -sS $DIR | grep -c 'id="email-auth-drift-monitor"'
+
+  # 4. the URL count did not move
+  curl -sS $BASE/sitemap.xml | grep -c '<loc>'
+
+Checked before packing (local render of the same bundle)
+--------------------------------------------------------
+
+  content gate      PASS, 87 articles, 34 product pages, 132 sitemap URLs
+  node --test       65 pass, 0 fail (site, affiliate, digest, buyers)
+  five pages        200 each, exactly one directory link per page
+  directory         fetched today, all three anchor ids present
+
+What needs your yes
+-------------------
+
+Nothing. No page is published by this assistant. The link targets were read
+from the live directory page today.

@@ -1,0 +1,699 @@
+{
+  "domain": "linear.app",
+  "startedAt": "2026-12-13T00:04:44.030Z",
+  "finishedAt": "2026-12-13T00:04:44.483Z",
+  "requests": [
+    {
+      "at": "2026-12-13T00:04:44.030Z",
+      "url": "https://linear.app/robots.txt",
+      "accept": "text/plain,text/*;q=0.9,*/*;q=0.5",
+      "status": 200,
+      "ms": 74,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8",
+        "content-encoding": "br",
+        "cache-control": "public, max-age=0",
+        "content-security-policy": "default-src 'self' https://static.linear.app https://static.linear.dev; connect-src https://*.ads.linkedin.com 'self' https://o415358.ingest.sentry.io/api/5337513/ https://o415358.ingest.sentry.io/api/4504277957279744/ wss://ornj730p.api.sanity.io/ https://ornj730p.apicdn.sanity.io/ https://*.linear.app https://9RXBCYQ6DV-dsn.algolia.net https://linearstatus.com/ https://statuspage.incident.io/ https://app.posthog.com https://api.github.com/ https://api.openai.com/v1/realtime/calls https://us.api.openai.com/v1/realtime/calls https://eu.api.openai.com/v1/realtime/calls https://raw.githubusercontent.com/ https://www.githubstatus.com/ https://api.status.io/ https://dns.google/ http://127.0.0.1:44450/ http://127.0.0.1:18450/ http://127.0.0.1:33234/ https://api.linear.app https://client-api.linear.app wss://sync.linear.app/ https://*.sandbox.linear.run wss://*.sandbox.linear.run https://storage.googleapis.com/uploads.linear.app/ https://storage.googleapis.com/linear-uploads-europe-west1/ https://storage.googleapis.com/linear-uploads-us-central1/ https://storage.googleapis.com/linear-uploads-c4-us-east4/ https://storage.googleapis.com/imports.linear.app/ https://storage.googleapis.com/linear-imports-europe-west1/ https://storage.googleapis.com/linear-imports-us-central1/ https://storage.googleapis.com/linear-imports-c4-us-east4/ https://storage.googleapis.com/public.linear.app/ https://ornj730p.api.sanity.io/; script-src https://snap.licdn.com 'unsafe-inline' 'self' blob: https://js.stripe.com/v3 https://jobs.ashbyhq.com/Linear/embed https://e.linear.app https://challenges.cloudflare.com/turnstile/ 'wasm-unsafe-eval' https://static.linear.app/client/ https://static.linear.app/web/; worker-src 'self' blob: https://static.linear.app/client/ https://static.linear.app/web/; style-src 'self' 'unsafe-inline' https://static.linear.app https://static.linear.dev; font-src 'self' data: https://static.linear.app https://static.linear.dev; img-src https://*.ads.linkedin.com https://www.linkedin.com 'self' data: blob: https://*.linear.app https://*.googleusercontent.com https://cdn.sanity.io/images/ornj730p/ https://webassets.linear.app https://linear.app/cdn-cgi/imagedelivery/ https://avatars.githubusercontent.com https://i.ytimg.com/vi/ https://avatars.slack-edge.com https://pbs.twimg.com/profile_images/ https://pbs.twimg.com/ext_tw_video_thumb/ https://secure.gravatar.com; frame-ancestors 'self' https://cms.linear.app; frame-src *; media-src 'self' blob: https://uploads.linear.app https://client-api.linear.app https://public.linear.app https://imports.linear.app https://static.linear.app https://webassets.linear.app https://cdn.sanity.io/files/ornj730p/ https://video.twimg.com/ext_tw_video/ https://raw.githubusercontent.com/ https://linear.app/static/; base-uri 'self'; report-uri https://api.linear.app/report-violation",
+        "referrer-policy": "same-origin",
+        "server": "cloudflare",
+        "etag": "W/\"107-1797119855\"",
+        "last-modified": "Sat, 12 Dec 2026 23:57:35 GMT"
+      }
+    },
+    {
+      "at": "2026-12-13T00:04:44.104Z",
+      "url": "https://linear.app/",
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "status": 200,
+      "ms": 93,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "content-encoding": "br",
+        "cache-control": "s-maxage=1800, stale-while-revalidate",
+        "strict-transport-security": "max-age=63072000; includeSubDomains",
+        "content-security-policy": "default-src 'self' https://static.linear.app https://static.linear.dev; connect-src https://*.ads.linkedin.com 'self' https://o415358.ingest.sentry.io/api/5337513/ https://o415358.ingest.sentry.io/api/4504277957279744/ wss://ornj730p.api.sanity.io/ https://ornj730p.apicdn.sanity.io/ https://*.linear.app https://9RXBCYQ6DV-dsn.algolia.net https://linearstatus.com/ https://statuspage.incident.io/ https://app.posthog.com https://api.github.com/ https://api.openai.com/v1/realtime/calls https://us.api.openai.com/v1/realtime/calls https://eu.api.openai.com/v1/realtime/calls https://raw.githubusercontent.com/ https://www.githubstatus.com/ https://api.status.io/ https://dns.google/ http://127.0.0.1:44450/ http://127.0.0.1:18450/ http://127.0.0.1:33234/ https://api.linear.app https://client-api.linear.app wss://sync.linear.app/ https://*.sandbox.linear.run wss://*.sandbox.linear.run https://storage.googleapis.com/uploads.linear.app/ https://storage.googleapis.com/linear-uploads-europe-west1/ https://storage.googleapis.com/linear-uploads-us-central1/ https://storage.googleapis.com/linear-uploads-c4-us-east4/ https://storage.googleapis.com/imports.linear.app/ https://storage.googleapis.com/linear-imports-europe-west1/ https://storage.googleapis.com/linear-imports-us-central1/ https://storage.googleapis.com/linear-imports-c4-us-east4/ https://storage.googleapis.com/public.linear.app/ https://ornj730p.api.sanity.io/; script-src https://snap.licdn.com 'unsafe-inline' 'self' blob: https://js.stripe.com/v3 https://jobs.ashbyhq.com/Linear/embed https://e.linear.app https://challenges.cloudflare.com/turnstile/ 'wasm-unsafe-eval' https://static.linear.app/client/ https://static.linear.app/web/; worker-src 'self' blob: https://static.linear.app/client/ https://static.linear.app/web/; style-src 'self' 'unsafe-inline' https://static.linear.app https://static.linear.dev; font-src 'self' data: https://static.linear.app https://static.linear.dev; img-src https://*.ads.linkedin.com https://www.linkedin.com 'self' data: blob: https://*.linear.app https://*.googleusercontent.com https://cdn.sanity.io/images/ornj730p/ https://webassets.linear.app https://linear.app/cdn-cgi/imagedelivery/ https://avatars.githubusercontent.com https://i.ytimg.com/vi/ https://avatars.slack-edge.com https://pbs.twimg.com/profile_images/ https://pbs.twimg.com/ext_tw_video_thumb/ https://secure.gravatar.com; frame-ancestors 'self' https://cms.linear.app; frame-src *; media-src 'self' blob: https://uploads.linear.app https://client-api.linear.app https://public.linear.app https://imports.linear.app https://static.linear.app https://webassets.linear.app https://cdn.sanity.io/files/ornj730p/ https://video.twimg.com/ext_tw_video/ https://raw.githubusercontent.com/ https://linear.app/static/; base-uri 'self'; report-uri https://api.linear.app/report-violation",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "same-origin",
+        "server": "cloudflare",
+        "link": "</index.md>; rel=\"alternate\"; type=\"text/markdown\", <https://static.linear.app/fonts/InterVariable.woff2?v=4.1>; rel=preload; as=\"font\"; crossorigin=\"anonymous\"; type=\"font/woff2\", <https://static.linear.app/web/_next/static/css/Tpxbzi3N.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/ChhNx6g1.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/pcGZUK31.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/mYgpGelO.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/D4FIrbaB.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/DqxuRpSZ.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/DM5BVKTu.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/Bl8l9ltc.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/C-dCEHFh.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/BEZjGLsi.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/B0UisQnY.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/3p32EmO1.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/DPVG7ltq.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/Bu8ZjQBR.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/DzA1i13z.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/tcBe9K4d.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/BUY_OmUN.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/C5eK_nNg.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/DbXWD_FZ.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/Blq4ZW3W.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/BENTb6HO.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/BawEoh5D.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/DklkrXO9.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/CAqKwV9o.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/CtZpBDKg.css>; rel=preload; as=\"style\"; crossorigin=\"\", <https://static.linear.app/web/_next/static/css/C99CsBpb.css>; rel=preload; as=\"style\"; crossorigin=\"anonymous\", <https://static.linear.app/web/_next/static/css/-jAk_Wck.css>; rel=preload; as=\"style\"; crossorigin=\"anonymous\", <https://static.linear.app/web/_next/static/css/DoUEKJMx.css>; rel=preload; as=\"style\"; crossorigin=\"anonymous\", <https://static.linear.app/web/_next/static/css/B18TDZc7.css>; rel=preload; as=\"style\"; crossorigin=\"anonymous\", <https://static.linear.app/web/_next/static/css/DceoZijP.css>; rel=preload; as=\"style\"; crossorigin=\"anonymous\", <https://static.linear.app/web/_next/static/css/CWXL7otR.css>; rel=preload; as=\"style\"; crossorigin=\"anonymous\", <https://static.linear.app/web/_next/static/css/BYUDZRAn.css>; rel=preload; as=\"style\"; crossorigin=\"anonymous\", <https://static.linear.app/web/_next/static/css/Cds8fjKR.css>; rel=preload; as=\"style\"; crossorigin=\"anonymous\", <https://static.linear.app/web/_next/static/css/DAb6YYB9.css>; rel=preload; as=\"style\"; crossorigin=\"anonymous\", <https://static.linear.app/web/_next/static/css/CbcodEv9.css>; rel=preload; as=\"style\"; crossorigin=\"anonymous\", <https://static.linear.app/web/_next/static/css/BLgVBNni.css>; rel=preload; as=\"style\"; crossorigin=\"anonymous\", <https://static.linear.app/web/_next/static/css/DEwcWF5j.css>; rel=preload; as=\"style\"; crossorigin=\"anonymous\", <https://static.linear.app/web/_next/static/css/D32Y6by6.css>; rel=preload; as=\"style\"; crossorigin=\"anonymous\"",
+        "vary": "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url, X-Vinext-Interception-Context, X-Vinext-Interception-Id, X-Vinext-Mounted-Slots, X-Vinext-Rsc-Render-Mode, X-Vinext-Rsc-State-Fingerprint, Accept, Accept-Encoding"
+      }
+    },
+    {
+      "at": "2026-12-13T00:04:44.212Z",
+      "url": "https://linear.app/llms-full.txt",
+      "accept": "text/plain,text/markdown;q=0.9,*/*;q=0.5",
+      "status": 200,
+      "ms": 40,
+      "headers": {
+        "content-type": "text/html",
+        "content-encoding": "br",
+        "cache-control": "private, max-age=0, stale-while-revalidate=1800",
+        "strict-transport-security": "max-age=63072000; includeSubDomains",
+        "content-security-policy": "default-src 'self' https://static.linear.app https://static.linear.dev; connect-src 'self' https://o415358.ingest.sentry.io/api/5337513/ https://o415358.ingest.sentry.io/api/4504277957279744/ wss://ornj730p.api.sanity.io/ https://ornj730p.apicdn.sanity.io/ https://*.linear.app https://9RXBCYQ6DV-dsn.algolia.net https://linearstatus.com/ https://statuspage.incident.io/ https://app.posthog.com https://api.github.com/ https://api.openai.com/v1/realtime/calls https://us.api.openai.com/v1/realtime/calls https://eu.api.openai.com/v1/realtime/calls https://raw.githubusercontent.com/ https://www.githubstatus.com/ https://api.status.io/ https://dns.google/ http://127.0.0.1:44450/ http://127.0.0.1:18450/ http://127.0.0.1:33234/ https://api.linear.app https://client-api.linear.app wss://sync.linear.app/ https://*.sandbox.linear.run wss://*.sandbox.linear.run https://storage.googleapis.com/uploads.linear.app/ https://storage.googleapis.com/linear-uploads-europe-west1/ https://storage.googleapis.com/linear-uploads-us-central1/ https://storage.googleapis.com/linear-uploads-c4-us-east4/ https://storage.googleapis.com/imports.linear.app/ https://storage.googleapis.com/linear-imports-europe-west1/ https://storage.googleapis.com/linear-imports-us-central1/ https://storage.googleapis.com/linear-imports-c4-us-east4/ https://storage.googleapis.com/public.linear.app/ https://ornj730p.api.sanity.io/; script-src 'self' blob: https://js.stripe.com/v3 https://jobs.ashbyhq.com/Linear/embed https://e.linear.app https://challenges.cloudflare.com/turnstile/ 'wasm-unsafe-eval' https://static.linear.app/client/ https://static.linear.app/web/ 'nonce-6a05543648b4434bb8da8620ad3139ce'; worker-src 'self' blob: https://static.linear.app/client/ https://static.linear.app/web/; style-src 'self' 'unsafe-inline' https://static.linear.app https://static.linear.dev; font-src 'self' data: https://static.linear.app https://static.linear.dev; img-src 'self' data: blob: https://*.linear.app https://*.googleusercontent.com https://cdn.sanity.io/images/ornj730p/ https://webassets.linear.app https://linear.app/cdn-cgi/imagedelivery/ https://avatars.githubusercontent.com https://i.ytimg.com/vi/ https://avatars.slack-edge.com https://pbs.twimg.com/profile_images/ https://pbs.twimg.com/ext_tw_video_thumb/ https://secure.gravatar.com; frame-ancestors 'self' https://cms.linear.app; frame-src *; media-src 'self' blob: https://uploads.linear.app https://client-api.linear.app https://public.linear.app https://imports.linear.app https://static.linear.app https://webassets.linear.app https://cdn.sanity.io/files/ornj730p/ https://video.twimg.com/ext_tw_video/ https://raw.githubusercontent.com/ https://linear.app/static/; base-uri 'self'; report-uri https://api.linear.app/report-violation",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-frame-options": "SAMEORIGIN",
+        "server": "cloudflare",
+        "vary": "cf-ipcountry"
+      }
+    },
+    {
+      "at": "2026-12-13T00:04:44.211Z",
+      "url": "https://linear.app/",
+      "accept": "text/markdown,text/plain;q=0.6,text/html;q=0.5",
+      "status": 200,
+      "ms": 41,
+      "headers": {
+        "content-type": "text/markdown; charset=utf-8",
+        "content-encoding": "gzip",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-security-policy": "default-src 'self' https://static.linear.app https://static.linear.dev; connect-src https://*.ads.linkedin.com 'self' https://o415358.ingest.sentry.io/api/5337513/ https://o415358.ingest.sentry.io/api/4504277957279744/ wss://ornj730p.api.sanity.io/ https://ornj730p.apicdn.sanity.io/ https://*.linear.app https://9RXBCYQ6DV-dsn.algolia.net https://linearstatus.com/ https://statuspage.incident.io/ https://app.posthog.com https://api.github.com/ https://api.openai.com/v1/realtime/calls https://us.api.openai.com/v1/realtime/calls https://eu.api.openai.com/v1/realtime/calls https://raw.githubusercontent.com/ https://www.githubstatus.com/ https://api.status.io/ https://dns.google/ http://127.0.0.1:44450/ http://127.0.0.1:18450/ http://127.0.0.1:33234/ https://api.linear.app https://client-api.linear.app wss://sync.linear.app/ https://*.sandbox.linear.run wss://*.sandbox.linear.run https://storage.googleapis.com/uploads.linear.app/ https://storage.googleapis.com/linear-uploads-europe-west1/ https://storage.googleapis.com/linear-uploads-us-central1/ https://storage.googleapis.com/linear-uploads-c4-us-east4/ https://storage.googleapis.com/imports.linear.app/ https://storage.googleapis.com/linear-imports-europe-west1/ https://storage.googleapis.com/linear-imports-us-central1/ https://storage.googleapis.com/linear-imports-c4-us-east4/ https://storage.googleapis.com/public.linear.app/ https://ornj730p.api.sanity.io/; script-src https://snap.licdn.com 'unsafe-inline' 'self' blob: https://js.stripe.com/v3 https://jobs.ashbyhq.com/Linear/embed https://e.linear.app https://challenges.cloudflare.com/turnstile/ 'wasm-unsafe-eval' https://static.linear.app/client/ https://static.linear.app/web/; worker-src 'self' blob: https://static.linear.app/client/ https://static.linear.app/web/; style-src 'self' 'unsafe-inline' https://static.linear.app https://static.linear.dev; font-src 'self' data: https://static.linear.app https://static.linear.dev; img-src https://*.ads.linkedin.com https://www.linkedin.com 'self' data: blob: https://*.linear.app https://*.googleusercontent.com https://cdn.sanity.io/images/ornj730p/ https://webassets.linear.app https://linear.app/cdn-cgi/imagedelivery/ https://avatars.githubusercontent.com https://i.ytimg.com/vi/ https://avatars.slack-edge.com https://pbs.twimg.com/profile_images/ https://pbs.twimg.com/ext_tw_video_thumb/ https://secure.gravatar.com; frame-ancestors 'self' https://cms.linear.app; frame-src *; media-src 'self' blob: https://uploads.linear.app https://client-api.linear.app https://public.linear.app https://imports.linear.app https://static.linear.app https://webassets.linear.app https://cdn.sanity.io/files/ornj730p/ https://video.twimg.com/ext_tw_video/ https://raw.githubusercontent.com/ https://linear.app/static/; base-uri 'self'; report-uri https://api.linear.app/report-violation",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "same-origin",
+        "server": "cloudflare",
+        "link": "<https://linear.app>; rel=\"canonical\"",
+        "vary": "Accept, RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url, X-Vinext-Interception-Context, X-Vinext-Interception-Id, X-Vinext-Mounted-Slots, X-Vinext-Rsc-Render-Mode, X-Vinext-Rsc-State-Fingerprint, Accept-Encoding"
+      }
+    },
+    {
+      "at": "2026-12-13T00:04:44.212Z",
+      "url": "https://linear.app/.well-known/mcp.json",
+      "accept": "application/json,text/plain;q=0.8,*/*;q=0.5",
+      "status": 404,
+      "ms": 145,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "content-encoding": "br",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "strict-transport-security": "max-age=63072000; includeSubDomains",
+        "content-security-policy": "default-src 'self' https://static.linear.app https://static.linear.dev; connect-src https://*.ads.linkedin.com 'self' https://o415358.ingest.sentry.io/api/5337513/ https://o415358.ingest.sentry.io/api/4504277957279744/ wss://ornj730p.api.sanity.io/ https://ornj730p.apicdn.sanity.io/ https://*.linear.app https://9RXBCYQ6DV-dsn.algolia.net https://linearstatus.com/ https://statuspage.incident.io/ https://app.posthog.com https://api.github.com/ https://api.openai.com/v1/realtime/calls https://us.api.openai.com/v1/realtime/calls https://eu.api.openai.com/v1/realtime/calls https://raw.githubusercontent.com/ https://www.githubstatus.com/ https://api.status.io/ https://dns.google/ http://127.0.0.1:44450/ http://127.0.0.1:18450/ http://127.0.0.1:33234/ https://api.linear.app https://client-api.linear.app wss://sync.linear.app/ https://*.sandbox.linear.run wss://*.sandbox.linear.run https://storage.googleapis.com/uploads.linear.app/ https://storage.googleapis.com/linear-uploads-europe-west1/ https://storage.googleapis.com/linear-uploads-us-central1/ https://storage.googleapis.com/linear-uploads-c4-us-east4/ https://storage.googleapis.com/imports.linear.app/ https://storage.googleapis.com/linear-imports-europe-west1/ https://storage.googleapis.com/linear-imports-us-central1/ https://storage.googleapis.com/linear-imports-c4-us-east4/ https://storage.googleapis.com/public.linear.app/ https://ornj730p.api.sanity.io/; script-src https://snap.licdn.com 'unsafe-inline' 'self' blob: https://js.stripe.com/v3 https://jobs.ashbyhq.com/Linear/embed https://e.linear.app https://challenges.cloudflare.com/turnstile/ 'wasm-unsafe-eval' https://static.linear.app/client/ https://static.linear.app/web/; worker-src 'self' blob: https://static.linear.app/client/ https://static.linear.app/web/; style-src 'self' 'unsafe-inline' https://static.linear.app https://static.linear.dev; font-src 'self' data: https://static.linear.app https://static.linear.dev; img-src https://*.ads.linkedin.com https://www.linkedin.com 'self' data: blob: https://*.linear.app https://*.googleusercontent.com https://cdn.sanity.io/images/ornj730p/ https://webassets.linear.app https://linear.app/cdn-cgi/imagedelivery/ https://avatars.githubusercontent.com https://i.ytimg.com/vi/ https://avatars.slack-edge.com https://pbs.twimg.com/profile_images/ https://pbs.twimg.com/ext_tw_video_thumb/ https://secure.gravatar.com; frame-ancestors 'self' https://cms.linear.app; frame-src *; media-src 'self' blob: https://uploads.linear.app https://client-api.linear.app https://public.linear.app https://imports.linear.app https://static.linear.app https://webassets.linear.app https://cdn.sanity.io/files/ornj730p/ https://video.twimg.com/ext_tw_video/ https://raw.githubusercontent.com/ https://linear.app/static/; base-uri 'self'; report-uri https://api.linear.app/report-violation",
+        "referrer-policy": "same-origin",
+        "server": "cloudflare",
+        "link": "<https://static.linear.app/fonts/InterVariable.woff2?v=4.1>; rel=preload; as=\"font\"; crossorigin=\"anonymous\"; type=\"font/woff2\"",
+        "vary": "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url, X-Vinext-Interception-Context, X-Vinext-Interception-Id, X-Vinext-Mounted-Slots, X-Vinext-Rsc-Render-Mode, X-Vinext-Rsc-State-Fingerprint, Accept-Encoding"
+      }
+    },
+    {
+      "at": "2026-12-13T00:04:44.253Z",
+      "url": "https://linear.app/.well-known/mcp/server-card.json",
+      "accept": "application/json,text/plain;q=0.8,*/*;q=0.5",
+      "status": 404,
+      "ms": 111,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "content-encoding": "br",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "strict-transport-security": "max-age=63072000; includeSubDomains",
+        "content-security-policy": "default-src 'self' https://static.linear.app https://static.linear.dev; connect-src https://*.ads.linkedin.com 'self' https://o415358.ingest.sentry.io/api/5337513/ https://o415358.ingest.sentry.io/api/4504277957279744/ wss://ornj730p.api.sanity.io/ https://ornj730p.apicdn.sanity.io/ https://*.linear.app https://9RXBCYQ6DV-dsn.algolia.net https://linearstatus.com/ https://statuspage.incident.io/ https://app.posthog.com https://api.github.com/ https://api.openai.com/v1/realtime/calls https://us.api.openai.com/v1/realtime/calls https://eu.api.openai.com/v1/realtime/calls https://raw.githubusercontent.com/ https://www.githubstatus.com/ https://api.status.io/ https://dns.google/ http://127.0.0.1:44450/ http://127.0.0.1:18450/ http://127.0.0.1:33234/ https://api.linear.app https://client-api.linear.app wss://sync.linear.app/ https://*.sandbox.linear.run wss://*.sandbox.linear.run https://storage.googleapis.com/uploads.linear.app/ https://storage.googleapis.com/linear-uploads-europe-west1/ https://storage.googleapis.com/linear-uploads-us-central1/ https://storage.googleapis.com/linear-uploads-c4-us-east4/ https://storage.googleapis.com/imports.linear.app/ https://storage.googleapis.com/linear-imports-europe-west1/ https://storage.googleapis.com/linear-imports-us-central1/ https://storage.googleapis.com/linear-imports-c4-us-east4/ https://storage.googleapis.com/public.linear.app/ https://ornj730p.api.sanity.io/; script-src https://snap.licdn.com 'unsafe-inline' 'self' blob: https://js.stripe.com/v3 https://jobs.ashbyhq.com/Linear/embed https://e.linear.app https://challenges.cloudflare.com/turnstile/ 'wasm-unsafe-eval' https://static.linear.app/client/ https://static.linear.app/web/; worker-src 'self' blob: https://static.linear.app/client/ https://static.linear.app/web/; style-src 'self' 'unsafe-inline' https://static.linear.app https://static.linear.dev; font-src 'self' data: https://static.linear.app https://static.linear.dev; img-src https://*.ads.linkedin.com https://www.linkedin.com 'self' data: blob: https://*.linear.app https://*.googleusercontent.com https://cdn.sanity.io/images/ornj730p/ https://webassets.linear.app https://linear.app/cdn-cgi/imagedelivery/ https://avatars.githubusercontent.com https://i.ytimg.com/vi/ https://avatars.slack-edge.com https://pbs.twimg.com/profile_images/ https://pbs.twimg.com/ext_tw_video_thumb/ https://secure.gravatar.com; frame-ancestors 'self' https://cms.linear.app; frame-src *; media-src 'self' blob: https://uploads.linear.app https://client-api.linear.app https://public.linear.app https://imports.linear.app https://static.linear.app https://webassets.linear.app https://cdn.sanity.io/files/ornj730p/ https://video.twimg.com/ext_tw_video/ https://raw.githubusercontent.com/ https://linear.app/static/; base-uri 'self'; report-uri https://api.linear.app/report-violation",
+        "referrer-policy": "same-origin",
+        "server": "cloudflare",
+        "link": "<https://static.linear.app/fonts/InterVariable.woff2?v=4.1>; rel=preload; as=\"font\"; crossorigin=\"anonymous\"; type=\"font/woff2\"",
+        "vary": "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url, X-Vinext-Interception-Context, X-Vinext-Interception-Id, X-Vinext-Mounted-Slots, X-Vinext-Rsc-Render-Mode, X-Vinext-Rsc-State-Fingerprint, Accept-Encoding"
+      }
+    },
+    {
+      "at": "2026-12-13T00:04:44.367Z",
+      "url": "https://linear.app/openapi.json",
+      "accept": "application/json,text/plain;q=0.8,*/*;q=0.5",
+      "status": 200,
+      "ms": 22,
+      "headers": {
+        "content-type": "text/html",
+        "content-encoding": "br",
+        "cache-control": "private, max-age=0, stale-while-revalidate=1800",
+        "strict-transport-security": "max-age=63072000; includeSubDomains",
+        "content-security-policy": "default-src 'self' https://static.linear.app https://static.linear.dev; connect-src 'self' https://o415358.ingest.sentry.io/api/5337513/ https://o415358.ingest.sentry.io/api/4504277957279744/ wss://ornj730p.api.sanity.io/ https://ornj730p.apicdn.sanity.io/ https://*.linear.app https://9RXBCYQ6DV-dsn.algolia.net https://linearstatus.com/ https://statuspage.incident.io/ https://app.posthog.com https://api.github.com/ https://api.openai.com/v1/realtime/calls https://us.api.openai.com/v1/realtime/calls https://eu.api.openai.com/v1/realtime/calls https://raw.githubusercontent.com/ https://www.githubstatus.com/ https://api.status.io/ https://dns.google/ http://127.0.0.1:44450/ http://127.0.0.1:18450/ http://127.0.0.1:33234/ https://api.linear.app https://client-api.linear.app wss://sync.linear.app/ https://*.sandbox.linear.run wss://*.sandbox.linear.run https://storage.googleapis.com/uploads.linear.app/ https://storage.googleapis.com/linear-uploads-europe-west1/ https://storage.googleapis.com/linear-uploads-us-central1/ https://storage.googleapis.com/linear-uploads-c4-us-east4/ https://storage.googleapis.com/imports.linear.app/ https://storage.googleapis.com/linear-imports-europe-west1/ https://storage.googleapis.com/linear-imports-us-central1/ https://storage.googleapis.com/linear-imports-c4-us-east4/ https://storage.googleapis.com/public.linear.app/ https://ornj730p.api.sanity.io/; script-src 'self' blob: https://js.stripe.com/v3 https://jobs.ashbyhq.com/Linear/embed https://e.linear.app https://challenges.cloudflare.com/turnstile/ 'wasm-unsafe-eval' https://static.linear.app/client/ https://static.linear.app/web/ 'nonce-9d775c8b7a7842b290fe7a9637526e8a'; worker-src 'self' blob: https://static.linear.app/client/ https://static.linear.app/web/; style-src 'self' 'unsafe-inline' https://static.linear.app https://static.linear.dev; font-src 'self' data: https://static.linear.app https://static.linear.dev; img-src 'self' data: blob: https://*.linear.app https://*.googleusercontent.com https://cdn.sanity.io/images/ornj730p/ https://webassets.linear.app https://linear.app/cdn-cgi/imagedelivery/ https://avatars.githubusercontent.com https://i.ytimg.com/vi/ https://avatars.slack-edge.com https://pbs.twimg.com/profile_images/ https://pbs.twimg.com/ext_tw_video_thumb/ https://secure.gravatar.com; frame-ancestors 'self' https://cms.linear.app; frame-src *; media-src 'self' blob: https://uploads.linear.app https://client-api.linear.app https://public.linear.app https://imports.linear.app https://static.linear.app https://webassets.linear.app https://cdn.sanity.io/files/ornj730p/ https://video.twimg.com/ext_tw_video/ https://raw.githubusercontent.com/ https://linear.app/static/; base-uri 'self'; report-uri https://api.linear.app/report-violation",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-frame-options": "SAMEORIGIN",
+        "server": "cloudflare",
+        "vary": "cf-ipcountry"
+      }
+    },
+    {
+      "at": "2026-12-13T00:04:44.390Z",
+      "url": "https://linear.app/sitemap.xml",
+      "accept": "application/xml,text/xml;q=0.9,*/*;q=0.5",
+      "status": 200,
+      "ms": 60,
+      "headers": {
+        "content-type": "application/xml",
+        "content-encoding": "gzip",
+        "cache-control": "public, s-maxage=1800, stale-while-revalidate=86400",
+        "content-security-policy": "default-src 'self' https://static.linear.app https://static.linear.dev; connect-src https://*.ads.linkedin.com 'self' https://o415358.ingest.sentry.io/api/5337513/ https://o415358.ingest.sentry.io/api/4504277957279744/ wss://ornj730p.api.sanity.io/ https://ornj730p.apicdn.sanity.io/ https://*.linear.app https://9RXBCYQ6DV-dsn.algolia.net https://linearstatus.com/ https://statuspage.incident.io/ https://app.posthog.com https://api.github.com/ https://api.openai.com/v1/realtime/calls https://us.api.openai.com/v1/realtime/calls https://eu.api.openai.com/v1/realtime/calls https://raw.githubusercontent.com/ https://www.githubstatus.com/ https://api.status.io/ https://dns.google/ http://127.0.0.1:44450/ http://127.0.0.1:18450/ http://127.0.0.1:33234/ https://api.linear.app https://client-api.linear.app wss://sync.linear.app/ https://*.sandbox.linear.run wss://*.sandbox.linear.run https://storage.googleapis.com/uploads.linear.app/ https://storage.googleapis.com/linear-uploads-europe-west1/ https://storage.googleapis.com/linear-uploads-us-central1/ https://storage.googleapis.com/linear-uploads-c4-us-east4/ https://storage.googleapis.com/imports.linear.app/ https://storage.googleapis.com/linear-imports-europe-west1/ https://storage.googleapis.com/linear-imports-us-central1/ https://storage.googleapis.com/linear-imports-c4-us-east4/ https://storage.googleapis.com/public.linear.app/ https://ornj730p.api.sanity.io/; script-src https://snap.licdn.com 'unsafe-inline' 'self' blob: https://js.stripe.com/v3 https://jobs.ashbyhq.com/Linear/embed https://e.linear.app https://challenges.cloudflare.com/turnstile/ 'wasm-unsafe-eval' https://static.linear.app/client/ https://static.linear.app/web/; worker-src 'self' blob: https://static.linear.app/client/ https://static.linear.app/web/; style-src 'self' 'unsafe-inline' https://static.linear.app https://static.linear.dev; font-src 'self' data: https://static.linear.app https://static.linear.dev; img-src https://*.ads.linkedin.com https://www.linkedin.com 'self' data: blob: https://*.linear.app https://*.googleusercontent.com https://cdn.sanity.io/images/ornj730p/ https://webassets.linear.app https://linear.app/cdn-cgi/imagedelivery/ https://avatars.githubusercontent.com https://i.ytimg.com/vi/ https://avatars.slack-edge.com https://pbs.twimg.com/profile_images/ https://pbs.twimg.com/ext_tw_video_thumb/ https://secure.gravatar.com; frame-ancestors 'self' https://cms.linear.app; frame-src *; media-src 'self' blob: https://uploads.linear.app https://client-api.linear.app https://public.linear.app https://imports.linear.app https://static.linear.app https://webassets.linear.app https://cdn.sanity.io/files/ornj730p/ https://video.twimg.com/ext_tw_video/ https://raw.githubusercontent.com/ https://linear.app/static/; base-uri 'self'; report-uri https://api.linear.app/report-violation",
+        "referrer-policy": "same-origin",
+        "server": "cloudflare",
+        "vary": "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url, X-Vinext-Interception-Context, X-Vinext-Interception-Id, X-Vinext-Mounted-Slots, X-Vinext-Rsc-Render-Mode, X-Vinext-Rsc-State-Fingerprint, Accept-Encoding"
+      }
+    },
+    {
+      "at": "2026-12-13T00:04:44.375Z",
+      "url": "https://linear.app/.well-known/openapi.json",
+      "accept": "application/json,text/plain;q=0.8,*/*;q=0.5",
+      "status": 404,
+      "ms": 91,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "content-encoding": "br",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "strict-transport-security": "max-age=63072000; includeSubDomains",
+        "content-security-policy": "default-src 'self' https://static.linear.app https://static.linear.dev; connect-src https://*.ads.linkedin.com 'self' https://o415358.ingest.sentry.io/api/5337513/ https://o415358.ingest.sentry.io/api/4504277957279744/ wss://ornj730p.api.sanity.io/ https://ornj730p.apicdn.sanity.io/ https://*.linear.app https://9RXBCYQ6DV-dsn.algolia.net https://linearstatus.com/ https://statuspage.incident.io/ https://app.posthog.com https://api.github.com/ https://api.openai.com/v1/realtime/calls https://us.api.openai.com/v1/realtime/calls https://eu.api.openai.com/v1/realtime/calls https://raw.githubusercontent.com/ https://www.githubstatus.com/ https://api.status.io/ https://dns.google/ http://127.0.0.1:44450/ http://127.0.0.1:18450/ http://127.0.0.1:33234/ https://api.linear.app https://client-api.linear.app wss://sync.linear.app/ https://*.sandbox.linear.run wss://*.sandbox.linear.run https://storage.googleapis.com/uploads.linear.app/ https://storage.googleapis.com/linear-uploads-europe-west1/ https://storage.googleapis.com/linear-uploads-us-central1/ https://storage.googleapis.com/linear-uploads-c4-us-east4/ https://storage.googleapis.com/imports.linear.app/ https://storage.googleapis.com/linear-imports-europe-west1/ https://storage.googleapis.com/linear-imports-us-central1/ https://storage.googleapis.com/linear-imports-c4-us-east4/ https://storage.googleapis.com/public.linear.app/ https://ornj730p.api.sanity.io/; script-src https://snap.licdn.com 'unsafe-inline' 'self' blob: https://js.stripe.com/v3 https://jobs.ashbyhq.com/Linear/embed https://e.linear.app https://challenges.cloudflare.com/turnstile/ 'wasm-unsafe-eval' https://static.linear.app/client/ https://static.linear.app/web/; worker-src 'self' blob: https://static.linear.app/client/ https://static.linear.app/web/; style-src 'self' 'unsafe-inline' https://static.linear.app https://static.linear.dev; font-src 'self' data: https://static.linear.app https://static.linear.dev; img-src https://*.ads.linkedin.com https://www.linkedin.com 'self' data: blob: https://*.linear.app https://*.googleusercontent.com https://cdn.sanity.io/images/ornj730p/ https://webassets.linear.app https://linear.app/cdn-cgi/imagedelivery/ https://avatars.githubusercontent.com https://i.ytimg.com/vi/ https://avatars.slack-edge.com https://pbs.twimg.com/profile_images/ https://pbs.twimg.com/ext_tw_video_thumb/ https://secure.gravatar.com; frame-ancestors 'self' https://cms.linear.app; frame-src *; media-src 'self' blob: https://uploads.linear.app https://client-api.linear.app https://public.linear.app https://imports.linear.app https://static.linear.app https://webassets.linear.app https://cdn.sanity.io/files/ornj730p/ https://video.twimg.com/ext_tw_video/ https://raw.githubusercontent.com/ https://linear.app/static/; base-uri 'self'; report-uri https://api.linear.app/report-violation",
+        "referrer-policy": "same-origin",
+        "server": "cloudflare",
+        "link": "<https://static.linear.app/fonts/InterVariable.woff2?v=4.1>; rel=preload; as=\"font\"; crossorigin=\"anonymous\"; type=\"font/woff2\"",
+        "vary": "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url, X-Vinext-Interception-Context, X-Vinext-Interception-Id, X-Vinext-Mounted-Slots, X-Vinext-Rsc-Render-Mode, X-Vinext-Rsc-State-Fingerprint, Accept-Encoding"
+      }
+    },
+    {
+      "at": "2026-12-13T00:04:44.211Z",
+      "url": "https://linear.app/llms.txt",
+      "accept": "text/plain,text/markdown;q=0.9,*/*;q=0.5",
+      "status": 200,
+      "ms": 266,
+      "headers": {
+        "content-type": "text/plain; charset=utf-8",
+        "content-encoding": "gzip",
+        "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+        "content-security-policy": "default-src 'self' https://static.linear.app https://static.linear.dev; connect-src https://*.ads.linkedin.com 'self' https://o415358.ingest.sentry.io/api/5337513/ https://o415358.ingest.sentry.io/api/4504277957279744/ wss://ornj730p.api.sanity.io/ https://ornj730p.apicdn.sanity.io/ https://*.linear.app https://9RXBCYQ6DV-dsn.algolia.net https://linearstatus.com/ https://statuspage.incident.io/ https://app.posthog.com https://api.github.com/ https://api.openai.com/v1/realtime/calls https://us.api.openai.com/v1/realtime/calls https://eu.api.openai.com/v1/realtime/calls https://raw.githubusercontent.com/ https://www.githubstatus.com/ https://api.status.io/ https://dns.google/ http://127.0.0.1:44450/ http://127.0.0.1:18450/ http://127.0.0.1:33234/ https://api.linear.app https://client-api.linear.app wss://sync.linear.app/ https://*.sandbox.linear.run wss://*.sandbox.linear.run https://storage.googleapis.com/uploads.linear.app/ https://storage.googleapis.com/linear-uploads-europe-west1/ https://storage.googleapis.com/linear-uploads-us-central1/ https://storage.googleapis.com/linear-uploads-c4-us-east4/ https://storage.googleapis.com/imports.linear.app/ https://storage.googleapis.com/linear-imports-europe-west1/ https://storage.googleapis.com/linear-imports-us-central1/ https://storage.googleapis.com/linear-imports-c4-us-east4/ https://storage.googleapis.com/public.linear.app/ https://ornj730p.api.sanity.io/; script-src https://snap.licdn.com 'unsafe-inline' 'self' blob: https://js.stripe.com/v3 https://jobs.ashbyhq.com/Linear/embed https://e.linear.app https://challenges.cloudflare.com/turnstile/ 'wasm-unsafe-eval' https://static.linear.app/client/ https://static.linear.app/web/; worker-src 'self' blob: https://static.linear.app/client/ https://static.linear.app/web/; style-src 'self' 'unsafe-inline' https://static.linear.app https://static.linear.dev; font-src 'self' data: https://static.linear.app https://static.linear.dev; img-src https://*.ads.linkedin.com https://www.linkedin.com 'self' data: blob: https://*.linear.app https://*.googleusercontent.com https://cdn.sanity.io/images/ornj730p/ https://webassets.linear.app https://linear.app/cdn-cgi/imagedelivery/ https://avatars.githubusercontent.com https://i.ytimg.com/vi/ https://avatars.slack-edge.com https://pbs.twimg.com/profile_images/ https://pbs.twimg.com/ext_tw_video_thumb/ https://secure.gravatar.com; frame-ancestors 'self' https://cms.linear.app; frame-src *; media-src 'self' blob: https://uploads.linear.app https://client-api.linear.app https://public.linear.app https://imports.linear.app https://static.linear.app https://webassets.linear.app https://cdn.sanity.io/files/ornj730p/ https://video.twimg.com/ext_tw_video/ https://raw.githubusercontent.com/ https://linear.app/static/; base-uri 'self'; report-uri https://api.linear.app/report-violation",
+        "referrer-policy": "same-origin",
+        "server": "cloudflare",
+        "vary": "RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch, Next-Url, X-Vinext-Interception-Context, X-Vinext-Interception-Id, X-Vinext-Mounted-Slots, X-Vinext-Rsc-Render-Mode, X-Vinext-Rsc-State-Fingerprint, Accept-Encoding"
+      }
+    },
+    {
+      "at": "2026-12-13T00:04:44.460Z",
+      "url": "https://linear.app/feed.xml",
+      "accept": "application/rss+xml,application/atom+xml,application/xml;q=0.9,*/*;q=0.5",
+      "status": 200,
+      "ms": 21,
+      "headers": {
+        "content-type": "text/html",
+        "content-encoding": "br",
+        "cache-control": "private, max-age=0, stale-while-revalidate=1800",
+        "strict-transport-security": "max-age=63072000; includeSubDomains",
+        "content-security-policy": "default-src 'self' https://static.linear.app https://static.linear.dev; connect-src 'self' https://o415358.ingest.sentry.io/api/5337513/ https://o415358.ingest.sentry.io/api/4504277957279744/ wss://ornj730p.api.sanity.io/ https://ornj730p.apicdn.sanity.io/ https://*.linear.app https://9RXBCYQ6DV-dsn.algolia.net https://linearstatus.com/ https://statuspage.incident.io/ https://app.posthog.com https://api.github.com/ https://api.openai.com/v1/realtime/calls https://us.api.openai.com/v1/realtime/calls https://eu.api.openai.com/v1/realtime/calls https://raw.githubusercontent.com/ https://www.githubstatus.com/ https://api.status.io/ https://dns.google/ http://127.0.0.1:44450/ http://127.0.0.1:18450/ http://127.0.0.1:33234/ https://api.linear.app https://client-api.linear.app wss://sync.linear.app/ https://*.sandbox.linear.run wss://*.sandbox.linear.run https://storage.googleapis.com/uploads.linear.app/ https://storage.googleapis.com/linear-uploads-europe-west1/ https://storage.googleapis.com/linear-uploads-us-central1/ https://storage.googleapis.com/linear-uploads-c4-us-east4/ https://storage.googleapis.com/imports.linear.app/ https://storage.googleapis.com/linear-imports-europe-west1/ https://storage.googleapis.com/linear-imports-us-central1/ https://storage.googleapis.com/linear-imports-c4-us-east4/ https://storage.googleapis.com/public.linear.app/ https://ornj730p.api.sanity.io/; script-src 'self' blob: https://js.stripe.com/v3 https://jobs.ashbyhq.com/Linear/embed https://e.linear.app https://challenges.cloudflare.com/turnstile/ 'wasm-unsafe-eval' https://static.linear.app/client/ https://static.linear.app/web/ 'nonce-8aa49884a93f4f4aa172f8df4ea4b43a'; worker-src 'self' blob: https://static.linear.app/client/ https://static.linear.app/web/; style-src 'self' 'unsafe-inline' https://static.linear.app https://static.linear.dev; font-src 'self' data: https://static.linear.app https://static.linear.dev; img-src 'self' data: blob: https://*.linear.app https://*.googleusercontent.com https://cdn.sanity.io/images/ornj730p/ https://webassets.linear.app https://linear.app/cdn-cgi/imagedelivery/ https://avatars.githubusercontent.com https://i.ytimg.com/vi/ https://avatars.slack-edge.com https://pbs.twimg.com/profile_images/ https://pbs.twimg.com/ext_tw_video_thumb/ https://secure.gravatar.com; frame-ancestors 'self' https://cms.linear.app; frame-src *; media-src 'self' blob: https://uploads.linear.app https://client-api.linear.app https://public.linear.app https://imports.linear.app https://static.linear.app https://webassets.linear.app https://cdn.sanity.io/files/ornj730p/ https://video.twimg.com/ext_tw_video/ https://raw.githubusercontent.com/ https://linear.app/static/; base-uri 'self'; report-uri https://api.linear.app/report-violation",
+        "x-content-type-options": "nosniff",
+        "referrer-policy": "strict-origin-when-cross-origin",
+        "x-frame-options": "SAMEORIGIN",
+        "server": "cloudflare",
+        "vary": "cf-ipcountry"
+      }
+    }
+  ],
+  "report": {
+    "schemaVersion": 1,
+    "version": "0.1.0",
+    "url": "https://linear.app/",
+    "finalUrl": "https://linear.app/",
+    "host": "linear.app",
+    "fetchedAt": "2026-12-13T00:04:44.030Z",
+    "score": 71,
+    "grade": "C-",
+    "status": "ok",
+    "page": {
+      "title": "Linear – Plan, build, and review software",
+      "description": "Linear is the product development system for teams and agents. Bring customers, plans, code, and reviews together in one purpose-built system."
+    },
+    "checks": [
+      {
+        "id": "robots-ai",
+        "title": "AI crawler access",
+        "maxScore": 10,
+        "score": 10,
+        "status": "pass",
+        "summary": "All 5 AI crawlers may read /.",
+        "evidence": [
+          {
+            "label": "GPTBot",
+            "value": "allowed",
+            "ok": true
+          },
+          {
+            "label": "ClaudeBot",
+            "value": "allowed",
+            "ok": true
+          },
+          {
+            "label": "PerplexityBot",
+            "value": "allowed",
+            "ok": true
+          },
+          {
+            "label": "Google-Extended",
+            "value": "allowed",
+            "ok": true
+          },
+          {
+            "label": "CCBot",
+            "value": "allowed",
+            "ok": true
+          },
+          {
+            "label": "robots.txt",
+            "value": "found at https://linear.app/robots.txt",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "id": "llms-txt",
+        "title": "llms.txt",
+        "maxScore": 10,
+        "score": 10,
+        "status": "pass",
+        "summary": "llms.txt found with 186 links.",
+        "evidence": [
+          {
+            "label": "/llms.txt",
+            "value": "found (18250 bytes, HTTP 200)",
+            "ok": true
+          },
+          {
+            "label": "Title line",
+            "value": "first heading present",
+            "ok": true
+          },
+          {
+            "label": "Curated links",
+            "value": "186 Markdown links",
+            "ok": true
+          },
+          {
+            "label": "Length",
+            "value": "18209 characters",
+            "ok": true
+          },
+          {
+            "label": "/llms-full.txt",
+            "value": "found (42082 bytes)",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "id": "mcp",
+        "title": "MCP discovery",
+        "maxScore": 6,
+        "score": 0,
+        "status": "fail",
+        "summary": "No MCP discovery file. Agents can read pages but cannot call tools.",
+        "evidence": [
+          {
+            "label": "/.well-known/mcp.json",
+            "value": "not found",
+            "ok": false
+          },
+          {
+            "label": "/.well-known/mcp/server-card.json",
+            "value": "not found",
+            "ok": false
+          },
+          {
+            "label": "Valid JSON",
+            "value": "no file to parse",
+            "ok": false
+          },
+          {
+            "label": "Server card fields",
+            "value": "name and one discovery field required",
+            "ok": false
+          }
+        ],
+        "fix": {
+          "title": "Publish an MCP server card",
+          "detail": "Serve a JSON server card at /.well-known/mcp/server-card.json. State the server name, what it does, its version and the URL of the MCP endpoint. An agent that finds this can use your tools instead of scraping pages.",
+          "language": "json",
+          "code": "{\n  \"name\": \"example-inventory\",\n  \"description\": \"Read stock levels and open orders for Example Inc customers.\",\n  \"version\": \"1.0.0\",\n  \"url\": \"https://example.com/mcp\",\n  \"transport\": {\n    \"type\": \"streamable-http\"\n  },\n  \"tools\": [\n    {\n      \"name\": \"get_stock\",\n      \"description\": \"Return stock for one SKU.\"\n    },\n    {\n      \"name\": \"get_order\",\n      \"description\": \"Return one order by ID.\"\n    }\n  ]\n}"
+        }
+      },
+      {
+        "id": "markdown-negotiation",
+        "title": "Markdown content negotiation",
+        "maxScore": 8,
+        "score": 8,
+        "status": "pass",
+        "summary": "The server returns Markdown when asked. Agents get clean text, not parsed HTML.",
+        "evidence": [
+          {
+            "label": "Accept: text/markdown",
+            "value": "HTTP 200",
+            "ok": true
+          },
+          {
+            "label": "Content-Type",
+            "value": "text/markdown; charset=utf-8",
+            "ok": true
+          },
+          {
+            "label": "Markdown body",
+            "value": "Markdown structure in 3052 bytes",
+            "ok": true
+          },
+          {
+            "label": "Response size",
+            "value": "3052 bytes",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "id": "sitemap",
+        "title": "Sitemap presence and freshness",
+        "maxScore": 6,
+        "score": 6,
+        "status": "pass",
+        "summary": "Sitemap lists 1068 pages; newest lastmod is 0 days old.",
+        "evidence": [
+          {
+            "label": "Sitemap",
+            "value": "found at https://linear.app/sitemap.xml",
+            "ok": true
+          },
+          {
+            "label": "Format",
+            "value": "urlset",
+            "ok": true
+          },
+          {
+            "label": "Entries",
+            "value": "1068 URLs",
+            "ok": true
+          },
+          {
+            "label": "Newest lastmod",
+            "value": "0 days old (2026-12-12)",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "id": "structured-data",
+        "title": "Structured data",
+        "maxScore": 12,
+        "score": 0,
+        "status": "fail",
+        "summary": "No JSON-LD. An agent must infer the business, offer and answers from prose.",
+        "evidence": [
+          {
+            "label": "JSON-LD blocks",
+            "value": "0 found, 0 valid with schema.org context",
+            "ok": false
+          },
+          {
+            "label": "Types found",
+            "value": "none",
+            "ok": false
+          },
+          {
+            "label": "Coverage",
+            "value": "missing Organization, Product or Service, FAQPage, BreadcrumbList",
+            "ok": false
+          },
+          {
+            "label": "Invalid blocks",
+            "value": "none",
+            "ok": true
+          }
+        ],
+        "fix": {
+          "title": "Add complete schema.org JSON-LD",
+          "detail": "Put one JSON-LD script in the head. Use @graph to connect Organization, WebSite, Product/Service, FAQPage and BreadcrumbList with stable @id values. Every page should describe itself and point to the organization.",
+          "language": "html",
+          "code": "<script type=\"application/ld+json\">\n{\n  \"@context\": \"https://schema.org\",\n  \"@graph\": [\n    {\n      \"@type\": \"Organization\",\n      \"@id\": \"https://example.com/#org\",\n      \"name\": \"Example Inc\",\n      \"url\": \"https://example.com/\",\n      \"logo\": \"https://example.com/logo.png\"\n    },\n    {\n      \"@type\": \"Product\",\n      \"name\": \"Example Inventory\",\n      \"description\": \"Stock and order software for bike shops.\",\n      \"brand\": {\n        \"@id\": \"https://example.com/#org\"\n      },\n      \"offers\": {\n        \"@type\": \"Offer\",\n        \"price\": \"49\",\n        \"priceCurrency\": \"GBP\"\n      }\n    },\n    {\n      \"@type\": \"FAQPage\",\n      \"mainEntity\": [\n        {\n          \"@type\": \"Question\",\n          \"name\": \"Does Example work offline?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"Yes. The mobile app syncs when the connection returns.\"\n          }\n        }\n      ]\n    },\n    {\n      \"@type\": \"BreadcrumbList\",\n      \"itemListElement\": [\n        {\n          \"@type\": \"ListItem\",\n          \"position\": 1,\n          \"name\": \"Home\",\n          \"item\": \"https://example.com/\"\n        },\n        {\n          \"@type\": \"ListItem\",\n          \"position\": 2,\n          \"name\": \"Pricing\",\n          \"item\": \"https://example.com/pricing\"\n        }\n      ]\n    }\n  ]\n}\n</script>"
+        }
+      },
+      {
+        "id": "semantic-html",
+        "title": "Semantic HTML",
+        "maxScore": 12,
+        "score": 9,
+        "status": "partial",
+        "summary": "Semantic gaps: heading order.",
+        "evidence": [
+          {
+            "label": "H1",
+            "value": "1: \"Where your teams plan, build, and review software\"",
+            "ok": true
+          },
+          {
+            "label": "Heading order",
+            "value": "h1 → h3 → h4 → h2 → h3 → h3 → h3 → h3 → h2 → h2 → h2 → h2 → h4 → h4 … (2 skipped levels)",
+            "ok": false
+          },
+          {
+            "label": "Landmarks",
+            "value": "main, nav, header/footer present",
+            "ok": true
+          },
+          {
+            "label": "Image alt text",
+            "value": "20 of 20 images have an alt attribute (100%)",
+            "ok": true
+          }
+        ],
+        "fix": {
+          "title": "Use one H1 and real landmarks",
+          "detail": "Wrap the page in header, nav and main. Use footer for the end matter. Put the page answer in one H1. Step through h2 and h3 in order without skipping. Give every content image a short alt attribute; use alt=\"\" only for decoration.",
+          "language": "html",
+          "code": "<header>\n  <nav aria-label=\"Main\"><a href=\"/\">Home</a></nav>\n</header>\n<main>\n  <h1>Inventory software for bike shops</h1>\n  <p>Stock, orders and purchasing in one place.</p>\n  <h2>How it works</h2>\n  <img src=\"/sync.png\" alt=\"Stock levels syncing from the shop till\">\n</main>\n<footer>© Example Inc</footer>"
+        }
+      },
+      {
+        "id": "extractability",
+        "title": "Content extractability",
+        "maxScore": 12,
+        "score": 12,
+        "status": "pass",
+        "summary": "Content is static, substantial and easy to extract.",
+        "evidence": [
+          {
+            "label": "Readable text",
+            "value": "4684 characters in 19 paragraphs",
+            "ok": true
+          },
+          {
+            "label": "Main content share",
+            "value": "87% of the text is outside nav, header, footer and aside",
+            "ok": true
+          },
+          {
+            "label": "Paragraph length",
+            "value": "average 15 words",
+            "ok": true
+          },
+          {
+            "label": "JavaScript dependency",
+            "value": "Content is present in the raw HTML. No headless comparison was needed.",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "id": "answer-signals",
+        "title": "Answer-engine signals",
+        "maxScore": 12,
+        "score": 9,
+        "status": "partial",
+        "summary": "Missing or weak: Q&A block.",
+        "evidence": [
+          {
+            "label": "Title",
+            "value": "41 characters: \"Linear – Plan, build, and review software\"",
+            "ok": true
+          },
+          {
+            "label": "Meta description",
+            "value": "142 characters",
+            "ok": true
+          },
+          {
+            "label": "Canonical",
+            "value": "https://linear.app/",
+            "ok": true
+          },
+          {
+            "label": "Open Graph",
+            "value": "og:title, og:description, og:image",
+            "ok": true
+          },
+          {
+            "label": "Language",
+            "value": "html lang=\"en\"",
+            "ok": true
+          },
+          {
+            "label": "Q&A block",
+            "value": "0 question headings",
+            "ok": false
+          }
+        ],
+        "fix": {
+          "title": "Complete the head and add a Q&A block",
+          "detail": "Write a unique title of 15–65 characters and a description of 50–160 characters that answers the page question. Add a self-referencing canonical, Open Graph title, description and a 1200×630 image. Put at least two real questions with short answers in the body and mark them up as FAQPage.",
+          "language": "html",
+          "code": "<title>Inventory software for bike shops | Example</title>\n<meta name=\"description\" content=\"Track stock, orders and purchasing for independent bike shops. Works offline and syncs with your till. Plans from £49.\">\n<link rel=\"canonical\" href=\"https://example.com/inventory\">\n<meta property=\"og:title\" content=\"Inventory software for bike shops\">\n<meta property=\"og:description\" content=\"Stock, orders and purchasing in one place.\">\n<meta property=\"og:image\" content=\"https://example.com/og/inventory.png\">\n\n<section>\n  <h2>Frequently asked questions</h2>\n  <h3>Does Example work offline?</h3>\n  <p>Yes. The mobile app queues changes and syncs when the connection returns.</p>\n  <h3>Can I import my current stock list?</h3>\n  <p>Yes. Upload a CSV and Example matches SKUs in under a minute.</p>\n</section>"
+        }
+      },
+      {
+        "id": "machine-interfaces",
+        "title": "Machine interfaces",
+        "maxScore": 6,
+        "score": 1,
+        "status": "fail",
+        "summary": "Interface gaps: OpenAPI, RSS/Atom feed, API link, discovery link",
+        "evidence": [
+          {
+            "label": "OpenAPI",
+            "value": "not found at /openapi.json or /.well-known/openapi.json",
+            "ok": false
+          },
+          {
+            "label": "Feed",
+            "value": "feed found but not RSS or Atom",
+            "ok": false
+          },
+          {
+            "label": "API link",
+            "value": "no /api or api. link in the page",
+            "ok": false
+          },
+          {
+            "label": "Discovery link",
+            "value": "no machine-readable discovery link",
+            "ok": false
+          }
+        ],
+        "fix": {
+          "title": "Expose a machine interface",
+          "detail": "Publish an OpenAPI 3.1 file at /openapi.json. Serve RSS or Atom for your updates and add <link rel=\"alternate\" type=\"application/rss+xml\"> in the head. Link the API from the page so a crawler can find it.",
+          "language": "yaml",
+          "code": "openapi: 3.1.0\ninfo:\n  title: Example Inventory API\n  version: 1.0.0\npaths:\n  /products:\n    get:\n      summary: List products\n      responses:\n        '200':\n          description: A list of products\n\n# In the HTML head:\n# <link rel=\"alternate\" type=\"application/rss+xml\" href=\"/feed.xml\">"
+        }
+      },
+      {
+        "id": "performance-safety",
+        "title": "Performance and safety basics",
+        "maxScore": 6,
+        "score": 5.5,
+        "status": "pass",
+        "summary": "Performance and safety issues: heavy HTML.",
+        "evidence": [
+          {
+            "label": "HTTPS",
+            "value": "yes",
+            "ok": true
+          },
+          {
+            "label": "TTFB",
+            "value": "93 ms",
+            "ok": true
+          },
+          {
+            "label": "HTML weight",
+            "value": "757.7 KB",
+            "ok": false
+          },
+          {
+            "label": "Compression",
+            "value": "br",
+            "ok": true
+          },
+          {
+            "label": "Security headers",
+            "value": "5 of 6 present (HSTS, CSP, nosniff, referrer, permissions, frame)",
+            "ok": true
+          },
+          {
+            "label": "Interstitials and indexing",
+            "value": "no blocking overlay, no noindex, no redirect meta",
+            "ok": true
+          }
+        ],
+        "fix": {
+          "title": "Trim the page and set security headers",
+          "detail": "Compress HTML with brotli or gzip, keep the first response fast and under 500 KB, and serve only over HTTPS. Add HSTS, a content security policy, X-Content-Type-Options: nosniff and a referrer policy. Do not show a full-screen cookie or newsletter overlay before the content.",
+          "language": "text",
+          "code": "# Cloudflare Pages _headers\n/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  X-Frame-Options: DENY"
+        }
+      }
+    ],
+    "fixes": [
+      {
+        "title": "Add complete schema.org JSON-LD",
+        "detail": "Put one JSON-LD script in the head. Use @graph to connect Organization, WebSite, Product/Service, FAQPage and BreadcrumbList with stable @id values. Every page should describe itself and point to the organization.",
+        "language": "html",
+        "code": "<script type=\"application/ld+json\">\n{\n  \"@context\": \"https://schema.org\",\n  \"@graph\": [\n    {\n      \"@type\": \"Organization\",\n      \"@id\": \"https://example.com/#org\",\n      \"name\": \"Example Inc\",\n      \"url\": \"https://example.com/\",\n      \"logo\": \"https://example.com/logo.png\"\n    },\n    {\n      \"@type\": \"Product\",\n      \"name\": \"Example Inventory\",\n      \"description\": \"Stock and order software for bike shops.\",\n      \"brand\": {\n        \"@id\": \"https://example.com/#org\"\n      },\n      \"offers\": {\n        \"@type\": \"Offer\",\n        \"price\": \"49\",\n        \"priceCurrency\": \"GBP\"\n      }\n    },\n    {\n      \"@type\": \"FAQPage\",\n      \"mainEntity\": [\n        {\n          \"@type\": \"Question\",\n          \"name\": \"Does Example work offline?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"Yes. The mobile app syncs when the connection returns.\"\n          }\n        }\n      ]\n    },\n    {\n      \"@type\": \"BreadcrumbList\",\n      \"itemListElement\": [\n        {\n          \"@type\": \"ListItem\",\n          \"position\": 1,\n          \"name\": \"Home\",\n          \"item\": \"https://example.com/\"\n        },\n        {\n          \"@type\": \"ListItem\",\n          \"position\": 2,\n          \"name\": \"Pricing\",\n          \"item\": \"https://example.com/pricing\"\n        }\n      ]\n    }\n  ]\n}\n</script>",
+        "checkId": "structured-data",
+        "checkTitle": "Structured data",
+        "points": 12,
+        "status": "fail"
+      },
+      {
+        "title": "Publish an MCP server card",
+        "detail": "Serve a JSON server card at /.well-known/mcp/server-card.json. State the server name, what it does, its version and the URL of the MCP endpoint. An agent that finds this can use your tools instead of scraping pages.",
+        "language": "json",
+        "code": "{\n  \"name\": \"example-inventory\",\n  \"description\": \"Read stock levels and open orders for Example Inc customers.\",\n  \"version\": \"1.0.0\",\n  \"url\": \"https://example.com/mcp\",\n  \"transport\": {\n    \"type\": \"streamable-http\"\n  },\n  \"tools\": [\n    {\n      \"name\": \"get_stock\",\n      \"description\": \"Return stock for one SKU.\"\n    },\n    {\n      \"name\": \"get_order\",\n      \"description\": \"Return one order by ID.\"\n    }\n  ]\n}",
+        "checkId": "mcp",
+        "checkTitle": "MCP discovery",
+        "points": 6,
+        "status": "fail"
+      },
+      {
+        "title": "Expose a machine interface",
+        "detail": "Publish an OpenAPI 3.1 file at /openapi.json. Serve RSS or Atom for your updates and add <link rel=\"alternate\" type=\"application/rss+xml\"> in the head. Link the API from the page so a crawler can find it.",
+        "language": "yaml",
+        "code": "openapi: 3.1.0\ninfo:\n  title: Example Inventory API\n  version: 1.0.0\npaths:\n  /products:\n    get:\n      summary: List products\n      responses:\n        '200':\n          description: A list of products\n\n# In the HTML head:\n# <link rel=\"alternate\" type=\"application/rss+xml\" href=\"/feed.xml\">",
+        "checkId": "machine-interfaces",
+        "checkTitle": "Machine interfaces",
+        "points": 5,
+        "status": "fail"
+      },
+      {
+        "title": "Use one H1 and real landmarks",
+        "detail": "Wrap the page in header, nav and main. Use footer for the end matter. Put the page answer in one H1. Step through h2 and h3 in order without skipping. Give every content image a short alt attribute; use alt=\"\" only for decoration.",
+        "language": "html",
+        "code": "<header>\n  <nav aria-label=\"Main\"><a href=\"/\">Home</a></nav>\n</header>\n<main>\n  <h1>Inventory software for bike shops</h1>\n  <p>Stock, orders and purchasing in one place.</p>\n  <h2>How it works</h2>\n  <img src=\"/sync.png\" alt=\"Stock levels syncing from the shop till\">\n</main>\n<footer>© Example Inc</footer>",
+        "checkId": "semantic-html",
+        "checkTitle": "Semantic HTML",
+        "points": 3,
+        "status": "partial"
+      },
+      {
+        "title": "Complete the head and add a Q&A block",
+        "detail": "Write a unique title of 15–65 characters and a description of 50–160 characters that answers the page question. Add a self-referencing canonical, Open Graph title, description and a 1200×630 image. Put at least two real questions with short answers in the body and mark them up as FAQPage.",
+        "language": "html",
+        "code": "<title>Inventory software for bike shops | Example</title>\n<meta name=\"description\" content=\"Track stock, orders and purchasing for independent bike shops. Works offline and syncs with your till. Plans from £49.\">\n<link rel=\"canonical\" href=\"https://example.com/inventory\">\n<meta property=\"og:title\" content=\"Inventory software for bike shops\">\n<meta property=\"og:description\" content=\"Stock, orders and purchasing in one place.\">\n<meta property=\"og:image\" content=\"https://example.com/og/inventory.png\">\n\n<section>\n  <h2>Frequently asked questions</h2>\n  <h3>Does Example work offline?</h3>\n  <p>Yes. The mobile app queues changes and syncs when the connection returns.</p>\n  <h3>Can I import my current stock list?</h3>\n  <p>Yes. Upload a CSV and Example matches SKUs in under a minute.</p>\n</section>",
+        "checkId": "answer-signals",
+        "checkTitle": "Answer-engine signals",
+        "points": 3,
+        "status": "partial"
+      },
+      {
+        "title": "Trim the page and set security headers",
+        "detail": "Compress HTML with brotli or gzip, keep the first response fast and under 500 KB, and serve only over HTTPS. Add HSTS, a content security policy, X-Content-Type-Options: nosniff and a referrer policy. Do not show a full-screen cookie or newsletter overlay before the content.",
+        "language": "text",
+        "code": "# Cloudflare Pages _headers\n/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  X-Frame-Options: DENY",
+        "checkId": "performance-safety",
+        "checkTitle": "Performance and safety basics",
+        "points": 0.5,
+        "status": "pass"
+      }
+    ],
+    "stats": {
+      "statusCode": 200,
+      "ttfbMs": 93,
+      "totalMs": 452,
+      "htmlBytes": 775860,
+      "requests": 11,
+      "https": true
+    },
+    "limits": {
+      "timeoutMs": 8000,
+      "maxBytes": 2097152,
+      "userAgent": "AgentReadyBot/0.1 (+https://github.com/codered-dot/income-engine)",
+      "robotsRespected": true
+    }
+  },
+  "error": null
+}

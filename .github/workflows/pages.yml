@@ -6,6 +6,10 @@ name: pages
 # The daily schedule matters: a commit made by the daily-data job with the
 # built-in token does not start a new run, so this workflow redeploys the site
 # every day at 04:40 UTC with the data its own build computed.
+#
+# Two sites share one artifact. migrate/build.mjs writes the old blog at the
+# root; the blog export writes /blog below it. The upload step publishes the
+# whole public/ tree, so both are served from one deployment.
 
 on:
   push:
@@ -16,6 +20,8 @@ on:
       - "test/**"
       - "public/data/**"
       - "public/reports/**"
+      - "public/blog/**"
+      - "blog/**"
       - "package.json"
       - ".github/workflows/pages.yml"
   schedule:
@@ -87,6 +93,36 @@ jobs:
           node scripts/serve.mjs --port 3999 &
           sleep 2
           SMOKE_BASE=http://127.0.0.1:3999 node scripts/smoke.mjs
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: blog/package-lock.json
+
+      - name: Install the blog
+        working-directory: blog
+        run: npm ci
+
+      - name: Build the blog
+        working-directory: blog
+        run: npm run build
+
+      - name: Content gate
+        working-directory: blog
+        run: npm run gate
+
+      - name: Export the blog under /blog
+        run: node blog/scripts/export-static.mjs public/blog
+
+      - name: Check every blog link and canonical
+        run: node blog/scripts/check-static.mjs public/blog
+
+      - name: Check the ?site= carry
+        run: node blog/scripts/check-carry.mjs public/blog
+
+      - name: Turn off Jekyll
+        run: touch public/.nojekyll
 
       - uses: actions/configure-pages@v5
 

@@ -1,0 +1,401 @@
+{
+  "schema": 1,
+  "method_version": 1,
+  "engine": "0.1.0",
+  "domain": "netlify.com",
+  "name": "Netlify",
+  "category": "developer",
+  "country": "US",
+  "status": "scored",
+  "score": 84,
+  "grade": "B",
+  "rank": 1,
+  "of": 102,
+  "checked_at": "2026-12-12T10:17:04.523Z",
+  "url": "https://www.netlify.com/",
+  "page": {
+    "title": "Where apps come to life | Netlify",
+    "description": "Start with a prompt, agent, or code. Netlify gives you everything you need to create, share, and run your app at any scale."
+  },
+  "stats": {
+    "statusCode": 200,
+    "ttfbMs": 195,
+    "totalMs": 1438,
+    "htmlBytes": 197936,
+    "requests": 8,
+    "https": true
+  },
+  "checks": [
+    {
+      "id": "robots-ai",
+      "title": "AI crawler access",
+      "score": 10,
+      "maxScore": 10,
+      "status": "pass",
+      "summary": "All 5 AI crawlers may read /.",
+      "evidence": [
+        {
+          "label": "GPTBot",
+          "value": "allowed",
+          "ok": true
+        },
+        {
+          "label": "ClaudeBot",
+          "value": "allowed",
+          "ok": true
+        },
+        {
+          "label": "PerplexityBot",
+          "value": "allowed",
+          "ok": true
+        },
+        {
+          "label": "Google-Extended",
+          "value": "allowed",
+          "ok": true
+        },
+        {
+          "label": "CCBot",
+          "value": "allowed",
+          "ok": true
+        },
+        {
+          "label": "robots.txt",
+          "value": "found at https://www.netlify.com/robots.txt",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "llms-txt",
+      "title": "llms.txt",
+      "score": 8,
+      "maxScore": 10,
+      "status": "partial",
+      "summary": "llms.txt found with 27 links; llms-full.txt is missing.",
+      "evidence": [
+        {
+          "label": "/llms.txt",
+          "value": "found (2889 bytes, HTTP 200)",
+          "ok": true
+        },
+        {
+          "label": "Title line",
+          "value": "first heading present",
+          "ok": true
+        },
+        {
+          "label": "Curated links",
+          "value": "27 Markdown links",
+          "ok": true
+        },
+        {
+          "label": "Length",
+          "value": "2886 characters",
+          "ok": true
+        },
+        {
+          "label": "/llms-full.txt",
+          "value": "not found",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "mcp",
+      "title": "MCP discovery",
+      "score": 6,
+      "maxScore": 6,
+      "status": "pass",
+      "summary": "MCP server card found. Agents can discover callable tools.",
+      "evidence": [
+        {
+          "label": "/.well-known/mcp.json",
+          "value": "not found",
+          "ok": false
+        },
+        {
+          "label": "/.well-known/mcp/server-card.json",
+          "value": "found (application/mcp-server-card+json, 889 bytes)",
+          "ok": true
+        },
+        {
+          "label": "Valid JSON",
+          "value": "parsed",
+          "ok": true
+        },
+        {
+          "label": "Server card fields",
+          "value": "name plus description, version, url or tools",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "markdown-negotiation",
+      "title": "Markdown content negotiation",
+      "score": 8,
+      "maxScore": 8,
+      "status": "pass",
+      "summary": "The server returns Markdown when asked. Agents get clean text, not parsed HTML.",
+      "evidence": [
+        {
+          "label": "Accept: text/markdown",
+          "value": "HTTP 200",
+          "ok": true
+        },
+        {
+          "label": "Content-Type",
+          "value": "text/markdown; charset=utf-8",
+          "ok": true
+        },
+        {
+          "label": "Markdown body",
+          "value": "Markdown structure in 7734 bytes",
+          "ok": true
+        },
+        {
+          "label": "Response size",
+          "value": "7734 bytes",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "sitemap",
+      "title": "Sitemap presence and freshness",
+      "score": 0,
+      "maxScore": 6,
+      "status": "fail",
+      "summary": "No sitemap found. Agents must guess which pages exist.",
+      "evidence": [
+        {
+          "label": "Sitemap",
+          "value": "not available: This page needs too many requests to audit. Try a smaller page.",
+          "ok": false
+        },
+        {
+          "label": "Format",
+          "value": "not a sitemap",
+          "ok": false
+        },
+        {
+          "label": "Entries",
+          "value": "0 URLs",
+          "ok": false
+        },
+        {
+          "label": "Newest lastmod",
+          "value": "no <lastmod> values",
+          "ok": false
+        }
+      ]
+    },
+    {
+      "id": "structured-data",
+      "title": "Structured data",
+      "score": 10,
+      "maxScore": 12,
+      "status": "partial",
+      "summary": "Valid JSON-LD covers 3 of 4 core types.",
+      "evidence": [
+        {
+          "label": "JSON-LD blocks",
+          "value": "1 found, 1 valid with schema.org context",
+          "ok": true
+        },
+        {
+          "label": "Types found",
+          "value": "Organization, ImageObject, Person, PostalAddress, ContactPoint, WebSite, WebPage, SpeakableSpecification, BreadcrumbList, ListItem, SoftwareApplication, Offer",
+          "ok": true
+        },
+        {
+          "label": "Coverage",
+          "value": "missing FAQPage",
+          "ok": false
+        },
+        {
+          "label": "Invalid blocks",
+          "value": "none",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "semantic-html",
+      "title": "Semantic HTML",
+      "score": 12,
+      "maxScore": 12,
+      "status": "pass",
+      "summary": "Clean semantic structure: one H1, ordered headings, landmarks and alt text.",
+      "evidence": [
+        {
+          "label": "H1",
+          "value": "1: \"Where apps come to life\"",
+          "ok": true
+        },
+        {
+          "label": "Heading order",
+          "value": "h1 → h2 → h3 → h3 → h3 → h2 → h3 → h3 → h3 → h3 → h3 → h2 → h2 → h2 …",
+          "ok": true
+        },
+        {
+          "label": "Landmarks",
+          "value": "main, nav, header/footer present",
+          "ok": true
+        },
+        {
+          "label": "Image alt text",
+          "value": "69 of 69 images have an alt attribute (100%)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "extractability",
+      "title": "Content extractability",
+      "score": 12,
+      "maxScore": 12,
+      "status": "pass",
+      "summary": "Content is static, substantial and easy to extract.",
+      "evidence": [
+        {
+          "label": "Readable text",
+          "value": "4713 characters in 44 paragraphs",
+          "ok": true
+        },
+        {
+          "label": "Main content share",
+          "value": "73% of the text is outside nav, header, footer and aside",
+          "ok": true
+        },
+        {
+          "label": "Paragraph length",
+          "value": "average 11 words",
+          "ok": true
+        },
+        {
+          "label": "JavaScript dependency",
+          "value": "Content is present in the raw HTML. No headless comparison was needed.",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "answer-signals",
+      "title": "Answer-engine signals",
+      "score": 12,
+      "maxScore": 12,
+      "status": "pass",
+      "summary": "Answer-engine signals are complete: title, description, canonical, Open Graph, language and Q&A.",
+      "evidence": [
+        {
+          "label": "Title",
+          "value": "33 characters: \"Where apps come to life | Netlify\"",
+          "ok": true
+        },
+        {
+          "label": "Meta description",
+          "value": "123 characters",
+          "ok": true
+        },
+        {
+          "label": "Canonical",
+          "value": "https://www.netlify.com/",
+          "ok": true
+        },
+        {
+          "label": "Open Graph",
+          "value": "og:title, og:description, og:image",
+          "ok": true
+        },
+        {
+          "label": "Language",
+          "value": "html lang=\"en\"",
+          "ok": true
+        },
+        {
+          "label": "Q&A block",
+          "value": "4 question/answer blocks",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "machine-interfaces",
+      "title": "Machine interfaces",
+      "score": 1,
+      "maxScore": 6,
+      "status": "fail",
+      "summary": "Interface gaps: OpenAPI, RSS/Atom feed, API link.",
+      "evidence": [
+        {
+          "label": "OpenAPI",
+          "value": "not found at /openapi.json or /.well-known/openapi.json",
+          "ok": false
+        },
+        {
+          "label": "Feed",
+          "value": "no feed found",
+          "ok": false
+        },
+        {
+          "label": "API link",
+          "value": "no /api or api. link in the page",
+          "ok": false
+        },
+        {
+          "label": "Discovery link",
+          "value": "machine-readable alternate or rel=\"api\" link present",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "performance-safety",
+      "title": "Performance and safety basics",
+      "score": 4.5,
+      "maxScore": 6,
+      "status": "partial",
+      "summary": "Performance and safety issues: no compression, few security headers.",
+      "evidence": [
+        {
+          "label": "HTTPS",
+          "value": "yes",
+          "ok": true
+        },
+        {
+          "label": "TTFB",
+          "value": "195 ms",
+          "ok": true
+        },
+        {
+          "label": "HTML weight",
+          "value": "193.3 KB",
+          "ok": true
+        },
+        {
+          "label": "Compression",
+          "value": "no content-encoding header",
+          "ok": false
+        },
+        {
+          "label": "Security headers",
+          "value": "2 of 6 present (HSTS, CSP, nosniff, referrer, permissions, frame)",
+          "ok": false
+        },
+        {
+          "label": "Interstitials and indexing",
+          "value": "no blocking overlay, no noindex, no redirect meta",
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "previous": {
+    "score": 84,
+    "checked_at": "2026-12-11T04:17:05.123Z"
+  },
+  "method": "https://aiindex.codered-engine.workers.dev/method",
+  "license": "https://creativecommons.org/licenses/by/4.0/"
+}

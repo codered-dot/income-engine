@@ -1,0 +1,17 @@
+name = "blog"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# No KV, no D1, no cron: the site is built from src/articles.generated.js and
+# answered from the Worker. The other workers, their routes and their KV
+# namespaces are not touched.
+
+# Affiliate click counts: one key per partner per day, no personal data.
+# Create once with: npx wrangler kv namespace create AFFILIATE_KV
+[[kv_namespaces]]
+binding = "AFFILIATE_KV"
+id = "92e433c0a48b4fdc81099802cac16c7f"
+
+[observability]
+enabled = true

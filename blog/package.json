@@ -1,0 +1,25 @@
+{
+  "name": "blog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CodeRed Engineering blog: 60 English and 31 German articles about agent readiness, llms.txt, MCP and site hygiene.",
+  "scripts": {
+    "build": "node scripts/build-report-pdf.mjs && node scripts/build-sample-audit.mjs && node scripts/build-case-studies.mjs && node scripts/build-state-report.mjs && node scripts/build-report.mjs && node scripts/build-content.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
+    "indexnow:all": "node scripts/indexnow.mjs --all",
+    "digest": "node scripts/build-digest.mjs",
+    "buyers": "node scripts/build-buyers.mjs",
+    "gate": "node scripts/content-gate.mjs",
+    "export": "node scripts/export-static.mjs",
+    "export:check": "node scripts/check-static.mjs",
+    "export:carry": "node scripts/check-carry.mjs",
+    "test": "npm run build && node scripts/content-gate.mjs && node --test test/site.test.mjs test/leaderboard.test.mjs test/hire.test.mjs test/affiliate.test.mjs test/digest.test.mjs test/buyers.test.mjs",
+    "dev": "npm run build && npx wrangler dev",
+    "deploy": "npm run build && node scripts/content-gate.mjs && node scripts/deploy.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.42.0"
+  }
+}
