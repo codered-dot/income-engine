@@ -165,37 +165,20 @@ trendingNow = [...new Set(trendingNow.map((q) => q.toLowerCase()))];
 console.error(`[trend] ${trendingNow.length} live trending searches read`);
 
 const demandCache = new Map();
-async function demandOf(topic) {
-  if (demandCache.has(topic)) return demandCache.get(topic);
-  const q = encodeURIComponent(topic);
-  const url = `https://www.youtube.com/results?search_query=${q}&sp=CAI%253D&hl=en&gl=US`;
-  const answer = { topic, checkedOn: day, evidenceUrl: url, fresh72h: 0, topViews: 0, freshViews: 0, pass: false, why: "NO_ANSWER" };
-  let html = "";
-  for (let attempt = 0; attempt < 3 && !html; attempt += 1) {
-    if (attempt) await new Promise((r) => setTimeout(r, 2500 * attempt));
-    try {
-      const res = await fetch(url, {
-        headers: { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36", "accept-language": "en-US,en" },
-        signal: AbortSignal.timeout(25_000),
-      });
-      if (res.ok) html = await res.text();
-    } catch {
-      // one slow answer is not a reason to drop the topic; try once more
-    }
-  }
-  const match = html.match(/var ytInitialData = (\{.*?\});<\/script>/s);
-  if (!match) {
-    answer.why = "NO_PAGE";
-    demandCache.set(topic, answer);
-    return answer;
-  }
+
+// One YouTube search page, parsed. A page that parses but carries no view
+// count is not evidence of "no demand": YouTube answers a burst of untrusted
+// scrapes with a page whose counters are missing. That used to read as zero
+// demand for every topic, so the engine fell back to evergreen subjects and
+// the channel lost the trend tie the whole rail depends on.
+function parseSearchPage(text) {
+  const match = String(text || "").match(/var ytInitialData = (\{.*?\});<\/script>/s);
+  if (!match) return { why: "NO_PAGE", videos: [] };
   let data = null;
   try {
     data = JSON.parse(match[1]);
   } catch {
-    answer.why = "BAD_PAGE";
-    demandCache.set(topic, answer);
-    return answer;
+    return { why: "BAD_PAGE", videos: [] };
   }
   const videos = [];
   const walk = (node) => {
@@ -211,26 +194,70 @@ async function demandOf(topic) {
     for (const value of Object.values(node)) walk(value);
   };
   walk(data);
+  return { why: "", videos };
+}
 
-  const viewsOf = (renderer) => {
-    const text = renderer.viewCountText?.simpleText || (renderer.viewCountText?.runs || []).map((r) => r.text).join("")
-      || renderer.viewCountText?.content || renderer.overlayMetadata?.secondaryText?.content || "";
-    const digits = String(text).replace(/[^0-9]/g, "");
-    return digits ? Number(digits) : 0;
-  };
-  const ageOf = (renderer) => {
-    const text = String(renderer.publishedTimeText?.simpleText || "").toLowerCase();
-    const n = Number((text.match(/(\d+)/) || [])[1] || 0);
-    if (!n) return 9999;
-    if (/second|minute|hour/.test(text)) return 0;
-    if (/day/.test(text)) return n;
-    if (/week/.test(text)) return n * 7;
-    if (/month/.test(text)) return n * 30;
-    if (/year/.test(text)) return n * 365;
-    return 9999;
-  };
+const viewsIn = (renderer) => {
+  const text = renderer.viewCountText?.simpleText || (renderer.viewCountText?.runs || []).map((r) => r.text).join("")
+    || renderer.viewCountText?.content || renderer.overlayMetadata?.secondaryText?.content || "";
+  const digits = String(text).replace(/[^0-9]/g, "");
+  return digits ? Number(digits) : 0;
+};
 
-  const rows = videos.slice(0, 12).map((v) => ({ views: viewsOf(v), ageDays: ageOf(v) }));
+const ageIn = (renderer) => {
+  const text = String(renderer.publishedTimeText?.simpleText || "").toLowerCase();
+  const n = Number((text.match(/(\d+)/) || [])[1] || 0);
+  if (!n) return 9999;
+  if (/second|minute|hour/.test(text)) return 0;
+  if (/day/.test(text)) return n;
+  if (/week/.test(text)) return n * 7;
+  if (/month/.test(text)) return n * 30;
+  if (/year/.test(text)) return n * 365;
+  return 9999;
+};
+
+async function searchPage(url) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    if (attempt) await new Promise((r) => setTimeout(r, 2500 * attempt));
+    try {
+      const res = await fetch(url, {
+        headers: { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36", "accept-language": "en-US,en" },
+        signal: AbortSignal.timeout(25_000),
+      });
+      if (res.ok) return await res.text();
+    } catch {
+      // one slow answer is not a reason to drop the topic; try once more
+    }
+  }
+  return "";
+}
+
+async function demandOf(topic) {
+  if (demandCache.has(topic)) return demandCache.get(topic);
+  const q = encodeURIComponent(topic);
+  const url = `https://www.youtube.com/results?search_query=${q}&sp=CAI%253D&hl=en&gl=US`;
+  const answer = { topic, checkedOn: day, evidenceUrl: url, fresh72h: 0, topViews: 0, freshViews: 0, pass: false, why: "NO_ANSWER" };
+
+  // Ask again whenever an answer carries no view counter. A topic only counts
+  // as quiet when every read comes back empty. Two page shapes are tried: the
+  // upload-date sort (best for freshness) and plain relevance, because YouTube
+  // often serves counters on one and not the other.
+  const shapes = [url, url.replace("&sp=CAI%253D", "")];
+  let parsed = { why: "NO_ANSWER", videos: [] };
+  for (let round = 0; round < 4; round += 1) {
+    if (round) await new Promise((r) => setTimeout(r, [15_000, 35_000, 70_000][round - 1] || 70_000));
+    parsed = parseSearchPage(await searchPage(shapes[round % shapes.length]));
+    if (parsed.videos.some((v) => viewsIn(v) > 0)) break;
+    if (!parsed.why) parsed.why = "NO_COUNTERS";
+  }
+  const videos = parsed.videos;
+  if (!videos.some((v) => viewsIn(v) > 0)) {
+    answer.why = parsed.why || "NO_COUNTERS";
+    demandCache.set(topic, answer);
+    return answer;
+  }
+
+  const rows = videos.slice(0, 12).map((v) => ({ views: viewsIn(v), ageDays: ageIn(v) }));
   answer.topViews = rows[0]?.views || 0;
   answer.fresh72h = rows.filter((r) => r.ageDays <= 3).length;
   answer.freshViews = rows.filter((r) => r.ageDays <= 3).reduce((sum, r) => sum + r.views, 0);
@@ -240,7 +267,7 @@ async function demandOf(topic) {
   // coverage drew a real audience. Evergreen help: the topic has a big audience
   // overall, which can carry a Short on a quiet day.
   const words = String(topic).toLowerCase().split(/\s+/);
-  answer.trendingQuery = trendingNow.find((q) => words.every((w) => q.includes(w))) || null;
+  answer.trendingQuery = trendingNow.find((t) => words.every((w) => t.includes(w))) || null;
   if (answer.trendingQuery) {
     answer.pass = true;
     answer.why = "TRENDING_NOW";
@@ -268,7 +295,9 @@ for (const entry of ranked.slice(0, probeCap)) {
     continue;
   }
   const demand = await demandOf(entry.topic);
-  await new Promise((r) => setTimeout(r, 1200));
+  // Space the searches out: a burst of them is what makes YouTube drop the
+  // view counters in the first place.
+  await new Promise((r) => setTimeout(r, 5_000));
   if (!demand.pass) {
     skipped.push({ topic: entry.topic, why: demand.why, fresh72h: demand.fresh72h, freshViews: demand.freshViews, medianViews: demand.medianViews });
     continue;
