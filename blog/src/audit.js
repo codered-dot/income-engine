@@ -1,17 +1,18 @@
-// The paid audit page: /audit and /audit/de.
+// The paid audit page: /audit and /audit/de. This is the order page.
 //
-// One page per language, one Stripe payment link, no JavaScript. The texts are
-// fixed strings here on purpose: the page states a price and a deliverable, so
-// nothing on it may come from data that can move. If a price, a deliverable or
-// a check changes, this file changes and the page changes with it.
+// One page per language, one Stripe payment link, no JavaScript needed to read
+// it. The texts are fixed strings here on purpose: the page states a price and
+// a deliverable, so nothing on it may come from data that can move. If a price,
+// a deliverable or a check changes, this file changes and the page changes with
+// it.
+//
+// The order of the sections is fixed: what it is and the buy button, the eleven
+// checks, the sample report with its real score, what lands in the inbox, the
+// blocking-site rule, what is out of scope, and who does the work.
 
 import { SITE } from "./catalog.js";
-import { REPORT_PDF_PAGES, REPORT_PDF_PATH } from "./report-pdf.js";
-import { SAMPLE_PATH } from "./sample-audit.js";
+import { SAMPLE_FIGURES } from "./sample-figures.js";
 import { pageShell } from "./site.js";
-import { FREE_CHECK_URL, PRICING_URL, PROOF_URL } from "./audit-cta.js";
-import { leaderboardLine } from "./leaderboard.js";
-import { hireBlock } from "./hire.js";
 
 const ORIGIN = SITE.origin;
 
@@ -19,7 +20,12 @@ export const AUDIT_PATH_EN = "/audit";
 export const AUDIT_PATH_DE = "/audit/de";
 export const AUDIT_STRIPE_URL = "https://buy.stripe.com/dRm3cyb2a9skcP7dKg4ko1j";
 // The day this page was written. The sitemap dates it with this value.
-export const AUDIT_DATE = "2026-12-12";
+export const AUDIT_DATE = "2026-12-14";
+
+export const THANKS_PATH_EN = "/thanks";
+export const THANKS_PATH_DE = "/de/danke";
+export const HOW_PATH_EN = "/how-it-works";
+export const ORDER_DATE = "2026-12-14";
 
 // The free tools send the domain a visitor just checked:
 // /audit?site=neverssl.com&utm_source=freetools&utm_medium=result. The value
@@ -52,105 +58,188 @@ export function sanitizeSite(raw) {
   return value;
 }
 
-// One live file on our own domain. It is the December 2026 report, not a
-// per-site audit; the page says so in the same sentence as the link.
-const PDF_URL = `${ORIGIN}${REPORT_PDF_PATH}`;
+const MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+const DE_MONTHS = [
+  "Januar", "Februar", "März", "April", "Mai", "Juni",
+  "Juli", "August", "September", "Oktober", "November", "Dezember",
+];
+
+// The date of the run, in the words of one language. The sample report prints
+// the same instant, so a reader can compare the two pages.
+function runStamp(lang) {
+  const date = new Date(SAMPLE_FIGURES.fetchedAt);
+  const pad = (n) => String(n).padStart(2, "0");
+  const months = lang === "de" ? DE_MONTHS : MONTHS;
+  const day = lang === "de"
+    ? `${date.getUTCDate()}. ${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`
+    : `${date.getUTCDate()} ${months[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+  return `${day}, ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())} UTC`;
+}
+
+// The eleven checks, in the order the engine runs them, with the maximum each
+// one can earn. The points add up to 100; `id` and `points` match the run in
+// report/sample/netlify.com-2026-12-14.json.
+const CHECKS = [
+  {
+    id: "robots-ai",
+    points: 10,
+    en: ["AI crawler access", "That GPTBot, ClaudeBot, PerplexityBot and the other named agents may fetch the site. Two points for each agent that is allowed."],
+    de: ["Zugriff für KI-Crawler", "Dass GPTBot, ClaudeBot, PerplexityBot und die anderen genannten Agenten die Website abrufen dürfen. Zwei Punkte für jeden erlaubten Agenten."],
+  },
+  {
+    id: "llms-txt",
+    points: 10,
+    en: ["llms.txt", "That /llms.txt is published with a title line, at least three Markdown links and real content, and that /llms-full.txt is there too."],
+    de: ["llms.txt", "Dass /llms.txt veröffentlicht ist, mit Titelzeile, mindestens drei Markdown-Links und echtem Inhalt, und dass /llms-full.txt auch da ist."],
+  },
+  {
+    id: "mcp",
+    points: 6,
+    en: ["MCP discovery", "That a Model Context Protocol server card answers with valid JSON and the fields a client needs to connect."],
+    de: ["MCP-Erkennung", "Dass eine Serverkarte für das Model Context Protocol gültiges JSON mit den Feldern liefert, die ein Client zum Verbinden braucht."],
+  },
+  {
+    id: "markdown-negotiation",
+    points: 8,
+    en: ["Markdown content negotiation", "That a request asking for text/markdown gets Markdown back, not an HTML page the agent has to parse."],
+    de: ["Markdown-Aushandlung", "Dass eine Anfrage nach text/markdown Markdown zurückbekommt und keine HTML-Seite, die der Agent erst zerlegen muss."],
+  },
+  {
+    id: "sitemap",
+    points: 6,
+    en: ["Sitemap presence and freshness", "That sitemap.xml answers, lists URLs, carries a recent lastmod and declares its format."],
+    de: ["Sitemap vorhanden und aktuell", "Dass sitemap.xml antwortet, URLs auflistet, ein frisches lastmod trägt und sein Format angibt."],
+  },
+  {
+    id: "structured-data",
+    points: 12,
+    en: ["Structured data", "That the schema.org JSON-LD parses and covers the Organization, the Offer, an FAQ and the breadcrumb."],
+    de: ["Strukturierte Daten", "Dass das schema.org-JSON-LD sich lesen lässt und Organisation, Angebot, FAQ und Brotkrumen abdeckt."],
+  },
+  {
+    id: "semantic-html",
+    points: 12,
+    en: ["Semantic HTML", "One H1, headings in order, real landmarks, and alt text on every image."],
+    de: ["Semantisches HTML", "Genau eine H1, Überschriften in der richtigen Reihenfolge, echte Landmarks und Alt-Text auf jedem Bild."],
+  },
+  {
+    id: "extractability",
+    points: 12,
+    en: ["Content extractability", "That the text, the paragraphs and the main content sit in the raw HTML and not only appear after JavaScript runs."],
+    de: ["Inhalt extrahierbar", "Dass Text, Absätze und Hauptinhalt schon im rohen HTML stehen und nicht erst nach JavaScript erscheinen."],
+  },
+  {
+    id: "answer-signals",
+    points: 12,
+    en: ["Answer-engine signals", "Title length, meta description, canonical, Open Graph, page language, and a Q&A block or question headings."],
+    de: ["Signale für Antwortmaschinen", "Titel-Länge, Meta-Beschreibung, Canonical, Open Graph, Seitensprache und ein Frage-Antwort-Block oder Frage-Überschriften."],
+  },
+  {
+    id: "machine-interfaces",
+    points: 6,
+    en: ["Machine interfaces", "An OpenAPI file, a feed that parses, a link to the API and a discovery link an agent can follow."],
+    de: ["Maschinenschnittstellen", "Eine OpenAPI-Datei, ein Feed, der sich lesen lässt, ein Link zur API und ein Erkennungslink, dem ein Agent folgen kann."],
+  },
+  {
+    id: "performance-safety",
+    points: 6,
+    en: ["Performance and safety basics", "HTTPS, time to first byte, page weight, compression, the security headers, and no interstitial or noindex in the way."],
+    de: ["Leistung und Sicherheit", "HTTPS, Zeit bis zum ersten Byte, Seitengewicht, Kompression, die Security-Header und kein Zwischenfenster oder noindex im Weg."],
+  },
+];
+
+const CHECK_TOTAL = CHECKS.reduce((sum, check) => sum + check.points, 0);
 
 const EN = {
   lang: "en",
   path: AUDIT_PATH_EN,
-  title: "An AI-readiness audit of one site for $149, in 24 hours",
+  title: "An AI-readiness audit of one site: $149, in 24 hours",
   description:
-    "A scored audit of one site: eleven checks in six parts, covering robots.txt access, llms.txt, agent interfaces, the sitemap, schema.org JSON-LD and the page itself. 100 points, a PDF report, and a re-check within 7 days. $149, card payment.",
+    "Eleven checks on one site, a score out of 100, and a PDF report with the fixes in order. The llms.txt file and the exact robots.txt lines are written for you. $149, card payment, delivered within 24 hours of the site being reachable.",
   crumbs: "Audit",
-  deliverablesHeading: "What you get",
-  deliverablesNote: "If a site blocks automated access, you are told before you pay, and the 24-hour clock starts when the site is reachable.",
-  deliverables: [
-    "A scored PDF report for the site.",
-    "A finished <code>llms.txt</code> for the site: written if it is missing, extended if one is already published.",
-    "The exact <code>robots.txt</code> lines to add.",
-    "A re-check within 7 days, with both scores.",
-  ],
-  measuredHeading: "What is measured",
-  measuredNote: "Eleven checks in six parts, 100 points, the same checks that measured the December 2026 report. Every finding shows the URL and the raw value.",
-  measured: [
-    "<code>robots.txt</code> access",
-    "<code>llms.txt</code>",
-    "agent interfaces: MCP, markdown negotiation, machine interfaces",
-    "sitemap",
-    "schema.org JSON-LD",
-    "the page: semantic HTML, words in the raw HTML, title and description, security headers",
-  ],
-  limitHeading: "What it does not do",
-  limit:
-    "I do not apply the fixes, write your copy, or promise a ranking or a mention in an AI answer.",
-  proofHeading: "What you can check before you pay",
-  proofNote: "Four links. Each one opens a file or a page that runs here today. Nothing on this list needs your email.",
-  proof: [
-    `<a href="${ORIGIN}/llms.txt">${ORIGIN.replace("https://", "")}/llms.txt</a>: the llms.txt this blog publishes for itself. The audit writes the same file for your site.`,
-    `<a href="${ORIGIN}/llms-txt-checker/">the llms.txt checker</a>: paste your own file and the page runs the same checks in your browser, with no account.`,
-    `<a href="${ORIGIN}/sample-report/">the delivered sample report</a>: netlify.com measured by this engine, eleven checks with their points, every raw value and the fix order.`,
-    `<a href="${PDF_URL}">${PDF_URL.replace("https://", "")}</a>: our December 2026 report, ${REPORT_PDF_PAGES} pages, measured with the same checks.`,
-    `<strong>Not shown yet:</strong> no customer report is published. The sample is the format, not a paid job.`,
-  ],
+  lead: `I run eleven checks on one site, score it out of 100, and send you a PDF report with the fixes in order. $149, paid once.`,
   buyLabel: "Buy the audit — $149",
-  sampleLabel: "See a complete sample report",
-  sampleNote: "A whole audit of a real site, free, no email.",
   buySitePrefix: "Audit for",
   priceLabel: "$149",
   priceNote: "one-time, USD",
-  buyNote: "One site, up to 10 pages. Card payment. The site URL is asked at checkout.",
-  moreLine: (proof, pricing, scan) => `<p class="meta">Before you pay: the <a href="${ORIGIN}/sample-report/">sample report</a> shows the format, the <a href="${proof}" rel="noopener">case studies</a> show public sites measured the same way, and the <a href="${scan}" rel="noopener">free checker</a> reads one llms.txt first.</p>`,
-  otherLangLine: `<p class="meta" lang="de">Deutsch: <a href="${AUDIT_PATH_DE}" hreflang="de" lang="de">Lesbarkeit für KI-Agenten: Audit für 149 US-Dollar in 24 Stunden</a>. Dieselbe Seite, derselbe Zahlungslink.</p>`,
+  buyNote: `One site, up to 10 pages. Card payment. The report is emailed within 24 hours of your site being reachable. <a href="${HOW_PATH_EN}/">How it works, in six steps</a>.`,
+  checksHeading: "The eleven checks, and what each one proves",
+  checksNote: `The points are the most a check can earn. Together they make 100. Every finding in the report names the check, its points, the raw value and the URL it came from.`,
+  checksHead: ["Check", "Points", "What it proves"],
+  checksCaption: (total) => `Eleven checks, ${total} points in total.`,
+  sampleHeading: "The sample report: a whole run, before you pay",
+  sampleText: (f) =>
+    `The sample report is one complete measurement of <strong>${f.host}</strong>, a public site I do not work for. It scored <strong>${f.score} of 100</strong>, grade ${f.grade}, which is ${String(f.points).replace(".", ",")} of ${f.maxPoints} points, on ${runStamp("en")}. Eleven checks with their points, every raw value, and the ${f.fixes} fixes in the order of the report.`,
+  sampleLink: "Open the sample report",
+  sampleNote: "Free, no email, the same engine that runs your audit.",
+  inboxHeading: "What lands in your inbox",
+  inbox: [
+    "<strong>A PDF report.</strong> The score, the eleven checks with their points, the raw value behind every finding, and what each finding means for your site.",
+    "<strong>A written <code>llms.txt</code> file.</strong> Ready to publish. If you already have one, it comes back extended with your links, not as a template.",
+    "<strong>The exact <code>robots.txt</code> lines.</strong> The ones your site needs, ready to paste.",
+    "<strong>The fix list in order.</strong> The cheap points first, then the changes, each with the code or the exact edit.",
+  ],
+  blockHeading: "If your site blocks automated access",
+  blockText: `Some sites answer a script with a 403, a JavaScript check or a login wall. I test this before the work starts. If your site blocks the audit, you are told before you pay, and the 24-hour clock starts when the site is reachable, not when you pay. If you want that answered first, write through the <a href="${SITE.contact}" rel="noopener">Fiverr message page</a> before you buy.`,
+  scopeHeading: "What is out of scope",
+  scope: [
+    "<strong>No ranking promise.</strong> I cannot move your site up in Google or into an AI answer.",
+    "<strong>No content writing.</strong> The report says what to change. The words stay yours.",
+    "<strong>No placement in an AI answer.</strong> Nobody can guarantee that, and I do not sell it.",
+    "<strong>No fixes applied by me.</strong> I give the exact lines and where they go. The edit is yours.",
+  ],
+  whoHeading: "Who does the work",
+  who: `One person. I wrote these eleven checks and I measured the sample report. The run comes from the same engine; I read it, write the <code>llms.txt</code> for your site and put the fix list in order myself. There is no team and no hand-off. CodeRed Engineering is the name I publish under.`,
+  metaLine: `<p class="meta">Before you pay: <a href="${HOW_PATH_EN}/">how the audit works</a>, <a href="/sample-report/">the sample report</a>, the <a href="/llms-txt-checker/">free llms.txt checker</a> and the <a href="/products/">product pages</a>.</p>`,
+  otherLangLine: `<p class="meta" lang="de">Deutsch: <a href="${AUDIT_PATH_DE}/" hreflang="de" lang="de">Audit für eine Website, 149 US-Dollar, in 24 Stunden</a>. Dieselbe Seite, derselbe Zahlungslink.</p>`,
   serviceName: "AI-readiness audit of one site",
 };
 
 const DE = {
   lang: "de",
   path: AUDIT_PATH_DE,
-  title: "Lesbarkeit für KI-Agenten: Audit für 149 US-Dollar in 24 Stunden",
+  title: "KI-Lesbarkeit: Audit für eine Website, 149 US-Dollar, in 24 Stunden",
   description:
-    "Ein bewertetes Audit für eine Website: elf Prüfungen in sechs Teilen, zu robots.txt, llms.txt, Agent-Schnittstellen, Sitemap, schema.org JSON-LD und der Seite selbst. 100 Punkte, 100 Punkte, ein PDF-Bericht und eine Nachprüfung innerhalb von 7 Tagen. 149 US-Dollar, Zahlung per Karte.",
+    "Elf Prüfungen an einer Website, eine Punktzahl von 100 und ein PDF-Bericht mit der Reihenfolge der Korrekturen. Die llms.txt und die genauen robots.txt-Zeilen werden für Sie geschrieben. 149 US-Dollar, Zahlung per Karte, innerhalb von 24 Stunden nach Erreichbarkeit der Website.",
   crumbs: "Audit",
-  deliverablesHeading: "Das bekommen Sie",
-  deliverablesNote: "Wenn eine Website den automatischen Abruf blockiert, erfahren Sie das vor der Zahlung, und die 24 Stunden beginnen, sobald die Website erreichbar ist.",
-  deliverables: [
-    "Einen bewerteten PDF-Bericht für die Website.",
-    "Eine fertige <code>llms.txt</code> für die Website: geschrieben, wenn sie fehlt, ergänzt, wenn schon eine veröffentlicht ist.",
-    "Die genauen <code>robots.txt</code>-Zeilen zum Einbauen.",
-    "Eine Nachprüfung innerhalb von 7 Tagen, mit beiden Punktzahlen.",
-  ],
-  measuredHeading: "Das wird gemessen",
-  measuredNote: "Elf Prüfungen in sechs Teilen, 100 Punkte, dieselben Prüfungen wie im Datenbericht vom Dezember 2026. Jeder Befund zeigt die URL und den Rohwert.",
-  measured: [
-    "Zugriff über <code>robots.txt</code>",
-    "<code>llms.txt</code>",
-    "Agent-Schnittstellen: MCP, Markdown-Aushandlung, Maschinenschnittstellen",
-    "Sitemap",
-    "schema.org JSON-LD",
-    "die Seite selbst: semantisches HTML, Wörter im rohen HTML, Titel und Beschreibung, Security-Header",
-  ],
-  limitHeading: "Das macht das Audit nicht",
-  limit:
-    "Ich setze die Korrekturen nicht um, schreibe keine Texte für Sie und verspreche weder ein Ranking noch eine Nennung in einer KI-Antwort.",
-  proofHeading: "Was Sie vor der Zahlung prüfen können",
-  proofNote: "Vier Links. Jeder öffnet eine Datei oder eine Seite, die heute läuft. Nichts auf dieser Liste braucht Ihre E-Mail-Adresse.",
-  proof: [
-    `<a href="${ORIGIN}/llms.txt">${ORIGIN.replace("https://", "")}/llms.txt</a>: die llms.txt, die dieser Blog für sich selbst veröffentlicht. Das Audit schreibt dieselbe Datei für Ihre Website.`,
-    `<a href="${ORIGIN}/llms-txt-checker/">der llms.txt-Checker</a>: fügen Sie Ihre eigene Datei ein, die Prüfungen laufen im Browser ab, ohne Konto.`,
-    `<a href="${ORIGIN}/sample-report/">das vollständige Beispiel-Audit</a>: netlify.com, gemessen mit dieser Engine, elf Prüfungen mit Punkten, jeder Rohwert und die Reihenfolge der Korrekturen.`,
-    `<a href="${PDF_URL}">${PDF_URL.replace("https://", "")}</a>: unser Datenbericht vom Dezember 2026, ${REPORT_PDF_PAGES} Seiten, mit denselben Prüfungen gemessen.`,
-    `<strong>Noch nicht gezeigt:</strong> Es ist kein Kundenbericht veröffentlicht. Das Beispiel ist das Format, keine bezahlte Arbeit.`,
-  ],
+  lead: `Ich prüfe eine Website mit elf Prüfungen, bewerte sie mit 100 Punkten und schicke Ihnen einen PDF-Bericht mit der Reihenfolge der Korrekturen. 149 US-Dollar, einmalig.`,
   buyLabel: "Das Audit kaufen — 149 US-Dollar",
-  sampleLabel: "Ein vollständiges Beispiel-Audit ansehen (englisch)",
-  sampleNote: "Ein ganzes Audit einer echten Website, kostenlos, ohne E-Mail.",
   buySitePrefix: "Audit für",
   priceLabel: "149 US-Dollar",
   priceNote: "einmalig, USD",
-  buyNote: "Eine Website, bis zu 10 Seiten. Zahlung per Karte. Die Website-Adresse wird an der Kasse abgefragt.",
-  moreLine: (proof, pricing, scan) => `<p class="meta">Vor der Zahlung: das <a href="${ORIGIN}/sample-report/">Beispiel-Audit</a> zeigt das Format, die <a href="${proof}" rel="noopener">Fallstudien</a> zeigen öffentliche Websites mit denselben Prüfungen, und der <a href="${scan}" rel="noopener">kostenlose Checker</a> liest zuerst eine llms.txt.</p>`,
-  otherLangLine: `<p class="meta" lang="en">English: <a href="${AUDIT_PATH_EN}" hreflang="en" lang="en">An AI-readiness audit of one site for $149, in 24 hours</a>. Same page, same payment link.</p>`,
+  buyNote: `Eine Website, bis zu 10 Seiten. Zahlung per Karte. Den Bericht bekommen Sie innerhalb von 24 Stunden, sobald Ihre Website erreichbar ist. <a href="${HOW_PATH_EN}/" lang="en" hreflang="en">So funktioniert es, in sechs Schritten</a>.`,
+  checksHeading: "Die elf Prüfungen und was jede beweist",
+  checksNote: `Die Punkte sind das Maximum, das eine Prüfung einbringen kann. Zusammen sind es 100. Jeder Befund im Bericht nennt die Prüfung, ihre Punkte, den Rohwert und die URL, von der er kommt.`,
+  checksHead: ["Prüfung", "Punkte", "Was sie beweist"],
+  checksCaption: (total) => `Elf Prüfungen, ${total} Punkte insgesamt.`,
+  sampleHeading: "Das Beispiel-Audit: eine ganze Messung, vor der Zahlung",
+  sampleText: (f) =>
+    `Das Beispiel-Audit ist eine vollständige Messung von <strong>${f.host}</strong>, einer öffentlichen Website, für die ich nicht arbeite. Sie erreicht <strong>${f.score} von 100 Punkten</strong>, Note ${f.grade}, also ${String(f.points).replace(".", ",")} von ${f.maxPoints} Punkten, gemessen am ${runStamp("de")}. Elf Prüfungen mit ihren Punkten, jeder Rohwert und die ${f.fixes} Korrekturen in der Reihenfolge des Berichts.`,
+  sampleLink: "Das Beispiel-Audit öffnen (englisch)",
+  sampleNote: "Kostenlos, ohne E-Mail, dieselbe Engine wie bei Ihrem Audit.",
+  inboxHeading: "Das liegt in Ihrem Postfach",
+  inbox: [
+    "<strong>Ein PDF-Bericht.</strong> Die Punktzahl, die elf Prüfungen mit ihren Punkten, der Rohwert hinter jedem Befund und was er für Ihre Website bedeutet.",
+    "<strong>Eine fertige <code>llms.txt</code>.</strong> Zum Veröffentlichen. Wenn Sie schon eine haben, kommt sie erweitert zurück, mit Ihren Links, nicht als Vorlage.",
+    "<strong>Die genauen <code>robots.txt</code>-Zeilen.</strong> Die, die Ihre Website braucht, zum Einfügen.",
+    "<strong>Die Reihenfolge der Korrekturen.</strong> Die billigen Punkte zuerst, dann die Änderungen, jede mit dem Code oder der genauen Anpassung.",
+  ],
+  blockHeading: "Wenn Ihre Website automatische Abrufe blockiert",
+  blockText: `Manche Websites antworten einem Skript mit 403, einer JavaScript-Prüfung oder einer Anmeldung. Das teste ich, bevor die Arbeit beginnt. Blockiert Ihre Website das Audit, erfahren Sie das vor der Zahlung, und die 24 Stunden beginnen, sobald die Website erreichbar ist, nicht mit der Zahlung. Wenn Sie das vorher geklärt haben möchten, schreiben Sie vor dem Kauf über die <a href="${SITE.contact}" rel="noopener">Nachrichten-Seite bei Fiverr</a>.`,
+  scopeHeading: "Das ist nicht Teil des Audits",
+  scope: [
+    "<strong>Kein Ranking-Versprechen.</strong> Ich kann Ihre Website weder in Google noch in einer KI-Antwort nach oben bringen.",
+    "<strong>Keine Texte.</strong> Der Bericht sagt, was zu ändern ist. Die Formulierungen bleiben Ihre.",
+    "<strong>Keine Platzierung in einer KI-Antwort.</strong> Das kann niemand garantieren, und ich verkaufe es nicht.",
+    "<strong>Keine Umsetzung durch mich.</strong> Ich liefere die genauen Zeilen und den Ort, an den sie gehören. Die Änderung machen Sie.",
+  ],
+  whoHeading: "Wer die Arbeit macht",
+  who: `Eine Person. Ich habe diese elf Prüfungen geschrieben und das Beispiel-Audit gemessen. Die Messung kommt aus derselben Engine; ich lese sie, schreibe die <code>llms.txt</code> für Ihre Website und stelle die Reihenfolge der Korrekturen selbst zusammen. Es gibt kein Team und keine Weitergabe. CodeRed Engineering ist der Name, unter dem ich veröffentliche.`,
+  metaLine: `<p class="meta">Vor der Zahlung: <a href="${HOW_PATH_EN}/" lang="en" hreflang="en">so funktioniert das Audit</a>, <a href="/sample-report/" lang="en" hreflang="en">das Beispiel-Audit</a>, <a href="/llms-txt-checker/" lang="en" hreflang="en">der kostenlose llms.txt-Checker</a> und <a href="/products/" lang="en" hreflang="en">die Produktseiten</a>.</p>`,
+  otherLangLine: `<p class="meta" lang="en">English: <a href="${AUDIT_PATH_EN}/" hreflang="en" lang="en">An AI-readiness audit of one site: $149, in 24 hours</a>. Same page, same payment link.</p>`,
   serviceName: "Lesbarkeit für KI-Agenten: Audit für eine Website",
 };
 
@@ -165,10 +254,28 @@ const BUY_CSS = `<style>
 .buy .buy-site{flex-basis:100%;margin:0;font:600 1rem/1.35 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;word-break:break-all}
 .buy .amount{font:700 1.5rem/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
 .buy .amount small{display:block;margin-top:.3rem;font:500 .78rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
-.buy .sample{flex-basis:100%;margin:0;font:400 .88rem/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted)}
-.buy .sample a{display:inline;padding:0;border:0;background:none;color:var(--accent);font-family:inherit;font-size:inherit;font-weight:600;text-decoration:underline}
-.buy .sample a:hover{background:none;color:#14392e}
+p.buy-note{margin:.75rem 0 0;font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted)}
+.checks{width:100%;border-collapse:collapse;font:400 .92rem/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:1.2rem 0 0}
+.checks caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .5rem}
+.checks th,.checks td{border:1px solid var(--line);padding:.5rem .6rem;text-align:left;vertical-align:top}
+.checks thead th{background:var(--panel);font-weight:650}
+.checks tbody tr:nth-child(even){background:#fafaf8}
+.checks td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.checks td.name{white-space:nowrap}
+.checks code{font:.85em/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
+@media (max-width:560px){.checks td.name{white-space:normal}}
 </style>`;
+
+function checkRows(lang) {
+  return CHECKS.map((check) => {
+    const [title, proves] = check[lang];
+    return `<tr>
+<td class="name"><code>${check.id}</code><br>${title}</td>
+<td class="num">${check.points}</td>
+<td>${proves}</td>
+</tr>`;
+  }).join("\n");
+}
 
 function serviceJsonLd(copy, canonical) {
   return {
@@ -206,32 +313,37 @@ export function auditPage(lang, search = "") {
 
   const content = `<p class="crumbs"><a href="${copy.lang === "de" ? "/de/" : "/"}">${copy.lang === "de" ? "Startseite" : "Home"}</a> / ${copy.crumbs}</p>
 <h1>${copy.title}</h1>
-<h2>${copy.deliverablesHeading}</h2>
-${copy.deliverablesNote ? `<p>${copy.deliverablesNote}</p>` : ""}
-<ul>
-${copy.deliverables.map((item) => `<li>${item}</li>`).join("\n")}
-</ul>
-<h2>${copy.measuredHeading}</h2>
-<p>${copy.measuredNote}</p>
-<ul>
-${copy.measured.map((item) => `<li>${item}</li>`).join("\n")}
-</ul>
-${hireBlock(copy.lang, "audit")}
-<h2>${copy.limitHeading}</h2>
-<p>${copy.limit}</p>
-<h2>${copy.proofHeading}</h2>
-<p>${copy.proofNote}</p>
-<ul>
-${copy.proof.map((item) => `<li>${item}</li>`).join("\n")}
-</ul>
-${leaderboardLine(copy.lang)}
-${copy.moreLine(PROOF_URL[copy.lang], PRICING_URL[copy.lang], FREE_CHECK_URL[copy.lang])}
+<p class="lead">${copy.lead}</p>
 <div class="buy">
 ${siteLine}<a href="${buyHref}" rel="noopener">${copy.buyLabel}</a>
 <span class="amount">${copy.priceLabel}<small>${copy.priceNote}</small></span>
-<p class="sample"><a href="${SAMPLE_PATH}">${copy.sampleLabel}</a> — ${copy.sampleNote}</p>
 </div>
-<p>${copy.buyNote}</p>
+<p class="buy-note">${copy.buyNote}</p>
+<h2>${copy.checksHeading}</h2>
+<p>${copy.checksNote}</p>
+<table class="checks">
+<caption>${copy.checksCaption(CHECK_TOTAL)}</caption>
+<thead><tr><th>${copy.checksHead[0]}</th><th class="num">${copy.checksHead[1]}</th><th>${copy.checksHead[2]}</th></tr></thead>
+<tbody>
+${checkRows(copy.lang)}
+</tbody>
+</table>
+<h2>${copy.sampleHeading}</h2>
+<p>${copy.sampleText(SAMPLE_FIGURES)}</p>
+<p><a href="/sample-report/">${copy.sampleLink}</a> — ${copy.sampleNote}</p>
+<h2>${copy.inboxHeading}</h2>
+<ul>
+${copy.inbox.map((item) => `<li>${item}</li>`).join("\n")}
+</ul>
+<h2>${copy.blockHeading}</h2>
+<p>${copy.blockText}</p>
+<h2>${copy.scopeHeading}</h2>
+<ul>
+${copy.scope.map((item) => `<li>${item}</li>`).join("\n")}
+</ul>
+<h2>${copy.whoHeading}</h2>
+<p>${copy.who}</p>
+${copy.metaLine}
 ${copy.otherLangLine}`;
 
   return {

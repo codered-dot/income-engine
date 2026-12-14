@@ -453,10 +453,12 @@ const rssDe = resolve("/de/rss.xml").body;
 const rssEnCount = (rssEn.match(/<item>/g) || []).length;
 const rssDeCount = (rssDe.match(/<item>/g) || []).length;
 // Counted, not fixed: every added article must reach the feed without an edit here.
-const expectedEn = articlesByLang("en").length + 2 + 4;
-const expectedDe = articlesByLang("de").length + 2 + 2;
-check(rssEnCount === expectedEn, `English RSS has ${rssEnCount} items, expected ${expectedEn} (articles, two reports, four buyer hubs)`);
-check(rssDeCount === expectedDe, `German RSS has ${rssDeCount} items, expected ${expectedDe} (articles, two reports, two buyer hubs)`);
+// Three order pages ride in the English feed (audit, how it works, thanks) and
+// two in the German one (audit, danke).
+const expectedEn = articlesByLang("en").length + 2 + 4 + 3;
+const expectedDe = articlesByLang("de").length + 2 + 2 + 2;
+check(rssEnCount === expectedEn, `English RSS has ${rssEnCount} items, expected ${expectedEn} (articles, two reports, four buyer hubs, three order pages)`);
+check(rssDeCount === expectedDe, `German RSS has ${rssDeCount} items, expected ${expectedDe} (articles, two reports, two buyer hubs, two order pages)`);
 check(
   rssEn.includes(`<link>${articleUrl(ARTICLES.find((a) => a.slug === "chatgpt-not-see-site"))}</link>`),
   "English RSS does not carry the new articles",

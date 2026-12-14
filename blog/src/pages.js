@@ -14,7 +14,18 @@ import { affiliateBlock } from "./affiliate.js";
 import { HIRE_URL, PROOF_URL, PRICING_URL, auditCta, bodyOffer, markdownLinksOffer } from "./audit-cta.js";
 import { leaderboardLine } from "./leaderboard.js";
 import { hireBlock } from "./hire.js";
-import { AUDIT_DATE, AUDIT_PATH_DE, AUDIT_PATH_EN, AUDIT_TITLES, auditPage } from "./audit.js";
+import {
+  AUDIT_DATE,
+  AUDIT_PATH_DE,
+  AUDIT_PATH_EN,
+  AUDIT_TITLES,
+  HOW_PATH_EN,
+  ORDER_DATE,
+  THANKS_PATH_DE,
+  THANKS_PATH_EN,
+  auditPage,
+} from "./audit.js";
+import { HOW_TITLE, THANKS_TITLES, howItWorksPage, thanksPage } from "./order.js";
 import { SAMPLE_PATH, SAMPLE_PDF_PATH, samplePage, samplePdfResponse } from "./sample-audit.js";
 import {
   CASE_EVIDENCE_PREFIX,
@@ -654,7 +665,32 @@ function rssFeed(lang, report = REPORT_SNAPSHOT, state = STATE_REPORT) {
 </item>`,
     )
     .join("\n");
-  const items = [reportItem, stateItem, hubItems, ...articles.map((article) => {
+  // The order pages go in the feed with the articles: a buyer who saves the
+  // feed still finds the page that takes the payment and the page that says
+  // what happens after it. One item per page, no invented dates.
+  const orderPages = lang === "de"
+    ? [
+        { title: AUDIT_TITLES.de, path: AUDIT_PATH_DE, date: AUDIT_DATE, note: "Das Audit für eine Website: elf Prüfungen, eine Punktzahl von 100, ein PDF-Bericht und eine Nachprüfung innerhalb von 7 Tagen. 149 US-Dollar." },
+        { title: THANKS_TITLES.de, path: THANKS_PATH_DE, date: ORDER_DATE, note: "Was nach der Zahlung passiert: die E-Mail innerhalb einer Stunde, die 24 Stunden und der Weg zu mir, wenn nichts ankommt." },
+      ]
+    : [
+        { title: AUDIT_TITLES.en, path: AUDIT_PATH_EN, date: AUDIT_DATE, note: "Eleven checks on one site, a score out of 100, a PDF report with the fixes in order, a written llms.txt and the exact robots.txt lines. $149, delivered in 24 hours." },
+        { title: HOW_TITLE, path: HOW_PATH_EN, date: ORDER_DATE, note: "The six steps from card payment to the delivered report, and the free 7-day re-check with both scores." },
+        { title: THANKS_TITLES.en, path: THANKS_PATH_EN, date: ORDER_DATE, note: "What a buyer sees after paying: the email within one hour, the 24-hour clock and the one thing we need." },
+      ];
+  const orderItems = orderPages
+    .map(
+      (item) => `<item>
+<title>${escapeHtml(item.title)}</title>
+<link>${escapeHtml(`${ORIGIN}${item.path}`)}</link>
+<guid isPermaLink="true">${escapeHtml(`${ORIGIN}${item.path}`)}</guid>
+<pubDate>${rfc822(item.date)}</pubDate>
+<category>Audit</category>
+<description>${escapeHtml(item.note)}</description>
+</item>`,
+    )
+    .join("\n");
+  const items = [reportItem, stateItem, orderItems, hubItems, ...articles.map((article) => {
       const page = rendered(article);
       const summary = page.lead ? textFromHtml(page.lead) : article.description;
       return `<item>
@@ -696,6 +732,8 @@ export function sitemapEntries(report = REPORT_SNAPSHOT, state = STATE_REPORT, e
   entries.push({ loc: `${ORIGIN}/products/`, lastmod: SITE.built });
   entries.push({ loc: `${ORIGIN}${AUDIT_PATH_EN}`, lastmod: AUDIT_DATE });
   entries.push({ loc: `${ORIGIN}${AUDIT_PATH_DE}`, lastmod: AUDIT_DATE });
+  entries.push({ loc: `${ORIGIN}${HOW_PATH_EN}`, lastmod: ORDER_DATE });
+  entries.push({ loc: `${ORIGIN}${THANKS_PATH_EN}`, lastmod: ORDER_DATE });
   // The case studies are dated with the day of the run, not the build.
   entries.push({ loc: `${ORIGIN}${CASE_INDEX_PATH}`, lastmod: CASE_STUDY_DATE });
   for (const key of CASE_KEYS) entries.push({ loc: `${ORIGIN}${casePath(key, "en")}`, lastmod: CASE_STUDY_DATE });
@@ -715,6 +753,7 @@ export function sitemapEntries(report = REPORT_SNAPSHOT, state = STATE_REPORT, e
   for (const article of en) entries.push({ loc: articleUrl(article), lastmod: article.date });
 
   entries.push({ loc: `${ORIGIN}/de/`, lastmod: newest(de) });
+  entries.push({ loc: `${ORIGIN}${THANKS_PATH_DE}`, lastmod: ORDER_DATE });
   entries.push({ loc: `${ORIGIN}/de/topics/`, lastmod: newest(de) });
   entries.push({ loc: `${ORIGIN}${CASE_INDEX_PATH_DE}`, lastmod: CASE_STUDY_DATE });
   for (const key of CASE_KEYS) entries.push({ loc: `${ORIGIN}${casePath(key, "de")}`, lastmod: CASE_STUDY_DATE });
@@ -870,6 +909,12 @@ ${CASE_STUDIES_META.map((study) => `- [${study.host}: ${study.score}/100, Fallst
 - [${AUDIT_TITLES.en}](${ORIGIN}${AUDIT_PATH_EN}): One site, eleven checks in six parts, 100 points. A scored PDF report, a finished llms.txt file, the exact robots.txt lines and a re-check within 7 days. $149, card payment.
 - [${AUDIT_TITLES.de}](${ORIGIN}${AUDIT_PATH_DE}): Dieselbe Leistung auf Deutsch, mit demselben Zahlungslink. 149 US-Dollar.
 
+## How the audit works
+
+- [${HOW_TITLE}](${ORIGIN}${HOW_PATH_EN}): the six steps from card payment to the delivered report, and the free 7-day re-check with both scores.
+- [${THANKS_TITLES.en}](${ORIGIN}${THANKS_PATH_EN}): what the buyer sees after paying: the email within one hour, the 24-hour clock that starts when the site is reachable, and how to reach me if nothing arrives.
+- [${THANKS_TITLES.de}](${ORIGIN}${THANKS_PATH_DE}): dieselbe Seite auf Deutsch.
+
 ## Feeds and indexes
 
 - [Sitemap](${ORIGIN}/sitemap.xml): every page on this blog.
@@ -955,6 +1000,9 @@ export function resolve(pathname, options = {}) {
   if (path === "/ai-readiness") return hubPage();
   if (path === AUDIT_PATH_EN) return auditPage("en", options.search);
   if (path === AUDIT_PATH_DE) return auditPage("de", options.search);
+  if (path === THANKS_PATH_EN) return thanksPage("en");
+  if (path === THANKS_PATH_DE) return thanksPage("de");
+  if (path === HOW_PATH_EN) return howItWorksPage();
   if (path === SAMPLE_PATH) return samplePage();
   if (path === SAMPLE_PDF_PATH) return samplePdfResponse();
   if (path === CASE_INDEX_PATH) return caseIndexPage("en");
