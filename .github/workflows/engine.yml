@@ -1,7 +1,7 @@
 name: engine
 
 # One episode, no human step: trend -> filmable check -> intake -> script ->
-# render short and long -> preflight -> gate -> publish.
+# render short and long -> preflight -> gate -> publish -> thumbnail.
 # Publishes nothing when any check fails, and a failed check turns the run red.
 
 on:
@@ -91,6 +91,7 @@ jobs:
               "topic=" + ((o.subject && o.subject.topic) || ""),
               "id=" + (o.episodeId || ""),
               "evidence=" + evidence,
+              "trend=" + (trend ? (trend.label || trend.title || "yes") : "evergreen"),
               "shortOk=" + (o.formats && o.formats.short && o.formats.short.pass ? "1" : "0"),
               "longOk=" + (o.formats && o.formats.long && o.formats.long.pass ? "1" : "0"),
             ];
@@ -123,6 +124,17 @@ jobs:
           cat "$RUNNER_TEMP/gate-short.json"
           GATE_REPORT="$RUNNER_TEMP/gate-short.json" node loop/publish.mjs
 
+      - name: thumbnail the short
+        if: steps.make.outputs.shortOk == '1'
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          DIR="${{ steps.make.outputs.dir }}"
+          node loop/thumb.mjs --video "$DIR/short/short.mp4" --kind short --font /tmp/voice/Inter.ttf
+
       - name: gate and publish the long
         if: steps.make.outputs.longOk == '1'
         env:
@@ -142,6 +154,17 @@ jobs:
           cat "$RUNNER_TEMP/gate-long.json"
           GATE_REPORT="$RUNNER_TEMP/gate-long.json" node loop/publish.mjs
 
+      - name: thumbnail the long
+        if: steps.make.outputs.longOk == '1'
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          set -euo pipefail
+          DIR="${{ steps.make.outputs.dir }}"
+          node loop/thumb.mjs --video "$DIR/long/long.mp4" --kind long --font /tmp/voice/Inter.ttf
+
       - name: keep the ledgers and the report
         if: always()
         continue-on-error: true
@@ -151,14 +174,9 @@ jobs:
             name=$(basename "$f")
             [ -f "$RUNNER_TEMP/$f" ] && cp "$RUNNER_TEMP/$f" "loop/last-$name"
           done
-          if [ -d "$RUNNER_TEMP/engine/episode" ]; then
-            mkdir -p loop/last-episode
-            cp "$RUNNER_TEMP"/engine/episode/*/credits.txt loop/last-episode/ 2>/dev/null || true
-            cp "$RUNNER_TEMP"/engine/episode/*/clips.json loop/last-episode/ 2>/dev/null || true
-          fi
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add loop/*.json loop/last-episode 2>/dev/null || true
+          git add loop/*.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "engine: episode run $(date -u +%FT%TZ)"
           git pull --rebase --autostash origin main || true
           git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice: rows stay in the artifact"
@@ -173,5 +191,4 @@ jobs:
             ${{ runner.temp }}/preflight.json
             ${{ runner.temp }}/gate-short.json
             ${{ runner.temp }}/gate-long.json
-            ${{ runner.temp }}/engine/episode
           if-no-files-found: warn
