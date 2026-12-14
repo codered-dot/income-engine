@@ -312,7 +312,13 @@ export function auditPage(lang, search = "") {
   // The host from ?site=. The canonical below stays the clean page URL, so a
   // link with ?site= is not a second page to a crawler.
   const site = sanitizeSite(new URLSearchParams(String(search || "")).get("site"));
-  const buyHref = site ? `${AUDIT_STRIPE_URL}?client_reference_id=${site}` : AUDIT_STRIPE_URL;
+  // Stripe picks the checkout language from the browser, so a German browser
+  // lands on a German card form even from the English page. The English page
+  // asks for English; the German page keeps the browser default.
+  const buyQuery = [];
+  if (copy.lang !== "de") buyQuery.push("locale=en");
+  if (site) buyQuery.push(`client_reference_id=${site}`);
+  const buyHref = buyQuery.length ? `${AUDIT_STRIPE_URL}?${buyQuery.join("&")}` : AUDIT_STRIPE_URL;
   const siteLine = site ? `<p class="buy-site">${copy.buySitePrefix} ${site}</p>\n` : "";
   const alternates = [
     { hreflang: "en", href: `${ORIGIN}${AUDIT_PATH_EN}` },
