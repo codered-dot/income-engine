@@ -19,7 +19,11 @@
     "serve": "node scripts/serve.mjs",
     "smoke": "node scripts/smoke.mjs",
     "deploy": "bash scripts/deploy.sh",
+    "broadcast": "node loop/broadcast.mjs",
     "test": "node --test test/",
     "test:agentready": "npm --prefix agentready test"
+  },
+  "dependencies": {
+    "playwright": "^1.55.1"
   }
 }
