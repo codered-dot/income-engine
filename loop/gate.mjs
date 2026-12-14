@@ -3,6 +3,9 @@
  * argument once became the expected hash and stopped a good render.
  *
  *   node loop/gate.mjs --episode <dir> --file <mp4> --sha <sha256> \
+ *                      --query "<phrase people search>" --evidence <url> \
+ *                      [--demand LIVE|TRENDING_NOW|EVERGREEN_AUDIENCE] \
+ *                      [--duration <seconds>] \
  *                      [--kind short|long] [--category 27] [--url <assetUrl>]
  *
  * The gate is the only thing that decides whether an episode may publish.
@@ -12,10 +15,32 @@
  *      source URL, its author, its licence name and its licence URL
  *   2. description.txt holds a title and a description
  *   3. the asset hashes to --sha, read from --file when given
+ *   4. the title leads with the phrase people search, then says what the viewer
+ *      gets. A riddle is refused.
+ *   5. the receipt has a query, a demand evidence URL and a real duration, so
+ *      the publish step can prove why this video went out.
+ *   6. a long is not gated at all while long uploads are paused.
  */
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { titleProblem } from "./receipt.mjs";
+
+// Long videos at 0-1 views on a small channel spend the upload allowance and
+// give a stranger nothing. The long still renders and is kept; it is not
+// published. LOOP_ALLOW_LONG=1 is the only way back.
+const LONG_PAUSED = process.env.LOOP_ALLOW_LONG !== "1";
+
+/** Duration of the file in seconds, read with ffprobe. 0 when it cannot be read. */
+function probeSeconds(file) {
+  if (!file) return 0;
+  const run = spawnSync(process.env.FFPROBE || "ffprobe", [
+    "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", file,
+  ], { encoding: "utf8" });
+  const value = Number(String(run.stdout || "").trim());
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
 
 const UA = "CodeRed-publish-loop/1.0";
 const QUEUE = new URL("./queue.json", import.meta.url);
@@ -25,7 +50,7 @@ const stop = (code, detail) => {
   process.exit(1);
 };
 
-const ALLOWED = new Set(["episode", "file", "url", "sha", "kind", "category"]);
+const ALLOWED = new Set(["episode", "file", "url", "sha", "kind", "category", "query", "evidence", "demand", "duration"]);
 const opts = {};
 const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i += 1) {
@@ -45,6 +70,14 @@ const assetUrl = String(opts.url || "").trim();
 const expectedSha = String(opts.sha || "").trim();
 const kind = ["short", "long"].includes(String(opts.kind || "short")) ? String(opts.kind || "short") : "short";
 const categoryArg = String(opts.category || "27");
+const query = String(opts.query || "").trim();
+const evidence = String(opts.evidence || "").trim();
+const demand = String(opts.demand || "").trim();
+const durationArg = Number(opts.duration);
+
+if (kind === "long" && LONG_PAUSED) {
+  stop("LONG_PAUSED", "long uploads are paused: the file is rendered and kept, never published. Set LOOP_ALLOW_LONG=1 to lift this.");
+}
 
 if (!rawEpisode || !expectedSha) {
   stop("USAGE", "--episode and --sha are required");
@@ -133,6 +166,18 @@ const title = parsed[1].trim();
 const body = `${parsed[2].replace(/\s+$/, "")}\n`;
 if (!title || body.trim().length < 40) stop("DESCRIPTION_INCOMPLETE", { title, bodyLength: body.length });
 
+// The title must lead with the query, then the hook. "Waterfall: what the record
+// shows" is a riddle; "Waterfall: 5 facts in 30 seconds" says what it gives.
+const weakTitle = titleProblem(title, query);
+if (weakTitle) stop("TITLE_WEAK", { title, query, detail: weakTitle });
+
+if (!/^https?:\/\/\S+/i.test(evidence)) {
+  stop("RECEIPT_INCOMPLETE", {
+    evidence,
+    detail: "--evidence must be the URL the topic step used to prove demand. Without it the publish receipt is blind.",
+  });
+}
+
 const tags = [];
 for (const tag of body.match(/#[A-Za-z0-9_]+/g) || []) {
   const plain = tag.slice(1);
@@ -155,6 +200,13 @@ if (localFile) {
   buf = Buffer.from(await res.arrayBuffer());
 }
 const sha256 = createHash("sha256").update(buf).digest("hex");
+const duration = Number.isFinite(durationArg) && durationArg > 0 ? durationArg : probeSeconds(localFile);
+if (!(duration > 0)) {
+  stop("DURATION_MISSING", {
+    file: localFile,
+    detail: "pass --duration <seconds> from render-report.json, or install ffprobe so the gate can read it",
+  });
+}
 
 if (sha256 !== expectedSha.toLowerCase()) {
   stop("HASH_MISMATCH", { expected: expectedSha.toLowerCase(), actual: sha256, bytes: buf.length, hint: "--sha must be the sha256 of --file" });
@@ -174,6 +226,10 @@ const item = {
   sha256,
   bytes: buf.length,
   title,
+  query,
+  evidence,
+  demand: demand || null,
+  duration: Number(duration.toFixed(2)),
   description: body,
   tags: tags.slice(0, 30),
   categoryId: categoryArg,
@@ -194,6 +250,9 @@ console.log(
       kind,
       privacy: item.privacy,
       title,
+      query,
+      evidence,
+      duration: item.duration,
       sha256,
       bytes: buf.length,
       categoryId: categoryArg,
