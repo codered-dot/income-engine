@@ -45,7 +45,7 @@ function sourcesList(episode) {
 
 function playerBlock(episode) {
   return `<figure class="player">
-<video controls preload="metadata" playsinline width="${episode.width}" height="${episode.height}" poster="${escapeHtml(assetUrl(episode, "poster"))}">
+<video controls preload="metadata" playsinline width="${episode.width}" height="${episode.height}" style="width:100%;max-width:${episode.width > episode.height ? "420px" : "100%"};height:auto;display:block" poster="${escapeHtml(assetUrl(episode, "poster"))}">
 <source src="${escapeHtml(assetUrl(episode, "video"))}" type="video/mp4">
 <track kind="captions" src="${escapeHtml(assetUrl(episode, "captions"))}" srclang="en" label="English" default>
 Your browser cannot play this file. <a href="${escapeHtml(assetUrl(episode, "video"))}">Download the MP4</a>.
