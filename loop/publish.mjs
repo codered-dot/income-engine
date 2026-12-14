@@ -2,8 +2,10 @@
  * CodeRed publish loop.
  * One run = one pass over queue.json. Publishes at most one asset per enabled
  * platform, records each success in ledger.json, prints a short report.
- * It exits non-zero when a ready item failed to upload, so a green step means
- * a real upload.
+ *
+ * It refuses to run unless GATE_REPORT points at a gate report whose verdict is
+ * PASS for this episode, it touches only the row that gate produced, and it
+ * exits non-zero when an upload failed or when nothing uploaded.
  */
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
@@ -20,6 +22,27 @@ const dryRun = process.env.LOOP_DRY_RUN === "1";
 const maxUploads = Number(process.env.LOOP_MAX_UPLOADS || "1") || 1;
 
 const readJson = async (url, fallback) => (existsSync(url) ? JSON.parse(await readFile(url, "utf8")) : fallback);
+
+// The gate report for this episode is the only permission to upload. A missing
+// report, or one that does not say PASS, stops the run before it touches a row.
+const gateReportPath = process.env.GATE_REPORT || "";
+let gateReport = null;
+if (gateReportPath && existsSync(gateReportPath)) {
+  try {
+    gateReport = JSON.parse(await readFile(gateReportPath, "utf8"));
+  } catch {
+    gateReport = null;
+  }
+}
+if (!gateReport || gateReport.gate !== "PASS" || !gateReport.item) {
+  console.log(JSON.stringify({
+    refused: "NO_GATE_PASS",
+    gateReportPath,
+    message: "publish runs only on a gate PASS for this episode; no gate report, or it did not pass",
+    report: gateReport,
+  }, null, 2));
+  process.exit(3);
+}
 
 const queue = await readJson(QUEUE, { items: [] });
 const ledger = await readJson(LEDGER, { records: [] });
@@ -130,6 +153,8 @@ let failures = 0;
 for (const item of queue.items || []) {
   if (uploads >= maxUploads) break;
   if (item.status !== "ready") continue;
+  // Only the row this gate produced. A row from an earlier episode is left alone.
+  if (item.id !== gateReport.item) { report.push({ item: item.id, skipped: "NOT_THIS_EPISODE" }); continue; }
   if (item.licences !== "cleared") { report.push({ item: item.id, skipped: "LICENCES_PENDING" }); continue; }
   let file;
   try {
@@ -183,9 +208,11 @@ platformState.updatedAt = ledger.updatedAt;
 await writeFile(PLATFORM_STATE, JSON.stringify(platformState, null, 2) + "\n");
 console.log(JSON.stringify({ at: ledger.updatedAt, platforms, dryRun, uploads, failures, report }, null, 2));
 
-// A green run must mean an upload happened. Failures are loud.
-if (failures > 0) process.exit(1);
+if (failures > 0) {
+  for (const row of report.filter((r) => r.ok === false)) console.error(`upload failed: ${row.item} ${row.error}`);
+  process.exit(1);
+}
 if (uploads === 0) {
-  const anyReady = (queue.items || []).some((i) => i.status === "ready");
-  if (anyReady) process.exit(2);
+  console.error(`uploads: 0. The gate passed for ${gateReport.item}, but no upload happened.`);
+  process.exit(2);
 }

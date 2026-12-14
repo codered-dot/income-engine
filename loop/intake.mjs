@@ -10,6 +10,10 @@
  * not say), under 6 s or over 600 s, file over 200 MB, a title that does not name
  * the subject, source URL already in the ledger.
  *
+ * The clip list it prints carries title, author, licence name, licence URL and
+ * source page. That list becomes clips.json, so the gate and the credits read
+ * one set of names.
+ *
  * --count only asks the sources. It downloads nothing and writes nothing.
  * The clip ledger is reserved later, by loop/preflight.mjs, not here.
  *
@@ -182,6 +186,7 @@ for (const item of fresh) {
   if (Math.min(checked.width, checked.height) < MIN_SIDE) { reject("UNDER_1080P_AFTER_DOWNLOAD"); continue; }
   if (!(checked.seconds >= MIN_SECONDS && checked.seconds <= MAX_SECONDS)) { reject("DURATION_OUT_OF_RANGE_AFTER_DOWNLOAD"); continue; }
 
+  if (!item.licenceUrl) { reject("LICENCE_URL_MISSING"); continue; }
   const again = runLedger(["check", "--url", item.pageUrl]);
   if (again.code !== 0) { reject(again.json.reason || "LEDGER_REFUSED"); continue; }
 
@@ -202,8 +207,11 @@ console.log(JSON.stringify({
   need,
   rejected: log.rejected,
   sources: log.sources,
+  // The manifest the gate reads is built from this list, so every field the
+  // credits need travels with the clip: name, URL, author, source page.
   clips: log.accepted.map((c) => ({
-    title: c.title, source: c.source, author: c.author, licence: c.licence,
+    title: c.title, source: c.source, author: c.author,
+    licence: c.licence, licenceUrl: c.licenceUrl,
     size: `${c.width}x${c.height}`, seconds: c.checked.seconds, pageUrl: c.pageUrl,
     localFile: c.localFile,
   })),
