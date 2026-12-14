@@ -1,39 +1,65 @@
 {
-  "version": 1,
-  "updated": "2026-12-14T02:15:00Z",
+  "version": 2,
+  "updated": "2026-12-14T12:40:00Z",
+  "note": "enabled is policy. A platform with enabled true still uploads only when its exact credential names sit in repository Actions secrets. No code change turns a platform on: add the secret and the next cycle uses it. Secret names below are read by loop/publish.mjs and loop/mirror.mjs.",
   "platforms": {
     "youtube": {
       "enabled": true,
+      "needs": ["YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN"],
+      "credentialState": "present",
+      "fromDisk": true,
       "strikes": 0,
       "lastError": null,
-      "lastOkAt": "2026-12-14T12:07:06.854Z",
+      "lastOkAt": "2026-12-14T01:50:27.455Z",
       "disabledAt": null,
       "disabledReason": null
     },
-    "rumble": {
-      "enabled": false,
-      "strikes": 0,
-      "lastError": null,
-      "lastOkAt": null,
-      "disabledAt": "2026-12-14T02:15:00Z",
-      "disabledReason": "No credential: RUMBLE_API_KEY is not set in Actions secrets"
-    },
     "dailymotion": {
+      "enabled": true,
+      "needs": ["DAILYMOTION_CLIENT_ID", "DAILYMOTION_CLIENT_SECRET"],
+      "optional": ["DAILYMOTION_REFRESH_TOKEN"],
+      "credentialState": "missing",
+      "fromDisk": true,
+      "strikes": 0,
+      "lastError": null,
+      "lastOkAt": null,
+      "disabledAt": null,
+      "disabledReason": null,
+      "note": "Cheapest proof: free app at developer.dailymotion.com, one signed-in authorize, then the file goes from the runner disk over the API and the public URL is live when the call returns."
+    },
+    "rumble": {
+      "enabled": true,
+      "needs": ["RUMBLE_ACCESS_TOKEN"],
+      "credentialState": "missing",
+      "fromDisk": true,
+      "strikes": 0,
+      "lastError": null,
+      "lastOkAt": null,
+      "disabledAt": null,
+      "disabledReason": null,
+      "note": "Token is issued by Rumble BD by hand, not self-serve."
+    },
+    "odysee": {
       "enabled": false,
+      "needs": ["ODYSEE_AUTH_TOKEN", "ODYSEE_CHANNEL_ID"],
+      "credentialState": "missing",
+      "fromDisk": false,
       "strikes": 0,
       "lastError": null,
       "lastOkAt": null,
       "disabledAt": "2026-12-14T02:15:00Z",
-      "disabledReason": "No credential: client id, client secret and refresh token are not set"
+      "disabledReason": "Needs a public file URL and a claim deposit in LBC, which is spend. Stays off unless LOOP_ALLOW_DEPOSIT=1."
     },
     "tiktok": {
       "enabled": false,
+      "needs": ["TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET", "TIKTOK_ACCESS_TOKEN"],
+      "credentialState": "missing",
+      "fromDisk": false,
       "strikes": 0,
       "lastError": null,
       "lastOkAt": null,
       "disabledAt": "2026-12-14T02:15:00Z",
-      "disabledReason": "No credential: the upload scope is not granted on the account"
+      "disabledReason": "An unaudited app can only post SELF_ONLY and the API pulls from a public URL. Stays off until the app is audited, then set TIKTOK_AUDITED=true."
     }
-  },
-  "updatedAt": "2026-12-14T12:07:06.854Z"
+  }
 }
