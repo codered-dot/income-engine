@@ -6,16 +6,22 @@
  *
  * Stored per clip:
  *   sourceUrl, sourceKey, author, licence, licenceUrl,
- *   frames: frame signatures of sampled frames,
+ *   frames: perceptual signatures of sampled frames,
+ *   window: the part of the source this cut uses,
  *   episode, firstUsedAt
  *
- * A clip is refused when its normalised source URL was seen before, or when a
- * sampled frame of it is within BLOCK_DISTANCE of any frame already in the
- * ledger. The perceptual test survives a re-encode, a crop, a trim or a scale,
- * so "same footage in a different edit" is caught too.
+ * A clip is refused when its normalised source URL was seen before by another
+ * episode, or when a sampled frame of it is within BLOCK_DISTANCE of any frame
+ * held by another episode. The perceptual test survives a re-encode, a crop, a
+ * trim or a scale, so "same footage in a different edit" is caught too.
  *
- *   node loop/clip-ledger.mjs check --url <url> [--file <path>]
- *   node loop/clip-ledger.mjs add   --url <url> --author <a> --licence <l> --licence-url <u> --episode <id> [--file <path>]
+ * The one exception is the episode that already holds the clip: a retry of the
+ * same episode uses its own footage. Two cuts from one long source are allowed
+ * only when their windows do not overlap.
+ *
+ *   node loop/clip-ledger.mjs check --url <url> [--file <path>] [--episode <id>] [--window a,b]
+ *   node loop/clip-ledger.mjs add   --url <url> --author <a> --licence <l> \
+ *                                   --licence-url <u> --episode <id> [--file <path>] [--window a,b]
  *   node loop/clip-ledger.mjs hash  --file <path>
  *   node loop/clip-ledger.mjs list
  *
@@ -46,6 +52,14 @@ function arg(name, fallback = "") {
 }
 
 const command = (process.argv[2] || "").trim();
+
+// --window start,end: the part of the source this cut uses.
+function windowArg() {
+  const raw = arg("window");
+  if (!raw) return null;
+  const [a, b] = String(raw).split(",").map(Number);
+  return Number.isFinite(a) && Number.isFinite(b) && b > a ? [a, b] : null;
+}
 
 function sourceKey(url) {
   const raw = String(url || "").trim();
@@ -125,10 +139,24 @@ async function loadLedger() {
   return ledger;
 }
 
-function findReuse(ledger, key, hashes) {
+const overlaps = (a, b) => a[0] < b[1] && b[0] < a[1];
+
+// A clip that this same episode already reserved is not a duplicate: it is this
+// episode's own footage, and a retry must be able to use it. Two cuts from one
+// long source are allowed only when their windows do not overlap.
+function findReuse(ledger, key, hashes, episode = "", window = null) {
   const byUrl = ledger.clips.find((c) => c.sourceKey && c.sourceKey === key);
-  if (byUrl) return { reason: "SOURCE_URL_USED", clip: byUrl.id, episode: byUrl.episode };
+  if (byUrl) {
+    if (episode && byUrl.episode === episode) {
+      if (window && byUrl.window && overlaps(window, byUrl.window)) {
+        return { reason: "SAME_SOURCE_WINDOW_OVERLAP", clip: byUrl.id, episode: byUrl.episode, stored: byUrl.window, asked: window };
+      }
+      return { ownReservation: true, clip: byUrl.id, episode: byUrl.episode };
+    }
+    return { reason: "SOURCE_URL_USED", clip: byUrl.id, episode: byUrl.episode };
+  }
   for (const clip of ledger.clips) {
+    if (episode && clip.episode === episode) continue;
     for (const stored of clip.frames || []) {
       for (const hash of hashes) {
         const d = frameDistance(stored, hash);
@@ -157,26 +185,44 @@ if (command === "list") {
 if (command === "check") {
   const url = arg("url");
   const file = arg("file");
+  const episode = arg("episode");
+  const window = windowArg();
   if (!url) out({ error: "--url is required" }, 1);
   const key = sourceKey(url);
   const ledger = await loadLedger();
   const hashes = file ? frameHashes(file).hashes : [];
-  const reuse = findReuse(ledger, key, hashes);
-  if (reuse) out({ verdict: "REFUSED", sourceKey: key, framesChecked: hashes.length, ...reuse }, 1);
-  out({ verdict: "CLEAR", sourceKey: key, framesChecked: hashes.length, clipsInLedger: ledger.clips.length });
+  const reuse = findReuse(ledger, key, hashes, episode, window);
+  if (reuse && !reuse.ownReservation) out({ verdict: "REFUSED", sourceKey: key, framesChecked: hashes.length, ...reuse }, 1);
+  out({
+    verdict: "CLEAR",
+    sourceKey: key,
+    framesChecked: hashes.length,
+    ownReservation: Boolean(reuse?.ownReservation),
+    clipsInLedger: ledger.clips.length,
+  });
 }
 
 if (command === "add") {
   const url = arg("url");
   const file = arg("file");
   const episode = arg("episode");
+  const window = windowArg();
   if (!url) out({ error: "--url is required" }, 1);
   const key = sourceKey(url);
   const ledger = await loadLedger();
   const { duration, hashes } = file ? frameHashes(file) : { duration: 0, hashes: [] };
   if (file && !hashes.length) out({ verdict: "REFUSED", reason: "NO_USABLE_FRAMES", file }, 1);
-  const reuse = findReuse(ledger, key, hashes);
-  if (reuse) out({ verdict: "REFUSED", sourceKey: key, ...reuse }, 1);
+  const reuse = findReuse(ledger, key, hashes, episode, window);
+  if (reuse && !reuse.ownReservation) out({ verdict: "REFUSED", sourceKey: key, ...reuse }, 1);
+  if (reuse?.ownReservation) {
+    const own = ledger.clips.find((c) => c.id === reuse.clip);
+    if (own) {
+      own.frames = hashes.length ? hashes : own.frames;
+      own.window = window || own.window || null;
+      own.durationSeconds = duration ? Number(duration.toFixed(3)) : own.durationSeconds;
+    }
+    out({ verdict: "KEPT", reason: "THIS_EPISODE_ALREADY_HOLDS_IT", clip: own });
+  }
   const clip = {
     id: `${key.replace(/[^a-z0-9]+/g, "-").slice(0, 60)}-${Date.now().toString(36)}`,
     sourceUrl: url,
@@ -185,6 +231,7 @@ if (command === "add") {
     licence: arg("licence"),
     licenceUrl: arg("licence-url"),
     durationSeconds: Number(duration.toFixed(3)),
+    window: window || null,
     frames: hashes,
     episode,
     firstUsedAt: new Date().toISOString(),

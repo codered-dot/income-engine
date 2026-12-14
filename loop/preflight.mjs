@@ -4,8 +4,12 @@
  * It refuses an episode when:
  *   - its topic was used before, or is too close to one that was
  *   - it has no clip manifest, so freshness cannot be proven
- *   - any clip source URL was used before
- *   - any clip frame matches a frame already in the ledger (a re-edit)
+ *   - any clip source URL was used before, by another episode
+ *   - any clip frame matches a frame already in the ledger, from another episode
+ *
+ * A clip this episode already reserved is not a duplicate: a retry of the same
+ * episode uses its own footage. Two cuts from one long source are allowed when
+ * their windows do not overlap.
  *
  * It reserves the topic and the clips only when every check passes. Burning a
  * topic is the safe direction: a missed publish is better than a repeat.
@@ -14,7 +18,8 @@
  *
  * Clip manifest: <episodeDir>/clips.json
  *   [{"url": "...", "author": "...", "licence": "...", "licenceUrl": "...",
- *     "file": "/path/to/downloaded-clip.mp4"}]
+ *     "file": "/path/to/downloaded-clip.mp4" (optional but needed for the frame guard),
+ *     "window": [start, end] (optional, the part of the source this cut uses)}]
  *
  * Exit 0 = cleared and reserved, exit 1 = refused.
  */
@@ -87,7 +92,9 @@ for (const clip of clips) {
   if (!clip.url || !clip.author || !clip.licence) {
     out({ verdict: "REFUSED", stage: "clips", reason: "CLIP_FIELDS_MISSING", clip }, 1);
   }
-  const args = ["check", "--url", clip.url];
+  const args = ["check", "--url", clip.url, "--episode", episodeId];
+  const window = Array.isArray(clip.window) ? clip.window.join(",") : clip.window;
+  if (window) args.push("--window", String(window));
   if (clip.file) args.push("--file", clip.file);
   const result = run("./clip-ledger.mjs", args);
   if (result.code !== 0) {
@@ -101,6 +108,8 @@ const added = [];
 for (const { clip } of clear) {
   const args = ["add", "--url", clip.url, "--author", clip.author, "--licence", clip.licence,
     "--licence-url", clip.licenceUrl || "", "--episode", episodeId];
+  const window = Array.isArray(clip.window) ? clip.window.join(",") : clip.window;
+  if (window) args.push("--window", String(window));
   if (clip.file) args.push("--file", clip.file);
   const result = run("./clip-ledger.mjs", args);
   if (result.code !== 0) {
