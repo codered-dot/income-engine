@@ -45,7 +45,7 @@ jobs:
           [ -z "$GMAIL_USER" ] && missing="$missing GMAIL_USER"
           [ -z "$GMAIL_APP_PASSWORD" ] && missing="$missing GMAIL_APP_PASSWORD"
           if [ -n "$missing" ]; then
-            echo "::error::Missing secret(s):$missing . Add them in Settings -> Secrets and variables -> Actions. No report was written and no email was sent."
+            echo "::error::Missing secret(s):$missing. Add them in Settings -> Secrets and variables -> Actions. No report was written and no email was sent."
             exit 1
           fi
 
@@ -65,7 +65,7 @@ jobs:
         run: |
           git config user.name "codered-engine"
           git config user.email "codered-engine@users.noreply.github.com"
-          git add public/reports reports/registry.json reports/delivered.json
+          git add -A public/reports reports
           if git diff --staged --quiet; then
             echo "changed=0" >> "$GITHUB_OUTPUT"
             echo "nothing new to publish"
