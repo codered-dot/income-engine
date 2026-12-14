@@ -4,7 +4,7 @@
  *   node loop/gate.mjs <episodeDir> <assetUrl> <sha256> [categoryId]
  *
  * The gate is the only thing that decides whether an episode may publish.
- * It writes the item into loop/queue.json, always with privacy "unlisted",
+ * It writes the item into loop/queue.json, always with privacy "public",
  * when and only when three things hold:
  *   1. the credit block is complete: every clip, every author, every licence,
  *      every source link and the licence line for the video
@@ -121,7 +121,7 @@ const item = {
   tags: tags.slice(0, 30),
   categoryId: categoryArg || "15",
   language: "en",
-  privacy: "unlisted",
+  privacy: "public",
   episode: `${episodeDir}/`,
   note: `Gated ${new Date().toISOString()} by loop/gate.mjs. Licence block complete and unabridged (${licenceReport.clipsListed} clips, ${shareAlike} CC BY-SA lines). Hash checked before enqueue. Shorts cut only, never the episode master.`,
 };

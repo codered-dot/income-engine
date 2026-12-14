@@ -16,13 +16,25 @@ The Iranian / Persian-speaking market stays out of scope unless the owner says o
 The owner has said he will give no further approvals. A publish gate must never wait on a human again.
 
 - An episode publishes itself when three things hold: the licence is complete and clear, the asset sha256 matches the expected value, and the credit block has every clip, every author, every licence and every source link. `loop/gate.mjs` checks all three.
-- The upload is always unlisted. Never public, never private, never scheduled.
+- The upload is public, because that is the platform default the owner set after his review. Unlisted only when he asks for a review copy.
 - One upload only. The Shorts cut, or the episode master, never both on one channel.
 - Title, description and tags come from `description.txt` word for word. Category, language and "made for kids: no" come from the episode folder.
 - Every successful upload writes a hash row to `loop/ledger.json` with platform, video id and time, and is read back through the platform API.
 - Attribution is never abridged. A ShareAlike line stays exactly as written.
 - Only a missing or unclear licence stops the gate. That is the one case that goes to the human.
 - A published video is never deleted, replaced or re-uploaded.
+
+## Engine rules (hard, set by the owner 2026-12-14)
+
+- Clock: a GitHub Actions cron every 20 minutes. In each slot the engine publishes the best item that passed the gate. It never publishes filler to hit a number.
+- Never a duplicate. Not the same episode, and never the same footage in a new cut, even with a different edit. A clip used once is finished forever.
+- Clip ledger: every clip is stored with source URL, author, licence, licence URL and a frame signature. The engine refuses a clip when its URL or any sampled frame was used before. The finished file's sha256 is the second guard.
+- Topic ledger: one real subject per episode, with an evidence URL and the date checked. A subject used once is never used again. A thin topic is dropped, never padded.
+- Two formats per episode. The Short is 9:16, 20-45 s, one idea, hook in 1.5 s, captions for sound-off. The Long is 16:9, 3-6 minutes, chapters, and an open loop in the first 20 s. The Long is never a stretched Short.
+- Originality: our own script, our own voice, our own pacing and graphics. Material borrowed from other people is credited and never the whole video.
+- Self-critique: every run writes what still is not perfect and the one change for the next episode. The file lives in `analytics/` and is acted on.
+- Kill switch: three failures in a row switch one platform off, with the reason in `loop/platforms.json`. The other platforms keep running.
+- No spend, no paid service, no botting, no view manipulation, no duplicate upload. A published video is never deleted or replaced.
 
 ## State schema
 
