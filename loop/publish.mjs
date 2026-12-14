@@ -192,6 +192,13 @@ for (const item of queue.items || []) {
       continue;
     }
     if (alreadyPublished(file.sha256, platform)) { report.push({ item: item.id, platform, skipped: "ALREADY_PUBLISHED" }); continue; }
+    // Same subject twice is a duplicate to a viewer even when the bytes differ.
+    // The beehive episode went out twice today because a crash after the upload
+    // looked like a failure, and a second Short on one subject is exactly the
+    // pattern that made the feed stop testing this channel.
+    const repeated = ledger.records.find((r) => r.ok && r.platform === platform && r.query === receipt.query
+      && Date.now() - Date.parse(r.at || 0) < 14 * 24 * 60 * 60 * 1000);
+    if (repeated) { report.push({ item: item.id, platform, skipped: "SUBJECT_ALREADY_PUBLISHED", seen: repeated.url }); continue; }
 
     // The receipt comes before the bytes. One missing line and nothing moves.
     let receipt;
@@ -222,7 +229,7 @@ for (const item of queue.items || []) {
       const at = new Date().toISOString();
       ledger.records.push({
         sha256: file.sha256, platform, item: item.id, id: res.id, url: res.url, at, ok: true, dryRun,
-        query: receipt.query, duration: receipt.duration,
+        query: receipt.query, duration: receipt.duration, title: receipt.title,
       });
       await appendReceipt(PUBLISH_LOG, { ...receipt, at, id: res.id, url: res.url, ok: true });
       report.push({ item: item.id, platform, ok: true, url: res.url });

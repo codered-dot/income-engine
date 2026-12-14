@@ -15,7 +15,10 @@ on:
         description: "clips to pull in"
         default: "5"
   schedule:
-    - cron: "*/20 * * * *"
+    # Two a day, not one every twenty minutes. Everything the channel learned today
+    # says reach follows how well one Short holds a viewer, and a burst of near-identical
+    # uploads is read as bulk content. 06:00 and 18:00 UTC.
+    - cron: "0 6,18 * * *"
 
 permissions:
   contents: write
