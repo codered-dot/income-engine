@@ -302,11 +302,14 @@ const baseScript = {
   clips: clipEntries,
 };
 
+// A Short title must carry the phrase people search, then a hook that says what
+// the viewer gets. "Waterfall: what the record shows" is a riddle, so the hooks
+// below are plain promises. The subject comes first, always.
 const shortHooks = [
-  "the part nobody mentions",
-  "what the record shows",
-  "closer than you think",
-  "in half a minute",
+  "5 facts in 30 seconds",
+  "a 30-second guide",
+  "what it looks like up close",
+  "the quick facts",
 ];
 const hash = (text) => {
   let h = 0;
@@ -317,10 +320,10 @@ const hash = (text) => {
 const shortScript = {
   ...baseScript,
   mode: "short",
-  // A Short title is read before anything else, so it is one clean phrase, never
-  // a clipped Wikipedia sentence. The pick is stable per topic, and it varies
-  // between videos so the channel never looks automated.
-  title: `${title}: ${shortHooks[hash(title) % shortHooks.length]}`,
+  // A Short title is read before anything else, so it leads with the searched
+  // phrase, never a clipped Wikipedia sentence. The pick is stable per topic,
+  // and it varies between videos so the channel never looks automated.
+  title: `${subject.topic || title}: ${shortHooks[hash(subject.topic || title) % shortHooks.length]}`,
   hook: cap(shortBeats[0], 5).toUpperCase(),
   lines: shortLines.map((l, i) => ({ ...l, clips: [i % clips.length] })),
 };
