@@ -293,6 +293,39 @@ async function onThisDaySubjects() {
 
 const dated = await onThisDaySubjects();
 ranked = [...dated, ...ranked];
+// --- 2d. the free scrapers -----------------------------------------------------
+// supply.mjs reads YouTube trending through public Piped instances, Google Trends,
+// the on-this-day feed and Hacker News, all keyless. Whatever it brings is a real
+// trend of the day with an evidence link, so those subjects are tried first, and
+// the same filters apply: a live stream, a podcast or a politician is dropped and
+// only a filmable subject survives.
+// Called directly: the shared run() helper is declared further down the file.
+let supplyJson = null;
+try {
+  const stdout = execFileSync(process.execPath, [join(here, "supply.mjs"), "--json", "--limit", "40"], {
+    encoding: "utf8", env: process.env, maxBuffer: 16 * 1024 * 1024, timeout: 90_000,
+  });
+  supplyJson = JSON.parse(stdout);
+} catch {
+  supplyJson = null;
+}
+const supplied = ((supplyJson && supplyJson.items) || [])
+  .filter((item) => item.topic && !/#/.test(item.topic) && !/\b(live|stream|podcast|highlights|full match)\b/i.test(item.topic))
+  .map((item) => ({
+    topic: String(item.topic).replace(/\s*\|.*$/, "").replace(/\s*\(.*$/, "").trim(),
+    views: Number(item.views) || 0,
+    checkedOn: day,
+    evidenceUrl: item.evidenceUrl || "",
+    suppliedBy: item.sources || [],
+  }))
+  .filter((item) => item.topic.length >= 4 && item.topic.length <= 42 && !NOT_FILMABLE.test(item.topic) && !NOT_OURS.test(item.topic));
+if (supplied.length) {
+  const seenTopics = new Set(ranked.map((entry) => entry.topic.toLowerCase()));
+  const fresh = supplied.filter((item) => !seenTopics.has(item.topic.toLowerCase()));
+  ranked = [...fresh, ...ranked];
+  console.error(`[trend] ${fresh.length} trending subjects from supply.mjs (${(supplyJson?.items || []).length} raw)`);
+}
+
 const relevant = await relevantSubjects(ranked.slice(0, 260));
 console.error(`[trend] ${relevant.length} of ${Math.min(ranked.length, 260)} top subjects are our kind of subject`);
 const shortlist = await filmableFrom(relevant, Math.max(limit, 6));
