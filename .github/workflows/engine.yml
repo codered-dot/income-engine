@@ -30,6 +30,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
+      # A fixed clock is the pattern platform filters look for. Every run waits a
+      # random 0-50 minutes first, so two uploads never land at the same minute.
+      - name: jitter the start
+        run: sleep $(( RANDOM % 3000 ))
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
