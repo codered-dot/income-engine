@@ -42,6 +42,9 @@ const wanted = arg("date");
 // The same forty subjects the engine can film. Each one is also a search term,
 // so the engine can look for footage of it by name.
 const SUBJECTS = (
+  // The floor, not the ceiling: these are the subjects the engine can always
+  // film, so a quiet day never stops the rail. Everything above this in the file
+  // is a better reason to publish (a real pageview or a real anniversary).
   "octopus|volcano|lighthouse|glacier|coral reef|sand dune|cave|aurora|waterfall|desert|" +
   "beehive|iceberg|tornado|geyser|penguin|hummingbird|bamboo|mangrove|salt flat|canyon|" +
   "fjord|lightning|hot spring|tide pool|seaweed|seahorse|jellyfish|sea turtle|starfish|crab|" +
@@ -51,7 +54,43 @@ const SUBJECTS = (
   "space station|rocket launch|observatory|telescope|river delta|estuary|swamp|rainforest|" +
   "orchard|vineyard|sequoia|redwood|orchid|lotus|Venus flytrap|dam|aqueduct|tunnel|viaduct|" +
   "skyscraper|cathedral|castle|fortress|monastery|pyramid|temple|amphitheatre|colosseum|" +
-  "Stonehenge|Machu Picchu|Petra|sphinx|Great Wall of China|Eiffel Tower|Statue of Liberty"
+  "Stonehenge|Machu Picchu|Petra|sphinx|Great Wall of China|Eiffel Tower|Statue of Liberty|" +
+  // added 2026-12-14: the floor was thin, and one word more is one episode more
+  "albatross|flamingo|puffin|pelican|ostrich|peacock|kingfisher|woodpecker|owl|eagle|" +
+  "falcon|vulture|toucan|parrot|swan|heron|crane bird|stork|king penguin|arctic fox|" +
+  "polar bear|brown bear|grizzly|wolf|lynx|snow leopard|leopard|cheetah|tiger|lion|" +
+  "elephant|rhinoceros|hippopotamus|giraffe|zebra|bison|moose|reindeer|camel|llama|" +
+  "kangaroo|koala|wombat|sloth|armadillo|anteater|meerkat|mongoose|otter|beaver|" +
+  "raccoon|badger|hedgehog|squirrel|chimpanzee|gorilla|orangutan|gibbon|lemur|baboon|" +
+  "dolphin|orca|humpback whale|blue whale|sperm whale|narwhal|walrus|seal|manatee|" +
+  "shark|whale shark|manta ray|stingray|eel|salmon|piranha|clownfish|cuttlefish|nautilus|" +
+  "king crab|lobster|barnacle|anemone|plankton|kelp|seagrass|sponge|" +
+  "butterfly|moth|dragonfly|damselfly|beetle|ladybird|praying mantis|grasshopper|locust|" +
+  "ant colony|termite|honey bee|wasp|firefly|cicada|scorpion|spider|tarantula|centipede|" +
+  "snail|slug|earthworm|frog|toad|tree frog|salamander|newt|chameleon|iguana|gecko|" +
+  "cobra|python|anaconda|rattlesnake|sea snake|tortoise|alligator|crocodile|" +
+  "bamboo forest|boreal forest|cloud forest|mangrove swamp|peat bog|tundra|steppe|savanna|" +
+  "prairie|meadow|hedgerow|wildflower meadow|lavender field|sunflower field|tea plantation|" +
+  "coffee plantation|salt marsh|mudflat|delta plain|alluvial fan|moraine|cirque|" +
+  "karst|sinkhole|stalactite cave|limestone cliff|chalk cliff|sea arch|sea stack|" +
+  "spit|atoll|lagoon|barrier reef|tidal island|volcanic island|archipelago|" +
+  "table mountain|mesa|butte|plateau|ridge|escarpment|canyonlands|slot canyon|" +
+  "dry lake|salt pan|oasis|hot desert|frozen lake|thermokarst|permafrost|" +
+  "waterfall cascade|rapids|whirlpool|spring|artesian well|reservoir|" +
+  "hydroelectric dam|tidal barrage|wind farm|solar farm|geothermal plant|" +
+  "nuclear reactor|smokestack|gas holder|water tower|ferris wheel|suspension bridge|" +
+  "cable-stayed bridge|bascule bridge|stone arch bridge|railway viaduct|" +
+  "canal lock|ship lift|dry dock|container terminal|bulk carrier|icebreaker|" +
+  "submarine|hovercraft|hydrofoil|glider|airship|helicopter|seaplane|" +
+  "funicular|tram|metro train|steam locomotive|monorail|" +
+  "radio telescope|satellite dish|spaceport|launch pad|mission control|" +
+  "space suit|rover|probe|capsule|space telescope|ion thruster|" +
+  "exoplanet|pulsar|quasar|globular cluster|open cluster|spiral galaxy|" +
+  "aurora australis|noctilucent cloud|light pillar|sun dog|halo|" +
+  "ball lightning|fire whirl|waterspout|dust devil|ice fog|" +
+  "mammatus cloud|cirrus cloud|cumulonimbus|thunderstorm|squall line|" +
+  "typhoon|monsoon|flood|mudslide|avalanche|rockslide|sinkhole collapse|" +
+  "glacier calving|ice shelf|ice field|crevasse|serac|snow cornice|"
 ).split("|");
 
 const articleOf = (topic) =>
@@ -88,6 +127,61 @@ if (!day) {
     note: "no pageview day answered; the engine uses an evergreen subject",
   }, null, 2));
   process.exit(0);
+}
+
+// The daily top list is mostly people, and nobody has filmed them. So the
+// footage question comes first, asked in parallel down the list until enough
+// filmable subjects exist, and only those cost a YouTube probe (the slow part).
+const footageCache = new Map();
+async function hasFootage(topic) {
+  if (footageCache.has(topic)) return footageCache.get(topic);
+  const params = new URLSearchParams({
+    action: "query", format: "json", formatversion: "2", generator: "search",
+    gsrsearch: `filetype:video ${topic}`, gsrnamespace: "6", gsrlimit: "3",
+    prop: "imageinfo", iiprop: "mediatype",
+  });
+  let answer = false;
+  try {
+    const res = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`, {
+      headers: { "user-agent": UA }, signal: AbortSignal.timeout(20_000),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      // A hit is not proof: a search for "Kelsey Grammer" also returns unrelated
+      // videos. So the file's own name has to carry the subject's words, and
+      // Commons answers mediatype in capitals ("VIDEO").
+      const words = topic.toLowerCase().split(/\s+/).filter((w) => w.length > 2).slice(0, 4);
+      const needed = Math.min(words.length, 2) || 1;
+      answer = (json.query?.pages || []).some((page) => {
+        const isVideo = String(page.imageinfo?.[0]?.mediatype || "").toLowerCase().startsWith("video");
+        if (!isVideo) return false;
+        const name = String(page.title || "").toLowerCase();
+        return words.filter((w) => name.includes(w)).length >= needed;
+      });
+    }
+  } catch {
+    answer = false;
+  }
+  footageCache.set(topic, answer);
+  return answer;
+}
+
+// Walk the day's biggest subjects in order, twelve at a time, and stop as soon
+// as `want` of them can be filmed. On a day of celebrity news that means a
+// hundred lookups and no episode from the trend list, which is honest: the
+// engine then uses evergreen. On an ordinary day it finds subjects in seconds.
+async function filmableFrom(entries, want, limit = 240) {
+  const found = [];
+  const batch = 12;
+  for (let i = 0; i < Math.min(entries.length, limit) && found.length < want; i += batch) {
+    const slice = entries.slice(i, i + batch);
+    const verdicts = await Promise.all(slice.map((entry) => hasFootage(entry.topic)));
+    slice.forEach((entry, j) => {
+      if (verdicts[j]) found.push(entry);
+      else footageMissed.push(entry.topic);
+    });
+  }
+  return found.sort((a, b) => b.views - a.views);
 }
 
 // --- 2. the day's biggest subjects ------------------------------------------
@@ -153,6 +247,52 @@ if (!ranked.length) {
 }
 console.error(`[trend] ${day}: ${ranked.length} subjects above 5k views, top ${ranked[0]?.topic || "none"} ${ranked[0]?.views || 0}`);
 
+// --- 2c. today's hooks: what actually happened on this day --------------------
+// A top-views list is news about people. The date itself is the other half of a
+// real-world tie: on this day a thing happened, and that is a reason to publish
+// about the place or the animal in it today. The events come keyless from the
+// Wikimedia feed, and the pages they point at are the candidate subjects; the
+// same relevance and footage checks apply, so an actor in the news is still out.
+async function onThisDaySubjects() {
+  const now = new Date();
+  const mm = String(now.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(now.getUTCDate()).padStart(2, "0");
+  const feed = `https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/selected/${mm}/${dd}`;
+  try {
+    const res = await fetch(feed, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(20_000) });
+    if (!res.ok) return [];
+    const json = await res.json();
+    const seen = new Set();
+    const out = [];
+    for (const event of json.selected || []) {
+      const text = String(event.text || "").replace(/\s+/g, " ").trim();
+      if (NOT_OURS.test(text)) continue;
+      for (const page of event.pages || []) {
+        const topic = String(page.title || "").replace(/_/g, " ").trim();
+        if (!topic || NOT_FILMABLE.test(topic) || NOT_OURS.test(topic) || topic.length > 42) continue;
+        const key = topic.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        out.push({
+          topic,
+          views: 0,
+          checkedOn: day,
+          evidenceUrl: feed,
+          articleUrl: `https://en.wikipedia.org/wiki/${encodeURIComponent(page.title)}`,
+          onThisDay: text.slice(0, 200),
+          year: event.year || null,
+        });
+      }
+    }
+    console.error(`[trend] ${out.length} subjects from what happened on ${mm}/${dd}`);
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+const dated = await onThisDaySubjects();
+ranked = [...dated, ...ranked];
 const relevant = await relevantSubjects(ranked.slice(0, 260));
 console.error(`[trend] ${relevant.length} of ${Math.min(ranked.length, 260)} top subjects are our kind of subject`);
 const shortlist = await filmableFrom(relevant, Math.max(limit, 6));
@@ -419,61 +559,6 @@ async function relevantSubjects(entries) {
     }
   }
   return kept;
-}
-
-// The daily top list is mostly people, and nobody has filmed them. So the
-// footage question comes first, asked in parallel down the list until enough
-// filmable subjects exist, and only those cost a YouTube probe (the slow part).
-const footageCache = new Map();
-async function hasFootage(topic) {
-  if (footageCache.has(topic)) return footageCache.get(topic);
-  const params = new URLSearchParams({
-    action: "query", format: "json", formatversion: "2", generator: "search",
-    gsrsearch: `filetype:video ${topic}`, gsrnamespace: "6", gsrlimit: "3",
-    prop: "imageinfo", iiprop: "mediatype",
-  });
-  let answer = false;
-  try {
-    const res = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`, {
-      headers: { "user-agent": UA }, signal: AbortSignal.timeout(20_000),
-    });
-    if (res.ok) {
-      const json = await res.json();
-      // A hit is not proof: a search for "Kelsey Grammer" also returns unrelated
-      // videos. So the file's own name has to carry the subject's words, and
-      // Commons answers mediatype in capitals ("VIDEO").
-      const words = topic.toLowerCase().split(/\s+/).filter((w) => w.length > 2).slice(0, 4);
-      const needed = Math.min(words.length, 2) || 1;
-      answer = (json.query?.pages || []).some((page) => {
-        const isVideo = String(page.imageinfo?.[0]?.mediatype || "").toLowerCase().startsWith("video");
-        if (!isVideo) return false;
-        const name = String(page.title || "").toLowerCase();
-        return words.filter((w) => name.includes(w)).length >= needed;
-      });
-    }
-  } catch {
-    answer = false;
-  }
-  footageCache.set(topic, answer);
-  return answer;
-}
-
-// Walk the day's biggest subjects in order, twelve at a time, and stop as soon
-// as `want` of them can be filmed. On a day of celebrity news that means a
-// hundred lookups and no episode from the trend list, which is honest: the
-// engine then uses evergreen. On an ordinary day it finds subjects in seconds.
-async function filmableFrom(entries, want, limit = 240) {
-  const found = [];
-  const batch = 12;
-  for (let i = 0; i < Math.min(entries.length, limit) && found.length < want; i += batch) {
-    const slice = entries.slice(i, i + batch);
-    const verdicts = await Promise.all(slice.map((entry) => hasFootage(entry.topic)));
-    slice.forEach((entry, j) => {
-      if (verdicts[j]) found.push(entry);
-      else footageMissed.push(entry.topic);
-    });
-  }
-  return found.sort((a, b) => b.views - a.views);
 }
 
 const candidates = [];
