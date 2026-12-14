@@ -5,7 +5,11 @@
   "platforms": {
     "youtube": {
       "enabled": true,
-      "needs": ["YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN"],
+      "needs": [
+        "YOUTUBE_CLIENT_ID",
+        "YOUTUBE_CLIENT_SECRET",
+        "YOUTUBE_REFRESH_TOKEN"
+      ],
       "credentialState": "present",
       "fromDisk": true,
       "strikes": 0,
@@ -16,8 +20,13 @@
     },
     "dailymotion": {
       "enabled": true,
-      "needs": ["DAILYMOTION_CLIENT_ID", "DAILYMOTION_CLIENT_SECRET"],
-      "optional": ["DAILYMOTION_REFRESH_TOKEN"],
+      "needs": [
+        "DAILYMOTION_CLIENT_ID",
+        "DAILYMOTION_CLIENT_SECRET"
+      ],
+      "optional": [
+        "DAILYMOTION_REFRESH_TOKEN"
+      ],
       "credentialState": "missing",
       "fromDisk": true,
       "strikes": 0,
@@ -29,7 +38,9 @@
     },
     "rumble": {
       "enabled": true,
-      "needs": ["RUMBLE_ACCESS_TOKEN"],
+      "needs": [
+        "RUMBLE_ACCESS_TOKEN"
+      ],
       "credentialState": "missing",
       "fromDisk": true,
       "strikes": 0,
@@ -42,7 +53,10 @@
     },
     "odysee": {
       "enabled": false,
-      "needs": ["ODYSEE_AUTH_TOKEN", "ODYSEE_CHANNEL_ID"],
+      "needs": [
+        "ODYSEE_AUTH_TOKEN",
+        "ODYSEE_CHANNEL_ID"
+      ],
       "credentialState": "missing",
       "fromDisk": false,
       "strikes": 0,
@@ -53,7 +67,11 @@
     },
     "tiktok": {
       "enabled": false,
-      "needs": ["TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET", "TIKTOK_ACCESS_TOKEN"],
+      "needs": [
+        "TIKTOK_CLIENT_KEY",
+        "TIKTOK_CLIENT_SECRET",
+        "TIKTOK_ACCESS_TOKEN"
+      ],
       "credentialState": "missing",
       "fromDisk": false,
       "strikes": 0,
@@ -62,5 +80,6 @@
       "disabledAt": "2026-12-14T02:15:00Z",
       "disabledReason": "An unaudited app can only post SELF_ONLY and the API pulls from a public URL. Stays off until the app is audited, then set TIKTOK_AUDITED=true."
     }
-  }
+  },
+  "updatedAt": "2026-12-14T21:51:29.334Z"
 }
