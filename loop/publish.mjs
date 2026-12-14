@@ -6,15 +6,29 @@
  * It refuses to run unless GATE_REPORT points at a gate report whose verdict is
  * PASS for this episode, it touches only the row that gate produced, and it
  * exits non-zero when an upload failed or when nothing uploaded.
+ *
+ * Only the short is published. A long row and a long file stay on disk: on a
+ * small channel four long videos at 0-1 views spend the upload allowance and
+ * give a stranger nothing. LOOP_ALLOW_LONG=1 is the only way back.
+ *
+ * Every upload carries a receipt: query, demand evidence, title, duration, file
+ * hash and uploads in the last 24 hours. It is printed before the bytes move
+ * and stored in loop/publish-log.jsonl, one JSON line per video.
  */
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { appendReceipt, buildReceipt, receiptText, titleProblem, uploadsInLast24h } from "./receipt.mjs";
 
 const QUEUE = new URL("./queue.json", import.meta.url);
 const LEDGER = new URL("./ledger.json", import.meta.url);
 const PLATFORM_STATE = new URL("./platforms.json", import.meta.url);
+const PUBLISH_LOG = new URL("./publish-log.jsonl", import.meta.url);
 const MAX_STRIKES = 3;
+
+// Long videos at 0-1 views spend the upload allowance and give a stranger
+// nothing, so only the short is published. The long is still rendered and kept.
+const LONG_PAUSED = process.env.LOOP_ALLOW_LONG !== "1";
 
 const platforms = (process.env.LOOP_PLATFORMS || "youtube")
   .split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
@@ -156,6 +170,7 @@ for (const item of queue.items || []) {
   // Only the row this gate produced. A row from an earlier episode is left alone.
   if (item.id !== gateReport.item) { report.push({ item: item.id, skipped: "NOT_THIS_EPISODE" }); continue; }
   if (item.licences !== "cleared") { report.push({ item: item.id, skipped: "LICENCES_PENDING" }); continue; }
+  if (item.kind === "long" && LONG_PAUSED) { report.push({ item: item.id, skipped: "LONG_PAUSED" }); continue; }
   let file;
   try {
     // The gate can queue the rendered file by path: a path is not a URL, so the
@@ -177,10 +192,39 @@ for (const item of queue.items || []) {
       continue;
     }
     if (alreadyPublished(file.sha256, platform)) { report.push({ item: item.id, platform, skipped: "ALREADY_PUBLISHED" }); continue; }
+
+    // The receipt comes before the bytes. One missing line and nothing moves.
+    let receipt;
+    try {
+      receipt = buildReceipt({
+        platform,
+        kind: item.kind || "short",
+        item: item.id,
+        query: item.query,
+        demand: item.demand,
+        evidence: item.evidence,
+        title: item.title,
+        duration: Number(item.duration || 0),
+        sha256: file.sha256,
+        bytes: file.buf.length,
+        uploads24h: uploadsInLast24h(ledger, platform),
+      });
+    } catch (err) {
+      report.push({ item: item.id, platform, skipped: "RECEIPT_INCOMPLETE", missing: err.missing || [] });
+      continue;
+    }
+    const weak = titleProblem(receipt.title, receipt.query);
+    if (weak) { report.push({ item: item.id, platform, skipped: "TITLE_WEAK", detail: weak }); continue; }
+    console.log(receiptText(receipt));
+
     try {
       const res = await adapter(item, file.buf);
       const at = new Date().toISOString();
-      ledger.records.push({ sha256: file.sha256, platform, item: item.id, id: res.id, url: res.url, at, ok: true, dryRun });
+      ledger.records.push({
+        sha256: file.sha256, platform, item: item.id, id: res.id, url: res.url, at, ok: true, dryRun,
+        query: receipt.query, duration: receipt.duration,
+      });
+      await appendReceipt(PUBLISH_LOG, { ...receipt, at, id: res.id, url: res.url, ok: true });
       report.push({ item: item.id, platform, ok: true, url: res.url });
       state.strikes = 0;
       state.lastOkAt = at;
