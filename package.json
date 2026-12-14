@@ -1,0 +1,23 @@
+{
+  "name": "income-engine",
+  "version": "0.2.0",
+  "private": true,
+  "description": "CodeRed Engine: static sites, precomputed data, GitHub Pages. No Cloudflare, no paid services.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node migrate/build.mjs",
+    "capture": "node migrate/capture.mjs",
+    "data": "node scripts/daily.mjs",
+    "check": "node scripts/check.mjs",
+    "report": "node scripts/new-report.mjs",
+    "serve": "node scripts/serve.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "deploy": "bash scripts/deploy.sh",
+    "test": "node --test test/*.test.mjs",
+    "test:agentready": "npm --prefix agentready test"
+  }
+}

@@ -1,0 +1,14 @@
+# Built output. The pages are rebuilt by CI from the committed snapshot.
+public/*
+# ...except the data the daily job commits and the private buyer reports.
+!public/data/
+!public/reports/
+!public/.nojekyll
+
+# Build input is NOT ignored: migrate/snapshot rides in the repo so the site
+# never depends on Cloudflare again.
+
+node_modules/
+agentready/node_modules/
+*.log
+.DS_Store
