@@ -232,6 +232,40 @@ async function searchPage(url) {
   return "";
 }
 
+// Public Piped instances answer the same question as JSON: titles, view
+// counts and upload dates. GitHub's addresses are refused counters by YouTube
+// far more often than a home address is, so this is the second pair of eyes.
+const PIPED_HOSTS = [
+  "https://api.piped.private.coffee",
+  "https://pipedapi.drgns.space",
+  "https://pipedapi.leptons.xyz",
+  "https://pipedapi.ducks.party",
+];
+
+async function pipedRows(topic) {
+  for (const host of PIPED_HOSTS) {
+    try {
+      const res = await fetch(`${host}/search?q=${encodeURIComponent(topic)}&filter=videos`, {
+        headers: { accept: "application/json", "user-agent": "codered-engine/1.0" },
+        signal: AbortSignal.timeout(20_000),
+      });
+      if (!res.ok) continue;
+      const json = await res.json();
+      const rows = (json.items || [])
+        .filter((item) => item && item.type === "stream")
+        .slice(0, 12)
+        .map((item) => ({
+          views: Number(item.views) || 0,
+          ageDays: ageIn({ publishedTimeText: { simpleText: item.uploadedDate || "" } }),
+        }));
+      if (rows.some((row) => row.views > 0)) return rows;
+    } catch {
+      // one dead instance is not a reason to drop the topic
+    }
+  }
+  return null;
+}
+
 async function demandOf(topic) {
   if (demandCache.has(topic)) return demandCache.get(topic);
   const q = encodeURIComponent(topic);
@@ -250,14 +284,17 @@ async function demandOf(topic) {
     if (parsed.videos.some((v) => viewsIn(v) > 0)) break;
     if (!parsed.why) parsed.why = "NO_COUNTERS";
   }
-  const videos = parsed.videos;
-  if (!videos.some((v) => viewsIn(v) > 0)) {
-    answer.why = parsed.why || "NO_COUNTERS";
-    demandCache.set(topic, answer);
-    return answer;
+  let rows = parsed.videos.slice(0, 12).map((v) => ({ views: viewsIn(v), ageDays: ageIn(v) }));
+  if (!rows.some((row) => row.views > 0)) {
+    const piped = await pipedRows(topic);
+    if (!piped || !piped.some((row) => row.views > 0)) {
+      answer.why = parsed.why || "NO_COUNTERS";
+      demandCache.set(topic, answer);
+      return answer;
+    }
+    rows = piped;
+    answer.source = "piped";
   }
-
-  const rows = videos.slice(0, 12).map((v) => ({ views: viewsIn(v), ageDays: ageIn(v) }));
   answer.topViews = rows[0]?.views || 0;
   answer.fresh72h = rows.filter((r) => r.ageDays <= 3).length;
   answer.freshViews = rows.filter((r) => r.ageDays <= 3).reduce((sum, r) => sum + r.views, 0);
