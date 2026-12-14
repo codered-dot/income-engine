@@ -20,6 +20,13 @@ const ORIGIN = SITE.origin;
 export const AUDIT_PATH_EN = "/audit";
 export const AUDIT_PATH_DE = "/audit/de";
 export const AUDIT_STRIPE_URL = "https://buy.stripe.com/dRm3cyb2a9skcP7dKg4ko1j";
+// The free check, and the one-page order. The free check is the first step for a
+// reader who is not ready to pay; it already sends the domain it just checked
+// back here as ?site=. The one-page order is the $80 gig. Both are live pages,
+// measured 14 Dec 2026.
+export const FREE_CHECK_URL = "https://freetools.codered-engine.workers.dev/score";
+export const ORDER_ONE_PAGE_URL =
+  "https://www.fiverr.com/codered_engine/audit-your-website-for-ai-search-and-deliver-a-scored-report-in-24h";
 // The day this page was written. The sitemap dates it with this value.
 export const AUDIT_DATE = "2026-12-14";
 
@@ -169,6 +176,7 @@ const EN = {
   buyNote: `One site, up to 10 pages. Card payment. The report is emailed within 24 hours of your site being reachable. <a href="${HOW_PATH_EN}/">How it works, in six steps</a>.`,
   preBuyLink: `<a href="${WHAT_YOU_GET_PATH_EN}/">See every part of the deliverable, with the real files</a>`,
   preBuyNote: "The PDF sections, the llms.txt excerpt with its byte size, the robots.txt lines and the fix order. No email needed.",
+  altOffer: `<p class="buy-note">Not ready to pay? <a href="${FREE_CHECK_URL}" rel="noopener">Check one page free first</a>: a score out of 100 and one line of evidence per check, no account, no email. If you only need one page audited, that order is <strong>$80</strong> on <a href="${ORDER_ONE_PAGE_URL}" rel="noopener">Fiverr</a>: eleven checks, the evidence, the fix list, 24 hours.</p>`,
   checksHeading: "The eleven checks, and what each one proves",
   checksNote: `The points are the most a check can earn. Together they make 100. Every finding in the report names the check, its points, the raw value and the URL it came from.`,
   checksHead: ["Check", "Points", "What it proves"],
@@ -216,6 +224,7 @@ const DE = {
   buyNote: `Eine Website, bis zu 10 Seiten. Zahlung per Karte. Den Bericht bekommen Sie innerhalb von 24 Stunden, sobald Ihre Website erreichbar ist. <a href="${HOW_PATH_EN}/" lang="en" hreflang="en">So funktioniert es, in sechs Schritten</a>.`,
   preBuyLink: `<a href="${WHAT_YOU_GET_PATH_DE}/">Sehen Sie jedes Stück der Leistung, mit den echten Dateien</a>`,
   preBuyNote: "Die Abschnitte des PDF, die llms.txt mit ihrer Byte-Größe, die robots.txt-Zeilen und die Reihenfolge der Korrekturen. Ohne E-Mail.",
+  altOffer: `<p class="buy-note">Noch nicht bereit zu zahlen? <a href="${FREE_CHECK_URL}" rel="noopener" lang="en" hreflang="en">Prüfen Sie eine Seite zuerst kostenlos</a>: eine Punktzahl von 100 und eine Zeile Beleg pro Prüfung, ohne Konto, ohne E-Mail. Wenn Sie nur eine Seite brauchen, kostet diese Bestellung <strong>80 US-Dollar</strong> auf <a href="${ORDER_ONE_PAGE_URL}" rel="noopener">Fiverr</a>: elf Prüfungen, die Belege, die Korrekturliste, 24 Stunden.</p>`,
   checksHeading: "Die elf Prüfungen und was jede beweist",
   checksNote: `Die Punkte sind das Maximum, das eine Prüfung einbringen kann. Zusammen sind es 100. Jeder Befund im Bericht nennt die Prüfung, ihre Punkte, den Rohwert und die URL, von der er kommt.`,
   checksHead: ["Prüfung", "Punkte", "Was sie beweist"],
@@ -338,6 +347,7 @@ ${siteLine}<a href="${buyHref}" rel="noopener">${copy.buyLabel}</a>
 <span class="amount">${copy.priceLabel}<small>${copy.priceNote}</small></span>
 </div>
 <p class="buy-note">${copy.buyNote}</p>
+${copy.altOffer}
 <h2>${copy.checksHeading}</h2>
 <p>${copy.checksNote}</p>
 <table class="checks">
