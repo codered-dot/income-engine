@@ -118,7 +118,7 @@ jobs:
           SHA=$(node -e "console.log(require('$DIR/short/render-report.json').sha256)")
           echo "short sha256 $SHA"
           node loop/gate.mjs "$DIR" "http://127.0.0.1:8899/short/short.mp4" "$SHA" 27
-          node loop/publish.mjs
+          node loop/publish.mjs | tee "$RUNNER_TEMP/publish-short.json"
 
       - name: gate and publish the long
         if: steps.make.outputs.longOk == '1'
@@ -134,10 +134,11 @@ jobs:
           SHA=$(node -e "console.log(require('$DIR/long/render-report.json').sha256)")
           echo "long sha256 $SHA"
           node loop/gate.mjs "$DIR" "http://127.0.0.1:8899/long/long.mp4" "$SHA" 27
-          node loop/publish.mjs
+          node loop/publish.mjs | tee "$RUNNER_TEMP/publish-long.json"
 
       - name: keep the ledgers and the report
         if: always()
+        continue-on-error: true
         run: |
           mkdir -p loop
           if [ -f "$RUNNER_TEMP/engine/engine-out.json" ]; then
@@ -150,7 +151,9 @@ jobs:
           git config user.email "engine@users.noreply.github.com"
           git add loop/queue.json loop/ledger.json loop/platforms.json loop/clips.json loop/topics.json loop/last-engine.json loop/last-preflight.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "engine: episode run $(date -u +%FT%TZ)"
-          git push || echo "push skipped: nothing to keep"
+          # A commit that lands first must not lose this run's ledger rows.
+          git pull --rebase --autostash origin main || true
+          git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice: rows stay in the artifact"
 
       - name: keep the render report
         if: always()
@@ -159,5 +162,8 @@ jobs:
           name: episode-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/engine/engine-out.json
+            ${{ runner.temp }}/preflight.json
+            ${{ runner.temp }}/publish-short.json
+            ${{ runner.temp }}/publish-long.json
             ${{ runner.temp }}/engine/episode
           if-no-files-found: warn
