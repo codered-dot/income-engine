@@ -2,45 +2,33 @@ TAP version 13
 # Subtest: mp4Duration reads the header without ffprobe
 ok 1 - mp4Duration reads the header without ffprobe
   ---
-  duration_ms: 4.7809
+  duration_ms: 3.944605
   type: 'test'
   ...
 # Subtest: the Short and the Long are found by name, and by length when unnamed
 ok 2 - the Short and the Long are found by name, and by length when unnamed
   ---
-  duration_ms: 4.159458
+  duration_ms: 2.934445
   type: 'test'
   ...
 # Subtest: seo.json gives both formats their own title, and the Short keeps \#Shorts
 ok 3 - seo.json gives both formats their own title, and the Short keeps \#Shorts
   ---
-  duration_ms: 0.729495
+  duration_ms: 0.702658
   type: 'test'
   ...
 # Subtest: the browser layer closes the banner, uses the hidden input, ticks both boxes and reads the address
-not ok 4 - the browser layer closes the banner, uses the hidden input, ticks both boxes and reads the address
+ok 4 - the browser layer closes the banner, uses the hidden input, ticks both boxes and reads the address
   ---
-  duration_ms: 3376.618006
+  duration_ms: 1668.505088
   type: 'test'
-  location: '/home/runner/work/income-engine/income-engine/test/broadcast.test.mjs:125:1'
-  failureType: 'testCodeFailure'
-  error: 'the file bytes reached the form (got 93)'
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    TestContext.<anonymous> (file:///home/runner/work/income-engine/income-engine/test/broadcast.test.mjs:155:10)
-    async Test.run (node:internal/test_runner/test:1054:7)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 1..4
 # tests 4
 # suites 0
-# pass 3
-# fail 1
+# pass 4
+# fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 3451.881021
+# duration_ms 1734.0459
