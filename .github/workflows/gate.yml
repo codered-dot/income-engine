@@ -1,0 +1,125 @@
+name: gate and publish
+
+# One episode in, one unlisted upload out. No human step.
+# The gate refuses a missing or unclear licence and a hash mismatch.
+# It shares the publish-loop concurrency group with loop.yml, so the cron loop
+# and this run can never upload at the same time.
+
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: "Episode folder, e.g. formats/episodes/xv-2026-12-13-cheetah-vs-leopard"
+        required: true
+        type: string
+      asset_url:
+        description: "Shorts cut URL (never the episode master)"
+        required: true
+        type: string
+      sha256:
+        description: "Expected sha256 of the asset"
+        required: true
+        type: string
+      category_id:
+        description: "YouTube category id (15 = Animals)"
+        required: false
+        default: "15"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-loop
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Gate the episode
+        run: node loop/gate.mjs "${{ inputs.episode }}" "${{ inputs.asset_url }}" "${{ inputs.sha256 }}" "${{ inputs.category_id }}"
+
+      - name: Commit the queue
+        run: |
+          git config user.name "codered-loop"
+          git config user.email "codered-loop@users.noreply.github.com"
+          git add loop/queue.json
+          if git diff --staged --quiet; then
+            echo "queue unchanged"
+          else
+            git commit -m "loop: enqueue gated episode"
+            git push
+          fi
+
+      - name: Publish one item
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          LOOP_PLATFORMS: youtube
+          LOOP_MAX_UPLOADS: "1"
+          LOOP_DRY_RUN: "0"
+        run: node loop/publish.mjs
+
+      - name: Commit the ledger
+        if: always()
+        run: |
+          git config user.name "codered-loop"
+          git config user.email "codered-loop@users.noreply.github.com"
+          git add loop/ledger.json
+          if git diff --staged --quiet; then
+            echo "ledger unchanged"
+          else
+            git commit -m "loop: ledger update"
+            git push
+          fi
+
+      - name: Find the new ledger row
+        id: row
+        env:
+          EXPECTED_SHA: ${{ inputs.sha256 }}
+        run: |
+          node -e '
+          const fs = require("node:fs");
+          const ledger = JSON.parse(fs.readFileSync("loop/ledger.json", "utf8"));
+          const rows = (ledger.records || []).filter(
+            (r) => r.sha256 === process.env.EXPECTED_SHA && r.ok && !r.dryRun && r.id && r.id !== "DRY_RUN",
+          );
+          if (!rows.length) {
+            console.error("NO_LEDGER_ROW: nothing was uploaded");
+            process.exit(1);
+          }
+          const id = rows[rows.length - 1].id;
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, "video_id=" + id + "\n");
+          console.log("video_id=" + id);
+          '
+
+      - name: Read the video back
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: node loop/readback.mjs "${{ steps.row.outputs.video_id }}"
+
+      - name: Commit the readback
+        if: always()
+        run: |
+          git config user.name "codered-loop"
+          git config user.email "codered-loop@users.noreply.github.com"
+          git add loop/readback.json
+          if git diff --staged --quiet; then
+            echo "readback unchanged"
+          else
+            git commit -m "loop: readback update"
+            git push
+          fi

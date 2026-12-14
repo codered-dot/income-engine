@@ -11,6 +11,19 @@ Work is global. Any market in the world is open: North America, Europe, the UK, 
 
 The Iranian / Persian-speaking market stays out of scope unless the owner says otherwise. It is never assumed, never a default and never a test.
 
+## Publish rule (hard, set by the owner 2026-12-14)
+
+The owner has said he will give no further approvals. A publish gate must never wait on a human again.
+
+- An episode publishes itself when three things hold: the licence is complete and clear, the asset sha256 matches the expected value, and the credit block has every clip, every author, every licence and every source link. `loop/gate.mjs` checks all three.
+- The upload is always unlisted. Never public, never private, never scheduled.
+- One upload only. The Shorts cut, or the episode master, never both on one channel.
+- Title, description and tags come from `description.txt` word for word. Category, language and "made for kids: no" come from the episode folder.
+- Every successful upload writes a hash row to `loop/ledger.json` with platform, video id and time, and is read back through the platform API.
+- Attribution is never abridged. A ShareAlike line stays exactly as written.
+- Only a missing or unclear licence stops the gate. That is the one case that goes to the human.
+- A published video is never deleted, replaced or re-uploaded.
+
 ## State schema
 
 ```json
@@ -42,9 +55,10 @@ Every task output must pass: a named buyer segment in a named market, a specific
 ## Escalate to the human when
 
 - a platform needs signup or identity verification
-- something must be published under their name
 - money must be spent
 - a decision is theirs: name, price, audience, tone
 - a payment rail must be opened so a buyer can pay
 
 Escalating means a short text to them with the one thing needed, not a stalled loop.
+
+Publishing is no longer on this list: see the publish rule above.
