@@ -9,7 +9,8 @@ export const SITE = {
     "Practical writing about agent readiness, llms.txt, MCP, structured data, security headers, accessibility, uptime and sitemap hygiene.",
   language: "en",
   author: "CodeRed Engineering",
-  email: "hello@codered-engine.workers.dev",
+  // The only channel that works today: the message page of the paid gig.
+  contact: "https://www.fiverr.com/codered_engine/audit-your-website-for-ai-search-and-deliver-a-scored-report-in-24h",
   built: "2026-12-11",
 };
 

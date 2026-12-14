@@ -123,9 +123,12 @@ for (const article of ARTICLES) {
   const product = PRODUCT_BY_KEY[article.product];
   check(Boolean(product), `${label}: unknown product key ${article.product}`);
   if (product) {
-    const urls = [product.url, product.urlDe].filter(Boolean);
+    // The old tool hosts are gone. The static page that replaced the tool counts
+    // as its product page, so the check follows the live destination.
+    const staticPaths = { "freetools-llms-txt-checker": ["/llms-txt-checker/"] }[article.product] || [];
+    const urls = [product.url, product.urlDe, ...staticPaths].filter(Boolean);
     check(
-      hrefs.some((href) => urls.includes(href)),
+      hrefs.some((href) => urls.includes(href.split("#")[0])),
       `${label}: does not link the product page for ${product.name}`,
     );
   }

@@ -65,10 +65,10 @@ That is the pair worth running on every deploy: one tool for the file, one for t
 
 ## How to do it with the llms.txt checker
 
-1. Open the [llms.txt checker](https://freetools.codered-engine.workers.dev/tools/llms-txt-checker).
-2. Enter the site root, not the file path. The tool fetches `/llms.txt` itself, so it tests the URL a client will try.
-3. Read the three results in order: status and content type, then structure, then links. Stop at the first failure and fix it before you read the rest.
-4. Fix a missing file with the [llms.txt generator](https://tools.codered-engine.workers.dev/llms-txt-generator), then check again on the live URL, not on a local copy.
+1. Open the [llms.txt checker](/llms-txt-checker/), or open `https://your-site/llms.txt` in a browser tab and copy the text.
+2. Paste the text into the box. The check runs in your browser: nothing is sent anywhere, and no account is needed. The optional site field only fills in the next step.
+3. Read the seven results in order: the H1, the summary, the H2 sections, the links, absolute URLs, duplicates, and the line endings. Stop at the first failure and fix it before you read the rest.
+4. Build a missing file with the [llms.txt guide](/llms-txt-guide/), then check the live URL, not a local copy.
 5. Put the same check in the deploy script. A file that is checked by hand is checked once; a file that is checked on deploy stays correct.
 
 The checker is free and needs no account. If you want the file written for you, with the rest of the site measured at the same time, the [$149 audit](/audit) includes a finished `llms.txt` and the exact `robots.txt` lines next to the eleven checks. The offer sits at the end of this page, with the price and the delivery time.

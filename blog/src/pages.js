@@ -906,7 +906,7 @@ Disallow: /health
 # What may be quoted: the articles and their code examples, with the credit line
 # "CodeRed Engineering, ${ORIGIN}".
 # Quote the text as written. A shortened quote must not change a technical claim.
-# Corrections: ${SITE.email}
+# Corrections: open ${SITE.contact} and send a message there.
 # What these pages are not: a replacement for a full audit. The paid checks run
 # the same tests over many URLs, on a schedule.
 `;

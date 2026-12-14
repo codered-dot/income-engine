@@ -189,7 +189,7 @@ const T = {
     ],
     removal:
       "These are public, non-client checks. If a site owner asks us to remove a page, we remove it.",
-    contact: "Write to",
+    contact: "Write through the Fiverr message page",
     faqH2: "Questions about these pages",
     runH2: "The run, in facts",
     facts: {
@@ -309,7 +309,7 @@ const T = {
     ],
     removal:
       "Das sind öffentliche Prüfungen ohne Kundenauftrag. Bittet ein Website-Betreiber um Entfernung, nehmen wir die Seite heraus.",
-    contact: "Schreiben Sie an",
+    contact: "Schreiben Sie über die Nachrichten-Seite bei Fiverr",
     faqH2: "Fragen zu diesen Seiten",
     runH2: "Der Lauf, in Fakten",
     facts: {
@@ -521,7 +521,7 @@ function evidenceRows(check, lang) {
 }
 
 function removalLine(copy) {
-  return `<p class="case-note">${copy.removal} ${copy.contact} <a href="mailto:${SITE.email}">${SITE.email}</a>.</p>`;
+  return `<p class="case-note">${copy.removal} <a href="${SITE.contact}" rel="noopener">${copy.contact}</a>.</p>`;
 }
 
 function faqBlock(pairs, copy, headingId) {
