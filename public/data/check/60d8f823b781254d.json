@@ -1,0 +1,45 @@
+{
+  "url": "https://blog.codered-engine.workers.dev/ai-readiness",
+  "hash": "60d8f823b781254d",
+  "checkedAt": "2026-12-14T02:01:41.039Z",
+  "score": 50,
+  "grade": "D",
+  "checks": [
+    {
+      "id": "llms",
+      "name": "llms.txt",
+      "status": "fail",
+      "points": 0,
+      "detail": "HTTP 404"
+    },
+    {
+      "id": "robots",
+      "name": "robots.txt for AI crawlers",
+      "status": "fail",
+      "points": 0,
+      "detail": "HTTP 404"
+    },
+    {
+      "id": "headers",
+      "name": "security headers",
+      "status": "pass",
+      "points": 20,
+      "detail": "6 of 6 present"
+    },
+    {
+      "id": "jsonld",
+      "name": "structured data (JSON-LD)",
+      "status": "pass",
+      "points": 20,
+      "detail": "1 block(s)"
+    },
+    {
+      "id": "sitemap",
+      "name": "sitemap",
+      "status": "warn",
+      "points": 10,
+      "detail": "HTTP 404"
+    }
+  ],
+  "error": null
+}
