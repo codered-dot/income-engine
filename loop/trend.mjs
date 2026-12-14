@@ -1,71 +1,158 @@
 /**
- * Trend scout. One real trend of the day, with its evidence URL and the date.
+ * Trend scout: the filmable subject that the most people looked up yesterday.
  *
- * Source: Wikimedia pageviews, top articles for the latest day that answers
- * (no key, no spend). The evidence link shows the rank and the count that the
- * choice was made from.
+ * Source: Wikimedia pageviews (no key, no spend). That same API serves the
+ * evidence, so the link shows the number the choice was made from.
  *
- *   node loop/trend.mjs [--limit 8] [--date 2026-12-12]
+ *   1. find the newest day that answers (pageview data lands about a day late)
+ *   2. read the views of every filmable subject's Wikipedia article that day
+ *   3. keep only subjects with never-used, licence-clear footage available
+ *   4. print the strongest ones, with the evidence URL and the date checked
  *
- * Prints a ranked list. It does not pick: the engine checks which one it can
- * actually source footage for, and marks an evergreen fallback as such.
+ *   node loop/trend.mjs [--limit 4] [--date 2026-12-13] [--need 4] [--probe 8]
+ *
+ * The engine tries these first, so a real trend with footage beats an evergreen
+ * subject. Evergreen is the fallback, used only when the list comes back empty.
+ * A candidate carries topic, views, rank, checkedOn and evidenceUrl; the engine
+ * writes evidenceUrl and checkedOn into the episode file.
+ *
+ * Exit 0 with an empty candidate list when no subject has a trend number today:
+ * the engine then uses evergreen, and says so.
  */
-const UA = "CodeRed-Engine/1.0 (trend scout; contact: codered-dot on GitHub)";
+import { execFileSync } from "node:child_process";
+import { join } from "node:path";
+
+const UA = "CodeRedEngine/1.0 (https://github.com/codered-dot/income-engine; codered-dot) trend";
+const here = new URL(".", import.meta.url).pathname;
 
 const arg = (name, fallback = "") => {
   const i = process.argv.indexOf(`--${name}`);
-  return i > -1 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
+  return i > -1 && process.argv[i + 1] && !process.argv[i + 1].startsWith("--") ? process.argv[i + 1] : fallback;
 };
 
-const limit = Number(arg("limit", "8")) || 8;
+// The engine tries at most four candidates, so four is all it needs.
+const limit = Math.min(Number(arg("limit", "4")) || 4, 4);
+const need = Number(arg("need", "4")) || 4;
+const probeCap = Number(arg("probe", "8")) || 8;
 const wanted = arg("date");
 
-const SKIP = [
-  "Main_Page", "Special:", "Wikipedia:", "Portal:", "Help:", "File:", "Template:",
-  "Category:", "Talk:", "List_of_", "Deaths_in_", "disambiguation", "Wikimedia",
-  "COVID-19_pandemic", "Russian_invasion_of_Ukraine",
-];
+// The same forty subjects the engine can film. Each one is also a search term,
+// so the engine can look for footage of it by name.
+const SUBJECTS = (
+  "octopus|volcano|lighthouse|glacier|coral reef|sand dune|cave|aurora|waterfall|desert|" +
+  "beehive|iceberg|tornado|geyser|penguin|hummingbird|bamboo|mangrove|salt flat|canyon|" +
+  "fjord|lightning|hot spring|tide pool|seaweed|seahorse|jellyfish|sea turtle|starfish|crab|" +
+  "mushroom|moss|fern|baobab|windmill|canal|bridge|harbour|rice terrace|cactus"
+).split("|");
 
-// Pageview data lands about a day late, so walk back until a day answers.
+const articleOf = (topic) =>
+  topic.split(" ").map((w, i) => (i === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w)).join("_");
+
+// --- 1. the day that answers ------------------------------------------------
 let day = "";
-let url = "";
-let articles = [];
+let dayUrl = "";
 for (let back = 1; back <= 5; back += 1) {
   const candidate = wanted || new Date(Date.now() - back * 86400000).toISOString().slice(0, 10);
   const [year, month, date] = candidate.split("-");
   const attempt = `https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/${year}/${month}/${date}`;
-  const res = await fetch(attempt, { headers: { "user-agent": UA } });
-  if (!res.ok) continue;
-  const json = await res.json();
-  const found = json.items?.[0]?.articles || [];
-  if (!found.length) continue;
+  let res = null;
+  try {
+    res = await fetch(attempt, { headers: { "user-agent": UA } });
+  } catch {
+    res = null;
+  }
+  if (!res || !res.ok) continue;
+  const json = await res.json().catch(() => ({}));
+  if (!json.items?.[0]?.articles?.length) continue;
   day = candidate;
-  url = attempt;
-  articles = found;
+  dayUrl = attempt;
   break;
 }
 
-if (!articles.length) {
-  console.log(JSON.stringify({ error: "no pageview day answered", tried: 5 }, null, 2));
-  process.exit(1);
+if (!day) {
+  console.log(JSON.stringify({
+    day: "",
+    url: "",
+    candidates: [],
+    note: "no pageview day answered; the engine uses an evergreen subject",
+  }, null, 2));
+  process.exit(0);
 }
+
+// --- 2. views per filmable subject ------------------------------------------
+const [y, m, d] = day.split("-");
+const stamp = `${y}${m}${d}`;
+
+async function viewsOf(topic) {
+  const article = articleOf(topic);
+  const url = `https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/${encodeURIComponent(article)}/daily/${stamp}/${stamp}`;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const res = await fetch(url, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(20_000) });
+      if (res.status === 404) return null;
+      if (!res.ok) continue;
+      const json = await res.json();
+      const views = (json.items || []).reduce((sum, item) => sum + Number(item.views || 0), 0);
+      if (!views) return null;
+      return { topic, views, checkedOn: day, evidenceUrl: url, articleUrl: `https://en.wikipedia.org/wiki/${encodeURIComponent(article)}` };
+    } catch {
+      // one slow answer is not a reason to drop the day
+    }
+  }
+  return null;
+}
+
+const ranked = [];
+for (let i = 0; i < SUBJECTS.length; i += 8) {
+  const batch = SUBJECTS.slice(i, i + 8);
+  const answers = await Promise.all(batch.map((topic) => viewsOf(topic)));
+  for (const answer of answers) if (answer) ranked.push(answer);
+}
+ranked.sort((a, b) => b.views - a.views);
+console.error(`[trend] ${day}: ${ranked.length} filmable subjects had views, top ${ranked[0]?.topic || "none"} ${ranked[0]?.views || 0}`);
+
+// --- 3. licence-clear footage, and never a subject already used --------------
+const run = (script, args) => {
+  try {
+    const stdout = execFileSync(process.execPath, [join(here, script), ...args], {
+      encoding: "utf8",
+      env: process.env,
+      maxBuffer: 32 * 1024 * 1024,
+    });
+    return { code: 0, json: JSON.parse(stdout) };
+  } catch (err) {
+    let json = null;
+    try {
+      json = JSON.parse(String(err.stdout || ""));
+    } catch {
+      json = { raw: String(err.stdout || err.message || "").slice(0, 300) };
+    }
+    return { code: err.status ?? 1, json };
+  }
+};
 
 const candidates = [];
-for (const article of articles) {
-  const name = String(article.article || "");
-  if (SKIP.some((s) => name.includes(s))) continue;
-  if (name.includes("_(") || name.length < 3) continue;
-  const topic = name.replace(/_/g, " ").trim();
-  if (!/^[A-Z][A-Za-z .'-]+$/.test(topic)) continue;
-  candidates.push({
-    topic,
-    views: article.views,
-    rank: article.rank,
-    checkedOn: day,
-    evidenceUrl: url,
-    articleUrl: `https://en.wikipedia.org/wiki/${encodeURIComponent(name)}`,
-  });
+const skipped = [];
+for (const entry of ranked.slice(0, probeCap)) {
   if (candidates.length >= limit) break;
+  const topicOk = run("topic-ledger.mjs", ["check", "--key", entry.topic]);
+  if (topicOk.code !== 0) {
+    skipped.push({ topic: entry.topic, why: topicOk.json.reason || "TOPIC_REFUSED" });
+    continue;
+  }
+  const supply = run("intake.mjs", ["--topic", entry.topic, "--terms", entry.topic, "--count", "--need", String(need)]);
+  if (supply.code !== 0) {
+    skipped.push({ topic: entry.topic, why: "NOT_FILMABLE", fresh: supply.json.fresh ?? 0 });
+    continue;
+  }
+  candidates.push({ ...entry, rank: candidates.length + 1, fresh: supply.json.fresh });
 }
 
-console.log(JSON.stringify({ day, url, candidates }, null, 2));
+console.log(JSON.stringify({
+  day,
+  url: dayUrl,
+  source: "wikimedia pageviews, per article, daily",
+  candidates,
+  skipped,
+  note: candidates.length ? "" : "no filmable subject had a trend number; the engine uses evergreen",
+}, null, 2));
