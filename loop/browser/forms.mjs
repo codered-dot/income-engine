@@ -93,7 +93,8 @@ export async function fillText(page, names, value, { timeout = 20_000 } = {}) {
 
 /**
  * Attach the file. A drop zone often hides its input, so a hidden input is used
- * on purpose: it is the input the page itself uses.
+ * on purpose: it is the input the page itself uses. The input must then hold the
+ * file: a click that opens a picker and takes nothing is not an upload.
  */
 export async function attach(page, filePath, { timeout = 30_000, selectors = [] } = {}) {
   const deadline = Date.now() + timeout;
@@ -109,7 +110,9 @@ export async function attach(page, filePath, { timeout = 30_000, selectors = [] 
           .setInputFiles(filePath, { timeout: 10_000 })
           .then(() => true)
           .catch(() => false);
-        if (took) return selector;
+        if (!took) continue;
+        const held = await input.evaluate((element) => (element.files ? element.files.length : 0)).catch(() => 0);
+        if (held > 0) return { selector, files: held };
       }
     }
     await page.waitForTimeout(700);
