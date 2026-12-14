@@ -1,0 +1,148 @@
+name: broadcast
+
+# One episode, ten links. This is the publisher: it takes the folder the video
+# engine made, sends the Short and the Long to YouTube, Rumble, Dailymotion,
+# TikTok and Odysee, reads back every live address, and writes the report.
+#
+# It runs by itself twice a day, at 06:00 and 18:00 UTC, and each run waits its
+# own random 0-50 minutes. A fixed every-20-minutes upload pattern looks like
+# spam, so the old cadence is gone.
+#
+# A missing folder or a missing secret is reported and nothing is uploaded.
+
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: "episode folder (empty = the newest unpublished one)"
+        default: ""
+      allow_long_under_8:
+        description: "allow a Long under 8 minutes (handover episode only)"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "0 6 * * *"
+    - cron: "0 18 * * *"
+
+permissions:
+  contents: write
+
+concurrency: broadcast
+
+jobs:
+  broadcast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: install the browser
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: wait a random 0-50 minutes
+        # Only a scheduled run waits. A hand-run starts at once.
+        if: github.event_name == 'schedule'
+        run: |
+          DELAY=$((RANDOM % 51))
+          echo "this run starts $DELAY minutes after the hour"
+          sleep $((DELAY * 60))
+
+      - name: check the secrets by name, never by value
+        env:
+          RUMBLE_COOKIES: ${{ secrets.RUMBLE_COOKIES }}
+          DAILYMOTION_COOKIES: ${{ secrets.DAILYMOTION_COOKIES }}
+          TIKTOK_COOKIES: ${{ secrets.TIKTOK_COOKIES }}
+          ODYSEE_COOKIES: ${{ secrets.ODYSEE_COOKIES }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          for NAME in RUMBLE_COOKIES DAILYMOTION_COOKIES TIKTOK_COOKIES ODYSEE_COOKIES \
+                      YOUTUBE_CLIENT_ID YOUTUBE_CLIENT_SECRET YOUTUBE_REFRESH_TOKEN; do
+            VALUE="${!NAME}"
+            if [ -z "$VALUE" ]; then
+              echo "MISSING $NAME"
+            else
+              echo "SET $NAME (${#VALUE} characters)"
+            fi
+          done
+
+      - name: test the browser layer on a local form
+        run: node --test "test/broadcast.test.mjs"
+
+      - name: broadcast the episode
+        id: run
+        env:
+          RUMBLE_COOKIES: ${{ secrets.RUMBLE_COOKIES }}
+          DAILYMOTION_COOKIES: ${{ secrets.DAILYMOTION_COOKIES }}
+          TIKTOK_COOKIES: ${{ secrets.TIKTOK_COOKIES }}
+          ODYSEE_COOKIES: ${{ secrets.ODYSEE_COOKIES }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          BROADCAST_SHOTS: ${{ runner.temp }}/shots
+          EPISODE: ${{ inputs.episode }}
+          ALLOW_LONG_UNDER_8: ${{ inputs.allow_long_under_8 }}
+        run: |
+          set +e
+          ARGS=""
+          if [ -n "$EPISODE" ]; then ARGS="--episode $EPISODE"; else ARGS="--latest"; fi
+          if [ "$ALLOW_LONG_UNDER_8" = "true" ]; then ARGS="$ARGS --allow-long-under-8"; fi
+          node loop/broadcast.mjs $ARGS
+          CODE=$?
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "broadcast exit $CODE"
+          exit 0
+
+      - name: put the ten links on the run page
+        if: always()
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = "loop/last-broadcast.json";
+            let text = "## broadcast: no report was written\n";
+            if (fs.existsSync(path)) {
+              const r = JSON.parse(fs.readFileSync(path, "utf8"));
+              const lines = [`## broadcast ${r.episode}`, "", "| platform | kind | state | url |", "| --- | --- | --- | --- |"];
+              for (const row of r.rows || []) {
+                lines.push(`| ${row.platform} | ${row.kind} | ${row.ok ? (row.state || row.skipped || "ok") : (row.reason || "failed")} | ${row.url || row.detail || row.skipped || ""} |`);
+              }
+              for (const w of r.warnings || []) lines.push(`- warning: ${w}`);
+              text = lines.join("\n") + "\n";
+            }
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
+          '
+
+      - name: keep the ledger, the report and the pictures
+        if: always()
+        continue-on-error: true
+        run: |
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/reports 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "broadcast: $(date -u +%FT%TZ)"
+          git pull --rebase --autostash origin main || true
+          git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice: the rows stay in the artifact"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: broadcast-${{ github.run_id }}
+          path: |
+            loop/last-broadcast.json
+            loop/reports
+            ${{ runner.temp }}/shots
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: fail when a platform refused
+        if: always() && steps.run.outputs.code != '0' && steps.run.outputs.code != ''
+        run: exit 1
