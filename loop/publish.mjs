@@ -192,6 +192,22 @@ for (const item of queue.items || []) {
       continue;
     }
     if (alreadyPublished(file.sha256, platform)) { report.push({ item: item.id, platform, skipped: "ALREADY_PUBLISHED" }); continue; }
+    // Two uploads a day, and that is a hard ceiling, not a hope. The rail was
+    // meant to publish at 06:00 and 18:00 UTC; a third episode still went out at
+    // 15:13 because a second run in the same window did not look at the ledger.
+    // A burst of uploads is what a spam filter notices first, so the count is
+    // read from the ledger before anything is uploaded.
+    // Counted by calendar day in UTC, not by a rolling 24 hours: a rolling
+    // window would block the evening upload whenever the morning one plus the
+    // random start delay pushed the previous evening's upload inside it.
+    const cap = Number(process.env.LOOP_MAX_PER_DAY || 2) || 2;
+    const today = new Date().toISOString().slice(0, 10);
+    const todayCount = (ledger.records || []).filter((row) => row.ok && row.platform === platform
+      && String(row.at || "").slice(0, 10) === today).length;
+    if (todayCount >= cap) {
+      report.push({ item: item.id, platform, skipped: "DAILY_CAP_REACHED", uploadsToday: todayCount, cap });
+      continue;
+    }
     // Same subject twice is a duplicate to a viewer even when the bytes differ.
     // The beehive episode went out twice today because a crash after the upload
     // looked like a failure, and a second Short on one subject is exactly the
