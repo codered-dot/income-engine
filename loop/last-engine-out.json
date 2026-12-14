@@ -1,25 +1,14 @@
 {
-  "ok": true,
-  "episodeId": "2026-12-14-waterfall",
-  "episodeDir": "/home/runner/work/_temp/engine/episode/2026-12-14-waterfall",
-  "subject": {
-    "kind": "evergreen",
-    "topic": "waterfall",
-    "terms": [
-      "waterfall"
-    ],
-    "trend": null,
-    "supply": {
-      "topic": "waterfall",
-      "terms": [
-        "waterfall"
-      ],
-      "candidates": 45,
-      "eligible": 14,
-      "fresh": 14,
-      "bySource": {
-        "wikimedia-commons": 13,
-        "internet-archive": 1
+  "ok": false,
+  "step": "intake",
+  "detail": {
+    "need": 3,
+    "detail": {
+      "topic": "geyser",
+      "accepted": 1,
+      "need": 5,
+      "rejected": {
+        "UNDER_1080P_AFTER_DOWNLOAD": 5
       },
       "sources": [
         {
@@ -43,409 +32,34 @@
           "reason": "needs PEXELS_API_KEY"
         }
       ],
-      "sample": [
+      "clips": [
         {
-          "title": "Waterfall Bluff",
-          "source": "wikimedia-commons",
-          "licence": "cc by-sa 4.0",
-          "size": "1920x1080",
-          "seconds": 43.666666666666664
-        },
-        {
-          "title": "Krimmler Wasserfaelle Waterfall in Austria Biggest from Europe 380m at the top",
-          "source": "wikimedia-commons",
-          "licence": "cc by 3.0",
-          "size": "1920x1080",
-          "seconds": 97.666
-        },
-        {
-          "title": "Kaneyamanotaki Waterfall Movie",
-          "source": "wikimedia-commons",
-          "licence": "cc by-sa 4.0",
-          "size": "1920x1080",
-          "seconds": 30.338
-        },
-        {
-          "title": "Tresaith Waterfall",
-          "source": "wikimedia-commons",
-          "licence": "cc by-sa 4.0",
-          "size": "1920x1080",
-          "seconds": 6.8
-        },
-        {
-          "title": "BeltertuyukWaterfall SecondCascade 014 3698",
-          "source": "wikimedia-commons",
-          "licence": "cc by-sa 4.0",
-          "size": "1920x1080",
-          "seconds": 12.591666172421098
-        },
-        {
-          "title": "J2gala waterfall 2022",
-          "source": "wikimedia-commons",
-          "licence": "cc by-sa 4.0",
-          "size": "1920x1080",
-          "seconds": 20.083000000000002
+          "title": "Minute out In It: Replacing Boardwalks in Upper Geyser Basin (Yellowstone National Park, NPS video)",
+          "source": "internet-archive",
+          "author": "NPS / Jacob W. Frank",
+          "licence": "public domain",
+          "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+          "size": "0x0",
+          "seconds": 75.98,
+          "pageUrl": "https://archive.org/details/nps-video-yell-minute-out-in-it-replacing-boardwalks-in-upper-geyser-basin",
+          "localFile": "/home/runner/work/_temp/engine/clips/geyser/minute-out-in-it-replacing-boardwalks-in-0.mp4"
         }
       ]
     }
   },
-  "clips": [
-    {
-      "title": "Waterfall Bluff",
-      "author": "Soaring Heights Imagery",
-      "licence": "cc by-sa 4.0",
-      "pageUrl": "https://commons.wikimedia.org/wiki/File%3AWaterfall%20Bluff.ogv"
-    },
-    {
-      "title": "Krimmler Wasserfaelle Waterfall in Austria Biggest from Europe 380m at the top",
-      "author": "Erwin Lindsen",
-      "licence": "cc by 3.0",
-      "pageUrl": "https://commons.wikimedia.org/wiki/File%3AKrimmler%20Wasserfaelle%20Waterfall%20in%20Austria%20Biggest%20from%20Europe%20380m%20at%20the%20top.webm"
-    },
-    {
-      "title": "Kaneyamanotaki Waterfall Movie",
-      "author": "Osumi Akari",
-      "licence": "cc by-sa 4.0",
-      "pageUrl": "https://commons.wikimedia.org/wiki/File%3AKaneyamanotaki%20Waterfall%20Movie.webm"
-    },
-    {
-      "title": "Tresaith Waterfall",
-      "author": "Darren Wyn Rees",
-      "licence": "cc by-sa 4.0",
-      "pageUrl": "https://commons.wikimedia.org/wiki/File%3ATresaith%20Waterfall.ogv"
-    },
-    {
-      "title": "BeltertuyukWaterfall SecondCascade 014 3698",
-      "author": "Ludvig14",
-      "licence": "cc by-sa 4.0",
-      "pageUrl": "https://commons.wikimedia.org/wiki/File%3ABeltertuyukWaterfall%20SecondCascade%20014%203698.mpg"
-    }
-  ],
-  "formats": {
-    "short": {
-      "pass": "aac",
-      "render": {
-        "mode": "short",
-        "file": "/home/runner/work/_temp/engine/episode/2026-12-14-waterfall/short/short.mp4",
-        "at": "2026-12-14T09:50:51.797Z",
-        "seconds": 29.37,
-        "width": 1080,
-        "height": 1920,
-        "audio": "aac",
-        "bytes": 32403648,
-        "sha256": "2a47381c87a5874f07094716c41c2bc7f4019c7523b91ee70bdcf77492b6329b",
-        "hookSeconds": 1.5,
-        "captions": 7,
-        "segments": 7,
-        "timeline": [
-          {
-            "line": 0,
-            "caption": "A waterfall is any point in a",
-            "start": 1.5,
-            "seconds": 4.87
-          },
-          {
-            "line": 1,
-            "caption": "Waterfalls also occur where meltwater drops over",
-            "start": 6.37,
-            "seconds": 6.1
-          },
-          {
-            "line": 2,
-            "caption": "Waterfalls can be formed in several ways",
-            "start": 12.47,
-            "seconds": 2.83
-          },
-          {
-            "line": 3,
-            "caption": "Waterfalls have been studied for their impact",
-            "start": 15.3,
-            "seconds": 4.27
-          },
-          {
-            "line": 4,
-            "caption": "Humans have had a distinct relationship with",
-            "start": 19.57,
-            "seconds": 7.27
-          },
-          {
-            "line": 5,
-            "caption": "Worth a second look",
-            "start": 26.84,
-            "seconds": 2.53
-          }
-        ],
-        "pass": "aac",
-        "problems": []
-      },
-      "exitCode": 0,
-      "error": null
-    },
-    "long": {
-      "pass": "aac",
-      "render": {
-        "mode": "long",
-        "file": "/home/runner/work/_temp/engine/episode/2026-12-14-waterfall/long/long.mp4",
-        "at": "2026-12-14T09:54:20.214Z",
-        "seconds": 200.07,
-        "width": 1920,
-        "height": 1080,
-        "audio": "aac",
-        "bytes": 264875562,
-        "sha256": "b4053896065a14f37254ba61dc23721f50bbfc2fb7f8827ab06355b7e550bff8",
-        "hookSeconds": 0,
-        "captions": 33,
-        "segments": 33,
-        "timeline": [
-          {
-            "line": 0,
-            "caption": "Most people think they know Waterfall",
-            "start": 0,
-            "seconds": 4.37
-          },
-          {
-            "line": 1,
-            "caption": "A waterfall is any point in a",
-            "start": 4.37,
-            "seconds": 7.87
-          },
-          {
-            "line": 2,
-            "caption": "Waterfalls also occur where meltwater drops over",
-            "start": 12.24,
-            "seconds": 6.4
-          },
-          {
-            "line": 3,
-            "caption": "Waterfalls can be formed in several ways",
-            "start": 18.64,
-            "seconds": 5.8
-          },
-          {
-            "line": 4,
-            "caption": "Waterfalls have been studied for their impact",
-            "start": 24.44,
-            "seconds": 4.43
-          },
-          {
-            "line": 5,
-            "caption": "Humans have had a distinct relationship with",
-            "start": 28.87,
-            "seconds": 6.13
-          },
-          {
-            "line": 6,
-            "caption": "They can present formidable barriers to navigation",
-            "start": 35,
-            "seconds": 4.07
-          },
-          {
-            "line": 7,
-            "caption": "Since the 18th century, they have received",
-            "start": 39.07,
-            "seconds": 10.8
-          },
-          {
-            "line": 8,
-            "caption": "In 2000 Mabin specified that \"The horizontal",
-            "start": 49.87,
-            "seconds": 4.4
-          },
-          {
-            "line": 9,
-            "caption": "Some scholars have included rapids as a",
-            "start": 54.27,
-            "seconds": 3.5
-          },
-          {
-            "line": 10,
-            "caption": "What actually constitutes a waterfall continues to",
-            "start": 57.77,
-            "seconds": 3.53
-          },
-          {
-            "line": 11,
-            "caption": "Waterfalls are sometimes interchangeably referred to as",
-            "start": 61.3,
-            "seconds": 12.43
-          },
-          {
-            "line": 12,
-            "caption": "A plunge pool is a type of",
-            "start": 73.73,
-            "seconds": 4.57
-          },
-          {
-            "line": 13,
-            "caption": "A waterfall may also be referred to",
-            "start": 78.3,
-            "seconds": 4.13
-          },
-          {
-            "line": 14,
-            "caption": "A river sometimes flows over a large",
-            "start": 82.43,
-            "seconds": 5.63
-          },
-          {
-            "line": 15,
-            "caption": "Waterfalls can occur along the edge of",
-            "start": 88.06,
-            "seconds": 8.43
-          },
-          {
-            "line": 16,
-            "caption": "The large waterfalls in Yosemite Valley are",
-            "start": 96.49,
-            "seconds": 6.23
-          },
-          {
-            "line": 17,
-            "caption": "Another reason hanging valleys may form is",
-            "start": 102.72,
-            "seconds": 6.3
-          },
-          {
-            "line": 18,
-            "caption": "When warm and cold water meets by",
-            "start": 109.02,
-            "seconds": 5.8
-          },
-          {
-            "line": 19,
-            "caption": "A waterfall is usually defined as being",
-            "start": 114.82,
-            "seconds": 5.23
-          },
-          {
-            "line": 20,
-            "caption": "Mill Pond Falls, in Newington, Connecticut, 12",
-            "start": 120.05,
-            "seconds": 7.63
-          },
-          {
-            "line": 21,
-            "caption": "Some sources use a minimum height of",
-            "start": 127.68,
-            "seconds": 4.1
-          },
-          {
-            "line": 22,
-            "caption": "A glossary of waterfall terms was published",
-            "start": 131.78,
-            "seconds": 4.83
-          },
-          {
-            "line": 23,
-            "caption": "As the watercourse increases its velocity at",
-            "start": 136.61,
-            "seconds": 4.4
-          },
-          {
-            "line": 24,
-            "caption": "Hydraulic jets and hydraulic jumps at the",
-            "start": 141.01,
-            "seconds": 9.53
-          },
-          {
-            "line": 25,
-            "caption": "Horseshoe-shaped falls focus the erosion to a",
-            "start": 150.54,
-            "seconds": 5.6
-          },
-          {
-            "line": 26,
-            "caption": "A process known as \"potholing\" involves local",
-            "start": 156.14,
-            "seconds": 10.07
-          },
-          {
-            "line": 27,
-            "caption": "Sand and stones carried by the watercourse",
-            "start": 166.21,
-            "seconds": 4.93
-          },
-          {
-            "line": 28,
-            "caption": "This causes the waterfall to carve deeper",
-            "start": 171.14,
-            "seconds": 4.83
-          },
-          {
-            "line": 29,
-            "caption": "Often over time, the waterfall will recede",
-            "start": 175.97,
-            "seconds": 9.13
-          },
-          {
-            "line": 30,
-            "caption": "The rate of retreat for a waterfall",
-            "start": 185.1,
-            "seconds": 4.3
-          },
-          {
-            "line": 31,
-            "caption": "Stranger the closer you get",
-            "start": 189.4,
-            "seconds": 5.87
-          },
-          {
-            "line": 32,
-            "caption": "Next: another thing you think you know",
-            "start": 195.27,
-            "seconds": 4.77
-          }
-        ],
-        "pass": "aac",
-        "problems": []
-      },
-      "exitCode": 0,
-      "error": null
-    }
-  },
   "log": [
     {
-      "at": "2026-12-14T09:49:42.668Z",
+      "at": "2026-12-14T11:44:59.209Z",
       "step": "trend",
       "day": "2026-12-13",
       "candidates": 0
     },
     {
-      "at": "2026-12-14T09:49:52.715Z",
+      "at": "2026-12-14T11:45:50.784Z",
       "step": "subject",
       "kind": "evergreen",
-      "topic": "waterfall",
-      "fresh": 14
-    },
-    {
-      "at": "2026-12-14T09:50:17.639Z",
-      "step": "intake",
-      "accepted": 5,
-      "rejected": {}
-    },
-    {
-      "at": "2026-12-14T09:50:17.791Z",
-      "step": "script",
-      "title": "Waterfall",
-      "evergreen": true,
-      "shortLines": 6,
-      "longLines": 33
-    },
-    {
-      "at": "2026-12-14T09:50:51.812Z",
-      "step": "render",
-      "format": "short",
-      "pass": "aac",
-      "seconds": 29.37,
-      "sha256": "2a47381c87a5"
-    },
-    {
-      "at": "2026-12-14T09:54:20.258Z",
-      "step": "render",
-      "format": "long",
-      "pass": "aac",
-      "seconds": 200.07,
-      "sha256": "b4053896065a"
+      "topic": "geyser",
+      "fresh": 6
     }
   ]
 }
