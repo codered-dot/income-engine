@@ -2,9 +2,8 @@
  * CodeRed publish loop.
  * One run = one pass over queue.json. Publishes at most one asset per enabled
  * platform, records each success in ledger.json, prints a short report.
- *
- * A platform that fails three times in a row is switched off in
- * platforms.json and skipped on later runs. The other platforms keep going.
+ * It exits non-zero when a ready item failed to upload, so a green step means
+ * a real upload.
  */
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
@@ -126,14 +125,23 @@ async function publishYouTube(item, buf) {
 const adapters = { youtube: publishYouTube };
 const report = [];
 let uploads = 0;
+let failures = 0;
 
 for (const item of queue.items || []) {
   if (uploads >= maxUploads) break;
   if (item.status !== "ready") continue;
   if (item.licences !== "cleared") { report.push({ item: item.id, skipped: "LICENCES_PENDING" }); continue; }
   let file;
-  try { file = await hashOf(item.assetUrl); }
-  catch (err) { report.push({ item: item.id, error: String(err.message || err) }); continue; }
+  try {
+    // The gate can queue the rendered file by path: a path is not a URL, so the
+    // file is read here and hashed here. The sha256 guard is the same either way.
+    if (item.localAsset && existsSync(item.localAsset)) {
+      const buf = await readFile(item.localAsset);
+      file = { sha256: createHash("sha256").update(buf).digest("hex"), buf };
+    } else {
+      file = await hashOf(item.assetUrl);
+    }
+  } catch (err) { failures += 1; report.push({ item: item.id, error: String(err.message || err) }); continue; }
   for (const platform of platforms) {
     if (uploads >= maxUploads) break;
     const adapter = adapters[platform];
@@ -158,6 +166,7 @@ for (const item of queue.items || []) {
       const state = stateOf(platform);
       state.strikes = (state.strikes || 0) + 1;
       state.lastError = message;
+      failures += 1;
       if (state.strikes >= MAX_STRIKES) {
         state.enabled = false;
         state.disabledAt = new Date().toISOString();
@@ -172,4 +181,11 @@ ledger.updatedAt = new Date().toISOString();
 await writeFile(LEDGER, JSON.stringify(ledger, null, 2) + "\n");
 platformState.updatedAt = ledger.updatedAt;
 await writeFile(PLATFORM_STATE, JSON.stringify(platformState, null, 2) + "\n");
-console.log(JSON.stringify({ at: ledger.updatedAt, platforms, dryRun, uploads, report }, null, 2));
+console.log(JSON.stringify({ at: ledger.updatedAt, platforms, dryRun, uploads, failures, report }, null, 2));
+
+// A green run must mean an upload happened. Failures are loud.
+if (failures > 0) process.exit(1);
+if (uploads === 0) {
+  const anyReady = (queue.items || []).some((i) => i.status === "ready");
+  if (anyReady) process.exit(2);
+}
