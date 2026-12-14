@@ -183,7 +183,27 @@
         "error": "The thumbnail can't be set for the specified video. The request might not be properly authorized.",
         "youtube": "{\"error\":{\"code\":403,\"message\":\"The thumbnail can't be set for the specified video. The request might not be properly authorized.\",\"errors\":[{\"message\":\"The thumbnail can't be set for the specified video. The request might not be properly authorized.\",\"domain\":\"youtube.thumbnail\",\"reason\":\"forbidden\",\"location\":\"videoId\",\"locationType\":\"parameter\"}]}}"
       }
+    },
+    {
+      "sha256": "d2cff9200e444f3bd9d416f7df28d86e2384e05a1499b31a84bc664010e39043",
+      "platform": "youtube",
+      "item": "2026-12-14-geyser-short-1",
+      "id": "7hPvDXJ-0fM",
+      "url": "https://www.youtube.com/watch?v=7hPvDXJ-0fM",
+      "at": "2026-12-14T15:13:26.533Z",
+      "ok": true,
+      "dryRun": false,
+      "query": "geyser",
+      "duration": 26.93,
+      "thumbError": "API_REJECTED",
+      "thumbTriedAt": "2026-12-14T15:13:27.325Z",
+      "thumbDetail": {
+        "bytes": 23125,
+        "status": 403,
+        "error": "The authenticated user doesn't have permissions to upload and set custom video thumbnails.",
+        "youtube": "{\"error\":{\"code\":403,\"message\":\"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\"errors\":[{\"message\":\"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\"domain\":\"youtube.thumbnail\",\"reason\":\"forbidden\",\"location\":\"Authorization\",\"locationType\":\"header\"}]}}"
+      }
     }
   ],
-  "updatedAt": "2026-12-14T14:38:20.592Z"
+  "updatedAt": "2026-12-14T15:13:27.325Z"
 }
