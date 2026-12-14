@@ -1,0 +1,37 @@
+name: smoke
+
+# Fail loudly when a main URL stops working. Runs after every Pages deploy,
+# twice a day, and on demand.
+
+on:
+  workflow_run:
+    workflows: ["pages"]
+    types: [completed]
+  schedule:
+    - cron: "23 5,17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Request every main URL
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || 'https://codered-dot.github.io/income-engine' }}
+        run: |
+          for i in 1 2 3 4 5; do
+            SMOKE_BASE="$SITE_ORIGIN" node scripts/smoke.mjs && exit 0
+            echo "attempt $i failed, waiting"
+            sleep 15
+          done
+          exit 1
