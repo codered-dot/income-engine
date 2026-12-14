@@ -189,15 +189,18 @@ for (const item of queue.items || []) {
     } catch (err) {
       const message = String(err.message || err).slice(0, 300);
       const state = stateOf(platform);
-      state.strikes = (state.strikes || 0) + 1;
+      // The daily upload cap is a wait, not a fault. Three of them in a row
+      // would switch the platform off for good, so it costs no strike at all.
+      const quota = /exceeded the number of videos|uploadLimitExceeded|quotaExceeded/i.test(message);
+      if (!quota) state.strikes = (state.strikes || 0) + 1;
       state.lastError = message;
       failures += 1;
-      if (state.strikes >= MAX_STRIKES) {
+      if (!quota && state.strikes >= MAX_STRIKES) {
         state.enabled = false;
         state.disabledAt = new Date().toISOString();
         state.disabledReason = `${MAX_STRIKES} failures in a row: ${message}`;
       }
-      report.push({ item: item.id, platform, ok: false, error: message, strikes: state.strikes, disabled: !state.enabled });
+      report.push({ item: item.id, platform, ok: false, error: message, quota, strikes: state.strikes, disabled: !state.enabled });
     }
   }
 }
