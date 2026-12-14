@@ -7,6 +7,9 @@
  *   node loop/readback.mjs <videoId> [thumbUrl]
  *
  * With no videoId it reads the newest real record in loop/ledger.json.
+ *
+ * The record is written even when the read fails, so the reason is kept in the
+ * repo. The script then exits 1, so the failure stays visible.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -91,10 +94,24 @@ const res = await fetch(
   `https://www.googleapis.com/youtube/v3/videos?part=snippet,status,contentDetails,processingDetails&id=${encodeURIComponent(videoId)}`,
   { headers: { authorization: `Bearer ${token}` } },
 );
-const json = await res.json();
-if (!res.ok) throw new Error(`youtube videos.list ${res.status}: ${JSON.stringify(json).slice(0, 300)}`);
+const json = await res.json().catch(() => ({}));
 const video = (json.items || [])[0];
-if (!video) throw new Error(`youtube videos.list: no video with id ${videoId}`);
+
+if (!res.ok || !video) {
+  const out = {
+    checkedAt: new Date().toISOString(),
+    videoId,
+    url: `https://youtu.be/${videoId}`,
+    watchUrl: `https://www.youtube.com/watch?v=${videoId}`,
+    ok: false,
+    httpStatus: res.status,
+    error: res.ok ? `videos.list returned no item for ${videoId}` : JSON.stringify(json).slice(0, 600),
+    note: "videos.list needs an OAuth scope that can read a video back: youtube.readonly or youtube.force-ssl. The upload scope youtube.upload cannot read.",
+  };
+  await writeFile(OUT, `${JSON.stringify(out, null, 2)}\n`);
+  console.log(JSON.stringify(out, null, 2));
+  process.exit(1);
+}
 
 const thumbnail = await tryThumbnail(token, videoId).catch((err) => ({
   attempted: true,
@@ -107,6 +124,7 @@ const out = {
   videoId,
   url: `https://youtu.be/${videoId}`,
   watchUrl: `https://www.youtube.com/watch?v=${videoId}`,
+  ok: true,
   title: video.snippet?.title ?? null,
   channelTitle: video.snippet?.channelTitle ?? null,
   publishedAt: video.snippet?.publishedAt ?? null,
