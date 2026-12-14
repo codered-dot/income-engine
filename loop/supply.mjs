@@ -26,6 +26,7 @@
  * slot, not an error. Exit 0 whenever anything came back at all.
  */
 import { setTimeout as sleep } from "node:timers/promises";
+import { execFileSync } from "node:child_process";
 
 const UA =
   "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
@@ -60,6 +61,48 @@ async function get(url, options = {}) {
   } catch {
     return null;
   }
+}
+
+// --- one URL in, one subject out, through yt-dlp ------------------------------
+// yt-dlp is the free ready-made scraper Master asked for: it reads the public
+// metadata of a TikTok, Instagram, Twitch or YouTube link without a key and
+// without an account. This mode only reads metadata (title, author, views,
+// duration); it never downloads the video, because the footage we publish has to
+// be licence-clear and someone else's clip is not.
+const YTDLP = process.env.YTDLP_BIN || "yt-dlp";
+
+function ytDlpSubject(url) {
+  const raw = execFileSync(
+    YTDLP,
+    ["--dump-single-json", "--no-warnings", "--no-playlist", "--skip-download", url],
+    { encoding: "utf8", maxBuffer: 32 * 1024 * 1024, timeout: 60_000 },
+  );
+  const json = JSON.parse(raw);
+  const title = clean(json.title || json.description || "");
+  if (!title) return null;
+  return {
+    topic: title.slice(0, 120),
+    source: `yt-dlp:${json.extractor_key || json.extractor || "unknown"}`,
+    evidenceUrl: json.webpage_url || url,
+    views: Number(json.view_count) || 0,
+    checkedAt: new Date().toISOString(),
+    author: json.uploader || json.channel || "",
+    seconds: Number(json.duration) || 0,
+    uploadedOn: json.upload_date ? `${json.upload_date.slice(0,4)}-${json.upload_date.slice(4,6)}-${json.upload_date.slice(6,8)}` : "",
+  };
+}
+
+const singleUrl = arg("url");
+if (singleUrl) {
+  let item = null;
+  try {
+    item = ytDlpSubject(singleUrl);
+  } catch (err) {
+    console.error(`[supply] yt-dlp could not read ${singleUrl}: ${String(err.message || err).slice(0, 160)}`);
+  }
+  if (!item) process.exit(1);
+  console.log(JSON.stringify({ at: new Date().toISOString(), items: [item] }, null, 2));
+  process.exit(0);
 }
 
 // --- YouTube trending through public Piped instances --------------------------
