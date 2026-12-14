@@ -2,69 +2,99 @@
 
 Free tools and paid checks for one question: **can AI agents read your website?**
 
-We measure how well public sites can be read by ChatGPT, Claude, Perplexity and other agents, publish the ranking as open data, and sell the checks that run at scale.
+We measure how well public sites can be read by ChatGPT, Claude, Perplexity and
+other agents, and we sell the scored audit of one site for $149.
 
-## Start here
+## Live site
 
-| What | Where |
+One static site, served by GitHub Pages from this repository:
+
+| Section | URL |
 | --- | --- |
-| Scan a whole domain, free | https://tools.codered-engine.workers.dev/scan |
-| The daily AI Readiness Index (300 sites, open data) | https://aiindex.codered-engine.workers.dev |
-| The state of AI readiness, a living report | https://blog.codered-engine.workers.dev/ai-readiness-report |
-| Guides, in English and German | https://blog.codered-engine.workers.dev/ai-readiness |
-| Paid checks on Apify | https://apify.com/codered_engine |
-| MCP server for agents | https://agentready-mcp.codered-engine.workers.dev/mcp |
+| Blog (English) | https://codered-dot.github.io/income-engine/ |
+| Blog (German) | https://codered-dot.github.io/income-engine/de/ |
+| Free tools | https://codered-dot.github.io/income-engine/tools/ |
+| The $149 audit | https://codered-dot.github.io/income-engine/hire/ |
+| Private buyer reports | https://codered-dot.github.io/income-engine/reports/\<token\>/ |
 
-## Free tools
+Every page is a file in `public/`. Nothing is computed when a visitor asks for a
+page. See [MIGRATION.md](MIGRATION.md) for the old URL of every page.
 
-Thirteen checks, no account, no key, no stored IP address:
+## What runs on GitHub, and why
 
-- `robots.txt` generator and checker, `llms.txt` generator, `ai.txt`
-- structured data (JSON-LD) generator and validator
-- security headers, meta tags preview, sitemap checker
-- MCP server checker, RSS and Atom feed preview, uptime badge
-- agent readiness for one page, and a whole-domain scan with a shareable report and a badge
-- DMARC and SPF checker, status page checker, OpenAPI contract diff
+| Workflow | When | What it does | Commits |
+| --- | --- | --- | --- |
+| `pages.yml` | push, 04:40 UTC daily, manual | builds `public/` from the committed snapshot, runs the tests and a local smoke test, deploys, then smokes the live URLs | 0 |
+| `daily-data.yml` | 04:17 UTC daily, manual | writes `public/data/*.json`, one counter file per day | 1 per run |
+| `fulfil.yml` | every 10 minutes, manual | the paid path: reads Stripe, writes the report, emails the buyer, commits, deploys | 1 per sale |
+| `smoke.yml` | after a deploy, twice a day, manual | fetches the live URLs and fails on a bad one | 0 |
 
-Every result gets its own page with an image card, so it can be shared or embedded. A score badge is free to put on your own site.
+That is the whole backend. No server, no Worker, no database, no paid service.
 
-## Paid checks
+## The paid path, end to end
 
-Ten public Actors on Apify, priced per result or per event:
+1. **The buyer pays $149** at https://buy.stripe.com/dRm3cyb2a9skcP7dKg4ko1j
+   (payment link `plink_1Ulr5kV05gWq3LvXirGX8Vay`, $149 in USD, one required
+   field: the site URL). Stripe shows its own receipt page, so no page of ours
+   sits between the card and the confirmation.
+2. **`fulfil.yml` asks Stripe for paid checkout sessions** from the last 30 days,
+   then ignores every session id that is already in `reports/delivered.json`.
+3. **The report is written** to `public/reports/<token>/`: five checks, a score
+   out of 100, a grade, and a fix list in the order of points lost. The token is
+   derived from the Stripe session id, so one payment always writes one folder.
+   The page is `noindex`, has no script and no external request, and is listed
+   nowhere.
+4. **One email goes to the buyer** from `GMAIL_USER`, with the score, the
+   permanent link, what is in the report, and how to reply.
+5. **The report is committed and the site is deployed** in the same run, so the
+   link works within a minute of the email.
 
-- **AgentReady Audit** - score a page for AI agent readiness, $0.03 per site
-- **Site Health Audit**, **Website Uptime Monitor**, **Sitemap Broken-Link Checker**, **Feed Watch**
-- **Policy Change Monitor**, **API Contract Drift Monitor**, **Status Page Monitor**, **SEO Regression Monitor**, **DMARC Monitor**
+One email per buyer, ever: the ledger `reports/delivered.json` is keyed by the
+Stripe id, and a duplicate id cannot produce a second email or a second report.
+`test/fulfil.test.mjs` proves that with a real duplicate, a real SMTP sink and a
+real report folder.
 
-## The index
+Loud on purpose: a missing secret, a Stripe refusal, a buyer with no site URL or
+a refused SMTP step stops the job with a clear message and a red run. It never
+invents a delivery, and it never emails an address that did not come from a
+frame in the Stripe response.
 
-300 public domains, checked daily. 190 scored, 103 block AI crawlers, 7 unreachable, median score 49 of 100. The data is open under CC BY 4.0 and served at `/api/v1/index.json`. Machine files: `/llms.txt`, `/llms-full.txt`, `/ai.txt`, `/sitemap.xml`.
+## Secrets you must add
 
-## The GitHub Action
+Settings -> Secrets and variables -> Actions:
 
-`action.yml` at the repository root scores one page for AI agent readiness and fails the step when the score is below your minimum.
+| Name | Type | What it is |
+| --- | --- | --- |
+| `STRIPE_SECRET_KEY` | secret | secret key on the live account, read access to Checkout Sessions is enough |
+| `GMAIL_USER` | secret | the sending address, `tasdit44@gmail.com` |
+| `GMAIL_APP_PASSWORD` | secret | a Google app password for that account, not the account password |
+| `SITE_ORIGIN` | variable, optional | public origin, default `https://codered-dot.github.io/income-engine` |
+| `SITE_CNAME` | variable, optional | custom domain for `public/CNAME` |
+| `STRIPE_PAYMENT_LINKS` | variable, optional | comma-separated payment link ids, default the one above |
 
-```yaml
-name: AgentReady
-on: pull_request
-permissions:
-  contents: read
-jobs:
-  audit:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: codered-dot/income-engine@v0.1.0
-        with:
-          url: https://example.com
-          min-score: 80
+Nothing else is needed. There is no paid API, no card, no database.
+
+## Run it yourself
+
+```bash
+npm run build       # public/ from the committed snapshot
+npm run data        # the JSON the pages read
+npm test            # every test, including the paid path
+npm run fulfil:dry  # show what the job would deliver, send nothing
+npm run serve       # http://0.0.0.0:3002, the same files Pages gets
+npm run smoke       # 30 URLs against a running server
 ```
 
-Inputs: `url` (required), `min-score` (default `0`), `json` (default `false`). Output: `score`.
+`fulfil:dry` needs `STRIPE_SECRET_KEY` in the environment. The real
+`npm run fulfil` also needs `GMAIL_USER` and `GMAIL_APP_PASSWORD`, and it sends
+mail, so only run it where that is intended.
 
-## How this is built
+## Free tools and the index
 
-Cloudflare Workers and KV for every site, GitHub Actions for the daily IndexNow push, Apify for the paid runs. No paid API keys, no tracking scripts, no cookies on the free tools.
+The tools section carries the checkers, the generators and the guides. The
+daily job keeps `public/data/` current: page inventory, counters, saved check
+results. The free GitHub traffic API is read where it answers, and
+`"source": "unavailable"` is written where it does not.
 
 ## Licence
 
