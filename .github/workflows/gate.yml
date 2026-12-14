@@ -51,6 +51,9 @@ jobs:
         with:
           node-version: "24"
 
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
       - name: Preflight the topic and the clips
         run: node loop/preflight.mjs "${{ inputs.episode }}" "${{ inputs.topic }}"
 
