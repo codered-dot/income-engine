@@ -42,7 +42,13 @@ const SUBJECTS = (
   "octopus|volcano|lighthouse|glacier|coral reef|sand dune|cave|aurora|waterfall|desert|" +
   "beehive|iceberg|tornado|geyser|penguin|hummingbird|bamboo|mangrove|salt flat|canyon|" +
   "fjord|lightning|hot spring|tide pool|seaweed|seahorse|jellyfish|sea turtle|starfish|crab|" +
-  "mushroom|moss|fern|baobab|windmill|canal|bridge|harbour|rice terrace|cactus"
+  "mushroom|moss|fern|baobab|windmill|canal|bridge|harbour|rice terrace|cactus|" +
+  "rainbow|hailstorm|dust storm|meteor shower|solar eclipse|lunar eclipse|comet|nebula|galaxy|" +
+  "black hole|supernova|asteroid|meteorite|planet|Saturn|Jupiter|Mars|Moon|satellite|" +
+  "space station|rocket launch|observatory|telescope|river delta|estuary|swamp|rainforest|" +
+  "orchard|vineyard|sequoia|redwood|orchid|lotus|Venus flytrap|dam|aqueduct|tunnel|viaduct|" +
+  "skyscraper|cathedral|castle|fortress|monastery|pyramid|temple|amphitheatre|colosseum|" +
+  "Stonehenge|Machu Picchu|Petra|sphinx|Great Wall of China|Eiffel Tower|Statue of Liberty"
 ).split("|");
 
 const articleOf = (topic) =>
