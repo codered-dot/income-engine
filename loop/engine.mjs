@@ -305,11 +305,27 @@ const baseScript = {
 // A Short title must carry the phrase people search, then a hook that says what
 // the viewer gets. "Waterfall: what the record shows" is a riddle, so the hooks
 // below are plain promises. The subject comes first, always.
+// Templates were the problem: three videos in a row went out as "X: a 30-second
+// guide", which reads as a machine to anyone scrolling the feed. These are all
+// plain promises, they say what the viewer gets, and there are enough of them
+// that the same hook does not come round for a fortnight on two uploads a day.
 const shortHooks = [
   "5 facts in 30 seconds",
-  "a 30-second guide",
+  "what the footage actually shows",
+  "the facts that matter",
+  "how it works, step by step",
   "what it looks like up close",
-  "the quick facts",
+  "the detail you cannot unsee",
+  "why it behaves like that",
+  "3 things that surprised me",
+  "a closer look, no narration fluff",
+  "what the numbers say",
+  "the quick facts, straight up",
+  "how it survives there",
+  "what happens in slow motion",
+  "the one detail worth knowing",
+  "everything in 30 seconds",
+  "what you missed the first time",
 ];
 const hash = (text) => {
   let h = 0;
