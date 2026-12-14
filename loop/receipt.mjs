@@ -15,6 +15,7 @@
  * the title, the URL and the time.
  */
 import { appendFile, mkdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
 
 export const RECEIPT_FIELDS = ["query", "evidence", "title", "duration", "sha256", "uploads24h"];
@@ -112,6 +113,10 @@ export function receiptText(record) {
 
 /** One JSON line per video, kept in the repo as the private record. */
 export async function appendReceipt(file, record) {
-  await mkdir(dirname(file), { recursive: true });
-  await appendFile(file, `${JSON.stringify(record)}\n`);
+  // Callers pass a file: URL. dirname() wants a plain path, and handing it a URL
+  // threw after the upload had already gone out: every real publish was reported
+  // as a failure, and the report hid the one thing that had worked.
+  const path = file instanceof URL ? fileURLToPath(file) : String(file);
+  await mkdir(dirname(path), { recursive: true });
+  await appendFile(path, `${JSON.stringify(record)}\n`);
 }
