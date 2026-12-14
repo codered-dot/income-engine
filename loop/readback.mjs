@@ -87,6 +87,45 @@ async function tryThumbnail(token, videoId) {
   };
 }
 
+// The public watch page answers the one question the rail really needs - how many
+// views - with no OAuth scope at all. The Data API read kept coming back 403
+// "insufficient authentication scopes" because the token was consented for upload
+// only, which left the rail blind to its own results. This is the fallback, and it
+// needs nothing from anyone.
+async function publicRead(videoId) {
+  const url = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}&hl=en&gl=US`;
+  const res = await fetch(url, {
+    headers: {
+      "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+      "accept-language": "en-US,en",
+    },
+    signal: AbortSignal.timeout(25_000),
+  }).catch(() => null);
+  if (!res || !res.ok) return { ok: false, why: res ? `HTTP_${res.status}` : "FETCH_FAILED", url };
+  const html = await res.text();
+  const viewsMatch = html.match(/"viewCount":"(\d+)"/);
+  const views = viewsMatch ? Number(viewsMatch[1]) : null;
+
+  // The title and the channel come from oEmbed, which answers cleanly and never
+  // needs a session; the watch page is only trusted for the view count.
+  let meta = null;
+  const oembed = await fetch(
+    `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`,
+    { signal: AbortSignal.timeout(20_000) },
+  ).catch(() => null);
+  if (oembed && oembed.ok) meta = await oembed.json().catch(() => null);
+
+  return {
+    ok: views !== null,
+    why: views === null ? "NO_VIEW_COUNT_IN_PAGE" : "",
+    url,
+    views,
+    title: meta?.title ?? null,
+    channel: meta?.author_name ?? null,
+    thumbnail: meta?.thumbnail_url ?? null,
+  };
+}
+
 const videoId = argId || (await newestLedgerId());
 if (!videoId) throw new Error("no video id: pass one, or publish first");
 
@@ -103,6 +142,7 @@ try {
     httpStatus: null,
     error: String(err?.message || err).slice(0, 600),
     note: "No usable YouTube token for a read-back. Upload scope is enough to publish, not to read.",
+    publicPage: await publicRead(videoId).catch(() => ({ ok: false, why: "FETCH_FAILED" })),
   };
   await writeFile(OUT, `${JSON.stringify(out, null, 2)}\n`);
   console.log(JSON.stringify(out, null, 2));
@@ -126,6 +166,7 @@ if (!res.ok || !video) {
     httpStatus: res.status,
     error: res.ok ? `videos.list returned no item for ${videoId}` : JSON.stringify(json).slice(0, 600),
     note: "videos.list needs an OAuth scope that can read a video back: youtube.readonly or youtube.force-ssl. The upload scope youtube.upload cannot read.",
+    publicPage: await publicRead(videoId).catch(() => ({ ok: false, why: "FETCH_FAILED" })),
   };
   await writeFile(OUT, `${JSON.stringify(out, null, 2)}\n`);
   console.log(JSON.stringify(out, null, 2));
@@ -133,6 +174,8 @@ if (!res.ok || !video) {
   // and exit clean so the upload that did work stays green.
   process.exit(0);
 }
+
+const publicPage = await publicRead(videoId).catch((err) => ({ ok: false, why: String(err?.message || err).slice(0, 200) }));
 
 const thumbnail = await tryThumbnail(token, videoId).catch((err) => ({
   attempted: true,
@@ -163,6 +206,7 @@ const out = {
   descriptionLength: (video.snippet?.description || "").length,
   descriptionFirstLine: (video.snippet?.description || "").split("\n")[0] ?? "",
   thumbnail,
+  publicPage,
 };
 
 await writeFile(OUT, `${JSON.stringify(out, null, 2)}\n`);
