@@ -1,0 +1,142 @@
+name: engine
+
+# One episode, no human step: trend -> filmable check -> intake -> script ->
+# render short and long -> validate -> preflight -> gate -> publish.
+# Publishes nothing when any check fails.
+#
+# The gate hashes the asset over http, so the file is served from a local server
+# for the length of the job. Nothing is uploaded to a file host.
+
+on:
+  workflow_dispatch:
+    inputs:
+      formats:
+        description: "short, long, or short,long"
+        default: "short,long"
+      clips:
+        description: "clips to pull in"
+        default: "5"
+  schedule:
+    - cron: "*/20 * * * *"
+
+permissions:
+  contents: write
+
+concurrency: engine-episode
+
+jobs:
+  episode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: install voice and font
+        run: |
+          python3 -m venv /opt/piper
+          /opt/piper/bin/pip install -q piper-tts
+          mkdir -p /tmp/voice
+          curl -sSL -o /tmp/voice/en_US-ryan-high.onnx \
+            "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/high/en_US-ryan-high.onnx"
+          curl -sSL -o /tmp/voice/en_US-ryan-high.onnx.json \
+            "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/high/en_US-ryan-high.onnx.json"
+          curl -sSL -o /tmp/voice/Inter.ttf \
+            "https://github.com/rsms/inter/raw/master/docs/font-files/Inter-Regular.ttf"
+          ls -la /tmp/voice
+
+      - name: make the episode
+        id: make
+        env:
+          PIPER: /opt/piper/bin/piper
+          PIPER_VOICE: /tmp/voice/en_US-ryan-high.onnx
+          FONT: /tmp/voice/Inter.ttf
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          node loop/engine.mjs --work "$RUNNER_TEMP/engine" \
+            --clips "${{ inputs.clips || '5' }}" \
+            --formats "${{ inputs.formats || 'short,long' }}"
+          node -e '
+            const o = require(process.env.RUNNER_TEMP + "/engine/engine-out.json");
+            const f = process.env.GITHUB_OUTPUT;
+            const lines = [
+              "dir=" + o.episodeDir,
+              "topic=" + o.subject.topic,
+              "id=" + o.episodeId,
+              "evidence=" + (o.subject.trend ? o.subject.trend.evidenceUrl : ""),
+              "shortOk=" + (o.formats.short && o.formats.short.pass ? "1" : "0"),
+              "longOk=" + (o.formats.long && o.formats.long.pass ? "1" : "0"),
+            ];
+            require("fs").appendFileSync(f, lines.join("\n") + "\n");
+          '
+
+      - name: preflight the episode
+        env:
+          TOPIC_EVIDENCE_URL: ${{ steps.make.outputs.evidence }}
+        run: node loop/preflight.mjs "${{ steps.make.outputs.dir }}" "${{ steps.make.outputs.topic }}"
+
+      - name: serve the renders
+        run: |
+          DIR="${{ steps.make.outputs.dir }}"
+          (cd "$DIR" && nohup python3 -m http.server 8899 --bind 127.0.0.1 > /tmp/server.log 2>&1 &)
+          sleep 2
+          curl -sS -o /dev/null -w 'server %{http_code}\n' "http://127.0.0.1:8899/short/short.mp4" || true
+
+      - name: gate and publish the short
+        if: steps.make.outputs.shortOk == '1'
+        env:
+          LOOP_PLATFORMS: youtube
+          LOOP_MAX_UPLOADS: "1"
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          DIR="${{ steps.make.outputs.dir }}"
+          SHA=$(node -e "console.log(require('$DIR/short/render-report.json').sha256)")
+          echo "short sha256 $SHA"
+          node loop/gate.mjs "$DIR" "http://127.0.0.1:8899/short/short.mp4" "$SHA" 27
+          node loop/publish.mjs
+
+      - name: gate and publish the long
+        if: steps.make.outputs.longOk == '1'
+        env:
+          LOOP_PLATFORMS: youtube
+          LOOP_MAX_UPLOADS: "1"
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          DIR="${{ steps.make.outputs.dir }}"
+          cp "$DIR/long/description.txt" "$DIR/description.txt"
+          SHA=$(node -e "console.log(require('$DIR/long/render-report.json').sha256)")
+          echo "long sha256 $SHA"
+          node loop/gate.mjs "$DIR" "http://127.0.0.1:8899/long/long.mp4" "$SHA" 27
+          node loop/publish.mjs
+
+      - name: keep the ledgers
+        if: always()
+        run: |
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add loop/queue.json loop/ledger.json loop/platforms.json loop/clips.json loop/topics.json
+          git diff --cached --quiet || git commit -m "engine: episode $(date -u +%FT%TZ)"
+          git push
+
+      - name: keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/engine/engine-out.json
+            ${{ runner.temp }}/engine/episode
+          if-no-files-found: warn
