@@ -3,7 +3,7 @@
  * run just published.
  *
  *   node loop/thumb.mjs --video <mp4> --kind short|long [--font <ttf>] \
- *        [--words "Coral reef"] [--at 0.4]
+ *        [--words "coral reef"] [--at 0.4]
  *
  * It reads the newest ok record in loop/ledger.json for that kind, takes one
  * frame from the middle of the episode, crops it to 1280x720, burns the topic
@@ -16,7 +16,7 @@
 import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 
 const FFMPEG = process.env.FFMPEG || "ffmpeg";
 const LEDGER = new URL("./ledger.json", import.meta.url);
@@ -29,7 +29,7 @@ const arg = (name, fallback = "") => {
 const video = arg("video");
 const kind = arg("kind", "short");
 const font = arg("font", "/tmp/voice/Inter.ttf");
-let words = arg("words");
+const givenWords = arg("words");
 
 if (!video || !existsSync(video)) {
   console.error(JSON.stringify({ thumb: "SKIP", code: "VIDEO_MISSING", video }, null, 2));
@@ -38,7 +38,7 @@ if (!video || !existsSync(video)) {
 
 const ledger = JSON.parse(await readFile(LEDGER, "utf8"));
 const records = ledger.records || [];
-const withKind = records.filter((r) => r.ok && (!r.kind || r.kind === kind) && /youtube\.com|youtu\.be/.test(String(r.url || "")));
+const withKind = records.filter((r) => r.ok && /youtube\.com|youtu\.be/.test(String(r.url || "")));
 const row = withKind[withKind.length - 1];
 
 if (!row) {
@@ -50,38 +50,39 @@ if (row.thumbAt) {
   process.exit(0);
 }
 
-if (!words) {
-  // three words, from the title before its first colon, or the title itself
-  const head = String(row.title || "").split(":")[0].trim();
-  words = head.split(/\s+/).slice(0, 3).join(" ");
-}
+// three words: what the step passes, else the title, else the topic, else the id
+const source = String(givenWords || row.title || row.topic || row.episode || row.id || "").split(":")[0].trim();
+const words = source.split(/\s+/).filter(Boolean).slice(0, 3).join(" ");
 const label = words.toUpperCase();
 
 // --- one frame, from the middle, cropped to the 16:9 thumbnail ---------------
 const out = join(process.env.RUNNER_TEMP || "/tmp", `thumb-${row.id}.jpg`);
-const probeArgs = ["-hide_banner", "-i", video];
 let seconds = 0;
 try {
-  execFileSync(FFMPEG, probeArgs, { encoding: "utf8" });
+  execFileSync(FFMPEG, ["-hide_banner", "-i", video], { encoding: "utf8" });
 } catch (err) {
   const m = /Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/.exec(String(err.stderr || ""));
   if (m) seconds = Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
 }
 const at = Math.max(1, seconds * 0.32);
 
-const safe = label.replace(/[:'\\]/g, " ").replace(/\s+/g, " ").trim();
-const drawText = [
+const filters = [
   "scale=1280:720:force_original_aspect_ratio=increase",
   "crop=1280:720",
   "eq=brightness=0.04:saturation=1.18",
-  `drawbox=x=0:y=540:w=1280:h=180:color=black@0.55:t=fill`,
-  `drawtext=fontfile=${font}:text='${safe}':fontcolor=white:fontsize=86:x=64:y=580`,
-].join(",");
+];
+if (label) {
+  const safe = label.replace(/[\\:'\[\]%,;]/g, " ").replace(/\s+/g, " ").trim();
+  if (safe) {
+    filters.push("drawbox=x=0:y=540:w=1280:h=180:color=black@0.55:t=fill");
+    filters.push(`drawtext=fontfile=${font}:text='${safe}':fontcolor=white:fontsize=86:x=64:y=580`);
+  }
+}
 
 execFileSync(
   FFMPEG,
   ["-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-ss", String(at.toFixed(2)), "-i", video,
-    "-frames:v", "1", "-vf", drawText, "-q:v", "3", out],
+    "-frames:v", "1", "-vf", filters.join(","), "-q:v", "3", out],
   { encoding: "utf8" },
 );
 const bytes = (await readFile(out)).length;
@@ -118,4 +119,4 @@ row.thumbBytes = bytes;
 row.thumbWords = label;
 await writeFile(LEDGER, `${JSON.stringify(ledger, null, 2)}\n`);
 
-console.log(JSON.stringify({ thumb: "SET", id: row.id, kind, words: label, bytes, status: res.status, items: answer.items || [], at: row.thumbAt }, null, 2));
+console.log(JSON.stringify({ thumb: "SET", id: row.id, kind, words: label, bytes, file: out, status: res.status, items: answer.items || [], at: row.thumbAt }, null, 2));
