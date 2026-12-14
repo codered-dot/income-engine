@@ -137,8 +137,129 @@ const run = (script, args) => {
   }
 };
 
+// --- 3a. is anyone actually looking for this on YouTube today? ---------------
+// Wikipedia pageviews measure curiosity about an article. A Short travels only
+// when people are searching YouTube for the subject right now, so the gate below
+// reads YouTube's own search results, with no key and no spend, and asks two
+// things: is the topic being covered in the last three days, and does the
+// coverage have an audience. A topic that fails both is not published.
+// --- 3b. what people are searching today, from Google Trends ---------------
+// A filmable subject that also appears in a live trending search is the best
+// kind of episode: real footage and real demand on the same day.
+let trendingNow = [];
+async function readTrends(geo) {
+  try {
+    const res = await fetch(`https://trends.google.com/trending/rss?geo=${geo}`, {
+      headers: { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36" },
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (!res.ok) return [];
+    const xml = await res.text();
+    return [...xml.matchAll(/<title>([^<]+)<\/title>/g)].map((m) => m[1].trim()).slice(1);
+  } catch {
+    return [];
+  }
+}
+for (const geo of ["US", "GB", "DE"]) trendingNow.push(...(await readTrends(geo)));
+trendingNow = [...new Set(trendingNow.map((q) => q.toLowerCase()))];
+console.error(`[trend] ${trendingNow.length} live trending searches read`);
+
+const demandCache = new Map();
+async function demandOf(topic) {
+  if (demandCache.has(topic)) return demandCache.get(topic);
+  const q = encodeURIComponent(topic);
+  const url = `https://www.youtube.com/results?search_query=${q}&sp=CAI%253D&hl=en&gl=US`;
+  const answer = { topic, checkedOn: day, evidenceUrl: url, fresh72h: 0, topViews: 0, freshViews: 0, pass: false, why: "NO_ANSWER" };
+  let html = "";
+  for (let attempt = 0; attempt < 3 && !html; attempt += 1) {
+    if (attempt) await new Promise((r) => setTimeout(r, 2500 * attempt));
+    try {
+      const res = await fetch(url, {
+        headers: { "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36", "accept-language": "en-US,en" },
+        signal: AbortSignal.timeout(25_000),
+      });
+      if (res.ok) html = await res.text();
+    } catch {
+      // one slow answer is not a reason to drop the topic; try once more
+    }
+  }
+  const match = html.match(/var ytInitialData = (\{.*?\});<\/script>/s);
+  if (!match) {
+    answer.why = "NO_PAGE";
+    demandCache.set(topic, answer);
+    return answer;
+  }
+  let data = null;
+  try {
+    data = JSON.parse(match[1]);
+  } catch {
+    answer.why = "BAD_PAGE";
+    demandCache.set(topic, answer);
+    return answer;
+  }
+  const videos = [];
+  const walk = (node) => {
+    if (!node || videos.length >= 24) return;
+    if (Array.isArray(node)) {
+      for (const item of node) walk(item);
+      return;
+    }
+    if (typeof node !== "object") return;
+    if (node.videoRenderer) videos.push(node.videoRenderer);
+    if (node.reelItemRenderer) videos.push(node.reelItemRenderer);
+    if (node.shortsLockupViewModel) videos.push(node.shortsLockupViewModel);
+    for (const value of Object.values(node)) walk(value);
+  };
+  walk(data);
+
+  const viewsOf = (renderer) => {
+    const text = renderer.viewCountText?.simpleText || (renderer.viewCountText?.runs || []).map((r) => r.text).join("")
+      || renderer.viewCountText?.content || renderer.overlayMetadata?.secondaryText?.content || "";
+    const digits = String(text).replace(/[^0-9]/g, "");
+    return digits ? Number(digits) : 0;
+  };
+  const ageOf = (renderer) => {
+    const text = String(renderer.publishedTimeText?.simpleText || "").toLowerCase();
+    const n = Number((text.match(/(\d+)/) || [])[1] || 0);
+    if (!n) return 9999;
+    if (/second|minute|hour/.test(text)) return 0;
+    if (/day/.test(text)) return n;
+    if (/week/.test(text)) return n * 7;
+    if (/month/.test(text)) return n * 30;
+    if (/year/.test(text)) return n * 365;
+    return 9999;
+  };
+
+  const rows = videos.slice(0, 12).map((v) => ({ views: viewsOf(v), ageDays: ageOf(v) }));
+  answer.topViews = rows[0]?.views || 0;
+  answer.fresh72h = rows.filter((r) => r.ageDays <= 3).length;
+  answer.freshViews = rows.filter((r) => r.ageDays <= 3).reduce((sum, r) => sum + r.views, 0);
+  answer.medianViews = rows.length ? rows.map((r) => r.views).sort((a, b) => a - b)[Math.floor(rows.length / 2)] : 0;
+
+  // Live demand: someone published about this in the last three days and that
+  // coverage drew a real audience. Evergreen help: the topic has a big audience
+  // overall, which can carry a Short on a quiet day.
+  const words = String(topic).toLowerCase().split(/\s+/);
+  answer.trendingQuery = trendingNow.find((q) => words.every((w) => q.includes(w))) || null;
+  if (answer.trendingQuery) {
+    answer.pass = true;
+    answer.why = "TRENDING_NOW";
+  } else if (answer.fresh72h >= 2 && answer.freshViews >= 20_000) {
+    answer.pass = true;
+    answer.why = "LIVE";
+  } else if (answer.medianViews >= 100_000) {
+    answer.pass = true;
+    answer.why = "EVERGREEN_AUDIENCE";
+  } else {
+    answer.why = answer.fresh72h >= 1 ? "THIN_FRESH_DEMAND" : "NO_LIVE_DEMAND";
+  }
+  demandCache.set(topic, answer);
+  return answer;
+}
+
 const candidates = [];
 const skipped = [];
+
 for (const entry of ranked.slice(0, probeCap)) {
   if (candidates.length >= limit) break;
   const topicOk = run("topic-ledger.mjs", ["check", "--key", entry.topic]);
@@ -146,12 +267,18 @@ for (const entry of ranked.slice(0, probeCap)) {
     skipped.push({ topic: entry.topic, why: topicOk.json.reason || "TOPIC_REFUSED" });
     continue;
   }
+  const demand = await demandOf(entry.topic);
+  await new Promise((r) => setTimeout(r, 1200));
+  if (!demand.pass) {
+    skipped.push({ topic: entry.topic, why: demand.why, fresh72h: demand.fresh72h, freshViews: demand.freshViews, medianViews: demand.medianViews });
+    continue;
+  }
   const supply = run("intake.mjs", ["--topic", entry.topic, "--terms", entry.topic, "--count", "--need", String(need)]);
   if (supply.code !== 0) {
     skipped.push({ topic: entry.topic, why: "NOT_FILMABLE", fresh: supply.json.fresh ?? 0 });
     continue;
   }
-  candidates.push({ ...entry, rank: candidates.length + 1, fresh: supply.json.fresh });
+  candidates.push({ ...entry, rank: candidates.length + 1, fresh: supply.json.fresh, demand });
 }
 
 console.log(JSON.stringify({
