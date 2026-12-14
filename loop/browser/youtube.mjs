@@ -1,0 +1,110 @@
+/**
+ * YouTube. The one platform with a real upload API and real OAuth secrets in
+ * the repository, so it uses no cookies and needs no browser. It answers the
+ * same question as the other four: is the video public, and at which address?
+ */
+import { readFile } from "node:fs/promises";
+
+export const name = "youtube";
+export const transport = "api";
+export const needs = ["YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN"];
+
+async function accessToken() {
+  const missing = needs.filter((key) => !process.env[key]);
+  if (missing.length) throw new Error(`MISSING_SECRET: ${missing.join(", ")}`);
+  const res = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: process.env.YOUTUBE_CLIENT_ID,
+      client_secret: process.env.YOUTUBE_CLIENT_SECRET,
+      refresh_token: process.env.YOUTUBE_REFRESH_TOKEN,
+      grant_type: "refresh_token",
+    }),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || !json.access_token) {
+    throw new Error(`YOUTUBE_TOKEN_REJECTED ${res.status}: ${JSON.stringify(json).slice(0, 300)}`);
+  }
+  return json.access_token;
+}
+
+/** The title, description and tags a Short needs on YouTube. */
+function youtubeMeta(video, meta) {
+  const isShort = video.kind === "short";
+  let description = String(meta.description || "");
+  const tags = [...(meta.tags || [])];
+  if (isShort) {
+    if (!/#shorts/i.test(description)) description = `${description}\n\n#Shorts`.trim();
+    if (!tags.some((tag) => /^shorts$/i.test(tag))) tags.push("Shorts");
+  }
+  const title = isShort && !/#shorts/i.test(meta.title) ? `${meta.title} #Shorts`.slice(0, 100) : meta.title.slice(0, 100);
+  return { title, description: description.slice(0, 5000), tags: tags.slice(0, 30) };
+}
+
+/** Set the thumbnail when the channel is allowed to. A refusal is not a failure. */
+async function setThumbnail(token, id, thumbPath) {
+  if (!thumbPath) return { state: "none" };
+  try {
+    const buf = await readFile(thumbPath);
+    const res = await fetch(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${id}`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "image/jpeg", "content-length": String(buf.length) },
+      body: buf,
+    });
+    if (res.ok) return { state: "set", bytes: buf.length };
+    return { state: "refused", status: res.status, detail: (await res.text().catch(() => "")).slice(0, 300) };
+  } catch (err) {
+    return { state: "error", detail: String(err.message || err).slice(0, 200) };
+  }
+}
+
+export async function upload({ video, meta }) {
+  const token = await accessToken();
+  const m = youtubeMeta(video, meta);
+  const buf = await readFile(video.path);
+  const init = await fetch(
+    "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+    {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json; charset=utf-8",
+        "x-upload-content-type": "video/mp4",
+        "x-upload-content-length": String(buf.length),
+      },
+      body: JSON.stringify({
+        snippet: {
+          title: m.title,
+          description: m.description,
+          tags: m.tags,
+          categoryId: meta.categoryId || "20",
+          defaultLanguage: "en",
+        },
+        status: { privacyStatus: "public", selfDeclaredMadeForKids: false, license: "youtube" },
+      }),
+    },
+  );
+  if (!init.ok) {
+    throw new Error(`YOUTUBE_INIT_${init.status}: ${(await init.text().catch(() => "")).slice(0, 400)}`);
+  }
+  const location = init.headers.get("location");
+  if (!location) throw new Error("YOUTUBE_INIT: no upload location came back");
+  const put = await fetch(location, {
+    method: "PUT",
+    headers: { "content-type": "video/mp4", "content-length": String(buf.length) },
+    body: buf,
+  });
+  const out = await put.json().catch(() => ({}));
+  if (!put.ok || !out.id) {
+    throw new Error(`YOUTUBE_UPLOAD_${put.status}: ${JSON.stringify(out).slice(0, 400)}`);
+  }
+  const thumb = await setThumbnail(token, out.id, meta.thumbnail);
+  return {
+    id: out.id,
+    url: `https://www.youtube.com/watch?v=${out.id}`,
+    state: "public",
+    thumb,
+    evidence: `videos.insert returned ${out.id}`,
+  };
+}
