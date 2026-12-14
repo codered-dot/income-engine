@@ -317,13 +317,19 @@ const hash = (text) => {
   return h;
 };
 
+// The subject key is stored lowercase, so the title capitalises its first letter
+// and keeps every other character. The gate compares the query without case, so
+// the phrase still matches the search it came from.
+const phrase = String(subject.topic || title);
+const leadPhrase = phrase.charAt(0).toUpperCase() + phrase.slice(1);
+
 const shortScript = {
   ...baseScript,
   mode: "short",
   // A Short title is read before anything else, so it leads with the searched
   // phrase, never a clipped Wikipedia sentence. The pick is stable per topic,
   // and it varies between videos so the channel never looks automated.
-  title: `${subject.topic || title}: ${shortHooks[hash(subject.topic || title) % shortHooks.length]}`,
+  title: `${leadPhrase}: ${shortHooks[hash(phrase) % shortHooks.length]}`,
   hook: cap(shortBeats[0], 5).toUpperCase(),
   lines: shortLines.map((l, i) => ({ ...l, clips: [i % clips.length] })),
 };
