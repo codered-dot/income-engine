@@ -38,7 +38,11 @@ const SAMPLE_POINTS = [0.1, 0.3, 0.5, 0.7, 0.9];
 // A frame signature is a 16x16 grid of mean luma (256 bytes). Two frames are
 // "the same picture" when the mean absolute difference is at most this many
 // levels out of 255. A re-encode, a scale or a colour grade stays far below it.
-const BLOCK_DISTANCE = 8;
+const BLOCK_DISTANCE = 5;
+// One close frame is not a duplicate. Dark night skies and plain walls look
+// alike at 16x16 once two different clips are sampled, and a real repeat
+// matches on nearly every sampled frame, so two agreeing frames are the bar.
+const BLOCK_FRAMES = 2;
 const FLAT_RANGE = 10; // a frame with less range than this carries no identity
 
 const out = (v, code = 0) => {
@@ -157,13 +161,18 @@ function findReuse(ledger, key, hashes, episode = "", window = null) {
   }
   for (const clip of ledger.clips) {
     if (episode && clip.episode === episode) continue;
+    let closest = null;
+    let agreed = 0;
     for (const stored of clip.frames || []) {
       for (const hash of hashes) {
         const d = frameDistance(stored, hash);
-        if (d <= BLOCK_DISTANCE) {
-          return { reason: "FRAME_MATCH", clip: clip.id, episode: clip.episode, distance: d, stored, hash };
-        }
+        if (d > BLOCK_DISTANCE) continue;
+        agreed += 1;
+        if (!closest || d < closest.distance) closest = { distance: d, stored, hash };
       }
+    }
+    if (agreed >= BLOCK_FRAMES) {
+      return { reason: "FRAME_MATCH", clip: clip.id, episode: clip.episode, agreed, ...closest };
     }
   }
   return null;
