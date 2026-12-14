@@ -153,8 +153,89 @@ async function pexelsSearch(terms) {
   return results;
 }
 
+// --- Internet Archive ------------------------------------------------------
+// No key. A search for mediatype:movies with a licence link, then one metadata
+// call per item to find a file we can actually use.
+const ARCHIVE_SEARCH = "https://archive.org/advancedsearch.php";
+const ARCHIVE_OK = /creativecommons\.org\/(licenses\/(by|by-sa)\/|publicdomain\/(zero|mark))|pixabay\.com|pexels\.com/i;
+
+const LICENCE_NAME = (url) => {
+  const u = String(url || "").toLowerCase();
+  if (/publicdomain\/zero/.test(u)) return "cc0";
+  if (/publicdomain\/mark/.test(u)) return "public domain";
+  const m = /licenses\/(by|by-sa)\/(\d\.\d)/.exec(u);
+  return m ? `cc ${m[1]} ${m[2]}` : "";
+};
+
+const secondsOf = (value) => {
+  const text = String(value || "").trim();
+  if (!text) return 0;
+  if (/^\d+(\.\d+)?$/.test(text)) return Number(text);
+  const parts = text.split(":").map(Number);
+  if (parts.some((n) => !Number.isFinite(n))) return 0;
+  return parts.reduce((total, part) => total * 60 + part, 0);
+};
+
+async function archiveOrgSearch(terms) {
+  const results = [];
+  for (const term of terms) {
+    const params = new URLSearchParams();
+    params.set("q", `mediatype:movies AND licenseurl:* AND (${term})`);
+    for (const field of ["identifier", "title", "licenseurl", "creator"]) params.append("fl[]", field);
+    params.set("rows", "25");
+    params.set("page", "1");
+    params.set("output", "json");
+    let docs = [];
+    try {
+      const res = await fetch(`${ARCHIVE_SEARCH}?${params}`, { headers: { "user-agent": UA } });
+      if (!res.ok) continue;
+      docs = (await res.json()).response?.docs || [];
+    } catch {
+      continue;
+    }
+    // Only items whose licence we accept, and a few of them: one metadata call each.
+    const usable = docs
+      .filter((d) => d.identifier && ARCHIVE_OK.test(String(d.licenseurl || "")))
+      .slice(0, 8);
+    for (const doc of usable) {
+      let meta;
+      try {
+        const res = await fetch(`https://archive.org/metadata/${doc.identifier}`, { headers: { "user-agent": UA } });
+        if (!res.ok) continue;
+        meta = await res.json();
+      } catch {
+        continue;
+      }
+      const files = (meta.files || [])
+        .filter((f) => /\.(mp4|m4v|webm|ogv|mpg)$/i.test(String(f.name || "")))
+        .map((f) => ({ ...f, bytes: Number(f.size || 0), seconds: secondsOf(f.length) }))
+        .filter((f) => f.bytes > 1024 * 1024 && f.bytes <= 200 * 1024 * 1024)
+        .sort((a, b) => b.bytes - a.bytes);
+      const file = files[0];
+      if (!file) continue;
+      const licenceUrl = String(doc.licenseurl);
+      results.push({
+        source: "internet-archive",
+        title: String(doc.title || doc.identifier).slice(0, 120),
+        pageUrl: `https://archive.org/details/${doc.identifier}`,
+        fileUrl: `https://archive.org/download/${doc.identifier}/${encodeURIComponent(file.name)}`,
+        author: String(doc.creator || "Internet Archive contributor").slice(0, 120),
+        licence: LICENCE_NAME(licenceUrl),
+        licenceUrl,
+        width: 0,
+        height: 0,
+        duration: file.seconds,
+        bytes: file.bytes,
+        restrictions: "",
+      });
+    }
+  }
+  return results;
+}
+
 export const SOURCES = [
   { name: "wikimedia-commons", secret: "", search: commonsSearch },
+  { name: "internet-archive", secret: "", search: archiveOrgSearch },
   { name: "pixabay", secret: "PIXABAY_API_KEY", search: pixabaySearch },
   { name: "pexels", secret: "PEXELS_API_KEY", search: pexelsSearch },
 ];

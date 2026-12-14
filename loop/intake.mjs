@@ -6,8 +6,9 @@
  *   node loop/intake.mjs --topic "cheetah" --count [--terms "a,b"]   # filmable check
  *
  * Rejections: licence not on the allow list, licence URL missing, restrictions
- * present, short side under 1080 px, under 6 s or over 150 s, file over 120 MB,
- * a title that does not name the subject, source URL already in the ledger.
+ * present, short side under 1080 px (checked after download when the source does
+ * not say), under 6 s or over 600 s, file over 200 MB, a title that does not name
+ * the subject, source URL already in the ledger.
  *
  * --count only asks the sources. It downloads nothing and writes nothing.
  * The clip ledger is reserved later, by loop/preflight.mjs, not here.
@@ -25,8 +26,8 @@ const UA = "CodeRedEngine/1.0 (https://github.com/codered-dot/income-engine; cod
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const MIN_SIDE = 1080;
 const MIN_SECONDS = 6;
-const MAX_SECONDS = 150;
-const MAX_BYTES = 120 * 1024 * 1024;
+const MAX_SECONDS = 600;
+const MAX_BYTES = 200 * 1024 * 1024;
 
 const LICENCE_ALLOW = [
   "cc0", "public domain", "pd", "cc by 2.0", "cc by 3.0", "cc by 4.0",
@@ -65,7 +66,7 @@ const eligible = (item) =>
   LICENCE_ALLOW.includes(item.licence) &&
   !item.restrictions &&
   Boolean(item.licenceUrl) &&
-  Math.min(item.width, item.height) >= MIN_SIDE &&
+  (item.width === 0 || item.height === 0 || Math.min(item.width, item.height) >= MIN_SIDE) &&
   item.duration >= MIN_SECONDS &&
   item.duration <= MAX_SECONDS &&
   item.bytes <= MAX_BYTES &&
