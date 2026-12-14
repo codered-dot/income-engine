@@ -1,7 +1,8 @@
 name: engine
 
 # One episode, no human step: trend -> filmable check -> intake -> script ->
-# render short and long -> preflight -> gate -> publish -> thumbnail -> mirror.
+# render short and long -> preflight -> gate -> publish the short -> thumbnail.
+# The long renders and is kept as an artifact; it is not published.
 # Publishes nothing when any check fails, and a failed check turns the run red.
 
 on:
@@ -91,6 +92,7 @@ jobs:
               "topic=" + ((o.subject && o.subject.topic) || ""),
               "id=" + (o.episodeId || ""),
               "evidence=" + evidence,
+              "demand=" + (trend && trend.demand && trend.demand.why ? trend.demand.why : "EVERGREEN"),
               "trend=" + (trend ? (trend.label || trend.title || "yes") : "evergreen"),
               "shortOk=" + (o.formats && o.formats.short && o.formats.short.pass ? "1" : "0"),
               "longOk=" + (o.formats && o.formats.long && o.formats.long.pass ? "1" : "0"),
@@ -119,14 +121,21 @@ jobs:
           DIR="${{ steps.make.outputs.dir }}"
           FILE="$DIR/short/short.mp4"
           SHA=$(node -e "console.log(require('$DIR/short/render-report.json').sha256)")
-          echo "short sha256 $SHA"
-          node loop/gate.mjs --episode "$DIR" --file "$FILE" --sha "$SHA" --kind short --category 27 > "$RUNNER_TEMP/gate-short.json"
+          DURATION=$(node -e "console.log(require('$DIR/short/render-report.json').seconds)")
+          echo "short sha256 $SHA $DURATION s"
+          # The receipt facts travel with the row: query people search, the demand
+          # evidence the topic step produced, and the real duration.
+          node loop/gate.mjs --episode "$DIR" --file "$FILE" --sha "$SHA" --kind short --category 27 \
+            --query "${{ steps.make.outputs.topic }}" \
+            --evidence "${{ steps.make.outputs.evidence }}" \
+            --demand "${{ steps.make.outputs.demand }}" \
+            --duration "$DURATION" > "$RUNNER_TEMP/gate-short.json"
           cat "$RUNNER_TEMP/gate-short.json"
           GATE_REPORT="$RUNNER_TEMP/gate-short.json" node loop/publish.mjs
 
       - name: thumbnail the short
         if: steps.make.outputs.shortOk == '1'
-        # A thumbnail is a nice extra. It must never stop the long from publishing.
+        # A thumbnail is a nice extra. It must never stop the short publishing.
         continue-on-error: true
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
@@ -137,46 +146,26 @@ jobs:
           DIR="${{ steps.make.outputs.dir }}"
           node loop/thumb.mjs --video "$DIR/short/short.mp4" --kind short --font /tmp/voice/Inter.ttf
 
-      - name: gate and publish the long
+      - name: keep the long file, publish nothing
+        # Long videos at 0-1 views on a small channel spend the upload allowance
+        # and give a stranger nothing. The long still renders and is kept here.
+        # It is not gated and not uploaded. loop/gate.mjs and loop/publish.mjs
+        # refuse a long on their own, so a re-added step cannot slip one out.
         if: steps.make.outputs.longOk == '1'
-        env:
-          LOOP_PLATFORMS: youtube
-          LOOP_MAX_UPLOADS: "2"
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-        run: |
-          set -euo pipefail
-          DIR="${{ steps.make.outputs.dir }}"
-          FILE="$DIR/long/long.mp4"
-          cp "$DIR/long/description.txt" "$DIR/description.txt"
-          SHA=$(node -e "console.log(require('$DIR/long/render-report.json').sha256)")
-          echo "long sha256 $SHA"
-          node loop/gate.mjs --episode "$DIR" --file "$FILE" --sha "$SHA" --kind long --category 27 > "$RUNNER_TEMP/gate-long.json"
-          cat "$RUNNER_TEMP/gate-long.json"
-          GATE_REPORT="$RUNNER_TEMP/gate-long.json" node loop/publish.mjs
-
-      - name: thumbnail the long
-        if: steps.make.outputs.longOk == '1'
-        continue-on-error: true
-        env:
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-        run: |
-          set -euo pipefail
-          DIR="${{ steps.make.outputs.dir }}"
-          node loop/thumb.mjs --video "$DIR/long/long.mp4" --kind long --font /tmp/voice/Inter.ttf
+        uses: actions/upload-artifact@v4
+        with:
+          name: long-${{ github.run_id }}
+          path: ${{ steps.make.outputs.dir }}/long/long.mp4
+          retention-days: 14
+          if-no-files-found: warn
 
       - name: mirror the episode to the other platforms
-        # YouTube is shut to new uploads, so each cycle also publishes to the
-        # platform that needs the fewest steps from file on disk to public URL.
-        # Dailymotion takes the file from disk over its API: 3 secrets, no
-        # browser, no stake, free. Rumble takes the file from disk too, but its
-        # token is issued by hand. Odysee and TikTok can only pull from a public
-        # URL, so they stay out until a master is hosted somewhere.
+        # A token in Actions secrets is the only switch. Dailymotion and Rumble
+        # both take the file from the runner's own disk: add the secret and the
+        # next cycle uploads, with no code change. Odysee and TikTok can only
+        # pull from a public URL, so they stay out until a master is hosted.
         # A missing credential is reported, never guessed. This step cannot fail
-        # the run: the YouTube path and the report always finish.
+        # the run: the short path and the report always finish.
         if: always() && steps.make.outputs.dir != ''
         continue-on-error: true
         env:
@@ -200,7 +189,7 @@ jobs:
           done
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add loop/*.json 2>/dev/null || true
+          git add loop/*.json loop/*.jsonl 2>/dev/null || true
           git diff --cached --quiet || git commit -m "engine: episode run $(date -u +%FT%TZ)"
           git pull --rebase --autostash origin main || true
           git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice: rows stay in the artifact"
@@ -214,5 +203,4 @@ jobs:
             ${{ runner.temp }}/engine/engine-out.json
             ${{ runner.temp }}/preflight.json
             ${{ runner.temp }}/gate-short.json
-            ${{ runner.temp }}/gate-long.json
           if-no-files-found: warn
