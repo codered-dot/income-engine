@@ -1,63 +1,49 @@
 /**
- * Footage intake.
+ * Footage intake. Pulls licence-clear clips from every source that is switched
+ * on, checks them and passes them to the episode.
  *
- * Pulls licence-clear video from Wikimedia Commons (no key, no spend), checks
- * it, hashes it, and puts it in the clip ledger so it can never be used twice.
+ *   node loop/intake.mjs --topic "cheetah" --need 5 --out /tmp/clips [--terms "a,b"]
+ *   node loop/intake.mjs --topic "cheetah" --count [--terms "a,b"]   # filmable check
  *
- *   node loop/intake.mjs --topic "cheetah" --need 5 --out /tmp/clips [--terms "cheetah,big cat"]
+ * Rejections: licence not on the allow list, licence URL missing, restrictions
+ * present, short side under 1080 px, under 6 s or over 150 s, file over 120 MB,
+ * a title that does not name the subject, source URL already in the ledger.
  *
- * Every candidate is rejected when:
- *   - the licence is not on the allow list, or is missing
- *   - the short side is under 1080 px
- *   - the clip is shorter than 6 s or longer than 150 s
- *   - the source URL or a sampled frame is already in the ledger
+ * --count only asks the sources. It downloads nothing and writes nothing.
+ * The clip ledger is reserved later, by loop/preflight.mjs, not here.
  *
- * Two more sources are declared and stay off until a key exists:
- *   pixabay  - needs PIXABAY_API_KEY
- *   pexels   - needs PEXELS_API_KEY
- * They are logged with the reason, never silently skipped.
- *
- * Output: <out>/manifest.json and the downloaded clips next to it.
- * Exit 0 when at least one clip was accepted, exit 1 when none was.
+ * Exit 0 when enough clips were found (or accepted), exit 1 when not.
  */
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { activeSources, enabledSources } from "./sources.mjs";
 
 const FFMPEG = process.env.FFMPEG || "ffmpeg";
-const UA = "CodeRed-Engine/1.0 (publish loop; contact: codered-dot on GitHub)";
-const COMMONS = "https://commons.wikimedia.org/w/api.php";
-
-const LICENCE_ALLOW = [
-  "cc0", "public domain", "pd", "cc by 2.0", "cc by 3.0", "cc by 4.0",
-  "cc by-sa 2.0", "cc by-sa 3.0", "cc by-sa 4.0",
-];
-const LICENCE_URL = {
-  cc0: "https://creativecommons.org/publicdomain/zero/1.0/",
-  "public domain": "https://creativecommons.org/publicdomain/mark/1.0/",
-  pd: "https://creativecommons.org/publicdomain/mark/1.0/",
-  "cc by 2.0": "https://creativecommons.org/licenses/by/2.0/",
-  "cc by 3.0": "https://creativecommons.org/licenses/by/3.0/",
-  "cc by 4.0": "https://creativecommons.org/licenses/by/4.0/",
-  "cc by-sa 2.0": "https://creativecommons.org/licenses/by-sa/2.0/",
-  "cc by-sa 3.0": "https://creativecommons.org/licenses/by-sa/3.0/",
-  "cc by-sa 4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
-};
-
+const UA = "CodeRedEngine/1.0 (https://github.com/codered-dot/income-engine; codered-dot) node-fetch";
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const MIN_SIDE = 1080;
 const MIN_SECONDS = 6;
 const MAX_SECONDS = 150;
 const MAX_BYTES = 120 * 1024 * 1024;
 
+const LICENCE_ALLOW = [
+  "cc0", "public domain", "pd", "cc by 2.0", "cc by 3.0", "cc by 4.0",
+  "cc by-sa 2.0", "cc by-sa 3.0", "cc by-sa 4.0",
+  "pixabay content license", "pexels license",
+];
+
 const arg = (name, fallback = "") => {
   const i = process.argv.indexOf(`--${name}`);
-  return i > -1 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
+  return i > -1 && process.argv[i + 1] && !process.argv[i + 1].startsWith("--") ? process.argv[i + 1] : fallback;
 };
+const has = (name) => process.argv.includes(`--${name}`);
 
 const topic = arg("topic");
 const need = Number(arg("need", "5")) || 5;
-const outDir = arg("out", "/tmp/clips");
+const outDir = resolve(arg("out", "/tmp/clips"));
+const countOnly = has("count");
 const terms = (arg("terms") || topic).split(",").map((s) => s.trim()).filter(Boolean);
 
 if (!topic) {
@@ -65,59 +51,27 @@ if (!topic) {
   process.exit(1);
 }
 
-const stripHtml = (text) =>
-  String(text || "")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#039;/g, "'")
-    .replace(/\s+/g, " ")
-    .trim();
+// A search hit is not proof of relevance: "Anthony Joshua" once returned a CDC
+// salmonella film. Every word of the subject must be in the clip title.
+const words = (text) => String(text).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter((w) => w.length >= 3);
+const relevant = (item) => {
+  const title = String(item.title).toLowerCase();
+  const wanted = words(topic);
+  if (!wanted.length) return true;
+  return wanted.every((w) => title.includes(w));
+};
 
-async function commonsCandidates() {
-  const results = [];
-  for (const term of terms) {
-    const params = new URLSearchParams({
-      action: "query",
-      format: "json",
-      formatversion: "2",
-      generator: "search",
-      gsrsearch: `filetype:video ${term}`,
-      gsrnamespace: "6",
-      gsrlimit: "40",
-      prop: "imageinfo",
-      iiprop: "url|size|extmetadata|mediatype",
-      iiextmetadatafilter: "LicenseShortName|Artist|LicenseUrl|Credit|AttributionRequired|Restrictions",
-    });
-    const res = await fetch(`${COMMONS}?${params}`, { headers: { "user-agent": UA } });
-    if (!res.ok) continue;
-    const json = await res.json();
-    for (const page of json.query?.pages || []) {
-      const info = page.imageinfo?.[0];
-      if (!info?.url) continue;
-      if (info.mediatype && info.mediatype !== "VIDEO") continue;
-      const meta = info.extmetadata || {};
-      const licence = stripHtml(meta.LicenseShortName?.value).toLowerCase();
-      results.push({
-        source: "wikimedia-commons",
-        title: page.title.replace(/^File:/, "").replace(/\.\w+$/, "").replace(/_/g, " "),
-        pageUrl: `https://commons.wikimedia.org/wiki/${encodeURIComponent(page.title)}`,
-        fileUrl: info.url,
-        author: stripHtml(meta.Artist?.value) || "Wikimedia Commons contributor",
-        licence,
-        licenceUrl: stripHtml(meta.LicenseUrl?.value) || LICENCE_URL[licence] || "",
-        width: info.width || 0,
-        height: info.height || 0,
-        duration: Number(info.duration || 0),
-        bytes: info.size || 0,
-        restrictions: stripHtml(meta.Restrictions?.value),
-      });
-    }
-  }
-  return results;
-}
+const eligible = (item) =>
+  LICENCE_ALLOW.includes(item.licence) &&
+  !item.restrictions &&
+  Boolean(item.licenceUrl) &&
+  Math.min(item.width, item.height) >= MIN_SIDE &&
+  item.duration >= MIN_SECONDS &&
+  item.duration <= MAX_SECONDS &&
+  item.bytes <= MAX_BYTES &&
+  relevant(item);
 
-function probe(file) {
+function probeFile(file) {
   const r = spawnSync(FFMPEG, ["-hide_banner", "-i", file], { encoding: "utf8" });
   const text = `${r.stderr || ""}${r.stdout || ""}`;
   const dur = /Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/.exec(text);
@@ -147,77 +101,96 @@ function runLedger(args) {
   }
 }
 
-await mkdir(outDir, { recursive: true });
+async function gather() {
+  const all = [];
+  for (const source of activeSources()) {
+    try {
+      const found = await source.search(terms);
+      for (const item of found) all.push(item);
+    } catch {
+      // one dead source must not stop the others
+    }
+  }
+  return all;
+}
 
-const adapters = [
-  { name: "wikimedia-commons", enabled: true, find: commonsCandidates },
-  { name: "pixabay", enabled: Boolean(process.env.PIXABAY_API_KEY), reason: "needs PIXABAY_API_KEY" },
-  { name: "pexels", enabled: Boolean(process.env.PEXELS_API_KEY), reason: "needs PEXELS_API_KEY" },
-];
+const candidates = await gather();
+const clean = candidates.filter(eligible);
+// A URL already in the ledger cannot be used, so it does not count as supply.
+const fresh = [];
+for (const item of clean) {
+  const check = runLedger(["check", "--url", item.pageUrl]);
+  if (check.code === 0) fresh.push(item);
+}
+
+if (countOnly) {
+  const bySource = {};
+  for (const item of fresh) bySource[item.source] = (bySource[item.source] || 0) + 1;
+  console.log(JSON.stringify({
+    topic,
+    terms,
+    candidates: candidates.length,
+    eligible: clean.length,
+    fresh: fresh.length,
+    bySource,
+    sources: enabledSources(),
+    sample: fresh.slice(0, 6).map((c) => ({ title: c.title, source: c.source, licence: c.licence, size: `${c.width}x${c.height}`, seconds: c.duration })),
+  }, null, 2));
+  process.exit(fresh.length >= need ? 0 : 1);
+}
+
+await mkdir(outDir, { recursive: true });
 
 const log = {
   topic,
   terms,
   startedAt: new Date().toISOString(),
-  sources: adapters.map((a) => ({ name: a.name, enabled: a.enabled, reason: a.enabled ? null : a.reason })),
+  sources: enabledSources(),
   rejected: {},
   accepted: [],
 };
-
-const reject = (why, item) => {
+const reject = (why) => {
   log.rejected[why] = (log.rejected[why] || 0) + 1;
-  if (log.rejected[why] <= 3) {
-    log[`rejected_${why}`] = log[`rejected_${why}`] || [];
-    log[`rejected_${why}`].push({ title: item.title, licence: item.licence, size: `${item.width}x${item.height}` });
-  }
 };
 
-for (const adapter of adapters) {
+for (const item of fresh) {
   if (log.accepted.length >= need) break;
-  if (!adapter.enabled) continue;
-  const candidates = await adapter.find();
-  for (const item of candidates) {
-    if (log.accepted.length >= need) break;
-    if (!LICENCE_ALLOW.includes(item.licence)) { reject("LICENCE_NOT_ALLOWED", item); continue; }
-    if (item.restrictions) { reject("HAS_RESTRICTIONS", item); continue; }
-    if (!item.licenceUrl) { reject("NO_LICENCE_URL", item); continue; }
-    if (Math.min(item.width, item.height) < MIN_SIDE) { reject("UNDER_1080P", item); continue; }
-    if (!(item.duration >= MIN_SECONDS && item.duration <= MAX_SECONDS)) { reject("DURATION_OUT_OF_RANGE", item); continue; }
-    if (item.bytes > MAX_BYTES) { reject("FILE_TOO_LARGE", item); continue; }
+  const safe = item.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40);
+  const file = join(outDir, `${safe}-${log.accepted.length}.mp4`);
 
-    const safe = item.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40);
-    const file = join(outDir, `${safe}-${log.accepted.length}.webm`);
-
-    let res;
+  // Wikimedia upload servers answer 429 under load. Wait and try again.
+  let res = null;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
     try {
-      res = await fetch(item.fileUrl, { headers: { "user-agent": UA } });
+      res = await fetch(item.fileUrl, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(120_000) });
     } catch {
-      reject("DOWNLOAD_FAILED", item);
-      continue;
+      res = null;
     }
-    if (!res.ok) { reject("DOWNLOAD_FAILED", item); continue; }
-    await writeFile(file, Buffer.from(await res.arrayBuffer()));
-    if (!existsSync(file)) { reject("DOWNLOAD_FAILED", item); continue; }
-
-    const checked = probe(file);
-    if (Math.min(checked.width, checked.height) < MIN_SIDE) { reject("UNDER_1080P_AFTER_DOWNLOAD", item); continue; }
-    if (!(checked.seconds >= MIN_SECONDS && checked.seconds <= MAX_SECONDS)) { reject("DURATION_OUT_OF_RANGE_AFTER_DOWNLOAD", item); continue; }
-
-    const added = runLedger([
-      "add", "--url", item.pageUrl, "--author", item.author, "--licence", item.licence,
-      "--licence-url", item.licenceUrl, "--episode", `intake-${topic.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`,
-      "--file", file,
-    ]);
-    if (added.code !== 0) { reject(added.json.reason || "LEDGER_REFUSED", item); continue; }
-
-    log.accepted.push({
-      ...item,
-      localFile: file,
-      checked: { seconds: Number(checked.seconds.toFixed(2)), width: checked.width, height: checked.height, audio: checked.audio },
-      frameHashes: added.json.clip?.frames?.length ?? 0,
-      clipId: added.json.clip?.id,
-    });
+    if (res && res.ok) break;
+    const wait = res?.status === 429 || res?.status === 503
+      ? Number(res.headers.get("retry-after") || 0) * 1000 || (attempt + 1) * 8000
+      : (attempt + 1) * 3000;
+    await sleep(wait);
   }
+  if (!res || !res.ok) { reject(`DOWNLOAD_FAILED_${res?.status || "NETWORK"}`); continue; }
+  await writeFile(file, Buffer.from(await res.arrayBuffer()));
+  if (!existsSync(file)) { reject("DOWNLOAD_FAILED"); continue; }
+
+  const checked = probeFile(file);
+  if (!checked.seconds) { reject("UNREADABLE_FILE"); continue; }
+  if (Math.min(checked.width, checked.height) < MIN_SIDE) { reject("UNDER_1080P_AFTER_DOWNLOAD"); continue; }
+  if (!(checked.seconds >= MIN_SECONDS && checked.seconds <= MAX_SECONDS)) { reject("DURATION_OUT_OF_RANGE_AFTER_DOWNLOAD"); continue; }
+
+  const again = runLedger(["check", "--url", item.pageUrl]);
+  if (again.code !== 0) { reject(again.json.reason || "LEDGER_REFUSED"); continue; }
+
+  await sleep(1500);
+  log.accepted.push({
+    ...item,
+    localFile: file,
+    checked: { seconds: Number(checked.seconds.toFixed(2)), width: checked.width, height: checked.height, audio: checked.audio },
+    note: "reserved by loop/preflight.mjs, not here",
+  });
 }
 
 log.finishedAt = new Date().toISOString();
@@ -229,9 +202,10 @@ console.log(JSON.stringify({
   rejected: log.rejected,
   sources: log.sources,
   clips: log.accepted.map((c) => ({
-    title: c.title, author: c.author, licence: c.licence, size: `${c.width}x${c.height}`,
-    seconds: c.checked.seconds, pageUrl: c.pageUrl, localFile: c.localFile,
+    title: c.title, source: c.source, author: c.author, licence: c.licence,
+    size: `${c.width}x${c.height}`, seconds: c.checked.seconds, pageUrl: c.pageUrl,
+    localFile: c.localFile,
   })),
 }, null, 2));
 
-process.exit(log.accepted.length ? 0 : 1);
+process.exit(log.accepted.length >= need ? 0 : 1);
