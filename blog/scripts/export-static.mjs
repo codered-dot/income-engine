@@ -13,7 +13,7 @@
 // passes `public/blog`. The base URL defaults to the GitHub Pages project path
 // and can be changed with BLOG_STATIC_ORIGIN.
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync } from "node:fs";
 import { dirname, resolve as resolvePath } from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolve, sitemapEntries } from "../src/pages.js";
@@ -26,6 +26,7 @@ import { SAMPLE_PATH, SAMPLE_PDF_PATH } from "../src/sample-audit.js";
 import { REPORT_PDF_PATH } from "../src/report-pdf.js";
 import { DIGEST_RSS_PATH } from "../src/digest.js";
 import { AUDIT_PATH_DE, AUDIT_PATH_EN } from "../src/audit.js";
+import { VIDEO_FEED_PATH } from "../src/video-catalog.js";
 import { renderSampleReport } from "./sample-report-page.mjs";
 
 const root = resolvePath(dirname(fileURLToPath(import.meta.url)), "..");
@@ -52,7 +53,9 @@ const HOST_MAP = [
 
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const BASE_MATCH = new RegExp(`${escapeRegExp(BASE)}(/[^\\s"'<>)\\]\\\\]*)?`, "g");
-const FILE_EXT = /\.(html|txt|xml|pdf|json|ico|png|svg|js|css|webmanifest)$/i;
+// The video files are real files too: without their extensions here the rewrite
+// would add a trailing slash and every MP4, VTT and JPG link would answer 404.
+const FILE_EXT = /\.(html|txt|xml|pdf|json|ico|png|svg|js|css|webmanifest|mp4|webm|m4a|mp3|vtt|jpg|jpeg|webp|avif|woff2)$/i;
 
 function normalizeStatic(url) {
   let parsed;
@@ -430,6 +433,7 @@ for (const extra of [
   "/llms.txt",
   "/robots.txt",
   "/ai.txt",
+  VIDEO_FEED_PATH,
   SAMPLE_PATH,
   SAMPLE_PDF_PATH,
   REPORT_PDF_PATH,
@@ -529,6 +533,27 @@ writeFile(
     2,
   )}\n`,
 );
+
+// The video files are not routes. They sit in blog/public/video/<slug>/ and the
+// export copies that folder into the site tree at /video/<slug>/, so the page
+// and the RSS enclosure point at a real file on the same host.
+const videoPublic = resolvePath(root, "public", "video");
+function copyTree(from, to) {
+  mkdirSync(to, { recursive: true });
+  for (const entry of readdirSync(from, { withFileTypes: true })) {
+    const source = resolvePath(from, entry.name);
+    const target = resolvePath(to, entry.name);
+    if (entry.isDirectory()) copyTree(source, target);
+    else copyFileSync(source, target);
+  }
+}
+let videoFiles = 0;
+if (existsSync(videoPublic)) {
+  copyTree(videoPublic, resolvePath(OUT, "video"));
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).reduce((sum, entry) => sum + (entry.isDirectory() ? walk(resolvePath(dir, entry.name)) : 1), 0);
+  videoFiles = walk(videoPublic);
+  console.log(`copied ${videoFiles} video file(s) from blog/public/video to ${resolvePath(OUT, "video")}`);
+}
 
 // A short readme inside the tree, so the folder explains itself on Pages.
 writeFile(
