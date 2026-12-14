@@ -2,6 +2,10 @@ name: pages
 
 # Build the static site and publish it to GitHub Pages.
 # One-time manual step: Settings -> Pages -> Source: GitHub Actions.
+#
+# The daily schedule matters: a commit made by the daily-data job with the
+# built-in token does not start a new run, so this workflow redeploys the site
+# every day at 04:40 UTC with the data its own build computed.
 
 on:
   push:
@@ -14,6 +18,8 @@ on:
       - "public/reports/**"
       - "package.json"
       - ".github/workflows/pages.yml"
+  schedule:
+    - cron: "40 4 * * *"
   workflow_dispatch:
 
 permissions:
