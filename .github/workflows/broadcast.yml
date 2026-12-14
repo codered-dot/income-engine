@@ -4,9 +4,10 @@ name: broadcast
 # engine made, sends the Short and the Long to YouTube, Rumble, Dailymotion,
 # TikTok and Odysee, reads back every live address, and writes the report.
 #
-# It runs by itself twice a day, at 06:00 and 18:00 UTC, and each run waits its
-# own random 0-50 minutes. A fixed every-20-minutes upload pattern looks like
-# spam, so the old cadence is gone.
+# The loop runs this from engine.yml, twice a day at a random minute: engine
+# makes the episode, then this publishes it. This workflow is the same command
+# by hand, and the recovery path for one episode that needs a second try. A
+# fixed every-20-minutes upload pattern looks like spam, so that is gone.
 #
 # A missing folder or a missing secret is reported and nothing is uploaded.
 
@@ -20,9 +21,6 @@ on:
         description: "allow a Long under 8 minutes (handover episode only)"
         type: boolean
         default: false
-  schedule:
-    - cron: "0 6 * * *"
-    - cron: "0 18 * * *"
 
 permissions:
   contents: write
@@ -32,7 +30,7 @@ concurrency: broadcast
 jobs:
   broadcast:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,14 +44,6 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
-
-      - name: wait a random 0-50 minutes
-        # Only a scheduled run waits. A hand-run starts at once.
-        if: github.event_name == 'schedule'
-        run: |
-          DELAY=$((RANDOM % 51))
-          echo "this run starts $DELAY minutes after the hour"
-          sleep $((DELAY * 60))
 
       - name: check the secrets by name, never by value
         env:
@@ -102,7 +92,7 @@ jobs:
           echo "broadcast exit $CODE"
           exit 0
 
-      - name: put the ten links on the run page
+      - name: put the links on the run page
         if: always()
         run: |
           node -e '
