@@ -62,29 +62,37 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: |
+          set +e
           node loop/engine.mjs --work "$RUNNER_TEMP/engine" \
             --clips "${{ inputs.clips || '5' }}" \
             --formats "${{ inputs.formats || 'short,long' }}"
+          CODE=$?
           node -e '
-            const o = require(process.env.RUNNER_TEMP + "/engine/engine-out.json");
-            const f = process.env.GITHUB_OUTPUT;
+            const fs = require("fs");
+            const p = process.env.RUNNER_TEMP + "/engine/engine-out.json";
+            if (!fs.existsSync(p)) process.exit(0);
+            const o = require(p);
             const lines = [
-              "dir=" + o.episodeDir,
-              "topic=" + o.subject.topic,
-              "id=" + o.episodeId,
-              "evidence=" + (o.subject.trend ? o.subject.trend.evidenceUrl : ""),
-              "shortOk=" + (o.formats.short && o.formats.short.pass ? "1" : "0"),
-              "longOk=" + (o.formats.long && o.formats.long.pass ? "1" : "0"),
+              "dir=" + (o.episodeDir || ""),
+              "topic=" + ((o.subject && o.subject.topic) || ""),
+              "id=" + (o.episodeId || ""),
+              "evidence=" + (o.subject && o.subject.trend ? o.subject.trend.evidenceUrl : ""),
+              "shortOk=" + (o.formats && o.formats.short && o.formats.short.pass ? "1" : "0"),
+              "longOk=" + (o.formats && o.formats.long && o.formats.long.pass ? "1" : "0"),
             ];
-            require("fs").appendFileSync(f, lines.join("\n") + "\n");
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, lines.join("\n") + "\n");
           '
+          echo "engine exit $CODE"
+          exit $CODE
 
       - name: preflight the episode
+        if: steps.make.outputs.shortOk == '1' || steps.make.outputs.longOk == '1'
         env:
           TOPIC_EVIDENCE_URL: ${{ steps.make.outputs.evidence }}
         run: node loop/preflight.mjs "${{ steps.make.outputs.dir }}" "${{ steps.make.outputs.topic }}"
 
       - name: serve the renders
+        if: steps.make.outputs.shortOk == '1' || steps.make.outputs.longOk == '1'
         run: |
           DIR="${{ steps.make.outputs.dir }}"
           (cd "$DIR" && nohup python3 -m http.server 8899 --bind 127.0.0.1 > /tmp/server.log 2>&1 &)
@@ -122,16 +130,25 @@ jobs:
           node loop/gate.mjs "$DIR" "http://127.0.0.1:8899/long/long.mp4" "$SHA" 27
           node loop/publish.mjs
 
-      - name: keep the ledgers
+      - name: keep the ledgers and the report
         if: always()
         run: |
+          mkdir -p loop
+          if [ -f "$RUNNER_TEMP/engine/engine-out.json" ]; then
+            cp "$RUNNER_TEMP/engine/engine-out.json" loop/last-engine.json
+            if [ -d "$RUNNER_TEMP/engine/episode" ]; then
+              mkdir -p loop/last-episode
+              cp "$RUNNER_TEMP"/engine/episode/*/*.txt loop/last-episode/ 2>/dev/null || true
+              cp "$RUNNER_TEMP"/engine/episode/*/*.json loop/last-episode/ 2>/dev/null || true
+            fi
+          fi
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add loop/queue.json loop/ledger.json loop/platforms.json loop/clips.json loop/topics.json
-          git diff --cached --quiet || git commit -m "engine: episode $(date -u +%FT%TZ)"
-          git push
+          git add loop/queue.json loop/ledger.json loop/platforms.json loop/clips.json loop/topics.json loop/last-engine.json loop/last-episode 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "engine: episode run $(date -u +%FT%TZ)"
+          git push || echo "push skipped: nothing to keep"
 
-      - name: keep the report
+      - name: keep the render report
         if: always()
         uses: actions/upload-artifact@v4
         with:

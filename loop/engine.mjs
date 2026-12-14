@@ -14,10 +14,11 @@
  *   6. write the episode folder: script.json, clips.json, credits.txt, description.txt
  *
  * It publishes nothing. The workflow hands the result to preflight, gate, publish.
- * Output: <work>/engine-out.json
+ * Output: <work>/engine-out.json, written on success and on every stop.
  */
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const UA = "CodeRedEngine/1.0 (https://github.com/codered-dot/income-engine; codered-dot) node-fetch";
@@ -62,12 +63,17 @@ const say = (step, detail) => {
 
 await mkdir(work, { recursive: true });
 
+// Every stop writes the report first, so a failed run still says where it broke.
+const die = (step, detail) => {
+  const report = { ok: false, step, detail, log };
+  writeFileSync(join(work, "engine-out.json"), `${JSON.stringify(report, null, 2)}\n`);
+  console.log(JSON.stringify(report, null, 2));
+  process.exit(1);
+};
+
 // --- 1. trends --------------------------------------------------------------
 const trend = run("trend.mjs", ["--limit", "12"]);
-if (trend.code !== 0) {
-  console.log(JSON.stringify({ ok: false, step: "trend", detail: trend.json, log }, null, 2));
-  process.exit(1);
-}
+if (trend.code !== 0) die("trend", trend.json);
 say("trend", { day: trend.json.day, candidates: trend.json.candidates.length });
 
 // --- 2. pick a subject that can actually be filmed --------------------------
@@ -114,10 +120,7 @@ if (!subject) {
   }
 }
 
-if (!subject) {
-  console.log(JSON.stringify({ ok: false, step: "subject", detail: "no filmable subject today", tried, log }, null, 2));
-  process.exit(1);
-}
+if (!subject) die("subject", { reason: "no filmable subject today", tried });
 say("subject", { kind: subject.kind, topic: subject.topic, fresh: subject.supply.fresh });
 
 // --- 3. intake --------------------------------------------------------------
@@ -128,10 +131,13 @@ const episodeDir = join(work, "episode", episodeId);
 const clipsDir = join(work, "clips", slug);
 await mkdir(episodeDir, { recursive: true });
 
-const intake = run("intake.mjs", ["--topic", subject.topic, "--need", String(clipCount), "--out", clipsDir]);
-if (intake.code !== 0 || !intake.json.clips?.length) {
-  console.log(JSON.stringify({ ok: false, step: "intake", detail: intake.json, log }, null, 2));
-  process.exit(1);
+// One clip is one chance to lose a download. Take what the sources give, and
+// only stop when there is too little to cut a short from.
+let intake = run("intake.mjs", ["--topic", subject.topic, "--need", String(clipCount), "--out", clipsDir]);
+if (!intake.json.clips?.length) intake = run("intake.mjs", ["--topic", subject.topic, "--need", String(clipCount), "--out", clipsDir]);
+const minClips = 3;
+if (!intake.json.clips || intake.json.clips.length < minClips) {
+  die("intake", { need: minClips, detail: intake.json });
 }
 const clips = intake.json.clips;
 say("intake", { accepted: clips.length, rejected: intake.json.rejected });
@@ -146,10 +152,7 @@ const extract = String(summary.extract || "").replace(/\s+/g, " ").trim();
 const sentences = extract.split(/(?<=[.!?])\s+/).filter((s) => s.length > 40).slice(0, 6);
 const title = String(summary.title || subject.topic);
 
-if (!sentences.length) {
-  console.log(JSON.stringify({ ok: false, step: "script", detail: `no Wikipedia extract for ${subject.topic}`, log }, null, 2));
-  process.exit(1);
-}
+if (!sentences.length) die("script", { reason: "no Wikipedia extract", topic: subject.topic });
 
 const cap = (text, words = 7) => {
   const parts = String(text).replace(/\s+/g, " ").trim().split(" ");
