@@ -178,6 +178,15 @@ jobs:
           node loop/mirror.mjs --episode "${{ steps.make.outputs.dir }}" --platforms dailymotion,rumble --max 2
           echo "mirror exit $?"
 
+      - name: read the views back
+        if: always()
+        continue-on-error: true
+        run: |
+          # What each published video did after it went out. Public pages only,
+          # no key and no scope. Runs before the commit so the numbers land in
+          # the same commit as the episode.
+          node loop/views.mjs --limit 20 || echo "views: readback failed, the ledger is untouched"
+
       - name: keep the ledgers and the report
         if: always()
         continue-on-error: true
