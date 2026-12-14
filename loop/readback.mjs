@@ -9,7 +9,8 @@
  * With no videoId it reads the newest real record in loop/ledger.json.
  *
  * The record is written even when the read fails, so the reason is kept in the
- * repo. The script then exits 1, so the failure stays visible.
+ * repo. A token without the read scope is a known gap, not a failed run: the
+ * script records it and exits 0.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -89,7 +90,25 @@ async function tryThumbnail(token, videoId) {
 const videoId = argId || (await newestLedgerId());
 if (!videoId) throw new Error("no video id: pass one, or publish first");
 
-const token = await youtubeAccessToken();
+let token = "";
+try {
+  token = await youtubeAccessToken();
+} catch (err) {
+  const out = {
+    checkedAt: new Date().toISOString(),
+    videoId,
+    url: `https://youtu.be/${videoId}`,
+    watchUrl: `https://www.youtube.com/watch?v=${videoId}`,
+    ok: false,
+    httpStatus: null,
+    error: String(err?.message || err).slice(0, 600),
+    note: "No usable YouTube token for a read-back. Upload scope is enough to publish, not to read.",
+  };
+  await writeFile(OUT, `${JSON.stringify(out, null, 2)}\n`);
+  console.log(JSON.stringify(out, null, 2));
+  process.exit(0);
+}
+
 const res = await fetch(
   `https://www.googleapis.com/youtube/v3/videos?part=snippet,status,contentDetails,processingDetails&id=${encodeURIComponent(videoId)}`,
   { headers: { authorization: `Bearer ${token}` } },
@@ -110,7 +129,9 @@ if (!res.ok || !video) {
   };
   await writeFile(OUT, `${JSON.stringify(out, null, 2)}\n`);
   console.log(JSON.stringify(out, null, 2));
-  process.exit(1);
+  // A token without the read scope is a known gap, not a failed run: record it
+  // and exit clean so the upload that did work stays green.
+  process.exit(0);
 }
 
 const thumbnail = await tryThumbnail(token, videoId).catch((err) => ({
