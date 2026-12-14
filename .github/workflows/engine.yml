@@ -1,11 +1,8 @@
 name: engine
 
 # One episode, no human step: trend -> filmable check -> intake -> script ->
-# render short and long -> validate -> preflight -> gate -> publish.
-# Publishes nothing when any check fails.
-#
-# The gate reads the rendered file from disk and hashes it there, so there is no
-# file host and no local server to fail.
+# render short and long -> preflight -> gate -> publish.
+# Publishes nothing when any check fails, and a failed check turns the run red.
 
 on:
   workflow_dispatch:
@@ -53,6 +50,19 @@ jobs:
             "https://github.com/rsms/inter/raw/master/docs/font-files/Inter-Regular.ttf"
           ls -la /tmp/voice
 
+      - name: prune rows already published
+        run: |
+          node -e '
+            const fs = require("fs");
+            const q = JSON.parse(fs.readFileSync("loop/queue.json", "utf8"));
+            const l = JSON.parse(fs.readFileSync("loop/ledger.json", "utf8"));
+            const done = new Set((l.records || []).filter((r) => r.ok).map((r) => r.sha256));
+            const before = (q.items || []).length;
+            q.items = (q.items || []).filter((i) => !done.has(i.sha256));
+            fs.writeFileSync("loop/queue.json", JSON.stringify(q, null, 2) + "\n");
+            console.log(`queue rows ${before} -> ${q.items.length}`);
+          '
+
       - name: make the episode
         id: make
         env:
@@ -93,9 +103,7 @@ jobs:
         if: steps.make.outputs.shortOk == '1' || steps.make.outputs.longOk == '1'
         env:
           TOPIC_EVIDENCE_URL: ${{ steps.make.outputs.evidence }}
-        run: |
-          set -o pipefail
-          node loop/preflight.mjs "${{ steps.make.outputs.dir }}" "${{ steps.make.outputs.topic }}" | tee "$RUNNER_TEMP/preflight.json"
+        run: node loop/preflight.mjs "${{ steps.make.outputs.dir }}" "${{ steps.make.outputs.topic }}"
 
       - name: gate and publish the short
         if: steps.make.outputs.shortOk == '1'
@@ -106,12 +114,14 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
+          set -euo pipefail
           DIR="${{ steps.make.outputs.dir }}"
           FILE="$DIR/short/short.mp4"
           SHA=$(node -e "console.log(require('$DIR/short/render-report.json').sha256)")
           echo "short sha256 $SHA"
-          node loop/gate.mjs "$DIR" "$FILE" "$SHA" 27 --file "$FILE" --kind short | tee "$RUNNER_TEMP/gate-short.json"
-          node loop/publish.mjs | tee "$RUNNER_TEMP/publish-short.json"
+          node loop/gate.mjs "$DIR" "$FILE" "$SHA" 27 --file "$FILE" --kind short > "$RUNNER_TEMP/gate-short.json"
+          cat "$RUNNER_TEMP/gate-short.json"
+          GATE_REPORT="$RUNNER_TEMP/gate-short.json" node loop/publish.mjs
 
       - name: gate and publish the long
         if: steps.make.outputs.longOk == '1'
@@ -122,13 +132,15 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
+          set -euo pipefail
           DIR="${{ steps.make.outputs.dir }}"
           FILE="$DIR/long/long.mp4"
           cp "$DIR/long/description.txt" "$DIR/description.txt"
           SHA=$(node -e "console.log(require('$DIR/long/render-report.json').sha256)")
           echo "long sha256 $SHA"
-          node loop/gate.mjs "$DIR" "$FILE" "$SHA" 27 --file "$FILE" --kind long | tee "$RUNNER_TEMP/gate-long.json"
-          node loop/publish.mjs | tee "$RUNNER_TEMP/publish-long.json"
+          node loop/gate.mjs "$DIR" "$FILE" "$SHA" 27 --file "$FILE" --kind long > "$RUNNER_TEMP/gate-long.json"
+          cat "$RUNNER_TEMP/gate-long.json"
+          GATE_REPORT="$RUNNER_TEMP/gate-long.json" node loop/publish.mjs
 
       - name: keep the ledgers and the report
         if: always()
@@ -141,11 +153,16 @@ jobs:
           if [ -f "$RUNNER_TEMP/preflight.json" ]; then
             cp "$RUNNER_TEMP/preflight.json" loop/last-preflight.json
           fi
+          if [ -f "$RUNNER_TEMP/gate-short.json" ]; then
+            cp "$RUNNER_TEMP/gate-short.json" loop/last-gate-short.json
+          fi
+          if [ -f "$RUNNER_TEMP/gate-long.json" ]; then
+            cp "$RUNNER_TEMP/gate-long.json" loop/last-gate-long.json
+          fi
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add loop/queue.json loop/ledger.json loop/platforms.json loop/clips.json loop/topics.json loop/last-engine.json loop/last-preflight.json 2>/dev/null || true
+          git add loop/queue.json loop/ledger.json loop/platforms.json loop/clips.json loop/topics.json loop/last-engine.json loop/last-preflight.json loop/last-gate-short.json loop/last-gate-long.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "engine: episode run $(date -u +%FT%TZ)"
-          # A commit that lands first must not lose this run's ledger rows.
           git pull --rebase --autostash origin main || true
           git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice: rows stay in the artifact"
 
@@ -159,7 +176,5 @@ jobs:
             ${{ runner.temp }}/preflight.json
             ${{ runner.temp }}/gate-short.json
             ${{ runner.temp }}/gate-long.json
-            ${{ runner.temp }}/publish-short.json
-            ${{ runner.temp }}/publish-long.json
             ${{ runner.temp }}/engine/episode
           if-no-files-found: warn
