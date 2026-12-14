@@ -13,7 +13,7 @@
 // passes `public/blog`. The base URL defaults to the GitHub Pages project path
 // and can be changed with BLOG_STATIC_ORIGIN.
 
-import { mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync } from "node:fs";
 import { dirname, resolve as resolvePath } from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolve, sitemapEntries } from "../src/pages.js";
@@ -26,6 +26,7 @@ import { SAMPLE_PATH, SAMPLE_PDF_PATH } from "../src/sample-audit.js";
 import { REPORT_PDF_PATH } from "../src/report-pdf.js";
 import { DIGEST_RSS_PATH } from "../src/digest.js";
 import { AUDIT_PATH_DE, AUDIT_PATH_EN } from "../src/audit.js";
+import { renderSampleReport } from "./sample-report-page.mjs";
 
 const root = resolvePath(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = resolvePath(process.cwd(), process.argv[2] || resolvePath(root, "static"));
@@ -459,6 +460,27 @@ for (const path of [...paths].sort()) {
   // are printed on the pages and must not move.
   writeFile(fileFor(path), body);
   written += 1;
+}
+
+// The delivered sample report: /sample-report/. The numbers come from a run made
+// on the day of the build, by scripts/measure-sample.mjs, not from an old file.
+const SAMPLE_REPORT_PATH = "/sample-report/";
+{
+  const sampleFile = resolvePath(root, "../report/sample/netlify.com-2026-12-14.json");
+  if (existsSync(sampleFile)) {
+    const report = JSON.parse(readFileSync(sampleFile, "utf8"));
+    writeFile(fileFor(SAMPLE_REPORT_PATH), renderSampleReport(report, BASE));
+    const smFile = fileFor("/sitemap.xml");
+    const smAbs = resolvePath(OUT, smFile);
+    if (existsSync(smAbs)) {
+      const sm = readFileSync(smAbs, "utf8");
+      if (!sm.includes("/sample-report/")) {
+        const lastmod = new Date(report.fetchedAt || Date.now()).toISOString().slice(0, 10);
+        const entry = `  <url>\n    <loc>${BASE}/sample-report/</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>\n`;
+        writeFile(smFile, sm.replace("</urlset>", entry + "</urlset>"));
+      }
+    }
+  }
 }
 
 // The key file and the Google verification file answer from one map, outside

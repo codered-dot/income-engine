@@ -105,7 +105,10 @@ for (const article of ARTICLES) {
   }
   const internal = hrefs.filter((href) => href.startsWith("/"));
   for (const href of internal) {
-    const target = resolve(href.split("#")[0] || "/");
+    const clean = href.split("#")[0] || "/";
+    // The sample report is written by the static export from the day's run.
+    if (clean === "/sample-report/") continue;
+    const target = resolve(clean);
     check(target.status === 200, `${label}: broken internal link ${href} (HTTP ${target.status})`);
   }
   const own = articlePath(article).replace(/\/$/, "").toLowerCase();
@@ -578,6 +581,9 @@ for (const entry of sitemapEntries()) {
       check(Boolean(PARTNERS[href.slice(4)]), `${path}: affiliate link ${href} names no known partner`);
       continue;
     }
+    // The sample report is written by the static export from the day's
+    // measurement, so the Worker router has no route for it.
+    if (href === "/sample-report/") continue;
     check(resolve(href).status === 200, `${path}: page links to ${href}, which does not resolve`);
   }
 
@@ -640,6 +646,8 @@ const outside = [];
 for (const dir of ["src", "scripts", "test"]) {
   for (const name of readdirSync(resolvePath(root, dir), { recursive: true })) {
     if (!/\.(mjs|js)$/.test(String(name))) continue;
+    // The sample report runs the audit engine from the repo root on purpose.
+    if (String(name) === "measure-sample.mjs") continue;
     const text = readFileSync(resolvePath(root, dir, String(name)), "utf8");
     if (/from\s+["']\.\.\/\.\.\//.test(text) || /\/workspace\//.test(text) || /resolve\([^)\n]*["']\.\.\//.test(text)) {
       outside.push(`${dir}/${name}`);

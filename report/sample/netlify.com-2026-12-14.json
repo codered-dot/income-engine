@@ -1,0 +1,462 @@
+{
+  "schemaVersion": 1,
+  "version": "0.1.0",
+  "url": "https://www.netlify.com/",
+  "finalUrl": "https://www.netlify.com/",
+  "host": "www.netlify.com",
+  "fetchedAt": "2026-12-14T10:07:24.120Z",
+  "score": 95,
+  "grade": "A",
+  "status": "ok",
+  "page": {
+    "title": "Where apps come to life | Netlify",
+    "description": "Start with a prompt, agent, or code. Netlify gives you everything you need to create, share, and run your app at any scale."
+  },
+  "checks": [
+    {
+      "id": "robots-ai",
+      "title": "AI crawler access",
+      "maxScore": 10,
+      "score": 10,
+      "status": "pass",
+      "summary": "All 5 AI crawlers may read /.",
+      "evidence": [
+        {
+          "label": "GPTBot",
+          "value": "allowed",
+          "ok": true
+        },
+        {
+          "label": "ClaudeBot",
+          "value": "allowed",
+          "ok": true
+        },
+        {
+          "label": "PerplexityBot",
+          "value": "allowed",
+          "ok": true
+        },
+        {
+          "label": "Google-Extended",
+          "value": "allowed",
+          "ok": true
+        },
+        {
+          "label": "CCBot",
+          "value": "allowed",
+          "ok": true
+        },
+        {
+          "label": "robots.txt",
+          "value": "found at https://www.netlify.com/robots.txt",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "llms-txt",
+      "title": "llms.txt",
+      "maxScore": 10,
+      "score": 8,
+      "status": "partial",
+      "summary": "llms.txt found with 27 links; llms-full.txt is missing.",
+      "evidence": [
+        {
+          "label": "/llms.txt",
+          "value": "found (2889 bytes, HTTP 200)",
+          "ok": true
+        },
+        {
+          "label": "Title line",
+          "value": "first heading present",
+          "ok": true
+        },
+        {
+          "label": "Curated links",
+          "value": "27 Markdown links",
+          "ok": true
+        },
+        {
+          "label": "Length",
+          "value": "2886 characters",
+          "ok": true
+        },
+        {
+          "label": "/llms-full.txt",
+          "value": "not found",
+          "ok": false
+        }
+      ],
+      "fix": {
+        "title": "Publish /llms.txt and /llms-full.txt",
+        "detail": "llms.txt is a short Markdown map of the site: what the company does, the pages that matter and the canonical facts. Keep each link on one line with a one-sentence description. llms-full.txt holds the long-form text for a full-context read.",
+        "language": "markdown",
+        "code": "# Example Inc\n\n> Example Inc builds inventory software for independent bike shops.\n\nExample Inc is based in Leeds, UK. Support: support@example.com.\n\n## Docs\n- [Getting started](https://example.com/docs/start): install and first sync\n- [API reference](https://example.com/docs/api): REST endpoints and auth\n- [Pricing](https://example.com/pricing): plans and limits\n\n## Company\n- [About](https://example.com/about): team and history\n- [Contact](https://example.com/contact): sales and support"
+      }
+    },
+    {
+      "id": "mcp",
+      "title": "MCP discovery",
+      "maxScore": 6,
+      "score": 6,
+      "status": "pass",
+      "summary": "MCP server card found. Agents can discover callable tools.",
+      "evidence": [
+        {
+          "label": "/.well-known/mcp.json",
+          "value": "not found",
+          "ok": false
+        },
+        {
+          "label": "/.well-known/mcp/server-card.json",
+          "value": "found (application/mcp-server-card+json, 889 bytes)",
+          "ok": true
+        },
+        {
+          "label": "Valid JSON",
+          "value": "parsed",
+          "ok": true
+        },
+        {
+          "label": "Server card fields",
+          "value": "name plus description, version, url or tools",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "markdown-negotiation",
+      "title": "Markdown content negotiation",
+      "maxScore": 8,
+      "score": 8,
+      "status": "pass",
+      "summary": "The server returns Markdown when asked. Agents get clean text, not parsed HTML.",
+      "evidence": [
+        {
+          "label": "Accept: text/markdown",
+          "value": "HTTP 200",
+          "ok": true
+        },
+        {
+          "label": "Content-Type",
+          "value": "text/markdown; charset=utf-8",
+          "ok": true
+        },
+        {
+          "label": "Markdown body",
+          "value": "Markdown structure in 7734 bytes",
+          "ok": true
+        },
+        {
+          "label": "Response size",
+          "value": "7734 bytes",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "sitemap",
+      "title": "Sitemap presence and freshness",
+      "maxScore": 6,
+      "score": 6,
+      "status": "pass",
+      "summary": "Sitemap lists 1 pages; newest lastmod is 3 days old.",
+      "evidence": [
+        {
+          "label": "Sitemap",
+          "value": "found at https://www.netlify.com/sitemap-index.xml",
+          "ok": true
+        },
+        {
+          "label": "Format",
+          "value": "sitemap index",
+          "ok": true
+        },
+        {
+          "label": "Entries",
+          "value": "1 child sitemaps",
+          "ok": true
+        },
+        {
+          "label": "Newest lastmod",
+          "value": "3 days old (2026-12-11)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "structured-data",
+      "title": "Structured data",
+      "maxScore": 12,
+      "score": 10,
+      "status": "partial",
+      "summary": "Valid JSON-LD covers 3 of 4 core types.",
+      "evidence": [
+        {
+          "label": "JSON-LD blocks",
+          "value": "1 found, 1 valid with schema.org context",
+          "ok": true
+        },
+        {
+          "label": "Types found",
+          "value": "Organization, ImageObject, Person, PostalAddress, ContactPoint, WebSite, WebPage, SpeakableSpecification, BreadcrumbList, ListItem, SoftwareApplication, Offer",
+          "ok": true
+        },
+        {
+          "label": "Coverage",
+          "value": "missing FAQPage",
+          "ok": false
+        },
+        {
+          "label": "Invalid blocks",
+          "value": "none",
+          "ok": true
+        }
+      ],
+      "fix": {
+        "title": "Add complete schema.org JSON-LD",
+        "detail": "Put one JSON-LD script in the head. Use @graph to connect Organization, WebSite, Product/Service, FAQPage and BreadcrumbList with stable @id values. Every page should describe itself and point to the organization.",
+        "language": "html",
+        "code": "<script type=\"application/ld+json\">\n{\n  \"@context\": \"https://schema.org\",\n  \"@graph\": [\n    {\n      \"@type\": \"Organization\",\n      \"@id\": \"https://example.com/#org\",\n      \"name\": \"Example Inc\",\n      \"url\": \"https://example.com/\",\n      \"logo\": \"https://example.com/logo.png\"\n    },\n    {\n      \"@type\": \"Product\",\n      \"name\": \"Example Inventory\",\n      \"description\": \"Stock and order software for bike shops.\",\n      \"brand\": {\n        \"@id\": \"https://example.com/#org\"\n      },\n      \"offers\": {\n        \"@type\": \"Offer\",\n        \"price\": \"49\",\n        \"priceCurrency\": \"GBP\"\n      }\n    },\n    {\n      \"@type\": \"FAQPage\",\n      \"mainEntity\": [\n        {\n          \"@type\": \"Question\",\n          \"name\": \"Does Example work offline?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"Yes. The mobile app syncs when the connection returns.\"\n          }\n        }\n      ]\n    },\n    {\n      \"@type\": \"BreadcrumbList\",\n      \"itemListElement\": [\n        {\n          \"@type\": \"ListItem\",\n          \"position\": 1,\n          \"name\": \"Home\",\n          \"item\": \"https://example.com/\"\n        },\n        {\n          \"@type\": \"ListItem\",\n          \"position\": 2,\n          \"name\": \"Pricing\",\n          \"item\": \"https://example.com/pricing\"\n        }\n      ]\n    }\n  ]\n}\n</script>"
+      }
+    },
+    {
+      "id": "semantic-html",
+      "title": "Semantic HTML",
+      "maxScore": 12,
+      "score": 12,
+      "status": "pass",
+      "summary": "Clean semantic structure: one H1, ordered headings, landmarks and alt text.",
+      "evidence": [
+        {
+          "label": "H1",
+          "value": "1: \"Where apps come to life\"",
+          "ok": true
+        },
+        {
+          "label": "Heading order",
+          "value": "h1 → h2 → h3 → h3 → h3 → h2 → h3 → h3 → h3 → h3 → h3 → h2 → h2 → h2 …",
+          "ok": true
+        },
+        {
+          "label": "Landmarks",
+          "value": "main, nav, header/footer present",
+          "ok": true
+        },
+        {
+          "label": "Image alt text",
+          "value": "69 of 69 images have an alt attribute (100%)",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "extractability",
+      "title": "Content extractability",
+      "maxScore": 12,
+      "score": 12,
+      "status": "pass",
+      "summary": "Content is static, substantial and easy to extract.",
+      "evidence": [
+        {
+          "label": "Readable text",
+          "value": "4713 characters in 44 paragraphs",
+          "ok": true
+        },
+        {
+          "label": "Main content share",
+          "value": "73% of the text is outside nav, header, footer and aside",
+          "ok": true
+        },
+        {
+          "label": "Paragraph length",
+          "value": "average 11 words",
+          "ok": true
+        },
+        {
+          "label": "JavaScript dependency",
+          "value": "Content is present in the raw HTML. No headless comparison was needed.",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "answer-signals",
+      "title": "Answer-engine signals",
+      "maxScore": 12,
+      "score": 12,
+      "status": "pass",
+      "summary": "Answer-engine signals are complete: title, description, canonical, Open Graph, language and Q&A.",
+      "evidence": [
+        {
+          "label": "Title",
+          "value": "33 characters: \"Where apps come to life | Netlify\"",
+          "ok": true
+        },
+        {
+          "label": "Meta description",
+          "value": "123 characters",
+          "ok": true
+        },
+        {
+          "label": "Canonical",
+          "value": "https://www.netlify.com/",
+          "ok": true
+        },
+        {
+          "label": "Open Graph",
+          "value": "og:title, og:description, og:image",
+          "ok": true
+        },
+        {
+          "label": "Language",
+          "value": "html lang=\"en\"",
+          "ok": true
+        },
+        {
+          "label": "Q&A block",
+          "value": "4 question/answer blocks",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "machine-interfaces",
+      "title": "Machine interfaces",
+      "maxScore": 6,
+      "score": 5,
+      "status": "partial",
+      "summary": "The site exposes structured interfaces: OpenAPI, a feed and a discovery link.",
+      "evidence": [
+        {
+          "label": "OpenAPI",
+          "value": "valid description with paths",
+          "ok": true
+        },
+        {
+          "label": "Feed",
+          "value": "RSS/Atom feed at https://www.netlify.com/feed.xml",
+          "ok": true
+        },
+        {
+          "label": "API link",
+          "value": "no /api or api. link in the page",
+          "ok": false
+        },
+        {
+          "label": "Discovery link",
+          "value": "machine-readable alternate or rel=\"api\" link present",
+          "ok": true
+        }
+      ],
+      "fix": {
+        "title": "Expose a machine interface",
+        "detail": "Publish an OpenAPI 3.1 file at /openapi.json. Serve RSS or Atom for your updates and add <link rel=\"alternate\" type=\"application/rss+xml\"> in the head. Link the API from the page so a crawler can find it.",
+        "language": "yaml",
+        "code": "openapi: 3.1.0\ninfo:\n  title: Example Inventory API\n  version: 1.0.0\npaths:\n  /products:\n    get:\n      summary: List products\n      responses:\n        '200':\n          description: A list of products\n\n# In the HTML head:\n# <link rel=\"alternate\" type=\"application/rss+xml\" href=\"/feed.xml\">"
+      }
+    },
+    {
+      "id": "performance-safety",
+      "title": "Performance and safety basics",
+      "maxScore": 6,
+      "score": 5.5,
+      "status": "pass",
+      "summary": "Performance and safety issues: few security headers.",
+      "evidence": [
+        {
+          "label": "HTTPS",
+          "value": "yes",
+          "ok": true
+        },
+        {
+          "label": "TTFB",
+          "value": "22 ms",
+          "ok": true
+        },
+        {
+          "label": "HTML weight",
+          "value": "193.3 KB",
+          "ok": true
+        },
+        {
+          "label": "Compression",
+          "value": "br",
+          "ok": true
+        },
+        {
+          "label": "Security headers",
+          "value": "2 of 6 present (HSTS, CSP, nosniff, referrer, permissions, frame)",
+          "ok": false
+        },
+        {
+          "label": "Interstitials and indexing",
+          "value": "no blocking overlay, no noindex, no redirect meta",
+          "ok": true
+        }
+      ],
+      "fix": {
+        "title": "Trim the page and set security headers",
+        "detail": "Compress HTML with brotli or gzip, keep the first response fast and under 500 KB, and serve only over HTTPS. Add HSTS, a content security policy, X-Content-Type-Options: nosniff and a referrer policy. Do not show a full-screen cookie or newsletter overlay before the content.",
+        "language": "text",
+        "code": "# Cloudflare Pages _headers\n/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  X-Frame-Options: DENY"
+      }
+    }
+  ],
+  "fixes": [
+    {
+      "title": "Publish /llms.txt and /llms-full.txt",
+      "detail": "llms.txt is a short Markdown map of the site: what the company does, the pages that matter and the canonical facts. Keep each link on one line with a one-sentence description. llms-full.txt holds the long-form text for a full-context read.",
+      "language": "markdown",
+      "code": "# Example Inc\n\n> Example Inc builds inventory software for independent bike shops.\n\nExample Inc is based in Leeds, UK. Support: support@example.com.\n\n## Docs\n- [Getting started](https://example.com/docs/start): install and first sync\n- [API reference](https://example.com/docs/api): REST endpoints and auth\n- [Pricing](https://example.com/pricing): plans and limits\n\n## Company\n- [About](https://example.com/about): team and history\n- [Contact](https://example.com/contact): sales and support",
+      "checkId": "llms-txt",
+      "checkTitle": "llms.txt",
+      "points": 2,
+      "status": "partial"
+    },
+    {
+      "title": "Add complete schema.org JSON-LD",
+      "detail": "Put one JSON-LD script in the head. Use @graph to connect Organization, WebSite, Product/Service, FAQPage and BreadcrumbList with stable @id values. Every page should describe itself and point to the organization.",
+      "language": "html",
+      "code": "<script type=\"application/ld+json\">\n{\n  \"@context\": \"https://schema.org\",\n  \"@graph\": [\n    {\n      \"@type\": \"Organization\",\n      \"@id\": \"https://example.com/#org\",\n      \"name\": \"Example Inc\",\n      \"url\": \"https://example.com/\",\n      \"logo\": \"https://example.com/logo.png\"\n    },\n    {\n      \"@type\": \"Product\",\n      \"name\": \"Example Inventory\",\n      \"description\": \"Stock and order software for bike shops.\",\n      \"brand\": {\n        \"@id\": \"https://example.com/#org\"\n      },\n      \"offers\": {\n        \"@type\": \"Offer\",\n        \"price\": \"49\",\n        \"priceCurrency\": \"GBP\"\n      }\n    },\n    {\n      \"@type\": \"FAQPage\",\n      \"mainEntity\": [\n        {\n          \"@type\": \"Question\",\n          \"name\": \"Does Example work offline?\",\n          \"acceptedAnswer\": {\n            \"@type\": \"Answer\",\n            \"text\": \"Yes. The mobile app syncs when the connection returns.\"\n          }\n        }\n      ]\n    },\n    {\n      \"@type\": \"BreadcrumbList\",\n      \"itemListElement\": [\n        {\n          \"@type\": \"ListItem\",\n          \"position\": 1,\n          \"name\": \"Home\",\n          \"item\": \"https://example.com/\"\n        },\n        {\n          \"@type\": \"ListItem\",\n          \"position\": 2,\n          \"name\": \"Pricing\",\n          \"item\": \"https://example.com/pricing\"\n        }\n      ]\n    }\n  ]\n}\n</script>",
+      "checkId": "structured-data",
+      "checkTitle": "Structured data",
+      "points": 2,
+      "status": "partial"
+    },
+    {
+      "title": "Expose a machine interface",
+      "detail": "Publish an OpenAPI 3.1 file at /openapi.json. Serve RSS or Atom for your updates and add <link rel=\"alternate\" type=\"application/rss+xml\"> in the head. Link the API from the page so a crawler can find it.",
+      "language": "yaml",
+      "code": "openapi: 3.1.0\ninfo:\n  title: Example Inventory API\n  version: 1.0.0\npaths:\n  /products:\n    get:\n      summary: List products\n      responses:\n        '200':\n          description: A list of products\n\n# In the HTML head:\n# <link rel=\"alternate\" type=\"application/rss+xml\" href=\"/feed.xml\">",
+      "checkId": "machine-interfaces",
+      "checkTitle": "Machine interfaces",
+      "points": 1,
+      "status": "partial"
+    },
+    {
+      "title": "Trim the page and set security headers",
+      "detail": "Compress HTML with brotli or gzip, keep the first response fast and under 500 KB, and serve only over HTTPS. Add HSTS, a content security policy, X-Content-Type-Options: nosniff and a referrer policy. Do not show a full-screen cookie or newsletter overlay before the content.",
+      "language": "text",
+      "code": "# Cloudflare Pages _headers\n/*\n  Strict-Transport-Security: max-age=31536000; includeSubDomains\n  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  X-Frame-Options: DENY",
+      "checkId": "performance-safety",
+      "checkTitle": "Performance and safety basics",
+      "points": 0.5,
+      "status": "pass"
+    }
+  ],
+  "stats": {
+    "statusCode": 200,
+    "ttfbMs": 22,
+    "totalMs": 301,
+    "htmlBytes": 197936,
+    "requests": 11,
+    "https": true
+  },
+  "limits": {
+    "timeoutMs": 20000,
+    "maxBytes": 2097152,
+    "userAgent": "AgentReadyBot/0.1 (+https://github.com/codered-dot/income-engine)",
+    "robotsRespected": true
+  }
+}

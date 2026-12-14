@@ -64,7 +64,7 @@ const EN = {
     "A scored audit of one site: eleven checks in six parts, covering robots.txt access, llms.txt, agent interfaces, the sitemap, schema.org JSON-LD and the page itself. 100 points, a PDF report, and a re-check within 7 days. $149, card payment.",
   crumbs: "Audit",
   deliverablesHeading: "What you get",
-  deliverablesNote: "",
+  deliverablesNote: "If a site blocks automated access, you are told before you pay, and the 24-hour clock starts when the site is reachable.",
   deliverables: [
     "A scored PDF report for the site.",
     "A finished <code>llms.txt</code> for the site: written if it is missing, extended if one is already published.",
@@ -89,7 +89,7 @@ const EN = {
   proof: [
     `<a href="${ORIGIN}/llms.txt">${ORIGIN.replace("https://", "")}/llms.txt</a>: the llms.txt this blog publishes for itself. The audit writes the same file for your site.`,
     `<a href="${ORIGIN}/llms-txt-checker/">the llms.txt checker</a>: paste your own file and the page runs the same checks in your browser, with no account.`,
-    `<a href="${ORIGIN}${SAMPLE_PATH}">the sample report</a>: one complete audit of netlify.com, eleven checks with the points and the raw values, in the format you get.`,
+    `<a href="${ORIGIN}/sample-report/">the delivered sample report</a>: netlify.com measured by this engine, eleven checks with their points, every raw value and the fix order.`,
     `<a href="${PDF_URL}">${PDF_URL.replace("https://", "")}</a>: our December 2026 report, ${REPORT_PDF_PAGES} pages, measured with the same checks.`,
     `<strong>Not shown yet:</strong> no customer report is published. The sample is the format, not a paid job.`,
   ],
@@ -100,7 +100,7 @@ const EN = {
   priceLabel: "$149",
   priceNote: "one-time, USD",
   buyNote: "One site, up to 10 pages. Card payment. The site URL is asked at checkout.",
-  moreLine: (proof, pricing, scan) => `<p class="meta">Before you pay: the <a href="${ORIGIN}${SAMPLE_PATH}">sample report</a> shows the format, the <a href="${proof}" rel="noopener">case studies</a> show public sites measured the same way, and the <a href="${scan}" rel="noopener">free checker</a> reads one llms.txt first.</p>`,
+  moreLine: (proof, pricing, scan) => `<p class="meta">Before you pay: the <a href="${ORIGIN}/sample-report/">sample report</a> shows the format, the <a href="${proof}" rel="noopener">case studies</a> show public sites measured the same way, and the <a href="${scan}" rel="noopener">free checker</a> reads one llms.txt first.</p>`,
   otherLangLine: `<p class="meta" lang="de">Deutsch: <a href="${AUDIT_PATH_DE}" hreflang="de" lang="de">Lesbarkeit für KI-Agenten: Audit für 149 US-Dollar in 24 Stunden</a>. Dieselbe Seite, derselbe Zahlungslink.</p>`,
   serviceName: "AI-readiness audit of one site",
 };
@@ -113,7 +113,7 @@ const DE = {
     "Ein bewertetes Audit für eine Website: elf Prüfungen in sechs Teilen, zu robots.txt, llms.txt, Agent-Schnittstellen, Sitemap, schema.org JSON-LD und der Seite selbst. 100 Punkte, 100 Punkte, ein PDF-Bericht und eine Nachprüfung innerhalb von 7 Tagen. 149 US-Dollar, Zahlung per Karte.",
   crumbs: "Audit",
   deliverablesHeading: "Das bekommen Sie",
-  deliverablesNote: "",
+  deliverablesNote: "Wenn eine Website den automatischen Abruf blockiert, erfahren Sie das vor der Zahlung, und die 24 Stunden beginnen, sobald die Website erreichbar ist.",
   deliverables: [
     "Einen bewerteten PDF-Bericht für die Website.",
     "Eine fertige <code>llms.txt</code> für die Website: geschrieben, wenn sie fehlt, ergänzt, wenn schon eine veröffentlicht ist.",
@@ -138,7 +138,7 @@ const DE = {
   proof: [
     `<a href="${ORIGIN}/llms.txt">${ORIGIN.replace("https://", "")}/llms.txt</a>: die llms.txt, die dieser Blog für sich selbst veröffentlicht. Das Audit schreibt dieselbe Datei für Ihre Website.`,
     `<a href="${ORIGIN}/llms-txt-checker/">der llms.txt-Checker</a>: fügen Sie Ihre eigene Datei ein, die Prüfungen laufen im Browser ab, ohne Konto.`,
-    `<a href="${ORIGIN}${SAMPLE_PATH}">das Beispiel-Audit</a>: ein vollständiges Audit von netlify.com, elf Prüfungen mit Punkten und Rohwerten, im Format, das Sie bekommen.`,
+    `<a href="${ORIGIN}/sample-report/">das vollständige Beispiel-Audit</a>: netlify.com, gemessen mit dieser Engine, elf Prüfungen mit Punkten, jeder Rohwert und die Reihenfolge der Korrekturen.`,
     `<a href="${PDF_URL}">${PDF_URL.replace("https://", "")}</a>: unser Datenbericht vom Dezember 2026, ${REPORT_PDF_PAGES} Seiten, mit denselben Prüfungen gemessen.`,
     `<strong>Noch nicht gezeigt:</strong> Es ist kein Kundenbericht veröffentlicht. Das Beispiel ist das Format, keine bezahlte Arbeit.`,
   ],
@@ -149,7 +149,7 @@ const DE = {
   priceLabel: "149 US-Dollar",
   priceNote: "einmalig, USD",
   buyNote: "Eine Website, bis zu 10 Seiten. Zahlung per Karte. Die Website-Adresse wird an der Kasse abgefragt.",
-  moreLine: (proof, pricing, scan) => `<p class="meta">Vor der Zahlung: das <a href="${ORIGIN}${SAMPLE_PATH}">Beispiel-Audit</a> zeigt das Format, die <a href="${proof}" rel="noopener">Fallstudien</a> zeigen öffentliche Websites mit denselben Prüfungen, und der <a href="${scan}" rel="noopener">kostenlose Checker</a> liest zuerst eine llms.txt.</p>`,
+  moreLine: (proof, pricing, scan) => `<p class="meta">Vor der Zahlung: das <a href="${ORIGIN}/sample-report/">Beispiel-Audit</a> zeigt das Format, die <a href="${proof}" rel="noopener">Fallstudien</a> zeigen öffentliche Websites mit denselben Prüfungen, und der <a href="${scan}" rel="noopener">kostenlose Checker</a> liest zuerst eine llms.txt.</p>`,
   otherLangLine: `<p class="meta" lang="en">English: <a href="${AUDIT_PATH_EN}" hreflang="en" lang="en">An AI-readiness audit of one site for $149, in 24 hours</a>. Same page, same payment link.</p>`,
   serviceName: "Lesbarkeit für KI-Agenten: Audit für eine Website",
 };

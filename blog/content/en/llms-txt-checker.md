@@ -71,7 +71,7 @@ That is the pair worth running on every deploy: one tool for the file, one for t
 4. Build a missing file with the [llms.txt guide](/llms-txt-guide/), then check the live URL, not a local copy.
 5. Put the same check in the deploy script. A file that is checked by hand is checked once; a file that is checked on deploy stays correct.
 
-The checker is free and needs no account. If you want the file written for you, with the rest of the site measured at the same time, the [$149 audit](/audit) includes a finished `llms.txt` and the exact `robots.txt` lines next to the eleven checks. The offer sits at the end of this page, with the price and the delivery time.
+The checker is free and needs no account. If you want the file written for you, with the rest of the site measured at the same time, the [$149 audit](/audit) includes a finished `llms.txt` and the exact `robots.txt` lines next to the eleven checks. The offer sits at the end of this page, with the price and the delivery time. The [delivered sample report](/sample-report/) shows the whole report before you pay.
 
 ## FAQ
 

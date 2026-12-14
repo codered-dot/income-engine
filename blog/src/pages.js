@@ -555,7 +555,7 @@ function productsPage() {  const groups = [
     "Every product page in one place: Apify Actors for audits and monitoring, the audit API, the MCP server and the free browser tools.";
   const content = `<p class="crumbs"><a href="/">${t("en", "home")}</a> / Products</p>
 <h1>Product pages</h1>
-<p class="lead">These are the tools the articles point to. Each product page is live and lists what the tool checks, what it returns and how to run it.</p>
+<p class="lead">These are the tools the articles describe. One of them can be bought today: the <a href="/audit/">$149 audit</a>. The rest are listed for what they do, without a price, because their checkouts are closed.</p>
 ${groups
   .map(
     (group) => `<section class="block"><h2>${escapeHtml(group.label)}</h2><p>${escapeHtml(group.note)}</p>
@@ -566,14 +566,11 @@ ${groups
       .join("")}</ul></section>`,
   )
   .join("\n")}
-<section class="block"><h2>Prices and one real example per product</h2>
-<p>If you already know which door you want, start here: the price, a live example and the honest limit on one page.</p>
-<ul class="product-list">
-<li><a href="${HUBS.api.path}">AI readiness API</a><p>Free plan and $19 a month Pro, with a real response.</p></li>
-<li><a href="${HUBS.watch.path}">Website change monitoring</a><p>$0, $9 or $29 a month, with a real check.</p></li>
-<li><a href="${HUBS.tools.path}">Free website audit tools</a><p>What costs nothing, and where the paid part starts.</p></li>
-<li><a href="${HUBS.tenders.path}">EU tenders API</a><p>$15 per 1,000 notices, with a real notice row.</p></li>
-</ul></section>
+<section class="block"><h2>What is for sale today</h2>
+<p>One thing: the <a href="/audit/">$149 audit of one site</a>, delivered as a PDF, with a written <code>llms.txt</code>, the exact <code>robots.txt</code> lines and a re-check within 7 days.</p>
+<p>The AI readiness API, the website change monitoring service and the EU tenders API are not available to buy. Their checkout hosts are closed, so this page lists no price and no plan tier for them. What remains on each product page is the description and the checks it runs.</p>
+<p>The <a href="/sample-report/">delivered sample report</a> shows exactly what the audit returns: a measured site, eleven checks with their points, every raw value and the fix order.</p>
+</section>
 <section class="block"><h2>How to use the list</h2>
 <p>Every article ends with a "How to do it" section that links one of these pages. If you only want to test one URL, start with a browser tool. If you want scheduled checks, use an Apify Actor. If you build your own system, call the API or the MCP server.</p>
 <p>Agents can read the same list in <a href="/llms.txt">llms.txt</a>.</p></section>
