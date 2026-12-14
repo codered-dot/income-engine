@@ -1,0 +1,27 @@
+name: ledger selftest
+
+# Proves the clip ledger refuses the same footage twice, including a re-encode
+# under a new URL. It makes its own clips and writes nothing to the repo.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Check ffmpeg
+        run: ffmpeg -version | head -1
+
+      - name: Run the clip ledger self-test
+        run: node loop/selftest.mjs
