@@ -9,7 +9,7 @@
  *      1080p clips exist for it, and the clip title names the subject. Otherwise
  *      the strongest filmable subject is used and the episode is marked evergreen.
  *   3. intake: download and check the clips (preflight reserves them)
- *   4. script: facts from the Wikipedia summary, our framing and commentary
+ *   4. script: facts from Wikipedia, our framing and commentary
  *   5. render the short and the long, validate both
  *   6. write the episode folder: script.json, clips.json, credits.txt, description.txt
  *
@@ -143,32 +143,58 @@ const clips = intake.json.clips;
 say("intake", { accepted: clips.length, rejected: intake.json.rejected });
 
 // --- 4. script --------------------------------------------------------------
-const summaryRes = await fetch(
-  `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(subject.topic.replace(/ /g, "_"))}`,
-  { headers: { "user-agent": UA } },
-);
+const wikiTitle = encodeURIComponent(subject.topic.replace(/ /g, "_"));
+const summaryRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${wikiTitle}`, {
+  headers: { "user-agent": UA },
+});
 const summary = summaryRes.ok ? await summaryRes.json() : {};
-const extract = String(summary.extract || "").replace(/\s+/g, " ").trim();
-const sentences = extract.split(/(?<=[.!?])\s+/).filter((s) => s.length > 40).slice(0, 6);
 const title = String(summary.title || subject.topic);
 
-if (!sentences.length) die("script", { reason: "no Wikipedia extract", topic: subject.topic });
+// The summary is one paragraph. A three minute long needs the whole opening
+// section, so ask for the plain text extract as well.
+let longText = "";
+try {
+  const fullRes = await fetch(
+    `https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&prop=extracts&explaintext=1&redirects=1&titles=${wikiTitle}`,
+    { headers: { "user-agent": UA } },
+  );
+  if (fullRes.ok) {
+    const full = await fullRes.json();
+    longText = String(full.query?.pages?.[0]?.extract || "");
+  }
+} catch {
+  longText = "";
+}
+
+const extract = String(summary.extract || "").replace(/\s+/g, " ").trim();
+const source = longText.replace(/\s+/g, " ").trim() || extract;
+const sentences = source
+  .split(/(?<=[.!?])\s+/)
+  .map((s) => s.trim())
+  .filter((s) => s.length >= 50 && !s.startsWith("==") && !/^\W*$/.test(s))
+  .slice(0, 60);
+const leadSentences = extract.split(/(?<=[.!?])\s+/).filter((s) => s.length > 40);
+
+if (!sentences.length) die("script", { reason: "no Wikipedia extract", topic: subject.topic, title });
 
 const cap = (text, words = 7) => {
   const parts = String(text).replace(/\s+/g, " ").trim().split(" ");
   return parts.slice(0, words).join(" ").replace(/[,.;:]$/, "");
 };
 
+// Six beats: a short needs about 24 seconds of voice, and the hook card takes
+// the first 1.5. Longer lines make a longer cut, so the count stays fixed.
+const shortBeats = [0, 1, 2, 3, 4].map((i) => sentences[Math.min(i, sentences.length - 1)]);
 const shortLines = [
-  { text: sentences[0], caption: cap(sentences[0], 8) },
-  { text: sentences[1] || sentences[0], caption: cap(sentences[1] || sentences[0], 7) },
-  { text: sentences[2] || sentences[1] || sentences[0], caption: cap(sentences[2] || sentences[1] || sentences[0], 7) },
+  ...shortBeats.map((text) => ({ text, caption: cap(text, 7) })),
   { text: `That is what makes ${title} worth a second look.`, caption: "Worth a second look" },
 ];
 
+// A three to six minute long needs about 600 words of voice: thirty sentences of
+// the article, not one paragraph of it.
 const longLines = [
   { text: `Most people think they know what ${title} looks like. This is what the record actually shows.`, caption: cap(`Most people think they know ${title}`, 7) },
-  ...sentences.map((s) => ({ text: s, caption: cap(s, 8) })),
+  ...sentences.slice(0, 30).map((s) => ({ text: s, caption: cap(s, 7) })),
   { text: `Put together, that is the story of ${title}: ordinary looking, and stranger the closer you get.`, caption: "Stranger the closer you get" },
   { text: "If this changed how you see it, the next one looks at another thing everybody thinks they know.", caption: "Next: another thing you think you know" },
 ];
@@ -192,7 +218,7 @@ const creditBlock = [
   `Clips trimmed, cropped, captioned and graded. Facts: Wikipedia, "${title}". Voice: Piper. This video is CC BY-SA 4.0.`,
 ].join("\n");
 
-const lead = extract.split(/(?<=[.!?])\s+/)[0] || "";
+const lead = leadSentences[0] || extract.slice(0, 240);
 const description = `${lead}\n${creditBlock}\n\n#${slug.replace(/-/g, " ")} #documentary #explainer`;
 
 const baseScript = {
@@ -202,7 +228,7 @@ const baseScript = {
   evergreen: subject.kind === "evergreen",
   evidence: subject.trend
     ? { url: subject.trend.evidenceUrl, checkedOn: subject.trend.checkedOn, views: subject.trend.views }
-    : { url: `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`, checkedOn: day },
+    : { url: `https://en.wikipedia.org/wiki/${wikiTitle}`, checkedOn: day },
   description,
   tags: [subject.topic, "documentary", "explainer", "facts"],
   categoryId: "27",
@@ -212,8 +238,8 @@ const baseScript = {
 const shortScript = {
   ...baseScript,
   mode: "short",
-  title: `${cap(sentences[0], 9)} | ${title}`,
-  hook: cap(sentences[0], 5).toUpperCase(),
+  title: `${cap(shortBeats[0], 9)} | ${title}`,
+  hook: cap(shortBeats[0], 5).toUpperCase(),
   lines: shortLines.map((l, i) => ({ ...l, clips: [i % clips.length] })),
 };
 const longScript = {
