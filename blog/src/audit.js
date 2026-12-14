@@ -12,6 +12,7 @@
 
 import { SITE } from "./catalog.js";
 import { SAMPLE_FIGURES } from "./sample-figures.js";
+import { WHAT_YOU_GET_PATH_DE, WHAT_YOU_GET_PATH_EN } from "./what-you-get.js";
 import { pageShell } from "./site.js";
 
 const ORIGIN = SITE.origin;
@@ -166,6 +167,8 @@ const EN = {
   priceLabel: "$149",
   priceNote: "one-time, USD",
   buyNote: `One site, up to 10 pages. Card payment. The report is emailed within 24 hours of your site being reachable. <a href="${HOW_PATH_EN}/">How it works, in six steps</a>.`,
+  preBuyLink: `<a href="${WHAT_YOU_GET_PATH_EN}/">See every part of the deliverable, with the real files</a>`,
+  preBuyNote: "The PDF sections, the llms.txt excerpt with its byte size, the robots.txt lines and the fix order. No email needed.",
   checksHeading: "The eleven checks, and what each one proves",
   checksNote: `The points are the most a check can earn. Together they make 100. Every finding in the report names the check, its points, the raw value and the URL it came from.`,
   checksHead: ["Check", "Points", "What it proves"],
@@ -211,6 +214,8 @@ const DE = {
   priceLabel: "149 US-Dollar",
   priceNote: "einmalig, USD",
   buyNote: `Eine Website, bis zu 10 Seiten. Zahlung per Karte. Den Bericht bekommen Sie innerhalb von 24 Stunden, sobald Ihre Website erreichbar ist. <a href="${HOW_PATH_EN}/" lang="en" hreflang="en">So funktioniert es, in sechs Schritten</a>.`,
+  preBuyLink: `<a href="${WHAT_YOU_GET_PATH_DE}/">Sehen Sie jedes Stück der Leistung, mit den echten Dateien</a>`,
+  preBuyNote: "Die Abschnitte des PDF, die llms.txt mit ihrer Byte-Größe, die robots.txt-Zeilen und die Reihenfolge der Korrekturen. Ohne E-Mail.",
   checksHeading: "Die elf Prüfungen und was jede beweist",
   checksNote: `Die Punkte sind das Maximum, das eine Prüfung einbringen kann. Zusammen sind es 100. Jeder Befund im Bericht nennt die Prüfung, ihre Punkte, den Rohwert und die URL, von der er kommt.`,
   checksHead: ["Prüfung", "Punkte", "Was sie beweist"],
@@ -254,6 +259,10 @@ const BUY_CSS = `<style>
 .buy .buy-site{flex-basis:100%;margin:0;font:600 1rem/1.35 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2d33;word-break:break-all}
 .buy .amount{font:700 1.5rem/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
 .buy .amount small{display:block;margin-top:.3rem;font:500 .78rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+.pre-buy{border:1px solid var(--accent);border-radius:8px;padding:.85rem 1rem;margin:1.4rem 0 0;background:#f3f7f5}
+.pre-buy p{margin:0;font:600 1rem/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.pre-buy p a{color:var(--accent)}
+.pre-buy .pre-buy-note{margin:.3rem 0 0;font:400 .86rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);font-weight:400}
 p.buy-note{margin:.75rem 0 0;font:400 .92rem/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted)}
 .checks{width:100%;border-collapse:collapse;font:400 .92rem/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:1.2rem 0 0}
 .checks caption{caption-side:top;text-align:left;font:500 .8rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted);padding:0 0 .5rem}
@@ -314,6 +323,10 @@ export function auditPage(lang, search = "") {
   const content = `<p class="crumbs"><a href="${copy.lang === "de" ? "/de/" : "/"}">${copy.lang === "de" ? "Startseite" : "Home"}</a> / ${copy.crumbs}</p>
 <h1>${copy.title}</h1>
 <p class="lead">${copy.lead}</p>
+<div class="pre-buy">
+<p>${copy.preBuyLink}</p>
+<p class="pre-buy-note">${copy.preBuyNote}</p>
+</div>
 <div class="buy">
 ${siteLine}<a href="${buyHref}" rel="noopener">${copy.buyLabel}</a>
 <span class="amount">${copy.priceLabel}<small>${copy.priceNote}</small></span>

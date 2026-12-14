@@ -11,6 +11,7 @@
 
 import { SITE } from "./catalog.js";
 import { pageShell } from "./site.js";
+import { WHAT_YOU_GET_PATH_DE, WHAT_YOU_GET_PATH_EN } from "./what-you-get.js";
 import { AUDIT_PATH_DE, AUDIT_PATH_EN, HOW_PATH_EN, THANKS_PATH_DE, THANKS_PATH_EN } from "./audit.js";
 
 const ORIGIN = SITE.origin;
@@ -58,6 +59,8 @@ const THANKS = {
     needNote: "No account, no password, no access to your server.",
     nothingHeading: "If nothing arrives",
     nothing: `Look in the spam folder for the address you paid with first. If there is still no email after one hour, write through the Fiverr message page and name the address you paid with. That page is the only channel I answer on.`,
+    getHeading: "What you are waiting for",
+    getText: `The report has five parts and every part is on one page you can read now: the score with the request facts, the eleven checks with their raw values, the <code>llms.txt</code> and <code>robots.txt</code> files, the re-check, and what could not be measured. <a href="${WHAT_YOU_GET_PATH_EN}/">What you get, piece by piece</a>.`,
     contactLabel: "Write through the Fiverr message page",
     recordHeading: "No order number",
     record: `There is no order number and no reference code. Your card receipt from Stripe is the record, and the email comes to the address on that receipt.`,
@@ -90,6 +93,8 @@ const THANKS = {
     needNote: "Kein Konto, kein Passwort, kein Zugang zu Ihrem Server.",
     nothingHeading: "Wenn nichts ankommt",
     nothing: `Schauen Sie zuerst im Spam-Ordner der Adresse nach, mit der Sie bezahlt haben. Ist nach einer Stunde noch keine E-Mail da, schreiben Sie über die Nachrichten-Seite bei Fiverr und nennen Sie die Adresse, mit der Sie bezahlt haben. Diese Seite ist der einzige Kanal, auf dem ich antworte.`,
+    getHeading: "Worauf Sie warten",
+    getText: `Der Bericht hat fünf Teile, und jeden Teil können Sie jetzt lesen: die Punktzahl mit den Fakten der Anfrage, die elf Prüfungen mit ihren Rohwerten, die Dateien <code>llms.txt</code> und <code>robots.txt</code>, die Nachprüfung und das, was nicht messbar war. <a href="${WHAT_YOU_GET_PATH_DE}/">Was Sie bekommen, Stück für Stück</a>.`,
     contactLabel: "Über die Nachrichten-Seite bei Fiverr schreiben",
     recordHeading: "Keine Bestellnummer",
     record: `Es gibt keine Bestellnummer und keinen Referenzcode. Ihr Kartenbeleg von Stripe ist der Nachweis, und die E-Mail geht an die Adresse auf diesem Beleg.`,
@@ -120,6 +125,8 @@ ${copy.need.map((item) => `<li>${item}</li>`).join("\n")}
 <h2>${copy.nothingHeading}</h2>
 <p>${copy.nothing}</p>
 <p><a href="${CONTACT}" rel="noopener">${copy.contactLabel}</a></p>
+<h2>${copy.getHeading}</h2>
+<p>${copy.getText}</p>
 <h2>${copy.recordHeading}</h2>
 <p>${copy.record}</p>
 ${copy.meta}

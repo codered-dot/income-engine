@@ -1,0 +1,69 @@
+{
+  "generated_at": "2026-12-14",
+  "publisher": "CodeRed Engineering",
+  "canonical_origin": "https://codered-dot.github.io/income-engine/blog",
+  "notes": [
+    "Six posts, one question each, each useful without a click.",
+    "Each post has dev.to front matter at the top of the file: title, published, description, tags, canonical_url.",
+    "Every tag was checked against dev.to's own tag pages: https://dev.to/t/<tag> answers 200 for all of them.",
+    "published is false in every file, so an API post creates a draft. Change it to true when you publish.",
+    "slug is a normal front-matter key in these files and names the file. dev.to builds the URL from the title.",
+    "No cover image is shipped. Each file carries a comment line saying so; upload one in the editor if you want it."
+  ],
+  "posts": [
+    {
+      "file": "posts/01-what-an-ai-crawler-sees.md",
+      "slug": "what-an-ai-crawler-sees",
+      "title": "What an AI crawler actually sees when it fetches your page",
+      "tags": ["ai", "webdev", "html", "seo"],
+      "canonical_url": "https://codered-dot.github.io/income-engine/blog/sample-report/",
+      "points_at": "The sample report, a complete run of eleven checks on netlify.com",
+      "run_dates": ["2026-12-14"]
+    },
+    {
+      "file": "posts/02-does-llms-txt-matter.md",
+      "slug": "does-llms-txt-matter",
+      "title": "Does llms.txt matter? What four production sites actually ship",
+      "tags": ["llm", "seo", "webdev", "ai"],
+      "canonical_url": "https://codered-dot.github.io/income-engine/blog/llms-txt-checker/",
+      "points_at": "The llms.txt checker, which runs the seven checks in the browser",
+      "run_dates": ["2026-12-13", "2026-12-14"]
+    },
+    {
+      "file": "posts/03-what-a-scored-report-contains.md",
+      "slug": "what-a-scored-report-contains",
+      "title": "What a scored website report contains, section by section",
+      "tags": ["webdev", "seo", "ai", "tools"],
+      "canonical_url": "https://codered-dot.github.io/income-engine/blog/what-you-get/",
+      "points_at": "What you get for $149, the deliverable shown piece by piece",
+      "run_dates": ["2026-12-14"]
+    },
+    {
+      "file": "posts/04-test-a-page-without-javascript.md",
+      "slug": "test-a-page-without-javascript",
+      "title": "How to test whether a page works without JavaScript",
+      "tags": ["javascript", "webdev", "http", "html"],
+      "canonical_url": "https://codered-dot.github.io/income-engine/blog/how-to-check-ai-readability/",
+      "points_at": "The readability guide, which runs the same four steps",
+      "run_dates": ["2026-12-14"]
+    },
+    {
+      "file": "posts/05-structured-data-an-agent-needs.md",
+      "slug": "structured-data-an-agent-needs",
+      "title": "Which structured data an agent actually needs (four types, not forty)",
+      "tags": ["json", "seo", "webdev", "api"],
+      "canonical_url": "https://codered-dot.github.io/income-engine/blog/json-ld-validation-errors/",
+      "points_at": "The JSON-LD validation guide, which names the errors with the line that causes them",
+      "run_dates": ["2026-12-13", "2026-12-14"]
+    },
+    {
+      "file": "posts/06-when-a-site-blocks-bots.md",
+      "slug": "when-a-site-blocks-bots",
+      "title": "When a site blocks bots: 133 of 300 sites we tried to measure",
+      "tags": ["webdev", "security", "ai", "http"],
+      "canonical_url": "https://codered-dot.github.io/income-engine/blog/how-to-check-ai-crawler-access/",
+      "points_at": "The crawler access guide, with the rules for named agents",
+      "run_dates": ["2026-12-11"]
+    }
+  ]
+}

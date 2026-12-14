@@ -650,6 +650,8 @@ for (const dir of ["src", "scripts", "test"]) {
     if (!/\.(mjs|js)$/.test(String(name))) continue;
     // The sample report runs the audit engine from the repo root on purpose.
     if (String(name) === "measure-sample.mjs") continue;
+    // This one measures the exported llms.txt, which is build output, not source.
+    if (String(name) === "measure-llms.mjs") continue;
     const text = readFileSync(resolvePath(root, dir, String(name)), "utf8");
     if (/from\s+["']\.\.\/\.\.\//.test(text) || /\/workspace\//.test(text) || /resolve\([^)\n]*["']\.\.\//.test(text)) {
       outside.push(`${dir}/${name}`);

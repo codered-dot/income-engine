@@ -26,6 +26,16 @@ import {
   auditPage,
 } from "./audit.js";
 import { HOW_TITLE, THANKS_TITLES, howItWorksPage, thanksPage } from "./order.js";
+import {
+  REPORT_FIGURE_PATH,
+  WHAT_YOU_GET_DATE,
+  WHAT_YOU_GET_PATH_DE,
+  WHAT_YOU_GET_PATH_EN,
+  WHAT_YOU_GET_TITLES,
+  whatYouGetPage,
+} from "./what-you-get.js";
+import { REPORT_FIGURE, REPORT_FIGURE_BASE64 } from "./report-figure.generated.js";
+import { robotsTxtBody } from "./machine-files.js";
 import { SAMPLE_PATH, SAMPLE_PDF_PATH, samplePage, samplePdfResponse } from "./sample-audit.js";
 import {
   CASE_EVIDENCE_PREFIX,
@@ -76,8 +86,6 @@ import {
   digestSummaryLine,
 } from "./digest.js";
 import { sortEditions, weekFromPath } from "./digest-core.js";
-import { VIDEO_FEED_PATH } from "./video-catalog.js";
-import { videoEpisodePage, videoFeed, videoIndexPage, videoLlmsLines, videoSitemapEntries } from "./video.js";
 import {
   STATE_REPORT_DATASET,
   STATE_REPORT_PATH_DE,
@@ -735,6 +743,7 @@ export function sitemapEntries(report = REPORT_SNAPSHOT, state = STATE_REPORT, e
   entries.push({ loc: `${ORIGIN}${AUDIT_PATH_EN}`, lastmod: AUDIT_DATE });
   entries.push({ loc: `${ORIGIN}${AUDIT_PATH_DE}`, lastmod: AUDIT_DATE });
   entries.push({ loc: `${ORIGIN}${HOW_PATH_EN}`, lastmod: ORDER_DATE });
+  entries.push({ loc: `${ORIGIN}${WHAT_YOU_GET_PATH_EN}`, lastmod: WHAT_YOU_GET_DATE });
   entries.push({ loc: `${ORIGIN}${THANKS_PATH_EN}`, lastmod: ORDER_DATE });
   // The case studies are dated with the day of the run, not the build.
   entries.push({ loc: `${ORIGIN}${CASE_INDEX_PATH}`, lastmod: CASE_STUDY_DATE });
@@ -753,10 +762,9 @@ export function sitemapEntries(report = REPORT_SNAPSHOT, state = STATE_REPORT, e
     entries.push({ loc: `${ORIGIN}${topicPath(topic.slug, "en")}`, lastmod: newest(en.filter((a) => a.topic === topic.slug)) });
   }
   for (const article of en) entries.push({ loc: articleUrl(article), lastmod: article.date });
-  // The video pages. One index, one page per episode; the feed is not a page.
-  for (const entry of videoSitemapEntries()) entries.push(entry);
 
   entries.push({ loc: `${ORIGIN}/de/`, lastmod: newest(de) });
+  entries.push({ loc: `${ORIGIN}${WHAT_YOU_GET_PATH_DE}`, lastmod: WHAT_YOU_GET_DATE });
   entries.push({ loc: `${ORIGIN}${THANKS_PATH_DE}`, lastmod: ORDER_DATE });
   entries.push({ loc: `${ORIGIN}/de/topics/`, lastmod: newest(de) });
   entries.push({ loc: `${ORIGIN}${CASE_INDEX_PATH_DE}`, lastmod: CASE_STUDY_DATE });
@@ -806,38 +814,29 @@ function sitemapLangXml(lang, report = REPORT_SNAPSHOT, state = STATE_REPORT, ed
   return urlset(entries);
 }
 
-const AI_CRAWLERS = [
-  "GPTBot",
-  "OAI-SearchBot",
-  "ChatGPT-User",
-  "ClaudeBot",
-  "Claude-User",
-  "anthropic-ai",
-  "PerplexityBot",
-  "Perplexity-User",
-  "Google-Extended",
-  "Applebot-Extended",
-  "CCBot",
-  "Bytespider",
-  "Amazonbot",
-  "cohere-ai",
-  "Diffbot",
-  "Meta-ExternalAgent",
-  "YouBot",
-];
-
+// The agent list and the body live in machine-files.js: /what-you-get/ prints
+// the same bytes, so the page cannot describe a robots.txt the site does not
+// serve.
 function robotsTxt() {
-  const groups = AI_CRAWLERS.map((agent) => `User-agent: ${agent}\nAllow: /\n`).join("\n");
-  const body = `# All crawlers are welcome, including AI crawlers.
-User-agent: *
-Allow: /
+  return { status: 200, type: "text/plain; charset=utf-8", body: robotsTxtBody(ORIGIN), cache: "public, max-age=3600" };
+}
 
-${groups}
-Sitemap: ${ORIGIN}/sitemap.xml
-Sitemap: ${ORIGIN}/sitemap-en.xml
-Sitemap: ${ORIGIN}/sitemap-de.xml
-`;
-  return { status: 200, type: "text/plain; charset=utf-8", body, cache: "public, max-age=3600" };
+// The one image on /what-you-get/: a crop of the sample PDF, byte for byte from
+// src/report-figure.generated.js. It is cached for a year because its name does
+// not change until the PDF does.
+const REPORT_FIGURE_BYTES = Uint8Array.from(atob(REPORT_FIGURE_BASE64), (char) => char.charCodeAt(0));
+if (REPORT_FIGURE_BYTES.byteLength !== REPORT_FIGURE.bytes) {
+  throw new Error(`report figure: decoded ${REPORT_FIGURE_BYTES.byteLength} bytes, expected ${REPORT_FIGURE.bytes}`);
+}
+
+function reportFigure() {
+  return {
+    status: 200,
+    type: "image/png",
+    body: REPORT_FIGURE_BYTES,
+    cache: "public, max-age=31536000, immutable",
+    headers: { "content-length": String(REPORT_FIGURE.bytes), etag: `"${REPORT_FIGURE.sha256}"` },
+  };
 }
 
 function llmsTxt(editions = bakedEditions()) {
@@ -915,13 +914,11 @@ ${CASE_STUDIES_META.map((study) => `- [${study.host}: ${study.score}/100, Fallst
 
 ## How the audit works
 
+- [${WHAT_YOU_GET_TITLES.en}](${ORIGIN}${WHAT_YOU_GET_PATH_EN}): the deliverable, piece by piece: the five parts of the PDF with a real crop of page 2, the llms.txt file with its line count and sha256, the exact robots.txt lines, and the order of the fixes.
+- [${WHAT_YOU_GET_TITLES.de}](${ORIGIN}${WHAT_YOU_GET_PATH_DE}): dieselbe Seite auf Deutsch, mit denselben Dateien und Zahlen.
 - [${HOW_TITLE}](${ORIGIN}${HOW_PATH_EN}): the six steps from card payment to the delivered report, and the free 7-day re-check with both scores.
 - [${THANKS_TITLES.en}](${ORIGIN}${THANKS_PATH_EN}): what the buyer sees after paying: the email within one hour, the 24-hour clock that starts when the site is reachable, and how to reach me if nothing arrives.
 - [${THANKS_TITLES.de}](${ORIGIN}${THANKS_PATH_DE}): dieselbe Seite auf Deutsch.
-
-## Video
-
-${videoLlmsLines().join("\n")}
 
 ## Feeds and indexes
 
@@ -1008,6 +1005,9 @@ export function resolve(pathname, options = {}) {
   if (path === "/ai-readiness") return hubPage();
   if (path === AUDIT_PATH_EN) return auditPage("en", options.search);
   if (path === AUDIT_PATH_DE) return auditPage("de", options.search);
+  if (path === WHAT_YOU_GET_PATH_EN) return whatYouGetPage("en");
+  if (path === WHAT_YOU_GET_PATH_DE) return whatYouGetPage("de");
+  if (path === REPORT_FIGURE_PATH) return reportFigure();
   if (path === THANKS_PATH_EN) return thanksPage("en");
   if (path === THANKS_PATH_DE) return thanksPage("de");
   if (path === HOW_PATH_EN) return howItWorksPage();
@@ -1034,13 +1034,6 @@ export function resolve(pathname, options = {}) {
   if (path === "/sitemap-de.xml") return sitemapLangXml("de", report, state, digestEditionsFor(options));
   if (path === "/robots.txt") return robotsTxt();
   if (path === "/llms.txt") return llmsTxt(digestEditionsFor(options));
-  if (path === "/video") return videoIndexPage();
-  if (path === VIDEO_FEED_PATH) return videoFeed();
-  if (path.startsWith("/video/")) {
-    const video = videoEpisodePage(path.slice("/video/".length));
-    if (video) return video;
-    return notFoundPage(path);
-  }
 
   // The weekly digest. `/digest/rss.xml` is checked before the week match, and
   // a week that has no edition answers 404 with a link to the archive.
