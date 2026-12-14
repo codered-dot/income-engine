@@ -43,10 +43,12 @@ jobs:
           missing=""
           [ -z "$STRIPE_SECRET_KEY" ] && missing="$missing STRIPE_SECRET_KEY"
           [ -z "$GMAIL_USER" ] && missing="$missing GMAIL_USER"
-          [ -z "$GMAIL_APP_PASSWORD" ] && missing="$missing GMAIL_APP_PASSWORD"
           if [ -n "$missing" ]; then
             echo "::error::Missing secret(s):$missing. Add them in Settings -> Secrets and variables -> Actions. No report was written and no email was sent."
             exit 1
+          fi
+          if [ -z "$GMAIL_APP_PASSWORD" ]; then
+            echo "::warning::GMAIL_APP_PASSWORD is not set. The buyer email is written to reports/pending-mail and the pulse sends it with the connected Gmail account. Every other step runs normally."
           fi
 
       - name: Deliver every new payment

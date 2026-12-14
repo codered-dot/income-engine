@@ -378,6 +378,22 @@ function defaultMailer() {
     });
 }
 
+/* No SMTP password: keep the exact message on disk so the pulse can send it
+   with the connected Gmail account instead of failing the whole paid path. */
+function pendingMailer(dir, summary) {
+  return async ({ to, subject, text, from }) => {
+    await mkdir(dir, { recursive: true });
+    const id = `mail-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const path = join(dir, `${id}.json`);
+    await writeFile(
+      path,
+      `${JSON.stringify({ at: new Date().toISOString(), from, to, subject, text }, null, 2)}\n`,
+    );
+    summary.pendingMail = [...(summary.pendingMail || []), { to, subject, path }];
+    return { ok: true, queued: path };
+  };
+}
+
 export async function main(argv = process.argv.slice(2), env = process.env) {
   const dry = argv.includes("--dry");
   const days = Number(flag(argv, "since-days", 30));
@@ -387,7 +403,9 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   const registryPath = resolve(env.REPORTS_REGISTRY || join(ROOT, "reports/registry.json"));
 
   requireEnv(env, ["STRIPE_SECRET_KEY"]);
-  if (!dry) requireEnv(env, ["GMAIL_USER", "GMAIL_APP_PASSWORD"]);
+  // GMAIL_APP_PASSWORD is optional: without it the message is queued on disk for
+  // the pulse to send through the connected Gmail account.
+  if (!dry) requireEnv(env, ["GMAIL_USER"]);
 
   const ledger = await loadLedger(ledgerPath);
   const since = new Date(Date.now() - Math.max(1, Math.min(90, days)) * 86_400_000).toISOString();
@@ -425,7 +443,9 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
         ledgerPath,
         fetchImpl: env.FETCH_IMPL || globalThis.fetch,
         from: env.GMAIL_USER,
-        mailer: defaultMailer(),
+        mailer: env.GMAIL_APP_PASSWORD
+          ? defaultMailer()
+          : pendingMailer(resolve(env.PENDING_MAIL_DIR || join(ROOT, "reports/pending-mail")), summary),
       },
     });
     summary.delivered = summary.delivered.map((d) => (d.id === entry.id ? { id: d.id, site: d.site, token: result.token, url: result.url, score: result.score, grade: result.grade, sent: result.sent } : d));
