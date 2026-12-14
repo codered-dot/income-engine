@@ -23,6 +23,9 @@ import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 
 const UA = "CodeRedEngine/1.0 (https://github.com/codered-dot/income-engine; codered-dot) trend";
+// Filled by the footage check, reported at the end of the subject stage.
+// Filled by the footage check, read at the end of the subject stage.
+const footageMissed = [];
 const here = new URL(".", import.meta.url).pathname;
 
 const arg = (name, fallback = "") => {
@@ -33,7 +36,7 @@ const arg = (name, fallback = "") => {
 // The engine tries at most four candidates, so four is all it needs.
 const limit = Math.min(Number(arg("limit", "4")) || 4, 4);
 const need = Number(arg("need", "4")) || 4;
-const probeCap = Number(arg("probe", "8")) || 8;
+const probeCap = Number(arg("probe", "14")) || 14;
 const wanted = arg("date");
 
 // The same forty subjects the engine can film. Each one is also a search term,
@@ -57,6 +60,7 @@ const articleOf = (topic) =>
 // --- 1. the day that answers ------------------------------------------------
 let day = "";
 let dayUrl = "";
+let topArticles = [];
 for (let back = 1; back <= 5; back += 1) {
   const candidate = wanted || new Date(Date.now() - back * 86400000).toISOString().slice(0, 10);
   const [year, month, date] = candidate.split("-");
@@ -72,6 +76,7 @@ for (let back = 1; back <= 5; back += 1) {
   if (!json.items?.[0]?.articles?.length) continue;
   day = candidate;
   dayUrl = attempt;
+  topArticles = json.items[0].articles;
   break;
 }
 
@@ -85,37 +90,73 @@ if (!day) {
   process.exit(0);
 }
 
-// --- 2. views per filmable subject ------------------------------------------
-const [y, m, d] = day.split("-");
-const stamp = `${y}${m}${d}`;
+// --- 2. the day's biggest subjects ------------------------------------------
+// This used to look only at forty hand-picked subjects, so the rail could run
+// dry. Every article on Wikipedia's daily top list is fair game now: a subject
+// qualifies when footage exists (intake.mjs proves that) and people are searching
+// it today (demandOf). That is the endless supply of subjects Master asked for.
+const NOT_FILMABLE = /^(Main Page|Special:|Wikipedia:|Portal:|Help:|File:|Template:|Category:|Talk:|-)$|^Deaths in |List of |\(.*\)|disambiguation|^\d{4}$/i;
+// Never the subject of an episode: crime, death of a named person, abuse, adult
+// material and politics. Footage exists for some of these, and that is exactly why
+// the filter cannot be the footage check alone.
+const NOT_OURS = /\b(killing|murder|murdered|rape|suicide|shooting|shooter|massacre|terror|terrorist|bombing|abuse|assault|kidnap|death of|porn|\.xxx|nude|nsfw|election|president|minister|senator|governor|parliament)\b/i;
 
+function subjectsFromTop(articles) {
+  const seen = new Set();
+  const out = [];
+  for (const article of articles || []) {
+    const raw = String(article.article || "");
+    const topic = raw.replace(/_/g, " ").trim();
+    if (!topic || NOT_FILMABLE.test(topic) || NOT_OURS.test(topic) || topic.length > 42) continue;
+    const key = topic.toLowerCase();
+    if (seen.has(key)) continue;
+    const views = Number(article.views) || 0;
+    if (views < 5_000) continue; // below this nobody is really looking
+    seen.add(key);
+    out.push({
+      topic,
+      views,
+      checkedOn: day,
+      evidenceUrl: dayUrl,
+      articleUrl: `https://en.wikipedia.org/wiki/${encodeURIComponent(raw)}`,
+    });
+  }
+  out.sort((a, b) => b.views - a.views);
+  return out;
+}
+
+// The chosen day as the pageview API wants it, plus views of one named article
+// on that day. Only the fallback list needs the second one.
+const stamp = day.replace(/-/g, "");
 async function viewsOf(topic) {
   const article = articleOf(topic);
   const url = `https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/${encodeURIComponent(article)}/daily/${stamp}/${stamp}`;
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    try {
-      const res = await fetch(url, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(20_000) });
-      if (res.status === 404) return null;
-      if (!res.ok) continue;
-      const json = await res.json();
-      const views = (json.items || []).reduce((sum, item) => sum + Number(item.views || 0), 0);
-      if (!views) return null;
-      return { topic, views, checkedOn: day, evidenceUrl: url, articleUrl: `https://en.wikipedia.org/wiki/${encodeURIComponent(article)}` };
-    } catch {
-      // one slow answer is not a reason to drop the day
-    }
+  try {
+    const res = await fetch(url, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(20_000) });
+    if (res.status === 404 || !res.ok) return null;
+    const json = await res.json();
+    const views = (json.items || []).reduce((sum, item) => sum + Number(item.views || 0), 0);
+    if (!views) return null;
+    return { topic, views, checkedOn: day, evidenceUrl: url, articleUrl: `https://en.wikipedia.org/wiki/${encodeURIComponent(article)}` };
+  } catch {
+    return null;
   }
-  return null;
 }
 
-const ranked = [];
-for (let i = 0; i < SUBJECTS.length; i += 8) {
-  const batch = SUBJECTS.slice(i, i + 8);
-  const answers = await Promise.all(batch.map((topic) => viewsOf(topic)));
-  for (const answer of answers) if (answer) ranked.push(answer);
+let ranked = subjectsFromTop(topArticles);
+if (!ranked.length) {
+  // If the top list ever comes back in an unexpected shape, the fixed list is
+  // still a floor: an episode is always possible.
+  const answers = await Promise.all(SUBJECTS.slice(0, 16).map((topic) => viewsOf(topic)));
+  ranked = answers.filter(Boolean).sort((a, b) => b.views - a.views);
+  console.error("[trend] top list unusable, fell back to the fixed subject list");
 }
-ranked.sort((a, b) => b.views - a.views);
-console.error(`[trend] ${day}: ${ranked.length} filmable subjects had views, top ${ranked[0]?.topic || "none"} ${ranked[0]?.views || 0}`);
+console.error(`[trend] ${day}: ${ranked.length} subjects above 5k views, top ${ranked[0]?.topic || "none"} ${ranked[0]?.views || 0}`);
+
+const relevant = await relevantSubjects(ranked.slice(0, 260));
+console.error(`[trend] ${relevant.length} of ${Math.min(ranked.length, 260)} top subjects are our kind of subject`);
+const shortlist = await filmableFrom(relevant, Math.max(limit, 6));
+console.error(`[trend] ${shortlist.length} of ${relevant.length} relevant subjects have footage (${footageMissed.length} checked without), top ${shortlist[0]?.topic || "none"}`);
 
 // --- 3. licence-clear footage, and never a subject already used --------------
 const run = (script, args) => {
@@ -321,10 +362,124 @@ async function demandOf(topic) {
   return answer;
 }
 
+// --- 2b. is this our kind of subject at all? ----------------------------------
+// A daily top list is people, films, brands and politics. One short line from
+// Wikidata says what the article is ("American actor", "order of molluscs",
+// "1990 film directed by Chris Columbus"), which is a far better test than the
+// title can ever be. Only subjects that read like something filmable pass.
+async function relevantSubjects(entries) {
+  // Kept inside the function: these must exist before the first call, and the
+  // call happens earlier in the file than the section below.
+  const OUR_KIND = /(species|subspecies|genus|order of|family of|bird|fish|mammal|insect|reptile|amphibian|mollusc|crustacean|arachnid|animal|plant|tree|flower|fungus|mountain|volcano|river|lake|island|glacier|desert|canyon|waterfall|cave|reef|forest|valley|dune|geyser|hot spring|lagoon|delta|peninsula|bay|strait|ocean|sea |tower|bridge|lighthouse|castle|monument|cathedral|temple|pyramid|ruin|building|dam|canal|tunnel|observatory|planet|star|galaxy|nebula|comet|asteroid|moon of|spacecraft|satellite|natural phenomenon|natural light|storm|hurricane|cyclone|earthquake|eclipse|meteor)/i;
+  const NOT_OUR_KIND = /(actor|actress|singer|rapper|musician|politician|president|prime minister|footballer|basketball|baseball|player|coach|film|television|series|album|song|video game|company|brand|businessman|model|presenter|journalist|author|writer|novel|website|software|chatbot|organization|club|municipality|city in|town in|village in|human|killing|murder|episode)/i;
+  const kept = [];
+  const batch = 40;
+  for (let i = 0; i < entries.length; i += batch) {
+    const slice = entries.slice(i, i + batch);
+    const titleParams = new URLSearchParams({
+      action: "query", format: "json", formatversion: "2", prop: "pageprops",
+      ppprop: "wikibase_item", titles: slice.map((e) => e.topic).join("|"),
+    });
+    let ids = {};
+    try {
+      const res = await fetch(`https://en.wikipedia.org/w/api.php?${titleParams}`, {
+        headers: { "user-agent": UA }, signal: AbortSignal.timeout(20_000),
+      });
+      if (!res.ok) continue;
+      const json = await res.json();
+      for (const page of json.query?.pages || []) {
+        if (page.pageprops?.wikibase_item) ids[page.title] = page.pageprops.wikibase_item;
+      }
+    } catch {
+      continue;
+    }
+    const qids = Object.values(ids);
+    if (!qids.length) continue;
+    const entityParams = new URLSearchParams({
+      action: "wbgetentities", format: "json", ids: qids.join("|"),
+      props: "descriptions", languages: "en",
+    });
+    let descriptions = {};
+    try {
+      const res = await fetch(`https://www.wikidata.org/w/api.php?${entityParams}`, {
+        headers: { "user-agent": UA }, signal: AbortSignal.timeout(20_000),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        for (const [qid, entity] of Object.entries(json.entities || {})) {
+          descriptions[qid] = entity?.descriptions?.en?.value || "";
+        }
+      }
+    } catch {
+      continue;
+    }
+    for (const entry of slice) {
+      const description = descriptions[ids[entry.topic]] || "";
+      if (OUR_KIND.test(description) && !NOT_OUR_KIND.test(description)) kept.push({ ...entry, description });
+    }
+  }
+  return kept;
+}
+
+// The daily top list is mostly people, and nobody has filmed them. So the
+// footage question comes first, asked in parallel down the list until enough
+// filmable subjects exist, and only those cost a YouTube probe (the slow part).
+const footageCache = new Map();
+async function hasFootage(topic) {
+  if (footageCache.has(topic)) return footageCache.get(topic);
+  const params = new URLSearchParams({
+    action: "query", format: "json", formatversion: "2", generator: "search",
+    gsrsearch: `filetype:video ${topic}`, gsrnamespace: "6", gsrlimit: "3",
+    prop: "imageinfo", iiprop: "mediatype",
+  });
+  let answer = false;
+  try {
+    const res = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`, {
+      headers: { "user-agent": UA }, signal: AbortSignal.timeout(20_000),
+    });
+    if (res.ok) {
+      const json = await res.json();
+      // A hit is not proof: a search for "Kelsey Grammer" also returns unrelated
+      // videos. So the file's own name has to carry the subject's words, and
+      // Commons answers mediatype in capitals ("VIDEO").
+      const words = topic.toLowerCase().split(/\s+/).filter((w) => w.length > 2).slice(0, 4);
+      const needed = Math.min(words.length, 2) || 1;
+      answer = (json.query?.pages || []).some((page) => {
+        const isVideo = String(page.imageinfo?.[0]?.mediatype || "").toLowerCase().startsWith("video");
+        if (!isVideo) return false;
+        const name = String(page.title || "").toLowerCase();
+        return words.filter((w) => name.includes(w)).length >= needed;
+      });
+    }
+  } catch {
+    answer = false;
+  }
+  footageCache.set(topic, answer);
+  return answer;
+}
+
+// Walk the day's biggest subjects in order, twelve at a time, and stop as soon
+// as `want` of them can be filmed. On a day of celebrity news that means a
+// hundred lookups and no episode from the trend list, which is honest: the
+// engine then uses evergreen. On an ordinary day it finds subjects in seconds.
+async function filmableFrom(entries, want, limit = 240) {
+  const found = [];
+  const batch = 12;
+  for (let i = 0; i < Math.min(entries.length, limit) && found.length < want; i += batch) {
+    const slice = entries.slice(i, i + batch);
+    const verdicts = await Promise.all(slice.map((entry) => hasFootage(entry.topic)));
+    slice.forEach((entry, j) => {
+      if (verdicts[j]) found.push(entry);
+      else footageMissed.push(entry.topic);
+    });
+  }
+  return found.sort((a, b) => b.views - a.views);
+}
+
 const candidates = [];
 const skipped = [];
 
-for (const entry of ranked.slice(0, probeCap)) {
+for (const entry of shortlist.slice(0, probeCap)) {
   if (candidates.length >= limit) break;
   const topicOk = run("topic-ledger.mjs", ["check", "--key", entry.topic]);
   if (topicOk.code !== 0) {
