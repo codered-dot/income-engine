@@ -6,7 +6,8 @@
  *                      --query "<phrase people search>" --evidence <url> \
  *                      [--demand LIVE|TRENDING_NOW|EVERGREEN_AUDIENCE] \
  *                      [--duration <seconds>] \
- *                      [--kind short|long] [--category 27] [--url <assetUrl>]
+ *                      [--kind short|long] [--category 27] [--url <assetUrl>] \
+ *                      [--queue <file>] [--rumble <dir>] [--poster <jpg>]
  *
  * The gate is the only thing that decides whether an episode may publish.
  * It writes the item into loop/queue.json, always with privacy "public", when
@@ -20,12 +21,18 @@
  *   5. the receipt has a query, a demand evidence URL and a real duration, so
  *      the publish step can prove why this video went out.
  *   6. a long is not gated at all while long uploads are paused.
+ *
+ * A short also leaves the Rumble handoff pack at rumble/<episode-id>.json. The
+ * pack is a note to a browser step, not an upload, and a pack problem never
+ * stops a Short that the gate has already approved.
  */
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { resolve } from "node:path";
 import { titleProblem } from "./receipt.mjs";
+import { prepareRumblePack } from "./rumble-pack.mjs";
 
 // Long videos at 0-1 views on a small channel spend the upload allowance and
 // give a stranger nothing. The long still renders and is kept; it is not
@@ -43,14 +50,18 @@ function probeSeconds(file) {
 }
 
 const UA = "CodeRed-publish-loop/1.0";
-const QUEUE = new URL("./queue.json", import.meta.url);
 
 const stop = (code, detail) => {
   console.error(JSON.stringify({ gate: "STOP", code, detail }, null, 2));
   process.exit(1);
 };
 
-const ALLOWED = new Set(["episode", "file", "url", "sha", "kind", "category", "query", "evidence", "demand", "duration"]);
+const ALLOWED = new Set([
+  "episode", "file", "url", "sha", "kind", "category", "query", "evidence", "demand", "duration",
+  // test and hand-run only: where the queue and the Rumble pack land, and an
+  // existing poster to use as the Rumble cover
+  "queue", "rumble", "poster",
+]);
 const opts = {};
 const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i += 1) {
@@ -74,6 +85,9 @@ const query = String(opts.query || "").trim();
 const evidence = String(opts.evidence || "").trim();
 const demand = String(opts.demand || "").trim();
 const durationArg = Number(opts.duration);
+const QUEUE = opts.queue ? resolve(opts.queue) : new URL("./queue.json", import.meta.url);
+const RUMBLE_DIR = opts.rumble || "rumble";
+const POSTER = String(opts.poster || "").trim();
 
 if (kind === "long" && LONG_PAUSED) {
   stop("LONG_PAUSED", "long uploads are paused: the file is rendered and kept, never published. Set LOOP_ALLOW_LONG=1 to lift this.");
@@ -242,6 +256,34 @@ const item = {
 queue.items.push(item);
 await writeFile(QUEUE, `${JSON.stringify(queue, null, 2)}\n`);
 
+// --- 4. the Rumble handoff pack --------------------------------------------
+// Rumble takes no upload from a runner and issues no token to us, so the only
+// path is a browser. The pack is written here, at publish time, so the person
+// driving that browser has no field left to decide. A pack problem never stops
+// a good Short: it is reported and the gate still passes.
+let rumblePack = null;
+if (kind === "short") {
+  try {
+    const made = await prepareRumblePack({
+      item,
+      episodeDir,
+      rumbleDir: RUMBLE_DIR,
+      videoPath: localFile || "",
+      posterPath: POSTER,
+      artifact: process.env.GITHUB_RUN_ID ? `rumble-${process.env.GITHUB_RUN_ID}` : "",
+    });
+    rumblePack = {
+      ok: true,
+      file: made.file,
+      cover: made.pack.cover,
+      categories: [made.pack.primaryCategory, made.pack.secondaryCategory],
+      tags: made.pack.tags,
+    };
+  } catch (err) {
+    rumblePack = { ok: false, reason: err.code || "PACK_FAILED", missing: err.missing || [], detail: String(err?.message || err).slice(0, 300) };
+  }
+}
+
 console.log(
   JSON.stringify(
     {
@@ -259,6 +301,7 @@ console.log(
       tags: item.tags,
       licence: licenceReport,
       clipsChecked: manifestClips ? manifestClips.length : 0,
+      rumblePack,
     },
     null,
     2,
