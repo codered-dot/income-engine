@@ -224,9 +224,33 @@ const cap = (text, words = 7) => {
   return parts.slice(0, words).join(" ").replace(/[,.;:]$/, "");
 };
 
+// Wikipedia's first sentence carries pronunciation brackets and stray punctuation
+// ("A glacier (US: ; UK: or ) is a ..."). Anything that becomes a public title
+// or a caption goes through this first, so no video ships with junk in its name.
+const clean = (text) =>
+  String(text)
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\[[^\]]*\]/g, " ")
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/\s+/g, " ")
+    .replace(/\s+([,.;:!?])/g, "$1")
+    .trim();
+
+// A Short has a hard 45 second ceiling. Speech runs about 2.6 words a second, so
+// a beat gets a word budget instead of a character count: 18 words is roughly
+// seven seconds of voice, five beats plus the hook card stays near 35s.
+const beat = (text, maxWords = 18) => {
+  const words = clean(text).split(" ");
+  if (words.length <= maxWords) return clean(text);
+  const cut = words.slice(0, maxWords).join(" ");
+  const comma = cut.lastIndexOf(",");
+  const kept = comma > 20 ? cut.slice(0, comma) : cut;
+  return clean(kept);
+};
+
 // Six beats: a short needs about 24 seconds of voice, and the hook card takes
 // the first 1.5. Longer lines make a longer cut, so the count stays fixed.
-const shortBeats = [0, 1, 2, 3, 4].map((i) => sentences[Math.min(i, sentences.length - 1)]);
+const shortBeats = [0, 1, 2, 3, 4].map((i) => beat(sentences[Math.min(i, sentences.length - 1)], 18));
 const shortLines = [
   ...shortBeats.map((text) => ({ text, caption: cap(text, 7) })),
   { text: `That is what makes ${title} worth a second look.`, caption: "Worth a second look" },
@@ -278,10 +302,25 @@ const baseScript = {
   clips: clipEntries,
 };
 
+const shortHooks = [
+  "the part nobody mentions",
+  "what the record shows",
+  "closer than you think",
+  "in half a minute",
+];
+const hash = (text) => {
+  let h = 0;
+  for (const ch of String(text)) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return h;
+};
+
 const shortScript = {
   ...baseScript,
   mode: "short",
-  title: `${cap(shortBeats[0], 9)} | ${title}`,
+  // A Short title is read before anything else, so it is one clean phrase, never
+  // a clipped Wikipedia sentence. The pick is stable per topic, and it varies
+  // between videos so the channel never looks automated.
+  title: `${title}: ${shortHooks[hash(title) % shortHooks.length]}`,
   hook: cap(shortBeats[0], 5).toUpperCase(),
   lines: shortLines.map((l, i) => ({ ...l, clips: [i % clips.length] })),
 };

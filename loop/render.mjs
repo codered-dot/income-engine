@@ -211,11 +211,15 @@ const report = {
   segments: segments.length,
   timeline: timings.map((x) => ({ line: x.index, caption: x.caption, start: Number((x.start ?? 0).toFixed(2)), seconds: Number((x.videoSeconds ?? 0).toFixed(2)) })),
 };
-await writeFile(join(episodeDir, "render-report.json"), `${JSON.stringify(report, null, 2)}\n`);
-console.log(JSON.stringify(report, null, 2));
-
+// The report is written after the checks, so the file that survives a failed run
+// names what failed instead of leaving a clean looking render behind.
 const problems = [];
-if (final.seconds < spec.minSeconds || final.seconds > spec.maxSeconds) problems.push(`DURATION_${final.seconds}s_OUT_OF_RANGE`);
+if (final.seconds < spec.minSeconds || final.seconds > spec.maxSeconds) problems.push(`DURATION_${final.seconds}s_OUT_OF_RANGE_${spec.minSeconds}-${spec.maxSeconds}`);
 if (final.width !== spec.w || final.height !== spec.h) problems.push(`RESOLUTION_${final.width}x${final.height}`);
 if (!final.audio) problems.push("NO_AUDIO_STREAM");
+report.pass = problems.length ? false : report.audio;
+report.problems = problems;
+await writeFile(join(episodeDir, "render-report.json"), `${JSON.stringify(report, null, 2)}\n`);
+console.log(JSON.stringify(report, null, 2));
+if (problems.length) console.error(`render-check failed: ${problems.join(", ")}`);
 process.exit(problems.length ? 1 : 0);
