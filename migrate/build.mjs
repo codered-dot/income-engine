@@ -339,6 +339,34 @@ function rewrite(html, host, pageSitePath, oldPath) {
 
 // ---------------------------------------------------------------- write
 
+// The blog moved to /blog in this repository. The captured home pages do not
+// know about it, so one strip goes at the top of each home page. It is the only
+// place the old site links to the new one.
+const BLOG_STRIP = {
+  en: {
+    lead: "The rebuilt blog is now live at <a href=\"BLOG\">/blog</a>: 149 pages, the same articles, no server.",
+    tool: "Start with the <a href=\"BLOGCHECK\">llms.txt checker</a>.",
+  },
+  de: {
+    lead: "Der neu gebaute Blog läuft jetzt unter <a href=\"BLOG\">/blog</a>: 149 Seiten, dieselben Artikel, ohne Server.",
+    tool: "Beginne mit dem <a href=\"BLOGCHECK\">llms.txt-Checker</a>.",
+  },
+};
+
+function addBlogLink(html, lang) {
+  const copy = BLOG_STRIP[lang === "de" ? "de" : "en"];
+  const bar = (x) => x.split("BLOGCHECK").join(absolute("/blog/llms-txt-checker/")).split("BLOG").join(absolute("/blog/"));
+  const strip =
+    '<div style="border-bottom:1px solid #e2e3e7;background:#e7efeb;color:#17181c;' +
+    'font:400 15px/1.5 ui-sans-serif,system-ui,sans-serif;padding:.6rem 1.25rem;text-align:center">' +
+    bar(copy.lead) + " " + bar(copy.tool) +
+    "</div>";
+  const body = html.match(/<body[^>]*>/i);
+  if (!body) return strip + html;
+  const at = body.index + body[0].length;
+  return html.slice(0, at) + strip + html.slice(at);
+}
+
 async function clean() {
   if (!existsSync(OUT)) {
     await mkdir(OUT, { recursive: true });
@@ -360,7 +388,9 @@ await clean();
 
 for (const p of plan) {
   const raw = await readFile(join(SNAP, p.snapFile), "utf8");
-  const html = rewrite(raw, p.host, p.sitePath, p.oldPath);
+  let html = rewrite(raw, p.host, p.sitePath, p.oldPath);
+  // The two home pages get the one link to the new blog.
+  if (p.sitePath === "/" || p.sitePath === "/de/") html = addBlogLink(html, p.sitePath === "/de/" ? "de" : "en");
   if (p.sitePath === "/tools/check/" || p.sitePath === "/tools/stats/") {
     // replaced by the static pages below
     continue;
@@ -462,7 +492,7 @@ async function passThrough(snapFile, sitePath, host, extraTail = "") {
 }
 
 await passThrough("blog/robots.txt", "robots.txt", "blog",
-  "\n# Private buyer reports: no listing, no crawling.\nDisallow: /reports/\n\nSitemap: " + absolute("/sitemap-index.xml") + "\n");
+  "\n# Private buyer reports: no listing, no crawling.\nDisallow: /reports/\n\nSitemap: " + absolute("/sitemap-index.xml") + "\nSitemap: " + absolute("/blog/sitemap.xml") + "\n");
 await passThrough("freetools/robots.txt", "tools/robots.txt", "freetools");
 await passThrough("hire/robots.txt", "hire/robots.txt", "hire");
 await passThrough("blog/llms.txt", "llms.txt", "blog");
@@ -491,7 +521,7 @@ await writeFile(join(OUT, "tools/sitemap.xml"), sitemap(tools));
 await writeFile(join(OUT, "hire/sitemap.xml"), sitemap(hirePaths));
 await writeFile(
   join(OUT, "sitemap-index.xml"),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["sitemap.xml", "sitemap-de.xml", "tools/sitemap.xml", "hire/sitemap.xml"]
+  `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["sitemap.xml", "sitemap-de.xml", "tools/sitemap.xml", "hire/sitemap.xml", "blog/sitemap.xml"]
     .map((s) => `  <sitemap>\n    <loc>${absolute("/" + s)}</loc>\n    <lastmod>${today}</lastmod>\n  </sitemap>`)
     .join("\n")}\n</sitemapindex>\n`,
 );

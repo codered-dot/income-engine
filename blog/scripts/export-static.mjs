@@ -124,6 +124,169 @@ const SITE_SCRIPT = `<script>
 })();
 </script>`;
 
+// The checker is the one page a stranger will use. It runs in the page: no
+// server, no sign-in, no request. The old tool lived on a Worker host that is
+// gone, so the three links to it on this page point at this block instead.
+const CHECKER_HTML = `<section class="chk" id="checker" aria-labelledby="chk-h">
+<style>
+.chk{border:1px solid var(--line);background:var(--panel);padding:1.1rem 1.25rem;margin:1.75rem 0}
+.chk h2{margin:0 0 .35rem;font:600 1.15rem/1.3 ui-sans-serif,system-ui,sans-serif}
+.chk p{margin:.35rem 0;font:400 .95rem/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}
+.chk label{display:block;margin:.8rem 0 .25rem;font:600 .85rem/1.4 ui-sans-serif,system-ui,sans-serif;color:var(--ink)}
+.chk input,.chk textarea{width:100%;padding:.5rem .6rem;border:1px solid var(--line);background:#fff;color:var(--ink);font:400 .85rem/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+.chk button{margin-top:.8rem;padding:.55rem 1rem;border:1px solid var(--accent);background:var(--accent);color:#fff;font:600 .9rem/1.2 ui-sans-serif,system-ui,sans-serif;cursor:pointer}
+.chk ul{list-style:none;padding:0;margin:.9rem 0 0;font:400 .92rem/1.5 ui-sans-serif,system-ui,sans-serif}
+.chk li{padding:.3rem 0;border-top:1px solid var(--line)}
+.chk .ok{color:#1b4d3e;font-weight:600}
+.chk .no{color:#7a3b12;font-weight:600}
+.chk .next{margin-top:.9rem;font-weight:600;color:var(--ink)}
+</style>
+<h2 id="chk-h">Check your llms.txt now</h2>
+<p>Paste the text of your <code>llms.txt</code> below. The check runs in this page. No sign-in, no upload, no request leaves the browser.</p>
+<label for="chk-site">Your site (optional)</label>
+<input id="chk-site" type="text" inputmode="url" autocomplete="off" placeholder="example.com">
+<label for="chk-text">The file, pasted</label>
+<textarea id="chk-text" rows="9" spellcheck="false" placeholder="# Your project
+
+> One line about what the project does.
+
+## Docs
+- [Guide](https://example.com/guide)"></textarea>
+<button id="chk-run" type="button">Check the file</button>
+<p id="chk-status" role="status" aria-live="polite"></p>
+<ul id="chk-results"></ul>
+<p class="next" id="chk-next" hidden></p>
+</section>`;
+
+// No backslash anywhere in this script: a template literal drops the escapes.
+const CHECKER_SCRIPT = `<script>
+(function () {
+  var BASE = "https://codered-dot.github.io/income-engine/blog/";
+  var run = document.getElementById("chk-run");
+  if (!run) return;
+  var box = document.getElementById("chk-text");
+  var siteInput = document.getElementById("chk-site");
+  var list = document.getElementById("chk-results");
+  var status = document.getElementById("chk-status");
+  var next = document.getElementById("chk-next");
+
+  function hostOf() {
+    var raw = siteInput.value.trim();
+    if (!raw) return "";
+    var probe = raw.indexOf("://") > -1 ? raw : "https://" + raw;
+    var h;
+    try { h = new URL(probe).hostname.toLowerCase(); } catch (e) { return ""; }
+    if (h.slice(-1) === ".") h = h.slice(0, -1);
+    var labels = h.split(".");
+    if (labels.length < 2 || h.length > 120) return "";
+    for (var i = 0; i < labels.length; i++) {
+      if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/.test(labels[i])) return "";
+    }
+    return h;
+  }
+
+  function linesOf(src) { return src.split("\\n").map(function (l) { return l.replace(/\\r$/, ""); }); }
+
+  function linksOf(src) {
+    var out = [];
+    var at = 0;
+    while (true) {
+      var open = src.indexOf("](", at);
+      if (open === -1) break;
+      var close = src.indexOf(")", open + 2);
+      if (close === -1) break;
+      out.push(src.slice(open + 2, close).trim());
+      at = close + 1;
+    }
+    return out;
+  }
+
+  function check(src) {
+    var lines = linesOf(src);
+    var first = "";
+    for (var i = 0; i < lines.length; i++) {
+      if (lines[i].trim()) { first = lines[i].trim(); break; }
+    }
+    var hasH1 = first.slice(0, 2) === "# " && first.length > 2;
+    var firstSection = -1;
+    for (var j = 0; j < lines.length; j++) {
+      if (lines[j].slice(0, 3) === "## ") { firstSection = j; break; }
+    }
+    var stop = firstSection === -1 ? lines.length : firstSection;
+    var hasSummary = false;
+    for (var k = 0; k < stop; k++) {
+      if (lines[k].slice(0, 2) === "> " && lines[k].trim().length > 2) hasSummary = true;
+    }
+    var sections = 0;
+    for (var s = 0; s < lines.length; s++) if (lines[s].slice(0, 3) === "## ") sections++;
+    var links = linksOf(src);
+    var relative = [];
+    var seen = {};
+    var doubles = [];
+    for (var l = 0; l < links.length; l++) {
+      var u = links[l];
+      if (u.slice(0, 8) !== "https://") relative.push(u);
+      if (seen[u]) doubles.push(u); else seen[u] = true;
+    }
+    var hasBom = src.length && src.charCodeAt(0) === 65279;
+    var crlf = src.indexOf("\\r") > -1;
+    return [
+      { ok: hasH1, text: hasH1 ? "The first line is an H1 with the project name." : "The first line is not an H1. It must start with a hash and a space, then the project name." },
+      { ok: hasSummary, text: hasSummary ? "A blockquote summary sits above the first section." : "No blockquote summary. Add one line that starts with a greater-than sign under the H1." },
+      { ok: sections >= 2, text: sections >= 2 ? "The file has " + sections + " H2 sections." : "Only " + sections + " H2 sections. Group the links under at least two H2 headings." },
+      { ok: links.length > 0, text: links.length > 0 ? "The file has " + links.length + " link(s)." : "No links found. A listener needs at least one pointer to a page." },
+      { ok: links.length > 0 && relative.length === 0, text: relative.length === 0 ? "Every link is an absolute https URL." : relative.length + " link(s) are not absolute https: " + relative.slice(0, 3).join(", ") },
+      { ok: doubles.length === 0, text: doubles.length === 0 ? "No duplicate link." : doubles.length + " duplicate link(s), first: " + doubles[0] },
+      { ok: !hasBom && !crlf, text: !hasBom && !crlf ? "No byte order mark and no Windows line endings." : (hasBom ? "A byte order mark sits at the start of the file. Save it as plain UTF-8 without BOM." : "The file uses Windows line endings. Save it with LF.") }
+    ];
+  }
+
+  function render(rows, dontCount) {
+    list.innerHTML = "";
+    var passed = 0;
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].ok) passed++;
+      var li = document.createElement("li");
+      var mark = document.createElement("span");
+      mark.className = rows[i].ok ? "ok" : "no";
+      mark.textContent = rows[i].ok ? "Pass " : "Fail ";
+      li.appendChild(mark);
+      li.appendChild(document.createTextNode(rows[i].text));
+      list.appendChild(li);
+    }
+    return passed;
+  }
+
+  function showNext() {
+    var h = hostOf();
+    next.hidden = false;
+    next.innerHTML = "";
+    var a = document.createElement("a");
+    a.href = BASE + "audit/" + (h ? "?site=" + encodeURIComponent(h) : "");
+    a.textContent = h ? "Next step: start the $149 audit for " + h : "Next step: see what the $149 audit adds";
+    next.appendChild(a);
+  }
+
+  run.addEventListener("click", function () {
+    var src = box.value;
+    if (!src.trim()) {
+      list.innerHTML = "";
+      status.textContent = "Paste the file first. On most sites the file is at /llms.txt.";
+      next.hidden = true;
+      return;
+    }
+    var rows = check(src);
+    var passed = render(rows);
+    status.textContent = passed + " of " + rows.length + " checks passed on the pasted text.";
+    showNext();
+  });
+
+  siteInput.addEventListener("change", function () {
+    if (!next.hidden) showNext();
+  });
+})();
+</script>`;
+
 function rewriteHtml(html, path) {
   let out = replaceHosts(html);
 
@@ -137,6 +300,14 @@ function rewriteHtml(html, path) {
   // Root-relative links and assets get the project path.
   out = out.replace(/(href|src)="(\/[^"]*)"/g, (match, attr, value) => `${attr}="${BASE}${value}"`);
   out = out.replace(BASE_MATCH, (match) => normalizeStatic(match));
+
+  if (path === "/llms-txt-checker/") {
+    // The tool that this page describes no longer has a host. The page now runs
+    // the check itself, so the links to it point at the block below.
+    out = out.replace(/href="https:\/\/freetools\.codered-engine\.workers\.dev\/tools\/llms-txt-checker"/g, 'href="#checker"');
+    out = out.replace(/(<h1[^>]*>[\s\S]*?<\/h1>)/, `$1\n${CHECKER_HTML}`);
+    out = out.replace("</body>", `${CHECKER_SCRIPT}\n</body>`);
+  }
 
   if (AUDIT_PAGES.has(path)) {
     // The page is the offer, so its own hire block is a self-link.

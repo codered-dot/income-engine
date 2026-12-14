@@ -95,8 +95,11 @@ for (const file of files) {
   }
   if ((html.match(/<h1[\s>]/g) || []).length !== 1) failures.push(`${rel}: not exactly one H1`);
   if (!html.includes("<style")) failures.push(`${rel}: no CSS`);
+  // Two pages carry a script on purpose: the audit pages (the ?site= carry) and
+  // the checker (it runs the check in the page). Anywhere else is a mistake.
+  const allowed = html.includes("client_reference_id") || html.includes('id="checker"');
   for (const script of html.matchAll(/<script(?![^>]*application\/ld\+json)[^>]*>/g)) {
-    if (!html.includes("client_reference_id")) failures.push(`${rel}: unexpected script ${script[0]}`);
+    if (!allowed) failures.push(`${rel}: unexpected script ${script[0]}`);
   }
 }
 
