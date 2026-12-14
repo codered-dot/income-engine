@@ -13,8 +13,8 @@
 // passes `public/blog`. The base URL defaults to the GitHub Pages project path
 // and can be changed with BLOG_STATIC_ORIGIN.
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync } from "node:fs";
-import { dirname, resolve as resolvePath } from "node:path";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync } from "node:fs";
+import { dirname, join, resolve as resolvePath } from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolve, sitemapEntries } from "../src/pages.js";
 import { SITE } from "../src/catalog.js";
@@ -25,6 +25,7 @@ import { CASE_STUDIES } from "../src/case-studies.generated.js";
 import { SAMPLE_PATH, SAMPLE_PDF_PATH } from "../src/sample-audit.js";
 import { REPORT_PDF_PATH } from "../src/report-pdf.js";
 import { DIGEST_RSS_PATH } from "../src/digest.js";
+import { VIDEO_FEED_PATH } from "../src/video-catalog.js";
 import { AUDIT_PATH_DE, AUDIT_PATH_EN } from "../src/audit.js";
 import { REPORT_FIGURE_PATH } from "../src/what-you-get.js";
 import { renderSampleReport } from "./sample-report-page.mjs";
@@ -53,7 +54,7 @@ const HOST_MAP = [
 
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const BASE_MATCH = new RegExp(`${escapeRegExp(BASE)}(/[^\\s"'<>)\\]\\\\]*)?`, "g");
-const FILE_EXT = /\.(html|txt|xml|pdf|json|ico|png|svg|js|css|webmanifest)$/i;
+const FILE_EXT = /\.(html|txt|xml|pdf|json|ico|png|svg|js|css|webmanifest|mp4|webm|vtt|jpg|jpeg|m4a)$/i;
 
 function normalizeStatic(url) {
   let parsed;
@@ -432,6 +433,7 @@ for (const extra of [
   "/robots.txt",
   "/ai.txt",
   SAMPLE_PATH,
+  VIDEO_FEED_PATH,
   SAMPLE_PDF_PATH,
   REPORT_PDF_PATH,
   // The crop of the sample PDF that /what-you-get/ shows. A route like the
@@ -496,6 +498,27 @@ for (const [name, body] of Object.entries(FILES)) {
 
 // /health answers from the Worker's counters. Here it is a fixed snapshot of
 // the same fields, written at export time.
+// Video assets (the web MP4, the poster, the captions) live as plain files under
+// blog/public/video/<slug>/ and are copied here, so a page's <video> and
+// <track> resolve on Pages without a router entry per file.
+const VIDEO_ASSETS = resolvePath(root, "public/video");
+if (existsSync(VIDEO_ASSETS)) {
+  const walkCopy = (from, rel) => {
+    for (const entry of readdirSync(from, { withFileTypes: true })) {
+      const next = join(from, entry.name);
+      const nextRel = `${rel}${entry.name}`;
+      if (entry.isDirectory()) walkCopy(next, `${nextRel}/`);
+      else {
+        const target = resolvePath(OUT, `video/${nextRel}`);
+        mkdirSync(dirname(target), { recursive: true });
+        copyFileSync(next, target);
+        written += 1;
+      }
+    }
+  };
+  walkCopy(VIDEO_ASSETS, "");
+}
+
 writeFile("health.json", String(resolve("/health").body));
 written += 1;
 

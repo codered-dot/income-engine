@@ -6,9 +6,9 @@ export const LLMS_FIGURES = Object.freeze({
   url: "https://codered-dot.github.io/income-engine/blog/llms.txt",
   path: "/llms.txt",
   date: "2026-12-14",
-  lines: 226,
-  bytes: 42546,
-  sha256: "4436f979620941e035623fbbdd58830621711c88d1b5426acff0b798597bea2e",
+  lines: 235,
+  bytes: 43533,
+  sha256: "688cc2be160367662101810a0e386590539acda9841bd09883d9477cfa55890b",
   excerpt: [
   "## How the audit works",
   "",

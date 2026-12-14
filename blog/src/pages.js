@@ -36,6 +36,8 @@ import {
 } from "./what-you-get.js";
 import { REPORT_FIGURE, REPORT_FIGURE_BASE64 } from "./report-figure.generated.js";
 import { robotsTxtBody } from "./machine-files.js";
+import { VIDEO_FEED_PATH } from "./video-catalog.js";
+import { videoEpisodePage, videoFeed, videoIndexPage, videoLlmsLines, videoSitemapEntries } from "./video.js";
 import { SAMPLE_PATH, SAMPLE_PDF_PATH, samplePage, samplePdfResponse } from "./sample-audit.js";
 import {
   CASE_EVIDENCE_PREFIX,
@@ -762,6 +764,8 @@ export function sitemapEntries(report = REPORT_SNAPSHOT, state = STATE_REPORT, e
     entries.push({ loc: `${ORIGIN}${topicPath(topic.slug, "en")}`, lastmod: newest(en.filter((a) => a.topic === topic.slug)) });
   }
   for (const article of en) entries.push({ loc: articleUrl(article), lastmod: article.date });
+  // The video pages. One index, one page per episode; the feed is not a page.
+  for (const entry of videoSitemapEntries()) entries.push(entry);
 
   entries.push({ loc: `${ORIGIN}/de/`, lastmod: newest(de) });
   entries.push({ loc: `${ORIGIN}${WHAT_YOU_GET_PATH_DE}`, lastmod: WHAT_YOU_GET_DATE });
@@ -920,6 +924,10 @@ ${CASE_STUDIES_META.map((study) => `- [${study.host}: ${study.score}/100, Fallst
 - [${THANKS_TITLES.en}](${ORIGIN}${THANKS_PATH_EN}): what the buyer sees after paying: the email within one hour, the 24-hour clock that starts when the site is reachable, and how to reach me if nothing arrives.
 - [${THANKS_TITLES.de}](${ORIGIN}${THANKS_PATH_DE}): dieselbe Seite auf Deutsch.
 
+## Video
+
+${videoLlmsLines().join("\n")}
+
 ## Feeds and indexes
 
 - [Sitemap](${ORIGIN}/sitemap.xml): every page on this blog.
@@ -1034,6 +1042,13 @@ export function resolve(pathname, options = {}) {
   if (path === "/sitemap-de.xml") return sitemapLangXml("de", report, state, digestEditionsFor(options));
   if (path === "/robots.txt") return robotsTxt();
   if (path === "/llms.txt") return llmsTxt(digestEditionsFor(options));
+  if (path === "/video") return videoIndexPage();
+  if (path === VIDEO_FEED_PATH) return videoFeed();
+  if (path.startsWith("/video/")) {
+    const video = videoEpisodePage(path.slice("/video/".length));
+    if (video) return video;
+    return notFoundPage(path);
+  }
 
   // The weekly digest. `/digest/rss.xml` is checked before the week match, and
   // a week that has no edition answers 404 with a link to the archive.
