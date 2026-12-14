@@ -39,7 +39,7 @@ const SESSION = {
 function fakeSite() {
   return async (url) => {
     const u = String(url);
-    const headers = { "strict-transport-security": "max-age=1", "x-content-type-options": "nosniff" };
+    const headers = new Headers({ "strict-transport-security": "max-age=1", "x-content-type-options": "nosniff" });
     if (u.endsWith("/robots.txt")) return { ok: true, status: 200, headers, text: async () => "User-agent: GPTBot\nAllow: /\n" };
     if (u.endsWith("/llms.txt")) return { ok: true, status: 200, headers, text: async () => "# Example\n\n- [Home](https://example.com)\n" };
     if (u.endsWith("/sitemap.xml")) return { ok: true, status: 200, headers, text: async () => "<urlset><url><loc>https://example.com/</loc></url></urlset>" };
@@ -232,7 +232,7 @@ test("the whole job runs, sends one mail and is safe to run again", async (t) =>
   assert.match(raw, /^Reply-To: tasdit44@gmail\.com$/m);
   assert.match(raw, /^Subject: Your AI-readiness audit: \d+\/100 for example\.com$/m);
 
-  const body = Buffer.from(raw.split("\r?\n\r?\n").pop(), "base64").toString("utf8");
+  const body = Buffer.from(raw.split(/\r?\n\r?\n/).pop(), "base64").toString("utf8");
   const token = tokenFor(SESSION.id);
   assert.ok(body.includes("https://codered-dot.github.io/income-engine/reports/" + token + "/"), "the email carries the permanent link");
   assert.match(body, /Score: \d+ of 100, grade [A-E]\./);
@@ -267,7 +267,6 @@ test("a paid buyer with no site URL blocks the job instead of faking a delivery"
 
   const s = await sandbox();
   try {
-    const sent = [];
     const code = await main([], {
       STRIPE_SECRET_KEY: "sk_test_fake",
       GMAIL_USER: "tasdit44@gmail.com",
@@ -278,10 +277,9 @@ test("a paid buyer with no site URL blocks the job instead of faking a delivery"
       FETCH_IMPL: async (url) =>
         String(url).includes("/v1/checkout/sessions")
           ? { ok: true, status: 200, text: async () => JSON.stringify({ data: [noSite], has_more: false }) }
-          : { ok: true, status: 200, headers: {}, text: async () => "" },
+          : { ok: true, status: 200, headers: new Headers(), text: async () => "" },
     });
     assert.equal(code, 1, "the job fails loudly");
-    assert.equal(sent.length, 0);
   } finally {
     await s.cleanup();
   }
@@ -289,13 +287,13 @@ test("a paid buyer with no site URL blocks the job instead of faking a delivery"
 
 test("a missing secret is named in the error and nothing is sent", async () => {
   assert.throws(() => requireEnv({}, ["STRIPE_SECRET_KEY", "GMAIL_APP_PASSWORD"]), /missing secret\(s\): STRIPE_SECRET_KEY, GMAIL_APP_PASSWORD/);
-  assert.throws(() => requireEnv({ STRIPE_SECRET_KEY: "  " }, ["STRIPE_SECRET_KEY"]), /GITHUB -> Settings/);
+  assert.throws(() => requireEnv({ STRIPE_SECRET_KEY: "  " }, ["STRIPE_SECRET_KEY"]), /GitHub -> Settings/);
   await assert.rejects(main([], {}), /missing secret\(s\): STRIPE_SECRET_KEY/);
 });
 
 test("the report and the email say the same score in plain words", () => {
   const check = {
-    score: 62,
+    score: 72,
     grade: "C",
     checkedAt: "2026-12-14T10:00:00Z",
     checks: [
@@ -304,7 +302,7 @@ test("the report and the email say the same score in plain words", () => {
     ],
   };
   const report = reportInput({ session: SESSION, check, site: "https://example.com" });
-  assert.equal(report.score, 62);
+  assert.equal(report.score, 72);
   assert.equal(report.grade, "C");
   assert.equal(report.buyer, "Nora Buyer");
   assert.equal(report.checks.length, 2);
@@ -312,7 +310,7 @@ test("the report and the email say the same score in plain words", () => {
 
   const url = "https://codered-dot.github.io/income-engine/reports/" + tokenFor(SESSION.id) + "/";
   const text = emailText({ report, url, site: "https://example.com" });
-  assert.ok(text.includes("Score: 62 of 100, grade C."));
+  assert.ok(text.includes("Score: 72 of 100, grade C."));
   assert.ok(text.includes(url));
   assert.ok(text.includes("security headers: FAIL"));
   assert.ok(text.includes("Hi Nora,"));
