@@ -126,6 +126,8 @@ jobs:
 
       - name: thumbnail the short
         if: steps.make.outputs.shortOk == '1'
+        # A thumbnail is a nice extra. It must never stop the long from publishing.
+        continue-on-error: true
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -156,6 +158,7 @@ jobs:
 
       - name: thumbnail the long
         if: steps.make.outputs.longOk == '1'
+        continue-on-error: true
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
