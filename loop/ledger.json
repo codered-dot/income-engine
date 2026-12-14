@@ -89,7 +89,43 @@
       "at": "2026-12-14T05:50:37.221Z",
       "ok": true,
       "dryRun": false
+    },
+    {
+      "sha256": "2a47381c87a5874f07094716c41c2bc7f4019c7523b91ee70bdcf77492b6329b",
+      "platform": "youtube",
+      "item": "2026-12-14-waterfall-short-1",
+      "id": "DOBE1xAhbwg",
+      "url": "https://www.youtube.com/watch?v=DOBE1xAhbwg",
+      "at": "2026-12-14T09:54:31.776Z",
+      "ok": true,
+      "dryRun": false,
+      "thumbError": "API_REJECTED",
+      "thumbTriedAt": "2026-12-14T09:54:32.521Z",
+      "thumbDetail": {
+        "bytes": 46710,
+        "status": 403,
+        "error": "The authenticated user doesn't have permissions to upload and set custom video thumbnails.",
+        "youtube": "{\"error\":{\"code\":403,\"message\":\"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\"errors\":[{\"message\":\"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\"domain\":\"youtube.thumbnail\",\"reason\":\"forbidden\",\"location\":\"Authorization\",\"locationType\":\"header\"}]}}"
+      }
+    },
+    {
+      "sha256": "b4053896065a14f37254ba61dc23721f50bbfc2fb7f8827ab06355b7e550bff8",
+      "platform": "youtube",
+      "item": "2026-12-14-waterfall-long-1",
+      "id": "4gDHNln6ITQ",
+      "url": "https://www.youtube.com/watch?v=4gDHNln6ITQ",
+      "at": "2026-12-14T09:54:36.269Z",
+      "ok": true,
+      "dryRun": false,
+      "thumbError": "API_REJECTED",
+      "thumbTriedAt": "2026-12-14T09:54:37.106Z",
+      "thumbDetail": {
+        "bytes": 77707,
+        "status": 403,
+        "error": "The authenticated user doesn't have permissions to upload and set custom video thumbnails.",
+        "youtube": "{\"error\":{\"code\":403,\"message\":\"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\"errors\":[{\"message\":\"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\"domain\":\"youtube.thumbnail\",\"reason\":\"forbidden\",\"location\":\"Authorization\",\"locationType\":\"header\"}]}}"
+      }
     }
   ],
-  "updatedAt": "2026-12-14T08:09:57.125Z"
+  "updatedAt": "2026-12-14T09:54:37.106Z"
 }
