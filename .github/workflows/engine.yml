@@ -1,7 +1,7 @@
 name: engine
 
 # One episode, no human step: trend -> filmable check -> intake -> script ->
-# render short and long -> preflight -> gate -> publish -> thumbnail.
+# render short and long -> preflight -> gate -> publish -> thumbnail -> mirror.
 # Publishes nothing when any check fails, and a failed check turns the run red.
 
 on:
@@ -167,6 +167,27 @@ jobs:
           set -euo pipefail
           DIR="${{ steps.make.outputs.dir }}"
           node loop/thumb.mjs --video "$DIR/long/long.mp4" --kind long --font /tmp/voice/Inter.ttf
+
+      - name: mirror the episode to the other platforms
+        # YouTube is shut to new uploads, so each cycle also publishes to the
+        # platform that needs the fewest steps from file on disk to public URL.
+        # Dailymotion takes the file from disk over its API: 3 secrets, no
+        # browser, no stake, free. Rumble takes the file from disk too, but its
+        # token is issued by hand. Odysee and TikTok can only pull from a public
+        # URL, so they stay out until a master is hosted somewhere.
+        # A missing credential is reported, never guessed. This step cannot fail
+        # the run: the YouTube path and the report always finish.
+        if: always() && steps.make.outputs.dir != ''
+        continue-on-error: true
+        env:
+          DAILYMOTION_CLIENT_ID: ${{ secrets.DAILYMOTION_CLIENT_ID }}
+          DAILYMOTION_CLIENT_SECRET: ${{ secrets.DAILYMOTION_CLIENT_SECRET }}
+          DAILYMOTION_REFRESH_TOKEN: ${{ secrets.DAILYMOTION_REFRESH_TOKEN }}
+          RUMBLE_ACCESS_TOKEN: ${{ secrets.RUMBLE_ACCESS_TOKEN }}
+        run: |
+          set +e
+          node loop/mirror.mjs --episode "${{ steps.make.outputs.dir }}" --platforms dailymotion,rumble --max 2
+          echo "mirror exit $?"
 
       - name: keep the ledgers and the report
         if: always()
