@@ -4,8 +4,8 @@ name: engine
 # render short and long -> validate -> preflight -> gate -> publish.
 # Publishes nothing when any check fails.
 #
-# The gate hashes the asset over http, so the file is served from a local server
-# for the length of the job. Nothing is uploaded to a file host.
+# The gate reads the rendered file from disk and hashes it there, so there is no
+# file host and no local server to fail.
 
 on:
   workflow_dispatch:
@@ -97,14 +97,6 @@ jobs:
           set -o pipefail
           node loop/preflight.mjs "${{ steps.make.outputs.dir }}" "${{ steps.make.outputs.topic }}" | tee "$RUNNER_TEMP/preflight.json"
 
-      - name: serve the renders
-        if: steps.make.outputs.shortOk == '1' || steps.make.outputs.longOk == '1'
-        run: |
-          DIR="${{ steps.make.outputs.dir }}"
-          (cd "$DIR" && nohup python3 -m http.server 8899 --bind 127.0.0.1 > /tmp/server.log 2>&1 &)
-          sleep 2
-          curl -sS -o /dev/null -w 'server %{http_code}\n' "http://127.0.0.1:8899/short/short.mp4" || true
-
       - name: gate and publish the short
         if: steps.make.outputs.shortOk == '1'
         env:
@@ -115,9 +107,10 @@ jobs:
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
           DIR="${{ steps.make.outputs.dir }}"
+          FILE="$DIR/short/short.mp4"
           SHA=$(node -e "console.log(require('$DIR/short/render-report.json').sha256)")
           echo "short sha256 $SHA"
-          node loop/gate.mjs "$DIR" "http://127.0.0.1:8899/short/short.mp4" "$SHA" 27
+          node loop/gate.mjs "$DIR" "$FILE" "$SHA" 27 --file "$FILE" --kind short | tee "$RUNNER_TEMP/gate-short.json"
           node loop/publish.mjs | tee "$RUNNER_TEMP/publish-short.json"
 
       - name: gate and publish the long
@@ -130,10 +123,11 @@ jobs:
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
           DIR="${{ steps.make.outputs.dir }}"
+          FILE="$DIR/long/long.mp4"
           cp "$DIR/long/description.txt" "$DIR/description.txt"
           SHA=$(node -e "console.log(require('$DIR/long/render-report.json').sha256)")
           echo "long sha256 $SHA"
-          node loop/gate.mjs "$DIR" "http://127.0.0.1:8899/long/long.mp4" "$SHA" 27
+          node loop/gate.mjs "$DIR" "$FILE" "$SHA" 27 --file "$FILE" --kind long | tee "$RUNNER_TEMP/gate-long.json"
           node loop/publish.mjs | tee "$RUNNER_TEMP/publish-long.json"
 
       - name: keep the ledgers and the report
@@ -163,6 +157,8 @@ jobs:
           path: |
             ${{ runner.temp }}/engine/engine-out.json
             ${{ runner.temp }}/preflight.json
+            ${{ runner.temp }}/gate-short.json
+            ${{ runner.temp }}/gate-long.json
             ${{ runner.temp }}/publish-short.json
             ${{ runner.temp }}/publish-long.json
             ${{ runner.temp }}/engine/episode

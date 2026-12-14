@@ -7,7 +7,7 @@
  *   1. trend scout -> candidates with evidence URL and date
  *   2. filmable check: a subject is used only when enough never-used, licence-clean
  *      1080p clips exist for it, and the clip title names the subject. Otherwise
- *      the strongest filmable subject is used and the episode is marked evergreen.
+ *      the next filmable subject is used and the episode is marked evergreen.
  *   3. intake: download and check the clips (preflight reserves them)
  *   4. script: facts from Wikipedia, our framing and commentary
  *   5. render the short and the long, validate both
@@ -32,6 +32,7 @@ const work = resolve(arg("work", "/tmp/engine"));
 const clipCount = Number(arg("clips", "5")) || 5;
 const formats = (arg("formats", "short,long")).split(",").map((s) => s.trim());
 const maxCandidates = Number(arg("max-trend", "4")) || 4;
+const clipNeed = Math.min(clipCount, 4);
 
 const here = new URL(".", import.meta.url).pathname;
 const run = (script, args, options = {}) => {
@@ -77,13 +78,53 @@ if (trend.code !== 0) die("trend", trend.json);
 say("trend", { day: trend.json.day, candidates: trend.json.candidates.length });
 
 // --- 2. pick a subject that can actually be filmed --------------------------
+// Forty filmable subjects, each with the search terms that find clips for it.
+// The engine still refuses a subject that is already in the topic ledger.
 const EVERGREEN = [
-  "octopus", "volcano", "lighthouse", "glacier", "coral reef",
-  "sand dune", "cave", "aurora", "waterfall", "desert",
+  { key: "octopus", terms: ["octopus"] },
+  { key: "volcano", terms: ["volcano eruption", "volcano lava"] },
+  { key: "lighthouse", terms: ["lighthouse"] },
+  { key: "glacier", terms: ["glacier ice"] },
+  { key: "coral reef", terms: ["coral reef"] },
+  { key: "sand dune", terms: ["sand dune"] },
+  { key: "cave", terms: ["cave interior"] },
+  { key: "aurora", terms: ["aurora borealis"] },
+  { key: "waterfall", terms: ["waterfall"] },
+  { key: "desert", terms: ["desert sand"] },
+  { key: "beehive", terms: ["beehive", "honey bees"] },
+  { key: "iceberg", terms: ["iceberg"] },
+  { key: "tornado", terms: ["tornado", "funnel cloud"] },
+  { key: "geyser", terms: ["geyser"] },
+  { key: "penguin", terms: ["penguin colony"] },
+  { key: "hummingbird", terms: ["hummingbird"] },
+  { key: "bamboo", terms: ["bamboo forest"] },
+  { key: "mangrove", terms: ["mangrove"] },
+  { key: "salt flat", terms: ["salt flat", "salt lake"] },
+  { key: "canyon", terms: ["canyon"] },
+  { key: "fjord", terms: ["fjord"] },
+  { key: "lightning", terms: ["lightning storm"] },
+  { key: "hot spring", terms: ["hot spring"] },
+  { key: "tide pool", terms: ["tide pool"] },
+  { key: "seaweed", terms: ["seaweed", "kelp"] },
+  { key: "seahorse", terms: ["seahorse"] },
+  { key: "jellyfish", terms: ["jellyfish"] },
+  { key: "sea turtle", terms: ["sea turtle"] },
+  { key: "starfish", terms: ["starfish"] },
+  { key: "crab", terms: ["crab beach"] },
+  { key: "mushroom", terms: ["mushroom forest"] },
+  { key: "moss", terms: ["moss forest"] },
+  { key: "fern", terms: ["fern"] },
+  { key: "baobab", terms: ["baobab tree"] },
+  { key: "windmill", terms: ["windmill"] },
+  { key: "canal", terms: ["canal boat"] },
+  { key: "bridge", terms: ["bridge river"] },
+  { key: "harbour", terms: ["harbour boats"] },
+  { key: "rice terrace", terms: ["rice terrace"] },
+  { key: "cactus", terms: ["cactus desert"] },
 ];
 
 const topicCheck = (key) => run("topic-ledger.mjs", ["check", "--key", key]);
-const filmable = (terms, need) => run("intake.mjs", ["--topic", terms, "--terms", terms, "--count", "--need", String(need)]);
+const filmable = (key, terms, need) => run("intake.mjs", ["--topic", key, "--terms", terms.join(","), "--count", "--need", String(need)]);
 
 let subject = null;
 const tried = [];
@@ -94,28 +135,28 @@ for (const candidate of trend.json.candidates.slice(0, maxCandidates)) {
     tried.push({ topic: candidate.topic, why: topicOk.json.reason || "TOPIC_REFUSED" });
     continue;
   }
-  const supply = filmable(candidate.topic, clipCount);
+  const supply = filmable(candidate.topic, [candidate.topic], clipNeed);
   if (supply.code !== 0) {
     tried.push({ topic: candidate.topic, why: "NOT_FILMABLE", fresh: supply.json.fresh ?? 0 });
     continue;
   }
-  subject = { kind: "trend", topic: candidate.topic, trend: candidate, supply: supply.json };
+  subject = { kind: "trend", topic: candidate.topic, terms: [candidate.topic], trend: candidate, supply: supply.json };
   break;
 }
 
 if (!subject) {
-  for (const name of EVERGREEN) {
-    const topicOk = topicCheck(name);
+  for (const entry of EVERGREEN) {
+    const topicOk = topicCheck(entry.key);
     if (topicOk.code !== 0) {
-      tried.push({ topic: name, why: topicOk.json.reason || "TOPIC_REFUSED" });
+      tried.push({ topic: entry.key, why: topicOk.json.reason || "TOPIC_REFUSED" });
       continue;
     }
-    const supply = filmable(name, clipCount);
+    const supply = filmable(entry.key, entry.terms, clipNeed);
     if (supply.code !== 0) {
-      tried.push({ topic: name, why: "NOT_FILMABLE", fresh: supply.json.fresh ?? 0 });
+      tried.push({ topic: entry.key, why: "NOT_FILMABLE", fresh: supply.json.fresh ?? 0 });
       continue;
     }
-    subject = { kind: "evergreen", topic: name, trend: null, supply: supply.json };
+    subject = { kind: "evergreen", topic: entry.key, terms: entry.terms, trend: null, supply: supply.json };
     break;
   }
 }
@@ -133,8 +174,9 @@ await mkdir(episodeDir, { recursive: true });
 
 // One clip is one chance to lose a download. Take what the sources give, and
 // only stop when there is too little to cut a short from.
-let intake = run("intake.mjs", ["--topic", subject.topic, "--need", String(clipCount), "--out", clipsDir]);
-if (!intake.json.clips?.length) intake = run("intake.mjs", ["--topic", subject.topic, "--need", String(clipCount), "--out", clipsDir]);
+const termList = (subject.terms || [subject.topic]).join(",");
+let intake = run("intake.mjs", ["--topic", subject.topic, "--terms", termList, "--need", String(clipCount), "--out", clipsDir]);
+if (!intake.json.clips?.length) intake = run("intake.mjs", ["--topic", subject.topic, "--terms", termList, "--need", String(clipCount), "--out", clipsDir]);
 const minClips = 3;
 if (!intake.json.clips || intake.json.clips.length < minClips) {
   die("intake", { need: minClips, detail: intake.json });
@@ -200,13 +242,14 @@ const longLines = [
 ];
 
 const clipEntries = clips.map((c, i) => ({ file: resolve(c.localFile), in: 1.0 + (i % 3) * 0.8 }));
-// The gate reads these lines: every clip needs author, licence and link, split by
-// an em dash, and the video needs its own licence line.
+// The gate reads these lines: every clip needs title, author, licence name,
+// source page and licence URL, split by an em dash. The fact line carries no
+// em dash, so it is not read as a clip line.
 const credits = [
-  `FOOTAGE — ${clips.length} clips`,
-  ...clips.map((c) => `${c.title} — ${c.author} — ${c.licence} — ${c.pageUrl}`),
+  `FOOTAGE - ${clips.length} clips`,
+  ...clips.map((c) => `${c.title} — ${c.author} — ${c.licence} — ${c.pageUrl} — ${c.licenceUrl}`),
   "",
-  `Fact text — Wikipedia, "${title}" — ${summary.content_urls?.desktop?.page || "https://en.wikipedia.org/"}`,
+  `Fact text: Wikipedia, "${title}". Facts page: ${summary.content_urls?.desktop?.page || "https://en.wikipedia.org/"}`,
   "Clips were trimmed, cropped to the frame, captioned and colour graded. Voice: Piper. No music.",
   "Licence for this video: CC BY-SA 4.0",
 ].join("\n");
@@ -214,7 +257,7 @@ const credits = [
 const creditBlock = [
   "",
   "FOOTAGE (every clip, with licence, author and link)",
-  ...clips.map((c) => `${c.title} — ${c.author} — ${c.licence} — ${c.pageUrl}`),
+  ...clips.map((c) => `${c.title} — ${c.author} — ${c.licence} — ${c.pageUrl} — ${c.licenceUrl}`),
   `Clips trimmed, cropped, captioned and graded. Facts: Wikipedia, "${title}". Voice: Piper. This video is CC BY-SA 4.0.`,
 ].join("\n");
 
