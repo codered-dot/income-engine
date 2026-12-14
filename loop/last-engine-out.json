@@ -1,14 +1,33 @@
 {
-  "ok": false,
-  "step": "intake",
-  "detail": {
-    "need": 3,
-    "detail": {
-      "topic": "geyser",
-      "accepted": 1,
-      "need": 5,
-      "rejected": {
-        "UNDER_1080P_AFTER_DOWNLOAD": 5
+  "ok": true,
+  "episodeId": "2026-12-14-statue-of-liberty",
+  "episodeDir": "/home/runner/work/_temp/engine/episode/2026-12-14-statue-of-liberty",
+  "subject": {
+    "kind": "trend",
+    "topic": "Statue of Liberty",
+    "terms": [
+      "Statue of Liberty"
+    ],
+    "trend": {
+      "topic": "Statue of Liberty",
+      "views": 3268,
+      "checkedOn": "2026-12-13",
+      "evidenceUrl": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Statue_of_Liberty/daily/20261213/20261213",
+      "articleUrl": "https://en.wikipedia.org/wiki/Statue_of_Liberty",
+      "rank": 1,
+      "fresh": 4
+    },
+    "supply": {
+      "topic": "Statue of Liberty",
+      "terms": [
+        "Statue of Liberty"
+      ],
+      "candidates": 26,
+      "eligible": 4,
+      "fresh": 4,
+      "bySource": {
+        "wikimedia-commons": 1,
+        "internet-archive": 3
       },
       "sources": [
         {
@@ -32,34 +51,156 @@
           "reason": "needs PEXELS_API_KEY"
         }
       ],
-      "clips": [
+      "sample": [
         {
-          "title": "Minute out In It: Replacing Boardwalks in Upper Geyser Basin (Yellowstone National Park, NPS video)",
+          "title": "View of Statue of Liberty on a Boat",
+          "source": "wikimedia-commons",
+          "licence": "cc0",
+          "size": "1080x1920",
+          "seconds": 16.144000000000002
+        },
+        {
+          "title": "Part Four: Legal Inspection (Ellis Island Part of Statue of Liberty National Monument, NPS video)",
           "source": "internet-archive",
-          "author": "NPS / Jacob W. Frank",
           "licence": "public domain",
-          "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
           "size": "0x0",
-          "seconds": 75.98,
-          "pageUrl": "https://archive.org/details/nps-video-yell-minute-out-in-it-replacing-boardwalks-in-upper-geyser-basin",
-          "localFile": "/home/runner/work/_temp/engine/clips/geyser/minute-out-in-it-replacing-boardwalks-in-0.mp4"
+          "seconds": 274.61
+        },
+        {
+          "title": "FL Congressman proposes bill to remove the Statue of Liberty",
+          "source": "internet-archive",
+          "licence": "cc by 3.0",
+          "size": "0x0",
+          "seconds": 20.5
+        },
+        {
+          "title": "Part Five: Stairs of Separation (Ellis Island Part of Statue of Liberty National Monument, NPS video)",
+          "source": "internet-archive",
+          "licence": "public domain",
+          "size": "0x0",
+          "seconds": 309.56
         }
       ]
     }
   },
-  "log": [
+  "clips": [
     {
-      "at": "2026-12-14T11:44:59.209Z",
-      "step": "trend",
-      "day": "2026-12-13",
-      "candidates": 0
+      "title": "View of Statue of Liberty on a Boat",
+      "author": "Burkouri",
+      "licence": "cc0",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File%3AView%20of%20Statue%20of%20Liberty%20on%20a%20Boat.webm"
     },
     {
-      "at": "2026-12-14T11:45:50.784Z",
+      "title": "Part Four: Legal Inspection (Ellis Island Part of Statue of Liberty National Monument, NPS video)",
+      "author": "NPS Video",
+      "licence": "public domain",
+      "pageUrl": "https://archive.org/details/nps-video-elis-part-four-legal-inspection"
+    },
+    {
+      "title": "Part Five: Stairs of Separation (Ellis Island Part of Statue of Liberty National Monument, NPS video)",
+      "author": "NPS Video",
+      "licence": "public domain",
+      "pageUrl": "https://archive.org/details/nps-video-elis-part-five-stairs-of-separation"
+    }
+  ],
+  "formats": {
+    "short": {
+      "pass": "aac",
+      "render": {
+        "mode": "short",
+        "file": "/home/runner/work/_temp/engine/episode/2026-12-14-statue-of-liberty/short/short.mp4",
+        "at": "2026-12-14T12:06:57.094Z",
+        "seconds": 24.87,
+        "width": 1080,
+        "height": 1920,
+        "audio": "aac",
+        "bytes": 18434603,
+        "sha256": "70566f5dcc1af245f14edef2e7b24da15f7af1108f1d6b00647976fb52287f54",
+        "hookSeconds": 1.5,
+        "captions": 7,
+        "segments": 7,
+        "timeline": [
+          {
+            "line": 0,
+            "caption": "The Statue of Liberty is a colossal",
+            "start": 1.5,
+            "seconds": 6.17
+          },
+          {
+            "line": 1,
+            "caption": "The copper-clad statue, a gift to the",
+            "start": 7.67,
+            "seconds": 4
+          },
+          {
+            "line": 2,
+            "caption": "Sometimes nicknamed Lady Liberty, the statue is",
+            "start": 11.67,
+            "seconds": 4.47
+          },
+          {
+            "line": 3,
+            "caption": "She holds a torch above her head",
+            "start": 16.14,
+            "seconds": 2.87
+          },
+          {
+            "line": 4,
+            "caption": "With her left foot she steps on",
+            "start": 19.01,
+            "seconds": 2.93
+          },
+          {
+            "line": 5,
+            "caption": "Worth a second look",
+            "start": 21.94,
+            "seconds": 2.93
+          }
+        ],
+        "pass": "aac",
+        "problems": []
+      },
+      "exitCode": 0,
+      "error": null
+    }
+  },
+  "log": [
+    {
+      "at": "2026-12-14T12:03:56.915Z",
+      "step": "trend",
+      "day": "2026-12-13",
+      "candidates": 4
+    },
+    {
+      "at": "2026-12-14T12:03:58.305Z",
       "step": "subject",
-      "kind": "evergreen",
-      "topic": "geyser",
-      "fresh": 6
+      "kind": "trend",
+      "topic": "Statue of Liberty",
+      "fresh": 4
+    },
+    {
+      "at": "2026-12-14T12:06:14.853Z",
+      "step": "intake",
+      "accepted": 3,
+      "rejected": {
+        "UNDER_1080P_AFTER_DOWNLOAD": 1
+      }
+    },
+    {
+      "at": "2026-12-14T12:06:15.082Z",
+      "step": "script",
+      "title": "Statue of Liberty",
+      "evergreen": false,
+      "shortLines": 6,
+      "longLines": 33
+    },
+    {
+      "at": "2026-12-14T12:06:57.107Z",
+      "step": "render",
+      "format": "short",
+      "pass": "aac",
+      "seconds": 24.87,
+      "sha256": "70566f5dcc1a"
     }
   ]
 }
