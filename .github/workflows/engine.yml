@@ -15,10 +15,7 @@ on:
         description: "clips to pull in"
         default: "5"
   schedule:
-    # Two a day, not one every twenty minutes. Everything the channel learned today
-    # says reach follows how well one Short holds a viewer, and a burst of near-identical
-    # uploads is read as bulk content. 06:00 and 18:00 UTC.
-    - cron: "0 6,18 * * *"
+    - cron: "*/20 * * * *"
 
 permissions:
   contents: write
@@ -30,10 +27,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
-      # A fixed clock is the pattern platform filters look for. Every run waits a
-      # random 0-50 minutes first, so two uploads never land at the same minute.
-      - name: jitter the start
-        run: sleep $(( RANDOM % 3000 ))
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -131,7 +124,8 @@ jobs:
           DURATION=$(node -e "console.log(require('$DIR/short/render-report.json').seconds)")
           echo "short sha256 $SHA $DURATION s"
           # The receipt facts travel with the row: query people search, the demand
-          # evidence the topic step produced, and the real duration.
+          # evidence the topic step produced, and the real duration. The gate also
+          # writes the Rumble handoff pack for this Short.
           node loop/gate.mjs --episode "$DIR" --file "$FILE" --sha "$SHA" --kind short --category 27 \
             --query "${{ steps.make.outputs.topic }}" \
             --evidence "${{ steps.make.outputs.evidence }}" \
@@ -185,14 +179,32 @@ jobs:
           node loop/mirror.mjs --episode "${{ steps.make.outputs.dir }}" --platforms dailymotion,rumble --max 2
           echo "mirror exit $?"
 
-      - name: read the views back
-        if: always()
+      - name: pack the Rumble handoff
+        # Rumble takes no upload from a runner and issues no token to us, so the
+        # browser is the only path. The gate already wrote rumble/<id>.json and
+        # its cover; this step puts the pack, the cover and the Short's own MP4
+        # into one artifact, so the upload needs no hosted file and no decision.
+        if: steps.make.outputs.shortOk == '1'
         continue-on-error: true
         run: |
-          # What each published video did after it went out. Public pages only,
-          # no key and no scope. Runs before the commit so the numbers land in
-          # the same commit as the episode.
-          node loop/views.mjs --limit 20 || echo "views: readback failed, the ledger is untouched"
+          set +e
+          DIR="${{ steps.make.outputs.dir }}"
+          ID=$(basename "$DIR")
+          mkdir -p "$RUNNER_TEMP/handoff"
+          cp "$DIR/short/short.mp4" "$RUNNER_TEMP/handoff/$ID.mp4"
+          cp "rumble/$ID.json" "$RUNNER_TEMP/handoff/" 2>/dev/null
+          cp "rumble/$ID-cover.jpg" "$RUNNER_TEMP/handoff/" 2>/dev/null
+          ls -la "$RUNNER_TEMP/handoff"
+
+      - name: keep the Rumble handoff
+        if: steps.make.outputs.shortOk == '1'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: rumble-${{ github.run_id }}
+          path: ${{ runner.temp }}/handoff
+          retention-days: 14
+          if-no-files-found: warn
 
       - name: keep the ledgers and the report
         if: always()
@@ -206,6 +218,7 @@ jobs:
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
           git add loop/*.json loop/*.jsonl 2>/dev/null || true
+          git add rumble 2>/dev/null || true
           git diff --cached --quiet || git commit -m "engine: episode run $(date -u +%FT%TZ)"
           git pull --rebase --autostash origin main || true
           git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice: rows stay in the artifact"
