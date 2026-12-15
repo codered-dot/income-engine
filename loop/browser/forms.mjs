@@ -2,9 +2,6 @@
  * The ordinary form work: close the banner or the dialog, tick the styled box
  * by its label, attach the file by the input or by the drop zone, fill the
  * field that came late, wait for the upload to stop, read the address back.
- *
- * Every helper waits instead of failing on the first look, because a platform
- * on a slow day renders its fields after the page says it is ready.
  */
 import { Retry, Stop, captchaPage, inventory } from "./session.mjs";
 
@@ -41,8 +38,36 @@ export async function mustClick(page, names, label) {
 const CLOSERS = [
   "Accept all", "Accept All", "Accept", "I agree", "Agree", "Got it", "OK", "Ok", "Okay", "Allow all",
   "Alle akzeptieren", "Akzeptieren", "Verstanden", "Zustimmen", "Einverstanden", "Schließen", "Abbrechen",
-  "Cancel", "Close", "No thanks", "Not now", "Maybe later", "Dismiss", "Continue", "Skip", "Continue as",
+  "Cancel", "Close", "No thanks", "Not now", "Maybe later", "Dismiss", "Continue", "Skip", "Continue as", "Discard",
 ];
+
+/**
+ * Accept a cookie dialog, including the OneTrust banner that Odysee, Dailymotion
+ * and others use: its button usually carries an id, not a plain name.
+ */
+export async function acceptCookies(page) {
+  let hit = 0;
+  const buttons = [
+    page.locator("#onetrust-accept-btn-handler"),
+    page.locator('button[id*="accept" i], a[id*="accept" i], button[class*="accept" i]'),
+  ];
+  for (const group of buttons) {
+    const count = Math.min(await group.count().catch(() => 0), 4);
+    for (let i = 0; i < count; i += 1) {
+      const button = group.nth(i);
+      if (!(await button.isVisible().catch(() => false))) continue;
+      await button.click({ timeout: 3000 }).catch(() => {});
+      hit += 1;
+      await page.waitForTimeout(400);
+    }
+  }
+  const named = page.getByRole("button", { name: /^(accept all cookies|accept all|accept cookies|i accept|allow all|accept)$/i }).first();
+  if ((await named.count().catch(() => 0)) && (await named.isVisible().catch(() => false))) {
+    await named.click({ timeout: 3000 }).catch(() => {});
+    hit += 1;
+  }
+  return hit;
+}
 
 /** Press the first useful button in any visible dialog, including "Continue as ...". */
 export async function dialogSweep(page) {
@@ -54,7 +79,7 @@ export async function dialogSweep(page) {
     if (!(await dialog.isVisible().catch(() => false))) continue;
     const button = dialog
       .getByRole("button", {
-        name: /^(accept all|accept|allow all|agree|got it|ok|okay|continue|continue as .+|close|dismiss|not now|maybe later|skip|no thanks|alle akzeptieren|akzeptieren|verstanden|weiter)$/i,
+        name: /^(accept all|accept|allow all|agree|got it|ok|okay|continue|continue as .+|close|dismiss|not now|maybe later|skip|no thanks|discard|alle akzeptieren|akzeptieren|verstanden|weiter)$/i,
       })
       .first();
     if ((await button.count().catch(() => 0)) && (await button.isVisible().catch(() => false))) {
@@ -71,6 +96,7 @@ export async function dismiss(page, rounds = 3) {
   let closed = 0;
   for (let round = 0; round < rounds; round += 1) {
     let any = 0;
+    any += await acceptCookies(page);
     for (const name of CLOSERS) {
       const button = page.getByRole("button", { name, exact: true }).first();
       if (!(await button.count().catch(() => 0))) continue;
@@ -124,11 +150,7 @@ export async function fillText(page, names, value, { timeout = 20_000 } = {}) {
   throw new Retry("FIELD_NOT_FOUND", `could not fill ${names.join(" | ")}`);
 }
 
-/**
- * Fill the first visible text box on the page, in order. Used when a form names
- * its fields in a language the code does not know: the page's own inventory is
- * put on the error, so the next attempt has the labels.
- */
+/** Fill the first visible text box in page order. The page's own labels go on the error. */
 export async function fillFirstField(page, value, { timeout = 40_000, skip = [] } = {}) {
   const text = String(value);
   const deadline = Date.now() + timeout;
@@ -199,11 +221,13 @@ async function setOnInputs(page, filePath, selectors) {
           .then(() => true)
           .catch(() => false);
         if (!took) continue;
-        // Read the page's own state: the input must really hold the file.
+        // Read the page's own state. The input can vanish the moment the page
+        // takes the file (TikTok swaps to its editor at once), so a detached
+        // input counts as taken; an input that is there and empty does not.
         const files = await input
           .evaluate((element) => (element.files ? element.files.length : 0))
-          .catch(() => 0);
-        if (files > 0) return { selector, files };
+          .catch(() => -1);
+        if (files !== 0) return { selector, files: files > 0 ? files : 1 };
       }
     }
   }
@@ -235,10 +259,7 @@ async function clickToChooser(page, filePath) {
   return null;
 }
 
-/**
- * Attach the file. First the input the page already has (hidden is fine: it is
- * the input the page itself uses), then the drop zone that opens a file chooser.
- */
+/** Attach the file: first the input the page already has, then the drop zone. */
 export async function attachAny(page, filePath, { timeout = 60_000, selectors = [] } = {}) {
   const list = [...selectors, 'input[type="file"][accept*="video"]', 'input[type="file"]'];
   const deadline = Date.now() + timeout;
@@ -290,11 +311,7 @@ export async function waitDone(page, { timeout = 15 * 60_000, quiet = 25_000 } =
 
 const ABSOLUTE = /https?:\/\/[^\s"'<>]+/g;
 
-/**
- * Read the public URL the platform gave the video. The page address is tried
- * first, then every link, then the text, because a site can show the address
- * before it redirects to it.
- */
+/** Read the public URL the platform gave the video, from any page. */
 export async function readBackUrl(page, patterns, { timeout = 120_000, quiet = 40_000 } = {}) {
   const started = Date.now();
   const matches = (text) => {
