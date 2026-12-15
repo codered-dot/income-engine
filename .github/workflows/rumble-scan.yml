@@ -1,0 +1,40 @@
+name: rumble-scan
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: one pass over studio.rumble.com
+        env:
+          RUMBLE_COOKIES: ${{ secrets.RUMBLE_COOKIES }}
+          BROADCAST_SHOTS: ${{ github.workspace }}/loop/shots
+        run: node loop/rumble-scan.mjs
+      - name: keep the scan
+        if: always()
+        run: |
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add loop/shots/rumble-studio-scan.json 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "rumble: studio root scan"
+          git pull --rebase --autostash origin main || true
+          git push || echo "push failed: scan may only be in the artifact"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rumble-scan-${{ github.run_id }}
+          path: loop/shots/rumble-studio-scan.json
+          if-no-files-found: warn
