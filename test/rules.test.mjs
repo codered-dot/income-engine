@@ -22,11 +22,14 @@ function fakeMp4({ seconds = 500, width = 1080, height = 1920 } = {}) {
   mvhd.writeUInt32BE(Math.round(seconds * 1000), 20);
   const moov = Buffer.concat([Buffer.from([0, 0, 0, mvhd.length + 8]), Buffer.from("moov"), mvhd]);
 
-  const tkhd = Buffer.alloc(84);
+  // The tkhd box: 4 bytes of size, then "tkhd", then the payload. Width and
+  // height are the last two 16.16 numbers of the payload (offsets 80 and 84
+  // from the start of the box type).
+  const tkhd = Buffer.alloc(88);
   tkhd.write("tkhd", 0, "ascii");
   tkhd.writeUInt8(0, 4);
-  tkhd.writeUInt32BE(width * 65536, 76);
-  tkhd.writeUInt32BE(height * 65536, 80);
+  tkhd.writeUInt32BE(width * 65536, 80);
+  tkhd.writeUInt32BE(height * 65536, 84);
   const trak = Buffer.concat([Buffer.from([0, 0, 0, tkhd.length + 8]), Buffer.from("trak"), tkhd]);
 
   const ftyp = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from("ftypisom"), Buffer.alloc(16)]);
@@ -53,10 +56,10 @@ function episode({ short = {}, long = {}, extra = {}, verify = null } = {}) {
   }
   const meta = { title: "Path of Exile 2: 30 clips everyone watched today", description: "Raw gameplay. Footage: the game itself.", tags: ["poe"] };
   const videos = [
-    { kind: "short", path: shortPath, seconds: 30, title: meta.title, meta },
-    { kind: "long", path: longPath, seconds: 500, title: meta.title, meta },
+    { kind: "short", path: shortPath, seconds: short.seconds ?? 30, title: meta.title, meta },
+    { kind: "long", path: longPath, seconds: long.seconds ?? 500, title: meta.title, meta },
   ];
-  return { dir, files, videos, meta };
+  return { dir, files, videos, meta, verify };
 }
 
 const codes = (gate) => gate.problems.map((problem) => problem.code);
