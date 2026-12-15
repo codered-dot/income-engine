@@ -1,0 +1,223 @@
+{
+  "day": "2026-12-15",
+  "checked_at": "2026-12-15T12:35:09.524Z",
+  "source": "stream/trends/queue.json",
+  "queue_position": 1,
+  "readers": {
+    "twitch": {
+      "url": "https://www.twitch.tv/directory",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "how": "public web client id, no key, no login"
+    },
+    "youtube": {
+      "url": "https://www.youtube.com/results?search_query=VALORANT%20clips&hl=en&gl=US",
+      "how": "public results page, ytInitialData, no key",
+      "ok": true
+    },
+    "riot": {
+      "url": "https://valorant-api.com/v1/version",
+      "how": "Riot Data Dragon / public VALORANT version endpoint, keyless",
+      "ok": true
+    },
+    "steam": {
+      "url": "https://store.steampowered.com/charts/mostplayed",
+      "endpoint": "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/"
+    },
+    "tiktok": {
+      "url": "https://www.tiktok.com/search?q=Attack%20on%20Titan%203",
+      "ok": false,
+      "note": "login wall: the page asks for a login and carries no item list"
+    },
+    "instagram": {
+      "url": "https://www.instagram.com/explore/tags/attackontitan3/",
+      "ok": false,
+      "note": "login wall: the page asks for a login and carries no media"
+    }
+  },
+  "top": [
+    {
+      "id": "516575",
+      "name": "VALORANT",
+      "viewers": 37340,
+      "steam": null,
+      "score": 0.5848,
+      "why": [
+        "37,340 viewers on Twitch now (read 2026-12-15T12:35:09.524Z)",
+        "91 downloadable 1080p Twitch clips in the last 24 h, 565.4 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 20 results, 12,287,080 views in total, 0 posted in the last 24 h",
+        "Riot: live patch 8",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "493057",
+      "name": "PUBG: BATTLEGROUNDS",
+      "viewers": 30174,
+      "steam": {
+        "rank": 3,
+        "last_week_rank": 3,
+        "peak": 857456,
+        "jump": 0,
+        "appid": 578080
+      },
+      "score": 0.638,
+      "why": [
+        "30,174 viewers on Twitch now (read 2026-12-15T12:35:09.524Z)",
+        "92 downloadable 1080p Twitch clips in the last 24 h, 555.4 s of Long footage",
+        "Steam rank 3 this week (3 last week), peak 857,456",
+        "YouTube: 18 results, 22,026,182 views in total, 1 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "735904419",
+      "name": "ARK: Survival Ascended",
+      "viewers": 56246,
+      "steam": null,
+      "score": 0.5667,
+      "why": [
+        "56,246 viewers on Twitch now (read 2026-12-15T12:35:09.524Z)",
+        "90 downloadable 1080p Twitch clips in the last 24 h, 573 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 12 results, 22,663,469 views in total, 0 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "32982",
+      "name": "Grand Theft Auto V",
+      "viewers": 155866,
+      "steam": {
+        "rank": 19,
+        "last_week_rank": 14,
+        "peak": 96240,
+        "jump": -5,
+        "appid": 3240220
+      },
+      "score": 0.6062,
+      "why": [
+        "155,866 viewers on Twitch now (read 2026-12-15T12:35:09.524Z)",
+        "92 downloadable 1080p Twitch clips in the last 24 h, 556.2 s of Long footage",
+        "Steam rank 19 this week (14 last week), peak 96,240",
+        "YouTube: 20 results, 404,043,018 views in total, 0 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "18122",
+      "name": "World of Warcraft",
+      "viewers": 41215,
+      "steam": null,
+      "score": 0.5577,
+      "why": [
+        "41,215 viewers on Twitch now (read 2026-12-15T12:35:09.524Z)",
+        "92 downloadable 1080p Twitch clips in the last 24 h, 555.8 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 19 results, 121,772,679 views in total, 1 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    }
+  ],
+  "pick": {
+    "id": "516575",
+    "name": "VALORANT",
+    "viewers": 37340,
+    "steam": null,
+    "score": 0.5848,
+    "why": [
+      "37,340 viewers on Twitch now (read 2026-12-15T12:35:09.524Z)",
+      "91 downloadable 1080p Twitch clips in the last 24 h, 565.4 s of Long footage",
+      "no Steam chart match",
+      "YouTube: 20 results, 12,287,080 views in total, 0 posted in the last 24 h",
+      "Riot: live patch 8",
+      "Hacker News: no matching story in the last 24 h",
+      "TikTok blocked: login wall: the page asks for a login and carries no item list",
+      "Instagram blocked: login wall: the page asks for a login and carries no media"
+    ],
+    "evidence": [
+      {
+        "source": "twitch",
+        "number": "37,340 viewers now",
+        "url": "https://www.twitch.tv/directory",
+        "endpoint": "https://gql.twitch.tv/gql",
+        "checked_at": "2026-12-15T12:35:09.524Z"
+      },
+      {
+        "source": "twitch_clips",
+        "number": "91 downloadable 1080p clips in the last 24 h; top clips carry 565.4 s",
+        "url": "https://www.twitch.tv/directory/category/valorant",
+        "endpoint": "https://gql.twitch.tv/gql",
+        "checked_at": "2026-12-15T12:35:09.524Z"
+      },
+      {
+        "source": "youtube",
+        "number": "20 results, 12287080 total views, 0 posted in the last 24 h",
+        "url": "https://www.youtube.com/results?search_query=VALORANT%20clips&hl=en&gl=US",
+        "checked_at": "2026-12-15T12:35:09.524Z"
+      },
+      {
+        "source": "riot",
+        "number": "VALORANT live patch 8",
+        "url": "https://valorant-api.com/v1/version",
+        "checked_at": "2026-12-15T12:35:09.524Z"
+      }
+    ],
+    "source_mix": [
+      "riot",
+      "twitch",
+      "youtube"
+    ]
+  },
+  "evidence": [
+    {
+      "source": "twitch",
+      "number": "37,340 viewers now",
+      "url": "https://www.twitch.tv/directory",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "checked_at": "2026-12-15T12:35:09.524Z"
+    },
+    {
+      "source": "twitch_clips",
+      "number": "91 downloadable 1080p clips in the last 24 h; top clips carry 565.4 s",
+      "url": "https://www.twitch.tv/directory/category/valorant",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "checked_at": "2026-12-15T12:35:09.524Z"
+    },
+    {
+      "source": "youtube",
+      "number": "20 results, 12287080 total views, 0 posted in the last 24 h",
+      "url": "https://www.youtube.com/results?search_query=VALORANT%20clips&hl=en&gl=US",
+      "checked_at": "2026-12-15T12:35:09.524Z"
+    },
+    {
+      "source": "riot",
+      "number": "VALORANT live patch 8",
+      "url": "https://valorant-api.com/v1/version",
+      "checked_at": "2026-12-15T12:35:09.524Z"
+    }
+  ],
+  "blocked_sources": [
+    {
+      "source": "tiktok",
+      "url": "https://www.tiktok.com/search?q=Attack%20on%20Titan%203",
+      "reason": "login wall: the page asks for a login and carries no item list"
+    },
+    {
+      "source": "instagram",
+      "url": "https://www.instagram.com/explore/tags/attackontitan3/",
+      "reason": "login wall: the page asks for a login and carries no media"
+    }
+  ],
+  "trend_terms": []
+}
