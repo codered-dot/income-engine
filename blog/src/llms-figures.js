@@ -1,14 +1,14 @@
-// The shipped llms.txt, measured by scripts/measure-llms.mjs on 2026-12-14.
+// The shipped llms.txt, measured by scripts/measure-llms.mjs on 2026-12-15.
 // Do not edit by hand: the page prints these numbers and its excerpt verbatim,
 // so a hand edit would put a number on the page that the file does not carry.
 
 export const LLMS_FIGURES = Object.freeze({
   url: "https://codered-dot.github.io/income-engine/blog/llms.txt",
   path: "/llms.txt",
-  date: "2026-12-14",
-  lines: 235,
-  bytes: 43533,
-  sha256: "688cc2be160367662101810a0e386590539acda9841bd09883d9477cfa55890b",
+  date: "2026-12-15",
+  lines: 241,
+  bytes: 45874,
+  sha256: "093d6b9620712dbf5d368185af937cc5f11bc858e3be9304ef8a231a7edd3864",
   excerpt: [
   "## How the audit works",
   "",
