@@ -1,0 +1,37 @@
+name: watch-first-check
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "Issue number to re-check (optional)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: watch-first-check
+  cancel-in-progress: false
+
+jobs:
+  first-check:
+    runs-on: ubuntu-latest
+    # Only the two Codered Watch forms, and only from this repository's issues.
+    if: github.event_name == 'workflow_dispatch' || (github.event.issue && github.event.issue.repository_url == format('{0}/repos/{1}', github.server_url, github.repository) && contains(github.event.issue.labels.*.name, 'watch-check') || contains(github.event.issue.labels.*.name, 'watch-pro'))
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run first check or Pro claim
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_JSON: ${{ toJson(github.event.issue) }}
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+        run: node watch/github/scripts/first-check.mjs

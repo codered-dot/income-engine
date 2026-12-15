@@ -1,0 +1,19 @@
+name: "Activate Watch Pro"
+description: "Turn on Watch Pro after a Stripe payment. Paste the Stripe checkout session id (starts with cs_live_ or cs_test_ in Stripe test mode)."
+title: "[Watch] Pro: "
+labels: ["watch-pro"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Already paid? Paste the Stripe checkout session id from the welcome page or the Stripe receipt.
+        The id starts with cs_live_. Stripe test mode uses cs_test_.
+        One payment = one GitHub account. This form is public. Do not paste your email or card data.
+  - type: input
+    id: session
+    attributes:
+      label: Stripe checkout session id
+      description: "Starts with cs_live_ (or cs_test_ in Stripe test mode)."
+      placeholder: cs_live_...
+    validations:
+      required: true
