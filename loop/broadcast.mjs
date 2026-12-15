@@ -30,6 +30,7 @@ import { printReport, writeReport } from "./report.mjs";
 import { checkEpisode, gateLine } from "./rules.mjs";
 import { IMAGE_EXT, latestEpisode, mp4Duration, pickVideos, readSeo, sha256, walk } from "./episode.mjs";
 import { alreadyPublished, appendCreatedRecord, sanitizeLedger } from "./ledger-guard.mjs";
+import { berlinTime, chooseDailymotionVideo } from "./auto-policy.mjs";
 
 const ROOT = resolve(new URL("..", import.meta.url).pathname);
 const LEDGER = join(ROOT, "loop/ledger.json");
@@ -38,46 +39,7 @@ const REPORTS = join(ROOT, "loop/reports");
 const THUMB_LOG = join(ROOT, "loop/youtube-thumb-refusal.json");
 const YOUTUBE_LIMIT = join(ROOT, "loop/youtube-upload-limit.json");
 
-const DAILYMOTION_WINDOW_MS = 24 * 60 * 60 * 1000;
 const YOUTUBE_LIMIT_WINDOW_MS = 24 * 60 * 60 * 1000;
-
-/** A timestamp in Berlin time, for the Dailymotion 24-hour allowance. */
-export function berlinTime(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZoneName: "short",
-  }).formatToParts(date);
-  const part = (type) => parts.find((item) => item.type === type)?.value || "";
-  return `${part("year")}-${part("month")}-${part("day")} ${part("hour")}:${part("minute")}:${part("second")} ${part("timeZoneName") || "Berlin"}`;
-}
-
-/**
- * Dailymotion allows one upload per 24 hours on this account. The official help
- * says 24 hours, not a fixed midnight reset, so the next opening comes from the
- * last successful upload in the ledger. No ledger row means no local block; the
- * platform still answers if its own 24-hour window is still closed.
- */
-export function dailymotionUploadState(ledger, now = Date.now()) {
-  let last = null;
-  for (const row of ledger?.records || []) {
-    if (row.platform !== "dailymotion" || !row.ok || row.skipped) continue;
-    const time = Date.parse(row.at || "");
-    if (!Number.isFinite(time)) continue;
-    if (!last || time > last.time) {
-      last = { time, at: row.at, id: row.id || null, url: row.url || null, kind: row.kind || null, item: row.item || null };
-    }
-  }
-  if (!last) return { blocked: false, last: null, nextAllowedUtc: null, nextAllowedBerlin: null };
-  const next = last.time + DAILYMOTION_WINDOW_MS;
-  const info = {
-    at: last.at, id: last.id, url: last.url, kind: last.kind, item: last.item,
-    nextAllowedUtc: new Date(next).toISOString(),
-    nextAllowedBerlin: berlinTime(next),
-  };
-  return { blocked: now < next, last: info, nextAllowedUtc: info.nextAllowedUtc, nextAllowedBerlin: info.nextAllowedBerlin };
-}
 
 /**
  * Turn Dailymotion's quota answer into a known-limit object. The exact text read
@@ -190,7 +152,7 @@ export function youtubeLimitActive(saved, now = Date.now()) {
 }
 
 function parseArgs(argv) {
-  const out = { episode: "", latest: false, platforms: "all", kinds: "", dryRun: false, allowLongUnder8: false, allowMissingVerify: false, json: false };
+  const out = { episode: "", latest: false, platforms: "all", kinds: "", skip: "", dryRun: false, allowLongUnder8: false, allowMissingVerify: false, json: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     const next = () => argv[++i];
@@ -200,6 +162,8 @@ function parseArgs(argv) {
     else if (arg.startsWith("--platforms=")) out.platforms = arg.slice(12);
     else if (arg === "--kinds") out.kinds = next() || "";
     else if (arg.startsWith("--kinds=")) out.kinds = arg.slice(8);
+    else if (arg === "--skip") out.skip = next() || "";
+    else if (arg.startsWith("--skip=")) out.skip = arg.slice(7);
     else if (arg === "--latest") out.latest = true;
     else if (arg === "--dry-run") out.dryRun = true;
     else if (arg === "--allow-long-under-8") out.allowLongUnder8 = true;
@@ -237,6 +201,7 @@ async function main() {
     );
   }
   const platforms = platformsFrom(args.platforms);
+  const skip = new Set(String(args.skip || "").split(",").map((item) => item.trim().toLowerCase()).filter(Boolean));
 
   if (args.latest && !args.episode) {
     const found = await latestEpisode(ROOT, ledger, platforms);
@@ -383,9 +348,10 @@ async function main() {
       }
     };
     const limitRow = (video, limit, detail) => ({
-      platform, kind: video.kind, ok: true, skipped: "PLATFORM_LIMIT", state: "PLATFORM_LIMIT",
+      platform, kind: video.kind, ok: false, skipped: "PLATFORM_LIMIT", state: "PLATFORM_LIMIT",
       reason: limit.code || "PLATFORM_LIMIT", detail,
       platformLimit: limit,
+      nextAction: limit.nextAllowedUtc ? `retry after ${limit.nextAllowedUtc}` : "retry on the next run",
     });
     const dailymotionLimitRow = (video, code, detail, extra = {}) => limitRow(
       video,
@@ -393,6 +359,7 @@ async function main() {
       detail,
     );
     let dmState = null;
+    let dmChoice = null;
     let dmChosen = null;
     let ytLimit = platform === "youtube" ? youtubeLimitActive(ytState, Date.now()) : null;
     if (ytLimit) {
@@ -401,11 +368,10 @@ async function main() {
       );
     }
     if (platform === "dailymotion") {
-      dmState = dailymotionUploadState(ledger, Date.now());
-      if (!dmState.blocked) {
-        const eligible = videos.filter((video) => !alreadyPublished(ledger, video.sha256, platform));
-        dmChosen = eligible.find((video) => video.kind === "short") || eligible.find((video) => video.kind === "long") || null;
-      }
+      dmChoice = chooseDailymotionVideo(videos, ledger, Date.now());
+      dmState = dmChoice.state;
+      dmChosen = dmChoice.chosen;
+      if (dmChoice.preferred) warnings.push(`DAILYMOTION_ALTERNATION ${dmChoice.reason}`);
     }
     for (const video of videos) {
       const prior = alreadyPublished(ledger, video.sha256, platform);
@@ -416,10 +382,19 @@ async function main() {
         });
         continue;
       }
+      if (skip.has(`${platform}:${video.kind}`)) {
+        rows.push({
+          platform, kind: video.kind, ok: false, skipped: "RETRY_CAP", state: "RETRY_CAP",
+          reason: "RETRY_CAP",
+          detail: "two runs already failed for this file on this platform; no third upload was made",
+          nextAction: "needs a person: inspect the last report and fix the platform page",
+        });
+        continue;
+      }
       if (platform === "dailymotion") {
         if (dmState?.blocked) {
-          rows.push(
-            dailymotionLimitRow(
+          rows.push({
+            ...dailymotionLimitRow(
               video,
               "DAILYMOTION_DAILY_UPLOAD_LIMIT",
               `Dailymotion allows one upload per 24 hours; last upload ${dmState.last.id || dmState.last.kind || "unknown"} at ${dmState.last.at}; next allowed ${dmState.nextAllowedBerlin} Berlin (${dmState.nextAllowedUtc} UTC). This file was not attempted and no link is claimed.`,
@@ -430,21 +405,25 @@ async function main() {
                 nextAllowedBerlin: dmState.nextAllowedBerlin,
               },
             ),
-          );
+            pending: true,
+            nextAction: `retry after ${dmState.nextAllowedBerlin} Berlin (${dmState.nextAllowedUtc} UTC)`,
+          });
           continue;
         }
         if (dmChosen && video.sha256 !== dmChosen.sha256) {
-          rows.push(
-            dailymotionLimitRow(
+          rows.push({
+            ...dailymotionLimitRow(
               video,
               "DAILYMOTION_ONE_FILE_PER_DAY",
-              `Dailymotion takes ONE file per day, Short first; ${dmChosen.kind} ${dmChosen.name} is the priority file for this run, so ${video.kind} ${video.name} waits for a later day and was not attempted. No link is claimed.`,
+              `Dailymotion takes ONE file per day; ${dmChoice?.reason || "the other kind goes first"}; ${dmChosen.kind} ${dmChosen.name} is the priority file for this run, so ${video.kind} ${video.name} waits for the next 24-hour window and was not attempted. No link is claimed.`,
               {
-                source: "publisher priority rule",
+                source: "publisher alternation rule",
                 chosen: { kind: dmChosen.kind, name: dmChosen.name, sha256: dmChosen.sha256 },
               },
             ),
-          );
+            pending: true,
+            nextAction: "next run after the chosen file's 24-hour window; the loop alternates Short and Long",
+          });
           continue;
         }
       }
@@ -583,7 +562,7 @@ async function main() {
   for (const group of groups) results.push(...group);
 
   const ok = results.filter((row) => row.ok);
-  const broken = results.filter((row) => !row.ok);
+  const broken = results.filter((row) => !row.ok && row.skipped !== "PLATFORM_LIMIT" && row.skipped !== "RETRY_CAP");
   const report = {
     episode: episodeId, at: new Date().toISOString(), dir, dryRun: args.dryRun,
     files: videos.map((video) => ({ kind: video.kind, name: video.name, sha256: video.sha256, seconds: Number(video.seconds.toFixed(2)), bytes: video.bytes })),
@@ -600,7 +579,8 @@ async function main() {
   if (args.json) console.log(JSON.stringify(report, null, 2));
 
   if (broken.length) process.exit(1);
-  if (!report.links.length && !results.some((row) => row.skipped === "PLATFORM_LIMIT")) process.exit(2);
+  if (args.dryRun) process.exit(0);
+  if (!report.links.length && !results.some((row) => row.skipped === "PLATFORM_LIMIT" || row.skipped === "RETRY_CAP")) process.exit(2);
   process.exit(0);
 }
 

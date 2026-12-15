@@ -19,13 +19,14 @@ const cell = (value) => String(value ?? "").replace(/\|/g, "/").replace(/\s+/g, 
 const long = (value, limit = 1600) => String(value ?? "").replace(/\|/g, "/").replace(/\s+/g, " ").slice(0, limit);
 
 function limitSection(report) {
-  const limited = (report.rows || []).filter((row) => row.ok === true && row.skipped === "PLATFORM_LIMIT");
+  const limited = (report.rows || []).filter((row) => row.skipped === "PLATFORM_LIMIT");
   if (!limited.length) return [];
   const lines = ["", "## Known platform limits (not failures)", ""];
   for (const row of limited) {
     lines.push(`### ${row.platform} ${row.kind}: ${row.reason || "PLATFORM_LIMIT"}`);
     lines.push("");
     if (row.detail) lines.push(`- detail: ${long(row.detail, 2400)}`);
+    if (row.nextAction) lines.push(`- next action: ${long(row.nextAction, 600)}`);
     const limit = row.platformLimit;
     if (limit) {
       if (limit.text) lines.push(`- platform said: ${long(limit.text, 900)}`);
@@ -66,13 +67,14 @@ function limitSection(report) {
 }
 
 function refusedSection(report) {
-  const refused = (report.rows || []).filter((row) => !row.ok);
+  const refused = (report.rows || []).filter((row) => !row.ok && row.skipped !== "PLATFORM_LIMIT" && row.skipped !== "RETRY_CAP");
   if (!refused.length) return [];
   const lines = ["", "## Refused: what the page said", ""];
   for (const row of refused) {
     lines.push(`### ${row.platform} ${row.kind}: ${row.reason || "failed"}`);
     lines.push("");
     if (row.detail) lines.push(`- said: ${long(row.detail, 2400)}`);
+    if (row.nextAction) lines.push(`- next action: ${long(row.nextAction, 600)}`);
     if (row.failureDetails) {
       const details = row.failureDetails;
       if (details.banner) lines.push(`- upload banner: ${long(details.banner, 600)}`);
@@ -135,7 +137,7 @@ function refusedSection(report) {
 export function enforceReport(report) {
   const rows = (report.rows || []).map((row) => {
     if (row.ok !== true) return row;
-    if (row.skipped === "DRY_RUN" || row.skipped === "PLATFORM_LIMIT") return row;
+    if (row.skipped === "DRY_RUN" || row.skipped === "PLATFORM_LIMIT" || row.skipped === "RETRY_CAP") return row;
     if (String(row.id || "").trim() && /^https?:\/\//i.test(String(row.url || "").trim())) return row;
     const { skipped, state, ...rest } = row;
     return {
@@ -196,7 +198,7 @@ export function printReport(report, results, jsonPath) {
   if (report.dryRun) {
     for (const row of results) console.log(`  PLAN ${row.platform.padEnd(12)} ${row.kind.padEnd(5)} ${row.skipped || "upload"}`);
   }
-  for (const row of results.filter((item) => item.ok && item.skipped === "PLATFORM_LIMIT")) {
+  for (const row of results.filter((item) => item.skipped === "PLATFORM_LIMIT")) {
     console.log(`  ${row.platform.padEnd(12)} ${row.kind.padEnd(5)} PLATFORM_LIMIT ${row.reason || ""} ${String(row.detail || "").slice(0, 1600)}`);
     if (row.platformLimit?.nextAllowedBerlin) console.log(`    next allowed: ${row.platformLimit.nextAllowedBerlin} Berlin (${row.platformLimit.nextAllowedUtc} UTC)`);
     if (row.platformLimit?.failedCall) {
@@ -205,7 +207,11 @@ export function printReport(report, results, jsonPath) {
       console.log(`    network: ${call.method} ${String(call.url).slice(0, 220)} -> ${status}${call.body ? ` body=${String(call.body).slice(0, 600)}` : ""}`);
     }
   }
-  for (const row of results.filter((item) => !item.ok)) {
+  for (const row of results.filter((item) => item.skipped === "RETRY_CAP")) {
+    console.log(`  ${row.platform.padEnd(12)} ${row.kind.padEnd(5)} RETRY_CAP ${String(row.detail || "").slice(0, 1600)}`);
+    if (row.nextAction) console.log(`    next action: ${row.nextAction}`);
+  }
+  for (const row of results.filter((item) => !item.ok && item.skipped !== "PLATFORM_LIMIT" && item.skipped !== "RETRY_CAP")) {
     console.log(`  ${row.platform.padEnd(12)} ${row.kind.padEnd(5)} REFUSED ${row.reason || ""} ${String(row.detail || row.skipped || "").slice(0, 1600)}`);
     if (row.shot) console.log(`    screenshot: ${row.shot}`);
     if (row.pageText) console.log(`    page text: ${row.pageText.slice(0, 500)}`);
