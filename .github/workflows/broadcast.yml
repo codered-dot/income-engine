@@ -133,6 +133,11 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
-      - name: fail when a platform refused
-        if: always() && steps.run.outputs.code != '0' && steps.run.outputs.code != ''
-        run: exit 1
+      # A refused platform costs that platform, not the episode. The run is red
+      # only when no link at all came out of it; when some went live, the table
+      # above and loop/last-broadcast.json say which, and with the page's words.
+      - name: fail only when nothing at all went live
+        if: always() && steps.run.outputs.code == '2'
+        run: |
+          echo "no link came out of this run: read the table above, and the artifact for the page shots"
+          exit 1
