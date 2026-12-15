@@ -1,0 +1,419 @@
+{
+  "episode": "test-episode",
+  "at": "2026-12-15T03:19:25.912Z",
+  "dir": "/home/runner/work/_temp/test-episode",
+  "dryRun": false,
+  "files": [
+    {
+      "kind": "short",
+      "name": "short.mp4",
+      "sha256": "62c65525d663f640023d336d9561ded5227b3bc94c361ad2f455948d48de2b7a",
+      "seconds": 6,
+      "bytes": 13657
+    },
+    {
+      "kind": "long",
+      "name": "long.mp4",
+      "sha256": "c91ac7000005d28dfd969bdbce099d588cc143cb59b5e556e5fb35fd0a496ffa",
+      "seconds": 481,
+      "bytes": 601926
+    }
+  ],
+  "thumbnail": null,
+  "titled": {
+    "short": "Publisher test clip",
+    "long": "Publisher test clip"
+  },
+  "gate": {
+    "ok": true,
+    "problems": [],
+    "notes": [
+      "VERIFY_MISSING allowed for this test clip only",
+      "short.mp4 1080x1920 6.0 s",
+      "long.mp4 1080x1920 481.0 s"
+    ],
+    "rules": [
+      "no generated audio: no TTS, no narration, no music, no sound effects",
+      "no caption file, no burned-in subtitles, no title cards, no on-screen words",
+      "the title and the description never claim captions, subtitles, narration, a voice-over or music",
+      "the title is plain ASCII",
+      "the description carries no per-clip view count and no CHAPTERS block",
+      "one Short and one Long, the Long 8 minutes or more",
+      "every video is 1080p or larger",
+      "verify.json says what the renderer did"
+    ]
+  },
+  "warnings": [
+    "SHORT_TITLE HOOK_MISSING: the part after the query is empty or too short",
+    "SHORT_DESCRIPTION has no credit link: every clip and creator must be named",
+    "LONG_TITLE HOOK_MISSING: the part after the query is empty or too short",
+    "LONG_DESCRIPTION has no credit link: every clip and creator must be named",
+    "YOUTUBE_THUMBNAIL_403 (2026-12-15T00:42:00Z): The authenticated user doesn't have permissions to upload and set custom video thumbnails.. The channel needs verification for custom thumbnails. Not retried."
+  ],
+  "links": [
+    {
+      "platform": "tiktok",
+      "kind": "short",
+      "url": "https://www.tiktok.com/@coderedengine/video/7719262752207818006",
+      "state": "public"
+    }
+  ],
+  "rows": [
+    {
+      "platform": "tiktok",
+      "kind": "short",
+      "ok": true,
+      "url": "https://www.tiktok.com/@coderedengine/video/7719262752207818006",
+      "id": "7719262752207818006",
+      "state": "public",
+      "seconds": 168,
+      "evidence": "content manager lists https://www.tiktok.com/@coderedengine/video/7719262752207818006; Select video pressed, then input 1 took short.mp4 (13657 bytes); drafts cleared 0",
+      "attempts": 2,
+      "thumb": null
+    },
+    {
+      "platform": "tiktok",
+      "kind": "long",
+      "ok": false,
+      "reason": "CAPTION_FIELD",
+      "detail": "tiktok: no caption field took the text (editor at https://www.tiktok.com/tiktokstudio/upload?from=upload); fields: div label=\"long\" ; input[text] ph=\"Search locations\" ; input[radio] label=\"Now\" ; input[radio] label=\"Schedule\" ; input[checkbox] ; input[checkbox] | page https://www.tiktok.com/tiktokstudio/upload?from=upload | evidence loop/shots/tiktok-CAPTION_FIELD-2-1797304765",
+      "seconds": 121,
+      "shot": "loop/shots/tiktok-CAPTION_FIELD-2-2026-12-15T03-19-25-787Z.png",
+      "pageDump": "loop/shots/tiktok-CAPTION_FIELD-2-1797304765853.json",
+      "pageUrl": "https://www.tiktok.com/tiktokstudio/upload?from=upload",
+      "pageText": "Upload MANAGE Home Posts Analytics Comments TOOLS Inspiration Monetization Creator Academy Royalty-free sounds OTHERS Feedback Back to TikTok long.mp4 1080P Uploaded（587.81KB） Replace Details Description long Hashtags Mention 4/4000 Cover Edit cover Location New York City Center United Skates of America #Views Taco Bell The Goat Dallas 00:00 Bars and Clubs the GOAT - Brier Creek New York Manhattan East Village Los Angeles Angels Intercontinental African Nigerian Restaurant Settings When to post Now Schedule Who can see this post Everyone High-quality uploads HD by default when you post from Web Studio Show more Checks Content check lite We'll check your content for For You Feed eligibility.You can also set automatic checks Feed Profile Web Play 00:00:00 / 00:08:01 Mute Expand view CodeRed ",
+      "fields": [
+        {
+          "tag": "div",
+          "type": "",
+          "name": "",
+          "id": "",
+          "placeholder": "",
+          "aria": "",
+          "label": "long",
+          "accept": "",
+          "required": false,
+          "checked": null,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "",
+          "id": "",
+          "placeholder": "Search locations",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "postSchedule",
+          "id": "radio-pelx62nok",
+          "placeholder": "",
+          "aria": "",
+          "label": "Now",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "postSchedule",
+          "id": "radio-fdgrapc14",
+          "placeholder": "",
+          "aria": "",
+          "label": "Schedule",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": ":r89:",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": true,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": "checkbox-in0s5yuqu",
+          "placeholder": "",
+          "aria": "",
+          "label": "Comment",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": "checkbox-onu8c7lqa",
+          "placeholder": "",
+          "aria": "",
+          "label": "Reuse of content",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": true,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": ":r8c:",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": ":r8i:",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": ":r8j:",
+          "placeholder": "",
+          "aria": "",
+          "label": "Audience control",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": ":r8n:",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        }
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Upload",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Home",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Posts",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Analytics",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Comments",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Inspiration",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Monetization",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Creator Academy",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Royalty-free sounds",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Feedback",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Replace",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Hashtags",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Mention",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": true,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Everyone",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Edit",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Sounds",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Text",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Post",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Discard",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Got it",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Close",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        }
+      ]
+    }
+  ]
+}
