@@ -1,0 +1,34 @@
+name: apply super fixes
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: apply patch and commit steps 1-2
+        run: |
+          set -e
+          git apply --verbose super.patch
+          for f in loop/thumbnails.mjs loop/browser/tiktok.mjs loop/mirror-adapters.mjs loop/mirror.mjs loop/broadcast.mjs stream/edit.mjs test/thumbnails.test.mjs test/tiktok.test.mjs; do node --check "$f"; done
+          node --check loop/auto.mjs
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          rm -f super.patch
+          git add loop/thumbnails.mjs loop/browser/tiktok.mjs loop/mirror-adapters.mjs loop/mirror.mjs loop/broadcast.mjs stream/edit.mjs test/thumbnails.test.mjs test/tiktok.test.mjs
+          git commit -m "fix: black-cover gate uses frame-0 luma and variance; render picks a bright first segment; TikTok sends measured video_cover_timestamp_ms"
+          git add loop/auto.mjs super.patch
+          git rm -q super.patch
+          git commit -m "auto: randomised rhythm jitter on scheduled runs"
+          git pull --rebase --autostash origin main || true
+          git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; }
