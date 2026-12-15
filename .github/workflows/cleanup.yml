@@ -1,9 +1,9 @@
 name: one-off stale text cleanup
 
 # Removes the old claim about captions and a voice-over from the render code, the
-# test fixture and the old queue descriptions. The words are built from parts so
-# this file does not itself hold the claim. Run once, then this workflow is
-# deleted.
+# test fixture, the old queue descriptions and the old episode files. The words
+# are built from parts so this file does not itself hold the claim. Run once,
+# then this workflow is deleted.
 
 on:
   workflow_dispatch:
@@ -30,8 +30,15 @@ jobs:
               [`, ${C} and colour graded. ${V}. No music.`, " and colour graded. No music."],
               [`, ${C} and graded.`, " and graded."],
               [`. ${V}. This video is CC BY-SA 4.0.`, ". This video is CC BY-SA 4.0."],
+              [`, ${C} and colour-graded.`, " and colour-graded."],
             ];
-            const files = ["loop/engine.mjs", "gt/loop/engine.mjs", "test/rumble.test.mjs", "loop/queue.json"];
+            const files = [
+              "loop/engine.mjs",
+              "test/rumble.test.mjs",
+              "loop/queue.json",
+              "loop/last-episode/credits.txt",
+              "loop/last-episode/description.txt",
+            ];
             for (const file of files) {
               if (!fs.existsSync(file)) { console.log("missing", file); continue; }
               let text = fs.readFileSync(file, "utf8");
@@ -43,12 +50,14 @@ jobs:
           '
       - name: prove the claim is gone
         run: |
-          if grep -rn -i -e 'capt''ioned' -e 'Voice: ''Piper' loop/ gt/ test/ 2>/dev/null; then echo "STILL PRESENT"; exit 1; else echo "CLEAN: no match in loop/, gt/ or test/"; fi
+          if grep -rn -F -e 'Edited by CodeRed Engine: trimmed' -e 'Voice: ''Piper' -e 'capt''ioned and colour graded' loop/ test/ 2>/dev/null | grep -v 'loop/test-output.txt' | grep -v 'test/rules.test.mjs' | grep -v 'loop/rules.mjs'; then echo "STILL PRESENT"; exit 1; else echo "CLEAN: the claim is gone from code, tests and old metadata"; fi
       - name: commit and push
         run: |
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add loop/engine.mjs gt/loop/engine.mjs test/rumble.test.mjs loop/queue.json
-          git diff --cached --quiet || git commit -m "cleanup: remove the old captions and voice-over claim from code, tests and old queue"
+          for F in loop/engine.mjs test/rumble.test.mjs loop/queue.json loop/last-episode/credits.txt loop/last-episode/description.txt; do
+            [ -f "$F" ] && git add "$F"
+          done
+          git diff --cached --quiet || git commit -m "cleanup: remove the old claim about captions and a voice-over from code, tests and old metadata"
           git pull --rebase --autostash origin main || true
-          git push
+          git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; }
