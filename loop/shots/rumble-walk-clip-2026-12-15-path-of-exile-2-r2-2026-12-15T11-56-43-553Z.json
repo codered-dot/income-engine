@@ -1,0 +1,142 @@
+{
+  "platform": "rumble",
+  "at": "2026-12-15T11:56:30.933Z",
+  "episode": "clip-2026-12-15-path-of-exile-2-r2",
+  "studioHome": "https://studio.rumble.com/home",
+  "video": {
+    "file": "clip-2026-12-15-path-of-exile-2-r2-long.mp4",
+    "kind": "long",
+    "bytes": 90947889,
+    "seconds": 563.2
+  },
+  "expected": {
+    "title": "Path of Exile 2 - the 32 clips everyone watched today",
+    "descriptionChars": 702,
+    "tags": [
+      "path of exile 2",
+      "gaming",
+      "twitch",
+      "gameplay",
+      "highlights",
+      "codered"
+    ],
+    "category": "Gaming",
+    "visibility": "Public",
+    "licence": "Rumble Only (monetized, non-exclusive)"
+  },
+  "steps": [
+    {
+      "at": "2026-12-15T11:56:30.933Z",
+      "step": "start",
+      "url": "about:blank",
+      "detail": "Rumble Studio path starts at https://studio.rumble.com/home (Create -> Upload Video -> Select File); file clip-2026-12-15-path-of-exile-2-r2-long.mp4, kind long"
+    },
+    {
+      "at": "2026-12-15T11:56:32.675Z",
+      "step": "studio-signed-in",
+      "url": "https://studio.rumble.com/home",
+      "detail": "opened https://studio.rumble.com/home signed in as @coderedengine (account control \"Open account menu, signed in as @coderedengine\")"
+    },
+    {
+      "at": "2026-12-15T11:56:32.751Z",
+      "step": "create-menu",
+      "url": "https://studio.rumble.com/home",
+      "detail": "clicked button \"Create\"; menu items [Upload Video Upload your video directly to Rumble | Canvas Stream New Go live directly from your browser with an improved streaming experience. | Direct RTMP Go live directly from OBS and other streaming software | Premiere Video Upload a video and schedule it as a live stream | Canvas Stream Legacy Access your existing templates and media files. This version will be phased out soon. | Scheduled Canvas Stream Legacy Schedule a Canvas stream for a later date (not Direct RTMP)]"
+    },
+    {
+      "at": "2026-12-15T11:56:32.844Z",
+      "step": "uploader-ready",
+      "url": "https://studio.rumble.com/home",
+      "detail": "modal heading \"Upload Video\"; button \"Select File\" enabled; video file input accept=\"video/*\" id=\"ci-rumble-video-upload-_r_7_\" aria=\"Choose video file to upload\" connected=true disabled=false"
+    },
+    {
+      "at": "2026-12-15T11:56:32.931Z",
+      "step": "select-file",
+      "url": "https://studio.rumble.com/home",
+      "detail": "pressed \"Select File\"; set clip-2026-12-15-path-of-exile-2-r2-long.mp4 via Select File filechooser -> clip-2026-12-15-path-of-exile-2-r2-long.mp4; details form appeared with field \"Title (required)\" and \"Description (required)\""
+    },
+    {
+      "at": "2026-12-15T11:56:34.931Z",
+      "step": "category",
+      "url": "https://studio.rumble.com/home",
+      "detail": "Primary category \"Gaming\" selected (from meta category \"Gaming\"); dropdown now \"Gaming\"; secondary category left blank (optional)"
+    },
+    {
+      "at": "2026-12-15T11:56:34.931Z",
+      "step": "details-filled",
+      "url": "https://studio.rumble.com/home",
+      "detail": "title \"Path of Exile 2 - the 32 clips everyone watched today\" (53 chars, plain ASCII, no CHAPTERS, no view count); description 702 chars; tags \"path of exile 2, gaming, twitch, gameplay, highlights, codered\"; Video Author option matching \"codered\" selected (channel radio); Gaming; thumbnail left at Rumble default"
+    },
+    {
+      "at": "2026-12-15T11:56:36.454Z",
+      "step": "upload-done",
+      "url": "https://studio.rumble.com/home",
+      "detail": "upload finished: \"Checks complete. No issues found.\"; alerts [\"For best results, please use a thumbnail that's at least 1280x720 pixels and has an aspect ratio of 16:9.\"]"
+    },
+    {
+      "at": "2026-12-15T11:56:36.525Z",
+      "step": "next-to-settings",
+      "url": "https://studio.rumble.com/home",
+      "detail": "pressed Next (\"Go to next step\") once; moved to Visibility / Terms & Conditions step"
+    },
+    {
+      "at": "2026-12-15T11:56:37.719Z",
+      "step": "long-control-check",
+      "url": "https://studio.rumble.com/home",
+      "detail": "Long video: settings controls match the verified Short walk; Rumble Short toggle not shown"
+    },
+    {
+      "at": "2026-12-15T11:56:38.822Z",
+      "step": "settings",
+      "url": "https://studio.rumble.com/home",
+      "detail": "Monetization/licence=\"Rumble Only. Monetized, non-exclusive, similar to YouTube.\" (non-exclusive wording seen: \"Rumble Only (monetized, non-exclusive, similar to YouTube) Personal Use (not monetized, not searchable, available to all your subscribers)\"); Content Availability section not shown (default free); Visibility=\"Public\" [Public [checked], Scheduled, Unlisted, Private]; Rumble Short toggle not shown; terms checkboxes ticked with labels \"You have not signed an exclusive agreement with any other parties.\" and \"You have read and agree to the Rumble terms of service.\""
+    },
+    {
+      "at": "2026-12-15T11:56:38.868Z",
+      "step": "finish-clicked",
+      "url": "https://studio.rumble.com/home",
+      "detail": "pressed \"Finish\" once; waiting for the upload.php?form=1 finalization response"
+    },
+    {
+      "at": "2026-12-15T11:56:40.071Z",
+      "step": "finalize-accepted",
+      "url": "https://studio.rumble.com/home",
+      "detail": "POST https://web3.rumble.com/upload.php?form=1&api=1.3 -> 200 ; setSuccess url \"https://rumble.com/v7jye9k-path-of-exile-2-the-32-clips-everyone-watched-today.html\" title \"Path of Exile 2 - the 32 clips everyone watched today\""
+    },
+    {
+      "at": "2026-12-15T11:56:40.080Z",
+      "step": "published-toast",
+      "url": "https://studio.rumble.com/home",
+      "detail": "toast \"Upload finished successfully. + button \"View video\"\" visible"
+    },
+    {
+      "at": "2026-12-15T11:56:43.291Z",
+      "step": "readback",
+      "url": "https://rumble.com/v7jye9k-path-of-exile-2-the-32-clips-everyone-watched-today.html",
+      "detail": "public page https://rumble.com/v7jye9k-path-of-exile-2-the-32-clips-everyone-watched-today.html shows title \"Path of Exile 2 - the 32 clips everyone watched today\" (title tag \"Path of Exile 2 - the 32 clips everyone watched today\", og:title \"Path of Exile 2 - the 32 clips everyone watched today\", channel coderedengine seen=true, attempt 1)"
+    },
+    {
+      "at": "2026-12-15T11:56:43.553Z",
+      "step": "published-scene",
+      "url": "https://rumble.com/v7jye9k-path-of-exile-2-the-32-clips-everyone-watched-today.html",
+      "detail": "saved published page evidence loop/shots/rumble-published-1797335803553.json shot loop/shots/rumble-published-2026-12-15T11-56-43-291Z.png"
+    }
+  ],
+  "result": {
+    "verified": {
+      "url": "https://rumble.com/v7jye9k-path-of-exile-2-the-32-clips-everyone-watched-today.html",
+      "title": "Path of Exile 2 - the 32 clips everyone watched today",
+      "finalUrl": "https://rumble.com/v7jye9k-path-of-exile-2-the-32-clips-everyone-watched-today.html",
+      "titleTag": "Path of Exile 2 - the 32 clips everyone watched today",
+      "ogTitle": "Path of Exile 2 - the 32 clips everyone watched today",
+      "channelSeen": true,
+      "attempts": 1,
+      "bodySnippet": "Please wait till your video finishes processing: 0% Path of Exile 2 - the 32 clips everyone watched today Codered 0 followers Boost Video 0 0 Repost Comments Share just now path of exile 2 gaming twitch gameplay highlights codered Path of Exile 2 is the game of the day: 79,190 viewers on Twitch now, and Steam rank 4 this week (87 last week), read 2026-12-15 at https://www.twitch.tv/directory and h"
+    },
+    "finalization": {
+      "url": "https://rumble.com/v7jye9k-path-of-exile-2-the-32-clips-everyone-watched-today.html",
+      "title": "Path of Exile 2 - the 32 clips everyone watched today",
+      "fid": "453124802"
+    }
+  }
+}
