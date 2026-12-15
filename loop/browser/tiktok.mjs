@@ -2,12 +2,13 @@
  * TikTok. The file step is the whole problem: the page never left "Select video
  * to upload", so the editor and its caption never existed.
  *
- * The evidence: the hidden input inside the "Select video" area takes a path
- * and the page still shows "Select video to upload". So the local file is read
- * into a buffer and given to the file input that exists after the page's own
- * "Select video" button is pressed, and then the module waits for the address
- * to leave /tiktokstudio/upload (up to three minutes). Only then the caption.
- * The two unfinished drafts are cleared first.
+ * The evidence from run 49447861664: after the local file is read into a buffer
+ * and given to the file input behind the page's own "Select video" button, the
+ * editor loads IN PLACE and the address stays on /tiktokstudio/upload. The page
+ * then says "short.mp4 1080P Uploaded（13.33KB） Replace Details Description".
+ * So the wait is for that Uploaded state (or for the address to leave), not for
+ * the address alone. Only then the caption and Post. The drafts are cleared
+ * first.
  */
 import { readFile } from "node:fs/promises";
 import { basename } from "node:path";
@@ -66,23 +67,23 @@ async function putFile(page, filePath) {
   return null;
 }
 
-/** The editor is there when the address leaves the upload screen. */
+/** The editor is there when the page says Uploaded, or the address left the upload screen. */
 async function waitEditor(page, timeout) {
-  const left = await page
-    .waitForURL((url) => !/\/tiktokstudio\/upload/i.test(String(url)), { timeout })
-    .then(() => true)
-    .catch(() => false);
-  if (!left) return null;
-  const deadline = Date.now() + 60_000;
+  const deadline = Date.now() + timeout;
   while (Date.now() < deadline) {
-    const boxes = page.locator(EDITOR);
-    const count = Math.min(await boxes.count().catch(() => 0), 12);
-    for (let i = 0; i < count; i += 1) {
-      if (await boxes.nth(i).isVisible().catch(() => false)) return `editor at ${page.url()}`;
+    const uploaded = await page.getByText(/Uploaded|Hochgeladen|Téléversé|Replace|Remplacer/i).count().catch(() => 0);
+    const left = !/\/tiktokstudio\/upload/i.test(page.url());
+    if (uploaded || left) {
+      const boxes = page.locator(EDITOR);
+      const count = Math.min(await boxes.count().catch(() => 0), 12);
+      for (let i = 0; i < count; i += 1) {
+        if (await boxes.nth(i).isVisible().catch(() => false)) return `editor at ${page.url()}`;
+      }
+      if (uploaded) return `uploaded state at ${page.url()}, no caption box yet`;
     }
     await page.waitForTimeout(2000);
   }
-  return `address left the upload screen (${page.url()}) but no caption box appeared`;
+  return null;
 }
 
 async function fillCaption(page, text) {
@@ -119,7 +120,7 @@ export async function upload({ page, video, meta, box }) {
   const editor = await waitEditor(page, 180_000);
   if (!editor) {
     const body = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 240);
-    throw new Retry("EDITOR_LATE", `tiktok: the address stayed on ${page.url()} for 180 s after ${attached.how}; page says: ${body}`);
+    throw new Retry("EDITOR_LATE", `tiktok: no Uploaded state and no editor 180 s after ${attached.how}; page says: ${body}`);
   }
   await dismiss(page, 2);
   await waitDone(page, { timeout: 10 * 60_000, quiet: 15_000 }).catch(() => {});
