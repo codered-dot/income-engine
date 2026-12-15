@@ -39,7 +39,9 @@ on:
 permissions:
   contents: write
 
-concurrency: broadcast
+concurrency:
+  group: publish-loop
+  cancel-in-progress: false
 
 jobs:
   broadcast:
