@@ -1,14 +1,19 @@
 /**
- * Dailymotion. There is no add-video button to click on the dashboard: the
- * upload page is a URL of its own, and the page that answers it depends on the
- * signed-in account. So this module goes to the upload page by address and
- * waits for the file input itself, then for the title box the editor shows.
+ * Dailymotion. There is no add-video button on the dashboard: the upload page
+ * is a URL of its own. This module goes to the upload page by address, tries
+ * every address it knows, reads the partner page only for its own upload link,
+ * and waits for the file input itself.
  *
- * The partner area asks for the facts, then the audience, then the visibility.
- * Save stays grey until the required answers are given.
+ * When the partner area answers with its sign-in page, the page's own
+ * "Continue" button is pressed once: it reuses the session the cookie already
+ * holds. No password is ever typed. If the session is really gone, the module
+ * stops with the address and the page's words.
+ *
+ * The editor is a wizard: fill the title, answer the audience, choose public,
+ * then Save or Publish when that button is enabled.
  */
 import { open, Retry, Stop } from "./session.mjs";
-import { attach, click, dismiss, fieldLine, fillFirstField, fillText, hasFileInput, readBackUrl, waitDone, waitFileInput } from "./forms.mjs";
+import { dismiss, fieldLine, fillFirstField, fillText, readBackUrl, waitDone, waitFileInput, attachAny } from "./forms.mjs";
 
 export const name = "dailymotion";
 export const transport = "browser";
@@ -16,17 +21,17 @@ export const needs = ["DAILYMOTION_COOKIES"];
 
 const HOME = "https://www.dailymotion.com";
 const VIDEO_URL = /https?:\/\/(?:www\.)?dailymotion\.com\/video\/[a-z0-9]{6,}/gi;
+const CANDIDATES = [`${HOME}/upload`, `${HOME}/partner/upload`, `${HOME}/partner/manage/upload`, `${HOME}/partner/videos/upload`];
+const signedOut = (page) => /sign-in|\/login|\/signin|auth\.dailymotion/i.test(page.url());
 
-/** The addresses the upload page has lived at, newest first. */
-const CANDIDATES = [
-  `${HOME}/upload`,
-  `${HOME}/partner/upload`,
-  `${HOME}/partner/manage/upload`,
-  `${HOME}/partner/videos/upload`,
-  `${HOME}/partner/new/upload`,
-];
-
-const signedOut = (page) => /\/login|\/signin|\/sign-in|auth\.dailymotion/i.test(page.url());
+/** Press the page's own "Continue" once, to reuse the session the cookie holds. */
+async function continueSignIn(page) {
+  const cont = page.getByRole("button", { name: /^(continue|weiter|suivant)$/i }).first();
+  if (!(await cont.count().catch(() => 0)) || !(await cont.isVisible().catch(() => false))) return false;
+  await cont.click({ timeout: 6000 }).catch(() => {});
+  await page.waitForTimeout(4000);
+  return true;
+}
 
 /** Read the partner page for its own upload link and the account name. */
 async function discover(page) {
@@ -36,86 +41,104 @@ async function discover(page) {
     try {
       found.add(new URL(match[1], HOME).href);
     } catch {
-      // an odd link is just skipped
+      /* an odd link is just skipped */
     }
   }
-  for (const match of String(html).matchAll(/"(?:username|screenname)"\s*:\s*"([\w.-]+)"/g)) {
-    found.add(`${HOME}/${match[1]}/upload`);
-  }
+  for (const match of String(html).matchAll(/"(?:username|screenname)"\s*:\s*"([\w.-]+)"/g)) found.add(`${HOME}/${match[1]}/upload`);
   return [...found].filter((url) => /^https:\/\/(www\.)?dailymotion\.com\//i.test(url)).slice(0, 6);
 }
 
-export async function upload({ page, video, meta, box }) {
+async function reachUpload(page) {
   const tried = [];
-  let landed = null;
-
-  for (const url of CANDIDATES) {
+  const attempt = async (url) => {
     tried.push(url);
     await open(page, url, "dailymotion upload");
     await dismiss(page, 3);
-    if (signedOut(page)) throw new Stop("SESSION_EXPIRED", `the upload page sent the page to ${page.url()}`);
-    if (await waitFileInput(page, { timeout: 15_000 })) {
-      landed = page.url();
-      break;
-    }
+    if (await waitFileInput(page, { timeout: 20_000 })) return page.url();
+    if (signedOut(page) && (await continueSignIn(page)) && (await waitFileInput(page, { timeout: 20_000 }))) return page.url();
+    return null;
+  };
+  for (const url of CANDIDATES) {
+    const landed = await attempt(url);
+    if (landed) return { landed, tried };
   }
-
-  if (!landed) {
-    // The dashboard is only read for its own link, never clicked through.
-    await open(page, `${HOME}/partner`, "dailymotion partner");
-    await dismiss(page, 3);
-    if (signedOut(page)) throw new Stop("SESSION_EXPIRED", `the partner area sent the page to ${page.url()}`);
-    for (const url of await discover(page)) {
-      if (tried.includes(url)) continue;
-      tried.push(url);
-      await open(page, url, "dailymotion upload");
-      await dismiss(page, 2);
-      if (await waitFileInput(page, { timeout: 15_000 })) {
-        landed = page.url();
-        break;
-      }
-    }
+  await open(page, `${HOME}/partner`, "dailymotion partner");
+  await dismiss(page, 3);
+  for (const url of await discover(page)) {
+    if (tried.includes(url)) continue;
+    const landed = await attempt(url);
+    if (landed) return { landed, tried };
   }
+  return { landed: null, tried, page: page.url() };
+}
 
-  if (!landed) {
-    throw new Retry(
-      "FILE_INPUT_NOT_FOUND",
-      `no upload page showed a file input; tried ${tried.join(", ")}; page ${page.url()}; ${await fieldLine(page)}`,
+export async function upload({ page, video, meta, box }) {
+  const reached = await reachUpload(page);
+  if (!reached.landed) {
+    const body = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 200);
+    throw new Stop(
+      "SESSION_EXPIRED",
+      `no upload page showed a file input; tried ${reached.tried.join(", ")}; last page ${reached.page}; said "${body}"; ${await fieldLine(page)}`,
     );
   }
 
-  await attach(page, video.path);
+  const attached = await attachAny(page, video.path, { timeout: 90_000 });
   await dismiss(page, 3);
   await waitDone(page, { timeout: 15 * 60_000, quiet: 25_000 });
   await dismiss(page, 2);
 
-  // The facts. "Add info" opens the form when it is not open already.
-  await click(page, ["Info hinzufügen", "Add info", "Add details"], { timeout: 6000 });
-  try {
-    await fillText(page, ["Title", "Titel", "Video title", "Add a title"], meta.title, { timeout: 60_000 });
-  } catch {
-    await fillFirstField(page, meta.title, { skip: ["tag", "search"] });
+  let filled = false;
+  let saved = false;
+  const steps = [];
+  for (let round = 0; round < 14 && !saved; round += 1) {
+    await dismiss(page, 1);
+    if (!filled) {
+      try {
+        const hit = await fillText(page, ["Title", "Titel", "Video title", "Add a title"], meta.title, { timeout: 2500 });
+        filled = true;
+        steps.push(`title by ${hit}`);
+        const description = page.locator('[contenteditable="true"], textarea').filter({ visible: true }).first();
+        if (await description.count().catch(() => 0)) await description.fill(String(meta.description || "").slice(0, 5000)).catch(() => {});
+        await fillText(page, ["Tags", "Schlagwörter", "Add tags"], (meta.tags || []).slice(0, 10).join(" "), { timeout: 4000 }).catch(() => {});
+      } catch {
+        steps.push(`round ${round}: no title field`);
+      }
+    }
+
+    // Audience and visibility are two clicks the page asks for by name.
+    const notForKids = page.getByText(/not directed to children|not made for kids|all audiences|für kinder geeignet/i).first();
+    if ((await notForKids.count().catch(() => 0)) && (await notForKids.isVisible().catch(() => false))) {
+      await notForKids.click({ timeout: 4000 }).catch(() => {});
+    }
+    const visibleChoice = page.getByText(/^(Public|Öffentlich|Everyone can see)$/i).first();
+    if ((await visibleChoice.count().catch(() => 0)) && (await visibleChoice.isVisible().catch(() => false))) {
+      await visibleChoice.click({ timeout: 4000 }).catch(() => {});
+    }
+
+    const save = page.getByRole("button", { name: /^(Save|Speichern|Publish|Veröffentlichen)$/i }).first();
+    if ((await save.count().catch(() => 0)) && (await save.isVisible().catch(() => false)) && !(await save.isDisabled().catch(() => true))) {
+      if (!filled) {
+        await fillFirstField(page, meta.title, { timeout: 15_000, skip: ["search", "tag"] }).catch(() => {});
+        filled = true;
+        steps.push("title by order");
+      }
+      box.submitted = true;
+      await save.click({ timeout: 25_000 }).catch(() => {});
+      saved = true;
+      steps.push("save clicked");
+      break;
+    }
+    const next = page.getByRole("button", { name: /^(Next|Weiter|Continue|Suivant)$/i }).first();
+    if ((await next.count().catch(() => 0)) && (await next.isVisible().catch(() => false)) && !(await next.isDisabled().catch(() => true))) {
+      await next.click({ timeout: 8000 }).catch(() => {});
+      steps.push("next clicked");
+      await page.waitForTimeout(2500);
+      continue;
+    }
+    await page.waitForTimeout(2000);
   }
-  const description = page.locator('[contenteditable="true"], textarea').first();
-  if (await description.count().catch(() => 0)) {
-    await description.fill(String(meta.description || "").slice(0, 5000)).catch(() => {});
-  }
-  await fillText(page, ["Tags", "Schlagwörter", "Add tags"], (meta.tags || []).slice(0, 10).join(" "), { timeout: 8000 }).catch(() => {});
 
-  // Continue, when the page is a wizard.
-  await click(page, ["Weiter", "Continue", "Next", "Suivant"], { timeout: 8000 });
-  await page.waitForTimeout(1500);
-
-  // Audience: not directed to children. Visibility: public.
-  const notForKids = page.getByText(/not directed to children|not made for kids|für kinder geeignet|all audiences|everyone/i).first();
-  if (await notForKids.count().catch(() => 0)) await notForKids.click({ timeout: 5000 }).catch(() => {});
-  const audience = await click(page, ["Besucher", "Visitors", "Everyone", "Alle Besucher", "For all audiences", "All audiences"], { timeout: 8000 });
-  const visible = await click(page, ["Öffentlich", "Public", "Everyone can see"], { timeout: 8000 });
-  await page.waitForTimeout(1000);
-
-  box.submitted = true;
-  const saved = await click(page, ["Speichern", "Save", "Publish", "Veröffentlichen"], { timeout: 20_000 });
-  if (!saved) throw new Retry("SUBMIT_NOT_FOUND", `dailymotion: no Save control; ${await fieldLine(page)}`);
+  if (!saved) throw new Retry("SUBMIT_NOT_FOUND", `dailymotion: no Save button became enabled (${steps.join(", ")}; attached ${attached}); ${await fieldLine(page)}`);
 
   await page.waitForLoadState("domcontentloaded", { timeout: 60_000 }).catch(() => {});
   const url = await readBackUrl(page, [VIDEO_URL], { timeout: 6 * 60_000 });
@@ -123,6 +146,6 @@ export async function upload({ page, video, meta, box }) {
     id: (url.match(/video\/([a-z0-9]{6,})/i) || ["", ""])[1],
     url,
     state: "public",
-    evidence: `upload page ${landed}; audience ${audience || "default"}; visibility ${visible || "default"}; saved at ${url}`,
+    evidence: `upload page ${reached.landed}; attached ${attached}; saved at ${url}; ${steps.join(", ")}`,
   };
 }
