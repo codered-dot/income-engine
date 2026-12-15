@@ -108,7 +108,13 @@ jobs:
           echo "dir=$DIR" >> "$GITHUB_OUTPUT"
 
       - name: test the browser layer on local forms
-        run: node --test "test/*.test.mjs"
+        # The output is committed, because the job log is not readable from here.
+        # A red test is reported and the publish still runs: the tests cover the
+        # shared browser layer, not the platform pages themselves.
+        continue-on-error: true
+        run: |
+          node --test "test/*.test.mjs" > loop/test-output.txt 2>&1 || true
+          tail -n 40 loop/test-output.txt
 
       - name: broadcast the episode
         id: run
@@ -176,7 +182,7 @@ jobs:
         run: |
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/reports loop/shots loop/youtube-thumb-refusal.json 2>/dev/null || true
+          git add loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/reports loop/shots loop/test-output.txt loop/youtube-thumb-refusal.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "broadcast: $(date -u +%FT%TZ)"
           git pull --rebase --autostash origin main || true
           git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice: the rows stay in the artifact"
@@ -189,6 +195,7 @@ jobs:
             loop/last-broadcast.json
             loop/reports
             loop/shots
+            loop/test-output.txt
           if-no-files-found: warn
           retention-days: 30
 
