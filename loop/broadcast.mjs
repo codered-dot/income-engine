@@ -8,6 +8,12 @@
  * address of every upload, appends the hash of each file to loop/ledger.json so
  * the same bytes never go twice, and writes the links into a run report.
  *
+ * Before any upload the render gate in loop/rules.mjs checks the whole episode:
+ * no generated audio, no caption file, no burned text, a plain ASCII title, no
+ * view count and no CHAPTERS block in the description, a Long of 8 minutes or
+ * more, and 1080p or larger for every file. One problem refuses the WHOLE
+ * episode on every platform, and the report names every problem at once.
+ *
  * A captcha, an expired cookie or a refused account stops that one platform.
  * The other four keep going. Nothing is ever deleted, replaced or re-uploaded.
  * A refused row carries its evidence: the page address, the picture, the text
@@ -20,6 +26,7 @@ import { PLATFORMS, platformsFrom } from "./browser/index.mjs";
 import { withPlatform, Stop } from "./browser/session.mjs";
 import { appendReceipt, titleProblem } from "./receipt.mjs";
 import { printReport, writeReport } from "./report.mjs";
+import { checkEpisode, gateLine } from "./rules.mjs";
 import { IMAGE_EXT, alreadyThere, latestEpisode, mp4Duration, pickVideos, readSeo, sha256, walk } from "./episode.mjs";
 
 const ROOT = resolve(new URL("..", import.meta.url).pathname);
@@ -29,7 +36,7 @@ const REPORTS = join(ROOT, "loop/reports");
 const THUMB_LOG = join(ROOT, "loop/youtube-thumb-refusal.json");
 
 function parseArgs(argv) {
-  const out = { episode: "", latest: false, platforms: "all", dryRun: false, allowLongUnder8: false, json: false };
+  const out = { episode: "", latest: false, platforms: "all", dryRun: false, allowLongUnder8: false, allowMissingVerify: false, json: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     const next = () => argv[++i];
@@ -40,6 +47,7 @@ function parseArgs(argv) {
     else if (arg === "--latest") out.latest = true;
     else if (arg === "--dry-run") out.dryRun = true;
     else if (arg === "--allow-long-under-8") out.allowLongUnder8 = true;
+    else if (arg === "--allow-missing-verify") out.allowMissingVerify = true;
     else if (arg === "--json") out.json = true;
   }
   return out;
@@ -98,23 +106,13 @@ async function main() {
     });
   }
 
-  // The Long is 8 minutes or more from the next episode on. The flag is for the
-  // handover episode only, and the report says so.
   const warnings = [];
-  const longVideo = videos.find((video) => video.kind === "long");
-  if (longVideo && longVideo.seconds > 0 && longVideo.seconds < 480) {
-    if (args.allowLongUnder8) warnings.push(`LONG_UNDER_8_MIN ${longVideo.seconds.toFixed(1)} s: allowed for this handover episode only`);
-    else longVideo.skip = `LONG_UNDER_8_MIN ${longVideo.seconds.toFixed(1)} s: the Long must be 8 minutes or more`;
-  }
-  if (!longVideo) warnings.push("NO_LONG_FILE: the folder holds no Long, so only five links can come out of it");
 
-  // A refusal that has already happened stays in every report, and is never retried.
-  const thumbRefusal = await readJson(THUMB_LOG, null);
-  if (thumbRefusal) {
-    warnings.push(
-      `YOUTUBE_THUMBNAIL_${thumbRefusal.status || "REFUSED"} (${thumbRefusal.at || "logged"}): ${String(thumbRefusal.detail || "").slice(0, 160)}. The channel needs verification for custom thumbnails. Not retried.`,
-    );
-  }
+  // The render gate. It runs before any platform is touched, and one problem
+  // refuses the whole episode everywhere.
+  const verify = await readJson(join(dir, "verify.json"), null);
+  const gate = await checkEpisode({ dir, files, videos, verify, allowMissingVerify: args.allowMissingVerify });
+  if (args.allowLongUnder8) warnings.push("ALLOW_LONG_UNDER_8 was given, but the render gate no longer lifts the 8 minute rule");
 
   const images = files.filter((file) => IMAGE_EXT.has(extname(file).toLowerCase()));
   const thumbnail = images.find((file) => /thumb|cover|poster/i.test(basename(file))) || images[0] || null;
@@ -129,13 +127,51 @@ async function main() {
     }
   }
 
+  // A refusal that has already happened stays in every report, and is never retried.
+  const thumbRefusal = await readJson(THUMB_LOG, null);
+  if (thumbRefusal) {
+    warnings.push(
+      `YOUTUBE_THUMBNAIL_${thumbRefusal.status || "REFUSED"} (${thumbRefusal.at || "logged"}): ${String(thumbRefusal.detail || "").slice(0, 160)}. The channel needs verification for custom thumbnails. Not retried.`,
+    );
+  }
+
   console.log(`BROADCAST ${episodeId}`);
   for (const video of videos) {
     console.log(`  ${video.kind}: ${video.name} ${(video.bytes / 1048576).toFixed(1)} MB ${video.seconds.toFixed(1)} s ${video.sha256.slice(0, 12)}`);
   }
   console.log(`  thumbnail: ${thumbnail ? basename(thumbnail) : "none"}`);
   console.log(`  platforms: ${platforms.join(", ")}${args.dryRun ? " (dry run)" : ""}`);
+  console.log(`  gate: ${gateLine(gate)}`);
   for (const warning of warnings) console.log(`  warning: ${warning}`);
+
+  if (!gate.ok) {
+    // Loud, and before anything is uploaded. Every platform gets a refused row
+    // that names every problem, so the report cannot be read as a partial run.
+    const summary = gate.problems.map((problem) => `${problem.code}: ${problem.detail}`).join(" | ");
+    const rows = [];
+    for (const platform of platforms) {
+      for (const video of videos) {
+        rows.push({ platform, kind: video.kind, ok: false, reason: "EPISODE_REFUSED", detail: summary, refused: true });
+      }
+    }
+    const report = {
+      episode: episodeId, at: new Date().toISOString(), dir, dryRun: args.dryRun,
+      files: videos.map((video) => ({ kind: video.kind, name: video.name, sha256: video.sha256, seconds: Number(video.seconds.toFixed(2)), bytes: video.bytes })),
+      thumbnail: thumbnail ? basename(thumbnail) : null,
+      titled: { short: seo.short.title, long: seo.long.title },
+      gate: { ok: false, problems: gate.problems, notes: gate.notes, rules: gate.rules },
+      warnings,
+      links: [],
+      rows,
+    };
+    const jsonPath = await writeReport({ reportsDir: REPORTS, root: ROOT, report });
+    console.error("");
+    console.error("EPISODE_REFUSED: nothing was uploaded to any platform.");
+    for (const problem of gate.problems) console.error(`  ${problem.code}: ${problem.detail}`);
+    printReport(report, rows, jsonPath);
+    if (args.json) console.log(JSON.stringify(report, null, 2));
+    process.exit(3);
+  }
 
   const results = [];
   const saveLedger = async () => {
@@ -147,10 +183,6 @@ async function main() {
     const mod = PLATFORMS[platform];
     const rows = [];
     for (const video of videos) {
-      if (video.skip) {
-        rows.push({ platform, kind: video.kind, ok: false, skipped: video.skip });
-        continue;
-      }
       if (alreadyThere(ledger, video.sha256, platform)) {
         const prior = ledger.records.find((row) => row.sha256 === video.sha256 && row.platform === platform && row.ok);
         rows.push({ platform, kind: video.kind, ok: true, skipped: "ALREADY_PUBLISHED", url: prior?.url, id: prior?.id });
@@ -219,6 +251,7 @@ async function main() {
     files: videos.map((video) => ({ kind: video.kind, name: video.name, sha256: video.sha256, seconds: Number(video.seconds.toFixed(2)), bytes: video.bytes })),
     thumbnail: thumbnail ? basename(thumbnail) : null,
     titled: { short: seo.short.title, long: seo.long.title },
+    gate: { ok: true, problems: [], notes: gate.notes, rules: gate.rules },
     warnings,
     links: ok.filter((row) => row.url).map((row) => ({ platform: row.platform, kind: row.kind, url: row.url, state: row.state })),
     rows: results,
