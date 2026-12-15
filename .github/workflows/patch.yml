@@ -1,0 +1,38 @@
+name: patch
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch dailymotion
+        run: |
+          node <<'NODE'
+          const fs = require("fs");
+          const path = "loop/browser/dailymotion.mjs";
+          let s = fs.readFileSync(path, "utf8");
+          const pairs = [
+            [
+              "  await dismiss(page, 3);\n  await waitDone(page, { timeout: 15 * 60_000, quiet: 20_000 });\n  await dismiss(page, 2);\n\n  let filled = false;\n  let saved = false;\n  const steps = [];\n  for (let round = 0; round < 14 && !saved; round += 1) {\n    await dismiss(page, 1);",
+              "  // Do NOT sweep dialogs after the file is attached: the upload modal has a\n  // close X, and closing it cancels the upload (the row becomes \"Upload failed\").\n  await waitDone(page, { timeout: 10 * 60_000, quiet: 10_000 }).catch(() => {});\n\n  let filled = false;\n  let saved = false;\n  const steps = [];\n  const fillDeadline = Date.now() + 10 * 60_000;\n  let round = 0;\n  while (Date.now() < fillDeadline && !saved) {\n    round += 1;"
+            ],
+            [
+              "        steps.push(`round ${round}: no title field`);",
+              "        if (round === 1 || round % 15 === 0) steps.push(`round ${round}: no title field`);"
+            ]
+          ];
+          for (const [a, b] of pairs) {
+            if (!s.includes(a)) { console.error("MISSING: " + a.slice(0, 60)); process.exit(1); }
+            s = s.replace(a, b);
+          }
+          fs.writeFileSync(path, s);
+          NODE
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add loop/browser/dailymotion.mjs
+          git diff --cached --quiet || git commit -m "dailymotion: keep the upload modal open after attaching the file"
+          git pull --rebase --autostash origin main || true
+          git push
