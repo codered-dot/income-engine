@@ -1,0 +1,534 @@
+{
+  "episode": "clip-2026-12-15-counter-strike",
+  "at": "2026-12-15T06:25:22.517Z",
+  "dir": "/home/runner/work/income-engine/income-engine/stream/episodes/clip-2026-12-15-counter-strike",
+  "dryRun": false,
+  "files": [
+    {
+      "kind": "short",
+      "name": "clip-2026-12-15-counter-strike-short.mp4",
+      "sha256": "48455dd97046b260b9b59ec84484d2e5ab0a0c8a0ccb43d75a8c4e0222bda2d2",
+      "seconds": 39.6,
+      "bytes": 46314885
+    },
+    {
+      "kind": "long",
+      "name": "clip-2026-12-15-counter-strike-long.mp4",
+      "sha256": "24d00d8aedb728692d44f4b27383de12ded85153f129e83aa9349ac15e569a8e",
+      "seconds": 565.03,
+      "bytes": 93335699
+    }
+  ],
+  "thumbnail": "thumb-1280x720.jpg",
+  "titled": {
+    "short": "Counter-Strike - the 33 clips everyone watched today #Shorts",
+    "long": "Counter-Strike - the 33 clips everyone watched today"
+  },
+  "gate": {
+    "ok": true,
+    "problems": [],
+    "notes": [
+      "clip-2026-12-15-counter-strike-short.mp4 1080x1920 39.6 s",
+      "clip-2026-12-15-counter-strike-long.mp4 1920x1080 565.0 s"
+    ],
+    "rules": [
+      "no generated audio: no TTS, no narration, no music, no sound effects",
+      "no caption file, no burned-in subtitles, no title cards, no on-screen words",
+      "the title and the description never claim captions, subtitles, narration, a voice-over or music",
+      "the title is plain ASCII",
+      "the description carries no per-clip view count and no CHAPTERS block",
+      "one Short and one Long, the Long 8 minutes or more",
+      "every video is 1080p or larger",
+      "verify.json says what the renderer did"
+    ]
+  },
+  "warnings": [
+    "YOUTUBE_THUMBNAIL_403 (2026-12-15T00:42:00Z): The authenticated user doesn't have permissions to upload and set custom video thumbnails.. The channel needs verification for custom thumbnails. Not retried."
+  ],
+  "links": [],
+  "rows": [
+    {
+      "platform": "dailymotion",
+      "kind": "short",
+      "ok": false,
+      "reason": "FILE_INPUT_NOT_FOUND",
+      "detail": "no file input or drop zone took /home/runner/work/income-engine/income-engine/stream/episodes/clip-2026-12-15-counter-strike/clip-2026-12-15-counter-strike-short.mp4 | page https://www.dailymotion.com/partner/x6vvqeu/media/video | evidence loop/shots/dailymotion-FILE_INPUT_NOT_FOUND-2-1797315731697.json | dialog \"Upload video Create playlist\" | said \"Upload Media Videos Playlis",
+      "seconds": 199,
+      "shot": "loop/shots/dailymotion-FILE_INPUT_NOT_FOUND-2-2026-12-15T06-22-11-637Z.png",
+      "pageDump": "loop/shots/dailymotion-FILE_INPUT_NOT_FOUND-2-1797315731697.json",
+      "pageUrl": "https://www.dailymotion.com/partner/x6vvqeu/media/video",
+      "pageText": "Upload Media Videos Playlists Analytics Earnings Settings coderedengine Upload video Create playlist Videos Add video 4 uploads failed. See details You can now choose whether to allow or prevent third parties from using your content for AI training. Manage settings Select all Delete Add to Filters Sort by 0:37 PUBLIC Cheetah vs Leopard: the spots and the tear marks Dec 14, 2026 16 views Previous1Next 36 per page",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "",
+          "id": "",
+          "placeholder": "Search videos",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": "",
+          "placeholder": "",
+          "aria": "",
+          "label": "Select all",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": "",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "search",
+          "name": "",
+          "id": "rc_select_0",
+          "placeholder": "",
+          "aria": "Page Size",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        }
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Upload",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Media",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Analytics",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Settings",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Upload video",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Create playlist",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Add video",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Delete",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Add to",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Filters",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Sort by",
+          "type": "",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "platform": "dailymotion",
+      "kind": "long",
+      "ok": false,
+      "reason": "FILE_INPUT_NOT_FOUND",
+      "detail": "no file input or drop zone took /home/runner/work/income-engine/income-engine/stream/episodes/clip-2026-12-15-counter-strike/clip-2026-12-15-counter-strike-long.mp4 | page https://www.dailymotion.com/partner/x6vvqeu/media/video | evidence loop/shots/dailymotion-FILE_INPUT_NOT_FOUND-2-1797315922490.json | dialog \"Upload video Create playlist\" | said \"Upload Media Videos Playlist",
+      "seconds": 191,
+      "shot": "loop/shots/dailymotion-FILE_INPUT_NOT_FOUND-2-2026-12-15T06-25-22-439Z.png",
+      "pageDump": "loop/shots/dailymotion-FILE_INPUT_NOT_FOUND-2-1797315922490.json",
+      "pageUrl": "https://www.dailymotion.com/partner/x6vvqeu/media/video",
+      "pageText": "Upload Media Videos Playlists Analytics Earnings Settings coderedengine Upload video Create playlist Videos Add video 4 uploads failed. See details You can now choose whether to allow or prevent third parties from using your content for AI training. Manage settings Select all Delete Add to Filters Sort by 0:37 PUBLIC Cheetah vs Leopard: the spots and the tear marks Dec 14, 2026 16 views Previous1Next 36 per page",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "",
+          "id": "",
+          "placeholder": "Search videos",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": "",
+          "placeholder": "",
+          "aria": "",
+          "label": "Select all",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": "",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "search",
+          "name": "",
+          "id": "rc_select_0",
+          "placeholder": "",
+          "aria": "Page Size",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        }
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Upload",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Media",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Analytics",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Settings",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Upload video",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Create playlist",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Add video",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Delete",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Add to",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Filters",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Sort by",
+          "type": "",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "platform": "tiktok",
+      "kind": "short",
+      "ok": true,
+      "skipped": "ALREADY_PUBLISHED",
+      "url": "https://www.tiktok.com/@coderedengine/video/7719403745167084822",
+      "id": "7719403745167084822",
+      "detail": "ledger hash match: 7719403745167084822 was read back on an earlier run"
+    },
+    {
+      "platform": "tiktok",
+      "kind": "long",
+      "ok": false,
+      "reason": "FILE_INPUT_NOT_FOUND",
+      "detail": "tiktok: no file input took the buffer; file inputs [https://www.tiktok.com/tiktokstudio/upload?from=upload=1]; page https://www.tiktok.com/tiktokstudio/upload?from=upload; page says \"Upload MANAGE Home Posts Analytics Comments TOOLS Inspiration Monetization Creator Academy Royalty-free sounds OTHERS Feedback Back to TikTok Videos Photos Select video to upload Or drag and drop i",
+      "seconds": 125,
+      "shot": "loop/shots/tiktok-FILE_INPUT_NOT_FOUND-2-2026-12-15T06-20-57-154Z.png",
+      "pageDump": "loop/shots/tiktok-FILE_INPUT_NOT_FOUND-2-1797315657229.json",
+      "pageUrl": "https://www.tiktok.com/tiktokstudio/upload?from=upload",
+      "pageText": "Upload MANAGE Home Posts Analytics Comments TOOLS Inspiration Monetization Creator Academy Royalty-free sounds OTHERS Feedback Back to TikTok Videos Photos Select video to upload Or drag and drop it here Select video Size and duration Maximum size: 30 GB, video duration: 60 minutes. File formats Recommended: “.mp4”. Other major formats are supported. Video resolutions High-resolution recommended: 1080p, 1440p, 4K. Aspect ratios Recommended: 16:9 for landscape, 9:16 for vertical. Create high quality videos on CapCut Online Automatically shorten your videos and create videos from scripts with AI-powered features. Try now",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "file",
+          "name": "",
+          "id": "",
+          "placeholder": "",
+          "aria": "",
+          "label": "Select video to upload Or drag and drop it here Select video Size and duration M",
+          "accept": "video/*",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        }
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Upload",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Home",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Posts",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Analytics",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Comments",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Inspiration",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Monetization",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Creator Academy",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Royalty-free sounds",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Feedback",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Videos",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Photos",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Select video to upload Or drag and drop it here Select video",
+          "type": "",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Select video",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Try now",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        }
+      ]
+    }
+  ]
+}
