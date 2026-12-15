@@ -1,8 +1,8 @@
 {
   "version": 1,
   "day": "2026-12-15",
-  "updated_at": "2026-12-15T10:15:16.820Z",
-  "checked_at": "2026-12-15T10:15:09.063Z",
+  "updated_at": "2026-12-15T12:35:14.519Z",
+  "checked_at": "2026-12-15T12:35:09.524Z",
   "target_depth": 5,
   "rules": {
     "no_reuse": "a game with an episode folder in stream/episodes is never queued again",
@@ -16,12 +16,13 @@
   },
   "rotation": {
     "last_built": {
-      "game": "Path of Exile 2",
-      "slug": "clip-2026-12-15-path-of-exile-2-r2",
-      "built_at": "2026-12-15T09:57:03.675Z",
+      "game": "Dota 2",
+      "slug": "clip-2026-12-15-dota-2",
+      "built_at": "2026-12-15T12:11:01.972Z",
       "source_mix": [
         "steam",
-        "twitch"
+        "twitch",
+        "youtube"
       ]
     },
     "first_entry_differs_from_last_built_mix": true,
@@ -30,18 +31,13 @@
   "blocked_sources": [
     {
       "source": "tiktok",
-      "url": "https://www.tiktok.com/search?q=World%20of%20Warcraft",
+      "url": "https://www.tiktok.com/search?q=Attack%20on%20Titan%203",
       "reason": "login wall: the page asks for a login and carries no item list"
     },
     {
       "source": "instagram",
-      "url": "https://www.instagram.com/explore/tags/worldofwarcraft/",
+      "url": "https://www.instagram.com/explore/tags/attackontitan3/",
       "reason": "login wall: the page asks for a login and carries no media"
-    },
-    {
-      "source": "youtube",
-      "url": "https://www.youtube.com/results?search_query=ROB%20RUN%20clips&hl=en&gl=US",
-      "reason": "no ytInitialData on the page"
     }
   ],
   "refused_episodes": [
@@ -79,6 +75,12 @@
   ],
   "used_excluded": [
     {
+      "game": "Dota 2",
+      "slug": "clip-2026-12-15-dota-2",
+      "built_at": "2026-12-15T12:11:01.972Z",
+      "reason": "episode folder exists"
+    },
+    {
       "game": "Path of Exile 2",
       "slug": "clip-2026-12-15-path-of-exile-2-r2",
       "built_at": "2026-12-15T09:57:03.675Z",
@@ -107,301 +109,212 @@
     {
       "game": "Path of Exile 2",
       "id": "1702520304",
-      "viewers": 79304,
+      "viewers": 91162,
       "reason": "dropped: an episode folder already exists for this subject (clip-2026-12-15-path-of-exile-2-r2)"
     },
     {
       "game": "League of Legends",
       "id": "21779",
-      "viewers": 37409,
+      "viewers": 76263,
       "reason": "dropped: an episode folder already exists for this subject (clip-2026-12-15-league-of-legends)"
     },
     {
       "game": "Counter-Strike",
       "id": "32399",
-      "viewers": 35350,
+      "viewers": 47007,
       "reason": "dropped: an episode folder already exists for this subject (clip-2026-12-15-counter-strike)"
+    },
+    {
+      "game": "Dota 2",
+      "id": "29595",
+      "viewers": 44451,
+      "reason": "dropped: an episode folder already exists for this subject (clip-2026-12-15-dota-2)"
+    },
+    {
+      "game": "Hello Kitty: Party Land",
+      "id": "1308598570",
+      "viewers": 12907,
+      "reason": "not needed: outside the top 18 unused categories read this run"
     },
     {
       "game": "Minecraft",
       "id": "27471",
-      "viewers": 8113,
+      "viewers": 12932,
       "reason": "not needed: outside the top 18 unused categories read this run"
     },
     {
       "game": "Teamfight Tactics",
       "id": "513143",
-      "viewers": 7411,
-      "reason": "not needed: outside the top 18 unused categories read this run"
-    },
-    {
-      "game": "Deadlock",
-      "id": "2132205352",
-      "viewers": 7342,
-      "reason": "not needed: outside the top 18 unused categories read this run"
-    },
-    {
-      "game": "I'm Only Sleeping",
-      "id": "498592",
-      "viewers": 6832,
+      "viewers": 8430,
       "reason": "not needed: outside the top 18 unused categories read this run"
     },
     {
       "game": "Hearthstone",
       "id": "138585",
-      "viewers": 6670,
+      "viewers": 8909,
       "reason": "not needed: outside the top 18 unused categories read this run"
     },
     {
-      "game": "MapleStory",
-      "id": "19976",
-      "viewers": 5503,
+      "game": "Marvel Rivals",
+      "id": "1264310518",
+      "viewers": 8507,
       "reason": "not needed: outside the top 18 unused categories read this run"
     },
     {
-      "game": "Animals, Aquariums, and Zoos",
-      "id": "272263131",
-      "viewers": 5009,
+      "game": "Deadlock",
+      "id": "2132205352",
+      "viewers": 8089,
       "reason": "not needed: outside the top 18 unused categories read this run"
     },
     {
-      "game": "ARC Raiders",
-      "id": "464339927",
-      "viewers": 5144,
+      "game": "Mobile Legends: Bang Bang",
+      "id": "494184",
+      "viewers": 7573,
       "reason": "not needed: outside the top 18 unused categories read this run"
     },
     {
-      "game": "Black Desert",
-      "id": "386821",
-      "viewers": 4936,
+      "game": "Lycans",
+      "id": "1494074023",
+      "viewers": 7142,
       "reason": "not needed: outside the top 18 unused categories read this run"
     },
     {
       "game": "ROB RUN",
       "id": "1753787976",
-      "viewers": 13145,
-      "reason": "dropped: footage gate: YouTube public search failed (no ytInitialData on the page)"
-    },
-    {
-      "game": "Hello Kitty: Party Land",
-      "id": "1308598570",
-      "viewers": 13094,
-      "reason": "dropped: footage gate: only 1 downloadable 1080p Twitch clips in the last 24 h; 6 needed for a Short; the 1 fresh 1080p clips carry only 20 s of Long footage; 555 s needed"
+      "viewers": 23585,
+      "score": 0.5719,
+      "reason": "eligible but not selected: lower score (0.5719) than the five chosen"
     },
     {
       "game": "Grand Theft Auto VI",
       "id": "1867279146",
-      "viewers": 36148,
-      "score": 0.5539,
-      "reason": "eligible but not selected: lower score (0.5539) than the five chosen"
+      "viewers": 35459,
+      "score": 0.5533,
+      "reason": "eligible but not selected: lower score (0.5533) than the five chosen"
     },
     {
       "game": "Always On",
       "id": "499973",
-      "viewers": 23974,
-      "score": 0.542,
-      "reason": "eligible but not selected: lower score (0.542) than the five chosen"
+      "viewers": 21974,
+      "score": 0.5395,
+      "reason": "eligible but not selected: lower score (0.5395) than the five chosen"
     },
     {
-      "game": "Apex Legends",
-      "id": "511224",
-      "viewers": 10505,
-      "score": 0.5384,
-      "reason": "eligible but not selected: lower score (0.5384) than the five chosen"
+      "game": "Attack on Titan 3",
+      "id": "52261088",
+      "viewers": 49336,
+      "score": 0.5383,
+      "reason": "eligible but not selected: lower score (0.5383) than the five chosen"
     },
     {
       "game": "Escape from Tarkov",
       "id": "491931",
-      "viewers": 21784,
-      "score": 0.5371,
-      "reason": "eligible but not selected: lower score (0.5371) than the five chosen"
+      "viewers": 22939,
+      "score": 0.5355,
+      "reason": "eligible but not selected: lower score (0.5355) than the five chosen"
     },
     {
-      "game": "Silver Palace",
-      "id": "1673502163",
-      "viewers": 18201,
-      "score": 0.5307,
-      "reason": "eligible but not selected: lower score (0.5307) than the five chosen"
+      "game": "Apex Legends",
+      "id": "511224",
+      "viewers": 18536,
+      "score": 0.5318,
+      "reason": "eligible but not selected: lower score (0.5318) than the five chosen"
+    },
+    {
+      "game": "Special Events",
+      "id": "509663",
+      "viewers": 16585,
+      "score": 0.5313,
+      "reason": "eligible but not selected: lower score (0.5313) than the five chosen"
     },
     {
       "game": "Dead by Daylight",
       "id": "491487",
-      "viewers": 12297,
-      "score": 0.528,
-      "reason": "eligible but not selected: lower score (0.528) than the five chosen"
-    },
-    {
-      "game": "Fortnite",
-      "id": "33214",
-      "viewers": 16984,
-      "score": 0.5108,
-      "reason": "eligible but not selected: lower score (0.5108) than the five chosen"
-    },
-    {
-      "game": "Marvel Rivals",
-      "id": "1264310518",
-      "viewers": 10038,
-      "score": 0.5021,
-      "reason": "eligible but not selected: lower score (0.5021) than the five chosen"
-    },
-    {
-      "game": "Overwatch",
-      "id": "515025",
-      "viewers": 11149,
-      "score": 0.5012,
-      "reason": "eligible but not selected: lower score (0.5012) than the five chosen"
+      "viewers": 16387,
+      "score": 0.531,
+      "reason": "eligible but not selected: lower score (0.531) than the five chosen"
     },
     {
       "game": "World of Tanks",
       "id": "27546",
-      "viewers": 14385,
-      "score": 0.4995,
-      "reason": "eligible but not selected: lower score (0.4995) than the five chosen"
+      "viewers": 17301,
+      "score": 0.5269,
+      "reason": "eligible but not selected: lower score (0.5269) than the five chosen"
+    },
+    {
+      "game": "Silver Palace",
+      "id": "1673502163",
+      "viewers": 19025,
+      "score": 0.5251,
+      "reason": "eligible but not selected: lower score (0.5251) than the five chosen"
     },
     {
       "game": "Tibia",
       "id": "19619",
-      "viewers": 16244,
-      "score": 0.4853,
-      "reason": "eligible but not selected: lower score (0.4853) than the five chosen"
+      "viewers": 20117,
+      "score": 0.5128,
+      "reason": "eligible but not selected: lower score (0.5128) than the five chosen"
+    },
+    {
+      "game": "Overwatch",
+      "id": "515025",
+      "viewers": 14516,
+      "score": 0.5097,
+      "reason": "eligible but not selected: lower score (0.5097) than the five chosen"
+    },
+    {
+      "game": "Fortnite",
+      "id": "33214",
+      "viewers": 13662,
+      "score": 0.5039,
+      "reason": "eligible but not selected: lower score (0.5039) than the five chosen"
     }
   ],
   "queue": [
     {
       "position": 1,
-      "episode_slug": "clip-2026-12-15-dota-2",
-      "id": "29595",
-      "game": "Dota 2",
-      "slug": "dota-2",
-      "score": 0.6371,
-      "eligible": true,
-      "drop_reasons": [],
-      "viewers": 42417,
-      "steam": {
-        "rank": 2,
-        "last_week_rank": 2,
-        "peak": 840802,
-        "jump": 0,
-        "appid": 570
-      },
-      "checked_at": "2026-12-15T10:15:09.063Z",
-      "source_mix": [
-        "steam",
-        "twitch",
-        "youtube"
-      ],
-      "why": [
-        "42,417 viewers on Twitch now (read 2026-12-15T10:15:09.063Z)",
-        "95 downloadable 1080p Twitch clips in the last 24 h, 568.6 s of Long footage",
-        "Steam rank 2 this week (2 last week), peak 840,802",
-        "YouTube: 15 results, 5,597,114 views in total, 1 posted in the last 24 h",
-        "Hacker News: no matching story in the last 24 h",
-        "TikTok blocked: login wall: the page asks for a login and carries no item list",
-        "Instagram blocked: login wall: the page asks for a login and carries no media"
-      ],
-      "why_fresh_today": "Read 2026-12-15T10:15:09.063Z: 42,417 viewers live on Twitch, 95 Twitch clips posted in the last 24 h, and public YouTube numbers read in the same minute.",
-      "footage": {
-        "source": "Twitch clips (LAST_DAY, 1080p, downloadable)",
-        "usable_24h": 98,
-        "hd_1080_24h": 95,
-        "long_seconds_from_top_clips": 568.6,
-        "licence": "Twitch highlight clips: each creator keeps the rights; used as a credited highlight with creator name and clip page in credits.txt and in the description. No open licence is claimed."
-      },
-      "numbers": {
-        "twitch_viewers": 42417,
-        "twitch_clips_hd_24h": 95,
-        "long_seconds_from_top_clips": 568.6,
-        "steam": {
-          "rank": 2,
-          "last_week_rank": 2,
-          "peak": 840802,
-          "jump": 0
-        },
-        "youtube": {
-          "results": 15,
-          "total_views": 5597114,
-          "recent_24h": 1
-        },
-        "riot": null,
-        "hackernews_24h": {
-          "matching_stories": 0,
-          "points": 0
-        }
-      },
-      "evidence": [
-        {
-          "source": "twitch",
-          "number": "42,417 viewers now",
-          "url": "https://www.twitch.tv/directory",
-          "endpoint": "https://gql.twitch.tv/gql",
-          "checked_at": "2026-12-15T10:15:09.063Z"
-        },
-        {
-          "source": "twitch_clips",
-          "number": "95 downloadable 1080p clips in the last 24 h; top clips carry 568.6 s",
-          "url": "https://www.twitch.tv/directory/category/dota-2",
-          "endpoint": "https://gql.twitch.tv/gql",
-          "checked_at": "2026-12-15T10:15:09.063Z"
-        },
-        {
-          "source": "steam",
-          "number": "rank 2 this week (2 last week), peak 840802",
-          "url": "https://store.steampowered.com/charts/mostplayed",
-          "endpoint": "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/",
-          "checked_at": "2026-12-15T10:15:09.063Z"
-        },
-        {
-          "source": "youtube",
-          "number": "15 results, 5597114 total views, 1 posted in the last 24 h",
-          "url": "https://www.youtube.com/results?search_query=Dota%202%20clips&hl=en&gl=US",
-          "checked_at": "2026-12-15T10:15:09.063Z"
-        }
-      ]
-    },
-    {
-      "position": 2,
       "episode_slug": "clip-2026-12-15-valorant",
       "id": "516575",
       "game": "VALORANT",
       "slug": "valorant",
-      "score": 0.56,
+      "score": 0.5848,
       "eligible": true,
       "drop_reasons": [],
-      "viewers": 22074,
+      "viewers": 37340,
       "steam": null,
-      "checked_at": "2026-12-15T10:15:09.063Z",
+      "checked_at": "2026-12-15T12:35:09.524Z",
       "source_mix": [
         "riot",
         "twitch",
         "youtube"
       ],
       "why": [
-        "22,074 viewers on Twitch now (read 2026-12-15T10:15:09.063Z)",
+        "37,340 viewers on Twitch now (read 2026-12-15T12:35:09.524Z)",
         "91 downloadable 1080p Twitch clips in the last 24 h, 565.4 s of Long footage",
         "no Steam chart match",
-        "YouTube: 20 results, 5,376,302 views in total, 1 posted in the last 24 h",
+        "YouTube: 20 results, 12,287,080 views in total, 0 posted in the last 24 h",
         "Riot: live patch 8",
         "Hacker News: no matching story in the last 24 h",
         "TikTok blocked: login wall: the page asks for a login and carries no item list",
         "Instagram blocked: login wall: the page asks for a login and carries no media"
       ],
-      "why_fresh_today": "Read 2026-12-15T10:15:09.063Z: 22,074 viewers live on Twitch, 91 Twitch clips posted in the last 24 h, and public YouTube numbers read in the same minute.",
+      "why_fresh_today": "Read 2026-12-15T12:35:09.524Z: 37,340 viewers live on Twitch, 91 Twitch clips posted in the last 24 h, and public YouTube numbers read in the same minute.",
       "footage": {
         "source": "Twitch clips (LAST_DAY, 1080p, downloadable)",
-        "usable_24h": 97,
+        "usable_24h": 96,
         "hd_1080_24h": 91,
         "long_seconds_from_top_clips": 565.4,
         "licence": "Twitch highlight clips: each creator keeps the rights; used as a credited highlight with creator name and clip page in credits.txt and in the description. No open licence is claimed."
       },
       "numbers": {
-        "twitch_viewers": 22074,
+        "twitch_viewers": 37340,
         "twitch_clips_hd_24h": 91,
         "long_seconds_from_top_clips": 565.4,
         "steam": null,
         "youtube": {
           "results": 20,
-          "total_views": 5376302,
-          "recent_24h": 1
+          "total_views": 12287080,
+          "recent_24h": 0
         },
         "riot": {
           "game": "VALORANT",
@@ -415,42 +328,42 @@
       "evidence": [
         {
           "source": "twitch",
-          "number": "22,074 viewers now",
+          "number": "37,340 viewers now",
           "url": "https://www.twitch.tv/directory",
           "endpoint": "https://gql.twitch.tv/gql",
-          "checked_at": "2026-12-15T10:15:09.063Z"
+          "checked_at": "2026-12-15T12:35:09.524Z"
         },
         {
           "source": "twitch_clips",
           "number": "91 downloadable 1080p clips in the last 24 h; top clips carry 565.4 s",
           "url": "https://www.twitch.tv/directory/category/valorant",
           "endpoint": "https://gql.twitch.tv/gql",
-          "checked_at": "2026-12-15T10:15:09.063Z"
+          "checked_at": "2026-12-15T12:35:09.524Z"
         },
         {
           "source": "youtube",
-          "number": "20 results, 5376302 total views, 1 posted in the last 24 h",
+          "number": "20 results, 12287080 total views, 0 posted in the last 24 h",
           "url": "https://www.youtube.com/results?search_query=VALORANT%20clips&hl=en&gl=US",
-          "checked_at": "2026-12-15T10:15:09.063Z"
+          "checked_at": "2026-12-15T12:35:09.524Z"
         },
         {
           "source": "riot",
           "number": "VALORANT live patch 8",
           "url": "https://valorant-api.com/v1/version",
-          "checked_at": "2026-12-15T10:15:09.063Z"
+          "checked_at": "2026-12-15T12:35:09.524Z"
         }
       ]
     },
     {
-      "position": 3,
+      "position": 2,
       "episode_slug": "clip-2026-12-15-pubg-battlegrounds",
       "id": "493057",
       "game": "PUBG: BATTLEGROUNDS",
       "slug": "pubg-battlegrounds",
-      "score": 0.6161,
+      "score": 0.638,
       "eligible": true,
       "drop_reasons": [],
-      "viewers": 14193,
+      "viewers": 30174,
       "steam": {
         "rank": 3,
         "last_week_rank": 3,
@@ -458,33 +371,33 @@
         "jump": 0,
         "appid": 578080
       },
-      "checked_at": "2026-12-15T10:15:09.063Z",
+      "checked_at": "2026-12-15T12:35:09.524Z",
       "source_mix": [
         "steam",
         "twitch",
         "youtube"
       ],
       "why": [
-        "14,193 viewers on Twitch now (read 2026-12-15T10:15:09.063Z)",
-        "93 downloadable 1080p Twitch clips in the last 24 h, 559.6 s of Long footage",
+        "30,174 viewers on Twitch now (read 2026-12-15T12:35:09.524Z)",
+        "92 downloadable 1080p Twitch clips in the last 24 h, 555.4 s of Long footage",
         "Steam rank 3 this week (3 last week), peak 857,456",
-        "YouTube: 18 results, 27,652,038 views in total, 1 posted in the last 24 h",
+        "YouTube: 18 results, 22,026,182 views in total, 1 posted in the last 24 h",
         "Hacker News: no matching story in the last 24 h",
         "TikTok blocked: login wall: the page asks for a login and carries no item list",
         "Instagram blocked: login wall: the page asks for a login and carries no media"
       ],
-      "why_fresh_today": "Read 2026-12-15T10:15:09.063Z: 14,193 viewers live on Twitch, 93 Twitch clips posted in the last 24 h, and public YouTube numbers read in the same minute.",
+      "why_fresh_today": "Read 2026-12-15T12:35:09.524Z: 30,174 viewers live on Twitch, 92 Twitch clips posted in the last 24 h, and public YouTube numbers read in the same minute.",
       "footage": {
         "source": "Twitch clips (LAST_DAY, 1080p, downloadable)",
-        "usable_24h": 94,
-        "hd_1080_24h": 93,
-        "long_seconds_from_top_clips": 559.6,
+        "usable_24h": 92,
+        "hd_1080_24h": 92,
+        "long_seconds_from_top_clips": 555.4,
         "licence": "Twitch highlight clips: each creator keeps the rights; used as a credited highlight with creator name and clip page in credits.txt and in the description. No open licence is claimed."
       },
       "numbers": {
-        "twitch_viewers": 14193,
-        "twitch_clips_hd_24h": 93,
-        "long_seconds_from_top_clips": 559.6,
+        "twitch_viewers": 30174,
+        "twitch_clips_hd_24h": 92,
+        "long_seconds_from_top_clips": 555.4,
         "steam": {
           "rank": 3,
           "last_week_rank": 3,
@@ -493,7 +406,7 @@
         },
         "youtube": {
           "results": 18,
-          "total_views": 27652038,
+          "total_views": 22026182,
           "recent_24h": 1
         },
         "riot": null,
@@ -505,74 +418,74 @@
       "evidence": [
         {
           "source": "twitch",
-          "number": "14,193 viewers now",
+          "number": "30,174 viewers now",
           "url": "https://www.twitch.tv/directory",
           "endpoint": "https://gql.twitch.tv/gql",
-          "checked_at": "2026-12-15T10:15:09.063Z"
+          "checked_at": "2026-12-15T12:35:09.524Z"
         },
         {
           "source": "twitch_clips",
-          "number": "93 downloadable 1080p clips in the last 24 h; top clips carry 559.6 s",
+          "number": "92 downloadable 1080p clips in the last 24 h; top clips carry 555.4 s",
           "url": "https://www.twitch.tv/directory/category/pubg-battlegrounds",
           "endpoint": "https://gql.twitch.tv/gql",
-          "checked_at": "2026-12-15T10:15:09.063Z"
+          "checked_at": "2026-12-15T12:35:09.524Z"
         },
         {
           "source": "steam",
           "number": "rank 3 this week (3 last week), peak 857456",
           "url": "https://store.steampowered.com/charts/mostplayed",
           "endpoint": "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/",
-          "checked_at": "2026-12-15T10:15:09.063Z"
+          "checked_at": "2026-12-15T12:35:09.524Z"
         },
         {
           "source": "youtube",
-          "number": "18 results, 27652038 total views, 1 posted in the last 24 h",
+          "number": "18 results, 22026182 total views, 1 posted in the last 24 h",
           "url": "https://www.youtube.com/results?search_query=PUBG%3A%20BATTLEGROUNDS%20clips&hl=en&gl=US",
-          "checked_at": "2026-12-15T10:15:09.063Z"
+          "checked_at": "2026-12-15T12:35:09.524Z"
         }
       ]
     },
     {
-      "position": 4,
-      "episode_slug": "clip-2026-12-15-world-of-warcraft",
-      "id": "18122",
-      "game": "World of Warcraft",
-      "slug": "world-of-warcraft",
-      "score": 0.5597,
+      "position": 3,
+      "episode_slug": "clip-2026-12-15-ark-survival-ascended",
+      "id": "735904419",
+      "game": "ARK: Survival Ascended",
+      "slug": "ark-survival-ascended",
+      "score": 0.5667,
       "eligible": true,
       "drop_reasons": [],
-      "viewers": 44244,
+      "viewers": 56246,
       "steam": null,
-      "checked_at": "2026-12-15T10:15:09.063Z",
+      "checked_at": "2026-12-15T12:35:09.524Z",
       "source_mix": [
         "twitch",
         "youtube"
       ],
       "why": [
-        "44,244 viewers on Twitch now (read 2026-12-15T10:15:09.063Z)",
-        "91 downloadable 1080p Twitch clips in the last 24 h, 560 s of Long footage",
+        "56,246 viewers on Twitch now (read 2026-12-15T12:35:09.524Z)",
+        "90 downloadable 1080p Twitch clips in the last 24 h, 573 s of Long footage",
         "no Steam chart match",
-        "YouTube: 17 results, 99,706,647 views in total, 0 posted in the last 24 h",
+        "YouTube: 12 results, 22,663,469 views in total, 0 posted in the last 24 h",
         "Hacker News: no matching story in the last 24 h",
         "TikTok blocked: login wall: the page asks for a login and carries no item list",
         "Instagram blocked: login wall: the page asks for a login and carries no media"
       ],
-      "why_fresh_today": "Read 2026-12-15T10:15:09.063Z: 44,244 viewers live on Twitch, 91 Twitch clips posted in the last 24 h, and public YouTube numbers read in the same minute.",
+      "why_fresh_today": "Read 2026-12-15T12:35:09.524Z: 56,246 viewers live on Twitch, 90 Twitch clips posted in the last 24 h, and public YouTube numbers read in the same minute.",
       "footage": {
         "source": "Twitch clips (LAST_DAY, 1080p, downloadable)",
-        "usable_24h": 92,
-        "hd_1080_24h": 91,
-        "long_seconds_from_top_clips": 560,
+        "usable_24h": 93,
+        "hd_1080_24h": 90,
+        "long_seconds_from_top_clips": 573,
         "licence": "Twitch highlight clips: each creator keeps the rights; used as a credited highlight with creator name and clip page in credits.txt and in the description. No open licence is claimed."
       },
       "numbers": {
-        "twitch_viewers": 44244,
-        "twitch_clips_hd_24h": 91,
-        "long_seconds_from_top_clips": 560,
+        "twitch_viewers": 56246,
+        "twitch_clips_hd_24h": 90,
+        "long_seconds_from_top_clips": 573,
         "steam": null,
         "youtube": {
-          "results": 17,
-          "total_views": 99706647,
+          "results": 12,
+          "total_views": 22663469,
           "recent_24h": 0
         },
         "riot": null,
@@ -584,36 +497,36 @@
       "evidence": [
         {
           "source": "twitch",
-          "number": "44,244 viewers now",
+          "number": "56,246 viewers now",
           "url": "https://www.twitch.tv/directory",
           "endpoint": "https://gql.twitch.tv/gql",
-          "checked_at": "2026-12-15T10:15:09.063Z"
+          "checked_at": "2026-12-15T12:35:09.524Z"
         },
         {
           "source": "twitch_clips",
-          "number": "91 downloadable 1080p clips in the last 24 h; top clips carry 560 s",
-          "url": "https://www.twitch.tv/directory/category/world-of-warcraft",
+          "number": "90 downloadable 1080p clips in the last 24 h; top clips carry 573 s",
+          "url": "https://www.twitch.tv/directory/category/ark-survival-ascended",
           "endpoint": "https://gql.twitch.tv/gql",
-          "checked_at": "2026-12-15T10:15:09.063Z"
+          "checked_at": "2026-12-15T12:35:09.524Z"
         },
         {
           "source": "youtube",
-          "number": "17 results, 99706647 total views, 0 posted in the last 24 h",
-          "url": "https://www.youtube.com/results?search_query=World%20of%20Warcraft%20clips&hl=en&gl=US",
-          "checked_at": "2026-12-15T10:15:09.063Z"
+          "number": "12 results, 22663469 total views, 0 posted in the last 24 h",
+          "url": "https://www.youtube.com/results?search_query=ARK%3A%20Survival%20Ascended%20clips&hl=en&gl=US",
+          "checked_at": "2026-12-15T12:35:09.524Z"
         }
       ]
     },
     {
-      "position": 5,
+      "position": 4,
       "episode_slug": "clip-2026-12-15-grand-theft-auto-v",
       "id": "32982",
       "game": "Grand Theft Auto V",
       "slug": "grand-theft-auto-v",
-      "score": 0.6019,
+      "score": 0.6062,
       "eligible": true,
       "drop_reasons": [],
-      "viewers": 134381,
+      "viewers": 155866,
       "steam": {
         "rank": 19,
         "last_week_rank": 14,
@@ -621,33 +534,33 @@
         "jump": -5,
         "appid": 3240220
       },
-      "checked_at": "2026-12-15T10:15:09.063Z",
+      "checked_at": "2026-12-15T12:35:09.524Z",
       "source_mix": [
         "steam",
         "twitch",
         "youtube"
       ],
       "why": [
-        "134,381 viewers on Twitch now (read 2026-12-15T10:15:09.063Z)",
-        "95 downloadable 1080p Twitch clips in the last 24 h, 568 s of Long footage",
+        "155,866 viewers on Twitch now (read 2026-12-15T12:35:09.524Z)",
+        "92 downloadable 1080p Twitch clips in the last 24 h, 556.2 s of Long footage",
         "Steam rank 19 this week (14 last week), peak 96,240",
-        "YouTube: 20 results, 98,829,771 views in total, 0 posted in the last 24 h",
+        "YouTube: 20 results, 404,043,018 views in total, 0 posted in the last 24 h",
         "Hacker News: no matching story in the last 24 h",
         "TikTok blocked: login wall: the page asks for a login and carries no item list",
         "Instagram blocked: login wall: the page asks for a login and carries no media"
       ],
-      "why_fresh_today": "Read 2026-12-15T10:15:09.063Z: 134,381 viewers live on Twitch, 95 Twitch clips posted in the last 24 h, and public YouTube numbers read in the same minute.",
+      "why_fresh_today": "Read 2026-12-15T12:35:09.524Z: 155,866 viewers live on Twitch, 92 Twitch clips posted in the last 24 h, and public YouTube numbers read in the same minute.",
       "footage": {
         "source": "Twitch clips (LAST_DAY, 1080p, downloadable)",
-        "usable_24h": 95,
-        "hd_1080_24h": 95,
-        "long_seconds_from_top_clips": 568,
+        "usable_24h": 93,
+        "hd_1080_24h": 92,
+        "long_seconds_from_top_clips": 556.2,
         "licence": "Twitch highlight clips: each creator keeps the rights; used as a credited highlight with creator name and clip page in credits.txt and in the description. No open licence is claimed."
       },
       "numbers": {
-        "twitch_viewers": 134381,
-        "twitch_clips_hd_24h": 95,
-        "long_seconds_from_top_clips": 568,
+        "twitch_viewers": 155866,
+        "twitch_clips_hd_24h": 92,
+        "long_seconds_from_top_clips": 556.2,
         "steam": {
           "rank": 19,
           "last_week_rank": 14,
@@ -656,7 +569,7 @@
         },
         "youtube": {
           "results": 20,
-          "total_views": 98829771,
+          "total_views": 404043018,
           "recent_24h": 0
         },
         "riot": null,
@@ -668,30 +581,102 @@
       "evidence": [
         {
           "source": "twitch",
-          "number": "134,381 viewers now",
+          "number": "155,866 viewers now",
           "url": "https://www.twitch.tv/directory",
           "endpoint": "https://gql.twitch.tv/gql",
-          "checked_at": "2026-12-15T10:15:09.063Z"
+          "checked_at": "2026-12-15T12:35:09.524Z"
         },
         {
           "source": "twitch_clips",
-          "number": "95 downloadable 1080p clips in the last 24 h; top clips carry 568 s",
+          "number": "92 downloadable 1080p clips in the last 24 h; top clips carry 556.2 s",
           "url": "https://www.twitch.tv/directory/category/grand-theft-auto-v",
           "endpoint": "https://gql.twitch.tv/gql",
-          "checked_at": "2026-12-15T10:15:09.063Z"
+          "checked_at": "2026-12-15T12:35:09.524Z"
         },
         {
           "source": "steam",
           "number": "rank 19 this week (14 last week), peak 96240",
           "url": "https://store.steampowered.com/charts/mostplayed",
           "endpoint": "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/",
-          "checked_at": "2026-12-15T10:15:09.063Z"
+          "checked_at": "2026-12-15T12:35:09.524Z"
         },
         {
           "source": "youtube",
-          "number": "20 results, 98829771 total views, 0 posted in the last 24 h",
+          "number": "20 results, 404043018 total views, 0 posted in the last 24 h",
           "url": "https://www.youtube.com/results?search_query=Grand%20Theft%20Auto%20V%20clips&hl=en&gl=US",
-          "checked_at": "2026-12-15T10:15:09.063Z"
+          "checked_at": "2026-12-15T12:35:09.524Z"
+        }
+      ]
+    },
+    {
+      "position": 5,
+      "episode_slug": "clip-2026-12-15-world-of-warcraft",
+      "id": "18122",
+      "game": "World of Warcraft",
+      "slug": "world-of-warcraft",
+      "score": 0.5577,
+      "eligible": true,
+      "drop_reasons": [],
+      "viewers": 41215,
+      "steam": null,
+      "checked_at": "2026-12-15T12:35:09.524Z",
+      "source_mix": [
+        "twitch",
+        "youtube"
+      ],
+      "why": [
+        "41,215 viewers on Twitch now (read 2026-12-15T12:35:09.524Z)",
+        "92 downloadable 1080p Twitch clips in the last 24 h, 555.8 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 19 results, 121,772,679 views in total, 1 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ],
+      "why_fresh_today": "Read 2026-12-15T12:35:09.524Z: 41,215 viewers live on Twitch, 92 Twitch clips posted in the last 24 h, and public YouTube numbers read in the same minute.",
+      "footage": {
+        "source": "Twitch clips (LAST_DAY, 1080p, downloadable)",
+        "usable_24h": 92,
+        "hd_1080_24h": 92,
+        "long_seconds_from_top_clips": 555.8,
+        "licence": "Twitch highlight clips: each creator keeps the rights; used as a credited highlight with creator name and clip page in credits.txt and in the description. No open licence is claimed."
+      },
+      "numbers": {
+        "twitch_viewers": 41215,
+        "twitch_clips_hd_24h": 92,
+        "long_seconds_from_top_clips": 555.8,
+        "steam": null,
+        "youtube": {
+          "results": 19,
+          "total_views": 121772679,
+          "recent_24h": 1
+        },
+        "riot": null,
+        "hackernews_24h": {
+          "matching_stories": 0,
+          "points": 0
+        }
+      },
+      "evidence": [
+        {
+          "source": "twitch",
+          "number": "41,215 viewers now",
+          "url": "https://www.twitch.tv/directory",
+          "endpoint": "https://gql.twitch.tv/gql",
+          "checked_at": "2026-12-15T12:35:09.524Z"
+        },
+        {
+          "source": "twitch_clips",
+          "number": "92 downloadable 1080p clips in the last 24 h; top clips carry 555.8 s",
+          "url": "https://www.twitch.tv/directory/category/world-of-warcraft",
+          "endpoint": "https://gql.twitch.tv/gql",
+          "checked_at": "2026-12-15T12:35:09.524Z"
+        },
+        {
+          "source": "youtube",
+          "number": "19 results, 121772679 total views, 1 posted in the last 24 h",
+          "url": "https://www.youtube.com/results?search_query=World%20of%20Warcraft%20clips&hl=en&gl=US",
+          "checked_at": "2026-12-15T12:35:09.524Z"
         }
       ]
     }
