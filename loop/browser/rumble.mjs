@@ -1,15 +1,14 @@
 /**
  * Rumble. Two ways in, in this order:
  *
- * 1. the legacy form at upload.php. Its identity boxes are input#crights and
- *    input#cterms, hidden under labels at the bottom; Submit is input#submitForm
- *    (a type=button with no text). Every enabled box is now ticked and read back
- *    (default_author, featuredForUser, sendPush, crights, cterms) and the form
- *    still stays after Submit with no error text, so the boxes were not the
- *    blocker.
- * 2. the Studio uploader the page itself advertises ("Try the new Rumble Studio
- *    video upload experience"). Its link lands on the Studio dashboard, which
- *    has no file input: its own "Upload video" button opens the uploader.
+ * 1. Rumble Studio, the uploader the page itself advertises ("Try the new
+ *    Rumble Studio video upload experience"). Its link lands on the Studio
+ *    dashboard, which has no file input: its own "Upload video" button opens
+ *    the uploader.
+ * 2. the legacy form at upload.php. Every enabled box is ticked and read back
+ *    (default_author, featuredForUser, sendPush, crights, cterms), the category
+ *    select gets a real "change" event, and then the form's own submit control
+ *    is pressed once. The proof is the page address, not the form state.
  *
  * A published address is the only proof. A filled form is not.
  */
@@ -52,7 +51,6 @@ async function submitState(page) {
   return null;
 }
 
-/** Tick one box: its label first, then the input's own click, then its parent. */
 async function tickBox(page, info) {
   const sel = info.id ? `#${info.id}` : null;
   const read = async () => (sel ? page.locator(sel).evaluate((el) => Boolean(el.checked)).catch(() => null) : null);
@@ -76,7 +74,6 @@ async function tickBox(page, info) {
   return "none";
 }
 
-/** Tick every enabled box on the form, not only the consent pair. */
 async function tickAll(page) {
   for (let pass = 0; pass < 3; pass += 1) {
     const list = await boxes(page);
@@ -85,6 +82,32 @@ async function tickAll(page) {
     for (const info of targets) await tickBox(page, info);
   }
   return boxes(page);
+}
+
+/** A real "change" event on the category control, the way a person sets it. */
+async function setCategory(page) {
+  const select = page.locator('select#category_primary, select[name="primary-category"], select[name*="category" i]').first();
+  if (await select.count().catch(() => 0)) {
+    const values = await select.locator("option").evaluateAll((nodes) => nodes.map((node) => node.value).filter(Boolean)).catch(() => []);
+    if (values.length) {
+      await select.selectOption(values[0]).catch(() => {});
+      await select.dispatchEvent("change").catch(() => {});
+      await page.waitForTimeout(600);
+      return `select ${values[0]}`;
+    }
+  }
+  const hidden = page.locator('#category_primary, input[name="primary-category"]').first();
+  if (await hidden.count().catch(() => 0)) {
+    const value = await hidden.inputValue().catch(() => "");
+    await hidden.evaluate((el, next) => {
+      el.value = next;
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    }, value || "9").catch(() => {});
+    await page.waitForTimeout(600);
+    return `hidden input ${value || "9"} with input and change events`;
+  }
+  return "no category control";
 }
 
 async function facts(page, meta) {
@@ -105,39 +128,7 @@ async function errorText(page) {
     .catch(() => []);
 }
 
-/** The legacy form. Returns { url } or { why }. */
-async function tryLegacy(page, video, meta, box) {
-  await attach(page, video.path);
-  await facts(page, meta);
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)).catch(() => {});
-  await page.waitForTimeout(500);
-  const before = await scene(page, "rumble-consent-before");
-  const submitBefore = await submitState(page);
-  const list = await tickAll(page);
-  const after = await scene(page, "rumble-consent-after");
-  const submitAfter = await submitState(page);
-  const ticked = list.filter((info) => info.checked).map((info) => info.id || info.label.slice(0, 16));
-  const marked = `boxes ticked [${ticked.join(", ")}] of ${list.length}; Submit#${submitAfter ? submitAfter.id || "?" : "none"} disabled ${submitBefore ? submitBefore.dead : "?"} -> ${submitAfter ? submitAfter.dead : "?"}; shots ${before.shot} ${after.shot}`;
-  if (!submitAfter) return { why: `no Submit control; ${marked}` };
-  if (submitAfter.dead) return { why: `Submit still disabled; ${marked}` };
-
-  box.submitted = true;
-  await submitAfter.locator.click({ timeout: 30_000 }).catch(async () => {
-    await submitAfter.locator.click({ force: true, timeout: 10_000 }).catch(() => {});
-  });
-  const left = await page
-    .waitForURL((url) => !/\/upload\.php/i.test(String(url)), { timeout: 90_000 })
-    .then(() => true)
-    .catch(() => false);
-  if (!left) {
-    const errors = await errorText(page);
-    return { why: `form stayed after Submit; errors ${JSON.stringify(errors)}; ${marked}` };
-  }
-  const url = await readBackUrl(page, [VIDEO_URL], { timeout: 4 * 60_000 });
-  return { url, evidence: `legacy upload.php went to ${url}; ${marked}` };
-}
-
-/** The Studio uploader the page advertises, through the page's own link. */
+/** Rumble Studio, through the page's own link. Returns { url } or { why }. */
 async function tryStudio(page, video, meta, box) {
   const link = page.locator('a[href*="studio" i], a:has-text("Studio")').first();
   let target = "https://rumble.com/studio";
@@ -148,8 +139,6 @@ async function tryStudio(page, video, meta, box) {
   await open(page, target, "rumble studio");
   await dismiss(page, 4);
 
-  // The Studio link lands on the dashboard, which has no file input. Its own
-  // "Upload video" button opens the uploader.
   if (!(await waitFileInput(page, { timeout: 20_000 }))) {
     const opened = await click(page, ["Upload video", "Upload a video", "Create", "Upload"], { timeout: 20_000 });
     if (opened) {
@@ -173,6 +162,45 @@ async function tryStudio(page, video, meta, box) {
   return { url, evidence: `studio ${target} published ${url} (attached by ${attached})` };
 }
 
+/** The legacy form. Returns { url } or { why }. */
+async function tryLegacy(page, video, meta, box) {
+  await open(page, UPLOAD, "rumble upload");
+  await dismiss(page, 3);
+  if (!(await waitFileInput(page, { timeout: 30_000 }))) {
+    return { why: "upload.php shows no file field: the cookie is no longer signed in" };
+  }
+  await attach(page, video.path);
+  await facts(page, meta);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)).catch(() => {});
+  await page.waitForTimeout(500);
+  const before = await scene(page, "rumble-consent-before");
+  const submitBefore = await submitState(page);
+  const list = await tickAll(page);
+  const category = await setCategory(page);
+  const after = await scene(page, "rumble-consent-after");
+  const submitAfter = await submitState(page);
+  const ticked = list.filter((info) => info.checked).map((info) => info.id || info.label.slice(0, 16));
+  const marked = `boxes [${ticked.join(", ")}] of ${list.length}; category ${category}; Submit#${submitAfter ? submitAfter.id || "?" : "none"} disabled ${submitBefore ? submitBefore.dead : "?"} -> ${submitAfter ? submitAfter.dead : "?"}; shots ${before.shot} ${after.shot}`;
+  if (!submitAfter) return { why: `no Submit control; ${marked}` };
+  if (submitAfter.dead) return { why: `Submit still disabled; ${marked}` };
+
+  box.submitted = true;
+  await submitAfter.locator.click({ timeout: 30_000 }).catch(async () => {
+    await submitAfter.locator.click({ force: true, timeout: 10_000 }).catch(() => {});
+  });
+  const left = await page
+    .waitForURL((url) => !/\/upload\.php/i.test(String(url)), { timeout: 90_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!left) {
+    const errors = await errorText(page);
+    const body = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 200);
+    return { why: `the address stayed on ${page.url()} after Submit; errors ${JSON.stringify(errors)}; page said "${body}"; ${marked}` };
+  }
+  const url = await readBackUrl(page, [VIDEO_URL], { timeout: 4 * 60_000 });
+  return { url, evidence: `legacy upload.php went to ${page.url()} and gave ${url}; ${marked}` };
+}
+
 export async function upload({ page, video, meta, box }) {
   await open(page, UPLOAD, "rumble upload");
   await dismiss(page, 3);
@@ -180,11 +208,12 @@ export async function upload({ page, video, meta, box }) {
     throw new Stop("SESSION_EXPIRED", "upload.php shows no file field: the cookie is no longer signed in");
   }
 
-  const legacy = await tryLegacy(page, video, meta, box);
-  if (legacy.url) return { id: (legacy.url.match(/v[a-z0-9]{5,}/i) || [""])[0], url: legacy.url, state: "published", evidence: legacy.evidence };
-
+  // Studio first: it is the uploader Rumble advertises on this page.
   const studio = await tryStudio(page, video, meta, box);
   if (studio.url) return { id: (studio.url.match(/v[a-z0-9]{5,}/i) || [""])[0], url: studio.url, state: "published", evidence: studio.evidence };
 
-  throw new Retry("SUBMIT_REFUSED", `legacy: ${legacy.why} | studio: ${studio.why}`);
+  const legacy = await tryLegacy(page, video, meta, box);
+  if (legacy.url) return { id: (legacy.url.match(/v[a-z0-9]{5,}/i) || [""])[0], url: legacy.url, state: "published", evidence: legacy.evidence };
+
+  throw new Retry("SUBMIT_REFUSED", `studio: ${studio.why} | legacy: ${legacy.why}`);
 }
