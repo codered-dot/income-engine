@@ -31,6 +31,8 @@ import { checkEpisode, gateLine } from "./rules.mjs";
 import { IMAGE_EXT, latestEpisode, mp4Duration, pickVideos, readSeo, sha256, walk } from "./episode.mjs";
 import { alreadyPublished, appendCreatedRecord, sanitizeLedger } from "./ledger-guard.mjs";
 import { berlinTime, chooseDailymotionVideo } from "./auto-policy.mjs";
+import { buildPlatformMetadata, validateAllPlatformMeta } from "./platform-meta.mjs";
+import { checkThumbnailFile, generateThumbnails, resolveThumbnail, thumbnailSummary } from "./thumbnails.mjs";
 
 const ROOT = resolve(new URL("..", import.meta.url).pathname);
 const LEDGER = join(ROOT, "loop/ledger.json");
@@ -228,7 +230,8 @@ async function main() {
     console.error(`EPISODE_INCOMPLETE ${dir}: no Short file (.mp4). Nothing was uploaded.`);
     process.exit(2);
   }
-  const seo = readSeo(await readJson(join(dir, "seo.json"), {}), episodeId);
+  const rawSeo = await readJson(join(dir, "seo.json"), {});
+  const seo = readSeo(rawSeo, episodeId);
 
   let videos = [];
   for (const [kind, path] of [["short", short], ["long", long]]) {
@@ -249,8 +252,72 @@ async function main() {
   const gate = await checkEpisode({ dir, files, videos, verify, allowMissingVerify: args.allowMissingVerify });
   if (args.allowLongUnder8) warnings.push("ALLOW_LONG_UNDER_8 was given, but the render gate no longer lifts the 8 minute rule");
 
-  const images = files.filter((file) => IMAGE_EXT.has(extname(file).toLowerCase()));
-  const thumbnail = images.find((file) => /thumb|cover|poster/i.test(basename(file))) || images[0] || null;
+  // Fresh per-platform metadata on every run. Never one copy pasted to all five.
+  // Existing test clips with no game fall back to their old seo block.
+  const gameName = String(seo.game || seo.query || "").trim();
+  const descText = String(seo.long?.description || seo.short?.description || "");
+  const clipCount = Number(rawSeo.clipCount) || Number((descText.match(/Clips:\s*(\d+)/i) || [])[1]) || videos.length;
+  const viewers = Number(rawSeo.viewers) || Number((descText.match(/([\d,]+)\s+viewers on Twitch/i) || [])[1]?.replace(/,/g, "")) || 0;
+  const steamMatch = descText.match(/Steam rank\s+(\d+)\s+this week\s+\((\d+)\s+last week\)/i);
+  const steam = rawSeo.steam || (steamMatch ? { rank: Number(steamMatch[1]), last_week_rank: Number(steamMatch[2]) } : null);
+  const checkedAt = rawSeo.trend?.checked_at || rawSeo.metadata?.trends?.checked_at || new Date().toISOString();
+  const creators = Array.isArray(rawSeo.streamers) ? rawSeo.streamers.map(String) : [];
+  let platformMeta = null;
+  if (gameName) {
+    platformMeta = buildPlatformMetadata({
+      root: ROOT,
+      day: new Date().toISOString().slice(0, 10),
+      game: gameName,
+      clipCount,
+      viewers,
+      steam,
+      checkedAt,
+      creators,
+    });
+    const metaCheck = validateAllPlatformMeta(platformMeta);
+    if (!metaCheck.ok) {
+      gate.ok = false;
+      gate.problems.push({ code: "PLATFORM_METADATA_INVALID", detail: metaCheck.failures.join("; ") });
+    }
+  }
+
+  // Real per-kind thumbnails (1080x1920 Short, 1280x720 Long). For an episode
+  // rendered before this engine existed, generate them now from its own videos.
+  // A dark/black result refuses the whole episode instead of uploading black.
+  let thumbs = seo.thumbnails || null;
+  if (gameName && (!thumbs?.short || !thumbs?.long)) {
+    try {
+      thumbs = generateThumbnails({ episodeDir: dir, shortFile: short, longFile: long, prefix: "auto" });
+      warnings.push(`THUMBNAILS_GENERATED ${thumbnailSummary(thumbs)}`);
+    } catch (err) {
+      warnings.push(`THUMBNAIL_GENERATION_FAILED ${String(err?.message || err).slice(0, 300)}`);
+      gate.ok = false;
+      gate.problems.push({ code: "THUMBNAIL_INVALID", detail: String(err?.message || err).slice(0, 500) });
+    }
+  }
+  if (thumbs) {
+    for (const kind of ["short", "long"]) {
+      if (!thumbs[kind]) continue;
+      const filesForKind = Object.values(thumbs[kind].platforms || {}).concat(thumbs[kind].path ? [thumbs[kind].path] : []);
+      for (const rel of [...new Set(filesForKind)]) {
+        const full = join(dir, rel);
+        const check = checkThumbnailFile(full);
+        if (!check.ok) {
+          gate.ok = false;
+          gate.problems.push({ code: "THUMBNAIL_INVALID", detail: `${kind} ${rel}: ${check.failures.join("; ")}` });
+        }
+      }
+    }
+  } else if (gameName) {
+    gate.ok = false;
+    gate.problems.push({ code: "THUMBNAIL_MISSING", detail: "no per-kind thumbnail block and none could be generated" });
+  }
+
+  const thumbnail = thumbs ? thumbnailSummary(thumbs) : (() => {
+    const images = files.filter((file) => IMAGE_EXT.has(extname(file).toLowerCase()));
+    const found = images.find((file) => /thumb|cover|poster/i.test(basename(file))) || images[0] || null;
+    return found ? basename(found) : null;
+  })();
 
   // The title rule is the law: lead with the phrase people search. A title that
   // breaks it is reported, never rewritten by a machine.
@@ -274,7 +341,7 @@ async function main() {
   for (const video of videos) {
     console.log(`  ${video.kind}: ${video.name} ${(video.bytes / 1048576).toFixed(1)} MB ${video.seconds.toFixed(1)} s ${video.sha256.slice(0, 12)}`);
   }
-  console.log(`  thumbnail: ${thumbnail ? basename(thumbnail) : "none"}`);
+  console.log(`  thumbnail: ${thumbnail || "none"}`);
   console.log(`  platforms: ${platforms.join(", ")}${args.dryRun ? " (dry run)" : ""}`);
   console.log(`  gate: ${gateLine(gate)}`);
   for (const warning of warnings) console.log(`  warning: ${warning}`);
@@ -292,8 +359,10 @@ async function main() {
     const report = {
       episode: episodeId, at: new Date().toISOString(), dir, dryRun: args.dryRun,
       files: videos.map((video) => ({ kind: video.kind, name: video.name, sha256: video.sha256, seconds: Number(video.seconds.toFixed(2)), bytes: video.bytes })),
-      thumbnail: thumbnail ? basename(thumbnail) : null,
+      thumbnail: thumbnail || null,
+      thumbnails: thumbs || null,
       titled: { short: seo.short.title, long: seo.long.title },
+      platform_metadata: platformMeta ? { generated_at: platformMeta.generated_at, trends: platformMeta.trends, platforms: platformMeta.platforms } : null,
       gate: { ok: false, problems: gate.problems, notes: gate.notes, rules: gate.rules },
       warnings,
       links: [],
@@ -442,7 +511,18 @@ async function main() {
         rows.push({ platform, kind: video.kind, ok: true, skipped: "DRY_RUN" });
         continue;
       }
-      const meta = { ...video.meta, thumbnail: thumbnail || video.meta.thumbnail };
+      const pmeta = platformMeta?.platforms?.[platform]?.[video.kind] || null;
+      const platformThumb = thumbs ? resolveThumbnail(dir, thumbs, platform, video.kind) : null;
+      const fallbackThumb = video.meta.thumbnail ? join(dir, video.meta.thumbnail) : null;
+      const thumbPath = platformThumb || (fallbackThumb && existsSync(fallbackThumb) ? fallbackThumb : null);
+      const meta = {
+        ...video.meta,
+        ...(pmeta || {}),
+        query: video.meta.query || gameName || video.title,
+        evidence: video.meta.evidence || rawSeo.trend?.evidence_url || "https://www.twitch.tv/directory",
+        category: video.meta.category || "Gaming",
+        thumbnail: thumbPath,
+      };
       const started = Date.now();
       try {
         const out = mod.transport === "api"
@@ -567,8 +647,10 @@ async function main() {
   const report = {
     episode: episodeId, at: new Date().toISOString(), dir, dryRun: args.dryRun,
     files: videos.map((video) => ({ kind: video.kind, name: video.name, sha256: video.sha256, seconds: Number(video.seconds.toFixed(2)), bytes: video.bytes })),
-    thumbnail: thumbnail ? basename(thumbnail) : null,
+    thumbnail: thumbnail || null,
+    thumbnails: thumbs || null,
     titled: { short: seo.short.title, long: seo.long.title },
+    platform_metadata: platformMeta ? { generated_at: platformMeta.generated_at, trends: platformMeta.trends, platforms: platformMeta.platforms } : null,
     gate: { ok: true, problems: [], notes: gate.notes, rules: gate.rules },
     warnings,
     links: ok.filter((row) => row.id && row.url && !row.skipped).map((row) => ({ platform: row.platform, kind: row.kind, url: row.url, state: row.state })),
