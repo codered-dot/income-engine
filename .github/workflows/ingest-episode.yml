@@ -5,7 +5,8 @@ name: ingest episode
 # episode folder and commits it to main. GitHub refuses a file over 100 MB, so
 # every file must be under that line.
 #
-#   inputs.files   name=url pairs, one per line
+#   inputs.files   name=url pairs, one per line. A name may hold a subfolder,
+#                  such as web/short.mp4
 #   inputs.episode folder name under stream/episodes/
 
 on:
@@ -45,6 +46,7 @@ jobs:
             NAME="${line%%=*}"
             URL="${line#*=}"
             echo "get $NAME"
+            mkdir -p "$DIR/$(dirname "$NAME")"
             # Temp.sh hands the bytes to a POST, so the fetch is a POST with an
             # empty body. Any other host answers a plain GET as well.
             curl -fsS --retry 3 --retry-delay 5 -o "$DIR/$NAME" -d '' "$URL"
@@ -55,7 +57,7 @@ jobs:
               exit 1
             fi
           done
-          ls -l "$DIR"
+          find "$DIR" -type f | sort | xargs ls -l
 
       - name: commit and push
         env:
@@ -67,4 +69,8 @@ jobs:
           git add -f "stream/episodes/$EPISODE"
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
           git commit -m "ingest: $EPISODE, the files the publisher reads"
-          git push
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push && break
+            [ "$i" = 3 ] && exit 1
+            sleep 8
+          done
