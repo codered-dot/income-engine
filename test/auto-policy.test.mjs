@@ -19,6 +19,8 @@ import {
   acquireLock,
   chooseDailymotionVideo,
   dailymotionUploadState,
+  episodeHasActionableWork,
+  latestReportRows,
   releaseLock,
   retryDecision,
   retryKey,
@@ -190,6 +192,88 @@ test("retry state: success clears, failure adds one run, a limit keeps the count
   assert.equal(afterLimit.rows[limitKey].attempts, 0);
   assert.equal(afterLimit.rows[limitKey].status, "limited");
   assert.equal(afterLimit.rows[limitKey].nextEligibleAt, new Date(NOW + DAY).toISOString());
+});
+
+const ALL_PLATFORMS = ["youtube", "rumble", "dailymotion", "tiktok", "odysee"];
+const publishedRow = (platform, kind, hash) => ({
+  platform,
+  kind,
+  sha256: hash,
+  ok: true,
+  id: `${platform}-${kind}`,
+  url: `https://example.com/${platform}/${kind}`,
+  readBack: true,
+});
+const fullLedger = () => ({
+  records: ALL_PLATFORMS.flatMap((platform) => [
+    publishedRow(platform, "short", HASH_SHORT),
+    publishedRow(platform, "long", HASH_LONG),
+  ]),
+});
+
+test("the newest report row wins, so an old failure cannot retry after a success", () => {
+  const reports = [
+    { episode: "ep", rows: [{ platform: "rumble", kind: "long", ok: true, id: "v1", url: "https://rumble.com/v1.html" }] },
+    { episode: "ep", rows: [{ platform: "rumble", kind: "long", ok: false, reason: "RUMBLE_UPLOAD_FAILED" }] },
+  ];
+  const latest = latestReportRows(reports);
+  assert.equal(latest.get("ep|rumble|long").ok, true);
+});
+
+test("actionable work ignores published hashes, future limits and capped rows", () => {
+  const videos = [
+    { kind: "short", sha256: HASH_SHORT },
+    { kind: "long", sha256: HASH_LONG },
+  ];
+  const ledger = fullLedger();
+  assert.equal(episodeHasActionableWork({ episode: "ep", videos, ledger, platforms: ALL_PLATFORMS, now: NOW }), false);
+
+  const missing = { records: ledger.records.filter((row) => !(row.platform === "rumble" && row.kind === "long")) };
+  assert.equal(episodeHasActionableWork({ episode: "ep", videos, ledger: missing, platforms: ALL_PLATFORMS, now: NOW }), true);
+
+  const future = new Map([["ep|rumble|long", {
+    platform: "rumble", kind: "long", ok: false, skipped: "PLATFORM_LIMIT",
+    platformLimit: { nextAllowedUtc: new Date(NOW + DAY).toISOString() },
+  }]]);
+  assert.equal(episodeHasActionableWork({ episode: "ep", videos, ledger: missing, latestRows: future, platforms: ALL_PLATFORMS, now: NOW }), false);
+
+  const due = new Map([["ep|rumble|long", {
+    platform: "rumble", kind: "long", ok: false, skipped: "PLATFORM_LIMIT",
+    platformLimit: { nextAllowedUtc: new Date(NOW - 1000).toISOString() },
+  }]]);
+  assert.equal(episodeHasActionableWork({ episode: "ep", videos, ledger: missing, latestRows: due, platforms: ALL_PLATFORMS, now: NOW }), true);
+
+  const capped = new Map([["ep|rumble|long", {
+    platform: "rumble", kind: "long", ok: false, skipped: "RETRY_CAP",
+  }]]);
+  assert.equal(episodeHasActionableWork({ episode: "ep", videos, ledger: missing, latestRows: capped, platforms: ALL_PLATFORMS, now: NOW }), false);
+});
+
+test("a pending Dailymotion file does not hold the queue while its window is closed", () => {
+  const videos = [
+    { kind: "short", sha256: HASH_SHORT },
+    { kind: "long", sha256: HASH_LONG },
+  ];
+  const ledger = fullLedger();
+  const records = ledger.records.filter((row) => !(row.platform === "dailymotion" && row.kind === "long"));
+  const latestRows = new Map([["ep|dailymotion|long", {
+    platform: "dailymotion", kind: "long", ok: false, skipped: "PLATFORM_LIMIT",
+    pending: true, reason: "DAILYMOTION_ONE_FILE_PER_DAY",
+  }]]);
+
+  const closed = {
+    records: records.map((row) => row.platform === "dailymotion" && row.kind === "short"
+      ? { ...row, at: new Date(NOW - 60_000).toISOString() }
+      : row),
+  };
+  assert.equal(episodeHasActionableWork({ episode: "ep", videos, ledger: closed, latestRows, platforms: ALL_PLATFORMS, now: NOW }), false);
+
+  const open = {
+    records: records.map((row) => row.platform === "dailymotion" && row.kind === "short"
+      ? { ...row, at: new Date(NOW - 2 * DAY).toISOString() }
+      : row),
+  };
+  assert.equal(episodeHasActionableWork({ episode: "ep", videos, ledger: open, latestRows, platforms: ALL_PLATFORMS, now: NOW }), true);
 });
 
 test("the lock refuses a second run and takes over only a stale lock", () => {
