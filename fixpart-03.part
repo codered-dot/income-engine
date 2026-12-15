@@ -1,0 +1,7 @@
++  assert.equal(nextLoopRunUtc(Date.parse("2026-12-15T18:02:43.000Z")), "2026-12-15T18:11:00.000Z");
++  assert.equal(nextLoopRunUtc(Date.parse("2026-12-15T18:11:00.000Z")), "2026-12-15T18:41:00.000Z");
++  assert.equal(nextLoopRunUtc(Date.parse("2026-12-16T00:42:00.000Z")), "2026-12-16T01:11:00.000Z");
++  assert.equal(nextLoopRunUtc(Date.parse("2026-12-16T03:53:57.923Z")), "2026-12-16T04:11:00.000Z");
+ });
+ 
+ test("queueHasActionableVideoWork is false while every item is future-withheld or done", () => {
