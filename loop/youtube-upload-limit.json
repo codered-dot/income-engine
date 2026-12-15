@@ -1,4 +1,21 @@
 {
-  "updatedAt": null,
-  "limits": {}
+  "updatedAt": "2026-12-15T11:50:58.153Z",
+  "limits": {
+    "youtube": {
+      "code": "YOUTUBE_DAILY_UPLOAD_LIMIT",
+      "text": "The user has exceeded the number of videos they may upload.",
+      "at": "2026-12-15T03:53:57.923Z",
+      "source": "YouTube Data API uploadLimitExceeded in loop/reports/clip-2026-12-15-hollow-knight-silksong-2026-12-15T03-53-57-923Z.json; official help says try again in 24 hours",
+      "failedCall": {
+        "method": "POST",
+        "url": "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+        "status": 400,
+        "statusText": null,
+        "body": "YOUTUBE_INIT_400: reason uploadLimitExceeded (The user has exceeded the number of videos they may upload.)"
+      },
+      "apiReason": "uploadLimitExceeded",
+      "nextAllowedUtc": "2026-12-16T03:53:57.923Z",
+      "nextAllowedBerlin": "2026-12-16 04:53:57 CET"
+    }
+  }
 }

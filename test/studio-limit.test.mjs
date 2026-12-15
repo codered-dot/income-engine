@@ -8,7 +8,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseRumbleFinalize, rumbleVideoId, rumbleTitleProblem, VIDEO_URL } from "../loop/browser/rumble.mjs";
+import { longControlProblem, parseRumbleFinalize, rumbleVideoId, rumbleTitleProblem, VIDEO_URL } from "../loop/browser/rumble.mjs";
 import { youtubeUploadLimit, youtubeLimitActive } from "../loop/broadcast.mjs";
 
 test("Rumble Studio finalization: setSuccess JSON is read without eval", () => {
@@ -64,6 +64,13 @@ test("Rumble title rules: plain ASCII, no CHAPTERS, no view count, length 5..100
   assert.equal(rumbleTitleProblem("CHAPTERS: Path of Exile 2"), "TITLE_HAS_CHAPTERS");
   assert.equal(rumbleTitleProblem("Path of Exile 2 - 1.2M views"), "TITLE_HAS_VIEW_COUNT");
   assert.equal(rumbleTitleProblem("32 views on Path of Exile 2"), "TITLE_HAS_VIEW_COUNT");
+});
+
+test("Rumble Long is allowed; a visible Rumble Short control is a recorded stop, not a guess", () => {
+  assert.equal(longControlProblem("short", false), null);
+  assert.equal(longControlProblem("short", true), null);
+  assert.equal(longControlProblem("long", false), null);
+  assert.equal(longControlProblem("long", true), "RUMBLE_LONG_CONTROL_DIFFERENCE");
 });
 
 test("YouTube uploadLimitExceeded is a known daily limit with a 24-hour next attempt", () => {
