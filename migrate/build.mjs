@@ -14,7 +14,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ORIGIN = (process.env.SITE_ORIGIN || "https://codered-dot.github.io/income-engine").replace(/\/+$/, "");
 const FILE = join(ROOT, "public/tools/index.html");
 const SENTENCE =
-  `The free checks read one public file or page in about two seconds; <a href="${ORIGIN}/blog/audit/">the $149 audit</a> runs all eleven checks on one site of up to ten pages, writes the <code>llms.txt</code> and the exact <code>robots.txt</code> lines for that site, and emails a scored PDF report with the raw values and the fixes in order within 24 hours of the site being reachable.`;
+  `The free checks read one public file or one page in about two seconds; <a href="${ORIGIN}/go/audit/">the $149 audit</a> runs all eleven checks on one site of up to ten pages, writes the <code>llms.txt</code> and the exact <code>robots.txt</code> lines for that site, and emails a scored PDF report with the raw values and the fixes in order within 24 hours of the site being reachable.`;
 
 let html = await readFile(FILE, "utf8");
 if (!html.includes(SENTENCE)) {
@@ -41,3 +41,21 @@ const start = await writeStartSite({
   rootDir: ROOT,
 });
 console.log(`start pages: en sitemap ${start.en ? "added" : "present"}, de sitemap ${start.de ? "added" : "present"}`);
+
+// The root sitemap must also list the German entry page and the hire section.
+const today = new Date().toISOString().slice(0, 10);
+async function addRootSitemap(sitePath) {
+  const file = join(ROOT, "public/sitemap.xml");
+  let xml = await readFile(file, "utf8");
+  if (xml.includes(`<loc>${ORIGIN}${sitePath}</loc>`)) return false;
+  if (!xml.includes("</urlset>")) return false;
+  const entry = `  <url>\n    <loc>${ORIGIN}${sitePath}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`;
+  xml = xml.replace("</urlset>", `${entry}\n</urlset>`);
+  await writeFile(file, xml);
+  return true;
+}
+const sitemapAdded = {
+  "/start/de/": await addRootSitemap("/start/de/"),
+  "/hire/": await addRootSitemap("/hire/"),
+};
+console.log(`root sitemap: /start/de/ ${sitemapAdded["/start/de/"] ? "added" : "present"}, /hire/ ${sitemapAdded["/hire/"] ? "added" : "present"}`);

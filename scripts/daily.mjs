@@ -178,6 +178,19 @@ function pageViewsFrom(byDate, path) {
   return total;
 }
 
+/** Visit events in the last `days` days ending on `date`, from the same inbox ledger. */
+function visitsInWindow(byDate, date, days = 14) {
+  const end = Date.parse(`${date}T00:00:00Z`);
+  const start = end - (days - 1) * 86400000;
+  let total = 0;
+  for (const [day, row] of Object.entries(byDate)) {
+    const t = Date.parse(`${day}T00:00:00Z`);
+    if (Number.isNaN(t) || t < start || t > end) continue;
+    for (const r of row.byPage.values()) total += r.visits;
+  }
+  return total;
+}
+
 const todayRows = ledger.byDate[DATE] || null;
 const todayDoc = buildCounters({ date: DATE, generatedAt, source: todayRows ? "inbox" : "none", rows: todayRows });
 const newest = [...Object.keys(ledger.byDate), DATE].sort().at(-1) || DATE;
@@ -194,7 +207,21 @@ for (const t of targets) {
   }
 }
 
-const trafficDoc = await traffic();
+let trafficDoc = await traffic();
+// The GitHub traffic API is not readable with the workflow's built-in token.
+// When first-party visit events exist, report those views instead of unavailable.
+if (trafficDoc.source === "unavailable") {
+  const inboxViews = visitsInWindow(ledger.byDate, DATE, 14);
+  if (inboxViews > 0) {
+    trafficDoc = {
+      views: inboxViews,
+      uniques: 0,
+      windowDays: 14,
+      source: "inbox",
+      note: "Counted from visit events in data/counters/inbox.jsonl over the last 14 days.",
+    };
+  }
+}
 
 const siteDoc = {
   version: VERSION,

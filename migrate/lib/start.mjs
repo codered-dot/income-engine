@@ -44,7 +44,7 @@ const COPY = {
     auditText:
       "Eleven checks on one site of up to ten pages, a score out of 100, and a PDF report with the raw values and fixes in order. A written <code>llms.txt</code>, the exact <code>robots.txt</code> lines and the report are emailed within 24 hours of the site being reachable. The re-check within 7 days is free.",
     auditCta: "See the audit order page — $149",
-    auditHref: "/blog/audit/",
+    auditHref: "/go/audit/",
     watchName: "Codered Watch",
     watchPrice: "$9",
     watchPer: "per month, Pro",
@@ -85,7 +85,7 @@ const COPY = {
     auditText:
       "Elf Prüfungen an einer Website mit bis zu zehn Seiten, eine Punktzahl von 100 und ein PDF-Bericht mit den Rohwerten und den Korrekturen in der Reihenfolge der Arbeit. Eine geschriebene <code>llms.txt</code>, die genauen <code>robots.txt</code>-Zeilen und der Bericht kommen per E-Mail innerhalb von 24 Stunden, sobald die Website erreichbar ist. Die Nachprüfung innerhalb von 7 Tagen ist kostenlos.",
     auditCta: "Zur Bestellseite des Audits — 149 US-Dollar",
-    auditHref: "/blog/audit/de/",
+    auditHref: "/go/audit/",
     watchName: "Codered Watch",
     watchPrice: "9 US-Dollar",
     watchPer: "pro Monat, Pro",

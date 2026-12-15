@@ -59,7 +59,7 @@ describe("workflow output shapes", () => {
     assert.equal(typeof d.counts.pages, "number");
     assert.equal(typeof d.traffic.views, "number");
     assert.equal(d.traffic.windowDays, 14);
-    assert.ok(["github-traffic", "unavailable"].includes(d.traffic.source));
+    assert.ok(["github-traffic", "unavailable", "inbox"].includes(d.traffic.source));
     for (const k of ["visits", "checks", "clicks"]) assert.equal(typeof d.counters[k], "number");
     assert.equal(typeof d.checks.count, "number");
   });
@@ -193,6 +193,8 @@ describe("the move kept the old URLs", () => {
         "hire.codered-engine.workers.dev",
         "audit-delivery.codered-engine.workers.dev",
       ]) {
+        // The tracked audit redirect intentionally sends readers to the live offer.
+        if (host === "hire.codered-engine.workers.dev" && (f === "/go/audit/index.html" || f === "/tools/go/audit/index.html")) continue;
         assert.ok(!text.includes(host), `${f} still mentions ${host}`);
       }
     }
