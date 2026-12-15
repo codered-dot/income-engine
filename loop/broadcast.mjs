@@ -23,6 +23,7 @@ import { existsSync } from "node:fs";
 import { readFile, stat, writeFile } from "node:fs/promises";
 import { basename, extname, join, resolve } from "node:path";
 import { PLATFORMS, platformsFrom } from "./browser/index.mjs";
+import { claimProblemForVideo } from "./browser/odysee.mjs";
 import { withPlatform, Stop } from "./browser/session.mjs";
 import { appendReceipt, titleProblem } from "./receipt.mjs";
 import { printReport, writeReport } from "./report.mjs";
@@ -287,7 +288,7 @@ async function main() {
     const rows = [];
     const knownIdsFor = () => (ledger.records || [])
       .filter((row) => row.platform === platform && row.ok)
-      .map((row) => row.id)
+      .flatMap((row) => (platform === "odysee" ? [row.id, row.url] : [row.id]))
       .filter(Boolean);
     const bare = (value) => {
       const text = String(value || "").trim();
@@ -364,11 +365,15 @@ async function main() {
       const started = Date.now();
       try {
         const out = mod.transport === "api"
-          ? await mod.upload({ video: { path: video.path, kind: video.kind, seconds: video.seconds, bytes: video.bytes }, meta, knownIds: knownIdsFor() })
-          : await withPlatform(platform, (page, ctx) => mod.upload({ page, video: { path: video.path, kind: video.kind, seconds: video.seconds, bytes: video.bytes }, meta, box: ctx.box, knownIds: knownIdsFor(), net: ctx.net, attempt: ctx.attempt }), { box: {} });
+          ? await mod.upload({ video: { path: video.path, kind: video.kind, seconds: video.seconds, bytes: video.bytes }, meta, knownIds: knownIdsFor(), episode: episodeId })
+          : await withPlatform(platform, (page, ctx) => mod.upload({ page, video: { path: video.path, kind: video.kind, seconds: video.seconds, bytes: video.bytes }, meta, box: ctx.box, knownIds: knownIdsFor(), net: ctx.net, attempt: ctx.attempt, episode: episodeId }), { box: {} });
         if (!out?.url) throw new Stop("NO_URL", `${platform} returned no address`);
         if (!String(out?.id || "").trim()) throw new Stop("NO_NEW_ID", `${platform} returned an address but no id; nothing was written to the ledger`);
         if (out.readBack !== true) throw new Stop("NO_READBACK", `${platform} returned a link without a same-run read-back; nothing was written to the ledger`);
+        if (platform === "odysee") {
+          const problem = claimProblemForVideo(video, { name: out.claimName, claimId: out.claimId, url: out.url });
+          if (problem) throw new Stop("CLAIM_NAME_MISMATCH", `odysee: ${problem}; nothing was written to the ledger`);
+        }
         // An id the ledger already holds is NEVER a new link.
         const returnedId = bare(out.id);
         const returnedUrl = bare(out.url);
@@ -392,6 +397,8 @@ async function main() {
           sha256: video.sha256, platform, item: `${episodeId}-${video.kind}`, kind: video.kind,
           id: out.id, url: out.url, at, ok: true, dryRun: false, readBack: true,
           duration: Number(video.seconds.toFixed(2)),
+          ...(out.claimSource ? { claimSource: out.claimSource } : {}),
+          ...(out.claimName ? { claimName: out.claimName } : {}),
         };
         try {
           appendCreatedRecord(ledger, row);
@@ -406,6 +413,7 @@ async function main() {
         }).catch(() => {});
         rows.push({
           platform, kind: video.kind, ok: true, url: out.url, id: out.id, state: out.state || "published",
+          claimSource: out.claimSource || null, claimName: out.claimName || null,
           seconds: Math.round((Date.now() - started) / 1000), evidence: out.evidence || null,
           attempts: out.attempts || 1, thumb: out.thumb || null, readBack: true,
         });
