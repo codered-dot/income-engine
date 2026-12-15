@@ -368,7 +368,8 @@ async function main() {
       );
     }
     if (platform === "dailymotion") {
-      dmChoice = chooseDailymotionVideo(videos, ledger, Date.now());
+      const dmVideos = videos.filter((video) => !skip.has(`dailymotion:${video.kind}`));
+      dmChoice = chooseDailymotionVideo(dmVideos, ledger, Date.now());
       dmState = dmChoice.state;
       dmChosen = dmChoice.chosen;
       if (dmChoice.preferred) warnings.push(`DAILYMOTION_ALTERNATION ${dmChoice.reason}`);
