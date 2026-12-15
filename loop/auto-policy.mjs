@@ -74,13 +74,12 @@ export function chooseDailymotionVideo(videos, ledger, now = Date.now()) {
   const lastKind = state.last?.kind;
   const preferred = lastKind === "short" ? "long" : lastKind === "long" ? "short" : "short";
   const chosen = eligible.find((video) => video.kind === preferred) || eligible[0];
-  return {
-    blocked: false,
-    state,
-    chosen,
-    preferred,
-    reason: lastKind ? `the last upload was the ${lastKind}, so the ${preferred} goes first` : "the first file is the Short",
-  };
+  const reason = lastKind
+    ? `the last upload was the ${lastKind}, so the ${preferred} goes first`
+    : chosen.kind === preferred
+      ? "the first file is the Short"
+      : `the ${preferred} is not eligible, so the ${chosen.kind} goes first`;
+  return { blocked: false, state, chosen, preferred, reason };
 }
 
 export function retryKey(episode, platform, kind) {
