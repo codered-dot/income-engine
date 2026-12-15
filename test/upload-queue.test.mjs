@@ -38,7 +38,7 @@ const HASH_LONG = "b".repeat(64);
 const VALORANT = "clip-2026-12-15-valorant";
 const GTA = "clip-2026-12-15-grand-theft-auto-v";
 const NOW = Date.parse("2026-12-15T18:02:43.000Z");
-const NEXT_RUN = "2026-12-15T18:23:00.000Z";
+const NEXT_RUN = "2026-12-15T18:11:00.000Z";
 
 function tempRoot() {
   return mkdtempSync(join(tmpdir(), "upload-queue-"));
@@ -437,15 +437,15 @@ test("queue plan for both waiting episodes uses the live limits and shows exact 
       assert.equal(yt.reason, "YOUTUBE_DAILY_UPLOAD_LIMIT");
       assert.equal(yt.action, "wait");
       assert.equal(yt.earliestAllowedUtc, "2026-12-16T03:53:57.923Z");
-      assert.equal(yt.fireAtUtc, "2026-12-16T06:23:00.000Z");
-      assert.match(yt.fireAtBerlin, /^2026-12-16 07:23:00 CET$/);
+      assert.equal(yt.fireAtUtc, "2026-12-16T04:11:00.000Z");
+      assert.match(yt.fireAtBerlin, /^2026-12-16 05:11:00 CET$/);
 
       const thumb = row(episode, "youtube", kind, "thumbnail");
       assert.equal(thumb.state, "withheld");
       assert.equal(thumb.reason, "YOUTUBE_THUMBNAIL_403");
       assert.equal(thumb.earliestAllowedUtc, "2026-12-16T00:42:00.000Z");
       assert.equal(thumb.action, "wait_video");
-      assert.equal(thumb.fireAtUtc, "2026-12-16T06:23:00.000Z", "thumbnail cannot fire before its video uploads");
+      assert.equal(thumb.fireAtUtc, "2026-12-16T04:11:00.000Z", "thumbnail cannot fire before its video uploads");
 
       for (const platform of ["rumble", "tiktok", "odysee"]) {
         const item = row(episode, platform, kind);
@@ -464,7 +464,7 @@ test("queue plan for both waiting episodes uses the live limits and shows exact 
   assert.equal(dmSecond.state, "withheld");
   assert.equal(dmSecond.reason, "DAILYMOTION_ONE_FILE_PER_DAY");
   assert.equal(dmSecond.projected, true);
-  assert.equal(dmSecond.fireAtUtc, "2026-12-17T00:23:00.000Z", "24 h after the first upload, on the next loop run");
+  assert.equal(dmSecond.fireAtUtc, "2026-12-16T18:41:00.000Z", "24 h after the first upload, on the next loop run");
   for (const item of [row(GTA, "dailymotion", "short"), row(GTA, "dailymotion", "long")]) {
     assert.equal(item.state, "withheld");
     assert.equal(item.reason, "DAILYMOTION_ONE_FILE_PER_DAY");
@@ -478,11 +478,11 @@ test("queue plan for both waiting episodes uses the live limits and shows exact 
   assert.equal(JSON.stringify(queue.items[queueKey(GTA, "dailymotion", "short")]), before);
 });
 
-test("the next loop run follows cron minute 23 every 6 hours UTC", () => {
-  assert.equal(nextLoopRunUtc(Date.parse("2026-12-15T18:02:43.000Z")), "2026-12-15T18:23:00.000Z");
-  assert.equal(nextLoopRunUtc(Date.parse("2026-12-15T18:23:00.000Z")), "2026-12-16T00:23:00.000Z");
-  assert.equal(nextLoopRunUtc(Date.parse("2026-12-16T00:42:00.000Z")), "2026-12-16T06:23:00.000Z");
-  assert.equal(nextLoopRunUtc(Date.parse("2026-12-16T03:53:57.923Z")), "2026-12-16T06:23:00.000Z");
+test("the next loop run follows cron minutes 11 and 41 every hour UTC", () => {
+  assert.equal(nextLoopRunUtc(Date.parse("2026-12-15T18:02:43.000Z")), "2026-12-15T18:11:00.000Z");
+  assert.equal(nextLoopRunUtc(Date.parse("2026-12-15T18:11:00.000Z")), "2026-12-15T18:41:00.000Z");
+  assert.equal(nextLoopRunUtc(Date.parse("2026-12-16T00:42:00.000Z")), "2026-12-16T01:11:00.000Z");
+  assert.equal(nextLoopRunUtc(Date.parse("2026-12-16T03:53:57.923Z")), "2026-12-16T04:11:00.000Z");
 });
 
 test("queueHasActionableVideoWork is false while every item is future-withheld or done", () => {

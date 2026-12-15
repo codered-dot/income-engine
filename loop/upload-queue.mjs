@@ -401,17 +401,19 @@ export function queueHasActionableVideoWork(queue, episode, { now = Date.now() }
   return false;
 }
 
-/** Next scheduled auto loop run (cron minute 23 every 6 hours UTC) strictly after now. */
+/** Next scheduled auto loop run (minutes 11 and 41 every hour UTC) strictly after now. */
 export function nextLoopRunUtc(now = Date.now()) {
   const nowMs = now instanceof Date ? now.getTime() : Number(now);
   const date = new Date(Number.isFinite(nowMs) ? nowMs : Date.now());
-  for (let dayOffset = 0; dayOffset <= 2; dayOffset += 1) {
-    for (const hour of [0, 6, 12, 18]) {
-      const candidate = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + dayOffset, hour, 23, 0, 0);
-      if (candidate > nowMs) return new Date(candidate).toISOString();
+  for (let dayOffset = 0; dayOffset <= 1; dayOffset += 1) {
+    for (let hour = 0; hour < 24; hour += 1) {
+      for (const minute of [11, 41]) {
+        const candidate = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + dayOffset, hour, minute, 0, 0);
+        if (candidate > nowMs) return new Date(candidate).toISOString();
+      }
     }
   }
-  return new Date(nowMs + 6 * 60 * 60 * 1000).toISOString();
+  return new Date(nowMs + 30 * 60 * 1000).toISOString();
 }
 
 function itemFire(item, { now, runAt, queue, episodeOrder }) {

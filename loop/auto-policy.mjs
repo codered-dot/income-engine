@@ -253,6 +253,40 @@ export function episodeHasActionableWork({
   return false;
 }
 
+/**
+ * What the upload queue can really attempt now for one episode. Returns
+ * hasQueue=false for an episode without queue records (legacy path: all).
+ * A withheld, capped, human or uploaded row is skipped so a run does no work
+ * it cannot finish.
+ */
+export function dueBroadcastFilter(queue, episode, { now = Date.now(), skip = [] } = {}) {
+  const items = Object.values(queue?.items || {}).filter((item) => item.episode === episode && item.scope === "video");
+  if (!items.length) return { hasQueue: false, platforms: null, kinds: null, due: [] };
+  const skipSet = new Set(skip);
+  const due = [];
+  for (const item of items) {
+    if (item.state === "uploaded" || item.state === "uploading" || item.needsHuman) continue;
+    if (skipSet.has(`${item.platform}:${item.kind}`)) continue;
+    if (item.state === "withheld") {
+      const earliest = Date.parse(item.earliestAllowedUtc || "");
+      if (Number.isFinite(earliest) && earliest > now) continue;
+      if (item.reason === "DAILYMOTION_ONE_FILE_PER_DAY" && item.waitingFor) {
+        const prior = queue.items[item.waitingFor];
+        if (prior?.state !== "uploaded") continue;
+        const priorAt = Date.parse(prior.uploadedAt || "");
+        if (!Number.isFinite(priorAt) || priorAt + DAILYMOTION_WINDOW_MS > now) continue;
+      }
+    }
+    due.push(item);
+  }
+  return {
+    hasQueue: true,
+    platforms: [...new Set(due.map((item) => item.platform))],
+    kinds: [...new Set(due.map((item) => item.kind))],
+    due: due.map((item) => `${item.episode}|${item.platform}|${item.kind}`),
+  };
+}
+
 /** The `platform:kind` pairs the next broadcast must not touch. */
 export function skipListForEpisode(state, episode) {
   const out = [];

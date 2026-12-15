@@ -19,6 +19,7 @@ import {
   acquireLock,
   chooseDailymotionVideo,
   dailymotionUploadState,
+  dueBroadcastFilter,
   episodeHasActionableWork,
   latestReportRows,
   orderPoolsByQueue,
@@ -320,6 +321,32 @@ test("a pending Dailymotion file does not hold the queue while its window is clo
       : row),
   };
   assert.equal(episodeHasActionableWork({ episode: "ep", videos, ledger: open, latestRows, platforms: ALL_PLATFORMS, now: NOW }), true);
+});
+
+test("the due filter skips withheld, uploaded and capped work instead of touching it", () => {
+  const episode = "clip-2026-12-15-valorant";
+  const item = (platform, kind, extra = {}) => ({ episode, platform, kind, scope: "video", state: "pending", ...extra });
+  const queue = {
+    items: {
+      [`${episode}|youtube|short`]: item("youtube", "short", { state: "withheld", reason: "YOUTUBE_DAILY_UPLOAD_LIMIT", earliestAllowedUtc: new Date(NOW + DAY).toISOString() }),
+      [`${episode}|rumble|short`]: item("rumble", "short"),
+      [`${episode}|tiktok|short`]: item("tiktok", "short", { state: "uploaded", url: "https://www.tiktok.com/@coderedengine/video/1" }),
+      [`${episode}|dailymotion|short`]: item("dailymotion", "short"),
+      [`${episode}|dailymotion|long`]: item("dailymotion", "long", { state: "withheld", reason: "DAILYMOTION_ONE_FILE_PER_DAY", waitingFor: `${episode}|dailymotion|short` }),
+      [`${episode}|odysee|short`]: item("odysee", "short", { needsHuman: true }),
+    },
+  };
+  const filter = dueBroadcastFilter(queue, episode, { now: NOW });
+  assert.equal(filter.hasQueue, true);
+  assert.deepEqual(filter.platforms.sort(), ["dailymotion", "rumble"]);
+  assert.deepEqual(filter.kinds, ["short"]);
+  assert.equal(filter.due.includes(`${episode}|dailymotion|long`), false);
+
+  // Every row is done or waiting: the run skips the publisher completely.
+  const idle = { items: { [`${episode}|rumble|short`]: item("rumble", "short", { state: "withheld", reason: "RETRY_CAP", earliestAllowedUtc: new Date(NOW + DAY).toISOString() }) } };
+  const none = dueBroadcastFilter(idle, episode, { now: NOW });
+  assert.equal(none.hasQueue, true);
+  assert.deepEqual(none.due, []);
 });
 
 test("the lock refuses a second run and takes over only a stale lock", () => {

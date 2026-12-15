@@ -24,9 +24,10 @@ import { ORDER } from "./browser/index.mjs";
 import { pickVideos, walk } from "./episode.mjs";
 import { recordRefused, selectEpisode } from "./episode-select.mjs";
 import { buildPoolFromQueue } from "./pool.mjs";
-import { processDueThumbnails } from "./upload-queue.mjs";
+import { processDueThumbnails, readUploadQueue } from "./upload-queue.mjs";
 import {
   acquireLock,
+  dueBroadcastFilter,
   latestReportRows,
   orderPoolsByQueue,
   releaseLock,
@@ -316,14 +317,44 @@ async function main() {
     for (let attempt = 0; attempt < 5 && episode; attempt += 1) {
       tried.push(episode);
       skip = skipListForEpisode(retryState, episode);
+      // Skip work this run cannot do: only platforms and kinds whose queue
+      // item is really due now are passed to the publisher.
+      const due = dueBroadcastFilter(await readUploadQueue(ROOT), episode, { now: Date.now(), skip });
+      if (due.hasQueue && !due.due.length) {
+        const skippedReport = {
+          at: new Date().toISOString(),
+          episode,
+          source,
+          render,
+          skip,
+          tried,
+          thumbnailRetries,
+          broadcastExit: 0,
+          skipped: "NO_DUE_WORK",
+          broadcast: null,
+          rows: [{
+            platform: "all",
+            kind: "all",
+            ok: false,
+            skipped: "NOT_DUE",
+            reason: "NO_DUE_WORK",
+            detail: "upload queue has no item due for this episode now; nothing was uploaded",
+          }],
+          links: [],
+        };
+        const path = await writeAutoReport(skippedReport);
+        console.log(`AUTO_SKIP ${episode}: no queue item is due now; nothing uploaded`);
+        console.log(`report: ${path}`);
+        return 0;
+      }
       const broadcastArgs = [
         "loop/broadcast.mjs",
         "--episode",
         `stream/episodes/${episode}`,
         "--platforms",
-        "all",
+        due.platforms?.length ? due.platforms.join(",") : "all",
         "--kinds",
-        "short,long",
+        due.kinds?.length ? due.kinds.join(",") : "short,long",
       ];
       if (skip.length) broadcastArgs.push("--skip", skip.join(","));
       if (args.dryRun) broadcastArgs.push("--dry-run");
