@@ -20,7 +20,7 @@
  * the page showed and the fields it really has.
  */
 import { existsSync } from "node:fs";
-import { readFile, stat, writeFile } from "node:fs/promises";
+import { readFile, stat, unlink, writeFile } from "node:fs/promises";
 import { basename, extname, join, resolve } from "node:path";
 import { PLATFORMS, platformsFrom } from "./browser/index.mjs";
 import { claimProblemForVideo } from "./browser/odysee.mjs";
@@ -42,6 +42,7 @@ const THUMB_LOG = join(ROOT, "loop/youtube-thumb-refusal.json");
 const YOUTUBE_LIMIT = join(ROOT, "loop/youtube-upload-limit.json");
 
 const YOUTUBE_LIMIT_WINDOW_MS = 24 * 60 * 60 * 1000;
+const YOUTUBE_THUMBNAIL_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Turn Dailymotion's quota answer into a known-limit object. The exact text read
@@ -133,6 +134,49 @@ export function youtubeUploadLimit(err, now = Date.now()) {
   };
 }
 
+/**
+ * Turn YouTube's 403 custom-thumbnail refusal into a known-limit entry. The
+ * channel needs verification; the review usually takes 24 hours. The video is
+ * still uploaded and YouTube uses its bright first frame in the meantime.
+ */
+export function youtubeThumbnailLimitFromRefusal(thumb, { item = null, now = Date.now(), detail = null } = {}) {
+  if (!(thumb && thumb.state === "refused" && Number(thumb.status) === 403)) return null;
+  const nowMs = now instanceof Date ? now.getTime() : Number(now);
+  const atMs = Number.isFinite(nowMs) ? nowMs : Date.now();
+  const nextMs = atMs + YOUTUBE_THUMBNAIL_WINDOW_MS;
+  return {
+    code: "YOUTUBE_THUMBNAIL_403",
+    text: detail || thumb.detail || "The authenticated user doesn't have permissions to upload and set custom video thumbnails.",
+    at: new Date(atMs).toISOString(),
+    item,
+    status: 403,
+    knownLimit: true,
+    source: "YouTube Data API thumbnails.set (channel verification is required for custom thumbnails)",
+    nextAllowedUtc: new Date(nextMs).toISOString(),
+    nextAllowedBerlin: berlinTime(nextMs),
+  };
+}
+
+/** Return the saved custom-thumbnail limit while its wait (usually 24 h) is open. */
+export function youtubeThumbnailLimitActive(saved, now = Date.now()) {
+  if (!saved || typeof saved !== "object") return null;
+  if (saved.code && saved.code !== "YOUTUBE_THUMBNAIL_403") return null;
+  if (saved.status != null && Number(saved.status) !== 403) return null;
+  const savedNext = Date.parse(saved.nextAllowedUtc || "");
+  const savedAt = Date.parse(saved.at || "");
+  const nextMs = Number.isFinite(savedNext) ? savedNext : Number.isFinite(savedAt) ? savedAt + YOUTUBE_THUMBNAIL_WINDOW_MS : NaN;
+  const nowMs = now instanceof Date ? now.getTime() : Number(now);
+  if (!Number.isFinite(nextMs) || !Number.isFinite(nowMs) || nowMs >= nextMs) return null;
+  return {
+    ...saved,
+    code: "YOUTUBE_THUMBNAIL_403",
+    status: 403,
+    knownLimit: true,
+    nextAllowedUtc: new Date(nextMs).toISOString(),
+    nextAllowedBerlin: saved.nextAllowedBerlin || berlinTime(nextMs),
+  };
+}
+
 /** Return the saved YouTube limit when its 24-hour wait has not passed yet. */
 export function youtubeLimitActive(saved, now = Date.now()) {
   const nowMs = now instanceof Date ? now.getTime() : Number(now);
@@ -192,6 +236,7 @@ async function main() {
   ledger.records = ledger.records || [];
   let ytState = await readJson(YOUTUBE_LIMIT, { updatedAt: null, limits: {} });
   if (!ytState || typeof ytState !== "object") ytState = { updatedAt: null, limits: {} };
+  let ytThumbState = await readJson(THUMB_LOG, null);
   const ledgerNotes = [];
   if (cleaned.dropped.length) {
     ledger.updatedAt = new Date().toISOString();
@@ -329,11 +374,12 @@ async function main() {
     }
   }
 
-  // A refusal that has already happened stays in every report, and is never retried.
-  const thumbRefusal = await readJson(THUMB_LOG, null);
-  if (thumbRefusal) {
+  // A refusal that has already happened is a known limit: no API call until
+  // the review window ends; the bright first frame covers the video meanwhile.
+  const activeThumbLimit = youtubeThumbnailLimitActive(ytThumbState, Date.now());
+  if (activeThumbLimit) {
     warnings.push(
-      `YOUTUBE_THUMBNAIL_${thumbRefusal.status || "REFUSED"} (${thumbRefusal.at || "logged"}): ${String(thumbRefusal.detail || "").slice(0, 160)}. The channel needs verification for custom thumbnails. Not retried.`,
+      `YOUTUBE_THUMBNAIL_403 active until ${activeThumbLimit.nextAllowedUtc} (${activeThumbLimit.nextAllowedBerlin} Berlin): custom thumbnails are not attempted until then; the bright first frame is used meanwhile. Verification review.`,
     );
   }
 
@@ -431,6 +477,19 @@ async function main() {
     let dmChoice = null;
     let dmChosen = null;
     let ytLimit = platform === "youtube" ? youtubeLimitActive(ytState, Date.now()) : null;
+    let ytThumbLimit = platform === "youtube" ? youtubeThumbnailLimitActive(ytThumbState, Date.now()) : null;
+    const thumbnailLimitRow = (video, limit) => ({
+      platform: "youtube",
+      kind: video.kind,
+      scope: "thumbnail",
+      ok: false,
+      skipped: "PLATFORM_LIMIT",
+      state: "PLATFORM_LIMIT",
+      reason: "YOUTUBE_THUMBNAIL_403",
+      detail: `custom thumbnail was not set: YouTube needs channel verification for custom thumbnails (review usually 24 h). The bright first frame covers the video meanwhile. No retry until ${limit.nextAllowedBerlin || limit.nextAllowedUtc} Berlin (${limit.nextAllowedUtc} UTC).`,
+      platformLimit: limit,
+      nextAction: `retry the custom thumbnail from the next run after ${limit.nextAllowedUtc}; the bright first frame covers the video until then`,
+    });
     if (ytLimit) {
       warnings.push(
         `YOUTUBE_DAILY_UPLOAD_LIMIT active until ${ytLimit.nextAllowedBerlin || ytLimit.nextAllowedUtc} Berlin (${ytLimit.nextAllowedUtc} UTC): YouTube files are skipped without an API call until then.`,
@@ -507,8 +566,10 @@ async function main() {
         );
         continue;
       }
+      const thumbBlocked = platform === "youtube" && Boolean(ytThumbLimit);
       if (args.dryRun) {
         rows.push({ platform, kind: video.kind, ok: true, skipped: "DRY_RUN" });
+        if (thumbBlocked) rows.push(thumbnailLimitRow(video, ytThumbLimit));
         continue;
       }
       const pmeta = platformMeta?.platforms?.[platform]?.[video.kind] || null;
@@ -521,7 +582,7 @@ async function main() {
         query: video.meta.query || gameName || video.title,
         evidence: video.meta.evidence || rawSeo.trend?.evidence_url || "https://www.twitch.tv/directory",
         category: video.meta.category || "Gaming",
-        thumbnail: thumbPath,
+        thumbnail: thumbBlocked ? null : thumbPath,
       };
       const started = Date.now();
       try {
@@ -550,8 +611,45 @@ async function main() {
           });
           continue;
         }
-        if (out.thumb && out.thumb.state === "refused") {
-          warnings.push(`YOUTUBE_THUMBNAIL_${out.thumb.status || "REFUSED"}: ${String(out.thumb.detail || "").slice(0, 200)}. Not retried.`);
+        let thumbForRow = out.thumb || null;
+        let thumbnailLimitForRow = null;
+        if (platform === "youtube") {
+          if (out.thumb && out.thumb.state === "refused" && Number(out.thumb.status) === 403) {
+            const limit = youtubeThumbnailLimitFromRefusal(out.thumb, { item: `${episodeId}-${video.kind}`, now: Date.now() });
+            ytThumbLimit = limit;
+            ytThumbState = limit;
+            thumbnailLimitForRow = limit;
+            try {
+              await writeFile(THUMB_LOG, `${JSON.stringify(limit, null, 2)}\n`);
+            } catch (writeErr) {
+              warnings.push(`YOUTUBE_THUMBNAIL_LIMIT_STATE_NOT_SAVED: ${String(writeErr?.message || writeErr).slice(0, 200)}`);
+            }
+            thumbForRow = {
+              ...out.thumb,
+              code: "YOUTUBE_THUMBNAIL_403",
+              knownLimit: true,
+              nextAllowedUtc: limit.nextAllowedUtc,
+              nextAllowedBerlin: limit.nextAllowedBerlin,
+            };
+            warnings.push(`YOUTUBE_THUMBNAIL_403: ${String(out.thumb.detail || "custom thumbnails need channel verification").slice(0, 200)}. Known limit; not retried until ${limit.nextAllowedUtc} after the verification review. The bright first frame is used meanwhile.`);
+          } else if (out.thumb && out.thumb.state === "set") {
+            if (ytThumbState) {
+              ytThumbState = null;
+              await unlink(THUMB_LOG).catch(() => {});
+            }
+            ytThumbLimit = null;
+          } else if (out.thumb && out.thumb.state === "refused") {
+            warnings.push(`YOUTUBE_THUMBNAIL_${out.thumb.status || "REFUSED"}: ${String(out.thumb.detail || "").slice(0, 200)}. The bright first frame is used meanwhile.`);
+          } else if (thumbBlocked) {
+            thumbnailLimitForRow = ytThumbLimit;
+            thumbForRow = {
+              state: "skipped",
+              code: "YOUTUBE_THUMBNAIL_403",
+              knownLimit: true,
+              nextAllowedUtc: ytThumbLimit.nextAllowedUtc,
+              nextAllowedBerlin: ytThumbLimit.nextAllowedBerlin,
+            };
+          }
         }
         const at = new Date().toISOString();
         const row = {
@@ -578,8 +676,9 @@ async function main() {
           platform, kind: video.kind, ok: true, url: out.url, id: out.id, title: out.title || video.title, state: out.state || "published",
           claimSource: out.claimSource || null, claimName: out.claimName || null, claimQuery: out.claimQuery || null,
           seconds: Math.round((Date.now() - started) / 1000), evidence: out.evidence || null,
-          attempts: out.attempts || 1, thumb: out.thumb || null, readBack: true,
+          attempts: out.attempts || 1, thumb: thumbForRow, readBack: true,
         });
+        if (platform === "youtube" && thumbnailLimitForRow) rows.push(thumbnailLimitRow(video, thumbnailLimitForRow));
       } catch (err) {
         const picture = err?.scene || null;
         const network = err?.network || picture?.network || null;
