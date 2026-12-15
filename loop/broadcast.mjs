@@ -501,6 +501,7 @@ async function main() {
           duration: Number(video.seconds.toFixed(2)),
           ...(out.claimSource ? { claimSource: out.claimSource } : {}),
           ...(out.claimName ? { claimName: out.claimName } : {}),
+          ...(out.claimQuery ? { claimQuery: out.claimQuery } : {}),
         };
         try {
           appendCreatedRecord(ledger, row);
@@ -515,7 +516,7 @@ async function main() {
         }).catch(() => {});
         rows.push({
           platform, kind: video.kind, ok: true, url: out.url, id: out.id, title: out.title || video.title, state: out.state || "published",
-          claimSource: out.claimSource || null, claimName: out.claimName || null,
+          claimSource: out.claimSource || null, claimName: out.claimName || null, claimQuery: out.claimQuery || null,
           seconds: Math.round((Date.now() - started) / 1000), evidence: out.evidence || null,
           attempts: out.attempts || 1, thumb: out.thumb || null, readBack: true,
         });
