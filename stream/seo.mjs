@@ -10,7 +10,9 @@
  *     the real numbers (Twitch viewers, Steam rank and the date read), then one
  *     plain credits line that names the streamers as text only. No CHAPTERS
  *     list, no timestamps, no per-clip view counts, no per-clip URL list: every
- *     licence and attribution fact lives in credits.txt.
+ *     licence and attribution fact lives in credits.txt. The description ends
+ *     with one plain line for our own entry page (START_LINE), with no tracking
+ *     parameter and no promise.
  *   - Nothing in title, description or tags may claim captions, subtitles,
  *     narration, voice-over or music, and nothing may state a view count.
  *
@@ -19,6 +21,9 @@
  */
 
 export const TITLE_MAX = 70;
+
+/** One plain line at the end of every future description. No tracking, no promise. */
+export const START_LINE = "Start here: https://codered-dot.github.io/income-engine/start/ (German: https://codered-dot.github.io/income-engine/start/de/)";
 
 // Printable ASCII on one line (title, tags) and printable ASCII text where a
 // line break is allowed (description).
@@ -70,7 +75,7 @@ export function buildDescription({ game, viewers, steam, checkedAt, clips }) {
     : "named in credits.txt";
   const creditsLine = `Clips: ${(clips ?? []).length} Twitch highlights posted in the last 24 hours, used as credited highlights; every creator keeps the rights to their clip. Streamers: ${names}. Clip pages and full attribution: credits.txt. Raw gameplay only, and the sound is each clip's own game audio.`;
 
-  return `${trendLine}\n\n${creditsLine}`;
+  return `${trendLine}\n\n${creditsLine}\n\n${START_LINE}`;
 }
 
 export function buildTags({ game }) {
@@ -124,6 +129,7 @@ export function checkSeoMeta(seo) {
   if (CHAPTERS.test(description) || TIME_STAMP_LINE.test(description)) failures.push("description has a CHAPTERS block or timestamp lines");
   if (/\/clip\//i.test(description)) failures.push("description lists per-clip URLs");
   if (!/https?:\/\//.test(description)) failures.push("description has no evidence URL");
+  if (!description.trimEnd().endsWith(START_LINE)) failures.push("description does not end with the entry-page line");
   if (game && !description.toLowerCase().includes(game)) failures.push("description does not name the game");
   if (!/\bviewers\b/i.test(description)) failures.push("description has no Twitch viewer number");
   if (/\bsteam\b/i.test(description) && !/\brank \d+\b/i.test(description)) failures.push("description mentions Steam but no rank");

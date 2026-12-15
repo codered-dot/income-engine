@@ -20,6 +20,7 @@ import { execFileSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { START_LINE } from "../stream/seo.mjs";
 
 const UA = "CodeRedEngine/1.0 (https://github.com/codered-dot/income-engine; codered-dot) node-fetch";
 
@@ -286,7 +287,7 @@ const creditBlock = [
 ].join("\n");
 
 const lead = leadSentences[0] || extract.slice(0, 240);
-const description = `${lead}\n${creditBlock}\n\n#${slug.replace(/-/g, " ")} #documentary #explainer`;
+const description = `${lead}\n${creditBlock}\n\n#${slug.replace(/-/g, " ")} #documentary #explainer\n\n${START_LINE}`;
 
 const baseScript = {
   id: episodeId,
