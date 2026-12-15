@@ -8,10 +8,12 @@ name: auto publish loop
 # The lock is loop/auto.lock (O_EXCL, six-hour stale takeover) and the workflow
 # also has a concurrency group. Two runs can never upload the same file twice.
 #
-# Dailymotion takes one file per 24 hours. The other file is PENDING, not failed,
-# and the next window takes it first. YouTube reads loop/youtube-upload-limit.json
-# and skips with a known-limit row until its next allowed time. A real failure is
-# retried once on the next run; two runs is the cap.
+# Dailymotion takes one file per 24 hours. The other file is withheld in
+# loop/upload-queue.json and the next window takes it first. YouTube reads
+# loop/youtube-upload-limit.json and the durable queue; a platform limit is
+# withheld with a wake-up time, never a lost link. YouTube custom thumbnails
+# wait in the same queue for the 403 window and are verified by API read-back.
+# A real failure is retried once on the next run; two runs is the cap.
 #
 # The first scheduled run after this file reaches main is the switch. A manual
 # run is only for a first proof or a recovery.
@@ -59,7 +61,7 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: install ffmpeg for thumbnails, first-frame check and render
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qp ffmpeg
 
       - name: run the automatic loop
         id: run
@@ -135,7 +137,7 @@ jobs:
         run: |
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/reports \
+          git add loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/upload-queue.json loop/reports \
             loop/shots loop/youtube-upload-limit.json loop/youtube-thumb-refusal.json 2>/dev/null || true
           git add loop/last-auto.json loop/retry-state.json footage stream/episodes stream/subjects.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "auto: $(date -u +%FT%TZ)"
@@ -153,6 +155,7 @@ jobs:
             loop/reports
             loop/shots
             loop/youtube-upload-limit.json
+            loop/upload-queue.json
           if-no-files-found: warn
           retention-days: 30
 
