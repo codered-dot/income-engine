@@ -1,12 +1,13 @@
 /**
  * Dailymotion, end to end, against a local fixture.
  *
- * The real partner area answers with its sign-in page until DAILYMOTION_COOKIES
- * is refreshed. This test puts the same shape on a local server: an upload
- * address that redirects to sign-in, a sign-in page with the page's own
- * "Continue" button, an upload page with a hidden file input, a title box and a
- * Save button that really submits, and a video page at the end. The module must
- * walk all of it and return the video address.
+ * The real partner area lives at /partner/<id>/media/video and carries a
+ * "Video hinzufügen" button; /partner/<id>/upload answers 404. This test puts
+ * that shape on a local server: a media page with one junk draft named "short"
+ * and a delete menu, the "Video hinzufügen" button, an upload form with a
+ * hidden file input and a Save button that really submits, and a video page at
+ * the end. The module must remove the draft, walk the form and return the video
+ * address.
  *
  * Run with PW_NO_BROWSER=1 on a machine without the Chromium system libraries.
  */
@@ -16,6 +17,21 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:http";
+
+const MEDIA_PAGE = `<!doctype html><html><body>
+<h1>Media</h1>
+<table>
+  <tr id="draft"><td>short</td><td>0:27</td><td><button aria-label="More options" id="more">...</button></td></tr>
+  <tr><td>Cheetah vs Leopard</td><td>4:12</td><td></td></tr>
+</table>
+<div id="menu" style="display:none"><button id="del">Löschen</button></div>
+<button id="add">Video hinzufügen</button>
+<script>
+  document.getElementById('more').onclick = () => { document.getElementById('menu').style.display = 'block'; };
+  document.getElementById('del').onclick = () => { fetch('/delete', { method: 'POST' }).then(() => document.getElementById('draft').remove()); };
+  document.getElementById('add').onclick = () => { location.href = '/partner/x6vvqeu/media/video/upload'; };
+</script>
+</body></html>`;
 
 const UPLOAD_PAGE = `<!doctype html><html><body>
 <h1>Upload</h1>
@@ -28,30 +44,18 @@ const UPLOAD_PAGE = `<!doctype html><html><body>
 </form>
 </body></html>`;
 
-const SIGN_IN = `<!doctype html><html><body>
-<h1>Dailymotion Studio</h1>
-<p>No Dailymotion account yet? Sign up</p>
-<button id="go">Continue</button>
-<script>document.getElementById('go').onclick = () => { location.href = '/partner/upload'; };</script>
-</body></html>`;
-
 let server;
 let base;
 const posts = [];
 
 before(async () => {
   server = createServer((req, res) => {
-    if (req.method === "GET" && (req.url === "/upload" || req.url === "/partner")) {
-      res.writeHead(302, { location: "/dm/partner/sign-in?urlback=/partner/upload" });
-      res.end();
-      return;
-    }
-    if (req.method === "GET" && req.url.startsWith("/dm/partner/sign-in")) {
+    if (req.method === "GET" && req.url === "/partner/x6vvqeu/media/video") {
       res.writeHead(200, { "content-type": "text/html" });
-      res.end(SIGN_IN);
+      res.end(MEDIA_PAGE);
       return;
     }
-    if (req.method === "GET" && req.url === "/partner/upload") {
+    if (req.method === "GET" && req.url === "/partner/x6vvqeu/media/video/upload") {
       res.writeHead(200, { "content-type": "text/html" });
       res.end(UPLOAD_PAGE);
       return;
@@ -65,7 +69,12 @@ before(async () => {
     req.on("data", (chunk) => chunks.push(chunk));
     req.on("end", () => {
       posts.push({ url: req.url, bytes: Buffer.concat(chunks).length });
-      res.writeHead(303, { location: "/video/abc123-test-clip" });
+      if (req.url === "/delete") {
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end("{}");
+        return;
+      }
+      res.writeHead(303, { location: "/video/abc123testclip" });
       res.end();
     });
   });
@@ -75,7 +84,7 @@ before(async () => {
 
 after(() => server.close());
 
-test("dailymotion walks sign-in, upload, facts and save, and returns the video address", { skip: process.env.PW_NO_BROWSER === "1" && "no browser on this machine", timeout: 240_000 }, async () => {
+test("dailymotion removes the draft, walks the media page and returns the video address", { skip: process.env.PW_NO_BROWSER === "1" && "no browser on this machine", timeout: 240_000 }, async () => {
   process.env.DAILYMOTION_COOKIES = JSON.stringify([
     { name: "sid", value: "test", domain: "127.0.0.1", path: "/", expires: -1, httpOnly: true, secure: false, sameSite: "Lax" },
   ]);
@@ -94,7 +103,9 @@ test("dailymotion walks sign-in, upload, facts and save, and returns the video a
   );
 
   assert.equal(out.ok, true);
-  assert.match(out.url, /\/video\/abc123-test-clip$/);
-  assert.ok(posts.length >= 1, "the form was submitted once");
-  assert.ok(posts[0].bytes > 8000, `the file bytes reached the form: got ${posts[0].bytes}`);
+  assert.match(out.url, /\/video\/abc123testclip$/);
+  assert.ok(posts.some((post) => post.url === "/delete"), "the junk draft was deleted");
+  const saved = posts.find((post) => post.url === "/save");
+  assert.ok(saved, "the form was submitted once");
+  assert.ok(saved.bytes > 8000, `the file bytes reached the form: got ${saved.bytes}`);
 });
