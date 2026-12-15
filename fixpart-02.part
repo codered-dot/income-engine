@@ -1,0 +1,180 @@
+   return false;
+ }
+ 
+-/** Next scheduled auto loop run (cron minute 23 every 6 hours UTC) strictly after now. */
++/** Next scheduled auto loop run (minutes 11 and 41 every hour UTC) strictly after now. */
+ export function nextLoopRunUtc(now = Date.now()) {
+   const nowMs = now instanceof Date ? now.getTime() : Number(now);
+   const date = new Date(Number.isFinite(nowMs) ? nowMs : Date.now());
+-  for (let dayOffset = 0; dayOffset <= 2; dayOffset += 1) {
+-    for (const hour of [0, 6, 12, 18]) {
+-      const candidate = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + dayOffset, hour, 23, 0, 0);
+-      if (candidate > nowMs) return new Date(candidate).toISOString();
++  for (let dayOffset = 0; dayOffset <= 1; dayOffset += 1) {
++    for (let hour = 0; hour < 24; hour += 1) {
++      for (const minute of [11, 41]) {
++        const candidate = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + dayOffset, hour, minute, 0, 0);
++        if (candidate > nowMs) return new Date(candidate).toISOString();
++      }
+     }
+   }
+-  return new Date(nowMs + 6 * 60 * 60 * 1000).toISOString();
++  return new Date(nowMs + 30 * 60 * 1000).toISOString();
+ }
+ 
+ function itemFire(item, { now, runAt, queue, episodeOrder }) {
+--- a/test/tiktok.test.mjs
++++ b/test/tiktok.test.mjs
+@@ -4,8 +4,12 @@
+  */
+ import { test } from "node:test";
+ import assert from "node:assert/strict";
++import { execFileSync } from "node:child_process";
++import { existsSync, mkdtempSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
+ 
+-import { newestTikTokId, pickNewIds, videoTimeFromId } from "../loop/browser/tiktok.mjs";
++import { assertCoverFile, coverGate, newestTikTokId, pickNewIds, videoTimeFromId } from "../loop/browser/tiktok.mjs";
+ 
+ const idAt = (seconds, tail = 1) => (BigInt(seconds) << 32n | BigInt(tail)).toString();
+ 
+@@ -33,3 +37,46 @@
+   const contentManagerIds = ["7719262752207818006"];
+   assert.equal(newestTikTokId(pickNewIds(ledger, contentManagerIds)), null);
+ });
++
++test("a black or near-black TikTok cover is refused before upload", () => {
++  // The old Dota 2 TikTok cover was a black first frame: mean luma 16, no bright area.
++  assert.throws(
++    () => coverGate({ yAvg: 16, yLow: 16, yHigh: 16, yMax: 16, satAvg: 0 }),
++    /BLACK_THUMBNAIL/,
++  );
++  assert.throws(
++    () => coverGate({ yAvg: 8, yLow: 0, yHigh: 18, yMax: 22, satAvg: 1 }),
++    /BLACK_THUMBNAIL/,
++  );
++  // A real bright gameplay frame passes and reports its measured brightness.
++  const good = coverGate({ yAvg: 74, yLow: 6, yHigh: 190, yMax: 235, satAvg: 24 });
++  assert.equal(good.ok, true);
++  assert.ok(good.measured.meanLuma >= 45);
++  assert.ok(good.measured.range >= 20);
++});
++
++function findFfmpeg() {
++  for (const candidate of [process.env.FFMPEG, "/tmp/ff/bin/ffmpeg", "/tmp/bin/ffmpeg", "/usr/bin/ffmpeg"]) {
++    if (candidate && existsSync(candidate)) return candidate;
++  }
++  try {
++    return execFileSync("which", ["ffmpeg"], { encoding: "utf8" }).trim() || null;
++  } catch {
++    return null;
++  }
++}
++
++const ffmpeg = findFfmpeg();
++
++test("end-to-end: a black cover file is rejected and a bright cover file passes", { skip: !ffmpeg }, () => {
++  process.env.FFMPEG = ffmpeg;
++  const dir = mkdtempSync(join(tmpdir(), "tiktok-cover-"));
++  const black = join(dir, "black.jpg");
++  const bright = join(dir, "bright.jpg");
++  execFileSync(ffmpeg, ["-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=1080x1920", "-frames:v", "1", "-q:v", "2", black]);
++  execFileSync(ffmpeg, ["-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=1080x1920", "-frames:v", "1", "-q:v", "2", bright]);
++  assert.throws(() => assertCoverFile(black), /BLACK_THUMBNAIL/);
++  const ok = assertCoverFile(bright);
++  assert.equal(ok.ok, true);
++  assert.ok(ok.measured.meanLuma >= 45);
++});
+--- a/test/auto-policy.test.mjs
++++ b/test/auto-policy.test.mjs
+@@ -19,6 +19,7 @@
+   acquireLock,
+   chooseDailymotionVideo,
+   dailymotionUploadState,
++  dueBroadcastFilter,
+   episodeHasActionableWork,
+   latestReportRows,
+   orderPoolsByQueue,
+@@ -322,6 +323,32 @@
+   assert.equal(episodeHasActionableWork({ episode: "ep", videos, ledger: open, latestRows, platforms: ALL_PLATFORMS, now: NOW }), true);
+ });
+ 
++test("the due filter skips withheld, uploaded and capped work instead of touching it", () => {
++  const episode = "clip-2026-12-15-valorant";
++  const item = (platform, kind, extra = {}) => ({ episode, platform, kind, scope: "video", state: "pending", ...extra });
++  const queue = {
++    items: {
++      [`${episode}|youtube|short`]: item("youtube", "short", { state: "withheld", reason: "YOUTUBE_DAILY_UPLOAD_LIMIT", earliestAllowedUtc: new Date(NOW + DAY).toISOString() }),
++      [`${episode}|rumble|short`]: item("rumble", "short"),
++      [`${episode}|tiktok|short`]: item("tiktok", "short", { state: "uploaded", url: "https://www.tiktok.com/@coderedengine/video/1" }),
++      [`${episode}|dailymotion|short`]: item("dailymotion", "short"),
++      [`${episode}|dailymotion|long`]: item("dailymotion", "long", { state: "withheld", reason: "DAILYMOTION_ONE_FILE_PER_DAY", waitingFor: `${episode}|dailymotion|short` }),
++      [`${episode}|odysee|short`]: item("odysee", "short", { needsHuman: true }),
++    },
++  };
++  const filter = dueBroadcastFilter(queue, episode, { now: NOW });
++  assert.equal(filter.hasQueue, true);
++  assert.deepEqual(filter.platforms.sort(), ["dailymotion", "rumble"]);
++  assert.deepEqual(filter.kinds, ["short"]);
++  assert.equal(filter.due.includes(`${episode}|dailymotion|long`), false);
++
++  // Every row is done or waiting: the run skips the publisher completely.
++  const idle = { items: { [`${episode}|rumble|short`]: item("rumble", "short", { state: "withheld", reason: "RETRY_CAP", earliestAllowedUtc: new Date(NOW + DAY).toISOString() }) } };
++  const none = dueBroadcastFilter(idle, episode, { now: NOW });
++  assert.equal(none.hasQueue, true);
++  assert.deepEqual(none.due, []);
++});
++
+ test("the lock refuses a second run and takes over only a stale lock", () => {
+   const dir = mkdtempSync(join(tmpdir(), "auto-lock-"));
+   const file = join(dir, "auto.lock");
+--- a/test/upload-queue.test.mjs
++++ b/test/upload-queue.test.mjs
+@@ -38,7 +38,7 @@
+ const VALORANT = "clip-2026-12-15-valorant";
+ const GTA = "clip-2026-12-15-grand-theft-auto-v";
+ const NOW = Date.parse("2026-12-15T18:02:43.000Z");
+-const NEXT_RUN = "2026-12-15T18:23:00.000Z";
++const NEXT_RUN = "2026-12-15T18:11:00.000Z";
+ 
+ function tempRoot() {
+   return mkdtempSync(join(tmpdir(), "upload-queue-"));
+@@ -437,15 +437,15 @@
+       assert.equal(yt.reason, "YOUTUBE_DAILY_UPLOAD_LIMIT");
+       assert.equal(yt.action, "wait");
+       assert.equal(yt.earliestAllowedUtc, "2026-12-16T03:53:57.923Z");
+-      assert.equal(yt.fireAtUtc, "2026-12-16T06:23:00.000Z");
+-      assert.match(yt.fireAtBerlin, /^2026-12-16 07:23:00 CET$/);
++      assert.equal(yt.fireAtUtc, "2026-12-16T04:11:00.000Z");
++      assert.match(yt.fireAtBerlin, /^2026-12-16 05:11:00 CET$/);
+ 
+       const thumb = row(episode, "youtube", kind, "thumbnail");
+       assert.equal(thumb.state, "withheld");
+       assert.equal(thumb.reason, "YOUTUBE_THUMBNAIL_403");
+       assert.equal(thumb.earliestAllowedUtc, "2026-12-16T00:42:00.000Z");
+       assert.equal(thumb.action, "wait_video");
+-      assert.equal(thumb.fireAtUtc, "2026-12-16T06:23:00.000Z", "thumbnail cannot fire before its video uploads");
++      assert.equal(thumb.fireAtUtc, "2026-12-16T04:11:00.000Z", "thumbnail cannot fire before its video uploads");
+ 
+       for (const platform of ["rumble", "tiktok", "odysee"]) {
+         const item = row(episode, platform, kind);
+@@ -464,7 +464,7 @@
+   assert.equal(dmSecond.state, "withheld");
+   assert.equal(dmSecond.reason, "DAILYMOTION_ONE_FILE_PER_DAY");
+   assert.equal(dmSecond.projected, true);
+-  assert.equal(dmSecond.fireAtUtc, "2026-12-17T00:23:00.000Z", "24 h after the first upload, on the next loop run");
++  assert.equal(dmSecond.fireAtUtc, "2026-12-16T18:41:00.000Z", "24 h after the first upload, on the next loop run");
+   for (const item of [row(GTA, "dailymotion", "short"), row(GTA, "dailymotion", "long")]) {
+     assert.equal(item.state, "withheld");
+     assert.equal(item.reason, "DAILYMOTION_ONE_FILE_PER_DAY");
+@@ -478,11 +478,11 @@
+   assert.equal(JSON.stringify(queue.items[queueKey(GTA, "dailymotion", "short")]), before);
+ });
+ 
+-test("the next loop run follows cron minute 23 every 6 hours UTC", () => {
+-  assert.equal(nextLoopRunUtc(Date.parse("2026-12-15T18:02:43.000Z")), "2026-12-15T18:23:00.000Z");
+-  assert.equal(nextLoopRunUtc(Date.parse("2026-12-15T18:23:00.000Z")), "2026-12-16T00:23:00.000Z");
+-  assert.equal(nextLoopRunUtc(Date.parse("2026-12-16T00:42:00.000Z")), "2026-12-16T06:23:00.000Z");
+-  assert.equal(nextLoopRunUtc(Date.parse("2026-12-16T03:53:57.923Z")), "2026-12-16T06:23:00.000Z");
++test("the next loop run follows cron minutes 11 and 41 every hour UTC", () => {
