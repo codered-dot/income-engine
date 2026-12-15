@@ -3,16 +3,18 @@
  *
  * 1. the legacy form at upload.php. Its identity boxes are input#crights and
  *    input#cterms, hidden under labels at the bottom; Submit is input#submitForm
- *    (a type=button with no text). The last runs ticked only the consent pair and
- *    the form stayed, so now EVERY enabled box is ticked and read back, and the
- *    page's own error text is collected.
+ *    (a type=button with no text). Every enabled box is now ticked and read back
+ *    (default_author, featuredForUser, sendPush, crights, cterms) and the form
+ *    still stays after Submit with no error text, so the boxes were not the
+ *    blocker.
  * 2. the Studio uploader the page itself advertises ("Try the new Rumble Studio
- *    video upload experience"), reached through the page's own link.
+ *    video upload experience"). Its link lands on the Studio dashboard, which
+ *    has no file input: its own "Upload video" button opens the uploader.
  *
  * A published address is the only proof. A filled form is not.
  */
 import { open, Retry, Stop, scene } from "./session.mjs";
-import { attach, attachAny, click, dismiss, fieldLine, fillFirstField, fillText, readBackUrl, waitFileInput } from "./forms.mjs";
+import { attach, attachAny, click, dismiss, fieldLine, fillFirstField, fillText, hasFileInput, readBackUrl, waitFileInput } from "./forms.mjs";
 
 export const name = "rumble";
 export const transport = "browser";
@@ -145,9 +147,21 @@ async function tryStudio(page, video, meta, box) {
   }
   await open(page, target, "rumble studio");
   await dismiss(page, 4);
-  if (!(await waitFileInput(page, { timeout: 45_000 }))) {
-    return { why: `studio ${target} showed no file input; ${await fieldLine(page)}` };
+
+  // The Studio link lands on the dashboard, which has no file input. Its own
+  // "Upload video" button opens the uploader.
+  if (!(await waitFileInput(page, { timeout: 20_000 }))) {
+    const opened = await click(page, ["Upload video", "Upload a video", "Create", "Upload"], { timeout: 20_000 });
+    if (opened) {
+      await page.waitForTimeout(4000);
+      await dismiss(page, 3);
+      await waitFileInput(page, { timeout: 45_000 });
+    }
   }
+  if (!(await hasFileInput(page))) {
+    return { why: `studio ${target} (now ${page.url()}) shows no file input; ${await fieldLine(page)}` };
+  }
+
   const attached = await attachAny(page, video.path, { timeout: 90_000 });
   await dismiss(page, 3);
   await facts(page, meta);
