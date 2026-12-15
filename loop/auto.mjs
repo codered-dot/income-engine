@@ -68,6 +68,15 @@ function parseArgs(argv) {
   return out;
 }
 
+/** Randomised rhythm: delay a scheduled run by 0..maxSeconds, in milliseconds. */
+export function jitterDelayMs(randomValue, maxSeconds) {
+  const r = Number(randomValue);
+  const max = Number(maxSeconds);
+  if (!Number.isFinite(max) || max <= 0) return 0;
+  const clamped = Number.isFinite(r) ? Math.min(0.999999, Math.max(0, r)) : Math.random();
+  return Math.floor(clamped * max * 1000);
+}
+
 async function listReports() {
   if (!existsSync(REPORTS)) return [];
   const names = (await readdir(REPORTS)).filter((name) => name.endsWith(".json")).sort().reverse();
@@ -228,6 +237,14 @@ async function writeAutoReport(report) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  const jitterMax = Number(process.env.AUTO_JITTER_MAX_SEC || 0);
+  if (!args.episode && !args.dryRun && jitterMax > 0) {
+    const delay = jitterDelayMs(Math.random(), jitterMax);
+    if (delay > 0) {
+      console.log(`AUTO_JITTER ${delay} ms (randomised rhythm, max ${jitterMax} s)`);
+      await new Promise((resolveDelay) => setTimeout(resolveDelay, delay));
+    }
+  }
   const lock = acquireLock(LOCK);
   if (!lock.ok) {
     console.log(`AUTO_LOCKED ${LOCK}: ${lock.held?.pid || "another run"} has held it since ${lock.held?.at || "unknown"}. Nothing was uploaded.`);
