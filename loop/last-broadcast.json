@@ -1,6 +1,6 @@
 {
   "episode": "clip-2026-12-15-path-of-exile-2",
-  "at": "2026-12-15T00:42:02.505Z",
+  "at": "2026-12-15T00:56:01.624Z",
   "dir": "/home/runner/work/income-engine/income-engine/stream/episodes/clip-2026-12-15-path-of-exile-2",
   "dryRun": false,
   "files": [
@@ -29,14 +29,12 @@
     {
       "platform": "youtube",
       "kind": "short",
-      "url": "https://www.youtube.com/watch?v=9WFweKopOTM",
-      "state": "public"
+      "url": "https://www.youtube.com/watch?v=9WFweKopOTM"
     },
     {
       "platform": "youtube",
       "kind": "long",
-      "url": "https://www.youtube.com/watch?v=hYsyPyQ2cFo",
-      "state": "public"
+      "url": "https://www.youtube.com/watch?v=hYsyPyQ2cFo"
     }
   ],
   "rows": [
@@ -44,33 +42,17 @@
       "platform": "youtube",
       "kind": "short",
       "ok": true,
+      "skipped": "ALREADY_PUBLISHED",
       "url": "https://www.youtube.com/watch?v=9WFweKopOTM",
-      "id": "9WFweKopOTM",
-      "state": "public",
-      "seconds": 4,
-      "evidence": "videos.insert returned 9WFweKopOTM",
-      "attempts": 1,
-      "thumb": {
-        "state": "refused",
-        "status": 403,
-        "detail": "{\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n        \"domain\": \"you"
-      }
+      "id": "9WFweKopOTM"
     },
     {
       "platform": "youtube",
       "kind": "long",
       "ok": true,
+      "skipped": "ALREADY_PUBLISHED",
       "url": "https://www.youtube.com/watch?v=hYsyPyQ2cFo",
-      "id": "hYsyPyQ2cFo",
-      "state": "public",
-      "seconds": 7,
-      "evidence": "videos.insert returned hYsyPyQ2cFo",
-      "attempts": 1,
-      "thumb": {
-        "state": "refused",
-        "status": 403,
-        "detail": "{\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n        \"domain\": \"you"
-      }
+      "id": "hYsyPyQ2cFo"
     },
     {
       "platform": "rumble",
@@ -78,7 +60,7 @@
       "ok": false,
       "reason": "CONSENT_BOXES",
       "detail": "only 0 consent boxes could be ticked; Submit stays dead without both",
-      "seconds": 53
+      "seconds": 50
     },
     {
       "platform": "rumble",
@@ -94,7 +76,7 @@
       "ok": false,
       "reason": "CONTROL_NOT_FOUND",
       "detail": "dailymotion: no add-video control",
-      "seconds": 28
+      "seconds": 27
     },
     {
       "platform": "dailymotion",
@@ -102,7 +84,7 @@
       "ok": false,
       "reason": "CONTROL_NOT_FOUND",
       "detail": "dailymotion: no add-video control",
-      "seconds": 26
+      "seconds": 27
     },
     {
       "platform": "tiktok",
@@ -126,7 +108,7 @@
       "ok": false,
       "reason": "FIELD_NOT_FOUND",
       "detail": "could not fill Title | Titel | Name",
-      "seconds": 86
+      "seconds": 85
     },
     {
       "platform": "odysee",
@@ -134,7 +116,7 @@
       "ok": false,
       "reason": "FIELD_NOT_FOUND",
       "detail": "could not fill Title | Titel | Name",
-      "seconds": 85
+      "seconds": 84
     }
   ]
 }
