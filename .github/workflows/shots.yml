@@ -1,0 +1,52 @@
+name: shots
+
+# Read back what the pages said. A refused platform leaves a screenshot behind,
+# and this workflow copies the ones a named run made into the repository so a
+# person can look at them without downloading an artifact by hand.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "the run whose screenshots to fetch"
+        required: true
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: download the artifact of that run
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          API="https://api.github.com/repos/${{ github.repository }}/actions/runs/$RUN_ID/artifacts"
+          curl -fsS -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" "$API" > artifacts.json
+          cat artifacts.json | head -40
+          ID=$(node -e 'const j=require("./artifacts.json");const a=(j.artifacts||[])[0];if(!a){console.error("no artifact");process.exit(1)};console.log(a.id)')
+          echo "artifact $ID"
+          curl -fsSL -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/$ID/zip" -o artifact.zip
+          mkdir -p "loop/.shots/$RUN_ID"
+          unzip -o -j artifact.zip 'shots/*' -d "loop/.shots/$RUN_ID" || unzip -o artifact.zip -d unzip-out
+          ls -la "loop/.shots/$RUN_ID" || true
+
+      - name: commit the pictures
+        run: |
+          set -euo pipefail
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add -f loop/.shots
+          git diff --cached --quiet || git commit -m "shots: run ${{ inputs.run_id }}"
+          git pull --rebase --autostash origin main || true
+          git push
