@@ -1,0 +1,186 @@
+{
+  "slug": "clip-2026-12-15-counter-strike",
+  "law": "raw gameplay only; the game's own audio; no narration, no captions, no music, no on-screen text",
+  "short": {
+    "file": "/workspace/chats/d3171896ec8366e58322295d/stream/episodes/clip-2026-12-15-counter-strike/clip-2026-12-15-counter-strike-short.mp4",
+    "bytes": 46314885,
+    "sha256": "48455dd97046b260b9b59ec84484d2e5ab0a0c8a0ccb43d75a8c4e0222bda2d2",
+    "seconds": 39.6,
+    "probe": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "codec": "h264",
+      "profile": "High",
+      "seconds": 39.6,
+      "vBitRate": 9147126,
+      "audioCodec": "aac"
+    },
+    "streams": [
+      {
+        "type": "video",
+        "codec": "h264",
+        "duration": "39.600000"
+      },
+      {
+        "type": "audio",
+        "codec": "aac",
+        "duration": "39.600000"
+      }
+    ],
+    "audio": {
+      "source": "clip",
+      "generated": [],
+      "fingerprint": "46a7c1d0cff7e402b6882dd8b2153eea712038351d16c4de6511c12c5083a8aa"
+    },
+    "text": {
+      "burned_in": [],
+      "captionFiles": [],
+      "subtitleStreams": 0
+    }
+  },
+  "long": {
+    "file": "/workspace/chats/d3171896ec8366e58322295d/stream/episodes/clip-2026-12-15-counter-strike/clip-2026-12-15-counter-strike-long.mp4",
+    "bytes": 93335699,
+    "sha256": "24d00d8aedb728692d44f4b27383de12ded85153f129e83aa9349ac15e569a8e",
+    "seconds": 565.033,
+    "probe": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "codec": "h264",
+      "profile": "High",
+      "seconds": 565.033333,
+      "vBitRate": 1182984,
+      "audioCodec": "aac"
+    },
+    "streams": [
+      {
+        "type": "video",
+        "codec": "h264",
+        "duration": "565.033333"
+      },
+      {
+        "type": "audio",
+        "codec": "aac",
+        "duration": "565.010000"
+      }
+    ],
+    "audio": {
+      "source": "clip",
+      "generated": [],
+      "fingerprint": "aeedf087b04dee13fec474fda71c8b4e2bab0898d6b59fbe5b26e97ee550023d"
+    },
+    "text": {
+      "burned_in": [],
+      "captionFiles": [],
+      "subtitleStreams": 0
+    }
+  },
+  "rules": [
+    {
+      "id": "S1",
+      "name": "short is 1080x1920, h264, aac",
+      "ok": true,
+      "detail": "1080x1920 30fps h264/High audio aac, 0 subtitle stream(s)"
+    },
+    {
+      "id": "S2",
+      "name": "short is 36 to 45 s",
+      "ok": true,
+      "detail": "39.60 s"
+    },
+    {
+      "id": "S3",
+      "name": "short sound is the clip's own track, nothing generated",
+      "ok": true,
+      "detail": "clip track, 0 generated source(s), mixed over: false; audio stream 46a7c1d0cff7… matches the cut"
+    },
+    {
+      "id": "S4",
+      "name": "short has no caption file, no subtitle track and no burned text",
+      "ok": true,
+      "detail": "0 burned-in element(s) declared, 0 caption file(s) in the folder, captions/subtitles none, 0 subtitle stream(s)"
+    },
+    {
+      "id": "S5",
+      "name": "short is a split screen of two clips",
+      "ok": true,
+      "detail": "12 segments, 4 distinct clips, 0 without two different panels"
+    },
+    {
+      "id": "S6",
+      "name": "short was changed: 1.02x, grade, own hash",
+      "ok": true,
+      "detail": "speed 1.02x, grade \"eq=saturation=1.10:contrast=1.05:brightness=0.01\", on-disk sha256 48455dd97046… matches the cut, short and long differ"
+    },
+    {
+      "id": "S7",
+      "name": "short audio runs the length of the picture",
+      "ok": true,
+      "detail": "video 39.60 s, audio 39.60 s, difference 0.00 s"
+    },
+    {
+      "id": "S8",
+      "name": "credits name every clip page and creator",
+      "ok": true,
+      "detail": "33 clips, 0 page(s) missing, 0 creator(s) missing"
+    },
+    {
+      "id": "S9",
+      "name": "two or more clips, each from the last 26 h, none reused",
+      "ok": true,
+      "detail": "33 clips, 0 older than 26 h, 0 ledger duplicates"
+    },
+    {
+      "id": "S10",
+      "name": "seo title, description and tags are clean: plain ASCII, no handle, no CHAPTERS, no view count, no audio-text words",
+      "ok": true,
+      "detail": "title 52 chars, ASCII, no handle, no pipe; description 670 chars, no CHAPTERS, no view count, no clip URLs; 7 ASCII tags, no handle"
+    },
+    {
+      "id": "L1",
+      "name": "long is 1920x1080, h264, aac",
+      "ok": true,
+      "detail": "1920x1080 30fps h264/High audio aac, 0 subtitle stream(s)"
+    },
+    {
+      "id": "L2",
+      "name": "long is 9 minutes or more",
+      "ok": true,
+      "detail": "565.03 s (9.42 min)"
+    },
+    {
+      "id": "L3",
+      "name": "long sound is the clip's own track, nothing generated",
+      "ok": true,
+      "detail": "clip track, 0 generated source(s), mixed over: false; audio stream aeedf087b04d… matches the cut"
+    },
+    {
+      "id": "L4",
+      "name": "long uses three or more clips",
+      "ok": true,
+      "detail": "33 distinct clips, 0 not in the record"
+    },
+    {
+      "id": "L5",
+      "name": "the long is chaptered in the cut, and no chapter text is in the metadata",
+      "ok": true,
+      "detail": "33 chaptered segments, 0 with a missing or wrong start"
+    },
+    {
+      "id": "L6",
+      "name": "long has its own hash on disk",
+      "ok": true,
+      "detail": "on-disk sha256 24d00d8aedb7… matches the cut, short and long differ"
+    },
+    {
+      "id": "L7",
+      "name": "credits cover every creator in the long",
+      "ok": true,
+      "detail": "19 creators, 0 missing from credits.txt"
+    }
+  ],
+  "ok": true,
+  "at": "2026-12-15T03:27:45.609Z"
+}
