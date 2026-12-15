@@ -114,7 +114,7 @@ test("when every subject fails, the reason and attempts are recorded clearly", a
     root,
     day: "2026-12-15",
     ledger: { clips: [] },
-    fetchClients: async () => { throw new Error("source blocked: HTTP 403"); },
+    fetchClips: async () => { throw new Error("source blocked: HTTP 403"); },
   });
   assert.equal(result.ok, false);
   assert.equal(result.reason, "POOL_BUILD_FAILED");
