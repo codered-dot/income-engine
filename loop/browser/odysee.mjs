@@ -7,9 +7,15 @@
  * The address is never read by order off the page. Before Publish this module
  * records every claim id the channel already holds (plus every id the ledger
  * already knows from this run). After Publish it accepts only a claim id that
- * is NEW against that set. If two or more are new, it takes the newest by the
- * claim page's own date. If none is new it stops with NO_NEW_ID, never with a
- * link to an older video.
+ * is NEW against that set, polls the upload page, the channel page and the
+ * public lighthouse search for the episode name, and accepts a claim from any
+ * of them. A claim found during the late scan after the primary wait is still
+ * a success, never NO_NEW_ID.
+ *
+ * Every link is built from the claim's own name and claim id. A claim whose
+ * name does not match the published file, or whose kind suffix disagrees with
+ * the row (Short needs -short, Long needs -long), is a hard error. Nothing
+ * wrong is written to the ledger.
  */
 import { open, Retry, Stop } from "./session.mjs";
 import { attachAny, dismiss, fieldLine, fillFirstField, fillText, waitFileInput } from "./forms.mjs";
@@ -20,11 +26,47 @@ export const needs = ["ODYSEE_COOKIES"];
 
 const UPLOAD = "https://odysee.com/$/upload";
 const CHANNEL = process.env.ODYSEE_CHANNEL || "https://odysee.com/@coderedengine:9";
+const LIGHTHOUSE = "https://lighthouse.odysee.tv/search";
 const ABS_CLAIM = /https?:\/\/(?:www\.)?odysee\.com\/@[\w.:%-]+\/[^/\s"'<>?#]+/gi;
 const REL_CLAIM = /\/@[\w.:%-]+\/[^/\s"'<>?#]+/gi;
 const CLAIM_PATH = /\/@[\w.:%-]+\/([^/\s"'<>?#]+)/;
+const FULL_CLAIM_ID = /^[a-f0-9]{40}$/i;
 
-/** The claim id in an address: the last path part, never a query string. */
+/** Split a claim URL or path segment into its own name and claim id/suffix. */
+export function parseClaimUrl(value) {
+  let raw = String(value || "").trim();
+  if (!raw) return { name: "", claimId: "", segment: "", url: "" };
+  const original = raw;
+  if (/^https?:/i.test(raw) || raw.startsWith("/")) {
+    try {
+      const parsed = /^https?:/i.test(raw) ? new URL(raw) : new URL(raw, "https://odysee.com");
+      raw = parsed.pathname;
+    } catch {
+      /* keep the raw value */
+    }
+  }
+  raw = raw.split("?")[0].split("#")[0];
+  const hit = raw.match(CLAIM_PATH);
+  const segment = hit ? hit[1] : raw.split("/").filter(Boolean).pop() || "";
+  let decoded = segment;
+  try {
+    decoded = decodeURIComponent(segment);
+  } catch {
+    /* already decoded */
+  }
+  if (!decoded) return { name: "", claimId: "", segment: "", url: original };
+  if (FULL_CLAIM_ID.test(decoded)) return { name: "", claimId: decoded, segment: decoded, url: original };
+  const split = decoded.indexOf(":");
+  if (split < 0) return { name: decoded, claimId: "", segment: decoded, url: original };
+  return {
+    name: decoded.slice(0, split),
+    claimId: decoded.slice(split + 1),
+    segment: decoded,
+    url: original,
+  };
+}
+
+/** Legacy helper: the whole claim path segment, name plus suffix. */
 export function claimIdFromUrl(value) {
   let s = String(value || "").trim();
   if (!s) return "";
@@ -47,11 +89,20 @@ export function claimIdFromUrl(value) {
   return s.split("/").filter(Boolean).pop() || "";
 }
 
+/** The claim's own name: the path part before the colon. */
+export function claimNameFromUrl(value) {
+  const fromUrl = parseClaimUrl(value).name;
+  if (fromUrl) return fromUrl;
+  const segment = claimIdFromUrl(value);
+  const split = segment.indexOf(":");
+  return split >= 0 ? segment.slice(0, split) : segment;
+}
+
 /** Every claim address and id in a page's links, text or HTML, in page order. */
-export function extractClaims(text) {
+export function extractClaims(text, source = "") {
   const out = [];
   const seen = new Set();
-  const source = String(text || "");
+  const sourceText = String(text || "");
   const add = (raw) => {
     let url;
     try {
@@ -61,35 +112,175 @@ export function extractClaims(text) {
     }
     if (!/^https?:\/\/(?:www\.)?odysee\.com\//i.test(url)) return;
     url = url.split("?")[0].split("#")[0];
-    const id = claimIdFromUrl(url);
-    if (!id) return;
-    const key = id.toLowerCase();
+    const parsed = parseClaimUrl(url);
+    if (!parsed.claimId && !parsed.name) return;
+    const key = parsed.segment.toLowerCase();
     if (seen.has(key)) return;
     seen.add(key);
-    out.push({ id, url });
+    out.push({
+      id: parsed.segment,
+      name: parsed.name,
+      claimId: parsed.claimId,
+      url,
+      ...(source ? { source } : {}),
+    });
   };
-  for (const match of source.matchAll(ABS_CLAIM)) add(match[0]);
-  for (const match of source.matchAll(REL_CLAIM)) add(match[0]);
+  for (const match of sourceText.matchAll(ABS_CLAIM)) add(match[0]);
+  for (const match of sourceText.matchAll(REL_CLAIM)) add(match[0]);
+  return out;
+}
+
+/** The file stem without extension, which is the claim name expected for it. */
+export function expectedClaimName(video) {
+  const raw = String(video?.name || (video?.path ? String(video.path).split(/[\\/]/).pop() : "") || "").trim();
+  return raw.replace(/\.[^.]+$/, "");
+}
+
+/** Build a claim link from the claim's own name and id, never by page order. */
+export function buildClaimUrl(claim, channel = CHANNEL) {
+  const parsedUrl = parseClaimUrl(claim?.url);
+  const name = String(claim?.name || parsedUrl.name || "").trim();
+  let claimId = String(claim?.claimId || claim?.claim_id || "").trim();
+  if (!claimId) claimId = parsedUrl.claimId;
+  if (!claimId && claim?.id) claimId = parseClaimUrl(claim.id).claimId;
+  if (!name || !claimId) {
+    throw new Stop("CLAIM_IDENTITY_MISSING", `odysee: claim needs its own name and id (got name="${name}" id="${claimId}")`);
+  }
+  const base = String(channel || CHANNEL).replace(/\/+$/, "");
+  return `${base}/${encodeURIComponent(name)}:${encodeURIComponent(claimId)}`;
+}
+
+/**
+ * Refuse a claim that does not belong to the file the row published. The URL's
+ * own name must agree with the claim name, the claim name must match the file
+ * stem, and a Short row needs a -short claim while a Long row needs -long.
+ */
+export function claimProblemForVideo(video, claim) {
+  const kind = String(video?.kind || "").toLowerCase();
+  const stem = expectedClaimName(video);
+  const parsedUrl = parseClaimUrl(claim?.url);
+  const urlName = parsedUrl.name;
+  const claimName = String(claim?.name || urlName || "").trim();
+  if (!claimName) return "claim has no name";
+  if (urlName && urlName.toLowerCase() !== claimName.toLowerCase()) {
+    return `claim name ${claimName} disagrees with URL name ${urlName}`;
+  }
+  if (!stem) return "published file has no name";
+  if (claimName.toLowerCase() !== stem.toLowerCase()) {
+    return `claim name ${claimName} does not match the published file ${stem}`;
+  }
+  const kindOk = kind === "short"
+    ? /-short$/i.test(claimName) || /^short$/i.test(claimName)
+    : kind === "long"
+      ? /-long$/i.test(claimName) || /^long$/i.test(claimName)
+      : false;
+  if (!kindOk) return `${kind || "unknown"} row must carry a -${kind || "kind"} claim, not ${claimName}`;
+  return null;
+}
+
+/** Validate the claim and return the link built from its own name and id. */
+export function claimLinkForVideo(claim, video, channel = CHANNEL) {
+  const problem = claimProblemForVideo(video, claim);
+  if (problem) throw new Stop("CLAIM_NAME_MISMATCH", `odysee refused a wrong-file claim: ${problem}`);
+  const parsedUrl = parseClaimUrl(claim?.url);
+  const claimName = String(claim?.name || parsedUrl.name || "").trim();
+  const claimId = String(claim?.claimId || claim?.claim_id || parsedUrl.claimId || "").trim();
+  if (!claimId) throw new Stop("CLAIM_IDENTITY_MISSING", `odysee: claim ${claimName} has no claim id; nothing was written to the ledger`);
+  return buildClaimUrl({ name: claimName, claimId }, channel);
+}
+
+/** Parse the public lighthouse search answer into claim candidates. */
+export function lighthouseClaimsFromBody(body) {
+  let payload = body;
+  if (typeof payload === "string") {
+    try {
+      payload = JSON.parse(payload);
+    } catch {
+      return [];
+    }
+  }
+  const list = Array.isArray(payload)
+    ? payload
+    : Array.isArray(payload?.data)
+      ? payload.data
+      : Array.isArray(payload?.results)
+        ? payload.results
+        : [];
+  const out = [];
+  for (const item of list) {
+    const claimName = String(item?.name || "").trim();
+    const claimId = String(item?.claimId || item?.claim_id || "").trim();
+    if (!claimName || !claimId) continue;
+    out.push({
+      id: `${claimName}:${claimId}`,
+      name: claimName,
+      claimId,
+      url: buildClaimUrl({ name: claimName, claimId }),
+      source: "lighthouse search",
+      channelClaimId: item?.channel_claim_id || null,
+    });
+  }
   return out;
 }
 
 /** Keep only claim ids that are not in the known set (ledger + snapshot). */
 export function pickNewClaims(candidates, knownIds = []) {
   const known = new Set();
+  const knownEntries = [];
   for (const value of knownIds || []) {
-    const id = claimIdFromUrl(value) || String(value || "").trim();
-    if (id) known.add(id.toLowerCase());
+    const raw = String(value || "").trim();
+    if (!raw) continue;
+    known.add(raw.toLowerCase());
+    const parsed = parseClaimUrl(raw);
+    if (parsed.name && parsed.claimId) {
+      known.add(`${parsed.name}:${parsed.claimId}`.toLowerCase());
+      knownEntries.push({ name: parsed.name.toLowerCase(), claimId: parsed.claimId.toLowerCase() });
+    } else if (parsed.claimId) {
+      known.add(`claim:${parsed.claimId.toLowerCase()}`);
+      knownEntries.push({ name: "", claimId: parsed.claimId.toLowerCase() });
+    } else if (parsed.name) {
+      known.add(parsed.name.toLowerCase());
+      knownEntries.push({ name: parsed.name.toLowerCase(), claimId: "" });
+    }
   }
+  const isKnown = (claimName, claimId) => {
+    const n = claimName.toLowerCase();
+    const c = claimId.toLowerCase();
+    if (n && c && known.has(`${n}:${c}`)) return true;
+    if (c && (known.has(c) || known.has(`claim:${c}`))) return true;
+    if (n && !c && known.has(n)) return true;
+    if (!c) return false;
+    for (const entry of knownEntries) {
+      if (!entry.claimId) continue;
+      if (entry.name && n && entry.name !== n) continue;
+      if (c === entry.claimId) return true;
+      // A page link carries the short suffix; lighthouse carries the full id.
+      if (c.startsWith(entry.claimId) || entry.claimId.startsWith(c)) return true;
+    }
+    return false;
+  };
   const out = [];
   const seen = new Set();
   for (const candidate of candidates || []) {
-    const item = typeof candidate === "string" ? { url: candidate, id: claimIdFromUrl(candidate) } : candidate;
-    const id = item?.id || claimIdFromUrl(item?.url);
-    if (!id) continue;
+    const item = typeof candidate === "string" ? { url: candidate } : candidate || {};
+    const fromUrl = parseClaimUrl(item.url || "");
+    const fromId = parseClaimUrl(item.id || "");
+    const claimName = String(item.name || fromUrl.name || fromId.name || "").trim();
+    const claimId = String(item.claimId || item.claim_id || fromUrl.claimId || fromId.claimId || "").trim();
+    if (!claimName && !claimId) continue;
+    if (isKnown(claimName, claimId)) continue;
+    const id = claimName && claimId ? `${claimName}:${claimId}` : claimId || claimName;
     const key = id.toLowerCase();
-    if (known.has(key) || seen.has(key)) continue;
+    if (seen.has(key)) continue;
     seen.add(key);
-    out.push({ id, url: item.url || `${CHANNEL}/${id}` });
+    out.push({
+      id,
+      name: claimName,
+      claimId,
+      url: item.url || buildClaimUrl({ name: claimName, claimId }),
+      source: item.source || "",
+      channelClaimId: item.channelClaimId || null,
+    });
   }
   return out;
 }
@@ -131,6 +322,57 @@ export async function chooseNewest(candidates, page) {
   return scored[0];
 }
 
+/**
+ * Poll the claim sources until one new claim with the expected name appears.
+ * The primary wait is waitMs. If nothing appears by then, the late scan keeps
+ * polling for lateMs. A claim found in the late scan is a success, never
+ * NO_NEW_ID, and the returned candidate records which source found it.
+ */
+export async function pollNewClaim({
+  scan,
+  knownIds = [],
+  expectedName = "",
+  waitMs = 5 * 60_000,
+  lateMs = 0,
+  pollMs = 3000,
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  now = () => Date.now(),
+  choose = async (candidates) => candidates[0],
+} = {}) {
+  const started = now();
+  const wanted = String(expectedName || "").toLowerCase();
+  let late = false;
+  let lateStarted = 0;
+  for (;;) {
+    const elapsed = now() - started;
+    if (!late && elapsed >= waitMs) {
+      if (!(lateMs > 0)) break;
+      late = true;
+      lateStarted = now();
+    }
+    if (late && now() - lateStarted >= lateMs) break;
+    const candidates = (await scan({ late, elapsed: now() - started })) || [];
+    const fresh = pickNewClaims(candidates, knownIds).filter((claim) => {
+      if (!wanted) return true;
+      return String(claim.name || parseClaimUrl(claim.url).name || "").toLowerCase() === wanted;
+    });
+    if (fresh.length) {
+      const chosen = await choose(fresh);
+      if (chosen) {
+        return {
+          ...chosen,
+          source: chosen.source || "unknown",
+          late,
+          waitedMs: now() - started,
+        };
+      }
+    }
+    if (now() - started >= waitMs + lateMs) break;
+    await sleep(pollMs);
+  }
+  return null;
+}
+
 async function readPageClaims(page) {
   const hrefs = await page
     .locator("a[href]")
@@ -160,7 +402,7 @@ async function snapshotChannel(page) {
   }
 }
 
-export async function upload({ page, video, meta, box, knownIds = [] }) {
+export async function upload({ page, video, meta, box, knownIds = [], episode = "" }) {
   // The channel before this run: every claim id it already holds.
   const snapshot = await snapshotChannel(page);
 
@@ -254,50 +496,76 @@ export async function upload({ page, video, meta, box, knownIds = [] }) {
   }
 
   // Only an id that is new against the snapshot and the ledger is accepted.
+  const expectedName = expectedClaimName(video);
+  const episodeName = String(episode || "").trim() || expectedName.replace(/-(short|long)$/i, "");
   const waitMs = Number(process.env.ODYSEE_WAIT_MS || 5 * 60_000);
-  const started = Date.now();
-  let fresh = [];
-  let chosen = null;
-  while (Date.now() - started < waitMs) {
-    let found = pickNewClaims(await readPageClaims(page), knownList);
-    if (!found.length) {
-      const response = await page.request
-        .get(CHANNEL, { headers: { "cache-control": "no-cache" } })
-        .catch(() => null);
-      if (response && response.ok()) {
-        const html = await response.text().catch(() => "");
-        found = pickNewClaims(extractClaims(html), knownList);
+  const lateMs = Number(process.env.ODYSEE_LATE_MS || 3 * 60_000);
+  const pollMs = Number(process.env.ODYSEE_POLL_MS || 3000);
+  const scan = async () => {
+    const candidates = [];
+    // Lighthouse first: its full claim id is the strongest identity.
+    try {
+      const response = await page.request.get(`${LIGHTHOUSE}?s=${encodeURIComponent(episodeName)}`, {
+        headers: { "cache-control": "no-cache" },
+      });
+      if (response && response.ok && response.ok()) {
+        const body = await response.text();
+        candidates.push(...lighthouseClaimsFromBody(body));
       }
+    } catch {
+      /* lighthouse can lag or fail; the page sources still count */
     }
-    if (found.length) {
-      fresh = found;
-      chosen = await chooseNewest(found, page);
-      break;
+    try {
+      const response = await page.request.get(CHANNEL, { headers: { "cache-control": "no-cache" } });
+      if (response && response.ok && response.ok()) {
+        const html = await response.text();
+        candidates.push(...extractClaims(html, "channel page"));
+      }
+    } catch {
+      /* channel page not readable this round */
     }
-    await page.waitForTimeout(3000);
-  }
+    try {
+      candidates.push(...(await readPageClaims(page)).map((claim) => ({ ...claim, source: "upload page" })));
+    } catch {
+      /* upload page can be closed this round */
+    }
+    return candidates;
+  };
+  const chosen = await pollNewClaim({
+    scan,
+    knownIds: knownList,
+    expectedName,
+    waitMs,
+    lateMs,
+    pollMs,
+    choose: (candidates) => chooseNewest(candidates, page),
+  });
 
   if (!chosen) {
     throw new Stop(
       "NO_NEW_ID",
-      `odysee: Publish was pressed, but no new claim id appeared on ${CHANNEL} in ${Math.round(waitMs / 1000)} s; ${knownList.length} known ids excluded (ledger ${(knownIds || []).length}, channel snapshot ${snapshot.length}); page ${page.url()}; ${await fieldLine(page)}`,
+      `odysee: Publish was pressed, but no new ${expectedName} claim id appeared on ${CHANNEL} or the lighthouse search for "${episodeName}" in ${Math.round(waitMs / 1000)} s + ${Math.round(lateMs / 1000)} s late scan; ${knownList.length} known ids excluded (ledger ${(knownIds || []).length}, channel snapshot ${snapshot.length}); page ${page.url()}; ${await fieldLine(page)}`,
     );
   }
 
-  const id = chosen.id;
-  const url = chosen.url || `${CHANNEL}/${id}`;
-  if (pickNewClaims([{ id, url }], knownIds).length === 0) {
-    throw new Stop("ALREADY_PUBLISHED", `odysee: the only claim found (${id}) is already in the ledger; not reported as a new link`);
+  // Build the link from the claim's own name and id; refuse any other file.
+  const url = claimLinkForVideo(chosen, video, CHANNEL);
+  if (pickNewClaims([{ id: chosen.id, name: chosen.name, claimId: chosen.claimId, url: chosen.url }], knownIds).length === 0) {
+    throw new Stop("ALREADY_PUBLISHED", `odysee: the only claim found (${chosen.id}) is already in the ledger; not reported as a new link`);
   }
+
   const body = await page.locator("body").innerText().catch(() => "");
-  const state = claimIdFromUrl(page.url()) === id && /waiting for confirmation|warte auf bestätigung/i.test(body)
-    ? "confirming"
-    : "published";
+  const onClaimPage = claimNameFromUrl(page.url()) === chosen.name;
+  const state = onClaimPage && /waiting for confirmation|warte auf bestätigung/i.test(body) ? "confirming" : "published";
+  const claimIdentity = FULL_CLAIM_ID.test(chosen.claimId) ? chosen.claimId : chosen.id;
   return {
-    id,
+    id: claimIdentity,
+    claimId: chosen.claimId,
+    claimName: chosen.name,
+    claimSource: chosen.source,
     url,
     state,
     readBack: true,
-    evidence: `new claim ${id} appeared after Publish (not in ${knownList.length} known ids: ledger ${(knownIds || []).length} + channel snapshot ${snapshot.length}; ${fresh.length} new candidate(s)); the claim page is ${url}${state === "confirming" ? " (the page still shows it waiting for confirmation)" : ""}; attached by ${attached}; ${steps.join(", ")}`,
+    evidence: `new claim ${chosen.name}:${chosen.claimId} found by ${chosen.source}${chosen.late ? " in the late scan after the primary timeout" : ""} after Publish (not in ${knownList.length} known ids: ledger ${(knownIds || []).length} + channel snapshot ${snapshot.length}; waited ${Math.round((chosen.waitedMs || 0) / 1000)} s); the claim page is ${url}${state === "confirming" ? " (the page still shows it waiting for confirmation)" : ""}; attached by ${attached}; ${steps.join(", ")}`,
   };
 }
