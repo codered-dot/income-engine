@@ -1,0 +1,332 @@
+{
+  "episode": "test-episode",
+  "at": "2026-12-15T03:06:25.406Z",
+  "dir": "/home/runner/work/_temp/test-episode",
+  "dryRun": false,
+  "files": [
+    {
+      "kind": "short",
+      "name": "short.mp4",
+      "sha256": "62c65525d663f640023d336d9561ded5227b3bc94c361ad2f455948d48de2b7a",
+      "seconds": 6,
+      "bytes": 13657
+    },
+    {
+      "kind": "long",
+      "name": "long.mp4",
+      "sha256": "c91ac7000005d28dfd969bdbce099d588cc143cb59b5e556e5fb35fd0a496ffa",
+      "seconds": 481,
+      "bytes": 601926
+    }
+  ],
+  "thumbnail": null,
+  "titled": {
+    "short": "Publisher test clip",
+    "long": "Publisher test clip"
+  },
+  "gate": {
+    "ok": true,
+    "problems": [],
+    "notes": [
+      "VERIFY_MISSING allowed for this test clip only",
+      "short.mp4 1080x1920 6.0 s",
+      "long.mp4 1080x1920 481.0 s"
+    ],
+    "rules": [
+      "no generated audio: no TTS, no narration, no music, no sound effects",
+      "no caption file, no burned-in subtitles, no title cards, no on-screen words",
+      "the title and the description never claim captions, subtitles, narration, a voice-over or music",
+      "the title is plain ASCII",
+      "the description carries no per-clip view count and no CHAPTERS block",
+      "one Short and one Long, the Long 8 minutes or more",
+      "every video is 1080p or larger",
+      "verify.json says what the renderer did"
+    ]
+  },
+  "warnings": [
+    "SHORT_TITLE HOOK_MISSING: the part after the query is empty or too short",
+    "SHORT_DESCRIPTION has no credit link: every clip and creator must be named",
+    "LONG_TITLE HOOK_MISSING: the part after the query is empty or too short",
+    "LONG_DESCRIPTION has no credit link: every clip and creator must be named",
+    "YOUTUBE_THUMBNAIL_403 (2026-12-15T00:42:00Z): The authenticated user doesn't have permissions to upload and set custom video thumbnails.. The channel needs verification for custom thumbnails. Not retried."
+  ],
+  "links": [],
+  "rows": [
+    {
+      "platform": "tiktok",
+      "kind": "short",
+      "ok": false,
+      "reason": "CAPTION_FIELD",
+      "detail": "tiktok: no caption field took the text (editor at https://www.tiktok.com/tiktokstudio/upload?from=upload); fields: none visible | page https://www.tiktok.com/tiktokstudio/upload?from=upload | evidence loop/shots/tiktok-CAPTION_FIELD-2-1797303894155.json | said \"Upload MANAGE Home Posts Analytics Comments TOOLS Inspiration Monetization Creator Academy Royalty-free sounds OTHERS ",
+      "seconds": 91,
+      "shot": "loop/shots/tiktok-CAPTION_FIELD-2-2026-12-15T03-04-54-098Z.png",
+      "pageDump": "loop/shots/tiktok-CAPTION_FIELD-2-1797303894155.json",
+      "pageUrl": "https://www.tiktok.com/tiktokstudio/upload?from=upload",
+      "pageText": "Upload MANAGE Home Posts Analytics Comments TOOLS Inspiration Monetization Creator Academy Royalty-free sounds OTHERS Feedback Back to TikTok Videos Photos Select video to upload Or drag and drop it here Select video Size and duration Maximum size: 30 GB, video duration: 60 minutes. File formats Recommended: “.mp4”. Other major formats are supported. Video resolutions High-resolution recommended: 1080p, 1440p, 4K. Aspect ratios Recommended: 16:9 for landscape, 9:16 for vertical. Create high quality videos on CapCut Online Automatically shorten your videos and create videos from scripts with AI-powered features. Try now",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "file",
+          "name": "",
+          "id": "",
+          "placeholder": "",
+          "aria": "",
+          "label": "Select video to upload Or drag and drop it here Select video Size and duration M",
+          "accept": "video/*",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        }
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Upload",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Home",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Posts",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Analytics",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Comments",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Inspiration",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Monetization",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Creator Academy",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Royalty-free sounds",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Feedback",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Videos",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Photos",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Select video to upload Or drag and drop it here Select video",
+          "type": "",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Select video",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Try now",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "platform": "tiktok",
+      "kind": "long",
+      "ok": false,
+      "reason": "CAPTION_FIELD",
+      "detail": "tiktok: no caption field took the text (editor at https://www.tiktok.com/tiktokstudio/upload?from=upload); fields: none visible | page https://www.tiktok.com/tiktokstudio/upload?from=upload | evidence loop/shots/tiktok-CAPTION_FIELD-2-1797303985317.json | said \"Upload MANAGE Home Posts Analytics Comments TOOLS Inspiration Monetization Creator Academy Royalty-free sounds OTHERS ",
+      "seconds": 91,
+      "shot": "loop/shots/tiktok-CAPTION_FIELD-2-2026-12-15T03-06-25-255Z.png",
+      "pageDump": "loop/shots/tiktok-CAPTION_FIELD-2-1797303985317.json",
+      "pageUrl": "https://www.tiktok.com/tiktokstudio/upload?from=upload",
+      "pageText": "Upload MANAGE Home Posts Analytics Comments TOOLS Inspiration Monetization Creator Academy Royalty-free sounds OTHERS Feedback Back to TikTok Videos Photos Select video to upload Or drag and drop it here Select video Size and duration Maximum size: 30 GB, video duration: 60 minutes. File formats Recommended: “.mp4”. Other major formats are supported. Video resolutions High-resolution recommended: 1080p, 1440p, 4K. Aspect ratios Recommended: 16:9 for landscape, 9:16 for vertical. Create high quality videos on CapCut Online Automatically shorten your videos and create videos from scripts with AI-powered features. Try now",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "file",
+          "name": "",
+          "id": "",
+          "placeholder": "",
+          "aria": "",
+          "label": "Select video to upload Or drag and drop it here Select video Size and duration M",
+          "accept": "video/*",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        }
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Upload",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Home",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Posts",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Analytics",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Comments",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Inspiration",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Monetization",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Creator Academy",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Royalty-free sounds",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Feedback",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Videos",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Photos",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Select video to upload Or drag and drop it here Select video",
+          "type": "",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Select video",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Try now",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        }
+      ]
+    }
+  ]
+}
