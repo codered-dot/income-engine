@@ -8,14 +8,13 @@ name: broadcast
 # makes the episode, then this publishes it. This workflow is the same command
 # by hand, and the recovery path for one episode that needs a second try.
 #
-# test_clip builds a throwaway 6 s silent clip in the runner and publishes that
-# instead of an episode, so a platform can be proven without putting a real
-# episode at risk. Nothing is committed from it except the report and the
-# evidence.
+# The render gate in loop/rules.mjs runs before any upload. One problem refuses
+# the whole episode on every platform, and the report names every problem.
 #
-# A missing folder or a missing secret is reported and nothing is uploaded.
-# A platform that refuses keeps its evidence: a screenshot and the page's own
-# words, written into the report and kept in loop/shots.
+# test_clip builds a throwaway Short and Long in the runner (black frames, silent,
+# 1080x1920) and publishes those instead of an episode, so a platform can be
+# proven without putting a real episode at risk. It is the only run that passes
+# --allow-missing-verify, and the report says so.
 
 on:
   workflow_dispatch:
@@ -27,11 +26,11 @@ on:
         description: "all, or a comma list such as rumble,tiktok"
         default: "all"
       test_clip:
-        description: "publish a throwaway 6 s silent clip instead of an episode"
+        description: "publish a throwaway silent test clip instead of an episode"
         type: boolean
         default: false
       allow_long_under_8:
-        description: "allow a Long under 8 minutes (handover episode only)"
+        description: "no longer lifts the 8 minute rule; kept so old runs still parse"
         type: boolean
         default: false
 permissions:
@@ -92,25 +91,30 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           DIR="$RUNNER_TEMP/test-episode"
           mkdir -p "$DIR"
-          ffmpeg -y -loglevel error -f lavfi -i color=c=0x101010:s=1080x1920:d=6 \
+          # A Short of 6 s and a Long of 481 s, both 1080x1920, both silent.
+          ffmpeg -y -loglevel error -f lavfi -i color=c=0x101010:s=1080x1920:r=15:d=6 \
             -f lavfi -i anullsrc=r=48000:cl=stereo -shortest \
             -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -b:a 96k "$DIR/short.mp4"
+          ffmpeg -y -loglevel error -f lavfi -i color=c=0x101010:s=1080x1920:r=15:d=481 \
+            -f lavfi -i anullsrc=r=48000:cl=stereo -shortest \
+            -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -b:a 96k "$DIR/long.mp4"
           cat > "$DIR/seo.json" <<'JSON'
           {
             "title": "Publisher test clip",
-            "description": "Test clip for the publisher. No footage, no voice-over, no captions, no music. This file is a test and is not an episode.",
+            "description": "Test clip for the publisher. This file is a test and is not an episode. Footage: none, a black frame made by ffmpeg.",
             "tags": ["test"],
             "query": "publisher test clip",
-            "short": { "title": "Publisher test clip" }
+            "short": { "title": "Publisher test clip" },
+            "long": { "title": "Publisher test clip" }
           }
           JSON
           ls -la "$DIR"
           echo "dir=$DIR" >> "$GITHUB_OUTPUT"
 
-      - name: test the browser layer on local forms
+      - name: test the browser layer and the render gate
         # The output is committed, because the job log is not readable from here.
         # A red test is reported and the publish still runs: the tests cover the
-        # shared browser layer, not the platform pages themselves.
+        # shared browser layer and the gate, not the platform pages themselves.
         continue-on-error: true
         run: |
           node --test "test/*.test.mjs" > loop/test-output.txt 2>&1 || true
@@ -130,18 +134,16 @@ jobs:
           EPISODE: ${{ inputs.episode }}
           TEST_DIR: ${{ steps.testclip.outputs.dir }}
           PLATFORMS: ${{ inputs.platforms }}
-          ALLOW_LONG_UNDER_8: ${{ inputs.allow_long_under_8 }}
         run: |
           set +e
           if [ -n "$TEST_DIR" ]; then
-            ARGS="--episode $TEST_DIR"
+            ARGS="--episode $TEST_DIR --allow-missing-verify"
           elif [ -n "$EPISODE" ]; then
             ARGS="--episode $EPISODE"
           else
             ARGS="--latest"
           fi
           if [ -n "$PLATFORMS" ] && [ "$PLATFORMS" != "all" ]; then ARGS="$ARGS --platforms $PLATFORMS"; fi
-          if [ "$ALLOW_LONG_UNDER_8" = "true" ]; then ARGS="$ARGS --allow-long-under-8"; fi
           node loop/broadcast.mjs $ARGS
           CODE=$?
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
@@ -160,6 +162,11 @@ jobs:
               const r = JSON.parse(fs.readFileSync(path, "utf8"));
               const lines = [`## broadcast ${r.episode}`];
               lines.push("");
+              if (r.gate && r.gate.ok === false) {
+                lines.push("### EPISODE REFUSED: nothing was uploaded");
+                for (const problem of r.gate.problems || []) lines.push(`- **${problem.code}**: ${problem.detail}`);
+                lines.push("");
+              }
               lines.push(`| platform | kind | state | url |`);
               lines.push(`| --- | --- | --- | --- |`);
               for (const row of r.rows || []) {
