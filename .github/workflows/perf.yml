@@ -1,0 +1,50 @@
+name: perf measure
+
+# Every 30 minutes (minutes 17 and 47 UTC, staggered from the publish loop), pull
+# real view numbers for published items. New items are measured shortly after a
+# publish and again at +6 h; TikTok and Rumble stay unknown. The script decides
+# what is due from loop/perf.json and never invents a number.
+
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: perf-loop
+  cancel-in-progress: false
+
+jobs:
+  perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: measure published items
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          ODYSEE_AUTH_TOKEN: ${{ secrets.ODYSEE_AUTH_TOKEN }}
+        run: node loop/perf.mjs --due
+
+      - name: keep loop/perf.json
+        if: always()
+        continue-on-error: true
+        run: |
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add loop/perf.json 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "perf: $(date -u +%FT%TZ)"
+          git pull --rebase --autostash origin main || true
+          git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice: the numbers stay in the artifact"
