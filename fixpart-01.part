@@ -1,0 +1,180 @@
++  }
++  await page.waitForTimeout(1200);
++  const dialogs = page.locator('[role="dialog"], dialog[open]').filter({ visible: true });
++  const scope = (await dialogs.count().catch(() => 0)) > 0 ? dialogs.first() : page;
++  // Some builds hide the image input behind an Upload cover tab inside the dialog.
++  const uploadTab = scope.getByText(/^(Upload cover|Upload|Upload image|Upload photo)$/i).filter({ visible: true }).first();
++  if ((await uploadTab.count().catch(() => 0)) && (await uploadTab.isVisible().catch(() => false))) {
++    await uploadTab.click({ timeout: 5000 }).catch(() => {});
++    await page.waitForTimeout(700);
++  }
++  let attached = await attachImage(page, thumbPath, { allowEmptyAccept: true });
++  if (!attached.ok) {
++    // Last chance: a visible button that opens the image chooser.
++    const chooserButton = scope.getByRole("button", { name: /Upload (cover|image|photo)|Choose (cover|image|file)|Select (cover|image)/i }).filter({ visible: true }).first();
++    if ((await chooserButton.count().catch(() => 0)) && (await chooserButton.isVisible().catch(() => false))) {
++      const chooserPromise = page.waitForEvent("filechooser", { timeout: 10000 }).catch(() => null);
++      await chooserButton.click({ timeout: 6000 }).catch(() => {});
++      const chooser = await chooserPromise;
++      if (chooser) {
++        const took = await chooser.setFiles(thumbPath).then(() => true).catch(() => false);
++        if (took) attached = { ok: true, where: "cover filechooser", detail: `attached ${label}` };
+       }
+     }
+-    await page.waitForTimeout(900);
+-    const attached = await attachImage(page, thumbPath);
+-    if (!attached.ok) {
+-      return `${opened ? "cover control opened but " : ""}${attached.detail}; default first frame is used and is not black`;
+-    }
+-    const confirm = page.getByRole("button", { name: /^(Confirm|Save|Done|Apply|OK)$/i }).filter({ visible: true }).last();
+-    if ((await confirm.count().catch(() => 0)) && (await confirm.isVisible().catch(() => false))) {
+-      await confirm.click({ timeout: 6000 }).catch(() => {});
+-      await page.waitForTimeout(800);
+-    }
+-    return `cover image attached via ${attached.where} (${attached.detail})`;
+-  } catch (err) {
+-    return `cover upload skipped: ${String(err?.message || err).slice(0, 160)}; default first frame is used`;
+   }
++  if (!attached.ok) {
++    throw new Stop("TIKTOK_COVER_ATTACH", `tiktok: cover control opened but no image input took ${label} (${attached.detail}); refusing to post without a cover`);
++  }
++  await page.waitForTimeout(1500);
++  // Confirm/Save must close the cover dialog before Post is allowed.
++  let confirmed = false;
++  const confirm = scope.getByRole("button", { name: /^(Confirm|Save|Done|Apply|OK|Confirm cover|Save cover)$/i }).filter({ visible: true }).last();
++  if ((await confirm.count().catch(() => 0)) && (await confirm.isVisible().catch(() => false))) {
++    const deadline = Date.now() + 15000;
++    while (Date.now() < deadline && !(await confirm.isEnabled().catch(() => false))) {
++      await page.waitForTimeout(500);
++    }
++    await confirm.click({ timeout: 8000 }).catch(() => {});
++    confirmed = true;
++    await page.waitForTimeout(1200);
++  }
++  if ((await dialogs.count().catch(() => 0)) > 0) {
++    throw new Stop("TIKTOK_COVER_CONFIRM", `tiktok: cover ${label} attached via ${attached.where} but the dialog did not close (${confirmed ? "confirm clicked" : "no Confirm/Save button"}); refusing to post with an unapplied cover`);
++  }
++  return `cover ${label} attached via ${attached.where} (${attached.detail}; ${proof})${confirmed ? " and confirmed" : ""}`;
+ }
+ 
+ export async function upload({ page, video, meta, box, knownIds = [] }) {
++  const coverCheck = assertCoverFile(meta?.thumbnail);
+   const ledgerIds = (knownIds || []).map(String).filter(Boolean);
+ 
+   // Before the upload: every video id the content manager holds right now.
+@@ -409,7 +465,7 @@
+   }
+   // No dialog sweep here: its button list holds "Discard", which is the editor's own button.
+   await waitDone(page, { timeout: 10 * 60_000, quiet: 10_000 }).catch(() => {});
+-  const coverNote = await tryCover(page, meta.thumbnail);
++  const coverNote = await setCover(page, meta.thumbnail, coverCheck);
+ 
+   const hashtagList = (meta.hashtags?.length ? meta.hashtags : (meta.tags || []).map((tag) => `#${String(tag).replace(/^#/, "").replace(/\s+/g, "")}`))
+     .map((tag) => {
+--- a/loop/auto.mjs
++++ b/loop/auto.mjs
+@@ -24,9 +24,10 @@
+ import { pickVideos, walk } from "./episode.mjs";
+ import { recordRefused, selectEpisode } from "./episode-select.mjs";
+ import { buildPoolFromQueue } from "./pool.mjs";
+-import { processDueThumbnails } from "./upload-queue.mjs";
++import { processDueThumbnails, readUploadQueue } from "./upload-queue.mjs";
+ import {
+   acquireLock,
++  dueBroadcastFilter,
+   latestReportRows,
+   orderPoolsByQueue,
+   releaseLock,
+@@ -316,14 +317,44 @@
+     for (let attempt = 0; attempt < 5 && episode; attempt += 1) {
+       tried.push(episode);
+       skip = skipListForEpisode(retryState, episode);
++      // Skip work this run cannot do: only platforms and kinds whose queue
++      // item is really due now are passed to the publisher.
++      const due = dueBroadcastFilter(await readUploadQueue(ROOT), episode, { now: Date.now(), skip });
++      if (due.hasQueue && !due.due.length) {
++        const skippedReport = {
++          at: new Date().toISOString(),
++          episode,
++          source,
++          render,
++          skip,
++          tried,
++          thumbnailRetries,
++          broadcastExit: 0,
++          skipped: "NO_DUE_WORK",
++          broadcast: null,
++          rows: [{
++            platform: "all",
++            kind: "all",
++            ok: false,
++            skipped: "NOT_DUE",
++            reason: "NO_DUE_WORK",
++            detail: "upload queue has no item due for this episode now; nothing was uploaded",
++          }],
++          links: [],
++        };
++        const path = await writeAutoReport(skippedReport);
++        console.log(`AUTO_SKIP ${episode}: no queue item is due now; nothing uploaded`);
++        console.log(`report: ${path}`);
++        return 0;
++      }
+       const broadcastArgs = [
+         "loop/broadcast.mjs",
+         "--episode",
+         `stream/episodes/${episode}`,
+         "--platforms",
+-        "all",
++        due.platforms?.length ? due.platforms.join(",") : "all",
+         "--kinds",
+-        "short,long",
++        due.kinds?.length ? due.kinds.join(",") : "short,long",
+       ];
+       if (skip.length) broadcastArgs.push("--skip", skip.join(","));
+       if (args.dryRun) broadcastArgs.push("--dry-run");
+--- a/loop/auto-policy.mjs
++++ b/loop/auto-policy.mjs
+@@ -253,6 +253,40 @@
+   return false;
+ }
+ 
++/**
++ * What the upload queue can really attempt now for one episode. Returns
++ * hasQueue=false for an episode without queue records (legacy path: all).
++ * A withheld, capped, human or uploaded row is skipped so a run does no work
++ * it cannot finish.
++ */
++export function dueBroadcastFilter(queue, episode, { now = Date.now(), skip = [] } = {}) {
++  const items = Object.values(queue?.items || {}).filter((item) => item.episode === episode && item.scope === "video");
++  if (!items.length) return { hasQueue: false, platforms: null, kinds: null, due: [] };
++  const skipSet = new Set(skip);
++  const due = [];
++  for (const item of items) {
++    if (item.state === "uploaded" || item.state === "uploading" || item.needsHuman) continue;
++    if (skipSet.has(`${item.platform}:${item.kind}`)) continue;
++    if (item.state === "withheld") {
++      const earliest = Date.parse(item.earliestAllowedUtc || "");
++      if (Number.isFinite(earliest) && earliest > now) continue;
++      if (item.reason === "DAILYMOTION_ONE_FILE_PER_DAY" && item.waitingFor) {
++        const prior = queue.items[item.waitingFor];
++        if (prior?.state !== "uploaded") continue;
++        const priorAt = Date.parse(prior.uploadedAt || "");
++        if (!Number.isFinite(priorAt) || priorAt + DAILYMOTION_WINDOW_MS > now) continue;
++      }
++    }
++    due.push(item);
++  }
++  return {
++    hasQueue: true,
++    platforms: [...new Set(due.map((item) => item.platform))],
++    kinds: [...new Set(due.map((item) => item.kind))],
++    due: due.map((item) => `${item.episode}|${item.platform}|${item.kind}`),
++  };
++}
++
+ /** The `platform:kind` pairs the next broadcast must not touch. */
+ export function skipListForEpisode(state, episode) {
+   const out = [];
+--- a/loop/upload-queue.mjs
++++ b/loop/upload-queue.mjs
+@@ -401,17 +401,19 @@
