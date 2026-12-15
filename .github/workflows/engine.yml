@@ -1,24 +1,26 @@
 name: engine
 
-# One episode, no human step: trend -> filmable check -> intake -> script ->
-# render short and long -> preflight -> gate -> publish the short -> thumbnail.
-# The long renders and is kept as an artifact; it is not published.
-# Publishes nothing when any check fails, and a failed check turns the run red.
+# PAUSED on 15 December 2026 by Master's order.
+# Master watched the Path of Exile 2 episode and rejected the audio-text layer:
+# bad TTS, invented facts, broken captions, a looping music bed. He ordered the
+# whole audio-text layer removed from every future episode: raw gameplay only,
+# the game's own audio only, no text on the frame at all.
+#
+# The old engine rendered a Piper voice-over, burned captions and a hook card,
+# so its scheduled run is gone and this workflow is a stub that does nothing.
+# Its steps stay in git history if anyone needs to read them.
+# The law is plans/video-rules.md. The stream engine (workspace stream/) makes
+# a Short and a Long per episode and broadcast.yml publishes them.
 
 on:
   workflow_dispatch:
     inputs:
       formats:
-        description: "short, long, or short,long"
+        description: "paused"
         default: "short,long"
       clips:
-        description: "clips to pull in"
+        description: "paused"
         default: "5"
-  schedule:
-    # Two runs a day, not a fixed 20-minute pattern: uploads at the same short
-    # interval look like spam. Each run also waits its own random 0-50 minutes.
-    - cron: "0 6 * * *"
-    - cron: "0 18 * * *"
 
 permissions:
   contents: write
@@ -26,180 +28,13 @@ permissions:
 concurrency: engine-episode
 
 jobs:
-  episode:
+  paused:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - name: wait a random 0-50 minutes
-        # Only a scheduled run waits. A hand-run starts at once.
-        if: github.event_name == 'schedule'
+      - name: narration, captions and music are removed
         run: |
-          DELAY=$((RANDOM % 51))
-          echo "this run starts $DELAY minutes after the hour"
-          sleep $((DELAY * 60))
-
-      - name: install ffmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-
-      - name: install the browser
-        # The publisher is a real Chromium with the account cookies, not an API.
-        run: |
-          npm install --no-audit --no-fund
-          npx playwright install --with-deps chromium
-
-      - name: install voice and font
-        run: |
-          python3 -m venv /opt/piper
-          /opt/piper/bin/pip install -q piper-tts
-          mkdir -p /tmp/voice
-          curl -sSL -o /tmp/voice/en_US-ryan-high.onnx \
-            "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/high/en_US-ryan-high.onnx"
-          curl -sSL -o /tmp/voice/en_US-ryan-high.onnx.json \
-            "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/high/en_US-ryan-high.onnx.json"
-          curl -sSL -o /tmp/voice/Inter.ttf \
-            "https://github.com/rsms/inter/raw/master/docs/font-files/Inter-Regular.ttf"
-          ls -la /tmp/voice
-
-      - name: prune rows already published
-        run: |
-          node -e '
-            const fs = require("fs");
-            const q = JSON.parse(fs.readFileSync("loop/queue.json", "utf8"));
-            const l = JSON.parse(fs.readFileSync("loop/ledger.json", "utf8"));
-            const done = new Set((l.records || []).filter((r) => r.ok).map((r) => r.sha256));
-            const before = (q.items || []).length;
-            q.items = (q.items || []).filter((i) => !done.has(i.sha256));
-            fs.writeFileSync("loop/queue.json", JSON.stringify(q, null, 2) + "\n");
-            console.log(`queue rows ${before} -> ${q.items.length}`);
-          '
-
-      - name: make the episode
-        id: make
-        env:
-          PIPER: /opt/piper/bin/piper
-          PIPER_VOICE: /tmp/voice/en_US-ryan-high.onnx
-          FONT: /tmp/voice/Inter.ttf
-          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
-        run: |
-          set +e
-          node loop/engine.mjs --work "$RUNNER_TEMP/engine" \
-            --clips "${{ inputs.clips || '5' }}" \
-            --formats "${{ inputs.formats || 'short,long' }}"
-          CODE=$?
-          node -e '
-            const fs = require("fs");
-            const p = process.env.RUNNER_TEMP + "/engine/engine-out.json";
-            if (!fs.existsSync(p)) process.exit(0);
-            const o = require(p);
-            const trend = o.subject && o.subject.trend;
-            const evidence = trend
-              ? trend.evidenceUrl
-              : "https://en.wikipedia.org/wiki/" + encodeURIComponent(String(o.subject && o.subject.topic || "").replace(/ /g, "_"));
-            const lines = [
-              "dir=" + (o.episodeDir || ""),
-              "topic=" + ((o.subject && o.subject.topic) || ""),
-              "id=" + (o.episodeId || ""),
-              "evidence=" + evidence,
-              "demand=" + (trend && trend.demand && trend.demand.why ? trend.demand.why : "EVERGREEN"),
-              "trend=" + (trend ? (trend.label || trend.title || "yes") : "evergreen"),
-              "shortOk=" + (o.formats && o.formats.short && o.formats.short.pass ? "1" : "0"),
-              "longOk=" + (o.formats && o.formats.long && o.formats.long.pass ? "1" : "0"),
-            ];
-            fs.appendFileSync(process.env.GITHUB_OUTPUT, lines.join("\n") + "\n");
-          '
-          echo "engine exit $CODE"
-          exit $CODE
-
-      - name: preflight the episode
-        if: steps.make.outputs.shortOk == '1' || steps.make.outputs.longOk == '1'
-        env:
-          TOPIC_EVIDENCE_URL: ${{ steps.make.outputs.evidence }}
-        run: node loop/preflight.mjs "${{ steps.make.outputs.dir }}" "${{ steps.make.outputs.topic }}"
-
-      - name: gate the short
-        if: steps.make.outputs.shortOk == '1'
-        run: |
-          set -euo pipefail
-          DIR="${{ steps.make.outputs.dir }}"
-          FILE="$DIR/short/short.mp4"
-          SHA=$(node -e "console.log(require('$DIR/short/render-report.json').sha256)")
-          DURATION=$(node -e "console.log(require('$DIR/short/render-report.json').seconds)")
-          echo "short sha256 $SHA $DURATION s"
-          node loop/gate.mjs --episode "$DIR" --file "$FILE" --sha "$SHA" --kind short --category 27 \
-            --query "${{ steps.make.outputs.topic }}" \
-            --evidence "${{ steps.make.outputs.evidence }}" \
-            --demand "${{ steps.make.outputs.demand }}" \
-            --duration "$DURATION" > "$RUNNER_TEMP/gate-short.json"
-          cat "$RUNNER_TEMP/gate-short.json"
-
-      - name: broadcast the Short and the Long to all five platforms
-        # One command, ten links: YouTube, Rumble, Dailymotion, TikTok, Odysee.
-        # loop/PUBLISH.md is the contract. A captcha costs that one platform and
-        # the run carries on with the other four; the ledger stops a second
-        # upload of the same bytes. A refused platform keeps its evidence in
-        # loop/shots, which the step below commits with the report.
-        if: steps.make.outputs.shortOk == '1' || steps.make.outputs.longOk == '1'
-        env:
-          RUMBLE_COOKIES: ${{ secrets.RUMBLE_COOKIES }}
-          DAILYMOTION_COOKIES: ${{ secrets.DAILYMOTION_COOKIES }}
-          TIKTOK_COOKIES: ${{ secrets.TIKTOK_COOKIES }}
-          ODYSEE_COOKIES: ${{ secrets.ODYSEE_COOKIES }}
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          BROADCAST_SHOTS: ${{ github.workspace }}/loop/shots
-        run: |
-          DIR="${{ steps.make.outputs.dir }}"
-          node loop/broadcast.mjs --episode "$DIR"
-
-      - name: thumbnail the short
-        if: steps.make.outputs.shortOk == '1'
-        # A thumbnail is a nice extra. It must never stop the short publishing.
-        continue-on-error: true
-        env:
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-        run: |
-          set -euo pipefail
-          DIR="${{ steps.make.outputs.dir }}"
-          node loop/thumb.mjs --video "$DIR/short/short.mp4" --kind short --font /tmp/voice/Inter.ttf
-
-      - name: keep a copy of the long file
-        # The Long is published by the broadcast step above. This keeps a copy
-        # next to the run, so a refused Long can be re-published from the
-        # artifact without rendering the episode again.
-        if: steps.make.outputs.longOk == '1'
-        uses: actions/upload-artifact@v4
-        with:
-          name: long-${{ github.run_id }}
-          path: ${{ steps.make.outputs.dir }}/long/long.mp4
-          retention-days: 14
-          if-no-files-found: warn
-
-      - name: keep the ledgers and the report
-        if: always()
-        continue-on-error: true
-        run: |
-          mkdir -p loop
-          for f in engine/engine-out.json preflight.json gate-short.json gate-long.json; do
-            name=$(basename "$f")
-            [ -f "$RUNNER_TEMP/$f" ] && cp "$RUNNER_TEMP/$f" "loop/last-$name"
-          done
-          git config user.name "codered-engine"
-          git config user.email "engine@users.noreply.github.com"
-          git add loop/*.json loop/*.jsonl 2>/dev/null || true
-          git add loop/shots 2>/dev/null || true
-          git add rumble 2>/dev/null || true
-          git diff --cached --quiet || git commit -m "engine: episode run $(date -u +%FT%TZ)"
-          git pull --rebase --autostash origin main || true
-          git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice: rows stay in the artifact"
+          echo "PAUSED: Master ordered the whole audio-text layer removed on 15 December 2026."
+          echo "This engine rendered a Piper voice-over, burned captions, a hook card and a thumbnail with text."
+          echo "It must not run again. Episodes are raw gameplay with the game's own audio only."
+          echo "See plans/video-rules.md."
+          exit 1
