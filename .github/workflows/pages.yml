@@ -15,6 +15,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "watch/github/**"
       - "migrate/**"
       - "scripts/**"
       - "test/**"
@@ -127,6 +128,9 @@ jobs:
 
       - name: Turn off Jekyll
         run: touch public/.nojekyll
+
+      - name: Build Codered Watch
+        run: node watch/github/scripts/build.mjs
 
       - uses: actions/configure-pages@v5
 
