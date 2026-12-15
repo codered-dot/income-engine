@@ -15,10 +15,9 @@ jobs:
           set -e
           cat .assemble/chunk-*.b64 | tr -d '\n' | base64 -d > /tmp/payload.tgz
           gzip -dc /tmp/payload.tgz > /tmp/payload.tar.gz
-          tar -xzf /tmp/payload.tar.gz -C .
-          rm -rf .assemble .github/workflows/__assemble.yml
+          tar -xzf /tmp/payload.tar.gz -C . loop test
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add -A
+          git add loop test
           git commit -m "Add durable upload queue and wire it into the loop"
           git push origin HEAD:main
