@@ -28,11 +28,13 @@ import { loadLedger, recordEpisode } from "../footage/ledger.mjs";
 import { buildPlan } from "./plan.mjs";
 import { buildSeoMeta, checkSeoMeta } from "./seo.mjs";
 import { checkOutputGuard, guardSummary } from "./guard.mjs";
+import { buildPlatformMetadata, validateAllPlatformMeta } from "../loop/platform-meta.mjs";
+import { assertFirstFrameBright, generateThumbnails, thumbnailSummary } from "../loop/thumbnails.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
-const FFPROBE = process.env.FFPROBE ?? "/tmp/bin/ffprobe";
-const FFMPEG = process.env.FFMPEG ?? "/tmp/bin/ffmpeg";
+const FFPROBE = process.env.FFPROBE ?? (existsSync("/tmp/bin/ffprobe") ? "/tmp/bin/ffprobe" : "ffprobe");
+const FFMPEG = process.env.FFMPEG ?? (existsSync("/tmp/bin/ffmpeg") ? "/tmp/bin/ffmpeg" : "ffmpeg");
 
 const argv = process.argv.slice(2);
 const flag = (n, d = null) => {
@@ -139,7 +141,10 @@ function loudWindows(clip, len, count) {
 
 // ---- 2. segments ---------------------------------------------------------
 function punch(w, h) {
-  return `,zoompan=z='1+0.07*min(on/${Math.round(FPS * 0.4)},1)':d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=${w}x${h}:fps=${FPS},fade=t=in:st=0:d=0.06,fade=t=out:st=__OUT__:d=0.08`;
+  // No fade from black and no fade to black. A fade made t=0 mean luma 16, and
+  // platforms that use the first frame (or a random frame on Rumble Shorts)
+  // showed a black thumbnail. The cut is raw gameplay from the first frame.
+  return `,zoompan=z='1+0.07*min(on/${Math.round(FPS * 0.4)},1)':d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=${w}x${h}:fps=${FPS}`;
 }
 const panel = (w, h, seconds) => `fps=${FPS},scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h},setsar=1,${GRADE},setpts=PTS/${SPEED}${punch(w, h).replace("__OUT__", Math.max(0, seconds - 0.08).toFixed(2))}`;
 
@@ -166,8 +171,8 @@ function shortSegment(seg, i) {
     clipAudio(0);
   run([
     "-y", "-hide_banner", "-loglevel", "error",
-    "-ss", String(inTop), "-t", String(seg.seconds * SPEED + 0.2), "-i", topClip.path,
-    "-ss", String(inBot), "-t", String(seg.seconds * SPEED + 0.2), "-i", botClip.path,
+    "-ss", String(inTop + 0.2), "-t", String(seg.seconds * SPEED + 0.2), "-i", topClip.path,
+    "-ss", String(inBot + 0.2), "-t", String(seg.seconds * SPEED + 0.2), "-i", botClip.path,
     "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
     "-t", String(seg.seconds), "-r", String(FPS),
     "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
@@ -188,7 +193,7 @@ function longSegment(seg) {
     clipAudio(0);
   run([
     "-y", "-hide_banner", "-loglevel", "error",
-    "-ss", String(at), "-t", String(seg.seconds * SPEED + 0.2), "-i", clip.path,
+    "-ss", String(at + 0.2), "-t", String(seg.seconds * SPEED + 0.2), "-i", clip.path,
     "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
     "-t", String(seg.seconds), "-r", String(FPS),
     "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
@@ -307,6 +312,17 @@ for (let guard = 0; guard < 2 && longOut.bytes > CAP_BYTES; guard += 1) {
 const longKbps = Math.round((longOut.bytes * 8) / longOut.seconds / 1000);
 console.log(`   long: ${longOut.seconds}s ${(longOut.bytes / 1e6).toFixed(1)} MB, ${longKbps} kbps total, video cap ${capKbps}k`);
 
+// The first frame is what TikTok, Rumble, Odysee and Dailymotion default to.
+// A near-black t=0 is a hard refuse, not a warning.
+try {
+  const shortFirst = assertFirstFrameBright(shortFile, "short");
+  const longFirst = assertFirstFrameBright(longFile, "long");
+  console.log(`   first frame: short mean luma ${shortFirst.measured.meanLuma}, long mean luma ${longFirst.measured.meanLuma} (not black)`);
+} catch (err) {
+  console.error(`\nFIRST FRAME GATE REFUSED THE EPISODE: ${String(err.message || err)}`);
+  process.exit(6);
+}
+
 // ======================= evidence, SEO, credits ==========================
 const usedKeys = new Set([...plan.short.segments.flatMap((s) => [s.top, s.bottom]), ...plan.long.segments.map((s) => s.clip)]);
 const usedClips = plan.record.clips.filter((c) => usedKeys.has(c.key));
@@ -408,12 +424,46 @@ if (!metaCheck.ok) {
   console.error(`metadata gate refused the episode: ${metaCheck.failures.join("; ")}`);
   process.exit(5);
 }
+
+// Real thumbnails: a bright action frame from EACH delivered file, 1080x1920
+// for the Short and 1280x720 for the Long, plus one copy per platform. No text
+// is drawn on the picture.
+let thumbnails;
+try {
+  thumbnails = generateThumbnails({ episodeDir: outDir, shortFile, longFile });
+  console.log(`   thumbnails: ${thumbnailSummary(thumbnails)}`);
+} catch (err) {
+  console.error(`\nTHUMBNAIL GATE REFUSED THE EPISODE: ${String(err.message || err)}`);
+  process.exit(7);
+}
+
+// Fresh per-platform metadata for all five platforms and both kinds. The trend
+// terms come from the live queue and the dated rules file.
+const platformMeta = buildPlatformMetadata({
+  root: ROOT,
+  day,
+  game: plan.record.game.name,
+  clipCount: usedClips.length,
+  viewers: plan.record.game.twitch_viewers,
+  steam: plan.record.game.steam,
+  checkedAt: trend.checked_at,
+  creators,
+});
+const platformCheck = validateAllPlatformMeta(platformMeta);
+if (!platformCheck.ok) {
+  console.error(`platform metadata gate refused the episode: ${platformCheck.failures.join("; ")}`);
+  process.exit(5);
+}
+
 const seo = {
   slug: plan.slug,
   game: plan.record.game.name,
   /** The phrase people search: the receipt rules require the title to lead with it. */
   query: plan.record.game.name,
   streamers: creators,
+  clipCount: usedClips.length,
+  viewers: plan.record.game.twitch_viewers,
+  steam: plan.record.game.steam || null,
   title: meta.title,
   titleLength: meta.title.length,
   description: meta.description,
@@ -421,20 +471,17 @@ const seo = {
   trend: { term: plan.record.game.name, evidence_url: trend.readers.twitch.url, steam_url: trend.readers.steam.url, checked_at: trend.checked_at },
   audio: "game audio only",
   on_screen_text: "none",
-  thumbnail: null,
+  thumbnail: thumbnails.long?.path || thumbnails.short?.path || null,
+  thumbnails,
+  platforms: platformMeta.platforms,
+  metadata: {
+    version: platformMeta.version,
+    generated_at: platformMeta.generated_at,
+    language: platformMeta.language,
+    trends: platformMeta.trends,
+    rules_file: "loop/platform-rules-2026.json",
+  },
 };
-writeFileSync(join(outDir, "seo.json"), `${JSON.stringify(seo, null, 2)}\n`);
-
-// Thumbnail: a real frame of the Short, pushed for contrast. No text on it: the
-// law allows nothing on the picture except what the game renders.
-const thumb = join(outDir, "thumb-1280x720.jpg");
-run([
-  "-y", "-hide_banner", "-loglevel", "error", "-ss", "1.2", "-i", shortFile, "-frames:v", "1",
-  "-vf", "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,eq=contrast=1.32:saturation=1.45:brightness=0.02",
-  "-q:v", "3", "-frames:v", "1", thumb,
-]);
-// The folder is a checkout on another machine, so the path is a bare name.
-seo.thumbnail = "thumb-1280x720.jpg";
 writeFileSync(join(outDir, "seo.json"), `${JSON.stringify(seo, null, 2)}\n`);
 
 writeFileSync(join(outDir, "trend.json"), `${JSON.stringify(trend, null, 2)}\n`);
@@ -455,7 +502,7 @@ const report = {
   files: {
     short: { path: shortFile, bytes: shortOut.bytes, seconds: shortOut.seconds, sha256: shortOut.sha256 },
     long: { path: longFile, bytes: longOut.bytes, seconds: longOut.seconds, sha256: longOut.sha256 },
-    thumbnail: thumb,
+    thumbnails,
   },
   audio: { short: audioBlock(shortOut).fingerprint, long: audioBlock(longOut).fingerprint, generated: [] },
   text: { burned_in: [], captions: null, subtitles: null },
@@ -492,6 +539,6 @@ if (!subjects.some((s) => s.slug === plan.slug)) {
 }
 
 console.log(`\n   ledger: ${noLedger ? `NOT written (--no-ledger); ${ledger.total} clips already recorded` : `${ledger.added.length} new clips (${ledger.total} total)`}`);
-console.log(`   short: ${shortOut.file}\n   long:  ${longOut.file}\n   thumb: ${thumb}`);
+console.log(`   short: ${shortOut.file}\n   long:  ${longOut.file}\n   thumb: ${thumbnailSummary(thumbnails)}`);
 console.log(`   audio: game track only, fingerprint ${shortOut.audioFingerprint.slice(0, 16)}… / ${longOut.audioFingerprint.slice(0, 16)}…`);
 console.log(`   next: node stream/verify.mjs --episode ${outDir}`);
