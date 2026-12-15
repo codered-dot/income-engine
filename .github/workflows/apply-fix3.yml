@@ -85,4 +85,5 @@ jobs:
           git apply /tmp/fix3.patch
           git add stream/edit.mjs
           git commit -m "render: keep every clip window inside its footage so the encoder never gets zero frames"
-          git push
+          git pull --rebase --autostash origin main || true
+          git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; }
