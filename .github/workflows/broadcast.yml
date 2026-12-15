@@ -10,6 +10,8 @@ name: broadcast
 # fixed every-20-minutes upload pattern looks like spam, so that is gone.
 #
 # A missing folder or a missing secret is reported and nothing is uploaded.
+# A platform that refuses keeps its evidence: a screenshot and the page's own
+# words, written into the report and kept in loop/shots.
 
 on:
   workflow_dispatch:
@@ -17,11 +19,13 @@ on:
       episode:
         description: "episode folder (empty = the newest unpublished one)"
         default: ""
+      platforms:
+        description: "all, or a comma list such as rumble,tiktok"
+        default: "all"
       allow_long_under_8:
         description: "allow a Long under 8 minutes (handover episode only)"
         type: boolean
         default: false
-
 permissions:
   contents: write
 
@@ -30,7 +34,7 @@ concurrency: broadcast
 jobs:
   broadcast:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,6 +48,14 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
+
+      - name: wait a random 0-50 minutes
+        # Only a scheduled run waits. A hand-run starts at once.
+        if: github.event_name == 'schedule'
+        run: |
+          DELAY=$((RANDOM % 51))
+          echo "this run starts $DELAY minutes after the hour"
+          sleep $((DELAY * 60))
 
       - name: check the secrets by name, never by value
         env:
@@ -78,13 +90,15 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          BROADCAST_SHOTS: ${{ runner.temp }}/shots
+          BROADCAST_SHOTS: ${{ github.workspace }}/loop/shots
           EPISODE: ${{ inputs.episode }}
+          PLATFORMS: ${{ inputs.platforms }}
           ALLOW_LONG_UNDER_8: ${{ inputs.allow_long_under_8 }}
         run: |
           set +e
           ARGS=""
           if [ -n "$EPISODE" ]; then ARGS="--episode $EPISODE"; else ARGS="--latest"; fi
+          if [ -n "$PLATFORMS" ] && [ "$PLATFORMS" != "all" ]; then ARGS="$ARGS --platforms $PLATFORMS"; fi
           if [ "$ALLOW_LONG_UNDER_8" = "true" ]; then ARGS="$ARGS --allow-long-under-8"; fi
           node loop/broadcast.mjs $ARGS
           CODE=$?
@@ -92,23 +106,32 @@ jobs:
           echo "broadcast exit $CODE"
           exit 0
 
-      - name: put the links on the run page
+      - name: put the ten links on the run page
         if: always()
         run: |
           node -e '
             const fs = require("fs");
             const path = "loop/last-broadcast.json";
+            const out = process.env.GITHUB_STEP_SUMMARY;
             let text = "## broadcast: no report was written\n";
             if (fs.existsSync(path)) {
               const r = JSON.parse(fs.readFileSync(path, "utf8"));
-              const lines = [`## broadcast ${r.episode}`, "", "| platform | kind | state | url |", "| --- | --- | --- | --- |"];
+              const lines = [`## broadcast ${r.episode}`];
+              lines.push("");
+              lines.push(`| platform | kind | state | url |`);
+              lines.push(`| --- | --- | --- | --- |`);
               for (const row of r.rows || []) {
                 lines.push(`| ${row.platform} | ${row.kind} | ${row.ok ? (row.state || row.skipped || "ok") : (row.reason || "failed")} | ${row.url || row.detail || row.skipped || ""} |`);
+              }
+              lines.push("");
+              for (const row of (r.rows || []).filter((x) => !x.ok)) {
+                if (row.shot) lines.push(`- ${row.platform} ${row.kind} screenshot: ${row.shot}`);
+                if (row.pageText) lines.push(`- ${row.platform} ${row.kind} page text: ${String(row.pageText).slice(0, 300)}`);
               }
               for (const w of r.warnings || []) lines.push(`- warning: ${w}`);
               text = lines.join("\n") + "\n";
             }
-            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
+            fs.appendFileSync(out, text);
           '
 
       - name: keep the ledger, the report and the pictures
@@ -117,7 +140,7 @@ jobs:
         run: |
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/reports 2>/dev/null || true
+          git add loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/reports loop/shots loop/youtube-thumb-refusal.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "broadcast: $(date -u +%FT%TZ)"
           git pull --rebase --autostash origin main || true
           git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice: the rows stay in the artifact"
@@ -129,15 +152,10 @@ jobs:
           path: |
             loop/last-broadcast.json
             loop/reports
-            ${{ runner.temp }}/shots
+            loop/shots
           if-no-files-found: warn
           retention-days: 30
 
-      # A refused platform costs that platform, not the episode. The run is red
-      # only when no link at all came out of it; when some went live, the table
-      # above and loop/last-broadcast.json say which, and with the page's words.
-      - name: fail only when nothing at all went live
-        if: always() && steps.run.outputs.code == '2'
-        run: |
-          echo "no link came out of this run: read the table above, and the artifact for the page shots"
-          exit 1
+      - name: fail when a platform refused
+        if: always() && steps.run.outputs.code != '0' && steps.run.outputs.code != ''
+        run: exit 1
