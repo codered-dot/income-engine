@@ -8,6 +8,8 @@ name: ingest episode
 #   inputs.files   name=url pairs, one per line. A name may hold a subfolder,
 #                  such as web/short.mp4
 #   inputs.episode folder name under stream/episodes/
+#   inputs.target  optional folder to write into (default stream/episodes/<episode>)
+#   inputs.message optional commit message (default names the episode)
 
 on:
   workflow_dispatch:
@@ -18,6 +20,14 @@ on:
       files:
         description: "name=url pairs, one per line"
         required: true
+      target:
+        description: "folder to write into (optional)"
+        required: false
+        default: ""
+      message:
+        description: "commit message (optional)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -37,9 +47,10 @@ jobs:
         env:
           FILES: ${{ inputs.files }}
           EPISODE: ${{ inputs.episode }}
+          TARGET: ${{ inputs.target }}
         run: |
           set -euo pipefail
-          DIR="stream/episodes/$EPISODE"
+          DIR="${TARGET:-stream/episodes/$EPISODE}"
           mkdir -p "$DIR"
           printf '%s\n' "$FILES" | while IFS= read -r line; do
             [ -z "$line" ] && continue
@@ -62,13 +73,16 @@ jobs:
       - name: commit and push
         env:
           EPISODE: ${{ inputs.episode }}
+          TARGET: ${{ inputs.target }}
+          COMMIT_MESSAGE: ${{ inputs.message }}
         run: |
           set -euo pipefail
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add -f "stream/episodes/$EPISODE"
+          PATH_TO_ADD="${TARGET:-stream/episodes/$EPISODE}"
+          git add -f "$PATH_TO_ADD"
           git diff --cached --quiet && { echo "nothing new"; exit 0; }
-          git commit -m "ingest: $EPISODE, the files the publisher reads"
+          git commit -m "${COMMIT_MESSAGE:-ingest: $EPISODE, the files the publisher reads}"
           for i in 1 2 3; do
             git pull --rebase --autostash origin main && git push && break
             [ "$i" = 3 ] && exit 1
