@@ -182,6 +182,22 @@ async function main() {
   const runPlatform = async (platform) => {
     const mod = PLATFORMS[platform];
     const rows = [];
+    const knownIdsFor = () => (ledger.records || [])
+      .filter((row) => row.platform === platform && row.ok)
+      .map((row) => row.id)
+      .filter(Boolean);
+    const bare = (value) => {
+      const text = String(value || "").trim();
+      if (!text) return "";
+      try {
+        const url = new URL(text);
+        url.search = "";
+        url.hash = "";
+        return url.href.replace(/\/$/, "").toLowerCase();
+      } catch {
+        return text.split("?")[0].replace(/\/$/, "").toLowerCase();
+      }
+    };
     for (const video of videos) {
       if (alreadyThere(ledger, video.sha256, platform)) {
         const prior = ledger.records.find((row) => row.sha256 === video.sha256 && row.platform === platform && row.ok);
@@ -196,9 +212,24 @@ async function main() {
       const started = Date.now();
       try {
         const out = mod.transport === "api"
-          ? await mod.upload({ video: { path: video.path, kind: video.kind, seconds: video.seconds }, meta })
-          : await withPlatform(platform, (page, ctx) => mod.upload({ page, video: { path: video.path, kind: video.kind, seconds: video.seconds }, meta, box: ctx.box }), { box: {} });
+          ? await mod.upload({ video: { path: video.path, kind: video.kind, seconds: video.seconds }, meta, knownIds: knownIdsFor() })
+          : await withPlatform(platform, (page, ctx) => mod.upload({ page, video: { path: video.path, kind: video.kind, seconds: video.seconds }, meta, box: ctx.box, knownIds: knownIdsFor() }), { box: {} });
         if (!out?.url) throw new Stop("NO_URL", `${platform} returned no address`);
+        // An id the ledger already holds is NEVER a new link.
+        const returnedId = bare(out.id);
+        const returnedUrl = bare(out.url);
+        const priorSame = ledger.records.find((row) => row.platform === platform && row.ok && (
+          (returnedId && bare(row.id) === returnedId) || (returnedUrl && bare(row.url) === returnedUrl)
+        ));
+        if (priorSame) {
+          rows.push({
+            platform, kind: video.kind, ok: true, skipped: "ALREADY_PUBLISHED",
+            url: priorSame.url, id: priorSame.id,
+            detail: `upload returned an id the ledger already holds (${priorSame.id || priorSame.url}); not recorded as a new link`,
+            seconds: Math.round((Date.now() - started) / 1000), evidence: out.evidence || null,
+          });
+          continue;
+        }
         if (out.thumb && out.thumb.state === "refused") {
           warnings.push(`YOUTUBE_THUMBNAIL_${out.thumb.status || "REFUSED"}: ${String(out.thumb.detail || "").slice(0, 200)}. Not retried.`);
         }
@@ -224,7 +255,7 @@ async function main() {
         rows.push({
           platform, kind: video.kind, ok: false,
           reason: err?.name === "Stop" || err?.reason ? err.reason : err?.name || "ERROR",
-          detail: String(err?.detail || err?.message || err).slice(0, 400),
+          detail: String(err?.detail || err?.message || err).slice(0, 1200),
           refused: err?.name === "Stop" || undefined,
           seconds: Math.round((Date.now() - started) / 1000),
           shot: picture?.shot || null,
@@ -253,7 +284,7 @@ async function main() {
     titled: { short: seo.short.title, long: seo.long.title },
     gate: { ok: true, problems: [], notes: gate.notes, rules: gate.rules },
     warnings,
-    links: ok.filter((row) => row.url).map((row) => ({ platform: row.platform, kind: row.kind, url: row.url, state: row.state })),
+    links: ok.filter((row) => row.url && !row.skipped).map((row) => ({ platform: row.platform, kind: row.kind, url: row.url, state: row.state })),
     rows: results,
   };
 
