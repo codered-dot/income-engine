@@ -5,8 +5,8 @@
  * is refreshed. This test puts the same shape on a local server: an upload
  * address that redirects to sign-in, a sign-in page with the page's own
  * "Continue" button, an upload page with a hidden file input, a title box and a
- * Save button, and a video page at the end. The module must walk all of it and
- * return the video address.
+ * Save button that really submits, and a video page at the end. The module must
+ * walk all of it and return the video address.
  *
  * Run with PW_NO_BROWSER=1 on a machine without the Chromium system libraries.
  */
@@ -24,9 +24,8 @@ const UPLOAD_PAGE = `<!doctype html><html><body>
   <input type="text" name="title" placeholder="Title" />
   <textarea name="description" placeholder="Description"></textarea>
   <p>Public</p>
-  <button type="button" id="save">Save</button>
+  <button type="submit" id="save">Save</button>
 </form>
-<script>document.getElementById('save').onclick = () => { location.href = '/video/abc123-test-clip'; };</script>
 </body></html>`;
 
 const SIGN_IN = `<!doctype html><html><body>
