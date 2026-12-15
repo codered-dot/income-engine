@@ -8,8 +8,9 @@
  * records every claim id the channel already holds (plus every id the ledger
  * already knows from this run). After Publish it accepts only a claim id that
  * is NEW against that set, polls the upload page, the channel page and the
- * public lighthouse search for the episode name, and accepts a claim from any
- * of them. A claim found during the late scan after the primary wait is still
+ * public lighthouse search (subject slug first, full episode name fallback),
+ * and accepts a claim from any of them. The query that found the claim is
+ * recorded. A claim found during the late scan after the primary wait is still
  * a success, never NO_NEW_ID.
  *
  * Every link is built from the claim's own name and claim id. A claim whose
@@ -136,6 +137,19 @@ export function expectedClaimName(video) {
   return raw.replace(/\.[^.]+$/, "");
 }
 
+/**
+ * The lighthouse queries for one episode. The full slug is not a useful search
+ * term: `clip-2026-12-15-dota-2` returns nothing, while the subject `dota-2`
+ * returns the claims. Search the subject first and keep the full slug as the
+ * fallback, so a claim that exists is never reported as NO_NEW_ID.
+ */
+export function lighthouseQueriesForEpisode(episode) {
+  const full = String(episode || "").trim();
+  if (!full) return [];
+  const subject = full.replace(/^clip-\d{4}-\d{2}-\d{2}-/i, "").trim();
+  return [...new Set([subject, full].filter(Boolean))];
+}
+
 /** Build a claim link from the claim's own name and id, never by page order. */
 export function buildClaimUrl(claim, channel = CHANNEL) {
   const parsedUrl = parseClaimUrl(claim?.url);
@@ -190,7 +204,7 @@ export function claimLinkForVideo(claim, video, channel = CHANNEL) {
 }
 
 /** Parse the public lighthouse search answer into claim candidates. */
-export function lighthouseClaimsFromBody(body) {
+export function lighthouseClaimsFromBody(body, query = "") {
   let payload = body;
   if (typeof payload === "string") {
     try {
@@ -217,6 +231,7 @@ export function lighthouseClaimsFromBody(body) {
       claimId,
       url: buildClaimUrl({ name: claimName, claimId }),
       source: "lighthouse search",
+      ...(String(query || "").trim() ? { query: String(query).trim() } : {}),
       channelClaimId: item?.channel_claim_id || null,
     });
   }
@@ -279,6 +294,7 @@ export function pickNewClaims(candidates, knownIds = []) {
       claimId,
       url: item.url || buildClaimUrl({ name: claimName, claimId }),
       source: item.source || "",
+      ...(item.query ? { query: String(item.query) } : {}),
       channelClaimId: item.channelClaimId || null,
     });
   }
@@ -498,22 +514,28 @@ export async function upload({ page, video, meta, box, knownIds = [], episode = 
   // Only an id that is new against the snapshot and the ledger is accepted.
   const expectedName = expectedClaimName(video);
   const episodeName = String(episode || "").trim() || expectedName.replace(/-(short|long)$/i, "");
+  const lighthouseQueries = lighthouseQueriesForEpisode(episodeName);
   const waitMs = Number(process.env.ODYSEE_WAIT_MS || 5 * 60_000);
   const lateMs = Number(process.env.ODYSEE_LATE_MS || 3 * 60_000);
   const pollMs = Number(process.env.ODYSEE_POLL_MS || 3000);
   const scan = async () => {
     const candidates = [];
-    // Lighthouse first: its full claim id is the strongest identity.
-    try {
-      const response = await page.request.get(`${LIGHTHOUSE}?s=${encodeURIComponent(episodeName)}`, {
-        headers: { "cache-control": "no-cache" },
-      });
-      if (response && response.ok && response.ok()) {
-        const body = await response.text();
-        candidates.push(...lighthouseClaimsFromBody(body));
+    // Lighthouse first: its full claim id is the strongest identity. Search the
+    // subject slug (`dota-2`) before the full episode slug, which returns nothing.
+    for (const query of lighthouseQueries) {
+      try {
+        const response = await page.request.get(`${LIGHTHOUSE}?s=${encodeURIComponent(query)}`, {
+          headers: { "cache-control": "no-cache" },
+        });
+        if (response && response.ok && response.ok()) {
+          const body = await response.text();
+          const claims = lighthouseClaimsFromBody(body, query);
+          candidates.push(...claims);
+          if (claims.some((claim) => String(claim.name || "").toLowerCase() === expectedName.toLowerCase())) break;
+        }
+      } catch {
+        /* lighthouse can lag or fail; the page sources still count */
       }
-    } catch {
-      /* lighthouse can lag or fail; the page sources still count */
     }
     try {
       const response = await page.request.get(CHANNEL, { headers: { "cache-control": "no-cache" } });
@@ -542,9 +564,10 @@ export async function upload({ page, video, meta, box, knownIds = [], episode = 
   });
 
   if (!chosen) {
+    const queryList = lighthouseQueries.map((query) => `"${query}"`).join(" then ");
     throw new Stop(
       "NO_NEW_ID",
-      `odysee: Publish was pressed, but no new ${expectedName} claim id appeared on ${CHANNEL} or the lighthouse search for "${episodeName}" in ${Math.round(waitMs / 1000)} s + ${Math.round(lateMs / 1000)} s late scan; ${knownList.length} known ids excluded (ledger ${(knownIds || []).length}, channel snapshot ${snapshot.length}); page ${page.url()}; ${await fieldLine(page)}`,
+      `odysee: Publish was pressed, but no new ${expectedName} claim id appeared on ${CHANNEL} or the lighthouse search for ${queryList} in ${Math.round(waitMs / 1000)} s + ${Math.round(lateMs / 1000)} s late scan; ${knownList.length} known ids excluded (ledger ${(knownIds || []).length}, channel snapshot ${snapshot.length}); page ${page.url()}; ${await fieldLine(page)}`,
     );
   }
 
@@ -563,9 +586,10 @@ export async function upload({ page, video, meta, box, knownIds = [], episode = 
     claimId: chosen.claimId,
     claimName: chosen.name,
     claimSource: chosen.source,
+    ...(chosen.query ? { claimQuery: chosen.query } : {}),
     url,
     state,
     readBack: true,
-    evidence: `new claim ${chosen.name}:${chosen.claimId} found by ${chosen.source}${chosen.late ? " in the late scan after the primary timeout" : ""} after Publish (not in ${knownList.length} known ids: ledger ${(knownIds || []).length} + channel snapshot ${snapshot.length}; waited ${Math.round((chosen.waitedMs || 0) / 1000)} s); the claim page is ${url}${state === "confirming" ? " (the page still shows it waiting for confirmation)" : ""}; attached by ${attached}; ${steps.join(", ")}`,
+    evidence: `new claim ${chosen.name}:${chosen.claimId} found by ${chosen.source}${chosen.query ? ` for "${chosen.query}"` : ""}${chosen.late ? " in the late scan after the primary timeout" : ""} after Publish (not in ${knownList.length} known ids: ledger ${(knownIds || []).length} + channel snapshot ${snapshot.length}; waited ${Math.round((chosen.waitedMs || 0) / 1000)} s); the claim page is ${url}${state === "confirming" ? " (the page still shows it waiting for confirmation)" : ""}; attached by ${attached}; ${steps.join(", ")}`,
   };
 }
