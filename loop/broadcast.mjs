@@ -32,7 +32,7 @@ import { IMAGE_EXT, latestEpisode, mp4Duration, pickVideos, readSeo, sha256, wal
 import { alreadyPublished, appendCreatedRecord, sanitizeLedger } from "./ledger-guard.mjs";
 import { berlinTime, chooseDailymotionVideo, dailymotionUploadState } from "./auto-policy.mjs";
 import { buildPlatformMetadata, validateAllPlatformMeta } from "./platform-meta.mjs";
-import { checkThumbnailFile, generateThumbnails, resolveThumbnail, thumbnailSummary } from "./thumbnails.mjs";
+import { checkThumbnailFile, firstBrightFrameMs, generateThumbnails, resolveThumbnail, thumbnailSummary } from "./thumbnails.mjs";
 import {
   applyPlatformLimit,
   claimQueueItem,
@@ -703,6 +703,14 @@ async function main() {
       const fallbackThumb = video.meta.thumbnail ? join(dir, video.meta.thumbnail) : null;
       const thumbPath = platformThumb || (fallbackThumb && existsSync(fallbackThumb) ? fallbackThumb : null);
       const thumbRel = thumbPath ? (thumbPath === dir || thumbPath.startsWith(`${dir}/`) ? relative(dir, thumbPath) : thumbPath) : null;
+      let coverTimestampMs = thumbs?.[video.kind]?.cover_timestamp_ms;
+      if (!Number.isFinite(Number(coverTimestampMs))) {
+        try {
+          coverTimestampMs = firstBrightFrameMs(video.path).ms;
+        } catch {
+          coverTimestampMs = null;
+        }
+      }
       const meta = {
         ...video.meta,
         ...(pmeta || {}),
@@ -710,6 +718,7 @@ async function main() {
         evidence: video.meta.evidence || rawSeo.trend?.evidence_url || "https://www.twitch.tv/directory",
         category: video.meta.category || "Gaming",
         thumbnail: thumbBlocked ? null : thumbPath,
+        ...(Number.isFinite(Number(coverTimestampMs)) ? { coverTimestampMs: Number(coverTimestampMs) } : {}),
       };
       const started = Date.now();
       try {

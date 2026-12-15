@@ -20,7 +20,7 @@ import { readFile } from "node:fs/promises";
 import { basename } from "node:path";
 import { open, Retry, Stop } from "./session.mjs";
 import { attachImage, click, dismiss, fieldLine, hasFileInput, waitDone } from "./forms.mjs";
-import { checkThumbnailFile, validateThumbStats } from "../thumbnails.mjs";
+import { checkThumbnailFile, firstBrightFrameMs, validateThumbStats } from "../thumbnails.mjs";
 
 export const name = "tiktok";
 export const transport = "browser";
@@ -426,6 +426,12 @@ async function setCover(page, thumbPath, check) {
 
 export async function upload({ page, video, meta, box, knownIds = [] }) {
   const coverCheck = assertCoverFile(meta?.thumbnail);
+  // Measure the first bright frame from the delivered file for TikTok's
+  // video_cover_timestamp_ms. The browser editor uses the bright image cover;
+  // this measured timestamp travels in the metadata/evidence and the API path
+  // sends it as video_cover_timestamp_ms.
+  const coverFrame = firstBrightFrameMs(video.path);
+  meta.coverTimestampMs = coverFrame.ms;
   const ledgerIds = (knownIds || []).map(String).filter(Boolean);
 
   // Before the upload: every video id the content manager holds right now.
@@ -470,6 +476,7 @@ export async function upload({ page, video, meta, box, knownIds = [] }) {
   // No dialog sweep here: its button list holds "Discard", which is the editor's own button.
   await waitDone(page, { timeout: 10 * 60_000, quiet: 10_000 }).catch(() => {});
   const coverNote = await setCover(page, meta.thumbnail, coverCheck);
+  const timestampNote = `video_cover_timestamp_ms ${coverFrame.ms} (first bright frame at ${coverFrame.at}s measured from ${basename(video.path)}; mean luma ${coverFrame.stats.yAvg}, variance ${coverFrame.stats.variance})`;
 
   const hashtagList = (meta.hashtags?.length ? meta.hashtags : (meta.tags || []).map((tag) => `#${String(tag).replace(/^#/, "").replace(/\s+/g, "")}`))
     .map((tag) => {
@@ -558,6 +565,6 @@ export async function upload({ page, video, meta, box, knownIds = [] }) {
     url,
     state,
     readBack: true,
-    evidence: `new video id ${id} (chosen newest of ${fresh.length} new id(s) by id time) on the content manager; ${known.size} old id(s) excluded (${snapshotNote}, ledger ${ledgerIds.length}); caption ${typed.value.length}/${typed.wantedLength} chars via ${typed.via}; ${coverNote}; ${attached.how}; drafts cleared ${drafts}; ${state === "in_review" ? "account still shows it in review" : "listed"}`,
+    evidence: `new video id ${id} (chosen newest of ${fresh.length} new id(s) by id time) on the content manager; ${known.size} old id(s) excluded (${snapshotNote}, ledger ${ledgerIds.length}); caption ${typed.value.length}/${typed.wantedLength} chars via ${typed.via}; ${coverNote}; ${timestampNote}; ${attached.how}; drafts cleared ${drafts}; ${state === "in_review" ? "account still shows it in review" : "listed"}`,
   };
 }

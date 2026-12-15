@@ -29,7 +29,7 @@ import { buildPlan } from "./plan.mjs";
 import { buildSeoMeta, checkSeoMeta } from "./seo.mjs";
 import { checkOutputGuard, guardSummary } from "./guard.mjs";
 import { buildPlatformMetadata, validateAllPlatformMeta } from "../loop/platform-meta.mjs";
-import { assertFirstFrameBright, generateThumbnails, thumbnailSummary } from "../loop/thumbnails.mjs";
+import { assertFirstFrameBright, frameStatsAt, generateThumbnails, isFrameUsable, thumbnailSummary } from "../loop/thumbnails.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -162,6 +162,16 @@ function safeStart(at, clip, length) {
   return Math.max(0, Math.min(Number(at) || 0, total - length - 0.8));
 }
 
+/** Pick a start whose frame is bright and not flat; fall back to the loudest. */
+function brightStart(clip, candidates, span, label = "first segment") {
+  for (const candidate of candidates || []) {
+    const at = safeStart(candidate, clip, span);
+    if (isFrameUsable(clip.path, Number((at + 0.2).toFixed(2)))) return at;
+  }
+  console.log(`   ${label}: no bright window found in ${clip.path}; first-frame gate will decide`);
+  return safeStart(candidates?.[0] ?? 0, clip, span);
+}
+
 function shortSegment(seg, i) {
   const topClip = clipOf(seg.top);
   const botClip = clipOf(seg.bottom);
@@ -169,8 +179,8 @@ function shortSegment(seg, i) {
   const span = Number((seg.seconds * SPEED + 0.2).toFixed(2));
   const tops = loudWindows(topClip, need, 6);
   const bots = loudWindows(botClip, need, 6);
-  const inTop = safeStart(tops[i % 6] ?? 0, topClip, span);
-  const inBot = safeStart(bots[i % 6] ?? 0, botClip, span);
+  const inTop = i === 0 ? brightStart(topClip, tops, span, "short top") : safeStart(tops[i % 6] ?? 0, topClip, span);
+  const inBot = i === 0 ? brightStart(botClip, bots, span, "short bottom") : safeStart(bots[i % 6] ?? 0, botClip, span);
   const out = join(work, "short", `seg-${String(seg.index).padStart(2, "0")}.mp4`);
   const graph =
     `[0:v]${panel(W, TOP, seg.seconds)}[t];` +
@@ -195,7 +205,9 @@ function longSegment(seg) {
   const need = Number((seg.seconds * SPEED + 0.3).toFixed(2));
   const span = Number((seg.seconds * SPEED + 0.2).toFixed(2));
   const wins = loudWindows(clip, need, 8);
-  const at = safeStart(wins[seg.index % Math.max(1, wins.length)] ?? 0, clip, span);
+  const at = seg.index === 1
+    ? brightStart(clip, wins, span, "long first chapter")
+    : safeStart(wins[seg.index % Math.max(1, wins.length)] ?? 0, clip, span);
   const out = join(work, "long", `seg-${String(seg.index).padStart(2, "0")}.mp4`);
   const graph =
     `[0:v]fps=${FPS},scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,${GRADE},setpts=PTS/${SPEED}${punch(1920, 1080).replace("__OUT__", Math.max(0, seg.seconds - 0.08).toFixed(2))}[v];` +
@@ -326,7 +338,7 @@ console.log(`   long: ${longOut.seconds}s ${(longOut.bytes / 1e6).toFixed(1)} MB
 try {
   const shortFirst = assertFirstFrameBright(shortFile, "short");
   const longFirst = assertFirstFrameBright(longFile, "long");
-  console.log(`   first frame: short mean luma ${shortFirst.measured.meanLuma}, long mean luma ${longFirst.measured.meanLuma} (not black)`);
+  console.log(`   first frame: short mean luma ${shortFirst.measured.meanLuma} variance ${shortFirst.measured.variance}, long mean luma ${longFirst.measured.meanLuma} variance ${longFirst.measured.variance} (bright and not flat)`);
 } catch (err) {
   console.error(`\nFIRST FRAME GATE REFUSED THE EPISODE: ${String(err.message || err)}`);
   process.exit(6);

@@ -43,6 +43,7 @@ import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { RULES, credentials, forPlatform, parseDescription, readBack, uploadTo } from "./mirror-adapters.mjs";
 import { appendReceipt, buildReceipt, receiptText, titleProblem, uploadsInLast24h } from "./receipt.mjs";
+import { firstBrightFrameMs } from "./thumbnails.mjs";
 
 const argOf = (name, fallback = "") => {
   const i = process.argv.indexOf(`--${name}`);
@@ -106,6 +107,7 @@ async function manualItems() {
     ...meta,
     kind,
     item: `${slugBase}-${kind}`,
+    assetPath: asset,
     fileName: asset.split("/").pop(),
     sha256,
     bytes: buf.length,
@@ -137,6 +139,7 @@ async function queueItems() {
     }
     out.push({
       ...row,
+      assetPath: row.localAsset,
       sha256,
       bytes: buf.length,
       buf,
@@ -260,6 +263,13 @@ for (const raw of items) {
     console.log(receiptText(receipt));
     const item = forPlatform(raw, platform);
     try {
+      if (platform === "tiktok") {
+        if (!item.assetPath || !existsSync(item.assetPath)) {
+          throw Object.assign(new Error("TIKTOK_COVER_TIMESTAMP_REQUIRED: local asset needed to measure the first bright frame"), { skipped: "COVER_TIMESTAMP_MISSING" });
+        }
+        const cover = firstBrightFrameMs(item.assetPath);
+        item.coverTimestampMs = cover.ms;
+      }
       const res = await upload(platform, item, raw.buf);
       sentThisRun.add(`${raw.sha256}:${platform}`);
       uploads += 1;

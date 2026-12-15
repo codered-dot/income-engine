@@ -13,7 +13,11 @@ import {
   checkThumbnailFile,
   chooseBestFrame,
   dimensionsFor,
+  firstBrightFrameMs,
+  frameStatsAt,
   generateThumbnails,
+  measureFrameVariance,
+  MIN_FIRST_FRAME_VARIANCE,
   parseSignalStats,
   sampleTimes,
   scoreFrame,
@@ -93,6 +97,24 @@ test("end-to-end: a fade-from-black first frame is refused, and generated thumbn
   // A black fade-in like the old edit.mjs punch() filter: t=0 is black.
   execFileSync(ffmpeg, ["-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=1080x1920:d=2:r=30", "-vf", "fade=t=in:st=0:d=0.2", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", fade]);
   assert.throws(() => assertFirstFrameBright(fade, "fade"), /BLACK_FIRST_FRAME/);
+  // Frame 0 of the fade is flat/black: variance is near zero.
+  const fade0 = frameStatsAt(fade, 0);
+  assert.ok(fade0.variance < MIN_FIRST_FRAME_VARIANCE, `fade variance ${fade0.variance}`);
+
+  // A clip that opens with 0.5 s of black and then turns bright: the measured
+  // first bright frame must find the real time, not a hardcoded 1000 ms.
+  const late = join(dir, "late-bright.mp4");
+  execFileSync(ffmpeg, [
+    "-y", "-hide_banner", "-loglevel", "error",
+    "-f", "lavfi", "-i", "color=c=black:s=1080x1920:d=0.5:r=30",
+    "-f", "lavfi", "-i", "testsrc2=s=1080x1920:d=1.5:r=30",
+    "-filter_complex", "[0:v][1:v]concat=n=2:v=1:a=0",
+    "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", late,
+  ]);
+  assert.throws(() => assertFirstFrameBright(late, "late"), /BLACK_FIRST_FRAME/);
+  const found = firstBrightFrameMs(late);
+  assert.ok(found.ms >= 400 && found.ms <= 900, `measured first bright frame ${found.ms} ms`);
+  assert.ok(found.stats.yAvg >= 24 && found.stats.variance >= MIN_FIRST_FRAME_VARIANCE);
 
   // The new cut has no fade: first frame is bright and the generated thumb is not black.
   execFileSync(ffmpeg, ["-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=1080x1920:d=2:r=30", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", short]);
@@ -100,6 +122,10 @@ test("end-to-end: a fade-from-black first frame is refused, and generated thumbn
   const first = assertFirstFrameBright(short, "short");
   assert.equal(first.ok, true);
   assert.ok(first.measured.meanLuma >= 24);
+  assert.ok(first.measured.variance >= MIN_FIRST_FRAME_VARIANCE, `short frame 0 variance ${first.measured.variance}`);
+  const v0 = measureFrameVariance(short, 0);
+  assert.ok(v0.variance >= MIN_FIRST_FRAME_VARIANCE);
+  assert.ok(firstBrightFrameMs(short).ms === 0, "a bright first frame is timestamp 0");
 
   const thumbs = generateThumbnails({ episodeDir: dir, shortFile: short, longFile: long, prefix: "t" });
   assert.equal(thumbs.short.width, 1080);

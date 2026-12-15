@@ -25,6 +25,8 @@ export const FFMPEG = () => pickBinary("FFMPEG", "/tmp/bin/ffmpeg");
 export const FFPROBE = () => pickBinary("FFPROBE", "/tmp/bin/ffprobe");
 
 export const MIN_FIRST_FRAME_LUMA = 24;
+export const MIN_FIRST_FRAME_VARIANCE = 25;
+export const MIN_THUMB_VARIANCE = 25;
 export const MIN_THUMB_MEAN_LUMA = 45;
 export const MIN_THUMB_YHIGH = 70;
 export const MIN_THUMB_RANGE = 20;
@@ -109,26 +111,124 @@ export function measureSharpness(file, at = null) {
   return Number((stats.yAvg || 0).toFixed(2));
 }
 
-export function validateThumbStats(stats, { minMean = MIN_THUMB_MEAN_LUMA, minHigh = MIN_THUMB_YHIGH, minRange = MIN_THUMB_RANGE } = {}) {
+export function validateThumbStats(stats, { minMean = MIN_THUMB_MEAN_LUMA, minHigh = MIN_THUMB_YHIGH, minRange = MIN_THUMB_RANGE, minVariance = MIN_THUMB_VARIANCE } = {}) {
   const failures = [];
   if (!stats || !Number.isFinite(stats.yAvg)) return { ok: false, failures: ["no luma measurement"] };
   const range = Number((stats.yHigh - stats.yLow).toFixed(2));
   if (stats.yAvg < minMean) failures.push(`mean luma ${stats.yAvg} is below ${minMean} (near-uniform black/dark)`);
   if (stats.yHigh < minHigh) failures.push(`high luma ${stats.yHigh} is below ${minHigh} (no bright area)`);
   if (range < minRange) failures.push(`luma range ${range} is below ${minRange} (near-uniform)`);
-  return { ok: failures.length === 0, failures, measured: { meanLuma: stats.yAvg, yLow: stats.yLow, yHigh: stats.yHigh, yMax: stats.yMax, range, satAvg: stats.satAvg } };
+  if (Number.isFinite(Number(stats.variance)) && Number(stats.variance) < minVariance) {
+    failures.push(`luma variance ${stats.variance} is below ${minVariance} (flat/black frame)`);
+  }
+  return { ok: failures.length === 0, failures, measured: { meanLuma: stats.yAvg, yLow: stats.yLow, yHigh: stats.yHigh, yMax: stats.yMax, range, satAvg: stats.satAvg, ...(Number.isFinite(Number(stats.variance)) ? { variance: Number(stats.variance), stddev: Number(Math.sqrt(Number(stats.variance)).toFixed(2)) } : {}) } };
 }
 
-/** First frame proof: no video may start on a black frame. */
-export function assertFirstFrameBright(file, label = "video") {
-  const stats = measureFrame(file, 0);
+/** Raw mean and variance of one frame's luma (0..255), measured from the file. */
+export function measureFrameVariance(file, at = null) {
+  const args = ["-hide_banner", "-loglevel", "error"];
+  if (at !== null) args.push("-ss", String(at));
+  args.push("-i", file, "-frames:v", "1", "-vf", "scale=64:64,format=gray", "-f", "rawvideo", "-");
+  const out = runBuffer(FFMPEG(), args);
+  const n = out.length;
+  if (!n) return { mean: 0, variance: 0, stddev: 0, pixels: 0 };
+  let sum = 0;
+  for (let i = 0; i < n; i += 1) sum += out[i];
+  const mean = sum / n;
+  let sq = 0;
+  for (let i = 0; i < n; i += 1) {
+    const d = out[i] - mean;
+    sq += d * d;
+  }
+  const variance = sq / n;
+  return { mean: Number(mean.toFixed(2)), variance: Number(variance.toFixed(2)), stddev: Number(Math.sqrt(variance).toFixed(2)), pixels: n };
+}
+
+function runBuffer(bin, args) {
+  try {
+    return execFileSync(bin, args, { stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 });
+  } catch (err) {
+    const detail = String(err?.stderr || err?.message || err).slice(0, 800);
+    throw new Error(`${bin} failed: ${detail}`);
+  }
+}
+
+/** Luminance, range and variance of one frame: the full black-frame proof. */
+export function frameStatsAt(file, at = 0) {
+  const stats = measureFrame(file, at);
+  const v = measureFrameVariance(file, at);
+  return { ...stats, variance: v.variance, stddev: v.stddev, variance_mean: v.mean };
+}
+
+export function firstFrameCheck(stats) {
   const failures = [];
+  if (!stats || !Number.isFinite(Number(stats.yAvg))) return { ok: false, failures: ["no luma measurement"], measured: null };
   if (stats.yAvg < MIN_FIRST_FRAME_LUMA) failures.push(`mean luma ${stats.yAvg} is below ${MIN_FIRST_FRAME_LUMA}`);
   if (stats.yHigh < 40) failures.push(`high luma ${stats.yHigh} is below 40`);
-  if (failures.length) {
-    throw new Error(`BLACK_FIRST_FRAME ${label}: ${failures.join("; ")} (measured at t=0; platforms that use the first frame would show black)`);
+  if (!Number.isFinite(Number(stats.variance))) failures.push("no variance measurement");
+  else if (Number(stats.variance) < MIN_FIRST_FRAME_VARIANCE) failures.push(`luma variance ${stats.variance} is below ${MIN_FIRST_FRAME_VARIANCE} (flat/black frame)`);
+  return {
+    ok: failures.length === 0,
+    failures,
+    measured: {
+      meanLuma: stats.yAvg,
+      yLow: stats.yLow,
+      yHigh: stats.yHigh,
+      yMax: stats.yMax,
+      satAvg: stats.satAvg,
+      variance: Number(stats.variance),
+      stddev: Number(Math.sqrt(Number(stats.variance)).toFixed(2)),
+    },
+  };
+}
+
+/** First frame proof: luminance AND variance, measured at t=0. */
+export function assertFirstFrameBright(file, label = "video") {
+  const stats = frameStatsAt(file, 0);
+  const check = firstFrameCheck(stats);
+  if (!check.ok) {
+    const err = new Error(`BLACK_FIRST_FRAME ${label}: ${check.failures.join("; ")} (measured at t=0; platforms that use the first frame would show black)`);
+    err.code = "BLACK_FIRST_FRAME";
+    err.measured = check.measured;
+    throw err;
   }
-  return { ok: true, measured: { meanLuma: stats.yAvg, yLow: stats.yLow, yHigh: stats.yHigh, yMax: stats.yMax, satAvg: stats.satAvg } };
+  return { ok: true, measured: check.measured };
+}
+
+/** True when one frame at `at` is bright and not flat. Used by render to pick a bright start. */
+export function isFrameUsable(file, at = 0) {
+  try {
+    return firstFrameCheck(frameStatsAt(file, at)).ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Measure the first bright frame from the file, in milliseconds. This is the
+ * value that goes into TikTok's video_cover_timestamp_ms. It is scanned from
+ * t=0 in `step` seconds, never hardcoded to 1000.
+ */
+export function firstBrightFrameMs(file, { maxSeconds = 10, step = 0.1 } = {}) {
+  const total = probeSeconds(file);
+  const limit = Math.max(0, Math.min(Number(total) > 0 ? Number(total) : maxSeconds, maxSeconds));
+  let last = null;
+  for (let i = 0; i * step <= limit + 1e-9; i += 1) {
+    const at = Number((i * step).toFixed(3));
+    try {
+      const stats = frameStatsAt(file, at);
+      const check = firstFrameCheck(stats);
+      last = { at, meanLuma: stats.yAvg, variance: stats.variance, ok: check.ok };
+      if (check.ok) {
+        return { ms: Math.round(at * 1000), at, stats, scanned: i + 1 };
+      }
+    } catch (err) {
+      last = { at, ok: false, error: String(err?.message || err).slice(0, 160) };
+    }
+  }
+  const err = new Error(`NO_BRIGHT_FRAME ${file}: no bright frame found in the first ${limit}s (last scan: ${JSON.stringify(last)})`);
+  err.code = "NO_BRIGHT_FRAME";
+  throw err;
 }
 
 export function dimensionsFor(kind) {
@@ -168,7 +268,7 @@ export function makeThumbnail({ videoPath, kind, outDir, prefix = "" }) {
     "-y", "-hide_banner", "-loglevel", "error", "-ss", String(best.at), "-i", videoPath,
     "-frames:v", "1", "-vf", filter, "-q:v", "2", outPath,
   ]);
-  const stats = measureFrame(outPath, null);
+  const stats = frameStatsAt(outPath, null);
   const check = validateThumbStats(stats);
   if (!check.ok) {
     throw new Error(`BLACK_THUMBNAIL ${kind}: ${check.failures.join("; ")} (frame at ${best.at}s, source luma ${best.stats.yAvg})`);
@@ -179,6 +279,10 @@ export function makeThumbnail({ videoPath, kind, outDir, prefix = "" }) {
     copyFileSync(outPath, copy);
     platformPaths[platform] = `thumbs/${platform}-${kind}.jpg`;
   }
+  // Measure the first bright frame from the delivered file for TikTok's
+  // video_cover_timestamp_ms. No hardcoded timestamp: if t=0 is already bright
+  // this is 0; if the file has a dark opening, the scan finds the real time.
+  const firstBright = firstBrightFrameMs(videoPath);
   return {
     kind,
     path: `thumbs/${stem}.jpg`,
@@ -187,6 +291,9 @@ export function makeThumbnail({ videoPath, kind, outDir, prefix = "" }) {
     height,
     source: stripRoot(videoPath, outDir),
     frame_at: best.at,
+    cover_timestamp_ms: firstBright.ms,
+    cover_timestamp_at: firstBright.at,
+    cover_timestamp_stats: firstBright.stats,
     score: best.score,
     source_stats: best.stats,
     sharpness: best.stats.sharpness ?? 0,
@@ -236,7 +343,7 @@ export function resolveThumbnail(episodeDir, thumbnails, platform, kind) {
 /** Re-measure a thumbnail file and return the blackness gate. */
 export function checkThumbnailFile(file) {
   if (!file || !existsSync(file)) return { ok: false, failures: ["thumbnail file missing"], measured: null };
-  const stats = measureFrame(file, null);
+  const stats = frameStatsAt(file, null);
   return validateThumbStats(stats);
 }
 

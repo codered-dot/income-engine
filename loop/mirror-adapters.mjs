@@ -155,14 +155,35 @@ async function postOdysee(item) {
   return { id: claim.claim_id, url: claim.canonical_url || `https://odysee.com/${item.slug}:${claim.claim_id}` };
 }
 
+/**
+ * TikTok Content Posting API init body. video_cover_timestamp_ms is REQUIRED
+ * here: TikTok falls back to the first frame when it is missing or invalid.
+ * The value must be measured from the video file (firstBrightFrameMs), never
+ * hardcoded to 1000.
+ */
+export function buildTikTokInit(item) {
+  const ts = Number(item?.coverTimestampMs);
+  if (!Number.isFinite(ts) || ts < 0) {
+    const err = new Error("TIKTOK_COVER_TIMESTAMP_REQUIRED: video_cover_timestamp_ms must be measured from the video file");
+    err.code = "TIKTOK_COVER_TIMESTAMP_REQUIRED";
+    throw err;
+  }
+  return {
+    post_info: {
+      title: item.description,
+      privacy_level: "PUBLIC_TO_EVERYONE",
+      disable_comment: false,
+      video_cover_timestamp_ms: Math.round(ts),
+    },
+    source_info: { source: "PULL_FROM_URL", video_url: item.publicFileUrl },
+  };
+}
+
 async function postTikTok(item) {
   const res = await fetch("https://open.tiktokapis.com/v2/post/publish/video/init/", {
     method: "POST",
     headers: { authorization: `Bearer ${envOf("TIKTOK_ACCESS_TOKEN")}`, "content-type": "application/json; charset=UTF-8" },
-    body: JSON.stringify({
-      post_info: { title: item.description, privacy_level: "PUBLIC_TO_EVERYONE", disable_comment: false },
-      source_info: { source: "PULL_FROM_URL", video_url: item.publicFileUrl },
-    }),
+    body: JSON.stringify(buildTikTokInit(item)),
   });
   const json = await res.json().catch(() => ({}));
   if (!res.ok || !json.data?.publish_id) throw new Error(`tiktok publish/init HTTP ${res.status}: ${JSON.stringify(json).slice(0, 250)}`);

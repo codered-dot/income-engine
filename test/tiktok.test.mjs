@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { assertCoverFile, coverGate, newestTikTokId, pickNewIds, videoTimeFromId } from "../loop/browser/tiktok.mjs";
+import { buildTikTokInit } from "../loop/mirror-adapters.mjs";
 
 const idAt = (seconds, tail = 1) => (BigInt(seconds) << 32n | BigInt(tail)).toString();
 
@@ -36,6 +37,15 @@ test("the old hot-spring id is refused when the ledger already holds it", () => 
   const ledger = ["7719262752207818006"];
   const contentManagerIds = ["7719262752207818006"];
   assert.equal(newestTikTokId(pickNewIds(ledger, contentManagerIds)), null);
+});
+
+test("TikTok API init always sends the measured video_cover_timestamp_ms", () => {
+  const body = buildTikTokInit({ description: "captions", publicFileUrl: "https://example.test/v.mp4", coverTimestampMs: 730 });
+  assert.equal(body.post_info.video_cover_timestamp_ms, 730);
+  assert.equal(body.source_info.video_url, "https://example.test/v.mp4");
+  // Missing timestamp must fail instead of letting TikTok use a black frame 0.
+  assert.throws(() => buildTikTokInit({ description: "captions", publicFileUrl: "https://example.test/v.mp4" }), /TIKTOK_COVER_TIMESTAMP_REQUIRED/);
+  assert.throws(() => buildTikTokInit({ description: "captions", publicFileUrl: "https://example.test/v.mp4", coverTimestampMs: -5 }), /TIKTOK_COVER_TIMESTAMP_REQUIRED/);
 });
 
 test("a black or near-black TikTok cover is refused before upload", () => {
