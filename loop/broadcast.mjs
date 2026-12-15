@@ -36,6 +36,80 @@ const PUBLISH_LOG = join(ROOT, "loop/publish-log.jsonl");
 const REPORTS = join(ROOT, "loop/reports");
 const THUMB_LOG = join(ROOT, "loop/youtube-thumb-refusal.json");
 
+const DAILYMOTION_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/** A timestamp in Berlin time, for the Dailymotion 24-hour allowance. */
+export function berlinTime(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZoneName: "short",
+  }).formatToParts(date);
+  const part = (type) => parts.find((item) => item.type === type)?.value || "";
+  return `${part("year")}-${part("month")}-${part("day")} ${part("hour")}:${part("minute")}:${part("second")} ${part("timeZoneName") || "Berlin"}`;
+}
+
+/**
+ * Dailymotion allows one upload per 24 hours on this account. The official help
+ * says 24 hours, not a fixed midnight reset, so the next opening comes from the
+ * last successful upload in the ledger. No ledger row means no local block; the
+ * platform still answers if its own 24-hour window is still closed.
+ */
+export function dailymotionUploadState(ledger, now = Date.now()) {
+  let last = null;
+  for (const row of ledger?.records || []) {
+    if (row.platform !== "dailymotion" || !row.ok || row.skipped) continue;
+    const time = Date.parse(row.at || "");
+    if (!Number.isFinite(time)) continue;
+    if (!last || time > last.time) {
+      last = { time, at: row.at, id: row.id || null, url: row.url || null, kind: row.kind || null, item: row.item || null };
+    }
+  }
+  if (!last) return { blocked: false, last: null, nextAllowedUtc: null, nextAllowedBerlin: null };
+  const next = last.time + DAILYMOTION_WINDOW_MS;
+  const info = {
+    at: last.at, id: last.id, url: last.url, kind: last.kind, item: last.item,
+    nextAllowedUtc: new Date(next).toISOString(),
+    nextAllowedBerlin: berlinTime(next),
+  };
+  return { blocked: now < next, last: info, nextAllowedUtc: info.nextAllowedUtc, nextAllowedBerlin: info.nextAllowedBerlin };
+}
+
+/**
+ * Turn Dailymotion's quota answer into a known-limit object. The exact text read
+ * from "See details" and the failed API call are both checked; no match means
+ * this is an ordinary failure and stays one.
+ */
+export function dailymotionQuotaLimit(err, network) {
+  const requests = Array.isArray(network?.requests) ? network.requests : [];
+  const text = [
+    String(err?.reason || ""),
+    String(err?.detail || ""),
+    String(err?.failureDetails?.details || ""),
+    ...requests.map((req) => String(req.body || "")),
+  ].join(" ");
+  if (!/you have reached your upload (?:file|hour) limit for the day|you reached your upload rate limit|upload_limit_exceeded/i.test(text)) return null;
+  const hourLimit = /upload hour limit|upload_hour_limit/i.test(text);
+  const failedCall = requests.find((req) => req.failure || Number(req.status) >= 400) || null;
+  return {
+    code: hourLimit ? "DAILYMOTION_UPLOAD_HOUR_LIMIT" : "DAILYMOTION_DAILY_UPLOAD_LIMIT",
+    text: String(err?.failureDetails?.details || "").trim() || "You reached your upload rate limit (upload_limit_exceeded)",
+    at: new Date().toISOString(),
+    source: "Dailymotion upload UI + failed API response",
+    failedCall: failedCall
+      ? {
+          method: failedCall.method,
+          url: failedCall.url,
+          status: failedCall.status,
+          statusText: failedCall.statusText,
+          failure: failedCall.failure || null,
+          body: failedCall.body || null,
+        }
+      : null,
+  };
+}
+
 function parseArgs(argv) {
   const out = { episode: "", latest: false, platforms: "all", kinds: "", dryRun: false, allowLongUnder8: false, allowMissingVerify: false, json: false };
   for (let i = 0; i < argv.length; i += 1) {
@@ -227,6 +301,20 @@ async function main() {
         return text.split("?")[0].replace(/\/$/, "").toLowerCase();
       }
     };
+    const dailymotionLimitRow = (video, code, detail, extra = {}) => ({
+      platform, kind: video.kind, ok: true, skipped: "PLATFORM_LIMIT", state: "PLATFORM_LIMIT",
+      reason: code, detail,
+      platformLimit: { code, text: detail, at: new Date().toISOString(), ...extra },
+    });
+    let dmState = null;
+    let dmChosen = null;
+    if (platform === "dailymotion") {
+      dmState = dailymotionUploadState(ledger, Date.now());
+      if (!dmState.blocked) {
+        const eligible = videos.filter((video) => !alreadyPublished(ledger, video.sha256, platform));
+        dmChosen = eligible.find((video) => video.kind === "short") || eligible.find((video) => video.kind === "long") || null;
+      }
+    }
     for (const video of videos) {
       const prior = alreadyPublished(ledger, video.sha256, platform);
       if (prior) {
@@ -235,6 +323,38 @@ async function main() {
           detail: `ledger hash match: ${prior.id} was read back on an earlier run`,
         });
         continue;
+      }
+      if (platform === "dailymotion") {
+        if (dmState?.blocked) {
+          rows.push(
+            dailymotionLimitRow(
+              video,
+              "DAILYMOTION_DAILY_UPLOAD_LIMIT",
+              `Dailymotion allows one upload per 24 hours; last upload ${dmState.last.id || dmState.last.kind || "unknown"} at ${dmState.last.at}; next allowed ${dmState.nextAllowedBerlin} Berlin (${dmState.nextAllowedUtc} UTC). This file was not attempted and no link is claimed.`,
+              {
+                source: "ledger successful upload + official 24-hour rule",
+                lastUpload: dmState.last,
+                nextAllowedUtc: dmState.nextAllowedUtc,
+                nextAllowedBerlin: dmState.nextAllowedBerlin,
+              },
+            ),
+          );
+          continue;
+        }
+        if (dmChosen && video.sha256 !== dmChosen.sha256) {
+          rows.push(
+            dailymotionLimitRow(
+              video,
+              "DAILYMOTION_ONE_FILE_PER_DAY",
+              `Dailymotion takes ONE file per day, Short first; ${dmChosen.kind} ${dmChosen.name} is the priority file for this run, so ${video.kind} ${video.name} waits for a later day and was not attempted. No link is claimed.`,
+              {
+                source: "publisher priority rule",
+                chosen: { kind: dmChosen.kind, name: dmChosen.name, sha256: dmChosen.sha256 },
+              },
+            ),
+          );
+          continue;
+        }
       }
       if (args.dryRun) {
         rows.push({ platform, kind: video.kind, ok: true, skipped: "DRY_RUN" });
@@ -292,6 +412,24 @@ async function main() {
       } catch (err) {
         const picture = err?.scene || null;
         const network = err?.network || picture?.network || null;
+        const limit = err?.platformLimit || (platform === "dailymotion" ? dailymotionQuotaLimit(err, network) : null);
+        if (limit) {
+          rows.push({
+            platform, kind: video.kind, ok: true, skipped: "PLATFORM_LIMIT", state: "PLATFORM_LIMIT",
+            reason: limit.code || "PLATFORM_LIMIT",
+            detail: String(err?.detail || err?.message || err).slice(0, 2600),
+            seconds: Math.round((Date.now() - started) / 1000),
+            shot: picture?.shot || null,
+            pageDump: picture?.dump || null,
+            pageUrl: picture?.url || null,
+            failureDetails: err?.failureDetails || null,
+            fileFacts: err?.fileFacts || null,
+            failureEvidence: err?.failureEvidence ? { shot: err.failureEvidence.shot || null, dump: err.failureEvidence.dump || null } : null,
+            network,
+            platformLimit: limit,
+          });
+          continue;
+        }
         rows.push({
           platform, kind: video.kind, ok: false,
           reason: err?.name === "Stop" || err?.reason ? err.reason : err?.name || "ERROR",
@@ -339,7 +477,7 @@ async function main() {
   if (args.json) console.log(JSON.stringify(report, null, 2));
 
   if (broken.length) process.exit(1);
-  if (!report.links.length) process.exit(2);
+  if (!report.links.length && !results.some((row) => row.skipped === "PLATFORM_LIMIT")) process.exit(2);
   process.exit(0);
 }
 

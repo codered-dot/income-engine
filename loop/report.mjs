@@ -18,6 +18,53 @@ import { join } from "node:path";
 const cell = (value) => String(value ?? "").replace(/\|/g, "/").replace(/\s+/g, " ").slice(0, 240);
 const long = (value, limit = 1600) => String(value ?? "").replace(/\|/g, "/").replace(/\s+/g, " ").slice(0, limit);
 
+function limitSection(report) {
+  const limited = (report.rows || []).filter((row) => row.ok === true && row.skipped === "PLATFORM_LIMIT");
+  if (!limited.length) return [];
+  const lines = ["", "## Known platform limits (not failures)", ""];
+  for (const row of limited) {
+    lines.push(`### ${row.platform} ${row.kind}: ${row.reason || "PLATFORM_LIMIT"}`);
+    lines.push("");
+    if (row.detail) lines.push(`- detail: ${long(row.detail, 2400)}`);
+    const limit = row.platformLimit;
+    if (limit) {
+      if (limit.text) lines.push(`- platform said: ${long(limit.text, 900)}`);
+      if (limit.source) lines.push(`- source: ${long(limit.source, 240)}`);
+      if (limit.nextAllowedUtc) lines.push(`- next allowed: ${limit.nextAllowedUtc}${limit.nextAllowedBerlin ? ` (${limit.nextAllowedBerlin} Berlin)` : ""}`);
+      if (limit.lastUpload) lines.push(`- last upload: ${long(JSON.stringify(limit.lastUpload), 520)}`);
+      if (limit.chosen) lines.push(`- priority file: ${long(JSON.stringify(limit.chosen), 420)}`);
+      if (limit.failedCall) {
+        const call = limit.failedCall;
+        const status = call.status == null ? (call.failure ? `FAILED ${call.failure}` : "NO RESPONSE") : `${call.status}${call.statusText ? ` ${call.statusText}` : ""}`;
+        lines.push(`- network: ${call.method} ${long(call.url, 320)} -> ${status}${call.body ? ` body=${long(call.body, 1200)}` : ""}`);
+      }
+    }
+    if (row.failureDetails?.details) lines.push(`- See details text: ${long(row.failureDetails.details, 1600)}`);
+    if (row.failureDetails?.evidence) lines.push(`- details dump: ${row.failureDetails.evidence}`);
+    if (row.failureDetails?.shot) lines.push(`- details screenshot: ${row.failureDetails.shot}`);
+    const failedRequests = (Array.isArray(row.network?.requests) ? row.network.requests : [])
+      .filter((req) => req.failure || Number(req.status) >= 400)
+      .slice(0, 6);
+    for (const req of failedRequests) {
+      const status = req.status == null ? (req.failure ? `FAILED ${req.failure}` : "NO RESPONSE") : `${req.status}${req.statusText ? ` ${req.statusText}` : ""}`;
+      lines.push(`- network: ${req.method} ${long(req.url, 320)} -> ${status}${req.body ? ` body=${long(req.body, 1200)}` : ""}`);
+    }
+    if (row.fileFacts) {
+      const f = row.fileFacts;
+      const size = f.bytes == null ? `unreadable${f.error ? ` (${long(f.error, 120)})` : ""}` : `${f.bytes} bytes${f.expectedBytes ? ` (expected ${f.expectedBytes})` : ""}`;
+      lines.push(`- file: ${long(f.path || "", 240)}; ${size}; seconds=${f.seconds ?? "?"}; ftyp=${f.ftyp || "none"}; atoms=${(f.atoms || []).join(",") || "none"}; codecs=${(f.codecs || []).join(",") || "none"}`);
+    }
+    if (row.failureEvidence?.dump) lines.push(`- attach dump: ${row.failureEvidence.dump}`);
+    if (row.failureEvidence?.shot) lines.push(`- attach screenshot: ${row.failureEvidence.shot}`);
+    if (row.pageUrl) lines.push(`- page: ${row.pageUrl}`);
+    if (row.shot) lines.push(`- screenshot: ${row.shot}`);
+    if (row.pageDump) lines.push(`- text dump: ${row.pageDump}`);
+    if (row.pageText) lines.push(`- visible text: ${cell(row.pageText)}`);
+    lines.push("");
+  }
+  return lines;
+}
+
 function refusedSection(report) {
   const refused = (report.rows || []).filter((row) => !row.ok);
   if (!refused.length) return [];
@@ -88,7 +135,7 @@ function refusedSection(report) {
 export function enforceReport(report) {
   const rows = (report.rows || []).map((row) => {
     if (row.ok !== true) return row;
-    if (row.skipped === "DRY_RUN") return row;
+    if (row.skipped === "DRY_RUN" || row.skipped === "PLATFORM_LIMIT") return row;
     if (String(row.id || "").trim() && /^https?:\/\//i.test(String(row.url || "").trim())) return row;
     const { skipped, state, ...rest } = row;
     return {
@@ -130,6 +177,7 @@ export async function writeReport({ reportsDir, root, report }) {
     `- links: ${report.links.length}`,
     "",
     ...table,
+    ...limitSection(report),
     ...refusedSection(report),
     "",
     ...(report.warnings || []).map((warning) => `- warning: ${warning}`),
@@ -147,6 +195,15 @@ export function printReport(report, results, jsonPath) {
   }
   if (report.dryRun) {
     for (const row of results) console.log(`  PLAN ${row.platform.padEnd(12)} ${row.kind.padEnd(5)} ${row.skipped || "upload"}`);
+  }
+  for (const row of results.filter((item) => item.ok && item.skipped === "PLATFORM_LIMIT")) {
+    console.log(`  ${row.platform.padEnd(12)} ${row.kind.padEnd(5)} PLATFORM_LIMIT ${row.reason || ""} ${String(row.detail || "").slice(0, 1600)}`);
+    if (row.platformLimit?.nextAllowedBerlin) console.log(`    next allowed: ${row.platformLimit.nextAllowedBerlin} Berlin (${row.platformLimit.nextAllowedUtc} UTC)`);
+    if (row.platformLimit?.failedCall) {
+      const call = row.platformLimit.failedCall;
+      const status = call.status == null ? (call.failure ? `FAILED ${call.failure}` : "NO RESPONSE") : `${call.status}${call.statusText ? ` ${call.statusText}` : ""}`;
+      console.log(`    network: ${call.method} ${String(call.url).slice(0, 220)} -> ${status}${call.body ? ` body=${String(call.body).slice(0, 600)}` : ""}`);
+    }
   }
   for (const row of results.filter((item) => !item.ok)) {
     console.log(`  ${row.platform.padEnd(12)} ${row.kind.padEnd(5)} REFUSED ${row.reason || ""} ${String(row.detail || row.skipped || "").slice(0, 1600)}`);
