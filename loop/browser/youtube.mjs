@@ -82,7 +82,17 @@ async function setThumbnail(token, id, thumbPath) {
       body: buf,
     });
     if (res.ok) return { state: "set", bytes: buf.length };
-    return { state: "refused", status: res.status, detail: (await res.text().catch(() => "")).slice(0, 300) };
+    const detail = (await res.text().catch(() => "")).slice(0, 300);
+    if (res.status === 403) {
+      return {
+        state: "refused",
+        status: 403,
+        code: "YOUTUBE_THUMBNAIL_403",
+        knownLimit: true,
+        detail,
+      };
+    }
+    return { state: "refused", status: res.status, detail };
   } catch (err) {
     return { state: "error", detail: String(err.message || err).slice(0, 200) };
   }

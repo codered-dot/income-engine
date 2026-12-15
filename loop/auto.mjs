@@ -21,17 +21,14 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { basename, join, relative, resolve } from "node:path";
 import { ORDER } from "./browser/index.mjs";
-import { pickVideos, sha256, walk } from "./episode.mjs";
-import { alreadyPublished } from "./ledger-guard.mjs";
+import { pickVideos, walk } from "./episode.mjs";
+import { recordRefused, selectEpisode } from "./episode-select.mjs";
 import { buildPoolFromQueue } from "./pool.mjs";
 import {
   acquireLock,
-  episodeHasActionableWork,
   latestReportRows,
   orderPoolsByQueue,
   releaseLock,
-  retryDecision,
-  retryKey,
   skipListForEpisode,
   updateRetryState,
 } from "./auto-policy.mjs";
@@ -78,73 +75,6 @@ async function listReports() {
     if (report && report.episode) out.push(report);
   }
   return out;
-}
-
-function episodeDir(report) {
-  const local = join(ROOT, "stream/episodes", report.episode);
-  if (existsSync(local)) return local;
-  if (report.dir && existsSync(report.dir)) return report.dir;
-  return null;
-}
-
-/** The Short and Long hashes of one episode, by kind. */
-async function episodeHashes(dir) {
-  const { short, long } = await pickVideos(await walk(dir));
-  const out = {};
-  for (const file of [short, long].filter(Boolean)) {
-    out[file === short ? "short" : "long"] = sha256(await readFile(file));
-  }
-  return out;
-}
-
-/** The oldest report row that is due for its one retry. */
-async function pickRetryEpisode(reports, retryState, ledger, now, latestRows) {
-  const hashes = new Map();
-  for (const report of reports) {
-    const dir = episodeDir(report);
-    if (!dir) continue;
-    if (!hashes.has(report.episode)) hashes.set(report.episode, await episodeHashes(dir));
-    const byKind = hashes.get(report.episode);
-    for (const row of report.rows || []) {
-      const key = retryKey(report.episode, row.platform, row.kind);
-      if (latestRows.get(key) !== row) continue;
-      if (!byKind[row.kind]) continue;
-      if (alreadyPublished(ledger, byKind[row.kind], row.platform)) continue;
-      const decision = retryDecision({ row, state: retryState.rows?.[key], now, ledger });
-      if (decision.action === "retry") {
-        return {
-          episode: report.episode,
-          reason: `${row.platform} ${row.kind}: ${decision.reason}`,
-          decision,
-        };
-      }
-    }
-  }
-  return null;
-}
-
-/** The newest episode that still has work it can do now. */
-async function newestActionableEpisode(ledger, retryState, latestRows, now) {
-  const dir = join(ROOT, "stream/episodes");
-  if (!existsSync(dir)) return null;
-  const names = (await readdir(dir, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .sort()
-    .reverse();
-  for (const name of names) {
-    const full = join(dir, name);
-    const { short, long } = await pickVideos(await walk(full));
-    if (!short) continue;
-    const videos = [];
-    for (const file of [short, long].filter(Boolean)) {
-      videos.push({ kind: file === short ? "short" : "long", sha256: sha256(await readFile(file)) });
-    }
-    if (episodeHasActionableWork({ episode: name, videos, ledger, retryState, latestRows, platforms: ORDER, now })) {
-      return full;
-    }
-  }
-  return null;
 }
 
 /** The next subject the trend queue names, for an honest idle row. */
@@ -314,18 +244,19 @@ async function main() {
     const latestRows = latestReportRows(reports);
 
     if (!episode) {
-      const retry = await pickRetryEpisode(reports, retryState, ledger, now, latestRows);
-      if (retry) {
-        episode = retry.episode;
-        source = `retry: ${retry.reason}`;
-      }
-    }
-
-    if (!episode) {
-      const latest = await newestActionableEpisode(ledger, retryState, latestRows, now);
-      if (latest) {
-        episode = basename(latest);
-        source = "newest actionable episode";
+      const picked = await selectEpisode({
+        root: ROOT,
+        ledger,
+        retryState,
+        reports,
+        latestRows,
+        platforms: ORDER,
+        now,
+        log: (line) => console.log(line),
+      });
+      if (picked) {
+        episode = picked.episode;
+        source = picked.source;
       }
     }
 
@@ -362,34 +293,63 @@ async function main() {
       return 0;
     }
 
-    const skip = skipListForEpisode(retryState, episode);
-    const broadcastArgs = [
-      "loop/broadcast.mjs",
-      "--episode",
-      `stream/episodes/${episode}`,
-      "--platforms",
-      "all",
-      "--kinds",
-      "short,long",
-    ];
-    if (skip.length) broadcastArgs.push("--skip", skip.join(","));
-    if (args.dryRun) broadcastArgs.push("--dry-run");
+    let skip = [];
+    let code = 1;
+    let broadcast = null;
+    const tried = [];
+    for (let attempt = 0; attempt < 5 && episode; attempt += 1) {
+      tried.push(episode);
+      skip = skipListForEpisode(retryState, episode);
+      const broadcastArgs = [
+        "loop/broadcast.mjs",
+        "--episode",
+        `stream/episodes/${episode}`,
+        "--platforms",
+        "all",
+        "--kinds",
+        "short,long",
+      ];
+      if (skip.length) broadcastArgs.push("--skip", skip.join(","));
+      if (args.dryRun) broadcastArgs.push("--dry-run");
 
-    console.log(`AUTO ${episode} (${source})${skip.length ? ` skip=${skip.join(",")}` : ""}${args.dryRun ? " dry-run" : ""}`);
-    const result = spawnSync(process.execPath, broadcastArgs, {
-      cwd: ROOT,
-      stdio: "inherit",
-      env: process.env,
-      timeout: 170 * 60 * 1000,
-    });
-    const code = result.status ?? 1;
-    const broadcast = await readJson(join(ROOT, "loop/last-broadcast.json"), null);
+      console.log(`AUTO ${episode} (${source})${skip.length ? ` skip=${skip.join(",")}` : ""}${args.dryRun ? " dry-run" : ""}`);
+      const result = spawnSync(process.execPath, broadcastArgs, {
+        cwd: ROOT,
+        stdio: "inherit",
+        env: process.env,
+        timeout: 170 * 60 * 1000,
+      });
+      code = result.status ?? 1;
+      broadcast = await readJson(join(ROOT, "loop/last-broadcast.json"), null);
+      const refusedHere = (broadcast?.rows || []).filter((row) => row.reason === "EPISODE_REFUSED");
+      if (code !== 3 || !refusedHere.length) break;
+      const problems = broadcast?.gate?.problems?.length
+        ? broadcast.gate.problems
+        : [{ code: "EPISODE_REFUSED", detail: refusedHere[0]?.detail || "episode refused" }];
+      await recordRefused(ROOT, episode, problems, { source: "publisher guard" });
+      const next = await selectEpisode({
+        root: ROOT,
+        ledger,
+        retryState,
+        reports,
+        latestRows,
+        platforms: ORDER,
+        now: Date.now(),
+        exclude: tried,
+        log: (line) => console.log(line),
+      });
+      if (!next) break;
+      episode = next.episode;
+      source = `${next.source} (after ${tried[tried.length - 1]} was refused)`;
+      broadcast = null;
+    }
     const nextRetry = broadcast ? updateRetryState(retryState, broadcast, Date.now()) : retryState;
     await writeFile(RETRY, `${JSON.stringify(nextRetry, null, 2)}\n`);
 
     const trimRow = (row) => ({
       platform: row.platform,
       kind: row.kind,
+      ...(row.scope ? { scope: row.scope } : {}),
       ok: row.ok,
       skipped: row.skipped || null,
       reason: row.reason || null,
@@ -406,6 +366,7 @@ async function main() {
       source,
       render,
       skip,
+      tried,
       broadcastExit: code,
       broadcast: broadcast
         ? { episode: broadcast.episode, at: broadcast.at, dryRun: broadcast.dryRun, links: broadcast.links || [], rows: summaryRows }

@@ -82,8 +82,8 @@ export function chooseDailymotionVideo(videos, ledger, now = Date.now()) {
   return { blocked: false, state, chosen, preferred, reason };
 }
 
-export function retryKey(episode, platform, kind) {
-  return `${episode || "?"}|${platform || "?"}|${kind || "?"}`;
+export function retryKey(episode, platform, kind, scope = "") {
+  return `${episode || "?"}|${platform || "?"}|${kind || "?"}${scope ? `|${scope}` : ""}`;
 }
 
 /** Order pool files by the trend queue, then any leftovers. */
@@ -110,7 +110,7 @@ export function latestReportRows(reports = []) {
   const rows = new Map();
   for (const report of reports) {
     for (const row of report?.rows || []) {
-      const key = retryKey(report?.episode, row?.platform, row?.kind);
+      const key = retryKey(report?.episode, row?.platform, row?.kind, row?.scope);
       if (!rows.has(key)) rows.set(key, row);
     }
   }
@@ -172,7 +172,7 @@ export function updateRetryState(state = {}, report = {}, now = Date.now()) {
   };
   const episode = report.episode || "?";
   for (const row of report.rows || []) {
-    const key = retryKey(episode, row.platform, row.kind);
+    const key = retryKey(episode, row.platform, row.kind, row.scope);
     const prior = next.rows[key] || { attempts: 0 };
     if (row.ok === true) {
       delete next.rows[key];
@@ -258,8 +258,8 @@ export function skipListForEpisode(state, episode) {
   const out = [];
   for (const [key, row] of Object.entries(state?.rows || {})) {
     if (row?.status !== "capped") continue;
-    const [ep, platform, kind] = key.split("|");
-    if (ep !== episode) continue;
+    const [ep, platform, kind, scope] = key.split("|");
+    if (ep !== episode || scope) continue;
     out.push(`${platform}:${kind}`);
   }
   return out.sort();

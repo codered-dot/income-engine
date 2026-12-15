@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-15T15:20:00.000Z",
+  "episodes": {
+    "clip-2026-12-15-path-of-exile-2": {
+      "slug": "clip-2026-12-15-path-of-exile-2",
+      "game": "Path of Exile 2",
+      "refused_by": "publisher",
+      "error": "EPISODE_REFUSED",
+      "reasons": [
+        "GENERATED_AUDIO: verify.json reports short.speechSeconds=27.91 and long.speechSeconds=363.49; voice-over is not allowed, only the game's own audio or silence",
+        "TITLE_NON_ASCII: Short title holds non-ASCII characters (らいじん); the title must be plain ASCII",
+        "VIEW_COUNT_IN_DESCRIPTION: description holds view counts (630 views)",
+        "CHAPTERS_BLOCK: description holds a CHAPTERS block",
+        "CLAIMS_CAPTIONS_OR_VOICE: description claims captions and a new voice-over"
+      ],
+      "codes": [
+        "GENERATED_AUDIO",
+        "TITLE_NON_ASCII",
+        "VIEW_COUNT_IN_DESCRIPTION",
+        "CHAPTERS_BLOCK",
+        "CLAIMS_CAPTIONS_OR_VOICE"
+      ],
+      "do_not_publish": true,
+      "leave_untouched": true,
+      "source": "trend queue refused_episodes",
+      "replacement_slug": "clip-2026-12-15-path-of-exile-2-r2",
+      "note": "Do not publish this folder. The replacement render is clip-2026-12-15-path-of-exile-2-r2.",
+      "recorded_at": "2026-12-15T09:56:04.101Z"
+    },
+    "clip-2026-12-14-path-of-exile-2": {
+      "slug": "clip-2026-12-14-path-of-exile-2",
+      "game": "Path of Exile 2",
+      "refused_by": "stricter engine output guard",
+      "error": "EPISODE_REFUSED",
+      "reasons": [
+        "GENERATED_AUDIO: verify.json reports short.speechSeconds=26.66 and long.speechSeconds=123.32; voice-over is not allowed",
+        "older build also has a 208.3 s Long (under 8 min) and a 241 MB master over the GitHub cap"
+      ],
+      "codes": [
+        "GENERATED_AUDIO"
+      ],
+      "do_not_publish": true,
+      "leave_untouched": true,
+      "source": "trend queue refused_episodes",
+      "note": "Older episode folder left untouched; do not publish.",
+      "recorded_at": "2026-12-15T09:56:04.101Z"
+    }
+  }
+}
