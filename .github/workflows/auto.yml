@@ -58,6 +58,9 @@ jobs:
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
 
+      - name: install ffmpeg for thumbnails, first-frame check and render
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
       - name: run the automatic loop
         id: run
         env:
@@ -69,6 +72,8 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           BROADCAST_SHOTS: ${{ github.workspace }}/loop/shots
+          FFMPEG: ffmpeg
+          FFPROBE: ffprobe
           EPISODE: ${{ inputs.episode }}
           DRY_RUN: ${{ inputs.dry_run }}
           NO_RENDER: ${{ inputs.no_render }}

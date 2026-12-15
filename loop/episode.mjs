@@ -73,11 +73,17 @@ export function readSeo(seo = {}, episodeId = "") {
     title: pick(part.title, kind === "short" ? `${base.title} #Shorts` : base.title),
     description: pick(part.description, base.description),
     tags: Array.isArray(part.tags) && part.tags.length ? part.tags.map(String) : base.tags,
-    thumbnail: pick(part.thumbnail, part.poster, base.thumbnail),
+    thumbnail: pick(part.thumbnail, part.poster, seo.thumbnails?.[kind]?.path, base.thumbnail),
     query: pick(part.query, base.query),
     evidence: pick(part.evidence, part.sourceUrl, base.evidence),
   });
-  return { short: merge(short, "short"), long: merge(long, "long") };
+  return {
+    short: merge(short, "short"),
+    long: merge(long, "long"),
+    game: pick(seo.game, seo.subject, ""),
+    platforms: seo.platforms || seo.metadata?.platforms || null,
+    thumbnails: seo.thumbnails || seo.metadata?.thumbnails || null,
+  };
 }
 
 /** True when these exact bytes are already on that platform. The only guard. */

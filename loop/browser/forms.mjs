@@ -348,3 +348,31 @@ export async function readBackUrl(page, patterns, { timeout = 120_000, quiet = 4
   const body = await page.locator("body").innerText().catch(() => "");
   throw new Stop("URL_NOT_SHOWN", `no address after ${Math.round(timeout / 1000)} s: ${String(body).replace(/\s+/g, " ").slice(0, 200)}`);
 }
+
+/**
+ * Attach a thumbnail/cover image to the first image-only file input in any
+ * frame. Never touches a video input. Returns { ok, where, detail } so a
+ * platform that does not offer image upload can record an honest reason.
+ */
+export async function attachImage(page, filePath) {
+  if (!filePath) return { ok: false, where: null, detail: "no thumbnail path" };
+  for (const frame of page.frames()) {
+    const inputs = frame.locator('input[type="file"]');
+    const count = Math.min(await inputs.count().catch(() => 0), 10);
+    for (let i = 0; i < count; i += 1) {
+      const input = inputs.nth(i);
+      const accept = String((await input.getAttribute("accept").catch(() => "")) || "");
+      const videoOnly = /video\//i.test(accept) && !/image\//i.test(accept);
+      const imageAccept = /image\/|\.jpe?g|\.png|\.webp|\.gif/i.test(accept);
+      if (videoOnly || !imageAccept) continue;
+      const took = await input
+        .setInputFiles(filePath, { timeout: 12_000 })
+        .then(() => true)
+        .catch(() => false);
+      if (took) {
+        return { ok: true, where: `image input ${i + 1} in ${frame.url() || "main frame"}`, detail: `attached ${String(filePath).split(/[\\/]/).pop()}` };
+      }
+    }
+  }
+  return { ok: false, where: null, detail: "no image/* file input in any frame" };
+}
