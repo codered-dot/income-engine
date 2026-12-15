@@ -1,34 +1,46 @@
 name: watch-checks
 
+# The scheduled runner for Codered Watch.
+# GitHub starts it every 5 minutes and can delay the start at busy times.
+# Free monitors are checked every 15 minutes, Pro monitors every 5 minutes.
+# No server and no paid service: one GitHub runner and the repository.
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
     inputs:
       monitor:
-        description: "Check one monitor (its id) or empty for all due monitors"
+        description: "Only check this monitor id (empty = every due monitor; all = every monitor)"
         required: false
-        default: ""
+        type: string
 
 permissions:
   contents: write
+  issues: write
   actions: write
 
 concurrency:
-  group: watch-checks
+  group: watch-state
   cancel-in-progress: false
 
 jobs:
-  checks:
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Check due monitors
+          node-version: "22"
+
+      - name: Check due monitors and commit the snapshot
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          WATCH_MONITOR: ${{ github.event.inputs.monitor }}
-        run: node watch/github/scripts/run-checks.mjs
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          FORCE_MONITOR: ${{ inputs.monitor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node watch/github/scripts/check-now.mjs

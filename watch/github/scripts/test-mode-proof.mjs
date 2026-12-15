@@ -201,10 +201,12 @@ try {
   const created = await createRes.json();
   const sessionId = String(created.id || "");
   check(createRes.ok && sessionId.startsWith("cs_test_"), "test Checkout Session was not created");
+  const redirect = new URL("welcome/", config.site_url);
+  redirect.searchParams.set("session_id", sessionId);
   console.log(
     `[proof] 1. test Checkout Session created: ${sessionId} (subscription, ${config.stripe.pro_amount_cents} ${config.stripe.currency}, test price ${PRICE_ID})`,
   );
-  console.log(`[proof] 2. redirect after payment: ${redirectFor(sessionId)}`);
+  console.log(`[proof] 2. redirect after payment: ${redirect.toString()}`);
 
   // 2. The same issue body the watch-pro form sends (form field id `session`).
   const claim = await runClaim(issueOf(BUYER, 9001, sessionId));

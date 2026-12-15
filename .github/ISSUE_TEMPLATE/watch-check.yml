@@ -1,19 +1,22 @@
-name: "Check a website (Codered Watch)"
-description: "Ask Codered Watch to check a public website for free."
-title: "[Watch] Check: "
+name: Watch a URL (free)
+description: Add one website to Codered Watch. A bot checks it at once and replies on this issue with the real result.
+title: "[watch] "
 labels: ["watch-check"]
 body:
   - type: markdown
     attributes:
       value: |
-        Codered Watch checks a public web page and shows if it answers.
-        Free: 5 monitors, a check every 15 minutes, 7 days of history.
-        This form is public. The URL you enter and the check result will be visible to everyone.
+        **Codered Watch** checks your website on a schedule and stores the result in this public repository.
+
+        - Sign-up uses GitHub. You need a free GitHub account; you do not create a password here.
+        - A GitHub Action runs a real check as soon as you submit this form (about a minute) and replies below with the result.
+        - Your GitHub username, the URL and every result are public in this repository. Do not add anything private.
+        - Free allows 5 monitors, checked every 15 minutes, with 7 days of history. Pro is $9 per month.
   - type: input
     id: url
     attributes:
       label: Website URL
-      description: "The public page to check, for example https://example.com"
+      description: A public address that starts with http:// or https://, for example https://example.com
       placeholder: https://example.com
     validations:
       required: true
@@ -21,14 +24,7 @@ body:
     id: name
     attributes:
       label: Name (optional)
-      description: "A short name for the monitor, for example My shop"
+      description: A short name for the monitor. Leave empty to use the host name.
       placeholder: My shop
     validations:
       required: false
-  - type: checkboxes
-    id: confirm
-    attributes:
-      label: Before you send
-      options:
-        - label: "This is a public website that I own or that I am allowed to check."
-          required: true

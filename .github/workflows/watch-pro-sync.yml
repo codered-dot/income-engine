@@ -1,8 +1,11 @@
 name: watch-pro-sync
 
+# Once a day: read every Pro subscription from Stripe. Renewals extend Pro, a
+# cancelled subscription stays on until the paid period ends, a dead
+# subscription ends it. Without STRIPE_SECRET_KEY this run changes nothing.
 on:
   schedule:
-    - cron: "20 4 * * *"
+    - cron: "17 3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -10,19 +13,26 @@ permissions:
   actions: write
 
 concurrency:
-  group: watch-pro-sync
+  group: watch-state
   cancel-in-progress: false
 
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: "22"
+
       - name: Sync Pro subscriptions with Stripe
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
         run: node watch/github/scripts/sync-pro.mjs

@@ -1,19 +1,21 @@
-name: "Activate Watch Pro"
-description: "Turn on Watch Pro after a Stripe payment. Paste the Stripe checkout session id (starts with cs_live_ or cs_test_ in Stripe test mode)."
-title: "[Watch] Pro: "
+name: Activate Watch Pro
+description: Turn on Watch Pro for your GitHub account after paying on Stripe.
+title: "[pro] "
 labels: ["watch-pro"]
 body:
   - type: markdown
     attributes:
       value: |
-        Already paid? Paste the Stripe checkout session id from the welcome page or the Stripe receipt.
-        The id starts with cs_live_. Stripe test mode uses cs_test_.
-        One payment = one GitHub account. This form is public. Do not paste your email or card data.
+        **Watch Pro** is $9 per month: 50 monitors, a check every 5 minutes, 1 year of history and alerts as comments on your monitor issues.
+
+        Submit this form only after you paid on the Stripe link on the pricing page. The welcome page after payment fills in the session id for you. A GitHub Action asks Stripe about that session and turns on Pro for your GitHub account; the bot replies below.
+
+        **This issue is public.** It will contain the checkout session id and your GitHub username. No card data and no email is stored.
   - type: input
     id: session
     attributes:
       label: Stripe checkout session id
-      description: "Starts with cs_live_ (or cs_test_ in Stripe test mode)."
+      description: Starts with cs_live_ (cs_test_ in Stripe test mode). It is on the welcome page after payment, and in the address of the Stripe receipt page.
       placeholder: cs_live_...
     validations:
       required: true

@@ -1,14 +1,10 @@
 name: watch-first-check
 
+# Sign-up without a server: every issue from the "Watch a URL (free)" form gets
+# one real check at once, a saved monitor and a reply with the measured result.
 on:
   issues:
-    types: [opened, edited, labeled]
-  workflow_dispatch:
-    inputs:
-      issue:
-        description: "Issue number to re-check (optional)"
-        required: false
-        default: ""
+    types: [opened]
 
 permissions:
   contents: write
@@ -16,22 +12,27 @@ permissions:
   actions: write
 
 concurrency:
-  group: watch-first-check
+  group: watch-state
   cancel-in-progress: false
 
 jobs:
   first-check:
+    if: contains(github.event.issue.body, '### Website URL')
     runs-on: ubuntu-latest
-    # Only the two Codered Watch forms, and only from this repository's issues.
-    if: github.event_name == 'workflow_dispatch' || (github.event.issue && github.event.issue.repository_url == format('{0}/repos/{1}', github.server_url, github.repository) && contains(github.event.issue.labels.*.name, 'watch-check') || contains(github.event.issue.labels.*.name, 'watch-pro'))
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Run first check or Pro claim
+          node-version: "22"
+
+      - name: Run the first check and reply on the issue
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ISSUE_JSON: ${{ toJson(github.event.issue) }}
-          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node watch/github/scripts/first-check.mjs

@@ -1,13 +1,11 @@
 name: watch-pro
 
+# Paid tier without a server: an issue from the "Activate Watch Pro" form
+# carries the Stripe checkout session id. The workflow verifies it with Stripe
+# and turns on Pro for the issue author. STRIPE_SECRET_KEY is a repository secret.
 on:
   issues:
     types: [opened]
-  workflow_dispatch:
-    inputs:
-      issue:
-        description: "Issue number of the Pro claim"
-        required: true
 
 permissions:
   contents: write
@@ -15,21 +13,28 @@ permissions:
   actions: write
 
 concurrency:
-  group: watch-pro
+  group: watch-state
   cancel-in-progress: false
 
 jobs:
   claim:
+    if: contains(github.event.issue.body, '### Stripe checkout session id')
     runs-on: ubuntu-latest
-    if: github.event_name == 'workflow_dispatch' || (github.event.issue && contains(github.event.issue.labels.*.name, 'watch-pro'))
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Claim Watch Pro
+          node-version: "22"
+
+      - name: Verify the payment and turn on Pro
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ISSUE_JSON: ${{ toJson(github.event.issue) }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node watch/github/scripts/claim-pro.mjs

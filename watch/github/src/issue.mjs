@@ -77,7 +77,7 @@ export function firstCheckProblemComment({ title, message, next, config }) {
   const lines = [`${FIRST_COMMENT_MARKER}`, `**${title}** ${message}`, ""];
   if (next) lines.push(next, "");
   lines.push(
-    `Free allows ${PLANS.free.monitors} monitors. Pro is $${PLANS.pro.priceUsd} per month for ${PLANS.pro.monitors} monitors, a check every ${PLANS.pro.intervalMinutes} minutes, 1 year of history and alerts on your GitHub issue: ${siteUrl(config, "pricing/")}`,
+    `Free allows ${PLANS.free.monitors} monitors. Pro is $${PLANS.pro.priceUsd} per month: ${siteUrl(config, "pricing/")}`,
     `Open the sign-up form again: ${monitorForm(config)}`,
   );
   return lines.join("\n");

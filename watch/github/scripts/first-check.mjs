@@ -3,7 +3,7 @@
  * watch-first-check: turns one "Watch a URL" issue into a real first result.
  *
  * Local run (no GitHub, files only):
- *   ISSUE_JSON='{"number":12,"user":{"login":"someone"},"body":"### Website URL\\n\\nhttps://example.com"}' \\
+ *   ISSUE_JSON='{"number":12,"user":{"login":"someone"},"body":"### Website URL\n\nhttps://example.com"}' \
  *   WATCH_DATA_DIR=/tmp/watch-data node watch/github/scripts/first-check.mjs
  */
 import { readFile } from "node:fs/promises";
