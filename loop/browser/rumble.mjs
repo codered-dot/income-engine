@@ -19,7 +19,9 @@
  * the file is set, the video/* input must be attached, enabled and accepting
  * video. The Studio modal walks through upload -> Video Details -> Visibility,
  * then finishes with "Finish" ("Finish and close"). There is no separate
- * publish button.
+ * publish button. Short and Long use the same path; if a Long video shows a
+ * control that differs from the verified Short walk, the adapter records the
+ * difference and stops instead of guessing.
  *
  * Every step is recorded in a walk file in loop/shots. On any failure a
  * screenshot, the page state, the exact control labels and the walk are saved
@@ -70,6 +72,12 @@ export function rumbleTitleProblem(title) {
   if (CHAPTERS.test(text)) return "TITLE_HAS_CHAPTERS";
   if (VIEW_COUNT.test(text)) return "TITLE_HAS_VIEW_COUNT";
   return null;
+}
+
+/** A visible Rumble Short control on a Long video is a difference: stop and record it. */
+export function longControlProblem(kind, shortVisible) {
+  if (kind !== "long" || !shortVisible) return null;
+  return "RUMBLE_LONG_CONTROL_DIFFERENCE";
 }
 
 function balancedObjectAt(text, openAt) {
@@ -516,8 +524,13 @@ async function choosePrimaryCategory(page, meta, step) {
         );
         if (index >= 0) {
           await options.nth(index).click({ timeout: 10_000 });
-          await page.waitForTimeout(700);
-          const buttonText = flat(await trigger.innerText().catch(() => ""));
+          let buttonText = "";
+          const pickDeadline = Date.now() + 8000;
+          while (Date.now() < pickDeadline) {
+            await page.waitForTimeout(300);
+            buttonText = flat(await trigger.innerText().catch(() => ""));
+            if (new RegExp(escapeRe(texts[index]), "i").test(buttonText)) break;
+          }
           if (!new RegExp(escapeRe(texts[index]), "i").test(buttonText)) {
             throw new Retry("CATEGORY_NOT_SET", `clicked category "${texts[index]}" but the dropdown now shows "${buttonText}"`);
           }
@@ -630,7 +643,7 @@ async function waitForUploadReady(page, timeout = UPLOAD_WAIT_MS) {
   throw new Retry("UPLOAD_TIMEOUT", `Rumble Studio upload did not finish in ${Math.round(timeout / 1000)} s; page said "${last.slice(-500)}"`);
 }
 
-async function configureSettings(page, step) {
+async function configureSettings(page, step, videoKind = "short") {
   const termsHeading = page.getByText("Terms & Conditions", { exact: true }).first();
   const termsShown = await termsHeading.waitFor({ state: "visible", timeout: 30_000 }).then(() => true).catch(() => false);
   if (!termsShown) throw new Retry("SETTINGS_STEP_MISSING", "Next did not show the Visibility / Terms & Conditions step");
@@ -662,10 +675,25 @@ async function configureSettings(page, step) {
   const visibilityChoices = visibility.choices.map((choice) => `${choice.name}${choice.checked ? " [checked]" : ""}`).join(", ");
 
   // Rumble Short toggle, when this account/video shows it. Studio renders it as a hidden checkbox, not a switch role.
+  // The verified Short walk showed no Rumble Short toggle. For a Long video, a visible Short control is a
+  // difference from that walk: record it and stop without touching it, rather than guess.
   let shortNote = "Rumble Short toggle not shown";
   const shortSection = page.locator('[data-sentry-component="CIVideoUploadSettingsRumbleShort"]').first();
   const shortShown = (await shortSection.count().catch(() => 0)) > 0 && (await shortSection.isVisible().catch(() => false));
-  if (shortShown) {
+  const longProblem = longControlProblem(videoKind, shortShown);
+  if (longProblem) {
+    const controls = await controlSnapshot(page);
+    const line = controlsLine(controls);
+    step("long-control-difference", `Long video: Rumble Short control is visible, but the verified Short walk showed no Rumble Short toggle. Stopped without touching it. ${line}`);
+    throw new Stop(
+      longProblem,
+      `Long video: Rumble Short control differs from the verified Short walk (visible=${shortShown}); stopped without guessing. ${line}`,
+      { failureDetails: { details: line, controls } },
+    );
+  }
+  if (videoKind === "long") {
+    step("long-control-check", "Long video: settings controls match the verified Short walk; Rumble Short toggle not shown");
+  } else if (shortShown) {
     let shortToggle = shortSection.locator('input[type="checkbox"]').first();
     if (!(await shortToggle.count().catch(() => 0))) shortToggle = page.getByRole("switch").first();
     if ((await shortToggle.count().catch(() => 0))) {
@@ -991,9 +1019,7 @@ export async function upload({ page, video, meta, box, episode = "" }) {
   };
 
   try {
-    if (video.kind === "long") {
-      throw new Stop("RUMBLE_LONG_NOT_ALLOWED", "Rumble never uploads a Long (rules: Short only). Re-run with kinds=short. Nothing was uploaded.");
-    }
+    // Short and Long use the same Studio path. A Long stops and records the difference if a control differs.
     if (!meta) throw new Stop("META_MISSING", "Rumble upload received no seo metadata");
     step("start", `Rumble Studio path starts at ${studioHome()} (Create -> Upload Video -> Select File); file ${basename(video.path || "")}, kind ${video.kind || "?"}`);
 
@@ -1010,7 +1036,12 @@ export async function upload({ page, video, meta, box, episode = "" }) {
     }
     await next.click({ timeout: 30_000 });
     step("next-to-settings", `pressed Next ("Go to next step") once; moved to Visibility / Terms & Conditions step`);
-    const settings = await configureSettings(page, step);
+    const settings = await configureSettings(page, step, video.kind || "short").catch((err) => {
+      if (video.kind === "long" && err?.reason !== "RUMBLE_LONG_CONTROL_DIFFERENCE") {
+        step("long-control-difference", `${err?.reason || err?.name || "ERROR"}: ${err?.detail || err?.message || String(err)}`);
+      }
+      throw err;
+    });
 
     const finish = await findFinishButton(page);
     const finishTextPreview = flat(await finish.innerText().catch(() => "")) || flat(await finish.getAttribute("aria-label").catch(() => ""));
