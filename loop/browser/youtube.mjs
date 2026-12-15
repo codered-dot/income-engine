@@ -38,8 +38,37 @@ function youtubeMeta(video, meta) {
     if (!/#shorts/i.test(description)) description = `${description}\n\n#Shorts`.trim();
     if (!tags.some((tag) => /^shorts$/i.test(tag))) tags.push("Shorts");
   }
-  const title = isShort && !/#shorts/i.test(meta.title) ? `${meta.title} #Shorts`.slice(0, 100) : meta.title.slice(0, 100);
-  return { title, description: description.slice(0, 5000), tags: tags.slice(0, 30) };
+  // YouTube caps the tag field at 500 characters in total.
+  const kept = [];
+  let tagChars = 0;
+  for (const tag of tags.map(String).map((t) => t.trim()).filter(Boolean)) {
+    const cost = tag.length + (kept.length ? 1 : 0);
+    if (tagChars + cost > 500 || kept.length >= 30) break;
+    kept.push(tag);
+    tagChars += cost;
+  }
+  const title = isShort && !/#shorts/i.test(meta.title) ? `${meta.title} #Shorts`.slice(0, 100) : String(meta.title || "").slice(0, 100);
+  return { title, description: description.slice(0, 5000), tags: kept };
+}
+
+/** Custom Shorts thumbnails must be set after processing succeeded. */
+async function waitForProcessing(token, id, timeoutMs = 90_000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+    try {
+      const res = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=processingDetails&id=${encodeURIComponent(id)}`, {
+        headers: { authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) return;
+      const json = await res.json().catch(() => ({}));
+      const status = json?.items?.[0]?.processingDetails?.processingStatus;
+      if (status === "succeeded") return;
+      if (status === "failed" || status === "terminated") return;
+    } catch {
+      return;
+    }
+  }
 }
 
 /** Set the thumbnail when the channel is allowed to. A refusal is not a failure. */
@@ -119,6 +148,7 @@ export async function upload({ video, meta }) {
   if (!put.ok || !out.id) {
     throw new Error(`YOUTUBE_UPLOAD_${put.status}: ${JSON.stringify(out).slice(0, 400)}`);
   }
+  if (video.kind === "short") await waitForProcessing(token, out.id).catch(() => {});
   const thumb = await setThumbnail(token, out.id, meta.thumbnail);
   return {
     id: out.id,
