@@ -16,7 +16,8 @@ name: auto publish loop
 # A real failure is retried once on the next run; two runs is the cap.
 #
 # The loop runs every 30 minutes (minutes 11 and 41 UTC), so a due item publishes
-# on time and a missed run is caught up by the next one. The loop itself skips
+# on time and a missed run is caught up by the next one. Scheduled runs wait a
+# random 0-240 s before doing work (randomised rhythm). The loop itself skips
 # platforms and kinds whose queue item is not due, so a run with nothing to do
 # stays fast. The first scheduled run after this file reaches main is the switch.
 # A manual run is only for a first proof or a recovery.
@@ -82,6 +83,8 @@ jobs:
           EPISODE: ${{ inputs.episode }}
           DRY_RUN: ${{ inputs.dry_run }}
           NO_RENDER: ${{ inputs.no_render }}
+          # Randomised rhythm: scheduled runs wait 0-240 s before doing work.
+          AUTO_JITTER_MAX_SEC: ${{ github.event_name == 'schedule' && '240' || '0' }}
         run: |
           set +e
           ARGS=""
@@ -93,6 +96,16 @@ jobs:
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
           echo "auto exit $CODE"
           exit 0
+
+      - name: measure published items
+        if: always()
+        continue-on-error: true
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          ODYSEE_AUTH_TOKEN: ${{ secrets.ODYSEE_AUTH_TOKEN }}
+        run: node loop/perf.mjs --due
 
       - name: put the result on the run page
         if: always()
@@ -141,7 +154,7 @@ jobs:
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
           git add loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/upload-queue.json loop/reports \
-            loop/shots loop/youtube-upload-limit.json loop/youtube-thumb-refusal.json 2>/dev/null || true
+            loop/shots loop/youtube-upload-limit.json loop/youtube-thumb-refusal.json loop/perf.json 2>/dev/null || true
           git add footage stream/episodes stream/pools stream/trends stream/subjects.json 2>/dev/null || true
           git add loop/last-auto.json loop/retry-state.json loop/render-state.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "auto: $(date -u +%FT%TZ)"
