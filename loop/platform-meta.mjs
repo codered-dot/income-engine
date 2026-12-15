@@ -22,10 +22,39 @@ export const START_COMPACT = "Start here: https://codered-dot.github.io/income-e
 export const PLATFORM_KEYS = ["tiktok", "youtube", "rumble", "dailymotion", "odysee"];
 export const KIND_KEYS = ["short", "long"];
 
-const BANNED = /\b(captions?|subtitled?|subtitles?|narration|narrated|narrator|voice[- ]?overs?|voiceovers?|tts|text[- ]?to[- ]?speech|music|musical|soundtrack|sound ?effects?|sfx|chapters?)\b/i;
+const BANNED = /\b(captions?|captioned|captioning|closed captions?|subtitles?|subtitled|narration|narrated|narrator|voice[- ]?overs?|voiceovers?|tts|text[- ]?to[- ]?speech|music|musical|soundtrack|sound ?effects?|sfx|chapters?)\b/i;
+const BANNED_ALL = new RegExp(BANNED.source, "gi");
+const CHAPTERS = /\bchapters?\b/i;
+const TIME_STAMP_LINE = /^\s*\d{1,2}:\d{2}\b/m;
 const VIEW_COUNT = /\b\d[\d.,]*\s*[kKmM]?\s*views?\b/i;
+const VIEW_COUNT_ALL = new RegExp(VIEW_COUNT.source, "gi");
 const NON_ASCII = /[^\x20-\x7E]/;
 const NON_ASCII_TEXT = /[^\x09\x0A\x0D\x20-\x7E]/;
+
+// Known non-ASCII trend terms. Unknown non-ASCII chunks are dropped, never
+// copied into a title, tag or description.
+const TRANSLIT = new Map([
+  ["らいじん", "raijin"],
+  ["オバマ", "obama"],
+]);
+
+/** Plain printable ASCII, with known terms transliterated (らいじん -> raijin). */
+export function plainAscii(value) {
+  const raw = String(value ?? "");
+  const mapped = raw.replace(/[^\x20-\x7E]+/g, (chunk) => ` ${TRANSLIT.get(chunk.trim()) || ""} `);
+  return ascii(mapped);
+}
+
+/** Plain ASCII with view counts, chapter labels, timestamps and claim words removed. */
+export function cleanText(value) {
+  let text = plainAscii(value);
+  text = text.replace(VIEW_COUNT_ALL, " ");
+  text = text.replace(/\b\d{1,2}:\d{2}(?::\d{2})?\b/g, " ");
+  text = text.replace(BANNED_ALL, " ");
+  return text.replace(/\s+/g, " ").trim();
+}
+
+const safeName = (value, fallback = "Game") => cleanText(value) || fallback;
 
 export function loadPlatformRules(path = RULES_PATH) {
   return JSON.parse(readFileSync(path, "utf8"));
@@ -34,9 +63,13 @@ export function loadPlatformRules(path = RULES_PATH) {
 export const slugify = (value) =>
   String(value ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-/** Hashtag token: letters and digits only, no spaces, no leading #. */
-export const hashtagToken = (value) =>
-  ascii(value).replace(/^#+/, "").replace(/[^A-Za-z0-9]+/g, "").replace(/^[0-9]+/, "");
+/** Hashtag token: ASCII letters and digits only, no spaces, no leading #. */
+export const hashtagToken = (value) => {
+  const plain = plainAscii(value);
+  if (!plain) return "";
+  if (VIEW_COUNT.test(plain) || BANNED.test(plain)) return "";
+  return plain.replace(/^#+/, "").replace(/[^A-Za-z0-9]+/g, "").replace(/^[0-9]+/, "");
+};
 
 const dedupe = (list) => {
   const seen = new Set();
@@ -54,7 +87,7 @@ const dedupe = (list) => {
 
 /** Game-specific tags, e.g. Dota 2 -> dota2, dota2clips. */
 export function gameHashtags(game) {
-  const tokens = ascii(game).split(/\s+/).filter(Boolean);
+  const tokens = plainAscii(game).split(/\s+/).filter(Boolean);
   const compact = tokens.join("").toLowerCase().replace(/[^a-z0-9]/g, "");
   const first = (tokens[0] || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   // Prefer the short, searchable name. Long titles like PUBG: BATTLEGROUNDS use
@@ -206,7 +239,7 @@ export function hashtagsFor({ platform, kind, game, terms, rules = loadPlatformR
 }
 
 export function keywordTagsFor({ platform, kind, game }) {
-  const name = ascii(game);
+  const name = safeName(game);
   const lower = name.toLowerCase();
   const compact = lower.replace(/[^a-z0-9]+/g, " ").trim();
   const gameTags = gameHashtags(name);
@@ -231,7 +264,7 @@ export function keywordTagsFor({ platform, kind, game }) {
 export const KIND_PLATFORM_KEY = (platform, kind) => `${platform}-${kind}`;
 
 export function fitTitle(text, max) {
-  const clean = ascii(text).replace(/\s+/g, " ").trim();
+  const clean = cleanText(text);
   if (clean.length <= max) return clean;
   const cut = clean.slice(0, max - 1);
   const at = cut.lastIndexOf(" ");
@@ -241,10 +274,10 @@ export function fitTitle(text, max) {
 export function titleFor({ platform, kind, game, clipCount, rules = loadPlatformRules(), hashtags = [] }) {
   const template = rules?.trends?.title_hooks?.[KIND_PLATFORM_KEY(platform, kind)] || "{game} Clips: {count} Twitch Highlights Today";
   const raw = template
-    .replace("{game}", ascii(game))
-    .replace("{count}", String(clipCount))
+    .replace("{game}", safeName(game))
+    .replace("{count}", String(Number(clipCount) || 0))
     .replace("{shorts}", "Shorts");
-  let title = ascii(raw);
+  let title = cleanText(raw);
   if (platform === "youtube" && kind === "short" && !/#shorts\b/i.test(title)) {
     title = `${title} #Shorts`;
   }
@@ -264,25 +297,27 @@ export function titleFor({ platform, kind, game, clipCount, rules = loadPlatform
 }
 
 function readableNames(creators) {
-  const clean = [...new Set((creators || []).map((c) => ascii(c)).filter((c) => c && /[A-Za-z]/.test(c)))];
+  const clean = [...new Set((creators || []).map((c) => cleanText(c)).filter((c) => c && /[A-Za-z]/.test(c)))];
   return clean.join(", ");
 }
 
 export function descriptionFor({ platform, kind, game, clipCount, viewers, steam, checkedAt, creators, hashtags, rules = loadPlatformRules() }) {
-  const name = ascii(game);
-  const day = String(checkedAt || "").slice(0, 10);
+  const name = safeName(game);
+  const day = plainAscii(checkedAt).slice(0, 10);
   const count = Number(clipCount) || 0;
-  const watchers = Number(viewers || 0);
+  const watchers = Number(viewers === undefined || viewers === null || viewers === "" ? 0 : viewers);
+  const safeWatchers = Number.isFinite(watchers) && watchers > 0 ? watchers : 0;
+  const steamRank = Number.isFinite(Number(steam?.rank)) && Number(steam?.rank) > 0 ? Number(steam.rank) : 0;
   const hookLine = kind === "short"
     ? `${name} clips: ${count} fresh Twitch highlights from the last 24 hours.`
     : `${name} highlights: ${count} Twitch clips from today.`;
   const trendBits = [];
-  if (watchers > 0) trendBits.push(`${name} had ${watchers.toLocaleString("en-US")} viewers on Twitch`);
-  if (steam?.rank) trendBits.push(`Steam rank ${steam.rank} this week`);
+  if (safeWatchers > 0) trendBits.push(`${name} had ${safeWatchers.toLocaleString("en-US")} viewers on Twitch`);
+  if (steamRank) trendBits.push(`Steam rank ${steamRank} this week`);
   trendBits.push(`read ${day}`);
   const links = [
     "https://www.twitch.tv/directory",
-    ...(steam?.rank ? ["https://store.steampowered.com/charts/mostplayed"] : []),
+    ...(steamRank ? ["https://store.steampowered.com/charts/mostplayed"] : []),
   ].join(" and ");
   const trendLine = `${trendBits.join(", ")} at ${links}.`;
   const names = readableNames(creators);
@@ -369,8 +404,8 @@ export function buildPlatformMetadata({
     version: 1,
     generated_at: new Date().toISOString(),
     day: day || String(checkedAt || "").slice(0, 10),
-    game: ascii(game),
-    query: ascii(game),
+    game: safeName(game),
+    query: safeName(game),
     clip_count: Number(clipCount) || 0,
     language: "en",
     trends: {
@@ -409,7 +444,18 @@ export function validatePlatformMeta(meta, rules = loadPlatformRules()) {
   if (NON_ASCII.test(title)) failures.push("title has non-ASCII");
   if (NON_ASCII_TEXT.test(description)) failures.push("description has non-ASCII");
   if (BANNED.test(`${title}\n${description}`)) failures.push(`banned claim word: ${`${title}\n${description}`.match(BANNED)[0]}`);
+  if (VIEW_COUNT.test(title)) failures.push(`title states a view count: ${title.match(VIEW_COUNT)[0]}`);
   if (VIEW_COUNT.test(description)) failures.push(`description states a view count: ${description.match(VIEW_COUNT)[0]}`);
+  if (CHAPTERS.test(description) || TIME_STAMP_LINE.test(description)) failures.push("description has a CHAPTERS block or timestamp lines");
+  for (const tag of tags) {
+    if (NON_ASCII.test(tag)) failures.push(`tag has non-ASCII: ${tag}`);
+    if (BANNED.test(tag)) failures.push(`tag has a banned claim word: ${tag}`);
+    if (VIEW_COUNT.test(tag)) failures.push(`tag states a view count: ${tag}`);
+  }
+  for (const tag of hashtags) {
+    if (BANNED.test(tag)) failures.push(`hashtag has a banned claim word: ${tag}`);
+    if (VIEW_COUNT.test(tag)) failures.push(`hashtag states a view count: ${tag}`);
+  }
   if (!/https?:\/\//i.test(description)) failures.push("description has no evidence link");
   if (!/\/start\//i.test(description)) failures.push("description has no /start/ line");
   const startsAtEnd = description.trimEnd().endsWith(START_LINE) || description.trimEnd().endsWith(START_COMPACT);
