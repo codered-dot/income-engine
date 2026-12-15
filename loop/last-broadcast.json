@@ -1,35 +1,76 @@
 {
-  "episode": "clip-2026-12-15-league-of-legends",
-  "at": "2026-12-15T09:26:21.410Z",
-  "dir": "/home/runner/work/income-engine/income-engine/stream/episodes/clip-2026-12-15-league-of-legends",
+  "episode": "clip-2026-12-15-path-of-exile-2",
+  "at": "2026-12-15T09:46:45.952Z",
+  "dir": "/home/runner/work/income-engine/income-engine/stream/episodes/clip-2026-12-15-path-of-exile-2",
   "dryRun": false,
   "files": [
     {
       "kind": "short",
-      "name": "clip-2026-12-15-league-of-legends-short.mp4",
-      "sha256": "8472218fc9b82b78ae3e083be73e49d9aefbe27aedd3e2338c0c01e299849fce",
+      "name": "clip-2026-12-15-path-of-exile-2-short.mp4",
+      "sha256": "0268edf0fc0dc8dc184905d2c1c3d235a1ba58203f501af3a621f9ee15c57547",
       "seconds": 39.6,
-      "bytes": 24551502
+      "bytes": 77709677
     },
     {
       "kind": "long",
-      "name": "clip-2026-12-15-league-of-legends-long.mp4",
-      "sha256": "671febd15cda1b534b0ce763fd1478adcbc6b439439912676ca09b38da5457b8",
-      "seconds": 572.03,
-      "bytes": 79253088
+      "name": "clip-2026-12-15-path-of-exile-2-long.mp4",
+      "sha256": "0f4409334c0979e9097aceabfb7be3ce8aa7c11e13837fa25bf00340a3f49474",
+      "seconds": 563.33,
+      "bytes": 91710350
     }
   ],
   "thumbnail": "thumb-1280x720.jpg",
   "titled": {
-    "short": "League of Legends - the 30 clips everyone watched today #Shorts",
-    "long": "League of Legends - the 30 clips everyone watched today"
+    "short": "Path of Exile 2: 30 clips everyone watched today | らいじん #Shorts",
+    "long": "Path of Exile 2: 30 clips everyone watched today | らいじん"
   },
   "gate": {
-    "ok": true,
-    "problems": [],
+    "ok": false,
+    "problems": [
+      {
+        "code": "GENERATED_AUDIO",
+        "detail": "verify.json says short.speechSeconds=27.91: the rules allow the game's own audio or silence only"
+      },
+      {
+        "code": "GENERATED_AUDIO",
+        "detail": "verify.json says long.speechSeconds=363.49: the rules allow the game's own audio or silence only"
+      },
+      {
+        "code": "TITLE_NON_ASCII",
+        "detail": "SHORT title holds non-ASCII characters (らいじん): the title must be plain ASCII"
+      },
+      {
+        "code": "CLAIMS_CAPTIONS_OR_VOICE",
+        "detail": "SHORT title or description says \"captioned\": the rules forbid claiming captions, subtitles, narration, a voice-over or music"
+      },
+      {
+        "code": "VIEW_COUNT_IN_DESCRIPTION",
+        "detail": "SHORT description holds a view count (\"630 views\"): a view count is not a fact and goes stale"
+      },
+      {
+        "code": "CHAPTERS_BLOCK",
+        "detail": "SHORT description holds a CHAPTERS block: the rules forbid it"
+      },
+      {
+        "code": "TITLE_NON_ASCII",
+        "detail": "LONG title holds non-ASCII characters (らいじん): the title must be plain ASCII"
+      },
+      {
+        "code": "CLAIMS_CAPTIONS_OR_VOICE",
+        "detail": "LONG title or description says \"captioned\": the rules forbid claiming captions, subtitles, narration, a voice-over or music"
+      },
+      {
+        "code": "VIEW_COUNT_IN_DESCRIPTION",
+        "detail": "LONG description holds a view count (\"630 views\"): a view count is not a fact and goes stale"
+      },
+      {
+        "code": "CHAPTERS_BLOCK",
+        "detail": "LONG description holds a CHAPTERS block: the rules forbid it"
+      }
+    ],
     "notes": [
-      "clip-2026-12-15-league-of-legends-short.mp4 1080x1920 39.6 s",
-      "clip-2026-12-15-league-of-legends-long.mp4 1920x1080 572.0 s"
+      "clip-2026-12-15-path-of-exile-2-short.mp4 1080x1920 39.6 s",
+      "clip-2026-12-15-path-of-exile-2-long.mp4 1920x1080 563.3 s"
     ],
     "rules": [
       "no generated audio: no TTS, no narration, no music, no sound effects",
@@ -45,84 +86,39 @@
   "warnings": [
     "YOUTUBE_THUMBNAIL_403 (2026-12-15T00:42:00Z): The authenticated user doesn't have permissions to upload and set custom video thumbnails.. The channel needs verification for custom thumbnails. Not retried."
   ],
-  "links": [
-    {
-      "platform": "tiktok",
-      "kind": "short",
-      "url": "https://www.tiktok.com/@coderedengine/video/7719458442242444566",
-      "state": "in_review"
-    },
-    {
-      "platform": "tiktok",
-      "kind": "long",
-      "url": "https://www.tiktok.com/@coderedengine/video/7719459592635239702",
-      "state": "in_review"
-    },
-    {
-      "platform": "odysee",
-      "kind": "short",
-      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-15-league-of-legends-short:9",
-      "state": "published"
-    },
-    {
-      "platform": "odysee",
-      "kind": "long",
-      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-15-league-of-legends-long:3",
-      "state": "published"
-    }
-  ],
+  "links": [],
   "rows": [
     {
       "platform": "tiktok",
       "kind": "short",
-      "ok": true,
-      "url": "https://www.tiktok.com/@coderedengine/video/7719458442242444566",
-      "id": "7719458442242444566",
-      "state": "in_review",
-      "seconds": 276,
-      "evidence": "new video id 7719458442242444566 (chosen newest of 1 new id(s) by id time) on the content manager; 5 old id(s) excluded (content manager had 5 id(s) before upload, ledger 4); caption 689/688 chars via full text try 2; Select video filechooser took clip-2026-12-15-league-of-legends-short.mp4 (24551502 bytes); drafts cleared 0; account still shows it in review",
-      "attempts": 2,
-      "thumb": null,
-      "readBack": true
+      "ok": false,
+      "reason": "EPISODE_REFUSED",
+      "detail": "GENERATED_AUDIO: verify.json says short.speechSeconds=27.91: the rules allow the game's own audio or silence only | GENERATED_AUDIO: verify.json says long.speechSeconds=363.49: the rules allow the game's own audio or silence only | TITLE_NON_ASCII: SHORT title holds non-ASCII characters (らいじん): the title must be plain ASCII | CLAIMS_CAPTIONS_OR_VOICE: SHORT title or description says \"captioned\": the rules forbid claiming captions, subtitles, narration, a voice-over or music | VIEW_COUNT_IN_DESCRIPTION: SHORT description holds a view count (\"630 views\"): a view count is not a fact and goes stale | CHAPTERS_BLOCK: SHORT description holds a CHAPTERS block: the rules forbid it | TITLE_NON_ASCII: LONG title holds non-ASCII characters (らいじん): the title must be plain ASCII | CLAIMS_CAPTIONS_OR_VOICE: LONG title or description says \"captioned\": the rules forbid claiming captions, subtitles, narration, a voice-over or music | VIEW_COUNT_IN_DESCRIPTION: LONG description holds a view count (\"630 views\"): a view count is not a fact and goes stale | CHAPTERS_BLOCK: LONG description holds a CHAPTERS block: the rules forbid it",
+      "refused": true
     },
     {
       "platform": "tiktok",
       "kind": "long",
-      "ok": true,
-      "url": "https://www.tiktok.com/@coderedengine/video/7719459592635239702",
-      "id": "7719459592635239702",
-      "state": "in_review",
-      "seconds": 283,
-      "evidence": "new video id 7719459592635239702 (chosen newest of 1 new id(s) by id time) on the content manager; 6 old id(s) excluded (content manager had 6 id(s) before upload, ledger 5); caption 681/680 chars via full text try 2; Select video filechooser took clip-2026-12-15-league-of-legends-long.mp4 (79253088 bytes); drafts cleared 0; account still shows it in review",
-      "attempts": 2,
-      "thumb": null,
-      "readBack": true
+      "ok": false,
+      "reason": "EPISODE_REFUSED",
+      "detail": "GENERATED_AUDIO: verify.json says short.speechSeconds=27.91: the rules allow the game's own audio or silence only | GENERATED_AUDIO: verify.json says long.speechSeconds=363.49: the rules allow the game's own audio or silence only | TITLE_NON_ASCII: SHORT title holds non-ASCII characters (らいじん): the title must be plain ASCII | CLAIMS_CAPTIONS_OR_VOICE: SHORT title or description says \"captioned\": the rules forbid claiming captions, subtitles, narration, a voice-over or music | VIEW_COUNT_IN_DESCRIPTION: SHORT description holds a view count (\"630 views\"): a view count is not a fact and goes stale | CHAPTERS_BLOCK: SHORT description holds a CHAPTERS block: the rules forbid it | TITLE_NON_ASCII: LONG title holds non-ASCII characters (らいじん): the title must be plain ASCII | CLAIMS_CAPTIONS_OR_VOICE: LONG title or description says \"captioned\": the rules forbid claiming captions, subtitles, narration, a voice-over or music | VIEW_COUNT_IN_DESCRIPTION: LONG description holds a view count (\"630 views\"): a view count is not a fact and goes stale | CHAPTERS_BLOCK: LONG description holds a CHAPTERS block: the rules forbid it",
+      "refused": true
     },
     {
       "platform": "odysee",
       "kind": "short",
-      "ok": true,
-      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-15-league-of-legends-short:9",
-      "id": "clip-2026-12-15-league-of-legends-short:9",
-      "state": "published",
-      "seconds": 85,
-      "evidence": "new claim clip-2026-12-15-league-of-legends-short:9 appeared after Publish (not in 12 known ids: ledger 6 + channel snapshot 6; 1 new candidate(s)); the claim page is https://odysee.com/@coderedengine:9/clip-2026-12-15-league-of-legends-short:9; attached by input[type=\"file\"][accept*=\"video\"]; round 0: no title field yet, next clicked, title by Title, next clicked, next clicked, publish clicked",
-      "attempts": 1,
-      "thumb": null,
-      "readBack": true
+      "ok": false,
+      "reason": "EPISODE_REFUSED",
+      "detail": "GENERATED_AUDIO: verify.json says short.speechSeconds=27.91: the rules allow the game's own audio or silence only | GENERATED_AUDIO: verify.json says long.speechSeconds=363.49: the rules allow the game's own audio or silence only | TITLE_NON_ASCII: SHORT title holds non-ASCII characters (らいじん): the title must be plain ASCII | CLAIMS_CAPTIONS_OR_VOICE: SHORT title or description says \"captioned\": the rules forbid claiming captions, subtitles, narration, a voice-over or music | VIEW_COUNT_IN_DESCRIPTION: SHORT description holds a view count (\"630 views\"): a view count is not a fact and goes stale | CHAPTERS_BLOCK: SHORT description holds a CHAPTERS block: the rules forbid it | TITLE_NON_ASCII: LONG title holds non-ASCII characters (らいじん): the title must be plain ASCII | CLAIMS_CAPTIONS_OR_VOICE: LONG title or description says \"captioned\": the rules forbid claiming captions, subtitles, narration, a voice-over or music | VIEW_COUNT_IN_DESCRIPTION: LONG description holds a view count (\"630 views\"): a view count is not a fact and goes stale | CHAPTERS_BLOCK: LONG description holds a CHAPTERS block: the rules forbid it",
+      "refused": true
     },
     {
       "platform": "odysee",
       "kind": "long",
-      "ok": true,
-      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-15-league-of-legends-long:3",
-      "id": "clip-2026-12-15-league-of-legends-long:3",
-      "state": "published",
-      "seconds": 56,
-      "evidence": "new claim clip-2026-12-15-league-of-legends-long:3 appeared after Publish (not in 13 known ids: ledger 7 + channel snapshot 6; 1 new candidate(s)); the claim page is https://odysee.com/@coderedengine:9/clip-2026-12-15-league-of-legends-long:3; attached by input[type=\"file\"][accept*=\"video\"]; round 0: no title field yet, next clicked, title by Title, next clicked, next clicked, publish clicked",
-      "attempts": 1,
-      "thumb": null,
-      "readBack": true
+      "ok": false,
+      "reason": "EPISODE_REFUSED",
+      "detail": "GENERATED_AUDIO: verify.json says short.speechSeconds=27.91: the rules allow the game's own audio or silence only | GENERATED_AUDIO: verify.json says long.speechSeconds=363.49: the rules allow the game's own audio or silence only | TITLE_NON_ASCII: SHORT title holds non-ASCII characters (らいじん): the title must be plain ASCII | CLAIMS_CAPTIONS_OR_VOICE: SHORT title or description says \"captioned\": the rules forbid claiming captions, subtitles, narration, a voice-over or music | VIEW_COUNT_IN_DESCRIPTION: SHORT description holds a view count (\"630 views\"): a view count is not a fact and goes stale | CHAPTERS_BLOCK: SHORT description holds a CHAPTERS block: the rules forbid it | TITLE_NON_ASCII: LONG title holds non-ASCII characters (らいじん): the title must be plain ASCII | CLAIMS_CAPTIONS_OR_VOICE: LONG title or description says \"captioned\": the rules forbid claiming captions, subtitles, narration, a voice-over or music | VIEW_COUNT_IN_DESCRIPTION: LONG description holds a view count (\"630 views\"): a view count is not a fact and goes stale | CHAPTERS_BLOCK: LONG description holds a CHAPTERS block: the rules forbid it",
+      "refused": true
     }
   ]
 }
