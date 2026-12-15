@@ -13,6 +13,8 @@ const PAGE = [
   ["/", "<html"],
   ["/de/", "<html"],
   ["/tools/", "<html"],
+  ["/start/", "Check your site free"],
+  ["/start/de/", "Website kostenlos prüfen"],
   ["/tools/llms-txt-checker", "<html"],
   ["/tools/check/", "llms.txt"],
   ["/tools/stats/", "Stats"],

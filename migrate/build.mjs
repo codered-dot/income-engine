@@ -1,9 +1,12 @@
 // The static build lives in build-base.mjs. This entry point runs it and then
 // adds one sentence about the paid audit to /tools/, the free tools page, so
 // the sentence is written on every build and cannot drift from the snapshot.
+// It also writes the two /start/ entry pages and adds them to the root sitemaps
+// and the page inventory.
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { writeStartSite } from "./lib/start.mjs";
 
 await import("./build-base.mjs");
 
@@ -31,3 +34,10 @@ if (!html.includes(SENTENCE)) {
   }
   await writeFile(FILE, html);
 }
+
+const start = await writeStartSite({
+  outDir: join(ROOT, "public"),
+  origin: ORIGIN,
+  rootDir: ROOT,
+});
+console.log(`start pages: en sitemap ${start.en ? "added" : "present"}, de sitemap ${start.de ? "added" : "present"}`);
