@@ -5,6 +5,10 @@
  * screenshot path, the visible text the page showed and the fields the page
  * really has, so the next attempt starts from evidence.
  *
+ * Hard rule: an ok row must carry the id AND url it read back. If it does not,
+ * the report writer turns it into NO_NEW_ID and keeps it out of links. A row
+ * that says ok with no link is never written.
+ *
  * JSON for the loop, Markdown for a person, and one copy at a fixed path so the
  * run page always shows the last episode.
  */
@@ -44,7 +48,30 @@ function refusedSection(report) {
   return lines;
 }
 
+/** Apply the hard rule in place and recompute links from trusted rows. */
+export function enforceReport(report) {
+  const rows = (report.rows || []).map((row) => {
+    if (row.ok !== true) return row;
+    if (row.skipped === "DRY_RUN") return row;
+    if (String(row.id || "").trim() && /^https?:\/\//i.test(String(row.url || "").trim())) return row;
+    const { skipped, state, ...rest } = row;
+    return {
+      ...rest,
+      ok: false,
+      reason: "NO_NEW_ID",
+      detail: `report rule: ok row had no id and url read back${row.detail ? `; ${row.detail}` : ""}`.slice(0, 1200),
+    };
+  });
+  const links = rows
+    .filter((row) => row.ok === true && !row.skipped && String(row.id || "").trim() && /^https?:\/\//i.test(String(row.url || "").trim()))
+    .map((row) => ({ platform: row.platform, kind: row.kind, url: row.url, state: row.state }));
+  report.rows = rows;
+  report.links = links;
+  return report;
+}
+
 export async function writeReport({ reportsDir, root, report }) {
+  enforceReport(report);
   await mkdir(reportsDir, { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   const jsonPath = join(reportsDir, `${report.episode}-${stamp}.json`);
