@@ -27,6 +27,7 @@ import {
   acquireLock,
   episodeHasActionableWork,
   latestReportRows,
+  orderPoolsByQueue,
   releaseLock,
   retryDecision,
   retryKey,
@@ -162,20 +163,30 @@ async function nextQueuedSubject() {
 async function findRenderPool() {
   const dir = join(ROOT, "stream/pools");
   if (!existsSync(dir)) return null;
+  const queue = await readJson(join(ROOT, "stream/trends/queue.json"), null);
   const names = (await readdir(dir)).filter((name) => name.endsWith(".json")).sort().reverse();
+  const pools = [];
   for (const name of names) {
     const poolPath = join(dir, name);
     const pool = await readJson(poolPath, null);
     if (!pool?.ok || !pool.day || !pool.game?.name) continue;
     const trendPath = join(ROOT, "stream/trends", `${pool.day}.json`);
     if (!existsSync(trendPath)) continue;
-    const slug = `clip-${pool.day}-${slugify(pool.game.name)}`;
-    const dirForEpisode = join(ROOT, "stream/episodes", slug);
+    pools.push({
+      poolPath,
+      trendPath,
+      day: pool.day,
+      slug: `clip-${pool.day}-${slugify(pool.game.name)}`,
+      game: pool.game.name,
+    });
+  }
+  for (const pool of orderPoolsByQueue(pools, queue)) {
+    const dirForEpisode = join(ROOT, "stream/episodes", pool.slug);
     if (existsSync(dirForEpisode)) {
       const { short, long } = await pickVideos(await walk(dirForEpisode));
       if (short && long) continue;
     }
-    return { poolPath, trendPath, day: pool.day, slug };
+    return pool;
   }
   return null;
 }
