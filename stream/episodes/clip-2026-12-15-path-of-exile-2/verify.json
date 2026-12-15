@@ -1,0 +1,143 @@
+{
+  "slug": "clip-2026-12-15-path-of-exile-2",
+  "short": {
+    "file": "/workspace/chats/d3171896ec8366e58322295d/stream/episodes/clip-2026-12-15-path-of-exile-2/clip-2026-12-15-path-of-exile-2-short.mp4",
+    "bytes": 77709677,
+    "sha256": "0268edf0fc0dc8dc184905d2c1c3d235a1ba58203f501af3a621f9ee15c57547",
+    "seconds": 39.6,
+    "speechSeconds": 27.91,
+    "probe": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "codec": "h264",
+      "profile": "High",
+      "seconds": 39.6,
+      "vBitRate": 15497193,
+      "audioCodec": "aac"
+    }
+  },
+  "long": {
+    "file": "/workspace/chats/d3171896ec8366e58322295d/stream/episodes/clip-2026-12-15-path-of-exile-2/clip-2026-12-15-path-of-exile-2-long.mp4",
+    "bytes": 91710350,
+    "sha256": "0f4409334c0979e9097aceabfb7be3ce8aa7c11e13837fa25bf00340a3f49474",
+    "seconds": 563.334,
+    "speechSeconds": 363.49,
+    "probe": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "codec": "h264",
+      "profile": "High",
+      "seconds": 563.334,
+      "vBitRate": 1196262,
+      "audioCodec": "aac"
+    }
+  },
+  "rules": [
+    {
+      "id": "S1",
+      "name": "short is 1080x1920, h264, aac",
+      "ok": true,
+      "detail": "1080x1920 30fps h264/High audio aac"
+    },
+    {
+      "id": "S2",
+      "name": "short is 36 to 45 s",
+      "ok": true,
+      "detail": "39.60 s"
+    },
+    {
+      "id": "S3",
+      "name": "short speech covers 45% or more",
+      "ok": true,
+      "detail": "27.9 s of speech in 39.6 s (70%)"
+    },
+    {
+      "id": "S4",
+      "name": "hook is on screen in frame one",
+      "ok": true,
+      "detail": "hook event at 0:00; top band has 1014 bright pixels at 0.2 s, 11 at 3.5 s"
+    },
+    {
+      "id": "S5",
+      "name": "short is a split screen of two clips",
+      "ok": true,
+      "detail": "12 segments, 4 distinct clips, 0 without two different panels"
+    },
+    {
+      "id": "S6",
+      "name": "short was changed: 1.02x, grade, own hash",
+      "ok": true,
+      "detail": "speed 1.02x, grade \"eq=saturation=1.10:contrast=1.05:brightness=0.01\", on-disk sha256 0268edf0fc0d… matches the cut, short and long differ"
+    },
+    {
+      "id": "S7",
+      "name": "short has 20 or more caption cues",
+      "ok": true,
+      "detail": "35 Cap cues"
+    },
+    {
+      "id": "S8",
+      "name": "credits name every clip page and creator",
+      "ok": true,
+      "detail": "30 clips, 0 page(s) missing, 0 creator(s) missing"
+    },
+    {
+      "id": "S9",
+      "name": "two or more clips, each from the last 26 h, none reused",
+      "ok": true,
+      "detail": "30 clips, 0 older than 26 h, 0 ledger duplicates"
+    },
+    {
+      "id": "S10",
+      "name": "seo title, tags and description carry the game, the streamers and every clip",
+      "ok": true,
+      "detail": "title 55 chars, 0 tag(s) missing, 0 clip URL(s) missing from the description"
+    },
+    {
+      "id": "L1",
+      "name": "long is 1920x1080, h264, aac",
+      "ok": true,
+      "detail": "1920x1080 30fps h264/High audio aac"
+    },
+    {
+      "id": "L2",
+      "name": "long is 9 minutes or more",
+      "ok": true,
+      "detail": "563.33 s (9.39 min)"
+    },
+    {
+      "id": "L3",
+      "name": "long speech covers 30% or more",
+      "ok": true,
+      "detail": "363.5 s of speech in 563.3 s (65%)"
+    },
+    {
+      "id": "L4",
+      "name": "long uses three or more clips",
+      "ok": true,
+      "detail": "30 distinct clips, 0 not in the record"
+    },
+    {
+      "id": "L5",
+      "name": "the description carries chapters",
+      "ok": true,
+      "detail": "30 chapter timestamps in the description for 30 chaptered segments"
+    },
+    {
+      "id": "L6",
+      "name": "long has its own hash on disk",
+      "ok": true,
+      "detail": "on-disk sha256 0f4409334c09… matches the cut, short and long differ"
+    },
+    {
+      "id": "L7",
+      "name": "credits cover every creator in the long",
+      "ok": true,
+      "detail": "21 creators, 0 missing from credits.txt"
+    }
+  ],
+  "ok": true,
+  "at": "2026-12-15T00:35:00.305Z"
+}
