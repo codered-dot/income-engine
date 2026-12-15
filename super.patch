@@ -1,0 +1,466 @@
+diff --git a/loop/auto.mjs b/loop/auto.mjs
+index 449682f..f5529e5 100644
+--- a/loop/auto.mjs
++++ b/loop/auto.mjs
+@@ -69,4 +69,13 @@ function parseArgs(argv) {
+ }
+ 
++/** Randomised rhythm: delay a scheduled run by 0..maxSeconds, in milliseconds. */
++export function jitterDelayMs(randomValue, maxSeconds) {
++  const r = Number(randomValue);
++  const max = Number(maxSeconds);
++  if (!Number.isFinite(max) || max <= 0) return 0;
++  const clamped = Number.isFinite(r) ? Math.min(0.999999, Math.max(0, r)) : Math.random();
++  return Math.floor(clamped * max * 1000);
++}
++
+ async function listReports() {
+   if (!existsSync(REPORTS)) return [];
+@@ -229,4 +238,12 @@ async function writeAutoReport(report) {
+ async function main() {
+   const args = parseArgs(process.argv.slice(2));
++  const jitterMax = Number(process.env.AUTO_JITTER_MAX_SEC || 0);
++  if (!args.episode && !args.dryRun && jitterMax > 0) {
++    const delay = jitterDelayMs(Math.random(), jitterMax);
++    if (delay > 0) {
++      console.log(`AUTO_JITTER ${delay} ms (randomised rhythm, max ${jitterMax} s)`);
++      await new Promise((resolveDelay) => setTimeout(resolveDelay, delay));
++    }
++  }
+   const lock = acquireLock(LOCK);
+   if (!lock.ok) {
+diff --git a/loop/broadcast.mjs b/loop/broadcast.mjs
+index dae352b..a940f52 100644
+--- a/loop/broadcast.mjs
++++ b/loop/broadcast.mjs
+@@ -33,5 +33,5 @@ import { alreadyPublished, appendCreatedRecord, sanitizeLedger } from "./ledger-
+ import { berlinTime, chooseDailymotionVideo, dailymotionUploadState } from "./auto-policy.mjs";
+ import { buildPlatformMetadata, validateAllPlatformMeta } from "./platform-meta.mjs";
+-import { checkThumbnailFile, generateThumbnails, resolveThumbnail, thumbnailSummary } from "./thumbnails.mjs";
++import { checkThumbnailFile, firstBrightFrameMs, generateThumbnails, resolveThumbnail, thumbnailSummary } from "./thumbnails.mjs";
+ import {
+   applyPlatformLimit,
+@@ -704,4 +704,12 @@ async function main() {
+       const thumbPath = platformThumb || (fallbackThumb && existsSync(fallbackThumb) ? fallbackThumb : null);
+       const thumbRel = thumbPath ? (thumbPath === dir || thumbPath.startsWith(`${dir}/`) ? relative(dir, thumbPath) : thumbPath) : null;
++      let coverTimestampMs = thumbs?.[video.kind]?.cover_timestamp_ms;
++      if (!Number.isFinite(Number(coverTimestampMs))) {
++        try {
++          coverTimestampMs = firstBrightFrameMs(video.path).ms;
++        } catch {
++          coverTimestampMs = null;
++        }
++      }
+       const meta = {
+         ...video.meta,
+@@ -711,4 +719,5 @@ async function main() {
+         category: video.meta.category || "Gaming",
+         thumbnail: thumbBlocked ? null : thumbPath,
++        ...(Number.isFinite(Number(coverTimestampMs)) ? { coverTimestampMs: Number(coverTimestampMs) } : {}),
+       };
+       const started = Date.now();
+diff --git a/loop/browser/tiktok.mjs b/loop/browser/tiktok.mjs
+index 0038964..d8a03a4 100644
+--- a/loop/browser/tiktok.mjs
++++ b/loop/browser/tiktok.mjs
+@@ -21,5 +21,5 @@ import { basename } from "node:path";
+ import { open, Retry, Stop } from "./session.mjs";
+ import { attachImage, click, dismiss, fieldLine, hasFileInput, waitDone } from "./forms.mjs";
+-import { checkThumbnailFile, validateThumbStats } from "../thumbnails.mjs";
++import { checkThumbnailFile, firstBrightFrameMs, validateThumbStats } from "../thumbnails.mjs";
+ 
+ export const name = "tiktok";
+@@ -427,4 +427,10 @@ async function setCover(page, thumbPath, check) {
+ export async function upload({ page, video, meta, box, knownIds = [] }) {
+   const coverCheck = assertCoverFile(meta?.thumbnail);
++  // Measure the first bright frame from the delivered file for TikTok's
++  // video_cover_timestamp_ms. The browser editor uses the bright image cover;
++  // this measured timestamp travels in the metadata/evidence and the API path
++  // sends it as video_cover_timestamp_ms.
++  const coverFrame = firstBrightFrameMs(video.path);
++  meta.coverTimestampMs = coverFrame.ms;
+   const ledgerIds = (knownIds || []).map(String).filter(Boolean);
+ 
+@@ -471,4 +477,5 @@ export async function upload({ page, video, meta, box, knownIds = [] }) {
+   await waitDone(page, { timeout: 10 * 60_000, quiet: 10_000 }).catch(() => {});
+   const coverNote = await setCover(page, meta.thumbnail, coverCheck);
++  const timestampNote = `video_cover_timestamp_ms ${coverFrame.ms} (first bright frame at ${coverFrame.at}s measured from ${basename(video.path)}; mean luma ${coverFrame.stats.yAvg}, variance ${coverFrame.stats.variance})`;
+ 
+   const hashtagList = (meta.hashtags?.length ? meta.hashtags : (meta.tags || []).map((tag) => `#${String(tag).replace(/^#/, "").replace(/\s+/g, "")}`))
+@@ -559,5 +566,5 @@ export async function upload({ page, video, meta, box, knownIds = [] }) {
+     state,
+     readBack: true,
+-    evidence: `new video id ${id} (chosen newest of ${fresh.length} new id(s) by id time) on the content manager; ${known.size} old id(s) excluded (${snapshotNote}, ledger ${ledgerIds.length}); caption ${typed.value.length}/${typed.wantedLength} chars via ${typed.via}; ${coverNote}; ${attached.how}; drafts cleared ${drafts}; ${state === "in_review" ? "account still shows it in review" : "listed"}`,
++    evidence: `new video id ${id} (chosen newest of ${fresh.length} new id(s) by id time) on the content manager; ${known.size} old id(s) excluded (${snapshotNote}, ledger ${ledgerIds.length}); caption ${typed.value.length}/${typed.wantedLength} chars via ${typed.via}; ${coverNote}; ${timestampNote}; ${attached.how}; drafts cleared ${drafts}; ${state === "in_review" ? "account still shows it in review" : "listed"}`,
+   };
+ }
+diff --git a/loop/mirror-adapters.mjs b/loop/mirror-adapters.mjs
+index 6f9faed..6680b77 100644
+--- a/loop/mirror-adapters.mjs
++++ b/loop/mirror-adapters.mjs
+@@ -156,12 +156,33 @@ async function postOdysee(item) {
+ }
+ 
++/**
++ * TikTok Content Posting API init body. video_cover_timestamp_ms is REQUIRED
++ * here: TikTok falls back to the first frame when it is missing or invalid.
++ * The value must be measured from the video file (firstBrightFrameMs), never
++ * hardcoded to 1000.
++ */
++export function buildTikTokInit(item) {
++  const ts = Number(item?.coverTimestampMs);
++  if (!Number.isFinite(ts) || ts < 0) {
++    const err = new Error("TIKTOK_COVER_TIMESTAMP_REQUIRED: video_cover_timestamp_ms must be measured from the video file");
++    err.code = "TIKTOK_COVER_TIMESTAMP_REQUIRED";
++    throw err;
++  }
++  return {
++    post_info: {
++      title: item.description,
++      privacy_level: "PUBLIC_TO_EVERYONE",
++      disable_comment: false,
++      video_cover_timestamp_ms: Math.round(ts),
++    },
++    source_info: { source: "PULL_FROM_URL", video_url: item.publicFileUrl },
++  };
++}
++
+ async function postTikTok(item) {
+   const res = await fetch("https://open.tiktokapis.com/v2/post/publish/video/init/", {
+     method: "POST",
+     headers: { authorization: `Bearer ${envOf("TIKTOK_ACCESS_TOKEN")}`, "content-type": "application/json; charset=UTF-8" },
+-    body: JSON.stringify({
+-      post_info: { title: item.description, privacy_level: "PUBLIC_TO_EVERYONE", disable_comment: false },
+-      source_info: { source: "PULL_FROM_URL", video_url: item.publicFileUrl },
+-    }),
++    body: JSON.stringify(buildTikTokInit(item)),
+   });
+   const json = await res.json().catch(() => ({}));
+diff --git a/loop/mirror.mjs b/loop/mirror.mjs
+index a16ef5a..4b50127 100644
+--- a/loop/mirror.mjs
++++ b/loop/mirror.mjs
+@@ -44,4 +44,5 @@ import { pathToFileURL } from "node:url";
+ import { RULES, credentials, forPlatform, parseDescription, readBack, uploadTo } from "./mirror-adapters.mjs";
+ import { appendReceipt, buildReceipt, receiptText, titleProblem, uploadsInLast24h } from "./receipt.mjs";
++import { firstBrightFrameMs } from "./thumbnails.mjs";
+ 
+ const argOf = (name, fallback = "") => {
+@@ -107,4 +108,5 @@ async function manualItems() {
+     kind,
+     item: `${slugBase}-${kind}`,
++    assetPath: asset,
+     fileName: asset.split("/").pop(),
+     sha256,
+@@ -138,4 +140,5 @@ async function queueItems() {
+     out.push({
+       ...row,
++      assetPath: row.localAsset,
+       sha256,
+       bytes: buf.length,
+@@ -261,4 +264,11 @@ for (const raw of items) {
+     const item = forPlatform(raw, platform);
+     try {
++      if (platform === "tiktok") {
++        if (!item.assetPath || !existsSync(item.assetPath)) {
++          throw Object.assign(new Error("TIKTOK_COVER_TIMESTAMP_REQUIRED: local asset needed to measure the first bright frame"), { skipped: "COVER_TIMESTAMP_MISSING" });
++        }
++        const cover = firstBrightFrameMs(item.assetPath);
++        item.coverTimestampMs = cover.ms;
++      }
+       const res = await upload(platform, item, raw.buf);
+       sentThisRun.add(`${raw.sha256}:${platform}`);
+diff --git a/loop/thumbnails.mjs b/loop/thumbnails.mjs
+index 6bbacd9..3b21341 100644
+--- a/loop/thumbnails.mjs
++++ b/loop/thumbnails.mjs
+@@ -26,4 +26,6 @@ export const FFPROBE = () => pickBinary("FFPROBE", "/tmp/bin/ffprobe");
+ 
+ export const MIN_FIRST_FRAME_LUMA = 24;
++export const MIN_FIRST_FRAME_VARIANCE = 25;
++export const MIN_THUMB_VARIANCE = 25;
+ export const MIN_THUMB_MEAN_LUMA = 45;
+ export const MIN_THUMB_YHIGH = 70;
+@@ -110,5 +112,5 @@ export function measureSharpness(file, at = null) {
+ }
+ 
+-export function validateThumbStats(stats, { minMean = MIN_THUMB_MEAN_LUMA, minHigh = MIN_THUMB_YHIGH, minRange = MIN_THUMB_RANGE } = {}) {
++export function validateThumbStats(stats, { minMean = MIN_THUMB_MEAN_LUMA, minHigh = MIN_THUMB_YHIGH, minRange = MIN_THUMB_RANGE, minVariance = MIN_THUMB_VARIANCE } = {}) {
+   const failures = [];
+   if (!stats || !Number.isFinite(stats.yAvg)) return { ok: false, failures: ["no luma measurement"] };
+@@ -117,17 +119,115 @@ export function validateThumbStats(stats, { minMean = MIN_THUMB_MEAN_LUMA, minHi
+   if (stats.yHigh < minHigh) failures.push(`high luma ${stats.yHigh} is below ${minHigh} (no bright area)`);
+   if (range < minRange) failures.push(`luma range ${range} is below ${minRange} (near-uniform)`);
+-  return { ok: failures.length === 0, failures, measured: { meanLuma: stats.yAvg, yLow: stats.yLow, yHigh: stats.yHigh, yMax: stats.yMax, range, satAvg: stats.satAvg } };
++  if (Number.isFinite(Number(stats.variance)) && Number(stats.variance) < minVariance) {
++    failures.push(`luma variance ${stats.variance} is below ${minVariance} (flat/black frame)`);
++  }
++  return { ok: failures.length === 0, failures, measured: { meanLuma: stats.yAvg, yLow: stats.yLow, yHigh: stats.yHigh, yMax: stats.yMax, range, satAvg: stats.satAvg, ...(Number.isFinite(Number(stats.variance)) ? { variance: Number(stats.variance), stddev: Number(Math.sqrt(Number(stats.variance)).toFixed(2)) } : {}) } };
+ }
+ 
+-/** First frame proof: no video may start on a black frame. */
+-export function assertFirstFrameBright(file, label = "video") {
+-  const stats = measureFrame(file, 0);
++/** Raw mean and variance of one frame's luma (0..255), measured from the file. */
++export function measureFrameVariance(file, at = null) {
++  const args = ["-hide_banner", "-loglevel", "error"];
++  if (at !== null) args.push("-ss", String(at));
++  args.push("-i", file, "-frames:v", "1", "-vf", "scale=64:64,format=gray", "-f", "rawvideo", "-");
++  const out = runBuffer(FFMPEG(), args);
++  const n = out.length;
++  if (!n) return { mean: 0, variance: 0, stddev: 0, pixels: 0 };
++  let sum = 0;
++  for (let i = 0; i < n; i += 1) sum += out[i];
++  const mean = sum / n;
++  let sq = 0;
++  for (let i = 0; i < n; i += 1) {
++    const d = out[i] - mean;
++    sq += d * d;
++  }
++  const variance = sq / n;
++  return { mean: Number(mean.toFixed(2)), variance: Number(variance.toFixed(2)), stddev: Number(Math.sqrt(variance).toFixed(2)), pixels: n };
++}
++
++function runBuffer(bin, args) {
++  try {
++    return execFileSync(bin, args, { stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 });
++  } catch (err) {
++    const detail = String(err?.stderr || err?.message || err).slice(0, 800);
++    throw new Error(`${bin} failed: ${detail}`);
++  }
++}
++
++/** Luminance, range and variance of one frame: the full black-frame proof. */
++export function frameStatsAt(file, at = 0) {
++  const stats = measureFrame(file, at);
++  const v = measureFrameVariance(file, at);
++  return { ...stats, variance: v.variance, stddev: v.stddev, variance_mean: v.mean };
++}
++
++export function firstFrameCheck(stats) {
+   const failures = [];
++  if (!stats || !Number.isFinite(Number(stats.yAvg))) return { ok: false, failures: ["no luma measurement"], measured: null };
+   if (stats.yAvg < MIN_FIRST_FRAME_LUMA) failures.push(`mean luma ${stats.yAvg} is below ${MIN_FIRST_FRAME_LUMA}`);
+   if (stats.yHigh < 40) failures.push(`high luma ${stats.yHigh} is below 40`);
+-  if (failures.length) {
+-    throw new Error(`BLACK_FIRST_FRAME ${label}: ${failures.join("; ")} (measured at t=0; platforms that use the first frame would show black)`);
++  if (!Number.isFinite(Number(stats.variance))) failures.push("no variance measurement");
++  else if (Number(stats.variance) < MIN_FIRST_FRAME_VARIANCE) failures.push(`luma variance ${stats.variance} is below ${MIN_FIRST_FRAME_VARIANCE} (flat/black frame)`);
++  return {
++    ok: failures.length === 0,
++    failures,
++    measured: {
++      meanLuma: stats.yAvg,
++      yLow: stats.yLow,
++      yHigh: stats.yHigh,
++      yMax: stats.yMax,
++      satAvg: stats.satAvg,
++      variance: Number(stats.variance),
++      stddev: Number(Math.sqrt(Number(stats.variance)).toFixed(2)),
++    },
++  };
++}
++
++/** First frame proof: luminance AND variance, measured at t=0. */
++export function assertFirstFrameBright(file, label = "video") {
++  const stats = frameStatsAt(file, 0);
++  const check = firstFrameCheck(stats);
++  if (!check.ok) {
++    const err = new Error(`BLACK_FIRST_FRAME ${label}: ${check.failures.join("; ")} (measured at t=0; platforms that use the first frame would show black)`);
++    err.code = "BLACK_FIRST_FRAME";
++    err.measured = check.measured;
++    throw err;
++  }
++  return { ok: true, measured: check.measured };
++}
++
++/** True when one frame at `at` is bright and not flat. Used by render to pick a bright start. */
++export function isFrameUsable(file, at = 0) {
++  try {
++    return firstFrameCheck(frameStatsAt(file, at)).ok;
++  } catch {
++    return false;
++  }
++}
++
++/**
++ * Measure the first bright frame from the file, in milliseconds. This is the
++ * value that goes into TikTok's video_cover_timestamp_ms. It is scanned from
++ * t=0 in `step` seconds, never hardcoded to 1000.
++ */
++export function firstBrightFrameMs(file, { maxSeconds = 10, step = 0.1 } = {}) {
++  const total = probeSeconds(file);
++  const limit = Math.max(0, Math.min(Number(total) > 0 ? Number(total) : maxSeconds, maxSeconds));
++  let last = null;
++  for (let i = 0; i * step <= limit + 1e-9; i += 1) {
++    const at = Number((i * step).toFixed(3));
++    try {
++      const stats = frameStatsAt(file, at);
++      const check = firstFrameCheck(stats);
++      last = { at, meanLuma: stats.yAvg, variance: stats.variance, ok: check.ok };
++      if (check.ok) {
++        return { ms: Math.round(at * 1000), at, stats, scanned: i + 1 };
++      }
++    } catch (err) {
++      last = { at, ok: false, error: String(err?.message || err).slice(0, 160) };
++    }
+   }
+-  return { ok: true, measured: { meanLuma: stats.yAvg, yLow: stats.yLow, yHigh: stats.yHigh, yMax: stats.yMax, satAvg: stats.satAvg } };
++  const err = new Error(`NO_BRIGHT_FRAME ${file}: no bright frame found in the first ${limit}s (last scan: ${JSON.stringify(last)})`);
++  err.code = "NO_BRIGHT_FRAME";
++  throw err;
+ }
+ 
+@@ -169,5 +269,5 @@ export function makeThumbnail({ videoPath, kind, outDir, prefix = "" }) {
+     "-frames:v", "1", "-vf", filter, "-q:v", "2", outPath,
+   ]);
+-  const stats = measureFrame(outPath, null);
++  const stats = frameStatsAt(outPath, null);
+   const check = validateThumbStats(stats);
+   if (!check.ok) {
+@@ -180,4 +280,8 @@ export function makeThumbnail({ videoPath, kind, outDir, prefix = "" }) {
+     platformPaths[platform] = `thumbs/${platform}-${kind}.jpg`;
+   }
++  // Measure the first bright frame from the delivered file for TikTok's
++  // video_cover_timestamp_ms. No hardcoded timestamp: if t=0 is already bright
++  // this is 0; if the file has a dark opening, the scan finds the real time.
++  const firstBright = firstBrightFrameMs(videoPath);
+   return {
+     kind,
+@@ -188,4 +292,7 @@ export function makeThumbnail({ videoPath, kind, outDir, prefix = "" }) {
+     source: stripRoot(videoPath, outDir),
+     frame_at: best.at,
++    cover_timestamp_ms: firstBright.ms,
++    cover_timestamp_at: firstBright.at,
++    cover_timestamp_stats: firstBright.stats,
+     score: best.score,
+     source_stats: best.stats,
+@@ -237,5 +344,5 @@ export function resolveThumbnail(episodeDir, thumbnails, platform, kind) {
+ export function checkThumbnailFile(file) {
+   if (!file || !existsSync(file)) return { ok: false, failures: ["thumbnail file missing"], measured: null };
+-  const stats = measureFrame(file, null);
++  const stats = frameStatsAt(file, null);
+   return validateThumbStats(stats);
+ }
+diff --git a/stream/edit.mjs b/stream/edit.mjs
+index e39184f..256ae8a 100644
+--- a/stream/edit.mjs
++++ b/stream/edit.mjs
+@@ -30,5 +30,5 @@ import { buildSeoMeta, checkSeoMeta } from "./seo.mjs";
+ import { checkOutputGuard, guardSummary } from "./guard.mjs";
+ import { buildPlatformMetadata, validateAllPlatformMeta } from "../loop/platform-meta.mjs";
+-import { assertFirstFrameBright, generateThumbnails, thumbnailSummary } from "../loop/thumbnails.mjs";
++import { assertFirstFrameBright, frameStatsAt, generateThumbnails, isFrameUsable, thumbnailSummary } from "../loop/thumbnails.mjs";
+ 
+ const HERE = dirname(fileURLToPath(import.meta.url));
+@@ -163,4 +163,14 @@ function safeStart(at, clip, length) {
+ }
+ 
++/** Pick a start whose frame is bright and not flat; fall back to the loudest. */
++function brightStart(clip, candidates, span, label = "first segment") {
++  for (const candidate of candidates || []) {
++    const at = safeStart(candidate, clip, span);
++    if (isFrameUsable(clip.path, Number((at + 0.2).toFixed(2)))) return at;
++  }
++  console.log(`   ${label}: no bright window found in ${clip.path}; first-frame gate will decide`);
++  return safeStart(candidates?.[0] ?? 0, clip, span);
++}
++
+ function shortSegment(seg, i) {
+   const topClip = clipOf(seg.top);
+@@ -170,6 +180,6 @@ function shortSegment(seg, i) {
+   const tops = loudWindows(topClip, need, 6);
+   const bots = loudWindows(botClip, need, 6);
+-  const inTop = safeStart(tops[i % 6] ?? 0, topClip, span);
+-  const inBot = safeStart(bots[i % 6] ?? 0, botClip, span);
++  const inTop = i === 0 ? brightStart(topClip, tops, span, "short top") : safeStart(tops[i % 6] ?? 0, topClip, span);
++  const inBot = i === 0 ? brightStart(botClip, bots, span, "short bottom") : safeStart(bots[i % 6] ?? 0, botClip, span);
+   const out = join(work, "short", `seg-${String(seg.index).padStart(2, "0")}.mp4`);
+   const graph =
+@@ -196,5 +206,7 @@ function longSegment(seg) {
+   const span = Number((seg.seconds * SPEED + 0.2).toFixed(2));
+   const wins = loudWindows(clip, need, 8);
+-  const at = safeStart(wins[seg.index % Math.max(1, wins.length)] ?? 0, clip, span);
++  const at = seg.index === 1
++    ? brightStart(clip, wins, span, "long first chapter")
++    : safeStart(wins[seg.index % Math.max(1, wins.length)] ?? 0, clip, span);
+   const out = join(work, "long", `seg-${String(seg.index).padStart(2, "0")}.mp4`);
+   const graph =
+@@ -327,5 +339,5 @@ try {
+   const shortFirst = assertFirstFrameBright(shortFile, "short");
+   const longFirst = assertFirstFrameBright(longFile, "long");
+-  console.log(`   first frame: short mean luma ${shortFirst.measured.meanLuma}, long mean luma ${longFirst.measured.meanLuma} (not black)`);
++  console.log(`   first frame: short mean luma ${shortFirst.measured.meanLuma} variance ${shortFirst.measured.variance}, long mean luma ${longFirst.measured.meanLuma} variance ${longFirst.measured.variance} (bright and not flat)`);
+ } catch (err) {
+   console.error(`\nFIRST FRAME GATE REFUSED THE EPISODE: ${String(err.message || err)}`);
+   process.exit(6);
+diff --git a/test/thumbnails.test.mjs b/test/thumbnails.test.mjs
+index 6e2f418..d210fe9 100644
+--- a/test/thumbnails.test.mjs
++++ b/test/thumbnails.test.mjs
+@@ -14,5 +14,9 @@ import {
+   chooseBestFrame,
+   dimensionsFor,
++  firstBrightFrameMs,
++  frameStatsAt,
+   generateThumbnails,
++  measureFrameVariance,
++  MIN_FIRST_FRAME_VARIANCE,
+   parseSignalStats,
+   sampleTimes,
+@@ -94,4 +98,22 @@ test("end-to-end: a fade-from-black first frame is refused, and generated thumbn
+   execFileSync(ffmpeg, ["-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=1080x1920:d=2:r=30", "-vf", "fade=t=in:st=0:d=0.2", "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", fade]);
+   assert.throws(() => assertFirstFrameBright(fade, "fade"), /BLACK_FIRST_FRAME/);
++  // Frame 0 of the fade is flat/black: variance is near zero.
++  const fade0 = frameStatsAt(fade, 0);
++  assert.ok(fade0.variance < MIN_FIRST_FRAME_VARIANCE, `fade variance ${fade0.variance}`);
++
++  // A clip that opens with 0.5 s of black and then turns bright: the measured
++  // first bright frame must find the real time, not a hardcoded 1000 ms.
++  const late = join(dir, "late-bright.mp4");
++  execFileSync(ffmpeg, [
++    "-y", "-hide_banner", "-loglevel", "error",
++    "-f", "lavfi", "-i", "color=c=black:s=1080x1920:d=0.5:r=30",
++    "-f", "lavfi", "-i", "testsrc2=s=1080x1920:d=1.5:r=30",
++    "-filter_complex", "[0:v][1:v]concat=n=2:v=1:a=0",
++    "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", late,
++  ]);
++  assert.throws(() => assertFirstFrameBright(late, "late"), /BLACK_FIRST_FRAME/);
++  const found = firstBrightFrameMs(late);
++  assert.ok(found.ms >= 400 && found.ms <= 900, `measured first bright frame ${found.ms} ms`);
++  assert.ok(found.stats.yAvg >= 24 && found.stats.variance >= MIN_FIRST_FRAME_VARIANCE);
+ 
+   // The new cut has no fade: first frame is bright and the generated thumb is not black.
+@@ -101,4 +123,8 @@ test("end-to-end: a fade-from-black first frame is refused, and generated thumbn
+   assert.equal(first.ok, true);
+   assert.ok(first.measured.meanLuma >= 24);
++  assert.ok(first.measured.variance >= MIN_FIRST_FRAME_VARIANCE, `short frame 0 variance ${first.measured.variance}`);
++  const v0 = measureFrameVariance(short, 0);
++  assert.ok(v0.variance >= MIN_FIRST_FRAME_VARIANCE);
++  assert.ok(firstBrightFrameMs(short).ms === 0, "a bright first frame is timestamp 0");
+ 
+   const thumbs = generateThumbnails({ episodeDir: dir, shortFile: short, longFile: long, prefix: "t" });
+diff --git a/test/tiktok.test.mjs b/test/tiktok.test.mjs
+index 75932d6..ebd353e 100644
+--- a/test/tiktok.test.mjs
++++ b/test/tiktok.test.mjs
+@@ -11,4 +11,5 @@ import { join } from "node:path";
+ 
+ import { assertCoverFile, coverGate, newestTikTokId, pickNewIds, videoTimeFromId } from "../loop/browser/tiktok.mjs";
++import { buildTikTokInit } from "../loop/mirror-adapters.mjs";
+ 
+ const idAt = (seconds, tail = 1) => (BigInt(seconds) << 32n | BigInt(tail)).toString();
+@@ -39,4 +40,13 @@ test("the old hot-spring id is refused when the ledger already holds it", () => {
+ });
+ 
++test("TikTok API init always sends the measured video_cover_timestamp_ms", () => {
++  const body = buildTikTokInit({ description: "captions", publicFileUrl: "https://example.test/v.mp4", coverTimestampMs: 730 });
++  assert.equal(body.post_info.video_cover_timestamp_ms, 730);
++  assert.equal(body.source_info.video_url, "https://example.test/v.mp4");
++  // Missing timestamp must fail instead of letting TikTok use a black frame 0.
++  assert.throws(() => buildTikTokInit({ description: "captions", publicFileUrl: "https://example.test/v.mp4" }), /TIKTOK_COVER_TIMESTAMP_REQUIRED/);
++  assert.throws(() => buildTikTokInit({ description: "captions", publicFileUrl: "https://example.test/v.mp4", coverTimestampMs: -5 }), /TIKTOK_COVER_TIMESTAMP_REQUIRED/);
++});
++
+ test("a black or near-black TikTok cover is refused before upload", () => {
+   // The old Dota 2 TikTok cover was a black first frame: mean luma 16, no bright area.
