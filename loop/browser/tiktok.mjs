@@ -291,9 +291,13 @@ async function captionAttempt(page, box, text, { newLine = false, clear = true }
   const value = await readCaptionValue(box);
   const want = text.replace(/\r/g, "").trim();
   const got = value.trim();
-  const prefixOk = got.slice(0, Math.min(24, want.length)) === want.slice(0, Math.min(24, want.length));
-  const lengthOk = Math.abs(got.length - want.length) <= 2;
-  return { ok: got.length > 0 && prefixOk && lengthOk, value, wantedLength: want.length };
+  // The editor turns newlines/spaces into its own whitespace; compare content, not layout.
+  const compact = (s) => String(s).replace(/\s+/g, "");
+  const wantC = compact(want);
+  const gotC = compact(got);
+  const prefixOk = gotC.slice(0, Math.min(24, wantC.length)) === wantC.slice(0, Math.min(24, wantC.length));
+  const lengthOk = gotC.length > 0 && Math.abs(gotC.length - wantC.length) <= 2;
+  return { ok: gotC.length > 0 && prefixOk && lengthOk, value, wantedLength: want.length };
 }
 
 /**

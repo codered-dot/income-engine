@@ -16,10 +16,10 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { alreadyPublished } from "./ledger-guard.mjs";
-import { episodeHasActionableWork, latestReportRows, retryDecision, retryKey } from "./auto-policy.mjs";
+import { dueBroadcastFilter, episodeHasActionableWork, latestReportRows, retryDecision, retryKey, skipListForEpisode } from "./auto-policy.mjs";
 import { mp4Duration, pickVideos, readSeo, sha256, walk } from "./episode.mjs";
 import { checkEpisode } from "./rules.mjs";
-import { queueHasActionableVideoWork, queueKey, readUploadQueue, syncQueueFromLedger } from "./upload-queue.mjs";
+import { queueKey, readUploadQueue, syncQueueFromLedger } from "./upload-queue.mjs";
 
 export const REFUSED_FILE = "loop/refused-episodes.json";
 
@@ -286,7 +286,11 @@ export async function selectEpisode({
       const videos = Object.entries(info.hashes).map(([kind, sha256Value]) => ({ kind, sha256: sha256Value }));
       const hasQueueItems = Object.values(uploadQueue.items).some((item) => item.episode === slug && item.scope === "video");
       const actionable = hasQueueItems
-        ? queueHasActionableVideoWork(uploadQueue, slug, { now })
+        ? (() => {
+            const skipForSlug = skipListForEpisode(retryState, slug);
+            const due = dueBroadcastFilter(uploadQueue, slug, { now, skip: skipForSlug });
+            return due.hasQueue && due.due.length > 0;
+          })()
         : episodeHasActionableWork({ episode: slug, videos, ledger, retryState, latestRows: rowsByKey, platforms, now });
       if (actionable) {
         await save();
