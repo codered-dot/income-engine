@@ -1,20 +1,25 @@
 /**
  * The browser every platform module shares: one Chromium, the account cookies
- * from the repository secret, and the two kinds of failure.
+ * from the repository secret, and two kinds of failure.
  *
  *   Retry  slow page, late field, dropped connection. Try once more from a
  *          fresh load, but never after Submit was pressed.
  *   Stop   captcha, expired session, empty secret. That platform stops and the
  *          run goes on with the other four.
  *
- * The form helpers live in forms.mjs. Nothing here fabricates a session,
- * solves a captcha or hides a refusal.
+ * Every failure carries a scene: a screenshot, the page address, the visible
+ * text and an inventory of the fields and buttons on the page. The report shows
+ * the picture path and what the page said, so the next attempt starts from
+ * evidence instead of a code.
+ *
+ * Nothing here fabricates a session, solves a captcha or types a password.
  */
-import { mkdirSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
 import { chromium } from "playwright";
 
-export const SHOT_DIR = resolve(process.env.BROADCAST_SHOTS || "loop/.shots");
+/** Where the pictures and the page text go. Inside the repo, so a run keeps them. */
+export const SHOT_DIR = resolve(process.env.BROADCAST_SHOTS || "loop/shots");
 
 /** platform -> the exact repository secret that holds its cookies. */
 export const COOKIE_SECRET = {
@@ -107,19 +112,115 @@ async function newSession(browser, platform) {
   return { context, cookieCount: cookies.length };
 }
 
-/** Screenshot a blocked page, so the report can say what the page said. */
+/** Every field, button, label and dialog the page shows, as plain data. */
+export async function inventory(page) {
+  return page
+    .evaluate(() => {
+      const seen = (el) => {
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      };
+      const flat = (el) => String(el.innerText || el.textContent || "").replace(/\s+/g, " ").trim();
+      const labelOf = (el) => {
+        const own = el.labels && el.labels[0] ? flat(el.labels[0]) : "";
+        if (own) return own.slice(0, 80);
+        const holder = el.closest("label");
+        if (holder) return flat(holder).slice(0, 80);
+        const near = el.parentElement ? flat(el.parentElement) : "";
+        return near.slice(0, 80);
+      };
+      return {
+        url: location.href,
+        title: document.title.slice(0, 120),
+        fields: [...document.querySelectorAll("input, textarea, select, [contenteditable='true']")]
+          .slice(0, 60)
+          .map((el) => ({
+            tag: el.tagName.toLowerCase(),
+            type: el.type || "",
+            name: el.name || "",
+            id: el.id || "",
+            placeholder: el.placeholder || "",
+            aria: el.getAttribute("aria-label") || "",
+            label: labelOf(el),
+            accept: el.accept || "",
+            required: Boolean(el.required),
+            checked: el.checked === undefined ? null : el.checked,
+            disabled: Boolean(el.disabled),
+            visible: seen(el),
+          })),
+        buttons: [...document.querySelectorAll("button, [role='button'], input[type='submit'], input[type='button']")]
+          .slice(0, 40)
+          .map((el) => ({
+            text: flat(el).slice(0, 60),
+            type: el.type || "",
+            disabled: Boolean(el.disabled) || el.getAttribute("aria-disabled") === "true",
+            visible: seen(el),
+          })),
+        labels: [...document.querySelectorAll("label")].slice(0, 40).map((el) => flat(el).slice(0, 100)),
+        dialogs: [...document.querySelectorAll("[role='dialog'], dialog[open]")].map((el) => flat(el).slice(0, 200)),
+      };
+    })
+    .catch(() => null);
+}
+
+/** Save a picture of the page. The path is reported relative to the repo. */
 export async function shot(page, label) {
   try {
     mkdirSync(SHOT_DIR, { recursive: true });
-    const file = join(SHOT_DIR, `${label}-${new Date().toISOString().replace(/[:.]/g, "-")}.png`);
+    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+    const safe = String(label).replace(/[^a-z0-9-_]+/gi, "-").slice(0, 60);
+    const file = join(SHOT_DIR, `${safe}-${stamp}.png`);
     await page.screenshot({ path: file });
-    return file;
+    return relative(process.cwd(), file);
   } catch {
     return null;
   }
 }
 
-const CAPTCHA = /captcha|are you a robot|verify you are human|unusual traffic|cf-challenge|checking your browser/i;
+/**
+ * Everything a person needs to understand a refusal: the picture, the address,
+ * the text on the page and the fields it really has.
+ */
+export async function scene(page, label) {
+  const shotPath = await shot(page, label);
+  const text = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 3000);
+  const url = (() => {
+    try {
+      return page.url();
+    } catch {
+      return "";
+    }
+  })();
+  const title = await page.title().catch(() => "");
+  const controls = await inventory(page);
+  const out = { at: new Date().toISOString(), label, url, title, text, shot: shotPath, controls };
+  try {
+    mkdirSync(SHOT_DIR, { recursive: true });
+    const side = join(SHOT_DIR, `${String(label).replace(/[^a-z0-9-_]+/gi, "-").slice(0, 60)}-${Date.now()}.json`);
+    writeFileSync(side, `${JSON.stringify(out, null, 2)}\n`);
+    out.dump = relative(process.cwd(), side);
+  } catch {
+    out.dump = null;
+  }
+  return out;
+}
+
+/** One line that fits the report: what was said, where the shot is, what the page showed. */
+export function sceneLine(sceneData, extra = "") {
+  const parts = [];
+  if (extra) parts.push(extra);
+  if (sceneData?.url) parts.push(`page ${sceneData.url}`);
+  if (sceneData?.dump) parts.push(`evidence ${sceneData.dump}`);
+  else if (sceneData?.shot) parts.push(`shot ${sceneData.shot}`);
+  if (sceneData?.dialogs?.length || sceneData?.controls?.dialogs?.length) {
+    const dialogs = sceneData.controls.dialogs;
+    if (dialogs.length) parts.push(`dialog "${dialogs[0].slice(0, 80)}"`);
+  }
+  if (sceneData?.text) parts.push(`said "${sceneData.text.slice(0, 120)}"`);
+  return parts.join(" | ").slice(0, 380);
+}
+
+const CAPTCHA = /captcha|are you a robot|verify you are human|unusual traffic|cf-challenge|checking your browser|just a moment/i;
 
 /** True when this page is asking a person, not a script. */
 export async function captchaPage(page) {
@@ -133,7 +234,7 @@ export async function open(page, url, label) {
   await page.goto(url, { waitUntil: "domcontentloaded" }).catch((err) => {
     throw new Retry("NAVIGATION_FAILED", `${label}: ${err.message}`);
   });
-  await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => {});
+  await page.waitForLoadState("networkidle", { timeout: 20_000 }).catch(() => {});
   if (await captchaPage(page)) throw new Stop("CAPTCHA", `${label} served a captcha`);
   const body = (await page.locator("body").innerText().catch(() => "")).slice(0, 4000);
   if (/sign in to continue|please sign in|log in to continue|session expired|anmelden, um fortzufahren/i.test(body)) {
@@ -142,18 +243,12 @@ export async function open(page, url, label) {
   return body;
 }
 
-/** The visible words on the page, for the report. Never guessed, never invented. */
-export async function pageWords(page, max = 240) {
-  const text = await page.locator("body").innerText().catch(() => "");
-  return String(text ?? "").replace(/\s+/g, " ").trim().slice(0, max);
-}
-
 /**
  * Run one platform: a signed-in page, two attempts at most, and never a second
  * attempt after Submit was pressed, because that makes a second video.
  */
 export async function withPlatform(platform, task, opts = {}) {
-  const attempts = opts.attempts ?? 2;
+  const attempts = Math.min(opts.attempts ?? 2, 2);
   const box = opts.box || {};
   const browser = await launch();
   const notes = [];
@@ -175,16 +270,12 @@ export async function withPlatform(platform, task, opts = {}) {
           return { ok: true, attempts: attempt, notes, ...value };
         } catch (err) {
           last = err;
-          if (err?.name === "Stop") {
-            // Keep the page's own words in the report, so a refusal can be read
-            // and quoted instead of guessed at.
-            const said = await pageWords(page);
-            if (said && !String(err.detail || "").includes(said.slice(0, 40))) {
-              err.detail = `${err.detail ? `${err.detail} | ` : ""}page said: ${said}`;
-            }
-            throw err;
-          }
-          await shot(page, `${platform}-fail-${attempt}`);
+          // Evidence first: a picture and the page's own words, before giving up.
+          const picture = await scene(page, `${platform}-${err?.reason || err?.name || "fail"}-${attempt}`);
+          last.scene = picture;
+          last.detail = sceneLine(picture, err?.detail || err?.message || "");
+          notes.push(`${err?.reason || err?.name}: ${picture.dump || picture.shot || "no evidence"}`);
+          if (err?.name === "Stop") throw last;
         }
       }
       throw last;
