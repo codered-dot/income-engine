@@ -194,7 +194,7 @@ jobs:
         run: |
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/reports loop/shots loop/test-output.txt loop/youtube-thumb-refusal.json 2>/dev/null || true
+          git add loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/reports loop/shots loop/test-output.txt loop/youtube-thumb-refusal.json loop/youtube-upload-limit.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "broadcast: $(date -u +%FT%TZ)"
           git pull --rebase --autostash origin main || true
           git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice: the rows stay in the artifact"
@@ -208,6 +208,7 @@ jobs:
             loop/reports
             loop/shots
             loop/test-output.txt
+            loop/youtube-upload-limit.json
           if-no-files-found: warn
           retention-days: 30
 

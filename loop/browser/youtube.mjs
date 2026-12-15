@@ -86,7 +86,27 @@ export async function upload({ video, meta }) {
     },
   );
   if (!init.ok) {
-    throw new Error(`YOUTUBE_INIT_${init.status}: ${(await init.text().catch(() => "")).slice(0, 400)}`);
+    const raw = await init.text().catch(() => "");
+    let youtubeError = null;
+    try {
+      youtubeError = JSON.parse(raw);
+    } catch {
+      youtubeError = null;
+    }
+    const apiReason = youtubeError?.error?.errors?.find?.((item) => item?.reason)?.reason || "";
+    const err = new Error(`YOUTUBE_INIT_${init.status}: ${raw.slice(0, 400)}`);
+    err.status = init.status;
+    err.body = raw.slice(0, 2000);
+    err.youtubeError = youtubeError;
+    err.apiReason = apiReason;
+    err.failedCall = {
+      method: "POST",
+      url: "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+      status: init.status,
+      statusText: init.statusText || null,
+      body: raw.slice(0, 1200),
+    };
+    throw err;
   }
   const location = init.headers.get("location");
   if (!location) throw new Error("YOUTUBE_INIT: no upload location came back");

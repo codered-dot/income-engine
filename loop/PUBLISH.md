@@ -52,6 +52,15 @@ The command prints the links, writes `loop/reports/<episode>-<time>.json` and
 | `URL_NOT_SHOWN` | the upload was accepted but no address appeared. The run says so and does not guess |
 | `SUBMITTED_UNCONFIRMED` | Submit was pressed and the page then failed. It is not pressed twice, because that makes a second video |
 
+## Known platform limits
+
+A known platform limit is a skip row, not a failure. It does not redden the run,
+writes no ledger row and claims no link. YouTube's `uploadLimitExceeded` is the
+channel's daily upload limit; official help says it clears by waiting 24 hours.
+The publisher does not retry YouTube in a loop. It records the next allowed time
+in `loop/youtube-upload-limit.json`, skips YouTube with a `PLATFORM_LIMIT` row
+until that time, and only then tries again.
+
 ## The rules the command keeps
 
 - a published video is never deleted, replaced or re-uploaded
