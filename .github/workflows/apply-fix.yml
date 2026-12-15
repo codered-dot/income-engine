@@ -28,6 +28,6 @@ jobs:
           git commit -m "tiktok: require a bright verified cover; reject black covers and pick sharper frames"
           git apply --include='.github/workflows/auto.yml' --include='loop/auto.mjs' --include='loop/auto-policy.mjs' --include='loop/upload-queue.mjs' --include='test/auto-policy.test.mjs' --include='test/upload-queue.test.mjs' fix.patch
           git add .github/workflows/auto.yml loop/auto.mjs loop/auto-policy.mjs loop/upload-queue.mjs test/auto-policy.test.mjs test/upload-queue.test.mjs
-          git rm -q fix.patch fixpart-00.part fixpart-01.part fixpart-02.part fixpart-03.part .github/workflows/apply-fix.yml
+          git rm -q fixpart-00.part fixpart-01.part fixpart-02.part fixpart-03.part .github/workflows/apply-fix.yml
           git commit -m "auto: run every 30 minutes and skip queue work that is not due"
           git push
