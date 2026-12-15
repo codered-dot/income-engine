@@ -1,0 +1,48 @@
+name: dailymotion queue reset
+
+# Temporary helper: after the Dailymotion browser sign-in was restored, put
+# the VALORANT Short row back to pending so the automatic loop can upload it.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: reset the queue row
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = "loop/upload-queue.json";
+            const q = JSON.parse(fs.readFileSync(path, "utf8"));
+            const key = "clip-2026-12-15-valorant|dailymotion|short";
+            const it = q.items[key];
+            if (!it) throw new Error("missing " + key);
+            it.state = "pending";
+            it.reason = null;
+            it.detail = null;
+            it.attempts = 0;
+            it.earliestAllowedUtc = null;
+            it.earliestAllowedBerlin = null;
+            it.needsHuman = false;
+            it.nextAction = null;
+            it.updatedAt = new Date().toISOString();
+            q.updated_at = it.updatedAt;
+            fs.writeFileSync(path, JSON.stringify(q, null, 2) + "\n");
+            console.log("reset " + key + " to pending");
+          '
+      - name: commit and push
+        run: |
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add loop/upload-queue.json
+          git diff --cached --quiet || git commit -m "queue: dailymotion valorant short pending after fresh sign-in"
+          git pull --rebase --autostash origin main || true
+          git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; }
