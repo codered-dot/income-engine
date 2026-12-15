@@ -30,20 +30,22 @@ export const COOKIE_SECRET = {
 };
 
 export class Retry extends Error {
-  constructor(reason, detail = "") {
+  constructor(reason, detail = "", extra = {}) {
     super(`${reason}${detail ? `: ${detail}` : ""}`);
     this.name = "Retry";
     this.reason = reason;
     this.detail = detail;
+    if (extra && typeof extra === "object") Object.assign(this, extra);
   }
 }
 
 export class Stop extends Error {
-  constructor(reason, detail = "") {
+  constructor(reason, detail = "", extra = {}) {
     super(`${reason}${detail ? `: ${detail}` : ""}`);
     this.name = "Stop";
     this.reason = reason;
     this.detail = detail;
+    if (extra && typeof extra === "object") Object.assign(this, extra);
   }
 }
 
@@ -110,6 +112,156 @@ async function newSession(browser, platform) {
   context.setDefaultNavigationTimeout(60_000);
   await context.addCookies(cookies);
   return { context, cookieCount: cookies.length };
+}
+
+/**
+ * Watch the calls a page sends and keep the platform's own answer: method,
+ * address, status, status text and response body. Ordinary page loads are
+ * ignored; data calls (POST/PUT/PATCH...) and failed requests are kept, with
+ * page console errors. A refusal can then print the network answer, not a guess.
+ */
+export function watchNetwork(page, { limit = 80, bodyLimit = 2000 } = {}) {
+  const entries = [];
+  const byRequest = new Map();
+  const consoleErrors = [];
+  const pending = new Set();
+  const keep = (req) => {
+    const method = String(req.method() || "").toUpperCase();
+    const url = String(req.url() || "");
+    if (!/^https?:/i.test(url)) return false;
+    if (!["GET", "HEAD", "OPTIONS"].includes(method)) return true;
+    return /upload|publish|create|submit/i.test(url) && /dailymotion|tiktok/i.test(url);
+  };
+  const add = (req) => {
+    const entry = {
+      at: new Date().toISOString(),
+      method: String(req.method() || "").toUpperCase(),
+      url: req.url(),
+      resourceType: req.resourceType ? req.resourceType() : "",
+      status: null,
+      statusText: "",
+      contentType: "",
+      body: null,
+      bodyTruncated: false,
+      failure: null,
+    };
+    entries.push(entry);
+    byRequest.set(req, entry);
+    return entry;
+  };
+  const onRequest = (req) => {
+    if (entries.length >= limit) return;
+    if (keep(req)) add(req);
+  };
+  const onResponse = (res) => {
+    const req = res.request();
+    let entry = byRequest.get(req);
+    if (!entry) {
+      if (entries.length >= limit || !keep(req)) return;
+      entry = add(req);
+    }
+    entry.status = res.status();
+    entry.statusText = res.statusText();
+    const headers = res.headers ? res.headers() : {};
+    entry.contentType = headers["content-type"] || "";
+    const method = String(req.method() || "").toUpperCase();
+    const textish = /json|text|xml|javascript|html/i.test(entry.contentType);
+    if ((entry.status >= 300 || method !== "GET") && textish) {
+      const job = (async () => {
+        try {
+          const body = await Promise.race([
+            res.text(),
+            new Promise((_, reject) => setTimeout(() => reject(new Error("body timeout")), 3000)),
+          ]);
+          const flat = String(body || "").replace(/\s+/g, " ").trim();
+          entry.body = flat.slice(0, bodyLimit);
+          entry.bodyTruncated = flat.length > bodyLimit;
+        } catch (err) {
+          entry.bodyError = String(err?.message || err).slice(0, 160);
+        }
+      })();
+      pending.add(job);
+      job.finally(() => pending.delete(job));
+    }
+  };
+  const onFailed = (req) => {
+    const entry = byRequest.get(req);
+    if (entry) {
+      entry.failure = String(req.failure()?.errorText || "request failed");
+      return;
+    }
+    if (entries.length >= limit || !keep(req)) return;
+    add(req).failure = String(req.failure()?.errorText || "request failed");
+  };
+  const onConsole = (msg) => {
+    const type = msg.type();
+    if (type !== "error" && type !== "warning") return;
+    if (consoleErrors.length >= 20) return;
+    consoleErrors.push({
+      at: new Date().toISOString(),
+      type,
+      text: String(msg.text() || "").replace(/\s+/g, " ").slice(0, 500),
+    });
+  };
+  const onPageError = (err) => {
+    if (consoleErrors.length >= 20) return;
+    consoleErrors.push({
+      at: new Date().toISOString(),
+      type: "pageerror",
+      text: String(err?.message || err).replace(/\s+/g, " ").slice(0, 500),
+    });
+  };
+  page.on("request", onRequest);
+  page.on("response", onResponse);
+  page.on("requestfailed", onFailed);
+  page.on("console", onConsole);
+  page.on("pageerror", onPageError);
+  const dispose = () => {
+    page.off("request", onRequest);
+    page.off("response", onResponse);
+    page.off("requestfailed", onFailed);
+    page.off("console", onConsole);
+    page.off("pageerror", onPageError);
+  };
+  const settle = async (ms = 1500) => {
+    if (!pending.size) return;
+    await Promise.race([
+      Promise.allSettled([...pending]),
+      new Promise((done) => setTimeout(done, ms)),
+    ]);
+  };
+  const snapshot = () => ({
+    requests: entries.map((entry) => ({ ...entry })),
+    console: consoleErrors.map((entry) => ({ ...entry })),
+  });
+  return { snapshot, settle, dispose };
+}
+
+/** Short lines for the report: status and body of the failed calls first. */
+export function networkLines(network, { max = 5, body = 500 } = {}) {
+  const requests = Array.isArray(network?.requests) ? network.requests : [];
+  const score = (entry) => {
+    let value = 10;
+    if (entry.failure) value = 100;
+    else if (Number(entry.status) >= 400) value = 90;
+    else if (Number(entry.status) >= 300) value = 50;
+    if (/upload|video|media|publish|create|file|asset|content|post/i.test(String(entry.url || ""))) value += 20;
+    return value;
+  };
+  return [...requests]
+    .sort((a, b) => score(b) - score(a))
+    .slice(0, max)
+    .map((entry) => {
+      const status =
+        entry.status == null
+          ? entry.failure
+            ? `FAILED ${entry.failure}`
+            : "NO RESPONSE"
+          : `${entry.status}${entry.statusText ? ` ${entry.statusText}` : ""}`;
+      const payload = entry.body ? ` body=${String(entry.body).slice(0, body)}` : "";
+      return `${entry.method} ${String(entry.url || "").slice(0, 240)} -> ${status}${payload}`;
+    })
+    .join(" ; ");
 }
 
 /** Every field, button, label and dialog the page shows, as plain data. */
@@ -181,7 +333,7 @@ export async function shot(page, label) {
  * Everything a person needs to understand a refusal: the picture, the address,
  * the text on the page and the fields it really has.
  */
-export async function scene(page, label) {
+export async function scene(page, label, extra = {}) {
   const shotPath = await shot(page, label);
   const text = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 3000);
   const url = (() => {
@@ -193,7 +345,7 @@ export async function scene(page, label) {
   })();
   const title = await page.title().catch(() => "");
   const controls = await inventory(page);
-  const out = { at: new Date().toISOString(), label, url, title, text, shot: shotPath, controls };
+  const out = { at: new Date().toISOString(), label, url, title, text, shot: shotPath, controls, ...extra };
   try {
     mkdirSync(SHOT_DIR, { recursive: true });
     const side = join(SHOT_DIR, `${String(label).replace(/[^a-z0-9-_]+/gi, "-").slice(0, 60)}-${Date.now()}.json`);
@@ -260,22 +412,39 @@ export async function withPlatform(platform, task, opts = {}) {
       page.setDefaultTimeout(opts.timeout ?? 45_000);
       let last;
       for (let attempt = 1; attempt <= attempts; attempt += 1) {
+        const net = watchNetwork(page);
         try {
           if (attempt > 1) {
             if (box.submitted) throw new Stop("SUBMITTED_UNCONFIRMED", `submit was pressed, then: ${last?.message || "unknown"}`);
             notes.push(`attempt ${attempt} after ${last?.reason || last?.name}`);
             await page.goto("about:blank").catch(() => {});
           }
-          const value = await task(page, { attempt, notes, box });
+          const value = await task(page, { attempt, notes, box, net });
           return { ok: true, attempts: attempt, notes, ...value };
         } catch (err) {
           last = err;
-          // Evidence first: a picture and the page's own words, before giving up.
-          const picture = await scene(page, `${platform}-${err?.reason || err?.name || "fail"}-${attempt}`);
+          await net.settle(2000);
+          const network = net.snapshot();
+          // Evidence first: a picture, the network answer and the page's own words.
+          const picture = await scene(page, `${platform}-${err?.reason || err?.name || "fail"}-${attempt}`, { network });
           last.scene = picture;
-          last.detail = sceneLine(picture, err?.detail || err?.message || "");
+          if (!last.network) last.network = network;
+          const head = String(last.detail || last.message || "").replace(/\s+/g, " ").trim();
+          const netText = networkLines(network);
+          const tailParts = [];
+          if (netText) tailParts.push(`network: ${netText}`);
+          if (network.console?.length) {
+            tailParts.push(`console: ${network.console.slice(0, 3).map((item) => `${item.type}: ${String(item.text).slice(0, 180)}`).join(" ; ")}`);
+          }
+          if (picture.url) tailParts.push(`page ${picture.url}`);
+          if (picture.dump) tailParts.push(`evidence ${picture.dump}`);
+          else if (picture.shot) tailParts.push(`shot ${picture.shot}`);
+          if (picture.text) tailParts.push(`said "${picture.text.replace(/\s+/g, " ").slice(0, 200)}"`);
+          last.detail = `${head}${tailParts.length ? ` | ${tailParts.join(" | ")}` : ""}`;
           notes.push(`${err?.reason || err?.name}: ${picture.dump || picture.shot || "no evidence"}`);
           if (err?.name === "Stop") throw last;
+        } finally {
+          net.dispose();
         }
       }
       throw last;
