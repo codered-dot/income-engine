@@ -26,6 +26,9 @@
  * Every step is recorded in a walk file in loop/shots. On any failure a
  * screenshot, the page state, the exact control labels and the walk are saved
  * before the error is rethrown, the same way the Dailymotion adapter does it.
+ * A category-only failure happens after the file is already uploading: the
+ * dropdown is retried in place, then the adapter stops. It never reloads the
+ * page and uploads the same file a second time.
  *
  * A URL is only returned when it was seen on the live public video page with
  * the expected title on it. The URL in the finalization answer alone is not
@@ -78,6 +81,25 @@ export function rumbleTitleProblem(title) {
 export function longControlProblem(kind, shortVisible) {
   if (kind !== "long" || !shortVisible) return null;
   return "RUMBLE_LONG_CONTROL_DIFFERENCE";
+}
+
+/**
+ * A category-only failure happens after the file is already uploading. Retrying
+ * the whole task would upload the same file again; the first upload may already
+ * be complete. Retry the dropdown in place, then stop without a second upload.
+ */
+export const CATEGORY_ATTEMPTS = 3;
+
+export function categoryRetryPlan(attempt) {
+  return Number(attempt) < CATEGORY_ATTEMPTS ? "retry-in-place" : "stop";
+}
+
+export function categoryNotSetError(detail) {
+  const text = String(detail || "").trim();
+  return new Stop(
+    "RUMBLE_CATEGORY_NOT_SET",
+    /not restarted/i.test(text) ? text : `${text} Nothing was published; the upload was not restarted.`,
+  );
 }
 
 function balancedObjectAt(text, openAt) {
@@ -506,53 +528,75 @@ async function choosePrimaryCategory(page, meta, step) {
   }
   const trigger = dropdown.locator("button").first();
   await trigger.waitFor({ state: "visible", timeout: 15_000 });
-  await trigger.click({ timeout: 10_000 });
-  await page.waitForTimeout(600);
   const search = page.locator('[data-sentry-component="CISearchInput"] input').first();
-  const hasSearch = (await search.count().catch(() => 0)) > 0 && (await search.isVisible().catch(() => false));
   const options = page.locator("div.cursor-pointer.select-none").filter({ visible: true });
   let allOptions = [];
+  let lastProblem = "";
 
-  for (const candidate of candidates) {
-    if (hasSearch) await search.fill(candidate).catch(() => {});
-    await page.waitForTimeout(400);
-    for (let waitRound = 0; waitRound < 20; waitRound += 1) {
-      const texts = (await options.allInnerTexts().catch(() => [])).map(flat).filter(Boolean);
-      if (texts.length) {
-        const index = texts.findIndex(
-          (text) => text.toLowerCase() === candidate.toLowerCase() || text.toLowerCase().startsWith(`${candidate.toLowerCase()} `),
-        );
-        if (index >= 0) {
-          await options.nth(index).click({ timeout: 10_000 });
-          let buttonText = "";
-          const pickDeadline = Date.now() + 8000;
-          while (Date.now() < pickDeadline) {
-            await page.waitForTimeout(300);
-            buttonText = flat(await trigger.innerText().catch(() => ""));
-            if (new RegExp(escapeRe(texts[index]), "i").test(buttonText)) break;
-          }
-          if (!new RegExp(escapeRe(texts[index]), "i").test(buttonText)) {
-            throw new Retry("CATEGORY_NOT_SET", `clicked category "${texts[index]}" but the dropdown now shows "${buttonText}"`);
-          }
-          const summary = `Primary category "${texts[index]}" selected (from meta category "${wanted}"); dropdown now "${buttonText}"; secondary category left blank (optional)`;
-          step("category", summary);
-          return { chosen: texts[index], buttonText, options: texts, requested: wanted };
-        }
-        break;
-      }
-      await page.waitForTimeout(500);
-    }
-    if (hasSearch) {
-      await search.fill("").catch(() => {});
+  // The file is already uploading here. The saved shot for this run shows
+  // "Gaming" and "Checks complete" while the readback was blank: the value can
+  // land late. Re-read in place; never reload and upload the same file again.
+  for (let attempt = 1; attempt <= CATEGORY_ATTEMPTS; attempt += 1) {
+    lastProblem = "";
+    await trigger.click({ timeout: 10_000 });
+    await page.waitForTimeout(600);
+    const hasSearch = (await search.count().catch(() => 0)) > 0 && (await search.isVisible().catch(() => false));
+
+    for (const candidate of candidates) {
+      if (hasSearch) await search.fill(candidate).catch(() => {});
       await page.waitForTimeout(400);
-      allOptions = (await options.allInnerTexts().catch(() => [])).map(flat).filter(Boolean);
+      for (let waitRound = 0; waitRound < 20; waitRound += 1) {
+        const texts = (await options.allInnerTexts().catch(() => [])).map(flat).filter(Boolean);
+        if (texts.length) {
+          const index = texts.findIndex(
+            (text) => text.toLowerCase() === candidate.toLowerCase() || text.toLowerCase().startsWith(`${candidate.toLowerCase()} `),
+          );
+          if (index >= 0) {
+            await options.nth(index).click({ timeout: 10_000 });
+            let buttonText = "";
+            const pickDeadline = Date.now() + 8000;
+            while (Date.now() < pickDeadline) {
+              await page.waitForTimeout(300);
+              buttonText =
+                flat(await trigger.innerText().catch(() => "")) ||
+                flat(await trigger.textContent().catch(() => "")) ||
+                flat(await dropdown.innerText().catch(() => ""));
+              if (new RegExp(escapeRe(texts[index]), "i").test(buttonText)) break;
+            }
+            if (!new RegExp(escapeRe(texts[index]), "i").test(buttonText)) {
+              lastProblem = `clicked category "${texts[index]}" but the dropdown now shows "${buttonText}"`;
+              break;
+            }
+            const summary = `Primary category "${texts[index]}" selected (from meta category "${wanted}"); dropdown now "${buttonText}"; secondary category left blank (optional)`;
+            step("category", summary);
+            return { chosen: texts[index], buttonText, options: texts, requested: wanted };
+          }
+          break;
+        }
+        await page.waitForTimeout(500);
+      }
+      if (lastProblem) break;
+      if (hasSearch) {
+        await search.fill("").catch(() => {});
+        await page.waitForTimeout(400);
+        allOptions = (await options.allInnerTexts().catch(() => [])).map(flat).filter(Boolean);
+      }
     }
+
+    if (!lastProblem) {
+      lastProblem = `Rumble's Primary category list has no option for "${wanted}" (tried ${candidates.join(", ")}); visible options [${allOptions.join(" | ")}]`;
+    }
+    const plan = categoryRetryPlan(attempt);
+    step(
+      "category-retry",
+      `category attempt ${attempt}/${CATEGORY_ATTEMPTS}: ${lastProblem}; ${plan === "stop" ? "stopping without restarting the upload" : "retrying the dropdown in place without restarting the upload"}`,
+    );
+    await page.keyboard.press("Escape").catch(() => {});
+    await page.waitForTimeout(500);
+    if (plan === "stop") break;
   }
-  await page.keyboard.press("Escape").catch(() => {});
-  throw new Stop(
-    "RUMBLE_CATEGORY_NOT_FOUND",
-    `Rumble's Primary category list has no option for "${wanted}" (tried ${candidates.join(", ")}); visible options [${allOptions.join(" | ")}]. Nothing was published.`,
-  );
+
+  throw categoryNotSetError(`${lastProblem || "the category dropdown did not keep a value"}. Nothing was published; the upload was not restarted.`);
 }
 
 async function fillDetails(page, video, meta, walk, step) {
