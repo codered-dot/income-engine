@@ -21,6 +21,7 @@ import {
   dailymotionUploadState,
   episodeHasActionableWork,
   latestReportRows,
+  orderPoolsByQueue,
   releaseLock,
   retryDecision,
   retryKey,
@@ -215,6 +216,23 @@ const fullLedger = () => ({
     publishedRow(platform, "short", HASH_SHORT),
     publishedRow(platform, "long", HASH_LONG),
   ]),
+});
+
+test("the render hook takes the first queued subject's pool", () => {
+  const pools = [
+    { slug: "clip-2026-12-15-dota-2", game: "Dota 2" },
+    { slug: "clip-2026-12-15-valorant", game: "VALORANT" },
+  ];
+  const queue = {
+    queue: [
+      { position: 1, game: "VALORANT", episode_slug: "clip-2026-12-15-valorant", eligible: true },
+      { position: 2, game: "Dota 2", episode_slug: "clip-2026-12-15-dota-2", eligible: true },
+    ],
+  };
+  assert.deepEqual(
+    orderPoolsByQueue(pools, queue).map((pool) => pool.slug),
+    ["clip-2026-12-15-valorant", "clip-2026-12-15-dota-2"],
+  );
 });
 
 test("the newest report row wins, so an old failure cannot retry after a success", () => {
