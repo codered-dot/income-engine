@@ -1,8 +1,9 @@
 name: auto publish loop
 
 # One closed cycle, no hand dispatch:
-#   retry a due row, or take the newest unpublished episode, or render the next
-#   stream pool; then publish the Short and the Long to all five platforms.
+#   retry a due row, or take the newest episode with work it can do now, or
+#   render the next stream pool; then publish the Short and the Long to all five
+#   platforms.
 #
 # The lock is loop/auto.lock (O_EXCL, six-hour stale takeover) and the workflow
 # also has a concurrency group. Two runs can never upload the same file twice.
@@ -21,7 +22,7 @@ on:
   workflow_dispatch:
     inputs:
       episode:
-        description: "episode folder (empty = retry, newest unpublished, or render)"
+        description: "episode folder (empty = retry, newest actionable, or render)"
         default: ""
       dry_run:
         description: "plan only; upload nothing"
@@ -36,7 +37,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: auto-publish
+  group: publish-loop
   cancel-in-progress: false
 
 jobs:
