@@ -23,6 +23,7 @@ import { basename, join, relative, resolve } from "node:path";
 import { ORDER } from "./browser/index.mjs";
 import { pickVideos, sha256, walk } from "./episode.mjs";
 import { alreadyPublished } from "./ledger-guard.mjs";
+import { buildPoolFromQueue } from "./pool.mjs";
 import {
   acquireLock,
   episodeHasActionableWork,
@@ -170,13 +171,19 @@ async function findRenderPool() {
     const poolPath = join(dir, name);
     const pool = await readJson(poolPath, null);
     if (!pool?.ok || !pool.day || !pool.game?.name) continue;
-    const trendPath = join(ROOT, "stream/trends", `${pool.day}.json`);
-    if (!existsSync(trendPath)) continue;
+    const candidates = [
+      pool.trend_path ? resolve(ROOT, pool.trend_path) : null,
+      join(ROOT, "stream/trends", `${pool.day}.json`),
+      join(ROOT, "stream/trends", `${pool.day}-${pool.slug ? String(pool.slug).replace(/^clip-\d{4}-\d{2}-\d{2}-/, "") : slugify(pool.game.name)}-queue-trend.json`),
+    ].filter(Boolean);
+    const trendPath = candidates.find((candidate) => existsSync(candidate));
+    if (!trendPath) continue;
     pools.push({
       poolPath,
       trendPath,
       day: pool.day,
-      slug: `clip-${pool.day}-${slugify(pool.game.name)}`,
+      slug: pool.slug || `clip-${pool.day}-${slugify(pool.game.name)}`,
+      suffix: pool.suffix || null,
       game: pool.game.name,
     });
   }
@@ -191,41 +198,91 @@ async function findRenderPool() {
   return null;
 }
 
+async function writeRenderState(state) {
+  try {
+    await writeFile(join(ROOT, "loop/render-state.json"), `${JSON.stringify({ at: new Date().toISOString(), ...state }, null, 2)}\n`);
+  } catch {
+    /* the render state is a record, not a gate */
+  }
+}
+
 async function renderNext() {
-  const pool = await findRenderPool();
+  let pool = await findRenderPool();
+  let build = null;
   if (!pool) {
-    const next = await nextQueuedSubject();
-    return {
-      ok: false,
-      reason: "RENDER_QUEUE_EMPTY",
-      detail: next
-        ? `next queued subject: ${next.game} (${next.slug}); no stream/pools/*.json with a matching stream/trends/<day>.json yet`
-        : "no stream/pools/*.json with a matching stream/trends/<day>.json",
-      nextSubject: next,
-      nextAction: "add a pool and its trend file, or dispatch this workflow with an existing episode",
+    // Close the render gap: take the first eligible queued trend, build its
+    // pool from credited Twitch highlights, and record any blocked source.
+    build = await buildPoolFromQueue({ root: ROOT, day: new Date().toISOString().slice(0, 10), log: (line) => console.log(line) });
+    if (!build.ok) {
+      const next = await nextQueuedSubject();
+      await writeRenderState({ ok: false, ...build, nextSubject: next });
+      return {
+        ok: false,
+        reason: build.reason || "RENDER_QUEUE_EMPTY",
+        detail: build.detail || (next
+          ? `next queued subject: ${next.game} (${next.slug}); no usable pool could be built`
+          : "no stream/trends/queue.json with an eligible subject"),
+        attempts: build.attempts || [],
+        blocked: build.blocked || [],
+        nextSubject: next,
+        nextAction: "read loop/render-state.json; fix the blocked source or add a pool",
+      };
+    }
+    pool = {
+      poolPath: build.poolPath,
+      trendPath: build.trendPath,
+      day: build.pool.day,
+      slug: build.slug,
+      suffix: build.suffix,
+      game: build.game,
     };
   }
   const renderer = join(ROOT, "stream/edit.mjs");
   if (!existsSync(renderer)) {
     return { ok: false, reason: "RENDERER_MISSING", detail: `${renderer} is not in the checkout`, pool: pool.poolPath };
   }
+  const args = ["stream/edit.mjs", "--pool", relative(ROOT, pool.poolPath), "--trend", relative(ROOT, pool.trendPath)];
+  if (pool.suffix) args.push("--suffix", pool.suffix);
   console.log(`RENDER ${pool.slug} from ${relative(ROOT, pool.poolPath)}`);
-  const result = spawnSync(process.execPath, ["stream/edit.mjs", "--pool", relative(ROOT, pool.poolPath)], {
+  const result = spawnSync(process.execPath, args, {
     cwd: ROOT,
     stdio: "inherit",
     env: process.env,
     timeout: 45 * 60 * 1000,
   });
   if (result.status !== 0) {
+    const detail = `stream/edit.mjs exited ${result.status ?? result.signal}`;
+    await writeRenderState({ ok: false, reason: "RENDER_FAILED", detail, pool: pool.poolPath, trend: pool.trendPath, episode: pool.slug });
     return {
       ok: false,
       reason: "RENDER_FAILED",
-      detail: `stream/edit.mjs exited ${result.status ?? result.signal}`,
+      detail,
       pool: pool.poolPath,
-      nextAction: "read the render log; the pool is still queued",
+      trend: pool.trendPath,
+      nextAction: "read the render log and loop/render-state.json; the pool is still queued",
     };
   }
-  return { ok: true, episode: pool.slug, pool: pool.poolPath, trend: pool.trendPath };
+  // The render gate must run before the episode can be published. Without it
+  // the broadcaster refuses the folder with VERIFY_MISSING.
+  const verifyResult = spawnSync(process.execPath, ["stream/verify.mjs", "--episode", `stream/episodes/${pool.slug}`], {
+    cwd: ROOT,
+    stdio: "inherit",
+    env: process.env,
+    timeout: 20 * 60 * 1000,
+  });
+  if (verifyResult.status !== 0) {
+    const detail = `stream/verify.mjs exited ${verifyResult.status ?? verifyResult.signal}`;
+    await writeRenderState({ ok: false, reason: "VERIFY_FAILED", detail, pool: pool.poolPath, trend: pool.trendPath, episode: pool.slug });
+    return {
+      ok: false,
+      reason: "VERIFY_FAILED",
+      detail,
+      pool: pool.poolPath,
+      trend: pool.trendPath,
+      nextAction: "read the render log and loop/render-state.json; do not publish this folder",
+    };
+  }
+  return { ok: true, episode: pool.slug, pool: pool.poolPath, trend: pool.trendPath, pool_build: build ? { attempts: build.attempts, blocked: build.blocked } : null };
 }
 
 async function writeAutoReport(report) {
