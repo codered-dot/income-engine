@@ -19,7 +19,7 @@
 import { readFile } from "node:fs/promises";
 import { basename } from "node:path";
 import { open, Retry, Stop } from "./session.mjs";
-import { click, dismiss, fieldLine, hasFileInput, waitDone } from "./forms.mjs";
+import { attachImage, click, dismiss, fieldLine, hasFileInput, waitDone } from "./forms.mjs";
 
 export const name = "tiktok";
 export const transport = "browser";
@@ -333,6 +333,38 @@ async function readContentManagerIds(page) {
   return [...links.keys()];
 }
 
+/** Try the Studio Cover / Edit cover / Upload cover control. Never fatal. */
+async function tryCover(page, thumbPath) {
+  if (!thumbPath) return "cover not set (no thumbnail path); default first frame is used and is not black";
+  try {
+    const candidates = [
+      page.getByRole("button", { name: /Edit cover|Select cover|Upload cover|Change cover/i }).first(),
+      page.getByText(/Edit cover|Select cover|Upload cover|Change cover/i).first(),
+    ];
+    let opened = false;
+    for (const candidate of candidates) {
+      if ((await candidate.count().catch(() => 0)) && (await candidate.isVisible().catch(() => false))) {
+        await candidate.click({ timeout: 6000 }).catch(() => {});
+        opened = true;
+        break;
+      }
+    }
+    await page.waitForTimeout(900);
+    const attached = await attachImage(page, thumbPath);
+    if (!attached.ok) {
+      return `${opened ? "cover control opened but " : ""}${attached.detail}; default first frame is used and is not black`;
+    }
+    const confirm = page.getByRole("button", { name: /^(Confirm|Save|Done|Apply|OK)$/i }).filter({ visible: true }).last();
+    if ((await confirm.count().catch(() => 0)) && (await confirm.isVisible().catch(() => false))) {
+      await confirm.click({ timeout: 6000 }).catch(() => {});
+      await page.waitForTimeout(800);
+    }
+    return `cover image attached via ${attached.where} (${attached.detail})`;
+  } catch (err) {
+    return `cover upload skipped: ${String(err?.message || err).slice(0, 160)}; default first frame is used`;
+  }
+}
+
 export async function upload({ page, video, meta, box, knownIds = [] }) {
   const ledgerIds = (knownIds || []).map(String).filter(Boolean);
 
@@ -377,11 +409,20 @@ export async function upload({ page, video, meta, box, knownIds = [] }) {
   }
   // No dialog sweep here: its button list holds "Discard", which is the editor's own button.
   await waitDone(page, { timeout: 10 * 60_000, quiet: 10_000 }).catch(() => {});
+  const coverNote = await tryCover(page, meta.thumbnail);
 
-  const hashtags = (meta.tags || []).map((tag) => `#${String(tag).replace(/^#/, "").replace(/\s+/g, "")}`).join(" ");
-  const baseText = [meta.title, meta.description].filter(Boolean).join("\n");
-  const caption = [meta.title, meta.description, hashtags].filter(Boolean).join("\n").slice(0, 2100);
-  const captionWithoutTags = baseText.slice(0, 2100);
+  const hashtagList = (meta.hashtags?.length ? meta.hashtags : (meta.tags || []).map((tag) => `#${String(tag).replace(/^#/, "").replace(/\s+/g, "")}`))
+    .map((tag) => {
+      const clean = String(tag).replace(/^#/, "").replace(/[^A-Za-z0-9]/g, "");
+      return clean ? `#${clean}` : "";
+    })
+    .filter(Boolean);
+  const hashtags = hashtagList.join(" ");
+  const baseText = meta.caption || [meta.title, meta.description].filter(Boolean).join("\n");
+  const caption = String(
+    meta.caption || [meta.title, meta.description, ...(hashtagList.length && !String(meta.description || "").includes(hashtagList[0]) ? [hashtags] : [])].filter(Boolean).join("\n"),
+  ).slice(0, 2200);
+  const captionWithoutTags = (hashtags ? caption.replace(hashtags, "").replace(/\n{3,}/g, "\n\n") : caption).slice(0, 2200);
   const typed = await fillCaption(page, caption, captionWithoutTags);
   if (!typed.ok) {
     const value = String(typed.value || "");
@@ -457,6 +498,6 @@ export async function upload({ page, video, meta, box, knownIds = [] }) {
     url,
     state,
     readBack: true,
-    evidence: `new video id ${id} (chosen newest of ${fresh.length} new id(s) by id time) on the content manager; ${known.size} old id(s) excluded (${snapshotNote}, ledger ${ledgerIds.length}); caption ${typed.value.length}/${typed.wantedLength} chars via ${typed.via}; ${attached.how}; drafts cleared ${drafts}; ${state === "in_review" ? "account still shows it in review" : "listed"}`,
+    evidence: `new video id ${id} (chosen newest of ${fresh.length} new id(s) by id time) on the content manager; ${known.size} old id(s) excluded (${snapshotNote}, ledger ${ledgerIds.length}); caption ${typed.value.length}/${typed.wantedLength} chars via ${typed.via}; ${coverNote}; ${attached.how}; drafts cleared ${drafts}; ${state === "in_review" ? "account still shows it in review" : "listed"}`,
   };
 }
