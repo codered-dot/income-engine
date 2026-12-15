@@ -166,6 +166,17 @@ if (existsSync(ARCHIVE)) {
   }
 }
 const ledger = aggregateLines(archiveLines);
+
+/** Visits for one path across every recorded day, from the same inbox events as the counters. */
+function pageViewsFrom(byDate, path) {
+  let total = 0;
+  for (const day of Object.values(byDate)) {
+    const row = day.byPage.get(path);
+    if (row) total += row.visits;
+  }
+  return total;
+}
+
 const todayRows = ledger.byDate[DATE] || null;
 const todayDoc = buildCounters({ date: DATE, generatedAt, source: todayRows ? "inbox" : "none", rows: todayRows });
 const newest = [...Object.keys(ledger.byDate), DATE].sort().at(-1) || DATE;
@@ -203,6 +214,14 @@ const statsDoc = {
   },
   traffic: trafficDoc,
   counters: { visits: todayDoc.counts.visits, checks: todayDoc.counts.checks, clicks: todayDoc.counts.clicks },
+  pageViews: {
+    source: "data/counters/inbox.jsonl",
+    note: "Visit counts for the /start/ entry pages, folded from the same inbox events as the page counters. The pages are static and load no tracking script, so a visit counts only when an event is written to the inbox.",
+    pages: {
+      "/start/": pageViewsFrom(ledger.byDate, "/start/"),
+      "/start/de/": pageViewsFrom(ledger.byDate, "/start/de/"),
+    },
+  },
   checks: { count: results.length, generatedAt },
   build: { site: ORIGIN },
 };
