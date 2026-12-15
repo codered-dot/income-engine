@@ -22,7 +22,7 @@
  * --allow-missing-verify, and that flag is named in the report.
  */
 import { readFile } from "node:fs/promises";
-import { basename, extname } from "node:path";
+import { basename } from "node:path";
 
 /** The rules, one line each, for the report. */
 export const RULES = [
@@ -69,15 +69,25 @@ function saysYes(value) {
   return false;
 }
 
-/** Width and height from the MP4 header (tkhd box), no ffprobe. */
+/**
+ * Width and height from the MP4 header (the tkhd box), no ffprobe.
+ * The two offsets are the version 0 and version 1 layouts; the first pair that
+ * gives a plausible frame size wins, so a wrong guess cannot pass a small file.
+ */
 export function mp4Size(buf) {
   const at = buf.indexOf("tkhd");
   if (at < 0) return { width: 0, height: 0 };
   const version = buf.readUInt8(at + 4);
-  const widthAt = version === 1 ? at + 100 : at + 92;
-  const heightAt = version === 1 ? at + 104 : at + 96;
-  if (heightAt + 4 > buf.length) return { width: 0, height: 0 };
-  return { width: Math.round(buf.readUInt32BE(widthAt) / 65536), height: Math.round(buf.readUInt32BE(heightAt) / 65536) };
+  const pairs = version === 1
+    ? [[at + 88, at + 92], [at + 92, at + 96], [at + 80, at + 84]]
+    : [[at + 80, at + 84], [at + 92, at + 96], [at + 88, at + 92]];
+  for (const [widthAt, heightAt] of pairs) {
+    if (heightAt + 4 > buf.length) continue;
+    const width = Math.round(buf.readUInt32BE(widthAt) / 65536);
+    const height = Math.round(buf.readUInt32BE(heightAt) / 65536);
+    if (width >= 16 && width <= 20000 && height >= 16 && height <= 20000) return { width, height };
+  }
+  return { width: 0, height: 0 };
 }
 
 /**
