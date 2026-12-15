@@ -9,7 +9,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { longControlProblem, parseRumbleFinalize, rumbleVideoId, rumbleTitleProblem, VIDEO_URL } from "../loop/browser/rumble.mjs";
-import { youtubeUploadLimit, youtubeLimitActive } from "../loop/broadcast.mjs";
+import { youtubeUploadLimit, youtubeLimitActive, youtubeThumbnailLimitFromRefusal, youtubeThumbnailLimitActive } from "../loop/broadcast.mjs";
 
 test("Rumble Studio finalization: setSuccess JSON is read without eval", () => {
   const body = `setSuccess({"url":"https:\\/\\/rumble.com\\/shorts\\/v7jx2v0","title":"Path of Exile 2 - the 32 clips everyone watched today","fid":12345,"embed":"<iframe src=\\"https:\\/\\/rumble.com\\/embed\\/v7jx2v0\\"><\\/iframe>","embedMonetize":true})`;
@@ -99,6 +99,38 @@ test("YouTube uploadLimitExceeded is a known daily limit with a 24-hour next att
   assert.equal(youtubeUploadLimit(new Error('YOUTUBE_INIT_403: {"error":{"code":403,"message":"The request cannot be completed because you have exceeded your quota.","errors":[{"reason":"quotaExceeded"}]}}'), now), null);
   assert.equal(youtubeUploadLimit(new Error("YOUTUBE_INIT_500: backend error"), now), null);
   assert.equal(youtubeUploadLimit(null, now), null);
+});
+
+test("YouTube thumbnail 403 is a known limit: no retry for 24 hours, then the next run tries again", () => {
+  const now = Date.parse("2026-12-15T14:52:25.000Z");
+  const refusal = {
+    state: "refused",
+    status: 403,
+    detail: "The authenticated user doesn't have permissions to upload and set custom video thumbnails.",
+  };
+  const limit = youtubeThumbnailLimitFromRefusal(refusal, { item: "clip-test-short", now });
+  assert.ok(limit, "403 becomes a known limit");
+  assert.equal(limit.code, "YOUTUBE_THUMBNAIL_403");
+  assert.equal(limit.status, 403);
+  assert.equal(limit.knownLimit, true);
+  assert.equal(limit.nextAllowedUtc, "2026-12-16T14:52:25.000Z");
+  assert.match(limit.nextAllowedBerlin, /^2026-12-16 15:52:25 CET$/);
+  assert.equal(youtubeThumbnailLimitFromRefusal({ ...refusal, status: 500 }, { now }), null);
+  assert.equal(youtubeThumbnailLimitFromRefusal({ state: "none" }, { now }), null);
+
+  const active = youtubeThumbnailLimitActive(limit, now + 60 * 60 * 1000);
+  assert.ok(active);
+  assert.equal(active.code, "YOUTUBE_THUMBNAIL_403");
+  assert.equal(active.nextAllowedUtc, limit.nextAllowedUtc);
+  assert.equal(youtubeThumbnailLimitActive(limit, Date.parse(limit.nextAllowedUtc)), null, "next run after the review retries");
+
+  // The old saved refusal already on disk (no nextAllowedUtc) also waits 24 h.
+  const old = { at: "2026-12-15T00:42:00Z", status: 403, detail: "permissions" };
+  const oldActive = youtubeThumbnailLimitActive(old, now);
+  assert.ok(oldActive);
+  assert.equal(oldActive.nextAllowedUtc, "2026-12-16T00:42:00.000Z");
+  assert.equal(youtubeThumbnailLimitActive(old, Date.parse("2026-12-16T00:42:00Z")), null);
+  assert.equal(youtubeThumbnailLimitActive({ ...old, status: 500 }, now), null);
 });
 
 test("a saved YouTube limit skips until its next attempt time and then clears", () => {

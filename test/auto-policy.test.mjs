@@ -235,6 +235,28 @@ test("the render hook takes the first queued subject's pool", () => {
   );
 });
 
+test("a thumbnail known-limit row has its own scope key and never hides the video row", () => {
+  const episode = "clip-test";
+  const state = updateRetryState({ version: 1, rows: {} }, {
+    episode,
+    rows: [
+      { platform: "youtube", kind: "short", ok: false, reason: "YOUTUBE_UPLOAD_FAILED" },
+      {
+        platform: "youtube", kind: "short", scope: "thumbnail", ok: false, skipped: "PLATFORM_LIMIT",
+        reason: "YOUTUBE_THUMBNAIL_403", platformLimit: { nextAllowedUtc: new Date(NOW + DAY).toISOString() },
+      },
+    ],
+  }, NOW);
+  const videoKey = retryKey(episode, "youtube", "short");
+  const thumbKey = retryKey(episode, "youtube", "short", "thumbnail");
+  assert.notEqual(videoKey, thumbKey);
+  assert.equal(state.rows[videoKey].attempts, 1);
+  assert.equal(state.rows[videoKey].status, "failed");
+  assert.equal(state.rows[thumbKey].status, "limited");
+  assert.equal(state.rows[thumbKey].attempts, 0);
+  assert.deepEqual(skipListForEpisode(state, episode), []);
+});
+
 test("the newest report row wins, so an old failure cannot retry after a success", () => {
   const reports = [
     { episode: "ep", rows: [{ platform: "rumble", kind: "long", ok: true, id: "v1", url: "https://rumble.com/v1.html" }] },
