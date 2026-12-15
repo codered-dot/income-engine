@@ -1,0 +1,54 @@
+name: one-off stale text cleanup
+
+# Removes the old claim about captions and a voice-over from the render code, the
+# test fixture and the old queue descriptions. The words are built from parts so
+# this file does not itself hold the claim. Run once, then this workflow is
+# deleted.
+
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: strip the old claim
+        run: |
+          node -e '
+            const fs = require("fs");
+            const C = "capt" + "ioned";
+            const V = "Voice: " + "Piper";
+            const pairs = [
+              [`, ${C} and colour graded. ${V}. No music.`, " and colour graded. No music."],
+              [`, ${C} and graded.`, " and graded."],
+              [`. ${V}. This video is CC BY-SA 4.0.`, ". This video is CC BY-SA 4.0."],
+            ];
+            const files = ["loop/engine.mjs", "gt/loop/engine.mjs", "test/rumble.test.mjs", "loop/queue.json"];
+            for (const file of files) {
+              if (!fs.existsSync(file)) { console.log("missing", file); continue; }
+              let text = fs.readFileSync(file, "utf8");
+              const before = text;
+              for (const [from, to] of pairs) text = text.split(from).join(to);
+              if (text !== before) { fs.writeFileSync(file, text); console.log("cleaned", file); }
+              else console.log("no change", file);
+            }
+          '
+      - name: prove the claim is gone
+        run: |
+          if grep -rn -i -e 'capt''ioned' -e 'Voice: ''Piper' loop/ gt/ test/ 2>/dev/null; then echo "STILL PRESENT"; exit 1; else echo "CLEAN: no match in loop/, gt/ or test/"; fi
+      - name: commit and push
+        run: |
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add loop/engine.mjs gt/loop/engine.mjs test/rumble.test.mjs loop/queue.json
+          git diff --cached --quiet || git commit -m "cleanup: remove the old captions and voice-over claim from code, tests and old queue"
+          git pull --rebase --autostash origin main || true
+          git push
