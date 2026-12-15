@@ -36,8 +36,10 @@ const LEDGER = join(ROOT, "loop/ledger.json");
 const PUBLISH_LOG = join(ROOT, "loop/publish-log.jsonl");
 const REPORTS = join(ROOT, "loop/reports");
 const THUMB_LOG = join(ROOT, "loop/youtube-thumb-refusal.json");
+const YOUTUBE_LIMIT = join(ROOT, "loop/youtube-upload-limit.json");
 
 const DAILYMOTION_WINDOW_MS = 24 * 60 * 60 * 1000;
+const YOUTUBE_LIMIT_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 /** A timestamp in Berlin time, for the Dailymotion 24-hour allowance. */
 export function berlinTime(value) {
@@ -111,6 +113,82 @@ export function dailymotionQuotaLimit(err, network) {
   };
 }
 
+/**
+ * Turn YouTube's uploadLimitExceeded answer into a known-limit object. Only the
+ * daily channel upload limit matches; a generic quota answer stays a failure.
+ * YouTube says the limit clears by waiting 24 hours, so nextAllowedUtc is 24
+ * hours after this attempt time.
+ */
+export function youtubeUploadLimit(err, now = Date.now()) {
+  let parsed = err?.youtubeError && typeof err.youtubeError === "object" ? err.youtubeError : null;
+  if (!parsed && err?.body) {
+    try {
+      parsed = typeof err.body === "string" ? JSON.parse(err.body) : err.body;
+    } catch {
+      parsed = null;
+    }
+  }
+  const apiError = parsed?.error && typeof parsed.error === "object" ? parsed.error : parsed;
+  const apiReason = String(err?.apiReason || apiError?.errors?.find?.((item) => item?.reason)?.reason || "");
+  const apiMessage = String(apiError?.message || "");
+  const text = [
+    String(err?.reason || ""),
+    String(err?.detail || ""),
+    String(err?.message || ""),
+    apiReason,
+    apiMessage,
+  ].join(" ");
+  const exactReason = apiReason === "uploadLimitExceeded" || /\buploadLimitExceeded\b/.test(text);
+  const exactMessage = /exceeded the number of videos they may upload|daily upload limit/i.test(apiMessage) || /exceeded the number of videos they may upload/i.test(text);
+  if (!exactReason && !exactMessage) return null;
+  const nowMs = now instanceof Date ? now.getTime() : Number(now);
+  const atMs = Number.isFinite(nowMs) ? nowMs : Date.now();
+  const nextMs = atMs + YOUTUBE_LIMIT_WINDOW_MS;
+  const bodyText = err?.body
+    ? typeof err.body === "string"
+      ? err.body
+      : JSON.stringify(err.body)
+    : parsed
+      ? JSON.stringify(parsed)
+      : null;
+  return {
+    code: "YOUTUBE_DAILY_UPLOAD_LIMIT",
+    text: apiMessage || "The user has exceeded the number of videos they may upload.",
+    at: new Date(atMs).toISOString(),
+    source: "YouTube Data API uploadLimitExceeded (daily channel upload limit; official help says try again in 24 hours)",
+    failedCall: {
+      method: "POST",
+      url: err?.failedCall?.url || "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+      status: err?.status ?? err?.failedCall?.status ?? 400,
+      statusText: err?.statusText ?? err?.failedCall?.statusText ?? null,
+      body: bodyText ? bodyText.slice(0, 1200) : null,
+    },
+    apiReason: apiReason || "uploadLimitExceeded",
+    nextAllowedUtc: new Date(nextMs).toISOString(),
+    nextAllowedBerlin: berlinTime(nextMs),
+  };
+}
+
+/** Return the saved YouTube limit when its 24-hour wait has not passed yet. */
+export function youtubeLimitActive(saved, now = Date.now()) {
+  const nowMs = now instanceof Date ? now.getTime() : Number(now);
+  const list = Array.isArray(saved?.limits)
+    ? saved.limits
+    : saved?.limits && typeof saved.limits === "object"
+      ? Object.values(saved.limits)
+      : saved && typeof saved === "object"
+        ? [saved]
+        : [];
+  let active = null;
+  for (const entry of list) {
+    if (!entry || typeof entry !== "object") continue;
+    const nextMs = Date.parse(entry.nextAllowedUtc || "");
+    if (!Number.isFinite(nextMs) || !Number.isFinite(nowMs) || nowMs >= nextMs) continue;
+    if (!active || nextMs > Date.parse(active.nextAllowedUtc)) active = { ...entry };
+  }
+  return active;
+}
+
 function parseArgs(argv) {
   const out = { episode: "", latest: false, platforms: "all", kinds: "", dryRun: false, allowLongUnder8: false, allowMissingVerify: false, json: false };
   for (let i = 0; i < argv.length; i += 1) {
@@ -146,6 +224,8 @@ async function main() {
   const cleaned = sanitizeLedger(rawLedger);
   const ledger = cleaned.ledger;
   ledger.records = ledger.records || [];
+  let ytState = await readJson(YOUTUBE_LIMIT, { updatedAt: null, limits: {} });
+  if (!ytState || typeof ytState !== "object") ytState = { updatedAt: null, limits: {} };
   const ledgerNotes = [];
   if (cleaned.dropped.length) {
     ledger.updatedAt = new Date().toISOString();
@@ -302,13 +382,24 @@ async function main() {
         return text.split("?")[0].replace(/\/$/, "").toLowerCase();
       }
     };
-    const dailymotionLimitRow = (video, code, detail, extra = {}) => ({
+    const limitRow = (video, limit, detail) => ({
       platform, kind: video.kind, ok: true, skipped: "PLATFORM_LIMIT", state: "PLATFORM_LIMIT",
-      reason: code, detail,
-      platformLimit: { code, text: detail, at: new Date().toISOString(), ...extra },
+      reason: limit.code || "PLATFORM_LIMIT", detail,
+      platformLimit: limit,
     });
+    const dailymotionLimitRow = (video, code, detail, extra = {}) => limitRow(
+      video,
+      { code, text: detail, at: new Date().toISOString(), ...extra },
+      detail,
+    );
     let dmState = null;
     let dmChosen = null;
+    let ytLimit = platform === "youtube" ? youtubeLimitActive(ytState, Date.now()) : null;
+    if (ytLimit) {
+      warnings.push(
+        `YOUTUBE_DAILY_UPLOAD_LIMIT active until ${ytLimit.nextAllowedBerlin || ytLimit.nextAllowedUtc} Berlin (${ytLimit.nextAllowedUtc} UTC): YouTube files are skipped without an API call until then.`,
+      );
+    }
     if (platform === "dailymotion") {
       dmState = dailymotionUploadState(ledger, Date.now());
       if (!dmState.blocked) {
@@ -357,6 +448,16 @@ async function main() {
           continue;
         }
       }
+      if (platform === "youtube" && ytLimit) {
+        rows.push(
+          limitRow(
+            video,
+            ytLimit,
+            `YouTube daily upload limit is active; next attempt allowed ${ytLimit.nextAllowedBerlin} Berlin (${ytLimit.nextAllowedUtc} UTC). YouTube clears by waiting 24 hours. This file was not attempted and no link is claimed.`,
+          ),
+        );
+        continue;
+      }
       if (args.dryRun) {
         rows.push({ platform, kind: video.kind, ok: true, skipped: "DRY_RUN" });
         continue;
@@ -396,6 +497,7 @@ async function main() {
         const row = {
           sha256: video.sha256, platform, item: `${episodeId}-${video.kind}`, kind: video.kind,
           id: out.id, url: out.url, at, ok: true, dryRun: false, readBack: true,
+          ...(out.title ? { title: out.title } : {}),
           duration: Number(video.seconds.toFixed(2)),
           ...(out.claimSource ? { claimSource: out.claimSource } : {}),
           ...(out.claimName ? { claimName: out.claimName } : {}),
@@ -407,12 +509,12 @@ async function main() {
         }
         await saveLedger();
         await appendReceipt(PUBLISH_LOG, {
-          at, platform, kind: video.kind, item: row.item, url: out.url, id: out.id, title: video.title,
+          at, platform, kind: video.kind, item: row.item, url: out.url, id: out.id, title: out.title || video.title,
           duration: row.duration, sha256: video.sha256, bytes: video.bytes, state: out.state || "published",
           evidence: out.evidence || null, episode: episodeId,
         }).catch(() => {});
         rows.push({
-          platform, kind: video.kind, ok: true, url: out.url, id: out.id, state: out.state || "published",
+          platform, kind: video.kind, ok: true, url: out.url, id: out.id, title: out.title || video.title, state: out.state || "published",
           claimSource: out.claimSource || null, claimName: out.claimName || null,
           seconds: Math.round((Date.now() - started) / 1000), evidence: out.evidence || null,
           attempts: out.attempts || 1, thumb: out.thumb || null, readBack: true,
@@ -420,12 +522,25 @@ async function main() {
       } catch (err) {
         const picture = err?.scene || null;
         const network = err?.network || picture?.network || null;
-        const limit = err?.platformLimit || (platform === "dailymotion" ? dailymotionQuotaLimit(err, network) : null);
+        let limit = err?.platformLimit || (platform === "dailymotion" ? dailymotionQuotaLimit(err, network) : platform === "youtube" ? youtubeUploadLimit(err, Date.now()) : null);
+        if (limit && platform === "youtube") {
+          ytLimit = limit;
+          ytState = {
+            updatedAt: new Date().toISOString(),
+            limits: { ...(ytState?.limits && !Array.isArray(ytState.limits) ? ytState.limits : {}), youtube: limit },
+          };
+          try {
+            await writeFile(YOUTUBE_LIMIT, `${JSON.stringify(ytState, null, 2)}\n`);
+          } catch (writeErr) {
+            warnings.push(`YOUTUBE_LIMIT_STATE_NOT_SAVED: ${String(writeErr?.message || writeErr).slice(0, 200)}`);
+          }
+        }
         if (limit) {
+          const detail = platform === "youtube"
+            ? `YouTube daily upload limit reached: ${limit.text}. Next attempt allowed ${limit.nextAllowedBerlin} Berlin (${limit.nextAllowedUtc} UTC). YouTube clears by waiting 24 hours; no retry was made and no link is claimed.`
+            : String(err?.detail || err?.message || err).slice(0, 2600);
           rows.push({
-            platform, kind: video.kind, ok: true, skipped: "PLATFORM_LIMIT", state: "PLATFORM_LIMIT",
-            reason: limit.code || "PLATFORM_LIMIT",
-            detail: String(err?.detail || err?.message || err).slice(0, 2600),
+            ...limitRow(video, limit, detail),
             seconds: Math.round((Date.now() - started) / 1000),
             shot: picture?.shot || null,
             pageDump: picture?.dump || null,
@@ -434,7 +549,6 @@ async function main() {
             fileFacts: err?.fileFacts || null,
             failureEvidence: err?.failureEvidence ? { shot: err.failureEvidence.shot || null, dump: err.failureEvidence.dump || null } : null,
             network,
-            platformLimit: limit,
           });
           continue;
         }
