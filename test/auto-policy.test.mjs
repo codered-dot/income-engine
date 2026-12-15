@@ -88,6 +88,12 @@ test("Dailymotion: the 24-hour window blocks both files, and a waiting file is p
   assert.equal(choice.chosen, null);
 });
 
+test("Dailymotion: a capped Short does not starve the Long", () => {
+  const choice = chooseDailymotionVideo([videos[1]], { records: [] }, NOW);
+  assert.equal(choice.chosen.kind, "long");
+  assert.match(choice.reason, /not eligible/i);
+});
+
 test("Dailymotion: a file already in the ledger is never picked again", () => {
   const ledger = {
     records: [
