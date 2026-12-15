@@ -57,8 +57,10 @@ export function parseSignalStats(text) {
 
 export function scoreFrame(stats) {
   const range = stats.yHigh - stats.yLow;
+  const sharpness = Number.isFinite(Number(stats.sharpness)) ? Number(stats.sharpness) : 0;
   const darknessPenalty = stats.yAvg < 35 ? (35 - stats.yAvg) * 2 : 0;
-  return Number((stats.yAvg + 0.25 * range + 0.5 * stats.satAvg - darknessPenalty).toFixed(2));
+  // Bright, high-contrast, saturated and sharp: a real action frame wins.
+  return Number((stats.yAvg + 0.25 * range + 0.5 * stats.satAvg + 0.75 * sharpness - darknessPenalty).toFixed(2));
 }
 
 /** Pick the best measured frame from a list of { at, stats }. Pure, testable. */
@@ -95,6 +97,16 @@ export function measureFrame(file, at = null) {
   args.push("-i", file, "-frames:v", "1", "-vf", "signalstats,metadata=print:file=-", "-f", "null", "-");
   const text = run(FFMPEG(), args);
   return parseSignalStats(text);
+}
+
+/** Edge strength of one frame: higher means a sharper, more readable cover. */
+export function measureSharpness(file, at = null) {
+  const args = ["-hide_banner", "-loglevel", "error"];
+  if (at !== null) args.push("-ss", String(at));
+  args.push("-i", file, "-frames:v", "1", "-vf", "sobel,signalstats,metadata=print:file=-", "-f", "null", "-");
+  const text = run(FFMPEG(), args);
+  const stats = parseSignalStats(text);
+  return Number((stats.yAvg || 0).toFixed(2));
 }
 
 export function validateThumbStats(stats, { minMean = MIN_THUMB_MEAN_LUMA, minHigh = MIN_THUMB_YHIGH, minRange = MIN_THUMB_RANGE } = {}) {
@@ -134,6 +146,11 @@ export function makeThumbnail({ videoPath, kind, outDir, prefix = "" }) {
   for (const at of times) {
     try {
       const stats = measureFrame(videoPath, at);
+      try {
+        stats.sharpness = measureSharpness(videoPath, at);
+      } catch {
+        stats.sharpness = 0;
+      }
       samples.push({ at, stats, score: scoreFrame(stats) });
     } catch {
       /* a single unreadable timestamp does not stop the scan */
@@ -172,6 +189,7 @@ export function makeThumbnail({ videoPath, kind, outDir, prefix = "" }) {
     frame_at: best.at,
     score: best.score,
     source_stats: best.stats,
+    sharpness: best.stats.sharpness ?? 0,
     stats: check.measured,
     ok: true,
     platforms: platformPaths,
@@ -220,6 +238,18 @@ export function checkThumbnailFile(file) {
   if (!file || !existsSync(file)) return { ok: false, failures: ["thumbnail file missing"], measured: null };
   const stats = measureFrame(file, null);
   return validateThumbStats(stats);
+}
+
+/** Throw BLACK_THUMBNAIL when a cover file is black, near-black or near-uniform. */
+export function assertCoverUsable(file, label = "cover") {
+  const check = checkThumbnailFile(file);
+  if (!check.ok) {
+    const err = new Error(`BLACK_THUMBNAIL ${label}: ${check.failures.join("; ")} (${file})`);
+    err.code = "BLACK_THUMBNAIL";
+    err.check = check;
+    throw err;
+  }
+  return check;
 }
 
 /** Short summary for logs and reports. */

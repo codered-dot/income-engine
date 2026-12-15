@@ -20,6 +20,7 @@ import { readFile } from "node:fs/promises";
 import { basename } from "node:path";
 import { open, Retry, Stop } from "./session.mjs";
 import { attachImage, click, dismiss, fieldLine, hasFileInput, waitDone } from "./forms.mjs";
+import { checkThumbnailFile, validateThumbStats } from "../thumbnails.mjs";
 
 export const name = "tiktok";
 export const transport = "browser";
@@ -333,39 +334,94 @@ async function readContentManagerIds(page) {
   return [...links.keys()];
 }
 
-/** Try the Studio Cover / Edit cover / Upload cover control. Never fatal. */
-async function tryCover(page, thumbPath) {
-  if (!thumbPath) return "cover not set (no thumbnail path); default first frame is used and is not black";
-  try {
-    const candidates = [
-      page.getByRole("button", { name: /Edit cover|Select cover|Upload cover|Change cover/i }).first(),
-      page.getByText(/Edit cover|Select cover|Upload cover|Change cover/i).first(),
-    ];
-    let opened = false;
-    for (const candidate of candidates) {
-      if ((await candidate.count().catch(() => 0)) && (await candidate.isVisible().catch(() => false))) {
-        await candidate.click({ timeout: 6000 }).catch(() => {});
-        opened = true;
-        break;
+/** Reject a black, near-black or near-uniform cover before it can be uploaded. */
+export function coverGate(stats, label = "cover") {
+  const check = validateThumbStats(stats);
+  if (!check.ok) {
+    throw new Stop("BLACK_THUMBNAIL", `tiktok: refusing ${label}: ${check.failures.join("; ")}`);
+  }
+  return check;
+}
+
+/** Check the cover file on disk. No path or a black frame stops the upload. */
+export function assertCoverFile(filePath) {
+  if (!filePath) throw new Stop("TIKTOK_COVER_REQUIRED", "tiktok: no cover thumbnail path; refusing to post without a cover");
+  const check = checkThumbnailFile(filePath);
+  if (!check.ok) {
+    throw new Stop("BLACK_THUMBNAIL", `tiktok: refusing cover ${basename(filePath)}: ${check.failures.join("; ")}`);
+  }
+  return check;
+}
+
+/** Attach the episode's own bright cover to the post. No cover, no post. */
+async function setCover(page, thumbPath, check) {
+  const label = basename(thumbPath);
+  const m = check?.measured || {};
+  const proof = `mean luma ${m.meanLuma}, range ${m.range}, sharpness ${m.sharpness ?? "n/a"}`;
+  const candidates = [
+    page.getByRole("button", { name: /Edit cover|Select cover|Upload cover|Change cover|Add cover/i }).first(),
+    page.getByText(/Edit cover|Select cover|Upload cover|Change cover|Add cover/i).first(),
+  ];
+  let opened = false;
+  for (const candidate of candidates) {
+    if ((await candidate.count().catch(() => 0)) && (await candidate.isVisible().catch(() => false))) {
+      await candidate.click({ timeout: 8000 }).catch(async () => {
+        await candidate.click({ timeout: 8000, force: true }).catch(() => {});
+      });
+      opened = true;
+      break;
+    }
+  }
+  if (!opened) {
+    throw new Stop("TIKTOK_COVER_CONTROL", `tiktok: no Edit/Upload cover control on the editor; refusing to post without a cover (${label})`);
+  }
+  await page.waitForTimeout(1200);
+  const dialogs = page.locator('[role="dialog"], dialog[open]').filter({ visible: true });
+  const scope = (await dialogs.count().catch(() => 0)) > 0 ? dialogs.first() : page;
+  // Some builds hide the image input behind an Upload cover tab inside the dialog.
+  const uploadTab = scope.getByText(/^(Upload cover|Upload|Upload image|Upload photo)$/i).filter({ visible: true }).first();
+  if ((await uploadTab.count().catch(() => 0)) && (await uploadTab.isVisible().catch(() => false))) {
+    await uploadTab.click({ timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(700);
+  }
+  let attached = await attachImage(page, thumbPath, { allowEmptyAccept: true });
+  if (!attached.ok) {
+    // Last chance: a visible button that opens the image chooser.
+    const chooserButton = scope.getByRole("button", { name: /Upload (cover|image|photo)|Choose (cover|image|file)|Select (cover|image)/i }).filter({ visible: true }).first();
+    if ((await chooserButton.count().catch(() => 0)) && (await chooserButton.isVisible().catch(() => false))) {
+      const chooserPromise = page.waitForEvent("filechooser", { timeout: 10000 }).catch(() => null);
+      await chooserButton.click({ timeout: 6000 }).catch(() => {});
+      const chooser = await chooserPromise;
+      if (chooser) {
+        const took = await chooser.setFiles(thumbPath).then(() => true).catch(() => false);
+        if (took) attached = { ok: true, where: "cover filechooser", detail: `attached ${label}` };
       }
     }
-    await page.waitForTimeout(900);
-    const attached = await attachImage(page, thumbPath);
-    if (!attached.ok) {
-      return `${opened ? "cover control opened but " : ""}${attached.detail}; default first frame is used and is not black`;
-    }
-    const confirm = page.getByRole("button", { name: /^(Confirm|Save|Done|Apply|OK)$/i }).filter({ visible: true }).last();
-    if ((await confirm.count().catch(() => 0)) && (await confirm.isVisible().catch(() => false))) {
-      await confirm.click({ timeout: 6000 }).catch(() => {});
-      await page.waitForTimeout(800);
-    }
-    return `cover image attached via ${attached.where} (${attached.detail})`;
-  } catch (err) {
-    return `cover upload skipped: ${String(err?.message || err).slice(0, 160)}; default first frame is used`;
   }
+  if (!attached.ok) {
+    throw new Stop("TIKTOK_COVER_ATTACH", `tiktok: cover control opened but no image input took ${label} (${attached.detail}); refusing to post without a cover`);
+  }
+  await page.waitForTimeout(1500);
+  // Confirm/Save must close the cover dialog before Post is allowed.
+  let confirmed = false;
+  const confirm = scope.getByRole("button", { name: /^(Confirm|Save|Done|Apply|OK|Confirm cover|Save cover)$/i }).filter({ visible: true }).last();
+  if ((await confirm.count().catch(() => 0)) && (await confirm.isVisible().catch(() => false))) {
+    const deadline = Date.now() + 15000;
+    while (Date.now() < deadline && !(await confirm.isEnabled().catch(() => false))) {
+      await page.waitForTimeout(500);
+    }
+    await confirm.click({ timeout: 8000 }).catch(() => {});
+    confirmed = true;
+    await page.waitForTimeout(1200);
+  }
+  if ((await dialogs.count().catch(() => 0)) > 0) {
+    throw new Stop("TIKTOK_COVER_CONFIRM", `tiktok: cover ${label} attached via ${attached.where} but the dialog did not close (${confirmed ? "confirm clicked" : "no Confirm/Save button"}); refusing to post with an unapplied cover`);
+  }
+  return `cover ${label} attached via ${attached.where} (${attached.detail}; ${proof})${confirmed ? " and confirmed" : ""}`;
 }
 
 export async function upload({ page, video, meta, box, knownIds = [] }) {
+  const coverCheck = assertCoverFile(meta?.thumbnail);
   const ledgerIds = (knownIds || []).map(String).filter(Boolean);
 
   // Before the upload: every video id the content manager holds right now.
@@ -409,7 +465,7 @@ export async function upload({ page, video, meta, box, knownIds = [] }) {
   }
   // No dialog sweep here: its button list holds "Discard", which is the editor's own button.
   await waitDone(page, { timeout: 10 * 60_000, quiet: 10_000 }).catch(() => {});
-  const coverNote = await tryCover(page, meta.thumbnail);
+  const coverNote = await setCover(page, meta.thumbnail, coverCheck);
 
   const hashtagList = (meta.hashtags?.length ? meta.hashtags : (meta.tags || []).map((tag) => `#${String(tag).replace(/^#/, "").replace(/\s+/g, "")}`))
     .map((tag) => {

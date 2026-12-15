@@ -354,7 +354,7 @@ export async function readBackUrl(page, patterns, { timeout = 120_000, quiet = 4
  * frame. Never touches a video input. Returns { ok, where, detail } so a
  * platform that does not offer image upload can record an honest reason.
  */
-export async function attachImage(page, filePath) {
+export async function attachImage(page, filePath, { allowEmptyAccept = false } = {}) {
   if (!filePath) return { ok: false, where: null, detail: "no thumbnail path" };
   for (const frame of page.frames()) {
     const inputs = frame.locator('input[type="file"]');
@@ -364,7 +364,8 @@ export async function attachImage(page, filePath) {
       const accept = String((await input.getAttribute("accept").catch(() => "")) || "");
       const videoOnly = /video\//i.test(accept) && !/image\//i.test(accept);
       const imageAccept = /image\/|\.jpe?g|\.png|\.webp|\.gif/i.test(accept);
-      if (videoOnly || !imageAccept) continue;
+      if (videoOnly) continue;
+      if (!imageAccept && !(allowEmptyAccept && !accept.trim())) continue;
       const took = await input
         .setInputFiles(filePath, { timeout: 12_000 })
         .then(() => true)

@@ -4,8 +4,12 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
-import { newestTikTokId, pickNewIds, videoTimeFromId } from "../loop/browser/tiktok.mjs";
+import { assertCoverFile, coverGate, newestTikTokId, pickNewIds, videoTimeFromId } from "../loop/browser/tiktok.mjs";
 
 const idAt = (seconds, tail = 1) => (BigInt(seconds) << 32n | BigInt(tail)).toString();
 
@@ -32,4 +36,47 @@ test("the old hot-spring id is refused when the ledger already holds it", () => 
   const ledger = ["7719262752207818006"];
   const contentManagerIds = ["7719262752207818006"];
   assert.equal(newestTikTokId(pickNewIds(ledger, contentManagerIds)), null);
+});
+
+test("a black or near-black TikTok cover is refused before upload", () => {
+  // The old Dota 2 TikTok cover was a black first frame: mean luma 16, no bright area.
+  assert.throws(
+    () => coverGate({ yAvg: 16, yLow: 16, yHigh: 16, yMax: 16, satAvg: 0 }),
+    /BLACK_THUMBNAIL/,
+  );
+  assert.throws(
+    () => coverGate({ yAvg: 8, yLow: 0, yHigh: 18, yMax: 22, satAvg: 1 }),
+    /BLACK_THUMBNAIL/,
+  );
+  // A real bright gameplay frame passes and reports its measured brightness.
+  const good = coverGate({ yAvg: 74, yLow: 6, yHigh: 190, yMax: 235, satAvg: 24 });
+  assert.equal(good.ok, true);
+  assert.ok(good.measured.meanLuma >= 45);
+  assert.ok(good.measured.range >= 20);
+});
+
+function findFfmpeg() {
+  for (const candidate of [process.env.FFMPEG, "/tmp/ff/bin/ffmpeg", "/tmp/bin/ffmpeg", "/usr/bin/ffmpeg"]) {
+    if (candidate && existsSync(candidate)) return candidate;
+  }
+  try {
+    return execFileSync("which", ["ffmpeg"], { encoding: "utf8" }).trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+const ffmpeg = findFfmpeg();
+
+test("end-to-end: a black cover file is rejected and a bright cover file passes", { skip: !ffmpeg }, () => {
+  process.env.FFMPEG = ffmpeg;
+  const dir = mkdtempSync(join(tmpdir(), "tiktok-cover-"));
+  const black = join(dir, "black.jpg");
+  const bright = join(dir, "bright.jpg");
+  execFileSync(ffmpeg, ["-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=1080x1920", "-frames:v", "1", "-q:v", "2", black]);
+  execFileSync(ffmpeg, ["-y", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=1080x1920", "-frames:v", "1", "-q:v", "2", bright]);
+  assert.throws(() => assertCoverFile(black), /BLACK_THUMBNAIL/);
+  const ok = assertCoverFile(bright);
+  assert.equal(ok.ok, true);
+  assert.ok(ok.measured.meanLuma >= 45);
 });
