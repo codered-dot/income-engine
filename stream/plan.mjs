@@ -80,8 +80,10 @@ export function buildPlan({ trend, pool, day, slugSuffix = "", at = new Date().t
     pool: `stream/pools/${day}-${slugOf(game)}${suffix ? `-${suffix}` : ""}.json`,
     clips: clips.map((c) => ({
       key: c.key,
+      file_id: c.file_id ?? null,
       source: c.source,
       title: c.title,
+      author: c.author ?? c.creator ?? null,
       creator: c.creator,
       page: c.page,
       views: c.views,
