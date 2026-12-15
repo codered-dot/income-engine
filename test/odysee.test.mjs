@@ -2,16 +2,28 @@
  * Odysee claim identity. The publisher may accept only a claim id that is new
  * against the channel snapshot and the ledger; an id the ledger already holds
  * can never come back as a new link.
+ *
+ * These tests run without a browser: they cover claim discovery (upload page,
+ * channel page and public lighthouse search, including the late scan after the
+ * timeout) and URL mapping (the link is built from the claim's own name and id,
+ * and a claim for another file is a hard error, never a success).
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  buildClaimUrl,
   chooseNewest,
   claimDateFromHtml,
   claimIdFromUrl,
+  claimLinkForVideo,
+  claimNameFromUrl,
+  claimProblemForVideo,
   extractClaims,
+  lighthouseClaimsFromBody,
+  parseClaimUrl,
   pickNewClaims,
+  pollNewClaim,
 } from "../loop/browser/odysee.mjs";
 
 const LEDGER_IDS = [
@@ -21,9 +33,26 @@ const LEDGER_IDS = [
   "clip-2026-12-15-hollow-knight-silksong-short:d?view=shorts",
 ];
 
+const R2_SHORT_NAME = "clip-2026-12-15-path-of-exile-2-r2-short";
+const R2_LONG_NAME = "clip-2026-12-15-path-of-exile-2-r2-long";
+const R2_SHORT_ID = "73d0a70c660f396b92eb7edf7a96ef9c91efb18e";
+const R2_LONG_ID = "65f832afc19c81b1e1f155f181d77c6fd47bb374";
+const R2_CHANNEL = "https://odysee.com/@coderedengine:9";
+
 test("claimIdFromUrl strips the query string and keeps the claim suffix", () => {
   assert.equal(claimIdFromUrl("https://odysee.com/@coderedengine:9/clip-2026-12-15-hollow-knight-silksong-short:d?view=shorts"), "clip-2026-12-15-hollow-knight-silksong-short:d");
   assert.equal(claimIdFromUrl("clip-2026-12-15-path-of-exile-2-long:9"), "clip-2026-12-15-path-of-exile-2-long:9");
+});
+
+test("parseClaimUrl keeps the claim's own name and id separate", () => {
+  assert.deepEqual(parseClaimUrl(`${R2_CHANNEL}/${R2_SHORT_NAME}:${R2_SHORT_ID}`), {
+    name: R2_SHORT_NAME,
+    claimId: R2_SHORT_ID,
+    segment: `${R2_SHORT_NAME}:${R2_SHORT_ID}`,
+    url: `${R2_CHANNEL}/${R2_SHORT_NAME}:${R2_SHORT_ID}`,
+  });
+  assert.equal(claimNameFromUrl(`${R2_CHANNEL}/${R2_LONG_NAME}:7`), R2_LONG_NAME);
+  assert.equal(parseClaimUrl(`${R2_CHANNEL}/${R2_LONG_NAME}:7`).claimId, "7");
 });
 
 test("an id already in the ledger is never returned as a new claim", () => {
@@ -69,4 +98,174 @@ test("with two new claims the newer own date wins", async () => {
     page,
   );
   assert.equal(chosen.id, "newer:2");
+});
+
+test("lighthouse search yields both episode claims and keeps which source found them", () => {
+  const claims = lighthouseClaimsFromBody(
+    JSON.stringify([
+      { channel_claim_id: "9fcefc3f33c014974a46a52563549439ef75af1d", claimId: R2_LONG_ID, name: R2_LONG_NAME },
+      { channel_claim_id: "9fcefc3f33c014974a46a52563549439ef75af1d", claimId: R2_SHORT_ID, name: R2_SHORT_NAME },
+    ]),
+  );
+  assert.equal(claims.length, 2);
+  const short = claims.find((claim) => claim.name === R2_SHORT_NAME);
+  assert.equal(short.claimId, R2_SHORT_ID);
+  assert.equal(short.source, "lighthouse search");
+  assert.equal(short.url, `${R2_CHANNEL}/${R2_SHORT_NAME}:${R2_SHORT_ID}`);
+});
+
+test("discovery polls lighthouse and accepts the Short claim for the Short row, not the Long claim", async () => {
+  const lighthouseBody = JSON.stringify([
+    { claimId: R2_LONG_ID, name: R2_LONG_NAME },
+    { claimId: R2_SHORT_ID, name: R2_SHORT_NAME },
+  ]);
+  let t = 0;
+  const scans = [];
+  const chosen = await pollNewClaim({
+    scan: async ({ late, elapsed }) => {
+      scans.push({ late, elapsed });
+      // The upload page and the channel page show nothing; lighthouse has both claims.
+      return lighthouseClaimsFromBody(lighthouseBody);
+    },
+    knownIds: ["some-old-claim:0"],
+    expectedName: R2_SHORT_NAME,
+    waitMs: 100,
+    lateMs: 200,
+    pollMs: 50,
+    now: () => t,
+    sleep: async (ms) => {
+      t += ms;
+    },
+  });
+  assert.ok(chosen, "the Short claim must be found");
+  assert.equal(chosen.name, R2_SHORT_NAME);
+  assert.equal(chosen.claimId, R2_SHORT_ID);
+  assert.equal(chosen.source, "lighthouse search");
+  assert.equal(chosen.late, false);
+  assert.equal(scans.length, 1);
+});
+
+test("a claim found after the primary timeout is a success, never NO_NEW_ID", async () => {
+  const lighthouseBody = JSON.stringify([{ claimId: R2_SHORT_ID, name: R2_SHORT_NAME }]);
+  let t = 0;
+  const scans = [];
+  const chosen = await pollNewClaim({
+    scan: async ({ late, elapsed }) => {
+      scans.push({ late, elapsed });
+      if (elapsed < 150) return [];
+      return lighthouseClaimsFromBody(lighthouseBody);
+    },
+    knownIds: ["some-old-claim:0"],
+    expectedName: R2_LONG_NAME,
+    waitMs: 100,
+    lateMs: 200,
+    pollMs: 50,
+    now: () => t,
+    sleep: async (ms) => {
+      t += ms;
+    },
+  });
+  // The lighthouse answer is for the Short claim, not this Long row.
+  assert.equal(chosen, null, "a claim for another file must never be accepted");
+  assert.ok(scans.some((entry) => entry.late && entry.elapsed >= 100), "late scan ran after the timeout");
+
+  // Now the real test: the claim for this row appears in the late scan.
+  let u = 0;
+  const lateScans = [];
+  const lateChosen = await pollNewClaim({
+    scan: async ({ late, elapsed }) => {
+      lateScans.push({ late, elapsed });
+      if (elapsed < 150) return [];
+      return lighthouseClaimsFromBody(JSON.stringify([{ claimId: R2_SHORT_ID, name: R2_SHORT_NAME }]));
+    },
+    knownIds: ["some-old-claim:0"],
+    expectedName: R2_SHORT_NAME,
+    waitMs: 100,
+    lateMs: 200,
+    pollMs: 50,
+    now: () => u,
+    sleep: async (ms) => {
+      u += ms;
+    },
+  });
+  assert.ok(lateChosen, "a claim found after the timeout must be returned, not NO_NEW_ID");
+  assert.equal(lateChosen.claimId, R2_SHORT_ID);
+  assert.equal(lateChosen.name, R2_SHORT_NAME);
+  assert.equal(lateChosen.source, "lighthouse search");
+  assert.equal(lateChosen.late, true);
+  assert.ok(lateChosen.waitedMs >= 100);
+  assert.ok(lateScans.some((entry) => entry.late && entry.elapsed >= 100));
+});
+
+test("a claim found on the channel page is accepted and keeps its source", async () => {
+  const chosen = await pollNewClaim({
+    scan: async () =>
+      extractClaims(`${R2_CHANNEL}/${R2_SHORT_NAME}:${R2_SHORT_ID}`, "channel page"),
+    knownIds: ["some-old-claim:0"],
+    expectedName: R2_SHORT_NAME,
+    waitMs: 100,
+    lateMs: 0,
+    pollMs: 50,
+    now: () => 0,
+    sleep: async () => {},
+  });
+  assert.ok(chosen);
+  assert.equal(chosen.claimId, R2_SHORT_ID);
+  assert.equal(chosen.source, "channel page");
+  assert.equal(chosen.late, false);
+});
+
+test("the link is built from the claim's own name and id, not from page order", () => {
+  const shortVideo = { kind: "short", name: `${R2_SHORT_NAME}.mp4` };
+  const longVideo = { kind: "long", name: `${R2_LONG_NAME}.mp4` };
+  const shortClaim = {
+    name: R2_SHORT_NAME,
+    claimId: R2_SHORT_ID,
+    url: `${R2_CHANNEL}/${R2_SHORT_NAME}:7`,
+  };
+  const longClaim = {
+    name: R2_LONG_NAME,
+    claimId: R2_LONG_ID,
+    url: `${R2_CHANNEL}/${R2_LONG_NAME}:${R2_LONG_ID}`,
+  };
+  assert.equal(claimLinkForVideo(shortClaim, shortVideo), `${R2_CHANNEL}/${R2_SHORT_NAME}:${R2_SHORT_ID}`);
+  assert.equal(claimLinkForVideo(longClaim, longVideo), `${R2_CHANNEL}/${R2_LONG_NAME}:${R2_LONG_ID}`);
+  assert.equal(buildClaimUrl({ name: R2_LONG_NAME, claimId: R2_LONG_ID }), `${R2_CHANNEL}/${R2_LONG_NAME}:${R2_LONG_ID}`);
+});
+
+test("a Long row with the Short claim URL is a hard error, not a success", () => {
+  const shortVideo = { kind: "short", name: `${R2_SHORT_NAME}.mp4` };
+  const longVideo = { kind: "long", name: `${R2_LONG_NAME}.mp4` };
+  const shortClaim = { name: R2_SHORT_NAME, claimId: R2_SHORT_ID, url: `${R2_CHANNEL}/${R2_SHORT_NAME}:${R2_SHORT_ID}` };
+  const longClaim = { name: R2_LONG_NAME, claimId: R2_LONG_ID, url: `${R2_CHANNEL}/${R2_LONG_NAME}:${R2_LONG_ID}` };
+
+  // The exact bug from run 49518130686: the Long row points at the Short claim.
+  assert.throws(
+    () => claimLinkForVideo(shortClaim, longVideo),
+    (err) => err?.name === "Stop" && err?.reason === "CLAIM_NAME_MISMATCH",
+  );
+  // The Short row must also refuse a Long claim.
+  assert.throws(
+    () => claimLinkForVideo(longClaim, shortVideo),
+    (err) => err?.name === "Stop" && err?.reason === "CLAIM_NAME_MISMATCH",
+  );
+  // The URL's own name must agree with the claim name and the row's file.
+  assert.match(
+    claimProblemForVideo(longVideo, {
+      name: R2_LONG_NAME,
+      claimId: R2_LONG_ID,
+      url: `${R2_CHANNEL}/${R2_SHORT_NAME}:${R2_SHORT_ID}`,
+    }),
+    /disagrees with URL name|does not match/,
+  );
+  // The matching pair is accepted.
+  assert.equal(claimProblemForVideo(shortVideo, shortClaim), null);
+  assert.equal(claimProblemForVideo(longVideo, longClaim), null);
+});
+
+test("a claim already in the ledger with its full id is filtered from lighthouse and page links", () => {
+  const known = [R2_SHORT_ID, `${R2_CHANNEL}/${R2_SHORT_NAME}:${R2_SHORT_ID}`];
+  const lighthouse = lighthouseClaimsFromBody(JSON.stringify([{ claimId: R2_SHORT_ID, name: R2_SHORT_NAME }]));
+  const page = extractClaims(`${R2_CHANNEL}/${R2_SHORT_NAME}:7`);
+  assert.deepEqual(pickNewClaims([...lighthouse, ...page], known), []);
 });
