@@ -1,0 +1,83 @@
+{
+  "episode": "test-episode",
+  "at": "2026-12-15T05:25:50.523Z",
+  "dir": "/home/runner/work/_temp/test-episode",
+  "dryRun": false,
+  "files": [
+    {
+      "kind": "short",
+      "name": "short.mp4",
+      "sha256": "62c65525d663f640023d336d9561ded5227b3bc94c361ad2f455948d48de2b7a",
+      "seconds": 6,
+      "bytes": 13657
+    },
+    {
+      "kind": "long",
+      "name": "long.mp4",
+      "sha256": "c91ac7000005d28dfd969bdbce099d588cc143cb59b5e556e5fb35fd0a496ffa",
+      "seconds": 481,
+      "bytes": 601926
+    }
+  ],
+  "thumbnail": null,
+  "titled": {
+    "short": "Publisher test clip",
+    "long": "Publisher test clip"
+  },
+  "gate": {
+    "ok": true,
+    "problems": [],
+    "notes": [
+      "VERIFY_MISSING allowed for this test clip only",
+      "short.mp4 1080x1920 6.0 s",
+      "long.mp4 1080x1920 481.0 s"
+    ],
+    "rules": [
+      "no generated audio: no TTS, no narration, no music, no sound effects",
+      "no caption file, no burned-in subtitles, no title cards, no on-screen words",
+      "the title and the description never claim captions, subtitles, narration, a voice-over or music",
+      "the title is plain ASCII",
+      "the description carries no per-clip view count and no CHAPTERS block",
+      "one Short and one Long, the Long 8 minutes or more",
+      "every video is 1080p or larger",
+      "verify.json says what the renderer did"
+    ]
+  },
+  "warnings": [
+    "SHORT_TITLE HOOK_MISSING: the part after the query is empty or too short",
+    "SHORT_DESCRIPTION has no credit link: every clip and creator must be named",
+    "LONG_TITLE HOOK_MISSING: the part after the query is empty or too short",
+    "LONG_DESCRIPTION has no credit link: every clip and creator must be named",
+    "YOUTUBE_THUMBNAIL_403 (2026-12-15T00:42:00Z): The authenticated user doesn't have permissions to upload and set custom video thumbnails.. The channel needs verification for custom thumbnails. Not retried."
+  ],
+  "links": [
+    {
+      "platform": "tiktok",
+      "kind": "long",
+      "url": "https://www.tiktok.com/@coderedengine/video/7719397619537120534",
+      "state": "in_review"
+    }
+  ],
+  "rows": [
+    {
+      "platform": "tiktok",
+      "kind": "short",
+      "ok": true,
+      "skipped": "ALREADY_PUBLISHED",
+      "url": "https://www.tiktok.com/@coderedengine/video/7719262752207818006",
+      "id": "7719262752207818006"
+    },
+    {
+      "platform": "tiktok",
+      "kind": "long",
+      "ok": true,
+      "url": "https://www.tiktok.com/@coderedengine/video/7719397619537120534",
+      "id": "7719397619537120534",
+      "state": "in_review",
+      "seconds": 172,
+      "evidence": "new video id 7719397619537120534 (chosen newest of 1 new id(s) by id time) on the content manager; 1 old id(s) excluded (content manager had 1 id(s) before upload, ledger 2); caption 142/142 chars via full text try 2; Select video pressed, then input 1 took long.mp4 (601926 bytes); drafts cleared 0; account still shows it in review",
+      "attempts": 2,
+      "thumb": null
+    }
+  ]
+}

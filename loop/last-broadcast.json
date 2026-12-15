@@ -1,6 +1,6 @@
 {
   "episode": "test-episode",
-  "at": "2026-12-15T05:16:03.153Z",
+  "at": "2026-12-15T05:25:50.523Z",
   "dir": "/home/runner/work/_temp/test-episode",
   "dryRun": false,
   "files": [
@@ -50,7 +50,14 @@
     "LONG_DESCRIPTION has no credit link: every clip and creator must be named",
     "YOUTUBE_THUMBNAIL_403 (2026-12-15T00:42:00Z): The authenticated user doesn't have permissions to upload and set custom video thumbnails.. The channel needs verification for custom thumbnails. Not retried."
   ],
-  "links": [],
+  "links": [
+    {
+      "platform": "tiktok",
+      "kind": "long",
+      "url": "https://www.tiktok.com/@coderedengine/video/7719397619537120534",
+      "state": "in_review"
+    }
+  ],
   "rows": [
     {
       "platform": "tiktok",
@@ -63,147 +70,14 @@
     {
       "platform": "tiktok",
       "kind": "long",
-      "ok": false,
-      "reason": "NO_NEW_ID",
-      "detail": "tiktok: no new video id appeared in 300 s; 1 known id(s) excluded (ledger 2 + snapshot 1); page https://www.tiktok.com/tiktokstudio/content; page said \"Upload MANAGE Home Posts Analytics Comments TOOLS Inspiration Monetization Creator Academy Royalty-free sounds OTHERS Feedback Back to TikTok Views Likes Comments Privacy Posts (Created on) Privacy Views Likes Comments A\"; field",
-      "refused": true,
-      "seconds": 408,
-      "shot": "loop/shots/tiktok-NO_NEW_ID-1-2026-12-15T05-16-03-046Z.png",
-      "pageDump": "loop/shots/tiktok-NO_NEW_ID-1-1797311763092.json",
-      "pageUrl": "https://www.tiktok.com/tiktokstudio/content",
-      "pageText": "Upload MANAGE Home Posts Analytics Comments TOOLS Inspiration Monetization Creator Academy Royalty-free sounds OTHERS Feedback Back to TikTok Views Likes Comments Privacy Posts (Created on) Privacy Views Likes Comments Actions 00:36 Cheetah vs leopard: spots vs rosettes, and those black tear marks. #animals #bigcats #wildlife #nature Dec 14, 8:42 PM Everyone 169 5 0",
-      "fields": [
-        {
-          "tag": "input",
-          "type": "text",
-          "name": "",
-          "id": ":r3m:",
-          "placeholder": "Search for post description",
-          "aria": "",
-          "label": "",
-          "accept": "",
-          "required": false,
-          "checked": false,
-          "disabled": false,
-          "visible": true
-        }
-      ],
-      "buttons": [
-        {
-          "text": "",
-          "type": "submit",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "Upload",
-          "type": "button",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "",
-          "type": "button",
-          "disabled": false,
-          "visible": false
-        },
-        {
-          "text": "Home",
-          "type": "submit",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "Posts",
-          "type": "submit",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "Analytics",
-          "type": "submit",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "Comments",
-          "type": "submit",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "Inspiration",
-          "type": "submit",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "Monetization",
-          "type": "submit",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "Creator Academy",
-          "type": "submit",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "Royalty-free sounds",
-          "type": "submit",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "Feedback",
-          "type": "submit",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "",
-          "type": "submit",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "Posts (Created on)",
-          "type": "submit",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "Views",
-          "type": "submit",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "Likes",
-          "type": "submit",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "Comments",
-          "type": "submit",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "Everyone",
-          "type": "button",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "",
-          "type": "submit",
-          "disabled": false,
-          "visible": true
-        }
-      ]
+      "ok": true,
+      "url": "https://www.tiktok.com/@coderedengine/video/7719397619537120534",
+      "id": "7719397619537120534",
+      "state": "in_review",
+      "seconds": 172,
+      "evidence": "new video id 7719397619537120534 (chosen newest of 1 new id(s) by id time) on the content manager; 1 old id(s) excluded (content manager had 1 id(s) before upload, ledger 2); caption 142/142 chars via full text try 2; Select video pressed, then input 1 took long.mp4 (601926 bytes); drafts cleared 0; account still shows it in review",
+      "attempts": 2,
+      "thumb": null
     }
   ]
 }
