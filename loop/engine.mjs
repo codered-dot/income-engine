@@ -274,7 +274,7 @@ const credits = [
   ...clips.map((c) => `${c.title} — ${c.author} — ${c.licence} — ${c.pageUrl} — ${c.licenceUrl}`),
   "",
   `Fact text: Wikipedia, "${title}". Facts page: ${summary.content_urls?.desktop?.page || "https://en.wikipedia.org/"}`,
-  "Clips were trimmed, cropped to the frame, captioned and colour graded. Voice: Piper. No music.",
+  "Clips were trimmed, cropped to the frame and colour graded. No music.",
   "Licence for this video: CC BY-SA 4.0",
 ].join("\n");
 
@@ -282,7 +282,7 @@ const creditBlock = [
   "",
   "FOOTAGE (every clip, with licence, author and link)",
   ...clips.map((c) => `${c.title} — ${c.author} — ${c.licence} — ${c.pageUrl} — ${c.licenceUrl}`),
-  `Clips trimmed, cropped, captioned and graded. Facts: Wikipedia, "${title}". Voice: Piper. This video is CC BY-SA 4.0.`,
+  `Clips trimmed, cropped and graded. Facts: Wikipedia, "${title}". This video is CC BY-SA 4.0.`,
 ].join("\n");
 
 const lead = leadSentences[0] || extract.slice(0, 240);

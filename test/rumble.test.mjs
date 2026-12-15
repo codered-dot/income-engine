@@ -42,7 +42,7 @@ function episodeFolder() {
       `Coral reef clip — Jane Doe — CC BY 4.0 — ${CLIP} — ${LICENCE_URL}`,
       "",
       'Fact text: Wikipedia, "Coral reef".',
-      "Clips were trimmed, cropped to the frame, captioned and colour graded. Voice: Piper. No music.",
+      "Clips were trimmed, cropped to the frame and colour graded. No music.",
       "Licence for this video: CC BY-SA 4.0",
       "",
     ].join("\n"),
