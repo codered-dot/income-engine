@@ -1,0 +1,209 @@
+{
+  "episode": "test-episode",
+  "at": "2026-12-15T05:16:03.153Z",
+  "dir": "/home/runner/work/_temp/test-episode",
+  "dryRun": false,
+  "files": [
+    {
+      "kind": "short",
+      "name": "short.mp4",
+      "sha256": "62c65525d663f640023d336d9561ded5227b3bc94c361ad2f455948d48de2b7a",
+      "seconds": 6,
+      "bytes": 13657
+    },
+    {
+      "kind": "long",
+      "name": "long.mp4",
+      "sha256": "c91ac7000005d28dfd969bdbce099d588cc143cb59b5e556e5fb35fd0a496ffa",
+      "seconds": 481,
+      "bytes": 601926
+    }
+  ],
+  "thumbnail": null,
+  "titled": {
+    "short": "Publisher test clip",
+    "long": "Publisher test clip"
+  },
+  "gate": {
+    "ok": true,
+    "problems": [],
+    "notes": [
+      "VERIFY_MISSING allowed for this test clip only",
+      "short.mp4 1080x1920 6.0 s",
+      "long.mp4 1080x1920 481.0 s"
+    ],
+    "rules": [
+      "no generated audio: no TTS, no narration, no music, no sound effects",
+      "no caption file, no burned-in subtitles, no title cards, no on-screen words",
+      "the title and the description never claim captions, subtitles, narration, a voice-over or music",
+      "the title is plain ASCII",
+      "the description carries no per-clip view count and no CHAPTERS block",
+      "one Short and one Long, the Long 8 minutes or more",
+      "every video is 1080p or larger",
+      "verify.json says what the renderer did"
+    ]
+  },
+  "warnings": [
+    "SHORT_TITLE HOOK_MISSING: the part after the query is empty or too short",
+    "SHORT_DESCRIPTION has no credit link: every clip and creator must be named",
+    "LONG_TITLE HOOK_MISSING: the part after the query is empty or too short",
+    "LONG_DESCRIPTION has no credit link: every clip and creator must be named",
+    "YOUTUBE_THUMBNAIL_403 (2026-12-15T00:42:00Z): The authenticated user doesn't have permissions to upload and set custom video thumbnails.. The channel needs verification for custom thumbnails. Not retried."
+  ],
+  "links": [],
+  "rows": [
+    {
+      "platform": "tiktok",
+      "kind": "short",
+      "ok": true,
+      "skipped": "ALREADY_PUBLISHED",
+      "url": "https://www.tiktok.com/@coderedengine/video/7719262752207818006",
+      "id": "7719262752207818006"
+    },
+    {
+      "platform": "tiktok",
+      "kind": "long",
+      "ok": false,
+      "reason": "NO_NEW_ID",
+      "detail": "tiktok: no new video id appeared in 300 s; 1 known id(s) excluded (ledger 2 + snapshot 1); page https://www.tiktok.com/tiktokstudio/content; page said \"Upload MANAGE Home Posts Analytics Comments TOOLS Inspiration Monetization Creator Academy Royalty-free sounds OTHERS Feedback Back to TikTok Views Likes Comments Privacy Posts (Created on) Privacy Views Likes Comments A\"; field",
+      "refused": true,
+      "seconds": 408,
+      "shot": "loop/shots/tiktok-NO_NEW_ID-1-2026-12-15T05-16-03-046Z.png",
+      "pageDump": "loop/shots/tiktok-NO_NEW_ID-1-1797311763092.json",
+      "pageUrl": "https://www.tiktok.com/tiktokstudio/content",
+      "pageText": "Upload MANAGE Home Posts Analytics Comments TOOLS Inspiration Monetization Creator Academy Royalty-free sounds OTHERS Feedback Back to TikTok Views Likes Comments Privacy Posts (Created on) Privacy Views Likes Comments Actions 00:36 Cheetah vs leopard: spots vs rosettes, and those black tear marks. #animals #bigcats #wildlife #nature Dec 14, 8:42 PM Everyone 169 5 0",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "",
+          "id": ":r3m:",
+          "placeholder": "Search for post description",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        }
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Upload",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Home",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Posts",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Analytics",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Comments",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Inspiration",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Monetization",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Creator Academy",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Royalty-free sounds",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Feedback",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Posts (Created on)",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Views",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Likes",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Comments",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Everyone",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        }
+      ]
+    }
+  ]
+}
