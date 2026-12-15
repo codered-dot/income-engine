@@ -6,7 +6,7 @@
  * What it does, in order:
  *   1. takes loop/auto.lock, so two runs cannot upload the same file twice;
  *   2. picks a row that failed or stayed pending and is due for its one retry;
- *   3. otherwise picks the newest episode that still has a platform left;
+ *   3. otherwise picks the newest episode that still has work it can do now;
  *   4. otherwise renders the next stream/pools/<day>-<game>.json, when one and
  *      its stream/trends/<day>.json exist;
  *   5. runs loop/broadcast.mjs for all five platforms and both kinds;
@@ -21,9 +21,12 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { basename, join, relative, resolve } from "node:path";
 import { ORDER } from "./browser/index.mjs";
-import { latestEpisode, pickVideos, walk } from "./episode.mjs";
+import { pickVideos, sha256, walk } from "./episode.mjs";
+import { alreadyPublished } from "./ledger-guard.mjs";
 import {
   acquireLock,
+  episodeHasActionableWork,
+  latestReportRows,
   releaseLock,
   retryDecision,
   retryKey,
@@ -82,12 +85,29 @@ function episodeDir(report) {
   return null;
 }
 
+/** The Short and Long hashes of one episode, by kind. */
+async function episodeHashes(dir) {
+  const { short, long } = await pickVideos(await walk(dir));
+  const out = {};
+  for (const file of [short, long].filter(Boolean)) {
+    out[file === short ? "short" : "long"] = sha256(await readFile(file));
+  }
+  return out;
+}
+
 /** The oldest report row that is due for its one retry. */
-async function pickRetryEpisode(reports, retryState, ledger, now) {
+async function pickRetryEpisode(reports, retryState, ledger, now, latestRows) {
+  const hashes = new Map();
   for (const report of reports) {
-    if (!episodeDir(report)) continue;
+    const dir = episodeDir(report);
+    if (!dir) continue;
+    if (!hashes.has(report.episode)) hashes.set(report.episode, await episodeHashes(dir));
+    const byKind = hashes.get(report.episode);
     for (const row of report.rows || []) {
       const key = retryKey(report.episode, row.platform, row.kind);
+      if (latestRows.get(key) !== row) continue;
+      if (!byKind[row.kind]) continue;
+      if (alreadyPublished(ledger, byKind[row.kind], row.platform)) continue;
       const decision = retryDecision({ row, state: retryState.rows?.[key], now, ledger });
       if (decision.action === "retry") {
         return {
@@ -96,6 +116,30 @@ async function pickRetryEpisode(reports, retryState, ledger, now) {
           decision,
         };
       }
+    }
+  }
+  return null;
+}
+
+/** The newest episode that still has work it can do now. */
+async function newestActionableEpisode(ledger, retryState, latestRows, now) {
+  const dir = join(ROOT, "stream/episodes");
+  if (!existsSync(dir)) return null;
+  const names = (await readdir(dir, { withFileTypes: true }))
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort()
+    .reverse();
+  for (const name of names) {
+    const full = join(dir, name);
+    const { short, long } = await pickVideos(await walk(full));
+    if (!short) continue;
+    const videos = [];
+    for (const file of [short, long].filter(Boolean)) {
+      videos.push({ kind: file === short ? "short" : "long", sha256: sha256(await readFile(file)) });
+    }
+    if (episodeHasActionableWork({ episode: name, videos, ledger, retryState, latestRows, platforms: ORDER, now })) {
+      return full;
     }
   }
   return null;
@@ -198,8 +242,11 @@ async function main() {
     let source = episode ? "argument" : "";
     let render = null;
 
+    const reports = await listReports();
+    const latestRows = latestReportRows(reports);
+
     if (!episode) {
-      const retry = await pickRetryEpisode(await listReports(), retryState, ledger, now);
+      const retry = await pickRetryEpisode(reports, retryState, ledger, now, latestRows);
       if (retry) {
         episode = retry.episode;
         source = `retry: ${retry.reason}`;
@@ -207,10 +254,10 @@ async function main() {
     }
 
     if (!episode) {
-      const latest = await latestEpisode(ROOT, ledger, ORDER);
+      const latest = await newestActionableEpisode(ledger, retryState, latestRows, now);
       if (latest) {
         episode = basename(latest);
-        source = "newest unpublished episode";
+        source = "newest actionable episode";
       }
     }
 
