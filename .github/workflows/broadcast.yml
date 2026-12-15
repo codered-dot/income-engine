@@ -6,8 +6,12 @@ name: broadcast
 #
 # The loop runs this from engine.yml, twice a day at a random minute: engine
 # makes the episode, then this publishes it. This workflow is the same command
-# by hand, and the recovery path for one episode that needs a second try. A
-# fixed every-20-minutes upload pattern looks like spam, so that is gone.
+# by hand, and the recovery path for one episode that needs a second try.
+#
+# test_clip builds a throwaway 6 s silent clip in the runner and publishes that
+# instead of an episode, so a platform can be proven without putting a real
+# episode at risk. Nothing is committed from it except the report and the
+# evidence.
 #
 # A missing folder or a missing secret is reported and nothing is uploaded.
 # A platform that refuses keeps its evidence: a screenshot and the page's own
@@ -22,6 +26,10 @@ on:
       platforms:
         description: "all, or a comma list such as rumble,tiktok"
         default: "all"
+      test_clip:
+        description: "publish a throwaway 6 s silent clip instead of an episode"
+        type: boolean
+        default: false
       allow_long_under_8:
         description: "allow a Long under 8 minutes (handover episode only)"
         type: boolean
@@ -77,8 +85,30 @@ jobs:
             fi
           done
 
-      - name: test the browser layer on a local form
-        run: node --test "test/broadcast.test.mjs"
+      - name: make a throwaway test clip
+        id: testclip
+        if: inputs.test_clip
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          DIR="$RUNNER_TEMP/test-episode"
+          mkdir -p "$DIR"
+          ffmpeg -y -loglevel error -f lavfi -i color=c=0x101010:s=1080x1920:d=6 \
+            -f lavfi -i anullsrc=r=48000:cl=stereo -shortest \
+            -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -b:a 96k "$DIR/short.mp4"
+          cat > "$DIR/seo.json" <<'JSON'
+          {
+            "title": "Publisher test clip",
+            "description": "Test clip for the publisher. No footage, no voice-over, no captions, no music. This file is a test and is not an episode.",
+            "tags": ["test"],
+            "query": "publisher test clip",
+            "short": { "title": "Publisher test clip" }
+          }
+          JSON
+          ls -la "$DIR"
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+
+      - name: test the browser layer on local forms
+        run: node --test "test/*.test.mjs"
 
       - name: broadcast the episode
         id: run
@@ -92,12 +122,18 @@ jobs:
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           BROADCAST_SHOTS: ${{ github.workspace }}/loop/shots
           EPISODE: ${{ inputs.episode }}
+          TEST_DIR: ${{ steps.testclip.outputs.dir }}
           PLATFORMS: ${{ inputs.platforms }}
           ALLOW_LONG_UNDER_8: ${{ inputs.allow_long_under_8 }}
         run: |
           set +e
-          ARGS=""
-          if [ -n "$EPISODE" ]; then ARGS="--episode $EPISODE"; else ARGS="--latest"; fi
+          if [ -n "$TEST_DIR" ]; then
+            ARGS="--episode $TEST_DIR"
+          elif [ -n "$EPISODE" ]; then
+            ARGS="--episode $EPISODE"
+          else
+            ARGS="--latest"
+          fi
           if [ -n "$PLATFORMS" ] && [ "$PLATFORMS" != "all" ]; then ARGS="$ARGS --platforms $PLATFORMS"; fi
           if [ "$ALLOW_LONG_UNDER_8" = "true" ]; then ARGS="$ARGS --allow-long-under-8"; fi
           node loop/broadcast.mjs $ARGS
@@ -106,7 +142,7 @@ jobs:
           echo "broadcast exit $CODE"
           exit 0
 
-      - name: put the ten links on the run page
+      - name: put the links on the run page
         if: always()
         run: |
           node -e '
