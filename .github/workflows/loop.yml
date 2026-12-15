@@ -1,8 +1,9 @@
 name: publish loop
 
+# Superseded by auto.yml. This old YouTube-only queue publisher is kept for a
+# manual recovery run only; it no longer has a schedule, so the automatic loop
+# is the one scheduled publisher.
 on:
-  schedule:
-    - cron: "*/20 * * * *"
   workflow_dispatch:
     inputs:
       dry_run:

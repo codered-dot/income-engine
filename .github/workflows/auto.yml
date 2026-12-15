@@ -1,0 +1,155 @@
+name: auto publish loop
+
+# One closed cycle, no hand dispatch:
+#   retry a due row, or take the newest unpublished episode, or render the next
+#   stream pool; then publish the Short and the Long to all five platforms.
+#
+# The lock is loop/auto.lock (O_EXCL, six-hour stale takeover) and the workflow
+# also has a concurrency group. Two runs can never upload the same file twice.
+#
+# Dailymotion takes one file per 24 hours. The other file is PENDING, not failed,
+# and the next window takes it first. YouTube reads loop/youtube-upload-limit.json
+# and skips with a known-limit row until its next allowed time. A real failure is
+# retried once on the next run; two runs is the cap.
+#
+# The first scheduled run after this file reaches main is the switch. A manual
+# run is only for a first proof or a recovery.
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: "episode folder (empty = retry, newest unpublished, or render)"
+        default: ""
+      dry_run:
+        description: "plan only; upload nothing"
+        type: boolean
+        default: false
+      no_render:
+        description: "do not render a pool; publish an existing episode only"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-publish
+  cancel-in-progress: false
+
+jobs:
+  auto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: install the browser
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: run the automatic loop
+        id: run
+        env:
+          RUMBLE_COOKIES: ${{ secrets.RUMBLE_COOKIES }}
+          DAILYMOTION_COOKIES: ${{ secrets.DAILYMOTION_COOKIES }}
+          TIKTOK_COOKIES: ${{ secrets.TIKTOK_COOKIES }}
+          ODYSEE_COOKIES: ${{ secrets.ODYSEE_COOKIES }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          BROADCAST_SHOTS: ${{ github.workspace }}/loop/shots
+          EPISODE: ${{ inputs.episode }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          NO_RENDER: ${{ inputs.no_render }}
+        run: |
+          set +e
+          ARGS=""
+          if [ -n "$EPISODE" ]; then ARGS="$ARGS --episode $EPISODE"; fi
+          if [ "$DRY_RUN" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          if [ "$NO_RENDER" = "true" ]; then ARGS="$ARGS --no-render"; fi
+          node loop/auto.mjs $ARGS
+          CODE=$?
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "auto exit $CODE"
+          exit 0
+
+      - name: put the result on the run page
+        if: always()
+        run: |
+          node -e '
+            const fs = require("fs");
+            const out = process.env.GITHUB_STEP_SUMMARY;
+            const lines = ["## auto publish loop"];
+            const autoPath = "loop/last-auto.json";
+            const broadcastPath = "loop/last-broadcast.json";
+            if (fs.existsSync(autoPath)) {
+              const a = JSON.parse(fs.readFileSync(autoPath, "utf8"));
+              lines.push("");
+              lines.push(`- episode: ${a.episode || "none"}`);
+              lines.push(`- source: ${a.source || "none"}`);
+              lines.push(`- broadcast exit: ${a.broadcastExit ?? "not run"}`);
+              lines.push(`- links: ${(a.links || []).length}`);
+              if (a.render && !a.render.ok) lines.push(`- render: ${a.render.reason} ${a.render.detail || ""}`);
+              if (a.skip && a.skip.length) lines.push(`- retry cap: ${a.skip.join(", ")}`);
+            }
+            if (fs.existsSync(broadcastPath)) {
+              const r = JSON.parse(fs.readFileSync(broadcastPath, "utf8"));
+              lines.push("");
+              lines.push("| platform | kind | state | url |");
+              lines.push("| --- | --- | --- | --- |");
+              for (const row of r.rows || []) {
+                const state = row.ok ? (row.state || row.skipped || "ok") : (row.skipped || row.reason || "failed");
+                lines.push(`| ${row.platform} | ${row.kind} | ${state} | ${row.url || row.detail || ""} |`);
+              }
+              for (const row of (r.rows || []).filter((x) => x.skipped === "PLATFORM_LIMIT")) {
+                lines.push("");
+                lines.push(`- ${row.platform} ${row.kind}: ${row.reason}${row.nextAction ? `; ${row.nextAction}` : ""}`);
+              }
+              for (const row of (r.rows || []).filter((x) => x.skipped === "RETRY_CAP")) {
+                lines.push("");
+                lines.push(`- ${row.platform} ${row.kind}: RETRY_CAP; ${row.nextAction || "needs a person"}`);
+              }
+            }
+            fs.appendFileSync(out, lines.join("\n") + "\n");
+          '
+
+      - name: keep the ledger, the report and the retry state
+        if: always()
+        continue-on-error: true
+        run: |
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/reports \
+            loop/shots loop/youtube-upload-limit.json loop/youtube-thumb-refusal.json 2>/dev/null || true
+          git add loop/last-auto.json loop/retry-state.json footage stream/episodes stream/subjects.json 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "auto: $(date -u +%FT%TZ)"
+          git pull --rebase --autostash origin main || true
+          git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice: the rows stay in the artifact"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: auto-${{ github.run_id }}
+          path: |
+            loop/last-auto.json
+            loop/last-broadcast.json
+            loop/retry-state.json
+            loop/reports
+            loop/shots
+            loop/youtube-upload-limit.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: fail when the loop itself failed
+        if: always() && steps.run.outputs.code != '0' && steps.run.outputs.code != ''
+        run: exit 1
