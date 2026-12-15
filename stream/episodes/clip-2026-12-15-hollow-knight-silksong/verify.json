@@ -1,0 +1,186 @@
+{
+  "slug": "clip-2026-12-15-hollow-knight-silksong",
+  "law": "raw gameplay only; the game's own audio; no narration, no captions, no music, no on-screen text",
+  "short": {
+    "file": "/workspace/chats/d3171896ec8366e58322295d/stream/episodes/clip-2026-12-15-hollow-knight-silksong/clip-2026-12-15-hollow-knight-silksong-short.mp4",
+    "bytes": 31810278,
+    "sha256": "72328867a11a3bb0cdfd4611f68befac5bea1a5d3877d4a37bc736a756532999",
+    "seconds": 39.6,
+    "probe": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "codec": "h264",
+      "profile": "High",
+      "seconds": 39.6,
+      "vBitRate": 6222305,
+      "audioCodec": "aac"
+    },
+    "streams": [
+      {
+        "type": "video",
+        "codec": "h264",
+        "duration": "39.600000"
+      },
+      {
+        "type": "audio",
+        "codec": "aac",
+        "duration": "39.600000"
+      }
+    ],
+    "audio": {
+      "source": "clip",
+      "generated": [],
+      "fingerprint": "24980043922878738ca04b27236608c4b77f21ea04d33bfaaa652f8bba4da822"
+    },
+    "text": {
+      "burned_in": [],
+      "captionFiles": [],
+      "subtitleStreams": 0
+    }
+  },
+  "long": {
+    "file": "/workspace/chats/d3171896ec8366e58322295d/stream/episodes/clip-2026-12-15-hollow-knight-silksong/clip-2026-12-15-hollow-knight-silksong-long.mp4",
+    "bytes": 87356409,
+    "sha256": "9406bdef6b3133d6ab1f4afd5c9cfb2e841175d4d756e5a3eb69653aa413ea84",
+    "seconds": 559.7,
+    "probe": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "codec": "h264",
+      "profile": "High",
+      "seconds": 559.7,
+      "vBitRate": 1117556,
+      "audioCodec": "aac"
+    },
+    "streams": [
+      {
+        "type": "video",
+        "codec": "h264",
+        "duration": "559.700000"
+      },
+      {
+        "type": "audio",
+        "codec": "aac",
+        "duration": "559.680000"
+      }
+    ],
+    "audio": {
+      "source": "clip",
+      "generated": [],
+      "fingerprint": "48c4e5c8279795e40100cc9f665d93cca98a6dae2a0a73f5e495d7e5ece5382c"
+    },
+    "text": {
+      "burned_in": [],
+      "captionFiles": [],
+      "subtitleStreams": 0
+    }
+  },
+  "rules": [
+    {
+      "id": "S1",
+      "name": "short is 1080x1920, h264, aac",
+      "ok": true,
+      "detail": "1080x1920 30fps h264/High audio aac, 0 subtitle stream(s)"
+    },
+    {
+      "id": "S2",
+      "name": "short is 36 to 45 s",
+      "ok": true,
+      "detail": "39.60 s"
+    },
+    {
+      "id": "S3",
+      "name": "short sound is the clip's own track, nothing generated",
+      "ok": true,
+      "detail": "clip track, 0 generated source(s), mixed over: false; audio stream 249800439228… matches the cut"
+    },
+    {
+      "id": "S4",
+      "name": "short has no caption file, no subtitle track and no burned text",
+      "ok": true,
+      "detail": "0 burned-in element(s) declared, 0 caption file(s) in the folder, captions/subtitles none, 0 subtitle stream(s)"
+    },
+    {
+      "id": "S5",
+      "name": "short is a split screen of two clips",
+      "ok": true,
+      "detail": "12 segments, 4 distinct clips, 0 without two different panels"
+    },
+    {
+      "id": "S6",
+      "name": "short was changed: 1.02x, grade, own hash",
+      "ok": true,
+      "detail": "speed 1.02x, grade \"eq=saturation=1.10:contrast=1.05:brightness=0.01\", on-disk sha256 72328867a11a… matches the cut, short and long differ"
+    },
+    {
+      "id": "S7",
+      "name": "short audio runs the length of the picture",
+      "ok": true,
+      "detail": "video 39.60 s, audio 39.60 s, difference 0.00 s"
+    },
+    {
+      "id": "S8",
+      "name": "credits name every clip page and creator",
+      "ok": true,
+      "detail": "32 clips, 0 page(s) missing, 0 creator(s) missing"
+    },
+    {
+      "id": "S9",
+      "name": "two or more clips, each from the last 26 h, none reused",
+      "ok": true,
+      "detail": "32 clips, 0 older than 26 h, 0 ledger duplicates"
+    },
+    {
+      "id": "S10",
+      "name": "seo title, tags and description carry the game, the streamers and every clip",
+      "ok": true,
+      "detail": "title 65 chars, 0 tag(s) missing, 0 clip URL(s) missing from the description"
+    },
+    {
+      "id": "L1",
+      "name": "long is 1920x1080, h264, aac",
+      "ok": true,
+      "detail": "1920x1080 30fps h264/High audio aac, 0 subtitle stream(s)"
+    },
+    {
+      "id": "L2",
+      "name": "long is 9 minutes or more",
+      "ok": true,
+      "detail": "559.70 s (9.33 min)"
+    },
+    {
+      "id": "L3",
+      "name": "long sound is the clip's own track, nothing generated",
+      "ok": true,
+      "detail": "clip track, 0 generated source(s), mixed over: false; audio stream 48c4e5c82797… matches the cut"
+    },
+    {
+      "id": "L4",
+      "name": "long uses three or more clips",
+      "ok": true,
+      "detail": "32 distinct clips, 0 not in the record"
+    },
+    {
+      "id": "L5",
+      "name": "the description carries chapters",
+      "ok": true,
+      "detail": "32 chapter timestamps in the description for 32 chaptered segments"
+    },
+    {
+      "id": "L6",
+      "name": "long has its own hash on disk",
+      "ok": true,
+      "detail": "on-disk sha256 9406bdef6b31… matches the cut, short and long differ"
+    },
+    {
+      "id": "L7",
+      "name": "credits cover every creator in the long",
+      "ok": true,
+      "detail": "24 creators, 0 missing from credits.txt"
+    }
+  ],
+  "ok": true,
+  "at": "2026-12-15T02:18:12.817Z"
+}
