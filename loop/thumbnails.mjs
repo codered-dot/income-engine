@@ -1,0 +1,232 @@
+/**
+ * Real thumbnails for the Short and the Long, and a bright-first-frame proof.
+ *
+ * Why the old thumbnails were black on the platforms:
+ *   1. stream/edit.mjs puts `fade=t=in:st=0:d=0.06` on every segment. The final
+ *      file therefore starts on a black frame (measured mean luma 16.0 at t=0
+ *      vs 71-79 at t>=0.2). Any platform that uses the first frame as its
+ *      poster (TikTok, Rumble, Odysee, Dailymotion default) showed black.
+ *   2. The old one-off thumbnail was taken at 1.2 s from the SHORT only, was
+ *      1280x720 even for the vertical Short, and measured mean luma 35.7 —
+ *      dark, not a real action frame.
+ *   3. YouTube custom thumbnails were refused until the channel was verified.
+ *
+ * This module picks a bright, high-contrast, high-saturation frame from each
+ * delivered video, writes the right shape per kind (1080x1920 Short, 1280x720
+ * Long), copies a platform asset for every platform, and refuses a thumbnail
+ * that is near-uniform black by mean luma proof.
+ */
+import { execFileSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const pickBinary = (envValue, fallback) => process.env[envValue] || (existsSync(fallback) ? fallback : envValue === "FFMPEG" ? "ffmpeg" : "ffprobe");
+export const FFMPEG = () => pickBinary("FFMPEG", "/tmp/bin/ffmpeg");
+export const FFPROBE = () => pickBinary("FFPROBE", "/tmp/bin/ffprobe");
+
+export const MIN_FIRST_FRAME_LUMA = 24;
+export const MIN_THUMB_MEAN_LUMA = 45;
+export const MIN_THUMB_YHIGH = 70;
+export const MIN_THUMB_RANGE = 20;
+
+const run = (bin, args) => {
+  try {
+    return execFileSync(bin, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 });
+  } catch (err) {
+    const detail = String(err?.stderr || err?.message || err).slice(0, 800);
+    throw new Error(`${bin} failed: ${detail}`);
+  }
+};
+
+/** Parse `lavfi.signalstats.*` lines from signalstats metadata. */
+export function parseSignalStats(text) {
+  const out = {};
+  for (const line of String(text || "").split(/\r?\n/)) {
+    const m = line.match(/signalstats\.([A-Z0-9]+)=(-?[\d.]+)/);
+    if (m) out[m[1]] = Number(m[2]);
+  }
+  return {
+    yMin: out.YMIN ?? 0,
+    yLow: out.YLOW ?? 0,
+    yAvg: out.YAVG ?? 0,
+    yHigh: out.YHIGH ?? 0,
+    yMax: out.YMAX ?? 0,
+    satAvg: out.SATAVG ?? 0,
+  };
+}
+
+export function scoreFrame(stats) {
+  const range = stats.yHigh - stats.yLow;
+  const darknessPenalty = stats.yAvg < 35 ? (35 - stats.yAvg) * 2 : 0;
+  return Number((stats.yAvg + 0.25 * range + 0.5 * stats.satAvg - darknessPenalty).toFixed(2));
+}
+
+/** Pick the best measured frame from a list of { at, stats }. Pure, testable. */
+export function chooseBestFrame(samples) {
+  const valid = (samples || []).filter((s) => s && s.stats && Number.isFinite(s.stats.yAvg));
+  if (!valid.length) return null;
+  return [...valid].sort((a, b) => scoreFrame(b.stats) - scoreFrame(a.stats))[0];
+}
+
+export function sampleTimes(kind, seconds) {
+  const total = Number(seconds);
+  if (!Number.isFinite(total) || total <= 1) return [0.7];
+  const maxAt = Math.max(0.7, total - 0.8);
+  const fractions = kind === "short"
+    ? [0.04, 0.12, 0.22, 0.34, 0.46, 0.58, 0.7, 0.82, 0.94]
+    : [0.02, 0.1, 0.2, 0.3, 0.42, 0.54, 0.66, 0.78, 0.9, 0.97];
+  const at = fractions.map((f) => Math.min(maxAt, Math.max(0.7, Number((total * f).toFixed(2)))));
+  return [...new Set(at)];
+}
+
+export function probeSeconds(file) {
+  try {
+    const raw = execFileSync(FFPROBE(), ["-v", "error", "-show_entries", "format=duration", "-of", "json", file], { encoding: "utf8" });
+    return Number(JSON.parse(raw).format?.duration || 0);
+  } catch {
+    return 0;
+  }
+}
+
+/** Measure one frame at a timestamp. `at` null measures an image directly. */
+export function measureFrame(file, at = null) {
+  const args = ["-hide_banner", "-loglevel", "error"];
+  if (at !== null) args.push("-ss", String(at));
+  args.push("-i", file, "-frames:v", "1", "-vf", "signalstats,metadata=print:file=-", "-f", "null", "-");
+  const text = run(FFMPEG(), args);
+  return parseSignalStats(text);
+}
+
+export function validateThumbStats(stats, { minMean = MIN_THUMB_MEAN_LUMA, minHigh = MIN_THUMB_YHIGH, minRange = MIN_THUMB_RANGE } = {}) {
+  const failures = [];
+  if (!stats || !Number.isFinite(stats.yAvg)) return { ok: false, failures: ["no luma measurement"] };
+  const range = Number((stats.yHigh - stats.yLow).toFixed(2));
+  if (stats.yAvg < minMean) failures.push(`mean luma ${stats.yAvg} is below ${minMean} (near-uniform black/dark)`);
+  if (stats.yHigh < minHigh) failures.push(`high luma ${stats.yHigh} is below ${minHigh} (no bright area)`);
+  if (range < minRange) failures.push(`luma range ${range} is below ${minRange} (near-uniform)`);
+  return { ok: failures.length === 0, failures, measured: { meanLuma: stats.yAvg, yLow: stats.yLow, yHigh: stats.yHigh, yMax: stats.yMax, range, satAvg: stats.satAvg } };
+}
+
+/** First frame proof: no video may start on a black frame. */
+export function assertFirstFrameBright(file, label = "video") {
+  const stats = measureFrame(file, 0);
+  const failures = [];
+  if (stats.yAvg < MIN_FIRST_FRAME_LUMA) failures.push(`mean luma ${stats.yAvg} is below ${MIN_FIRST_FRAME_LUMA}`);
+  if (stats.yHigh < 40) failures.push(`high luma ${stats.yHigh} is below 40`);
+  if (failures.length) {
+    throw new Error(`BLACK_FIRST_FRAME ${label}: ${failures.join("; ")} (measured at t=0; platforms that use the first frame would show black)`);
+  }
+  return { ok: true, measured: { meanLuma: stats.yAvg, yLow: stats.yLow, yHigh: stats.yHigh, yMax: stats.yMax, satAvg: stats.satAvg } };
+}
+
+export function dimensionsFor(kind) {
+  return kind === "short" ? { width: 1080, height: 1920 } : { width: 1280, height: 720 };
+}
+
+const PLATFORMS = ["tiktok", "youtube", "rumble", "dailymotion", "odysee"];
+
+/** Generate one bright thumbnail from a video and write platform copies. */
+export function makeThumbnail({ videoPath, kind, outDir, prefix = "" }) {
+  if (!existsSync(videoPath)) throw new Error(`thumbnail source video missing: ${videoPath}`);
+  const seconds = probeSeconds(videoPath);
+  const times = sampleTimes(kind, seconds);
+  const samples = [];
+  for (const at of times) {
+    try {
+      const stats = measureFrame(videoPath, at);
+      samples.push({ at, stats, score: scoreFrame(stats) });
+    } catch {
+      /* a single unreadable timestamp does not stop the scan */
+    }
+  }
+  const best = chooseBestFrame(samples);
+  if (!best) throw new Error(`THUMB_FRAME_NOT_FOUND ${videoPath}: no frame could be measured`);
+  const { width, height } = dimensionsFor(kind);
+  const dir = join(outDir, "thumbs");
+  mkdirSync(dir, { recursive: true });
+  const stem = `${prefix ? `${prefix}-` : ""}${kind}-${width}x${height}`;
+  const outPath = join(dir, `${stem}.jpg`);
+  const filter = `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},eq=contrast=1.22:saturation=1.35:brightness=0.03,unsharp=5:5:0.6:5:5:0.0`;
+  run(FFMPEG(), [
+    "-y", "-hide_banner", "-loglevel", "error", "-ss", String(best.at), "-i", videoPath,
+    "-frames:v", "1", "-vf", filter, "-q:v", "2", outPath,
+  ]);
+  const stats = measureFrame(outPath, null);
+  const check = validateThumbStats(stats);
+  if (!check.ok) {
+    throw new Error(`BLACK_THUMBNAIL ${kind}: ${check.failures.join("; ")} (frame at ${best.at}s, source luma ${best.stats.yAvg})`);
+  }
+  const platformPaths = {};
+  for (const platform of PLATFORMS) {
+    const copy = join(dir, `${platform}-${kind}.jpg`);
+    copyFileSync(outPath, copy);
+    platformPaths[platform] = `thumbs/${platform}-${kind}.jpg`;
+  }
+  return {
+    kind,
+    path: `thumbs/${stem}.jpg`,
+    file: outPath,
+    width,
+    height,
+    source: stripRoot(videoPath, outDir),
+    frame_at: best.at,
+    score: best.score,
+    source_stats: best.stats,
+    stats: check.measured,
+    ok: true,
+    platforms: platformPaths,
+  };
+}
+
+function stripRoot(file, root) {
+  const a = String(file).replace(/\\/g, "/");
+  const b = String(root).replace(/\\/g, "/").replace(/\/+$/, "");
+  return a.startsWith(`${b}/`) ? a.slice(b.length + 1) : a.split("/").pop();
+}
+
+/**
+ * Generate both thumbnails for an episode folder. Returns the block to store in
+ * seo.json. Throws on a black/dark result; nothing near-uniform black is kept.
+ */
+export function generateThumbnails({ episodeDir, shortFile, longFile, prefix = "" }) {
+  const out = {};
+  if (shortFile && existsSync(shortFile)) {
+    out.short = makeThumbnail({ videoPath: shortFile, kind: "short", outDir: episodeDir, prefix });
+  }
+  if (longFile && existsSync(longFile)) {
+    out.long = makeThumbnail({ videoPath: longFile, kind: "long", outDir: episodeDir, prefix });
+  }
+  if (!out.short && !out.long) throw new Error("NO_VIDEO_FOR_THUMBNAIL");
+  const failures = [];
+  for (const [kind, info] of Object.entries(out)) {
+    if (!info?.ok) failures.push(kind);
+  }
+  if (failures.length) throw new Error(`THUMBNAIL_GATE_FAILED ${failures.join(",")}`);
+  return out;
+}
+
+/** Resolve a thumbnail block from seo.json to an absolute path. */
+export function resolveThumbnail(episodeDir, thumbnails, platform, kind) {
+  const entry = thumbnails?.[kind];
+  if (!entry) return null;
+  const rel = entry.platforms?.[platform] || entry.path || (typeof entry === "string" ? entry : null);
+  if (!rel) return null;
+  const full = join(episodeDir, rel);
+  return existsSync(full) ? full : null;
+}
+
+/** Re-measure a thumbnail file and return the blackness gate. */
+export function checkThumbnailFile(file) {
+  if (!file || !existsSync(file)) return { ok: false, failures: ["thumbnail file missing"], measured: null };
+  const stats = measureFrame(file, null);
+  return validateThumbStats(stats);
+}
+
+/** Short summary for logs and reports. */
+export function thumbnailSummary(thumbnails) {
+  if (!thumbnails) return "none";
+  return Object.entries(thumbnails)
+    .filter(([, v]) => v && typeof v === "object")
+    .map(([kind, v]) => `${kind}: ${v.path} ${v.width}x${v.height} meanLuma=${v.stats?.meanLuma} yHigh=${v.stats?.yHigh} frameAt=${v.frame_at}s`)
+    .join("; ");
+}

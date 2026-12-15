@@ -1,0 +1,244 @@
+{
+  "version": 1,
+  "checked_at": "2026-12-15",
+  "purpose": "Per-platform metadata and thumbnail rules for gaming Shorts and Longs. Every limit and trend term below has a dated source URL so the generator is not guessing.",
+  "limits": {
+    "tiktok": {
+      "title": null,
+      "caption": 2200,
+      "hashtags_min": 3,
+      "hashtags_max": 5,
+      "tags_field": false,
+      "language": "en",
+      "start_line": "short",
+      "thumbnail": { "short": [1080, 1920], "long": [1080, 1920] },
+      "notes": "No separate title field. Caption first line is the hook and keyword. Hashtags are written inside the caption and read as content labels. Default cover is the first frame if no cover is set, so the first frame must never be black."
+    },
+    "youtube": {
+      "title": 100,
+      "description": 5000,
+      "tags_chars": 500,
+      "hashtags_shorts": 3,
+      "hashtags_long_min": 3,
+      "hashtags_long_max": 5,
+      "language": "en",
+      "start_line": "full",
+      "thumbnail": { "short": [1080, 1920], "long": [1280, 720] },
+      "notes": "Shorts and Longs use separate titles, descriptions and hashtag sets. Up to 3 hashtags show above the title; more than 60 hashtags on one video makes YouTube ignore all of them. Custom Shorts thumbnails are 9:16 and set through the Data API after processing."
+    },
+    "rumble": {
+      "title": 100,
+      "description": 5000,
+      "tags_max": 10,
+      "hashtags_max": 0,
+      "language": "en",
+      "start_line": "full",
+      "thumbnail": { "short": [1080, 1920], "long": [1280, 720] },
+      "notes": "Plain ASCII title. Hashtags do not help in the Rumble description, so the tag field carries the keywords. Longs use a custom 1280x720 cover; Rumble Shorts uses a random video frame, so every frame must stay real gameplay."
+    },
+    "dailymotion": {
+      "title": 255,
+      "description": 3000,
+      "tags_field": "only when visible (Edge accounts)",
+      "hashtags_min": 0,
+      "hashtags_max": 3,
+      "language": "en",
+      "start_line": "full",
+      "thumbnail": { "short": [1080, 1920], "long": [1280, 720] },
+      "notes": "Hashtags are added in the description field. Standard accounts select a video frame; uploading a custom image is a Premium/Pro feature. Keep hashtags few and relevant."
+    },
+    "odysee": {
+      "title": 100,
+      "description": 5000,
+      "tags_max": 5,
+      "hashtags_max": 0,
+      "language": "en",
+      "start_line": "full",
+      "thumbnail": { "short": [1280, 720], "long": [1280, 720] },
+      "notes": "Videos can hold up to 5 tags and the upload form has a Thumbnail step. Odysee recommends 1280x720; keyword stuffing in the description has no effect, so tags carry the keywords."
+    }
+  },
+  "trends": {
+    "checked_at": "2026-12-15",
+    "sources": [
+      {
+        "name": "Virlo gaming hashtags (TikTok and Instagram, 7 days to 2026-12-13)",
+        "url": "https://virlo.ai/data/hashtags/gaming",
+        "terms": ["gaming", "gta6gameplay", "gamingnews", "gamer", "gamingclips"],
+        "note": "#gaming led with 5,187 videos and 949.6M views in 7 days; Virlo's ready-to-use set is #gaming #gta6gameplay #gamer #gamingclips."
+      },
+      {
+        "name": "Trends MCP TikTok top hashtags, 2026-12-10",
+        "url": "https://www.trendsmcp.ai/trending/tiktok-trending-hashtags-december-10-2026",
+        "terms": ["gta6", "fortnite", "gaming", "roblox"],
+        "note": "On TikTok #gaming ranked #13, #fortnite #10, #roblox #8; only game-relevant terms are used for a given episode."
+      },
+      {
+        "name": "ContentScout YouTube gaming hashtags, 2026",
+        "url": "https://contentscout.co/hashtags/youtube/gaming/",
+        "terms": ["gaming", "gamer", "fortniteclips"],
+        "note": "#gaming averaged 2.2M views across 59 sampled posts; broad term plus game-specific niche tags."
+      },
+      {
+        "name": "Volume gaming formats, measured 2026-12-11",
+        "url": "https://tryvolume.app/working/gaming",
+        "terms": ["payoff first", "first seconds"],
+        "note": "The format working best in gaming this week is 'Flash the payoff in the first seconds' (11 accounts, typically 15x their usual). The clip engine already puts the peak moment first; the poster frame must show that action, not a fade from black."
+      },
+      {
+        "name": "Top gaming hashtags on TikTok weekly (Virlo)",
+        "url": "https://virlo.ai/data/trending-hashtags",
+        "terms": ["gaming", "gta6", "roblox", "fortnite"],
+        "note": "#gaming had 2,804 TikTok videos and 510.4M views in 7 days; game-specific hashtags are matched to the episode's game."
+      }
+    ],
+    "base_sets": {
+      "tiktok": ["gaming", "gamingclips", "gamer"],
+      "youtube_short": ["shorts", "gaming", "gamingclips"],
+      "youtube_long": ["gaming", "gamingclips", "gamer"],
+      "rumble": [],
+      "dailymotion": ["gaming", "gameplay"],
+      "odysee": []
+    },
+    "title_hooks": {
+      "youtube-short": "{game} Clips: {count} Quick Twitch Highlights #{shorts}",
+      "youtube-long": "{game} Highlights: {count} Twitch Clips From Today",
+      "tiktok-short": "{game} clips: {count} fresh Twitch moments today",
+      "tiktok-long": "{game} highlights: {count} Twitch clips from today",
+      "rumble-short": "{game} Clips: {count} Quick Twitch Highlights Today",
+      "rumble-long": "{game} Highlights: {count} Twitch Clips From Today",
+      "dailymotion-short": "{game} Shorts: {count} Twitch Clips From Today",
+      "dailymotion-long": "{game} Highlights: {count} Twitch Clips From Today",
+      "odysee-short": "{game} Clips: {count} Quick Twitch Highlights Today",
+      "odysee-long": "{game} Highlights: {count} Twitch Clips From Today"
+    }
+  },
+  "sources": [
+    {
+      "platform": "youtube",
+      "claim": "Custom Shorts thumbnail: 9:16 recommended, minimum 640 px tall, JPG/PNG; custom thumbnails need a verified account.",
+      "url": "https://support.google.com/youtube/answer/72431",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "platform": "youtube",
+      "claim": "thumbnails.set uploads a custom video thumbnail including YouTube Shorts; call it after processing succeeds.",
+      "url": "https://developers.google.com/youtube/data/reference/rest/v3/thumbnails/set",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "platform": "youtube",
+      "claim": "Titles up to 100 characters; descriptions up to 5,000 characters; Shorts up to 3 minutes and vertical/square.",
+      "url": "https://support.google.com/youtube/answer/10343433",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "platform": "youtube",
+      "claim": "Up to 3 hashtags show above the title; more than 60 hashtags on one video makes YouTube ignore all of them.",
+      "url": "https://support.google.com/youtube/answer/6390658",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "platform": "tiktok",
+      "claim": "Video caption sent by an app: maximum 2,200 UTF-16 units; in-app limit is not published.",
+      "url": "https://developers.tiktok.com/doc/content-posting-api-reference-direct-post",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "platform": "tiktok",
+      "claim": "TikTok Creator Academy advises 2 to 3 relevant hashtags; 3-5 specific tags is the practical range used here.",
+      "url": "https://www.zolyp.com/blog/tiktok-captions-and-hashtags",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "platform": "tiktok",
+      "claim": "TikTok cover is 9:16, recommended 1080x1920; TikTok Studio web offers Cover / Edit cover and Upload cover.",
+      "url": "https://thumbnailpeak.com/blog/tiktok-cover",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "platform": "tiktok",
+      "claim": "TikTok Studio browser upload lists Cover as an upload setting; upload is MP4/WebM, minimum 720x1280.",
+      "url": "https://sekin.in/how-to-add-or-change-a-tiktok-thumbnail-video-cover",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "platform": "dailymotion",
+      "claim": "Thumbnail: 640x360 minimum, 5000x5000 maximum, 5 MB max, JPEG/PNG/GIF; upload own image only for Premium/Pro creators, other users pick a frame.",
+      "url": "https://faq.dailymotion.com/hc/en-us/articles/360011342860-Customize-your-thumbnail",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "platform": "dailymotion",
+      "claim": "Title max 255 characters; description max 3,000 characters; language and thumbnail 16:9/9:16 available; tags only for Edge.",
+      "url": "https://faq.dailymotion.com/hc/en-us/articles/115009096328-Manage-your-video-information-and-details",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "platform": "dailymotion",
+      "claim": "Hashtags are added in the description field during upload and management.",
+      "url": "https://faq.dailymotion.com/hc/en-us/articles/10316200097298-Create-and-manage-hashtags-on-videos",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "platform": "dailymotion",
+      "claim": "Default new-video settings: title max 255, description max 3000.",
+      "url": "https://faq.dailymotion.com/hc/en-us/articles/18379881254930-Manage-preferences-for-your-content-settings",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "platform": "rumble",
+      "claim": "Rumble Studio upload step: enter title and description, choose category, pick a thumbnail, and add tags.",
+      "url": "https://rumble.support/help/upload-and-edit-content",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "platform": "rumble",
+      "claim": "Thumbnail preferred size 1280x720 and must be exactly 16:9 or auto-generated thumbnails take precedence.",
+      "url": "https://rumble.support/en/help/changing-a-thumbnail",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "platform": "rumble",
+      "claim": "Rumble Shorts are vertical/square up to 180 seconds and use a random frame of the video as the thumbnail.",
+      "url": "https://rumble.support/help/upload-shorts",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "platform": "rumble",
+      "claim": "Rumble video title 100 characters, description 5,000 characters, 10 tags per video (third-party spec roundup, last verified 2026-12-08).",
+      "url": "https://allplatforms.io/rumble",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "platform": "odysee",
+      "claim": "Upload editing tab customizes title, description, thumbnail and tags; recommended thumbnail 1280x720 or 1920x1080.",
+      "url": "https://help.odysee.tv/category-uploading/category-fileuploads/settings",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "platform": "odysee",
+      "claim": "Channels and videos can have up to 5 tags.",
+      "url": "https://help.odysee.tv/category-channels/settings",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "platform": "trends",
+      "claim": "Top gaming hashtags in the 7 days to 2026-12-13: #gaming, #gta6gameplay, #gamingnews; ready set #gaming #gta6gameplay #gamer #gamingclips.",
+      "url": "https://virlo.ai/data/hashtags/gaming",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "platform": "trends",
+      "claim": "TikTok top hashtags 2026-12-10 include #gta6, #fortnite, #roblox, #gaming.",
+      "url": "https://www.trendsmcp.ai/trending/tiktok-trending-hashtags-december-10-2026",
+      "checked_at": "2026-12-15"
+    },
+    {
+      "platform": "trends",
+      "claim": "Gaming format working best the week of 2026-12-11: flash the payoff in the first seconds.",
+      "url": "https://tryvolume.app/working/gaming",
+      "checked_at": "2026-12-15"
+    }
+  ]
+}
