@@ -2,13 +2,15 @@
  * TikTok. The file step is the whole problem: the page never left "Select video
  * to upload", so the editor and its caption never existed.
  *
- * The evidence from the last run: the hidden input inside the "Select video"
- * area (accept="video/*") takes the path and the page still shows "Select video
- * to upload". So the page's own "Select video" button is pressed first and the
- * file goes through the chooser it opens; the input is the fallback. The editor
- * wait no longer accepts any contenteditable on the page: it needs the upload
- * screen to be gone, or the editor's own Discard button.
+ * The evidence: the hidden input inside the "Select video" area takes a path
+ * and the page still shows "Select video to upload". So the local file is read
+ * into a buffer and given to the file input that exists after the page's own
+ * "Select video" button is pressed, and then the module waits for the address
+ * to leave /tiktokstudio/upload (up to three minutes). Only then the caption.
+ * The two unfinished drafts are cleared first.
  */
+import { readFile } from "node:fs/promises";
+import { basename } from "node:path";
 import { open, Retry, Stop } from "./session.mjs";
 import { click, dismiss, fieldLine, hasFileInput, readBackUrl, waitDone } from "./forms.mjs";
 
@@ -38,44 +40,49 @@ async function clearDrafts(page) {
   return cleared;
 }
 
-/** The page's own "Select video" button and its chooser, then the hidden input. */
+/** Press the page's own "Select video" button, then give the input a buffer. */
 async function putFile(page, filePath) {
+  const buffer = await readFile(filePath);
+  const name = basename(filePath);
   const button = page.getByRole("button", { name: /^Select video$/i }).first();
+  let pressed = false;
   if ((await button.count().catch(() => 0)) && (await button.isVisible().catch(() => false))) {
-    const waiting = page.waitForEvent("filechooser", { timeout: 15_000 }).catch(() => null);
-    await button.click({ timeout: 8000 }).catch(() => {});
-    const chooser = await waiting;
-    if (chooser) {
-      const took = await chooser.setFiles(filePath).then(() => true).catch(() => false);
-      if (took) return "the chooser behind the Select video button";
-    }
+    // No filechooser listener: Playwright dismisses the dialog, and the input
+    // the page keeps behind the button is the one that takes the buffer.
+    await button.click({ timeout: 10_000 }).catch(() => {});
+    pressed = true;
+    await page.waitForTimeout(1500);
   }
-  const input = page.locator('input[type="file"][accept*="video"]').first();
-  if (await input.count().catch(() => 0)) {
-    const took = await input.setInputFiles(filePath, { timeout: 30_000 }).then(() => true).catch(() => false);
-    if (took) return "the file input inside the Select video area";
+  const inputs = page.locator('input[type="file"]');
+  const count = Math.min(await inputs.count().catch(() => 0), 6);
+  for (let i = 0; i < count; i += 1) {
+    const input = inputs.nth(i);
+    const took = await input
+      .setInputFiles({ name, mimeType: "video/mp4", buffer }, { timeout: 60_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (took) return { how: `${pressed ? "Select video pressed, then " : ""}input ${i + 1} took ${name} (${buffer.length} bytes)`, bytes: buffer.length };
   }
   return null;
 }
 
-/** The editor is there when the upload screen is gone, or Discard is offered. */
+/** The editor is there when the address leaves the upload screen. */
 async function waitEditor(page, timeout) {
-  const deadline = Date.now() + timeout;
+  const left = await page
+    .waitForURL((url) => !/\/tiktokstudio\/upload/i.test(String(url)), { timeout })
+    .then(() => true)
+    .catch(() => false);
+  if (!left) return null;
+  const deadline = Date.now() + 60_000;
   while (Date.now() < deadline) {
-    const uploadScreen = await page.getByText("Select video to upload").count().catch(() => 0);
-    const discard = page.getByRole("button", { name: /^Discard$/i }).first();
-    const hasDiscard = (await discard.count().catch(() => 0)) && (await discard.isVisible().catch(() => false));
-    if (!uploadScreen || hasDiscard) {
-      const boxes = page.locator(EDITOR);
-      const count = Math.min(await boxes.count().catch(() => 0), 12);
-      for (let i = 0; i < count; i += 1) {
-        if (await boxes.nth(i).isVisible().catch(() => false)) return hasDiscard ? "discard button and caption box" : "caption box";
-      }
-      if (hasDiscard) return "discard button";
+    const boxes = page.locator(EDITOR);
+    const count = Math.min(await boxes.count().catch(() => 0), 12);
+    for (let i = 0; i < count; i += 1) {
+      if (await boxes.nth(i).isVisible().catch(() => false)) return `editor at ${page.url()}`;
     }
     await page.waitForTimeout(2000);
   }
-  return null;
+  return `address left the upload screen (${page.url()}) but no caption box appeared`;
 }
 
 async function fillCaption(page, text) {
@@ -107,12 +114,12 @@ export async function upload({ page, video, meta, box }) {
   }
 
   const attached = await putFile(page, video.path);
-  if (!attached) throw new Retry("FILE_INPUT_NOT_FOUND", `tiktok: neither the Select video button nor the input took the file; ${await fieldLine(page)}`);
+  if (!attached) throw new Retry("FILE_INPUT_NOT_FOUND", `tiktok: no file input took the buffer; ${await fieldLine(page)}`);
 
   const editor = await waitEditor(page, 180_000);
   if (!editor) {
-    const body = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 200);
-    throw new Retry("EDITOR_LATE", `tiktok: no editor 180 s after ${attached}; page says: ${body}`);
+    const body = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 240);
+    throw new Retry("EDITOR_LATE", `tiktok: the address stayed on ${page.url()} for 180 s after ${attached.how}; page says: ${body}`);
   }
   await dismiss(page, 2);
   await waitDone(page, { timeout: 10 * 60_000, quiet: 15_000 }).catch(() => {});
@@ -129,7 +136,7 @@ export async function upload({ page, video, meta, box }) {
   if (!posted) throw new Retry("SUBMIT_NOT_FOUND", `tiktok: no publish control; ${await fieldLine(page)}`);
 
   const fromPage = await readBackUrl(page, [VIDEO_URL], { timeout: 45_000 }).catch(() => null);
-  if (fromPage) return { id: fromPage.split("/").pop(), url: fromPage, state: "public", evidence: `the studio page linked ${fromPage} (${attached}; drafts cleared ${drafts})` };
+  if (fromPage) return { id: fromPage.split("/").pop(), url: fromPage, state: "public", evidence: `the studio page linked ${fromPage} (${attached.how}; drafts cleared ${drafts})` };
 
   await open(page, CONTENT, "tiktok content manager");
   await dismiss(page, 2);
@@ -140,6 +147,6 @@ export async function upload({ page, video, meta, box }) {
     id: url.split("/").pop(),
     url,
     state,
-    evidence: `content manager lists ${url}${state === "in_review" ? " (account still shows it in review)" : ""}; ${attached}; drafts cleared ${drafts}`,
+    evidence: `content manager lists ${url}${state === "in_review" ? " (account still shows it in review)" : ""}; ${attached.how}; drafts cleared ${drafts}`,
   };
 }
