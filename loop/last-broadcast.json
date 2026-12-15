@@ -1,6 +1,6 @@
 {
   "episode": "clip-2026-12-15-counter-strike",
-  "at": "2026-12-15T06:25:22.517Z",
+  "at": "2026-12-15T06:49:21.364Z",
   "dir": "/home/runner/work/income-engine/income-engine/stream/episodes/clip-2026-12-15-counter-strike",
   "dryRun": false,
   "files": [
@@ -51,13 +51,14 @@
       "platform": "dailymotion",
       "kind": "short",
       "ok": false,
-      "reason": "FILE_INPUT_NOT_FOUND",
-      "detail": "no file input or drop zone took /home/runner/work/income-engine/income-engine/stream/episodes/clip-2026-12-15-counter-strike/clip-2026-12-15-counter-strike-short.mp4 | page https://www.dailymotion.com/partner/x6vvqeu/media/video | evidence loop/shots/dailymotion-FILE_INPUT_NOT_FOUND-2-1797315731697.json | dialog \"Upload video Create playlist\" | said \"Upload Media Videos Playlis",
-      "seconds": 199,
-      "shot": "loop/shots/dailymotion-FILE_INPUT_NOT_FOUND-2-2026-12-15T06-22-11-637Z.png",
-      "pageDump": "loop/shots/dailymotion-FILE_INPUT_NOT_FOUND-2-1797315731697.json",
+      "reason": "UPLOAD_FAILED",
+      "detail": "dailymotion in publish dialog: modal said \"Videos Add video 1 upload failed. See details You can now choose whether to allow or prevent third parties from using your content for AI training. Manage settings Select all Delete Add to Filters Sort by 0:37 PUBLIC Cheetah vs Leopard: the spots and the tear marks Dec 14, 2026 30 views Previous1Next 36 per page\"; error text \"upload fa",
+      "refused": true,
+      "seconds": 8,
+      "shot": "loop/shots/dailymotion-UPLOAD_FAILED-1-2026-12-15T06-47-25-650Z.png",
+      "pageDump": "loop/shots/dailymotion-UPLOAD_FAILED-1-1797317245708.json",
       "pageUrl": "https://www.dailymotion.com/partner/x6vvqeu/media/video",
-      "pageText": "Upload Media Videos Playlists Analytics Earnings Settings coderedengine Upload video Create playlist Videos Add video 4 uploads failed. See details You can now choose whether to allow or prevent third parties from using your content for AI training. Manage settings Select all Delete Add to Filters Sort by 0:37 PUBLIC Cheetah vs Leopard: the spots and the tear marks Dec 14, 2026 16 views Previous1Next 36 per page",
+      "pageText": "Upload Media Videos Playlists Analytics Earnings Settings coderedengine Videos Add video 1 upload failed. See details You can now choose whether to allow or prevent third parties from using your content for AI training. Manage settings Select all Delete Add to Filters Sort by 0:37 PUBLIC Cheetah vs Leopard: the spots and the tear marks Dec 14, 2026 30 views Previous1Next 36 per page",
       "fields": [
         {
           "tag": "input",
@@ -143,18 +144,6 @@
         },
         {
           "text": "Settings",
-          "type": "button",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "Upload video",
-          "type": "button",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "Create playlist",
           "type": "button",
           "disabled": false,
           "visible": true
@@ -219,13 +208,14 @@
       "platform": "dailymotion",
       "kind": "long",
       "ok": false,
-      "reason": "FILE_INPUT_NOT_FOUND",
-      "detail": "no file input or drop zone took /home/runner/work/income-engine/income-engine/stream/episodes/clip-2026-12-15-counter-strike/clip-2026-12-15-counter-strike-long.mp4 | page https://www.dailymotion.com/partner/x6vvqeu/media/video | evidence loop/shots/dailymotion-FILE_INPUT_NOT_FOUND-2-1797315922490.json | dialog \"Upload video Create playlist\" | said \"Upload Media Videos Playlist",
-      "seconds": 191,
-      "shot": "loop/shots/dailymotion-FILE_INPUT_NOT_FOUND-2-2026-12-15T06-25-22-439Z.png",
-      "pageDump": "loop/shots/dailymotion-FILE_INPUT_NOT_FOUND-2-1797315922490.json",
+      "reason": "UPLOAD_FAILED",
+      "detail": "dailymotion in publish dialog: modal said \"Videos Add video 1 upload failed. See details You can now choose whether to allow or prevent third parties from using your content for AI training. Manage settings Select all Delete Add to Filters Sort by 0:37 PUBLIC Cheetah vs Leopard: the spots and the tear marks Dec 14, 2026 30 views Previous1Next 36 per page\"; error text \"upload fa",
+      "refused": true,
+      "seconds": 6,
+      "shot": "loop/shots/dailymotion-UPLOAD_FAILED-1-2026-12-15T06-47-32-018Z.png",
+      "pageDump": "loop/shots/dailymotion-UPLOAD_FAILED-1-1797317252064.json",
       "pageUrl": "https://www.dailymotion.com/partner/x6vvqeu/media/video",
-      "pageText": "Upload Media Videos Playlists Analytics Earnings Settings coderedengine Upload video Create playlist Videos Add video 4 uploads failed. See details You can now choose whether to allow or prevent third parties from using your content for AI training. Manage settings Select all Delete Add to Filters Sort by 0:37 PUBLIC Cheetah vs Leopard: the spots and the tear marks Dec 14, 2026 16 views Previous1Next 36 per page",
+      "pageText": "Upload Media Videos Playlists Analytics Earnings Settings coderedengine Videos Add video 1 upload failed. See details You can now choose whether to allow or prevent third parties from using your content for AI training. Manage settings Select all Delete Add to Filters Sort by 0:37 PUBLIC Cheetah vs Leopard: the spots and the tear marks Dec 14, 2026 30 views Previous1Next 36 per page",
       "fields": [
         {
           "tag": "input",
@@ -311,18 +301,6 @@
         },
         {
           "text": "Settings",
-          "type": "button",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "Upload video",
-          "type": "button",
-          "disabled": false,
-          "visible": true
-        },
-        {
-          "text": "Create playlist",
           "type": "button",
           "disabled": false,
           "visible": true
@@ -398,9 +376,9 @@
       "ok": false,
       "reason": "FILE_INPUT_NOT_FOUND",
       "detail": "tiktok: no file input took the buffer; file inputs [https://www.tiktok.com/tiktokstudio/upload?from=upload=1]; page https://www.tiktok.com/tiktokstudio/upload?from=upload; page says \"Upload MANAGE Home Posts Analytics Comments TOOLS Inspiration Monetization Creator Academy Royalty-free sounds OTHERS Feedback Back to TikTok Videos Photos Select video to upload Or drag and drop i",
-      "seconds": 125,
-      "shot": "loop/shots/tiktok-FILE_INPUT_NOT_FOUND-2-2026-12-15T06-20-57-154Z.png",
-      "pageDump": "loop/shots/tiktok-FILE_INPUT_NOT_FOUND-2-1797315657229.json",
+      "seconds": 124,
+      "shot": "loop/shots/tiktok-FILE_INPUT_NOT_FOUND-2-2026-12-15T06-49-21-266Z.png",
+      "pageDump": "loop/shots/tiktok-FILE_INPUT_NOT_FOUND-2-1797317361319.json",
       "pageUrl": "https://www.tiktok.com/tiktokstudio/upload?from=upload",
       "pageText": "Upload MANAGE Home Posts Analytics Comments TOOLS Inspiration Monetization Creator Academy Royalty-free sounds OTHERS Feedback Back to TikTok Videos Photos Select video to upload Or drag and drop it here Select video Size and duration Maximum size: 30 GB, video duration: 60 minutes. File formats Recommended: “.mp4”. Other major formats are supported. Video resolutions High-resolution recommended: 1080p, 1440p, 4K. Aspect ratios Recommended: 16:9 for landscape, 9:16 for vertical. Create high quality videos on CapCut Online Automatically shorten your videos and create videos from scripts with AI-powered features. Try now",
       "fields": [
