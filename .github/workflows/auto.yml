@@ -57,7 +57,7 @@ jobs:
 
       - name: install the browser
         run: |
-          npm install --noaudit --no-fund
+          npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
 
       - name: install ffmpeg for thumbnails, first-frame check and render
@@ -69,15 +69,15 @@ jobs:
           RUMBLE_COOKIES: ${{ secrets.RUMBLE_COOKIES }}
           DAILYMOTION_COOKIES: ${{ secrets.DAILYMOTION_COOKIES }}
           TIKTOK_COOKIES: ${{ secrets.TIKTOK_COOKIES }}
-          ODISEE_COOKIES: ${{ secrets.ODYSEE_COOKIES }}
+          ODYSEE_COOKIES: ${{ secrets.ODYSEE_COOKIES }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFFERSH_TOKEN: ${{ secrets.YOUTUBE_REFFERSH_TOKEN }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           BROADCAST_SHOTS: ${{ github.workspace }}/loop/shots
-          FFMPLEG: ffmpeg
+          FFMPEG: ffmpeg
           FFPROBE: ffprobe
           EPISODE: ${{ inputs.episode }}
-          DRI_RUN: ${{ inputs.dry_run }}
+          DRY_RUN: ${{ inputs.dry_run }}
           NO_RENDER: ${{ inputs.no_render }}
         run: |
           set +e
@@ -85,56 +85,80 @@ jobs:
           if [ -n "$EPISODE" ]; then ARGS="$ARGS --episode $EPISODE"; fi
           if [ "$DRY_RUN" = "true" ]; then ARGS="$ARGS --dry-run"; fi
           if [ "$NO_RENDER" = "true" ]; then ARGS="$ARGS --no-render"; fi
-          node loop/auto.mjs $ARG
+          node loop/auto.mjs $ARGS
           CODE=$?
-          echo "code=$CODE" >> "$GITHUB_OUTKUT%QÒUP—ÓÕUUYBˆXÚÈ˜]]È^]	ÓÑH‚ˆ^]‚ˆH˜[YNˆ]H™\Ý[ÛˆH[ˆYÙBˆYŽˆ[Ø^\Ê
-Bˆ[Žˆˆ›ÙHYH	ÂˆÛÛœÝœÈH™\]Z\™J™œÈŠNÂˆÛÛœÝÝ]H›ØÙ\ÜË™[‹‘ÒUP—ÔÕTÔÕSSPT–NÂˆÛÛœÝ[™\ÈHÈˆÈÈ]]ÈX›\ÚÛÜ—NÂˆÛÛœÝ]]Ô]H›ÛÜÛ\ÝX]]ËšœÛÛˆŽÂˆÛÛœÝœ›ØYØ\Ý]H›ÛÜÛ\ÝXœ›ØYØ\ÝšœÛÛˆŽÂˆYˆ
-œË™^\ÝÔÞ[˜Ê]]Ô]
-JHÂˆÛÛœÝHH”ÓÓ‹œ\œÙJœËœ™XYš[TÞ[˜Ê]]Ô]]ŽŠJNÂˆ[™\Ëœ\Ú
-ˆŠNÂˆ[™\Ëœ\Ú
-H\\ÛÙNˆ	ØK™\\ÛÙH››Û™HŸX
-NÂˆ[™\Ëœ\Ú
-HÛÝ\˜ÙNˆ	ØKœÛÝ\˜ÙH››Û™HŸX
-NÂˆ[™\Ëœ\Ú
-Hœ›ØYØ\Ý^]ˆ	ØK˜œ›ØYØ\Ý^]ÏÈ››Ý[ˆŸX
-NÂˆ[™\Ëœ\Ú
-H[šÜÎˆ	ÊK›[šÜÈ×JK›[™ÝX
-NÂˆYˆ
-Kœ™[™\ˆ	‰ˆXKœ™[™\‹›ÚÊH[™\Ëœ\Ú
-H™[™\Žˆ	ØKœ™[™\‹œ™X\ÛÛŸH	ØKœ™[™\‹™]Z[ˆŸX
-NÂˆYˆ
-KœÚÚ\	‰ˆKœÚÚ\›[™Ý
-H[™\Ëœ\Ú
-H™]žHØ\ˆ	ØKœÚÚ\š›Ú[Š‹Š_X
-NÂˆBˆYˆ
-œË™^\ÝÔÞ[˜Êœ›ØYØ\Ý]
-JHÂˆÛÛœÝˆH”ÓÓ‹œ\œÙJœËœ™XYš[TÞ[˜Êœ›ØYØ\Ý]]ŽŠJNÂˆ[™\Ëœ\Ú
-ˆŠNÂˆ[™\Ëœ\Ú
-Ÿ]›Ü›HÚ[™Ý]H\›ŠNÂˆ[™\Ëœ\Ú
-ŸKKHKKHKKHKKHŠNÂˆ›Üˆ
-ÛÛœÝ›ÝÈÙˆ‹œ›ÝÜÈ×JHÂˆÛÛœÝÝ]HH›ÝË›ÚÈÈ
-›ÝËœÝ]H›ÝËœÚÚ\Y›ÚÈŠHˆ
-›ÝËœÚÚ\Y›ÝËœ™X\ÛÛˆ™˜Z[YŠNÂˆ[™\Ëœ\Ú
-	Ü›ÝËœ]›Ü›_H	Ü›ÝËšÚ[™H	ÜÝ]_H	Ü›ÝË\››ÝË™]Z[ˆŸH
-NÂˆBˆ›Üˆ
-ÛÛœÝ›ÝÈÙˆ
-‹œ›ÝÜÈ×JK™š[\Š
-
-HOˆœÚÚ\YOOH”U“Ô“WÓSRUŠJHÂˆ[™\Ëœ\Ú
-ˆŠNÂˆ[™\Ëœ\Ú
-H	Ü›ÝËœ]›Ü›_H	Ü›ÝËšÚ[™Nˆ	Ü›ÝËœ™X\ÛÛŸIÜ›ÝË›™^XÝ[ÛˆÈÈ	Ü›ÝË›™^XÝ[ÛŸXˆˆŸX
-NÂˆBˆ›Üˆ
-ÛÛœÝ›ÝÈÙˆ
-‹œ›ÝÜÈ×JK™š[\Š
-
-HOˆœÚÚ\YOOH”‘U–WÐÐTŠJHÂˆ[™\Ëœ\Ú
-ˆŠNÂˆ[™\Ëœ\Ú
-H	Ü›ÝËœ]›Ü›_H	Ü›ÝËšÚ[™Nˆ‘U’WÐÐTÈ	Ü›ÝË›™^XÝ[Ûˆ›™YYÈH\œÛÛˆŸX
-NÂˆBˆBˆœË˜\[™š[TÞ[˜ÊÝ][™\Ëš›Ú[Š—ˆŠH
-È—ˆŠNÂˆ
-B‚ˆH˜[YNˆÙY\HYÙ\‹H™\Ü[™H™]žHÝ]BˆYŽˆ[Ø^\Ê
-BˆÛÛ[YK[Û‹Y\œ›ÜŽˆYBˆ[ŽˆˆÚ]ÛÛ™šYÈ\Ù\‹›˜[YH˜ÛÙ\™YY[™Ú[™H‚ˆÚ]ÛÛ™šYÈ\Ù\‹™[XZ[™[™Ú[™P\Ù\œË››Ü™\K™Ú]X‹˜ÛÛH‚ˆÚ]YÛÜÛYÙ\‹šœÛÛˆÛÜÜX›\Ú[ÙËšœÛÛ›ÛÜÛ\ÝXœ›ØYØ\ÝšœÛÛˆÛÜÝ\ØY\]Y]YKšœÛÛˆÛÜÜ™\ÜÈˆÛÜÜÚÝÈÛÜÞ[Ý]X™K]\ØY[[Z]šœÛÛˆÛÜÞ[Ý]X™K][X‹\™Y\Ø[šœÛÛˆ‹Ù]‹Û[YBˆÚ]YÛÜÛ\ÝX]]ËšœÛÛˆÛÜÜ™]žK\Ý]KšœÛÛˆ›ÛÝYÙHÝ™X[KÙ\\ÛÙ\ÈÝ™X[KÜÝXš™XÝËšœÛÛˆ‹Ù]‹Û[YBˆÚ]Y™ˆKXØXÚYK\]ZY]Ú]ÛÛ[Z][H˜]]Îˆ	
-]H]H
-ÉQ‰U	JVŠH‚ˆÚ][K\™X˜\ÙHKX]]ÜÝ\ÚÜšYÚ[ˆXZ[ˆYBˆÚ]\ÚÈÛY\LÈÚ][K\™X˜\ÙHKX]]ÜÝ\ÚÜšYÚ[ˆXZ[ˆYNÈÚ]\ÚÈHXÚÈœ\ÚÜÝÚXÙNˆH›ÝÜÈÝ^H[ˆH\Y˜XÝ‚‚ˆH\Ù\ÎˆXÝ[ÛœËÝ\ØYX\Y˜XÝˆYŽˆ[Ø^\Ê
-BˆÚ]‚ˆ˜[YNˆ]]ËIÞÈÚ]X‹œ[—ÚY_Bˆ]ˆˆÛÜÛ\ÝX]]ËšœÛÛ‚ˆÛÜÛ\ÝXœ›ØYØ\ÝšœÛÛ‚ˆÛÜÜ™]žK\Ý]KšœÛÛ‚ˆÛÜÜ™\ÜÂˆÛÜÜÚÝÂˆÛÜÞ[Ý]X™K]\ØY[[Z]šœÛÛ‚ˆÛÜÝ\ØY\]Y]YKšœÛÛ‚ˆY‹[›ËYš[\ËY›Ý[™ˆØ\›‚ˆ™][[Û‹Y^\ÎˆÌ‚ˆH˜[YNˆ˜Z[Ú[ˆHÛÜ]Ù[ˆ˜Z[YˆYŽˆ[Ø^\Ê
-H	‰ˆÝ\Ëœ[‹›Ý]]Ë˜ÛÙHOH	Ì	È	‰ˆÝ\Ëœ[‹›Ý]]Ë˜ÛÙHOH	ÉÂˆ[Žˆ^]B
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "auto exit $CODE"
+          exit 0
+
+      - name: put the result on the run page
+        if: always()
+        run: |
+          node -e '
+            const fs = require("fs");
+            const out = process.env.GITHUB_STEP_SUMMARY;
+            const lines = ["## auto publish loop"];
+            const autoPath = "loop/last-auto.json";
+            const broadcastPath = "loop/last-broadcast.json";
+            if (fs.existsSync(autoPath)) {
+              const a = JSON.parse(fs.readFileSync(autoPath, "utf8"));
+              lines.push("");
+              lines.push(`- episode: ${a.episode || "none"}`);
+              lines.push(`- source: ${a.source || "none"}`);
+              lines.push(`- broadcast exit: ${a.broadcastExit ?? "not run"}`);
+              lines.push(`- links: ${(a.links || []).length}`);
+              if (a.render && !a.render.ok) lines.push(`- render: ${a.render.reason} ${a.render.detail || ""}`);
+              if (a.skip && a.skip.length) lines.push(`- retry cap: ${a.skip.join(", ")}`);
+            }
+            if (fs.existsSync(broadcastPath)) {
+              const r = JSON.parse(fs.readFileSync(broadcastPath, "utf8"));
+              lines.push("");
+              lines.push("| platform | kind | state | url |");
+              lines.push("| --- | --- | --- | --- |");
+              for (const row of r.rows || []) {
+                const state = row.ok ? (row.state || row.skipped || "ok") : (row.skipped || row.reason || "failed");
+                lines.push(`| ${row.platform} | ${row.kind} | ${state} | ${row.url || row.detail || ""} |`);
+              }
+              for (const row of (r.rows || []).filter((x) => x.skipped === "PLATFORM_LIMIT")) {
+                lines.push("");
+                lines.push(`- ${row.platform} ${row.kind}: ${row.reason}${row.nextAction ? `; ${row.nextAction}` : ""}`);
+              }
+              for (const row of (r.rows || []).filter((x) => x.skipped === "RETRY_CAP")) {
+                lines.push("");
+                lines.push(`- ${row.platform} ${row.kind}: RETRY_CAP; ${row.nextAction || "needs a person"}`);
+              }
+            }
+            fs.appendFileSync(out, lines.join("\n") + "\n");
+          '
+
+      - name: keep the ledger, the report and the retry state
+        if: always()
+        continue-on-error: true
+        run: |
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/upload-queue.json loop/reports \
+            loop/shots loop/youtube-upload-limit.json loop/youtube-thumb-refusal.json 2>/dev/null || true
+          git add loop/last-auto.json loop/retry-state.json footage stream/episodes stream/subjects.json 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "auto: $(date -u +%FT%TZ)"
+          git pull --rebase --autostash origin main || true
+          git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice: the rows stay in the artifact"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: auto-${{ github.run_id }}
+          path: |
+            loop/last-auto.json
+            loop/last-broadcast.json
+            loop/retry-state.json
+            loop/reports
+            loop/shots
+            loop/youtube-upload-limit.json
+            loop/upload-queue.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: fail when the loop itself failed
+        if: always() && steps.run.outputs.code != '0' && steps.run.outputs.code != ''
+        run: exit 1
