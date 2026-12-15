@@ -1,16 +1,20 @@
 /**
- * Rumble. No upload token is issued to us, so the only path is the signed-in
- * browser at upload.php.
+ * Rumble. The signed-in browser at upload.php is the only path.
  *
- * The two consent boxes sit at the BOTTOM of the upload form, below the
- * description, not near Submit. They are not visible checkboxes: each is a
- * styled label over a hidden input, so the label text is clicked and the hidden
- * input's own checked state is read back. Submit stays disabled until both are
- * ticked, so the button's disabled attribute is read before and after, and a
- * picture is taken of both states.
+ * What the real page has, read from its own evidence:
+ *   - identity boxes: input#crights ("You have not signed an exclusive
+ *     agreement...") and input#cterms ("Check here if you agree to our terms
+ *     of service."), both hidden under styled labels at the bottom of the form
+ *   - Submit: input#submitForm (type=button, no text), not a button[type=submit]
+ *   - a category is asked for: the visible input[name=primary-category] with the
+ *     real value in the hidden #category_primary
+ *
+ * So the labels are clicked, the hidden inputs are read back with the page's
+ * own checked state, and Submit is checked before and after. A picture is taken
+ * of both states.
  */
 import { open, Retry, Stop, scene } from "./session.mjs";
-import { attach, click, dismiss, fieldLine, fillFirstField, fillText, hasFileInput, readBackUrl, waitDone, waitFileInput } from "./forms.mjs";
+import { attach, dismiss, fieldLine, fillFirstField, fillText, readBackUrl, waitFileInput } from "./forms.mjs";
 
 export const name = "rumble";
 export const transport = "browser";
@@ -18,7 +22,7 @@ export const needs = ["RUMBLE_COOKIES"];
 
 const UPLOAD = "https://rumble.com/upload.php";
 const VIDEO_URL = /https?:\/\/(?:www\.)?rumble\.com\/(?:shorts\/)?v[a-z0-9]{5,}-[a-z0-9-]+\.html/gi;
-const CONSENT_WORDS = /own the rights|i own|rights to|licen[cs]e|exclusive|i agree|terms|copyright|not infringe|my own/i;
+const CONSENT_WORDS = /exclusive agreement|agree to our terms|terms of service|own the rights|i own|licen[cs]e/i;
 
 /** Every checkbox on the page, hidden or not, with the page's own checked state. */
 async function boxes(page) {
@@ -26,74 +30,91 @@ async function boxes(page) {
     .evaluate(() =>
       [...document.querySelectorAll('input[type="checkbox"]')].map((el, index) => {
         const flat = (node) => String(node.innerText || node.textContent || "").trim().replace(/\s+/g, " ");
-        const label =
-          el.labels && el.labels[0]
-            ? flat(el.labels[0])
-            : el.closest("label")
-              ? flat(el.closest("label"))
-              : "";
+        const label = el.labels && el.labels[0] ? flat(el.labels[0]) : el.closest("label") ? flat(el.closest("label")) : "";
         const rect = el.getBoundingClientRect();
-        return {
-          index,
-          id: el.id || "",
-          name: el.name || "",
-          checked: Boolean(el.checked),
-          label: label.slice(0, 140),
-          visible: rect.width > 0 && rect.height > 0,
-        };
+        return { index, id: el.id || "", name: el.name || "", checked: Boolean(el.checked), label: label.slice(0, 140), visible: rect.width > 0 && rect.height > 0 };
       }),
     )
     .catch(() => []);
 }
 
-/** The Submit control, in the shapes Rumble has used. */
+/** The real Submit: input#submitForm first, with its disabled state as the page reports it. */
 async function submitState(page) {
   const candidates = [
-    page.locator('button[type="submit"], input[type="submit"]').first(),
-    page.getByRole("button", { name: /^(upload|publish|submit|save|hochladen|veröffentlichen)$/i }).first(),
-    page.locator("button:has-text('Upload'), button:has-text('Publish')").first(),
+    page.locator("#submitForm"),
+    page.locator("form input[type='submit'], form button[type='submit']"),
+    page.locator("form").getByRole("button", { name: /^(upload|publish|submit|upload video|hochladen)$/i }),
   ];
-  for (const candidate of candidates) {
-    if (!(await candidate.count().catch(() => 0))) continue;
-    const state = await candidate
-      .evaluate((el) => ({
-        text: String(el.innerText || el.value || "").trim().slice(0, 40),
-        disabled: Boolean(el.disabled),
-        aria: el.getAttribute("aria-disabled"),
-      }))
-      .catch(() => null);
-    if (!state) continue;
-    return { locator: candidate, dead: state.disabled || state.aria === "true", ...state };
+  for (const group of candidates) {
+    const count = Math.min(await group.count().catch(() => 0), 6);
+    for (let i = 0; i < count; i += 1) {
+      const candidate = group.nth(i);
+      if (!(await candidate.isVisible().catch(() => false))) continue;
+      const state = await candidate
+        .evaluate((el) => ({
+          id: el.id || "",
+          value: String(el.value || el.innerText || "").trim().slice(0, 30),
+          disabled: Boolean(el.disabled),
+          attr: el.getAttribute("disabled"),
+          aria: el.getAttribute("aria-disabled"),
+          cls: String(el.className || "").slice(0, 80),
+        }))
+        .catch(() => null);
+      if (!state) continue;
+      return { locator: candidate, dead: state.disabled || state.aria === "true" || /disabled/i.test(state.cls), ...state };
+    }
   }
   return null;
 }
 
-/** Click the visible label that belongs to one styled box, then read the page's state. */
-async function tickByLabel(page, info) {
-  const label = info.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").slice(0, 60);
-  const byText = label ? page.locator("label").filter({ hasText: new RegExp(label, "i") }).first() : null;
-  const byFor = info.id ? page.locator(`label[for="${info.id}"]`).first() : null;
+/** Click the visible label, then the input itself, and read the page's own state. */
+async function tickBox(page, info) {
+  const sel = info.id ? `#${info.id}` : null;
+  const read = async () => (sel ? page.locator(sel).evaluate((el) => Boolean(el.checked)).catch(() => null) : null);
   const tries = [];
-  if (byFor) tries.push(byFor);
-  if (byText) tries.push(byText);
-  tries.push(page.locator('input[type="checkbox"]').nth(info.index).locator("xpath=ancestor::label[1]"));
+  if (info.id) tries.push(page.locator(`label[for="${info.id}"]`).first());
+  if (info.label) tries.push(page.locator("label").filter({ hasText: info.label.slice(0, 40).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") }).first());
   for (const target of tries) {
     if (!(await target.count().catch(() => 0))) continue;
     if (!(await target.isVisible().catch(() => false))) continue;
-    await target.scrollIntoViewIfNeeded({ timeout: 5000 }).catch(() => {});
-    await target.click({ timeout: 8000 }).catch(async () => {
-      await target.click({ timeout: 5000, force: true }).catch(() => {});
-    });
-    return "label";
+    await target.scrollIntoViewIfNeeded({ timeout: 4000 }).catch(() => {});
+    await target.click({ timeout: 6000 }).catch(() => {});
+    await page.waitForTimeout(300);
+    if (await read()) return "label";
   }
-  // Last resort: the input itself. force skips the hidden-element check, but the
-  // checked state is still the page's own state, read back below.
-  await page
-    .locator('input[type="checkbox"]')
-    .nth(info.index)
-    .check({ force: true, timeout: 5000 })
-    .catch(() => {});
-  return "input";
+  // The hidden input still has the page's own click handler.
+  if (sel) {
+    await page.locator(sel).evaluate((el) => el.click()).catch(() => {});
+    await page.waitForTimeout(300);
+    if (await read()) return "input";
+    await page.locator(sel).evaluate((el) => (el.parentElement ? el.parentElement.click() : undefined)).catch(() => {});
+    await page.waitForTimeout(300);
+    if (await read()) return "parent";
+  }
+  return "none";
+}
+
+/** Pick a primary category from the page's own list, without leaving upload.php. */
+async function setCategory(page, wanted) {
+  const hidden = page.locator("#category_primary");
+  const shown = page.locator('input[name="primary-category"], input[placeholder*="Primary category"]').first();
+  if (!(await shown.count().catch(() => 0))) return "no category field";
+  await shown.scrollIntoViewIfNeeded({ timeout: 4000 }).catch(() => {});
+  await shown.click({ timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  const options = page.locator("form li, form span, form div, form button").filter({ hasText: new RegExp(`^${wanted}$`, "i") });
+  const count = Math.min(await options.count().catch(() => 0), 12);
+  for (let i = 0; i < count; i += 1) {
+    const option = options.nth(i);
+    if (!(await option.isVisible().catch(() => false))) continue;
+    if (await option.evaluate((el) => Boolean(el.closest("a"))).catch(() => true)) continue;
+    await option.click({ timeout: 4000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    const value = await hidden.inputValue().catch(() => "");
+    if (value) return `category ${value}`;
+  }
+  const typed = await shown.inputValue().catch(() => "");
+  return `category not set (field reads "${typed}")`;
 }
 
 export async function upload({ page, video, meta, box }) {
@@ -104,34 +125,19 @@ export async function upload({ page, video, meta, box }) {
   }
   await attach(page, video.path);
 
-  await fillText(page, ["Title", "Video title", "title"], meta.title).catch(async () => {
-    // The title box can be named only by its own placeholder.
+  await fillText(page, ["Video Title", "Title", "title"], meta.title).catch(async () => {
     await fillFirstField(page, meta.title, { skip: ["tag"] });
   });
-  const description = page.locator('textarea[name="description"], textarea#description, textarea').first();
+  const description = page.locator('textarea#description, textarea[name="description"], textarea').first();
   if (await description.count().catch(() => 0)) {
     await description.fill(String(meta.description || "").slice(0, 5000)).catch(() => {});
   }
   await fillText(page, ["Tags", "tags"], (meta.tags || []).slice(0, 12).join(", ")).catch(() => {});
+  const category = await setCategory(page, meta.rumbleCategory || meta.category || "Gaming");
 
-  // Category: a select, when the page has one.
-  const select = page.locator("select").first();
-  if (await select.count().catch(() => 0)) {
-    const wanted = meta.rumbleCategory || meta.category || "Gaming";
-    await select.selectOption({ label: wanted }).catch(async () => {
-      const options = await select.locator("option").allTextContents().catch(() => []);
-      const near = options.find((text) => new RegExp(wanted, "i").test(text));
-      if (near) await select.selectOption({ label: near }).catch(() => {});
-    });
-  }
-
-  // Non-exclusive licence: the account keeps the rights to the same file.
-  await click(page, ["Non-exclusive", "Nicht exklusiv", "Non exclusive"], { timeout: 5000 });
-  await waitDone(page, { timeout: 12 * 60_000, quiet: 20_000 });
-
-  // The consent boxes are below the description, at the bottom of the form.
+  // The identity boxes are at the bottom of the form, below the description.
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)).catch(() => {});
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(600);
   const before = await scene(page, "rumble-consent-before");
   const submitBefore = await submitState(page);
 
@@ -140,11 +146,7 @@ export async function upload({ page, video, meta, box }) {
     const wanted = list.filter((info) => CONSENT_WORDS.test(info.label));
     const targets = (wanted.length ? wanted : list).filter((info) => !info.checked);
     if (!targets.length) break;
-    for (const info of targets) {
-      await tickByLabel(page, info);
-      await page.waitForTimeout(250);
-    }
-    // Stop as soon as Submit itself is alive: that is the page saying yes.
+    for (const info of targets) await tickBox(page, info);
     const now = await submitState(page);
     if (now && !now.dead) break;
   }
@@ -152,27 +154,33 @@ export async function upload({ page, video, meta, box }) {
   const after = await scene(page, "rumble-consent-after");
   const submitAfter = await submitState(page);
   const list = await boxes(page);
-  const ticked = list.filter((info) => info.checked);
-  const unticked = list.filter((info) => !info.checked);
-  const marked = `consent: ${ticked.length}/${list.length} checked; Submit disabled ${submitBefore ? submitBefore.dead : "?"} -> ${submitAfter ? submitAfter.dead : "?"}; shots ${before.shot} ${after.shot}`;
+  const ticked = list.filter((info) => info.checked).map((info) => info.id || info.label.slice(0, 20));
+  const marked = `consent checked [${ticked.join(", ")}] of ${list.length}; Submit#${submitAfter ? submitAfter.id || "?" : "none"} disabled ${submitBefore ? submitBefore.dead : "?"} -> ${submitAfter ? submitAfter.dead : "?"}; ${category}; shots ${before.shot} ${after.shot}`;
 
-  if (!submitAfter) throw new Retry("SUBMIT_NOT_FOUND", `no Submit control; ${marked}`);
+  if (!submitAfter) throw new Retry("SUBMIT_NOT_FOUND", `no Submit control; ${marked}; ${await fieldLine(page)}`);
   if (submitAfter.dead) {
     throw new Retry(
       "CONSENT_BOXES",
-      `Submit still disabled; ${marked}; boxes ${JSON.stringify(list.map((info) => ({ label: info.label.slice(0, 50), checked: info.checked, visible: info.visible })))}; unticked ${unticked.length}; ${await fieldLine(page)}`,
+      `Submit still disabled; ${marked}; boxes ${JSON.stringify(list.map((info) => ({ id: info.id, checked: info.checked, label: info.label.slice(0, 40) })))}`,
     );
   }
 
-  // Submit is only pressed once. The flag tells withPlatform not to try again.
+  // Submit is pressed once. The flag tells withPlatform not to press it again.
   box.submitted = true;
   await submitAfter.locator.click({ timeout: 30_000 }).catch(async () => {
-    await submitAfter.locator.click({ force: true, timeout: 10_000 });
+    await submitAfter.locator.click({ force: true, timeout: 10_000 }).catch(() => {});
   });
 
-  await page.waitForLoadState("domcontentloaded", { timeout: 60_000 }).catch(() => {});
-  const url = await readBackUrl(page, [VIDEO_URL], { timeout: 6 * 60_000 });
-
+  // A live submit leaves upload.php; a rejected one keeps the form and says why.
+  const left = await page
+    .waitForURL((url) => !/\/upload\.php/i.test(String(url)), { timeout: 120_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!left) {
+    const body = await page.locator("body").innerText().catch(() => "");
+    throw new Stop("SUBMIT_REFUSED", `upload.php kept the form after Submit: ${String(body).replace(/\s+/g, " ").slice(0, 300)} | ${marked}`);
+  }
+  const url = await readBackUrl(page, [VIDEO_URL], { timeout: 5 * 60_000 });
   return {
     id: (url.match(/v[a-z0-9]{5,}/i) || [""])[0],
     url,
