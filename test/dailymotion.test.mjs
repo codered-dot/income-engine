@@ -1,13 +1,14 @@
 /**
  * Dailymotion, end to end, against a local fixture.
  *
- * The real partner area lives at /partner/<id>/media/video and carries a
- * "Video hinzufügen" button; /partner/<id>/upload answers 404. This test puts
- * that shape on a local server: a media page with one junk draft named "short"
- * and a delete menu, the "Video hinzufügen" button, an upload form with a
- * hidden file input and a Save button that really submits, and a video page at
- * the end. The module must remove the draft, walk the form and return the video
- * address.
+ * The real partner area lives at /partner/<id>/media/video and carries an
+ * "Add video" button; /partner/<id>/upload answers 404. This test puts that
+ * shape on a local server: a media page with two DRAFT rows named "short", one
+ * PUBLIC row, a "Select all" checkbox that would tick all three, per-row
+ * checkboxes, a toolbar Delete with a confirm dialog, the "Add video" button,
+ * an upload form with a hidden file input and a Save button that really
+ * submits, and a video page at the end. The module must remove ONLY the two
+ * drafts, walk the form and return the video address.
  *
  * Run with PW_NO_BROWSER=1 on a machine without the Chromium system libraries.
  */
@@ -21,14 +22,28 @@ import { createServer } from "node:http";
 const MEDIA_PAGE = `<!doctype html><html><body>
 <h1>Media</h1>
 <table>
-  <tr id="draft"><td>short</td><td>0:27</td><td><button aria-label="More options" id="more">...</button></td></tr>
-  <tr><td>Cheetah vs Leopard</td><td>4:12</td><td></td></tr>
+  <tr><td><input type="checkbox" id="selectall" /></td><td>Select all</td><td><button id="toolbar-delete" disabled>Delete</button></td></tr>
+  <tr id="draft1" class="row"><td><input type="checkbox" class="rowbox" data-id="draft1" /></td><td>DRAFT / PRIVATE</td><td>short</td><td>0:27</td><td><button aria-label="More options">...</button></td></tr>
+  <tr id="draft2" class="row"><td><input type="checkbox" class="rowbox" data-id="draft2" /></td><td>DRAFT / PRIVATE</td><td>short</td><td>0:27</td><td><button aria-label="More options">...</button></td></tr>
+  <tr id="public" class="row"><td><input type="checkbox" class="rowbox" data-id="public" /></td><td>PUBLIC</td><td>Cheetah vs Leopard</td><td>0:37</td><td></td></tr>
 </table>
-<div id="menu" style="display:none"><button id="del">Löschen</button></div>
-<button id="add">Video hinzufügen</button>
+<div id="confirm" role="dialog" style="display:none"><p>Delete selected videos?</p><button id="cancel">Cancel</button><button id="confirm-delete">Delete</button></div>
+<button id="add">Add video</button>
 <script>
-  document.getElementById('more').onclick = () => { document.getElementById('menu').style.display = 'block'; };
-  document.getElementById('del').onclick = () => { fetch('/delete', { method: 'POST' }).then(() => document.getElementById('draft').remove()); };
+  const boxes = [...document.querySelectorAll('.rowbox')];
+  const del = document.getElementById('toolbar-delete');
+  const sync = () => { del.disabled = !boxes.some(b => b.checked); };
+  boxes.forEach(b => b.onchange = sync);
+  document.getElementById('selectall').onchange = (e) => { boxes.forEach(b => { b.checked = e.target.checked; }); sync(); };
+  del.onclick = () => { document.getElementById('confirm').style.display = 'block'; };
+  document.getElementById('cancel').onclick = () => { document.getElementById('confirm').style.display = 'none'; };
+  document.getElementById('confirm-delete').onclick = () => {
+    const ids = boxes.filter(b => b.checked).map(b => b.dataset.id);
+    fetch('/delete', { method: 'POST', body: JSON.stringify(ids) }).then(() => {
+      boxes.filter(b => b.checked).forEach(b => b.closest('tr').remove());
+      document.getElementById('confirm').style.display = 'none';
+    });
+  };
   document.getElementById('add').onclick = () => { location.href = '/partner/x6vvqeu/media/video/upload'; };
 </script>
 </body></html>`;
@@ -47,6 +62,7 @@ const UPLOAD_PAGE = `<!doctype html><html><body>
 let server;
 let base;
 const posts = [];
+const deleted = [];
 
 before(async () => {
   server = createServer((req, res) => {
@@ -68,8 +84,14 @@ before(async () => {
     const chunks = [];
     req.on("data", (chunk) => chunks.push(chunk));
     req.on("end", () => {
-      posts.push({ url: req.url, bytes: Buffer.concat(chunks).length });
+      const body = Buffer.concat(chunks);
+      posts.push({ url: req.url, bytes: body.length });
       if (req.url === "/delete") {
+        try {
+          for (const id of JSON.parse(body.toString("utf8") || "[]")) deleted.push(id);
+        } catch {
+          /* ignore malformed fixture payload */
+        }
         res.writeHead(200, { "content-type": "application/json" });
         res.end("{}");
         return;
@@ -84,7 +106,7 @@ before(async () => {
 
 after(() => server.close());
 
-test("dailymotion removes the draft, walks the media page and returns the video address", { skip: process.env.PW_NO_BROWSER === "1" && "no browser on this machine", timeout: 240_000 }, async () => {
+test("dailymotion removes only the DRAFT rows, walks the media page and returns the video address", { skip: process.env.PW_NO_BROWSER === "1" && "no browser on this machine", timeout: 240_000 }, async () => {
   process.env.DAILYMOTION_COOKIES = JSON.stringify([
     { name: "sid", value: "test", domain: "127.0.0.1", path: "/", expires: -1, httpOnly: true, secure: false, sameSite: "Lax" },
   ]);
@@ -104,7 +126,8 @@ test("dailymotion removes the draft, walks the media page and returns the video 
 
   assert.equal(out.ok, true);
   assert.match(out.url, /\/video\/abc123testclip$/);
-  assert.ok(posts.some((post) => post.url === "/delete"), "the junk draft was deleted");
+  assert.deepEqual(deleted.sort(), ["draft1", "draft2"], "only the two DRAFT rows were deleted, never the PUBLIC row");
+  assert.ok(!deleted.includes("public"), "the published video was not deleted");
   const saved = posts.find((post) => post.url === "/save");
   assert.ok(saved, "the form was submitted once");
   assert.ok(saved.bytes > 8000, `the file bytes reached the form: got ${saved.bytes}`);
