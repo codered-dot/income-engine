@@ -1,0 +1,238 @@
+{
+  "day": "2026-12-15",
+  "checked_at": "2026-12-15T09:56:20.995Z",
+  "source": "stream/trends/queue.json",
+  "queue_position": 1,
+  "readers": {
+    "twitch": {
+      "url": "https://www.twitch.tv/directory",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "how": "public web client id, no key, no login"
+    },
+    "steam": {
+      "url": "https://store.steampowered.com/charts/mostplayed",
+      "endpoint": "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/",
+      "how": "keyless chart endpoint"
+    },
+    "youtube": {
+      "url": "https://www.youtube.com/results?search_query=World%20of%20Warcraft%20clips&hl=en&gl=US",
+      "ok": false,
+      "note": "no ytInitialData on the page"
+    },
+    "tiktok": {
+      "url": "https://www.tiktok.com/search?q=Grand%20Theft%20Auto%20V",
+      "ok": false,
+      "note": "login wall: the page asks for a login and carries no item list"
+    },
+    "instagram": {
+      "url": "https://www.instagram.com/explore/tags/grandtheftautov/",
+      "ok": false,
+      "note": "login wall: the page asks for a login and carries no media"
+    }
+  },
+  "top": [
+    {
+      "id": "1702520304",
+      "name": "Path of Exile 2",
+      "viewers": 79190,
+      "steam": {
+        "rank": 4,
+        "last_week_rank": 87,
+        "peak": 589935,
+        "jump": 83,
+        "appid": 2694490
+      },
+      "score": 0.7591,
+      "why": [
+        "new render after the publisher refused clip-2026-12-15-path-of-exile-2; do not publish that folder",
+        "79,190 viewers on Twitch now (read 2026-12-15T09:56:20.995Z)",
+        "98 downloadable 1080p Twitch clips in the last 24 h, 560.2 s of Long footage",
+        "Steam rank 4 this week (87 last week), peak 589,935",
+        "YouTube: 18 results, 7,774,820 views in total, 2 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "516575",
+      "name": "VALORANT",
+      "viewers": 21541,
+      "steam": null,
+      "score": 0.5603,
+      "why": [
+        "21,541 viewers on Twitch now (read 2026-12-15T09:56:20.995Z)",
+        "91 downloadable 1080p Twitch clips in the last 24 h, 565.4 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 20 results, 5,738,724 views in total, 1 posted in the last 24 h",
+        "Riot: live patch 8",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "29595",
+      "name": "Dota 2",
+      "viewers": 39119,
+      "steam": {
+        "rank": 2,
+        "last_week_rank": 2,
+        "peak": 840802,
+        "jump": 0,
+        "appid": 570
+      },
+      "score": 0.6334,
+      "why": [
+        "39,119 viewers on Twitch now (read 2026-12-15T09:56:20.995Z)",
+        "96 downloadable 1080p Twitch clips in the last 24 h, 559.6 s of Long footage",
+        "Steam rank 2 this week (2 last week), peak 840,802",
+        "YouTube: 13 results, 5,133,212 views in total, 0 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "1867279146",
+      "name": "Grand Theft Auto VI",
+      "viewers": 39287,
+      "steam": null,
+      "score": 0.5563,
+      "why": [
+        "39,287 viewers on Twitch now (read 2026-12-15T09:56:20.995Z)",
+        "97 downloadable 1080p Twitch clips in the last 24 h, 555.2 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 20 results, 64,223,395 views in total, 1 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "493057",
+      "name": "PUBG: BATTLEGROUNDS",
+      "viewers": 11204,
+      "steam": {
+        "rank": 3,
+        "last_week_rank": 3,
+        "peak": 857456,
+        "jump": 0,
+        "appid": 578080
+      },
+      "score": 0.6093,
+      "why": [
+        "11,204 viewers on Twitch now (read 2026-12-15T09:56:20.995Z)",
+        "94 downloadable 1080p Twitch clips in the last 24 h, 559.6 s of Long footage",
+        "Steam rank 3 this week (3 last week), peak 857,456",
+        "YouTube: 18 results, 21,418,967 views in total, 1 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    }
+  ],
+  "pick": {
+    "id": "1702520304",
+    "name": "Path of Exile 2",
+    "viewers": 79190,
+    "steam": {
+      "rank": 4,
+      "last_week_rank": 87,
+      "peak": 589935,
+      "jump": 83,
+      "appid": 2694490
+    },
+    "score": 0.7591,
+    "why": [
+      "new render after the publisher refused clip-2026-12-15-path-of-exile-2; do not publish that folder",
+      "79,190 viewers on Twitch now (read 2026-12-15T09:56:20.995Z)",
+      "98 downloadable 1080p Twitch clips in the last 24 h, 560.2 s of Long footage",
+      "Steam rank 4 this week (87 last week), peak 589,935",
+      "YouTube: 18 results, 7,774,820 views in total, 2 posted in the last 24 h",
+      "Hacker News: no matching story in the last 24 h",
+      "TikTok blocked: login wall: the page asks for a login and carries no item list",
+      "Instagram blocked: login wall: the page asks for a login and carries no media"
+    ],
+    "evidence": [
+      {
+        "source": "twitch",
+        "number": "79,190 viewers now",
+        "url": "https://www.twitch.tv/directory",
+        "endpoint": "https://gql.twitch.tv/gql",
+        "checked_at": "2026-12-15T09:56:20.995Z"
+      },
+      {
+        "source": "twitch_clips",
+        "number": "98 downloadable 1080p clips in the last 24 h; top clips carry 560.2 s",
+        "url": "https://www.twitch.tv/directory/category/path-of-exile-2",
+        "endpoint": "https://gql.twitch.tv/gql",
+        "checked_at": "2026-12-15T09:56:20.995Z"
+      },
+      {
+        "source": "steam",
+        "number": "rank 4 this week (87 last week), peak 589935",
+        "url": "https://store.steampowered.com/charts/mostplayed",
+        "endpoint": "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/",
+        "checked_at": "2026-12-15T09:56:20.995Z"
+      },
+      {
+        "source": "youtube",
+        "number": "18 results, 7774820 total views, 2 posted in the last 24 h",
+        "url": "https://www.youtube.com/results?search_query=Path%20of%20Exile%202%20clips&hl=en&gl=US",
+        "checked_at": "2026-12-15T09:56:20.995Z"
+      }
+    ],
+    "source_mix": [
+      "steam",
+      "twitch",
+      "youtube"
+    ]
+  },
+  "evidence": [
+    {
+      "source": "twitch",
+      "number": "79,190 viewers now",
+      "url": "https://www.twitch.tv/directory",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "checked_at": "2026-12-15T09:56:20.995Z"
+    },
+    {
+      "source": "twitch_clips",
+      "number": "98 downloadable 1080p clips in the last 24 h; top clips carry 560.2 s",
+      "url": "https://www.twitch.tv/directory/category/path-of-exile-2",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "checked_at": "2026-12-15T09:56:20.995Z"
+    },
+    {
+      "source": "steam",
+      "number": "rank 4 this week (87 last week), peak 589935",
+      "url": "https://store.steampowered.com/charts/mostplayed",
+      "endpoint": "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/",
+      "checked_at": "2026-12-15T09:56:20.995Z"
+    },
+    {
+      "source": "youtube",
+      "number": "18 results, 7774820 total views, 2 posted in the last 24 h",
+      "url": "https://www.youtube.com/results?search_query=Path%20of%20Exile%202%20clips&hl=en&gl=US",
+      "checked_at": "2026-12-15T09:56:20.995Z"
+    }
+  ],
+  "blocked_sources": [
+    {
+      "source": "tiktok",
+      "url": "https://www.tiktok.com/search?q=Grand%20Theft%20Auto%20V",
+      "reason": "login wall: the page asks for a login and carries no item list"
+    },
+    {
+      "source": "instagram",
+      "url": "https://www.instagram.com/explore/tags/grandtheftautov/",
+      "reason": "login wall: the page asks for a login and carries no media"
+    },
+    {
+      "source": "youtube",
+      "url": "https://www.youtube.com/results?search_query=World%20of%20Warcraft%20clips&hl=en&gl=US",
+      "reason": "no ytInitialData on the page"
+    }
+  ]
+}
