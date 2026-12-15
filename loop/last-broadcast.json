@@ -1,44 +1,41 @@
 {
-  "episode": "2026-12-15-hot-spring",
-  "at": "2026-12-15T00:22:23.738Z",
-  "dir": "/home/runner/work/_temp/engine/episode/2026-12-15-hot-spring",
+  "episode": "clip-2026-12-15-path-of-exile-2",
+  "at": "2026-12-15T00:42:02.505Z",
+  "dir": "/home/runner/work/income-engine/income-engine/stream/episodes/clip-2026-12-15-path-of-exile-2",
   "dryRun": false,
   "files": [
     {
       "kind": "short",
-      "name": "short.mp4",
-      "sha256": "6f4fdbdba368107644ed65d2573b3dde719176aab2f7f35a5c928604aaf326bc",
-      "seconds": 27.27,
-      "bytes": 21634710
+      "name": "clip-2026-12-15-path-of-exile-2-short.mp4",
+      "sha256": "0268edf0fc0dc8dc184905d2c1c3d235a1ba58203f501af3a621f9ee15c57547",
+      "seconds": 39.6,
+      "bytes": 77709677
     },
     {
       "kind": "long",
-      "name": "long.mp4",
-      "sha256": "9015e9eb12b890c09a345fb63ecfa59634fa7bee5074725b401f042c97d29201",
-      "seconds": 238.8,
-      "bytes": 257797091
+      "name": "clip-2026-12-15-path-of-exile-2-long.mp4",
+      "sha256": "0f4409334c0979e9097aceabfb7be3ce8aa7c11e13837fa25bf00340a3f49474",
+      "seconds": 563.33,
+      "bytes": 91710350
     }
   ],
-  "thumbnail": null,
+  "thumbnail": "thumb-1280x720.jpg",
   "titled": {
-    "short": "2026-12-15-hot-spring #Shorts",
-    "long": "2026-12-15-hot-spring"
+    "short": "Path of Exile 2: 30 clips everyone watched today | らいじん #Shorts",
+    "long": "Path of Exile 2: 30 clips everyone watched today | らいじん"
   },
-  "warnings": [
-    "SHORT_DESCRIPTION has no credit link: every clip and creator must be named",
-    "LONG_DESCRIPTION has no credit link: every clip and creator must be named"
-  ],
+  "warnings": [],
   "links": [
     {
       "platform": "youtube",
       "kind": "short",
-      "url": "https://www.youtube.com/watch?v=-n2SgfiWPwg",
+      "url": "https://www.youtube.com/watch?v=9WFweKopOTM",
       "state": "public"
     },
     {
-      "platform": "tiktok",
-      "kind": "short",
-      "url": "https://www.tiktok.com/@coderedengine/video/7719262752207818006",
+      "platform": "youtube",
+      "kind": "long",
+      "url": "https://www.youtube.com/watch?v=hYsyPyQ2cFo",
       "state": "public"
     }
   ],
@@ -47,21 +44,33 @@
       "platform": "youtube",
       "kind": "short",
       "ok": true,
-      "url": "https://www.youtube.com/watch?v=-n2SgfiWPwg",
-      "id": "-n2SgfiWPwg",
+      "url": "https://www.youtube.com/watch?v=9WFweKopOTM",
+      "id": "9WFweKopOTM",
       "state": "public",
-      "seconds": 2,
-      "evidence": "videos.insert returned -n2SgfiWPwg",
+      "seconds": 4,
+      "evidence": "videos.insert returned 9WFweKopOTM",
       "attempts": 1,
       "thumb": {
-        "state": "none"
+        "state": "refused",
+        "status": 403,
+        "detail": "{\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n        \"domain\": \"you"
       }
     },
     {
       "platform": "youtube",
       "kind": "long",
-      "ok": false,
-      "skipped": "LONG_UNDER_8_MIN 238.8 s: the Long must be 8 minutes or more"
+      "ok": true,
+      "url": "https://www.youtube.com/watch?v=hYsyPyQ2cFo",
+      "id": "hYsyPyQ2cFo",
+      "state": "public",
+      "seconds": 7,
+      "evidence": "videos.insert returned hYsyPyQ2cFo",
+      "attempts": 1,
+      "thumb": {
+        "state": "refused",
+        "status": 403,
+        "detail": "{\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n    \"errors\": [\n      {\n        \"message\": \"The authenticated user doesn't have permissions to upload and set custom video thumbnails.\",\n        \"domain\": \"you"
+      }
     },
     {
       "platform": "rumble",
@@ -69,46 +78,47 @@
       "ok": false,
       "reason": "CONSENT_BOXES",
       "detail": "only 0 consent boxes could be ticked; Submit stays dead without both",
-      "seconds": 52
+      "seconds": 53
     },
     {
       "platform": "rumble",
       "kind": "long",
       "ok": false,
-      "skipped": "LONG_UNDER_8_MIN 238.8 s: the Long must be 8 minutes or more"
+      "reason": "CONSENT_BOXES",
+      "detail": "only 0 consent boxes could be ticked; Submit stays dead without both",
+      "seconds": 52
     },
     {
       "platform": "dailymotion",
       "kind": "short",
       "ok": false,
-      "reason": "URL_NOT_SHOWN",
-      "detail": "no address after 300 s: Upload Media Videos Playlists Analytics Earnings Settings coderedengine Videos Add video You can now choose whether to allow or prevent third parties from using your content for AI training. Manage se",
-      "refused": true,
-      "seconds": 461
+      "reason": "CONTROL_NOT_FOUND",
+      "detail": "dailymotion: no add-video control",
+      "seconds": 28
     },
     {
       "platform": "dailymotion",
       "kind": "long",
       "ok": false,
-      "skipped": "LONG_UNDER_8_MIN 238.8 s: the Long must be 8 minutes or more"
+      "reason": "CONTROL_NOT_FOUND",
+      "detail": "dailymotion: no add-video control",
+      "seconds": 26
     },
     {
       "platform": "tiktok",
       "kind": "short",
-      "ok": true,
-      "url": "https://www.tiktok.com/@coderedengine/video/7719262752207818006",
-      "id": "7719262752207818006",
-      "state": "public",
-      "seconds": 107,
-      "evidence": "content manager lists https://www.tiktok.com/@coderedengine/video/7719262752207818006",
-      "attempts": 1,
-      "thumb": null
+      "ok": false,
+      "reason": "FILE_INPUT_NOT_FOUND",
+      "detail": "no file input took /home/runner/work/income-engine/income-engine/stream/episodes/clip-2026-12-15-path-of-exile-2/clip-2026-12-15-path-of-exile-2-short.mp4",
+      "seconds": 96
     },
     {
       "platform": "tiktok",
       "kind": "long",
       "ok": false,
-      "skipped": "LONG_UNDER_8_MIN 238.8 s: the Long must be 8 minutes or more"
+      "reason": "FILE_INPUT_NOT_FOUND",
+      "detail": "no file input took /home/runner/work/income-engine/income-engine/stream/episodes/clip-2026-12-15-path-of-exile-2/clip-2026-12-15-path-of-exile-2-long.mp4",
+      "seconds": 96
     },
     {
       "platform": "odysee",
@@ -116,13 +126,15 @@
       "ok": false,
       "reason": "FIELD_NOT_FOUND",
       "detail": "could not fill Title | Titel | Name",
-      "seconds": 89
+      "seconds": 86
     },
     {
       "platform": "odysee",
       "kind": "long",
       "ok": false,
-      "skipped": "LONG_UNDER_8_MIN 238.8 s: the Long must be 8 minutes or more"
+      "reason": "FIELD_NOT_FOUND",
+      "detail": "could not fill Title | Titel | Name",
+      "seconds": 85
     }
   ]
 }
