@@ -1,0 +1,2692 @@
+{
+  "episode": "test-episode",
+  "at": "2026-12-15T02:50:09.215Z",
+  "dir": "/home/runner/work/_temp/test-episode",
+  "dryRun": false,
+  "files": [
+    {
+      "kind": "short",
+      "name": "short.mp4",
+      "sha256": "62c65525d663f640023d336d9561ded5227b3bc94c361ad2f455948d48de2b7a",
+      "seconds": 6,
+      "bytes": 13657
+    },
+    {
+      "kind": "long",
+      "name": "long.mp4",
+      "sha256": "c91ac7000005d28dfd969bdbce099d588cc143cb59b5e556e5fb35fd0a496ffa",
+      "seconds": 481,
+      "bytes": 601926
+    }
+  ],
+  "thumbnail": null,
+  "titled": {
+    "short": "Publisher test clip",
+    "long": "Publisher test clip"
+  },
+  "gate": {
+    "ok": true,
+    "problems": [],
+    "notes": [
+      "VERIFY_MISSING allowed for this test clip only",
+      "short.mp4 1080x1920 6.0 s",
+      "long.mp4 1080x1920 481.0 s"
+    ],
+    "rules": [
+      "no generated audio: no TTS, no narration, no music, no sound effects",
+      "no caption file, no burned-in subtitles, no title cards, no on-screen words",
+      "the title and the description never claim captions, subtitles, narration, a voice-over or music",
+      "the title is plain ASCII",
+      "the description carries no per-clip view count and no CHAPTERS block",
+      "one Short and one Long, the Long 8 minutes or more",
+      "every video is 1080p or larger",
+      "verify.json says what the renderer did"
+    ]
+  },
+  "warnings": [
+    "SHORT_TITLE HOOK_MISSING: the part after the query is empty or too short",
+    "SHORT_DESCRIPTION has no credit link: every clip and creator must be named",
+    "LONG_TITLE HOOK_MISSING: the part after the query is empty or too short",
+    "LONG_DESCRIPTION has no credit link: every clip and creator must be named",
+    "YOUTUBE_THUMBNAIL_403 (2026-12-15T00:42:00Z): The authenticated user doesn't have permissions to upload and set custom video thumbnails.. The channel needs verification for custom thumbnails. Not retried."
+  ],
+  "links": [],
+  "rows": [
+    {
+      "platform": "rumble",
+      "kind": "short",
+      "ok": false,
+      "reason": "SUBMITTED_UNCONFIRMED",
+      "detail": "submit was pressed, then: SUBMIT_REFUSED: studio: studio https://studio.rumble.com/home/upload?ref=rumble (now https://studio.rumble.com/home/upload?ref=rumble) shows no file input; fields: none visible | legacy: the address stayed on https://rumble.com/upload.php after Submit; errors []; page said \"A better way to upload Try the new Rumble Studio video upload experience - fast",
+      "refused": true,
+      "seconds": 204,
+      "shot": "loop/shots/rumble-SUBMITTED_UNCONFIRMED-2-2026-12-15T02-39-47-538Z.png",
+      "pageDump": "loop/shots/rumble-SUBMITTED_UNCONFIRMED-2-1797302387605.json",
+      "pageUrl": "https://rumble.com/upload.php",
+      "pageText": "A better way to upload Try the new Rumble Studio video upload experience - faster, cleaner, and built with creator tools baked in Upload in Studio Upload, share and license your videos 100% (26.9KB/s - 0s) Maximum file size:15 GB Videos 3 minutes or less with a vertical aspect ratio will automatically be created as a Rumble Short Video info CATEGORIES * VIDEO THUMBNAILS or choose your own UPLOAD TO: coderedengine (User Profile) Codered Set this channel as the default Feature video on the top of your profile Feature video on the top of your channel VISIBILITY Public (Anyone can watch this video) Unlisted (Only people with link can watch this video) Private (Only you can watch this video) Scheduled (Select a date to make your video public) Send mobile push notification to followers Limited t",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "file",
+          "name": "Filedata",
+          "id": "Filedata",
+          "placeholder": "",
+          "aria": "",
+          "label": "100% (26.9KB/s - 0s) Maximum file size:15 GB Videos 3 minutes or less with a ver",
+          "accept": "video/mp4,video/x-m4v,video/*",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "title",
+          "id": "title",
+          "placeholder": "Video Title",
+          "aria": "",
+          "label": "Video info CATEGORIES * VIDEO THUMBNAILS or choose your own UPLOAD TO: codereden",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "description",
+          "id": "description",
+          "placeholder": "Video Description",
+          "aria": "",
+          "label": "Video info CATEGORIES * VIDEO THUMBNAILS or choose your own UPLOAD TO: codereden",
+          "accept": "",
+          "required": false,
+          "checked": null,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "",
+          "id": "category_primary",
+          "placeholder": "",
+          "aria": "",
+          "label": "Automotive Cooking Entertainment Finance & Crypto Gaming Health & Science HowTo ",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "primary-category",
+          "id": "",
+          "placeholder": "- Primary category -",
+          "aria": "",
+          "label": "Automotive Cooking Entertainment Finance & Crypto Gaming Health & Science HowTo ",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "",
+          "id": "category_secondary",
+          "placeholder": "",
+          "aria": "",
+          "label": "0 A D (Video Game) 007: First Light (Video Game) 1666: Amsterdam (Video Game) 24",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "secondary-category",
+          "id": "",
+          "placeholder": "- Secondary category -",
+          "aria": "",
+          "label": "0 A D (Video Game) 007: First Light (Video Game) 1666: Amsterdam (Video Game) 24",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "file",
+          "name": "customThumb",
+          "id": "customThumb",
+          "placeholder": "",
+          "aria": "",
+          "label": "or choose your own",
+          "accept": "image/*",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "tags",
+          "id": "tags",
+          "placeholder": "Tags (optional, comma separated)",
+          "aria": "",
+          "label": "Video info CATEGORIES * VIDEO THUMBNAILS or choose your own UPLOAD TO: codereden",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "related_video_url",
+          "id": "related_video_url",
+          "placeholder": "Related Video (shown on Shorts only)",
+          "aria": "",
+          "label": "Video info CATEGORIES * VIDEO THUMBNAILS or choose your own UPLOAD TO: codereden",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "channelId",
+          "id": "channelId_",
+          "placeholder": "",
+          "aria": "",
+          "label": "coderedengine (User Profile)",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "channelId",
+          "id": "channelId_0",
+          "placeholder": "",
+          "aria": "",
+          "label": "Codered",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "default_author",
+          "id": "default_author",
+          "placeholder": "",
+          "aria": "",
+          "label": "Set this channel as the default",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "isFeaturedForUser",
+          "id": "featuredForUser",
+          "placeholder": "",
+          "aria": "",
+          "label": "Feature video on the top of your profile",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "isFeaturedForChannel",
+          "id": "featuredForChannel",
+          "placeholder": "",
+          "aria": "",
+          "label": "Feature video on the top of your channel",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": true,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "visibility",
+          "id": "visibility_public",
+          "placeholder": "",
+          "aria": "",
+          "label": "Public (Anyone can watch this video)",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "visibility",
+          "id": "visibility_unlisted",
+          "placeholder": "",
+          "aria": "",
+          "label": "Unlisted (Only people with link can watch this video)",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "visibility",
+          "id": "visibility_private",
+          "placeholder": "",
+          "aria": "",
+          "label": "Private (Only you can watch this video)",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "visibility",
+          "id": "scheduler",
+          "placeholder": "",
+          "aria": "",
+          "label": "Scheduled (Select a date to make your video public)",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "",
+          "id": "scheduler_datetime",
+          "placeholder": "",
+          "aria": "",
+          "label": "Your timezone:",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "sendPush",
+          "id": "sendPush",
+          "placeholder": "",
+          "aria": "",
+          "label": "Send mobile push notification to followers",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "button",
+          "name": "",
+          "id": "submitForm",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "info_who",
+          "id": "info_who",
+          "placeholder": "Who recorded and/or appears in this video?",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "info_where",
+          "id": "info_where",
+          "placeholder": "Where & when was this video recorded?",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "info_extUser",
+          "id": "info_extUser",
+          "placeholder": "Provide either your YouTube/Instagram/TikTok/Snapchat username",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "youtubeUrl",
+          "id": "youtubeUrl",
+          "placeholder": "URL",
+          "aria": "",
+          "label": "NOTE: When selecting video management you are granting Rumble exclusive rights m",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "crights",
+          "id": "crights",
+          "placeholder": "",
+          "aria": "",
+          "label": "You have not signed an exclusive agreement with any other parties.",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "crights",
+          "id": "cterms",
+          "placeholder": "",
+          "aria": "",
+          "label": "Check here if you agree to our terms of service. [updated September 1, 2026]",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "button",
+          "name": "",
+          "id": "submitForm2",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "button",
+          "name": "",
+          "id": "backForm2",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "",
+          "id": "direct",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": null,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "",
+          "id": "embed",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": null,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "",
+          "id": "monetized",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": null,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "",
+          "id": "apple_news_video_url",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": null,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "",
+          "id": "apple_news_thumb_url",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": null,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "hidden",
+          "name": "video[]",
+          "id": "video[]",
+          "placeholder": "",
+          "aria": "",
+          "label": "A better way to upload Try the new Rumble Studio video upload experience - faste",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "hidden",
+          "name": "featured",
+          "id": "featured",
+          "placeholder": "",
+          "aria": "",
+          "label": "A better way to upload Try the new Rumble Studio video upload experience - faste",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "hidden",
+          "name": "rights",
+          "id": "rights",
+          "placeholder": "",
+          "aria": "",
+          "label": "A better way to upload Try the new Rumble Studio video upload experience - faste",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "hidden",
+          "name": "terms",
+          "id": "terms",
+          "placeholder": "",
+          "aria": "",
+          "label": "A better way to upload Try the new Rumble Studio video upload experience - faste",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "hidden",
+          "name": "",
+          "id": "upload_server",
+          "placeholder": "",
+          "aria": "",
+          "label": "A better way to upload Try the new Rumble Studio video upload experience - faste",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "hidden",
+          "name": "",
+          "id": "bytes_per_chunk",
+          "placeholder": "",
+          "aria": "",
+          "label": "A better way to upload Try the new Rumble Studio video upload experience - faste",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "hidden",
+          "name": "",
+          "id": "num_parallel_chunks",
+          "placeholder": "",
+          "aria": "",
+          "label": "A better way to upload Try the new Rumble Studio video upload experience - faste",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "search",
+          "name": "query",
+          "id": "",
+          "placeholder": "Search",
+          "aria": "search",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        }
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Go Ad-Free",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Show more",
+          "type": "submit",
+          "disabled": true,
+          "visible": false
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Connect your Locals account",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Appearance: System Default",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Language: English",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Sign Out",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "System Default",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Light Theme",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Dark Theme",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "English",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Español",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Deutsch",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Français",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Português",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Go Ad-Free",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Your Privacy Choices",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        }
+      ]
+    },
+    {
+      "platform": "rumble",
+      "kind": "long",
+      "ok": false,
+      "reason": "SUBMITTED_UNCONFIRMED",
+      "detail": "submit was pressed, then: SUBMIT_REFUSED: studio: studio https://studio.rumble.com/home/upload?ref=rumble (now https://studio.rumble.com/home/upload?ref=rumble) shows no file input; fields: none visible | legacy: the address stayed on https://rumble.com/upload.php after Submit; errors []; page said \"A better way to upload Try the new Rumble Studio video upload experience - fast",
+      "refused": true,
+      "seconds": 202,
+      "shot": "loop/shots/rumble-SUBMITTED_UNCONFIRMED-2-2026-12-15T02-43-10-030Z.png",
+      "pageDump": "loop/shots/rumble-SUBMITTED_UNCONFIRMED-2-1797302590097.json",
+      "pageUrl": "https://rumble.com/upload.php",
+      "pageText": "A better way to upload Try the new Rumble Studio video upload experience - faster, cleaner, and built with creator tools baked in Upload in Studio Upload, share and license your videos 100% (1MB/s - 0s) Maximum file size:15 GB Videos 3 minutes or less with a vertical aspect ratio will automatically be created as a Rumble Short Video info CATEGORIES * VIDEO THUMBNAILS or choose your own UPLOAD TO: coderedengine (User Profile) Codered Set this channel as the default Feature video on the top of your profile Feature video on the top of your channel VISIBILITY Public (Anyone can watch this video) Unlisted (Only people with link can watch this video) Private (Only you can watch this video) Scheduled (Select a date to make your video public) Send mobile push notification to followers Limited to o",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "file",
+          "name": "Filedata",
+          "id": "Filedata",
+          "placeholder": "",
+          "aria": "",
+          "label": "100% (1MB/s - 0s) Maximum file size:15 GB Videos 3 minutes or less with a vertic",
+          "accept": "video/mp4,video/x-m4v,video/*",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "title",
+          "id": "title",
+          "placeholder": "Video Title",
+          "aria": "",
+          "label": "Video info CATEGORIES * VIDEO THUMBNAILS or choose your own UPLOAD TO: codereden",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "description",
+          "id": "description",
+          "placeholder": "Video Description",
+          "aria": "",
+          "label": "Video info CATEGORIES * VIDEO THUMBNAILS or choose your own UPLOAD TO: codereden",
+          "accept": "",
+          "required": false,
+          "checked": null,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "",
+          "id": "category_primary",
+          "placeholder": "",
+          "aria": "",
+          "label": "Automotive Cooking Entertainment Finance & Crypto Gaming Health & Science HowTo ",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "primary-category",
+          "id": "",
+          "placeholder": "- Primary category -",
+          "aria": "",
+          "label": "Automotive Cooking Entertainment Finance & Crypto Gaming Health & Science HowTo ",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "",
+          "id": "category_secondary",
+          "placeholder": "",
+          "aria": "",
+          "label": "0 A D (Video Game) 007: First Light (Video Game) 1666: Amsterdam (Video Game) 24",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "secondary-category",
+          "id": "",
+          "placeholder": "- Secondary category -",
+          "aria": "",
+          "label": "0 A D (Video Game) 007: First Light (Video Game) 1666: Amsterdam (Video Game) 24",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "file",
+          "name": "customThumb",
+          "id": "customThumb",
+          "placeholder": "",
+          "aria": "",
+          "label": "or choose your own",
+          "accept": "image/*",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "tags",
+          "id": "tags",
+          "placeholder": "Tags (optional, comma separated)",
+          "aria": "",
+          "label": "Video info CATEGORIES * VIDEO THUMBNAILS or choose your own UPLOAD TO: codereden",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "related_video_url",
+          "id": "related_video_url",
+          "placeholder": "Related Video (shown on Shorts only)",
+          "aria": "",
+          "label": "Video info CATEGORIES * VIDEO THUMBNAILS or choose your own UPLOAD TO: codereden",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "channelId",
+          "id": "channelId_",
+          "placeholder": "",
+          "aria": "",
+          "label": "coderedengine (User Profile)",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "channelId",
+          "id": "channelId_0",
+          "placeholder": "",
+          "aria": "",
+          "label": "Codered",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "default_author",
+          "id": "default_author",
+          "placeholder": "",
+          "aria": "",
+          "label": "Set this channel as the default",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "isFeaturedForUser",
+          "id": "featuredForUser",
+          "placeholder": "",
+          "aria": "",
+          "label": "Feature video on the top of your profile",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "isFeaturedForChannel",
+          "id": "featuredForChannel",
+          "placeholder": "",
+          "aria": "",
+          "label": "Feature video on the top of your channel",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": true,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "visibility",
+          "id": "visibility_public",
+          "placeholder": "",
+          "aria": "",
+          "label": "Public (Anyone can watch this video)",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "visibility",
+          "id": "visibility_unlisted",
+          "placeholder": "",
+          "aria": "",
+          "label": "Unlisted (Only people with link can watch this video)",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "visibility",
+          "id": "visibility_private",
+          "placeholder": "",
+          "aria": "",
+          "label": "Private (Only you can watch this video)",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "visibility",
+          "id": "scheduler",
+          "placeholder": "",
+          "aria": "",
+          "label": "Scheduled (Select a date to make your video public)",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "",
+          "id": "scheduler_datetime",
+          "placeholder": "",
+          "aria": "",
+          "label": "Your timezone:",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "sendPush",
+          "id": "sendPush",
+          "placeholder": "",
+          "aria": "",
+          "label": "Send mobile push notification to followers",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "button",
+          "name": "",
+          "id": "submitForm",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "info_who",
+          "id": "info_who",
+          "placeholder": "Who recorded and/or appears in this video?",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "info_where",
+          "id": "info_where",
+          "placeholder": "Where & when was this video recorded?",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "info_extUser",
+          "id": "info_extUser",
+          "placeholder": "Provide either your YouTube/Instagram/TikTok/Snapchat username",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "youtubeUrl",
+          "id": "youtubeUrl",
+          "placeholder": "URL",
+          "aria": "",
+          "label": "NOTE: When selecting video management you are granting Rumble exclusive rights m",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "crights",
+          "id": "crights",
+          "placeholder": "",
+          "aria": "",
+          "label": "You have not signed an exclusive agreement with any other parties.",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "crights",
+          "id": "cterms",
+          "placeholder": "",
+          "aria": "",
+          "label": "Check here if you agree to our terms of service. [updated September 1, 2026]",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "button",
+          "name": "",
+          "id": "submitForm2",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "button",
+          "name": "",
+          "id": "backForm2",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "",
+          "id": "direct",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": null,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "",
+          "id": "embed",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": null,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "",
+          "id": "monetized",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": null,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "",
+          "id": "apple_news_video_url",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": null,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "name": "",
+          "id": "apple_news_thumb_url",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": null,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "hidden",
+          "name": "video[]",
+          "id": "video[]",
+          "placeholder": "",
+          "aria": "",
+          "label": "A better way to upload Try the new Rumble Studio video upload experience - faste",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "hidden",
+          "name": "featured",
+          "id": "featured",
+          "placeholder": "",
+          "aria": "",
+          "label": "A better way to upload Try the new Rumble Studio video upload experience - faste",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "hidden",
+          "name": "rights",
+          "id": "rights",
+          "placeholder": "",
+          "aria": "",
+          "label": "A better way to upload Try the new Rumble Studio video upload experience - faste",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "hidden",
+          "name": "terms",
+          "id": "terms",
+          "placeholder": "",
+          "aria": "",
+          "label": "A better way to upload Try the new Rumble Studio video upload experience - faste",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "hidden",
+          "name": "",
+          "id": "upload_server",
+          "placeholder": "",
+          "aria": "",
+          "label": "A better way to upload Try the new Rumble Studio video upload experience - faste",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "hidden",
+          "name": "",
+          "id": "bytes_per_chunk",
+          "placeholder": "",
+          "aria": "",
+          "label": "A better way to upload Try the new Rumble Studio video upload experience - faste",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "hidden",
+          "name": "",
+          "id": "num_parallel_chunks",
+          "placeholder": "",
+          "aria": "",
+          "label": "A better way to upload Try the new Rumble Studio video upload experience - faste",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "search",
+          "name": "query",
+          "id": "",
+          "placeholder": "Search",
+          "aria": "search",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        }
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Go Ad-Free",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Show more",
+          "type": "submit",
+          "disabled": true,
+          "visible": false
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Connect your Locals account",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Appearance: System Default",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Language: English",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Sign Out",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "System Default",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Light Theme",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Dark Theme",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "English",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Español",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Deutsch",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Français",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Português",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Go Ad-Free",
+          "type": "submit",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Your Privacy Choices",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        }
+      ]
+    },
+    {
+      "platform": "tiktok",
+      "kind": "short",
+      "ok": false,
+      "reason": "EDITOR_LATE",
+      "detail": "tiktok: the address stayed on https://www.tiktok.com/tiktokstudio/upload?from=upload for 180 s after Select video pressed, then input 1 took short.mp4 (13657 bytes); page says: Upload MANAGE Home Posts Analytics Comments TOOLS Inspiration Monetization Creator Academy Royalty-free sounds OTHERS Feedback Back to TikTok short.mp4 1080P Uploaded（13.33KB） Replace Details Description",
+      "seconds": 413,
+      "shot": "loop/shots/tiktok-EDITOR_LATE-2-2026-12-15T02-43-16-435Z.png",
+      "pageDump": "loop/shots/tiktok-EDITOR_LATE-2-1797302596520.json",
+      "pageUrl": "https://www.tiktok.com/tiktokstudio/upload?from=upload",
+      "pageText": "Upload MANAGE Home Posts Analytics Comments TOOLS Inspiration Monetization Creator Academy Royalty-free sounds OTHERS Feedback Back to TikTok short.mp4 1080P Uploaded（13.33KB） Replace Details Description short Hashtags Mention 5/4000 Cover Edit cover Location New York City Center United Skates of America #Views Taco Bell Intercontinental African Nigerian Restaurant New York Manhattan East Village Los Angeles California Temple KFC 00:00 Bars and Clubs the GOAT - Brier Creek Settings When to post Now Schedule Who can see this post Everyone High-quality uploads HD by default when you post from Web Studio Show more Checks Content check lite We'll check your content for For You Feed eligibility.You can also set automatic checks Feed Profile Web Play 00:00:00 / 00:00:06 Mute Expand view CodeRed ",
+      "fields": [
+        {
+          "tag": "div",
+          "type": "",
+          "name": "",
+          "id": "",
+          "placeholder": "",
+          "aria": "",
+          "label": "short",
+          "accept": "",
+          "required": false,
+          "checked": null,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "",
+          "id": "",
+          "placeholder": "Search locations",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "postSchedule",
+          "id": "radio-g5fkze9mk",
+          "placeholder": "",
+          "aria": "",
+          "label": "Now",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "postSchedule",
+          "id": "radio-78u13f7ph",
+          "placeholder": "",
+          "aria": "",
+          "label": "Schedule",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": ":r7d:",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": true,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": "checkbox-p4aqnbk9a",
+          "placeholder": "",
+          "aria": "",
+          "label": "Comment",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": "checkbox-mb1wjwoju",
+          "placeholder": "",
+          "aria": "",
+          "label": "Reuse of content",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": ":r7g:",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": ":r7m:",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": ":r7n:",
+          "placeholder": "",
+          "aria": "",
+          "label": "Audience control",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": ":r7r:",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        }
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Upload",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Home",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Posts",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Analytics",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Comments",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Inspiration",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Monetization",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Creator Academy",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Royalty-free sounds",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Feedback",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Replace",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Hashtags",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Mention",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": true,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Everyone",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Edit",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Sounds",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Text",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Post",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Discard",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Got it",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Close",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        }
+      ]
+    },
+    {
+      "platform": "tiktok",
+      "kind": "long",
+      "ok": false,
+      "reason": "EDITOR_LATE",
+      "detail": "tiktok: the address stayed on https://www.tiktok.com/tiktokstudio/upload?from=upload for 180 s after Select video pressed, then input 1 took long.mp4 (601926 bytes); page says: Upload MANAGE Home Posts Analytics Comments TOOLS Inspiration Monetization Creator Academy Royalty-free sounds OTHERS Feedback Back to TikTok long.mp4 1080P Uploaded（587.81KB） Replace Details Description",
+      "seconds": 413,
+      "shot": "loop/shots/tiktok-EDITOR_LATE-2-2026-12-15T02-50-08-996Z.png",
+      "pageDump": "loop/shots/tiktok-EDITOR_LATE-2-1797303009078.json",
+      "pageUrl": "https://www.tiktok.com/tiktokstudio/upload?from=upload",
+      "pageText": "Upload MANAGE Home Posts Analytics Comments TOOLS Inspiration Monetization Creator Academy Royalty-free sounds OTHERS Feedback Back to TikTok long.mp4 1080P Uploaded（587.81KB） Replace Details Description long Hashtags Mention 4/4000 Cover Edit cover Location New York City Center United Skates of America #Views Taco Bell Intercontinental African Nigerian Restaurant New York Manhattan East Village Los Angeles California Temple KFC 00:00 Bars and Clubs the GOAT - Brier Creek Settings When to post Now Schedule Who can see this post Everyone High-quality uploads HD by default when you post from Web Studio Show more Checks Content check lite We'll check your content for For You Feed eligibility.You can also set automatic checks Feed Profile Web Play 00:00:00 / 00:08:01 Mute Expand view CodeRed l",
+      "fields": [
+        {
+          "tag": "div",
+          "type": "",
+          "name": "",
+          "id": "",
+          "placeholder": "",
+          "aria": "",
+          "label": "long",
+          "accept": "",
+          "required": false,
+          "checked": null,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "",
+          "id": "",
+          "placeholder": "Search locations",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "postSchedule",
+          "id": "radio-ra228a137",
+          "placeholder": "",
+          "aria": "",
+          "label": "Now",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "radio",
+          "name": "postSchedule",
+          "id": "radio-3tdi1xatg",
+          "placeholder": "",
+          "aria": "",
+          "label": "Schedule",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": ":r7t:",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": true,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": "checkbox-xiksviaie",
+          "placeholder": "",
+          "aria": "",
+          "label": "Comment",
+          "accept": "",
+          "required": false,
+          "checked": true,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": "checkbox-kfb51thdp",
+          "placeholder": "",
+          "aria": "",
+          "label": "Reuse of content",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": true,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": ":r80:",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": ":r86:",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": ":r87:",
+          "placeholder": "",
+          "aria": "",
+          "label": "Audience control",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": ":r8b:",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        }
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Upload",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Home",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Posts",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Analytics",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Comments",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Inspiration",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Monetization",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Creator Academy",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Royalty-free sounds",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Feedback",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Replace",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Hashtags",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Mention",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": true,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Everyone",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Edit",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Sounds",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Text",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Post",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Discard",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "platform": "dailymotion",
+      "kind": "short",
+      "ok": false,
+      "reason": "UPLOADER_NOT_FOUND",
+      "detail": "media page https://www.dailymotion.com/partner/x6vvqeu/media/video: pressed Add video, landed https://www.dailymotion.com/partner/x6vvqeu/media/video, no file input; drafts removed 0; page said \"Upload Media Videos Playlists Analytics Earnings Settings coderedengine Videos Add video You can now choose whether to allow or prevent third parties from using your content for AI trai",
+      "seconds": 124,
+      "shot": "loop/shots/dailymotion-UPLOADER_NOT_FOUND-2-2026-12-15T02-38-27-371Z.png",
+      "pageDump": "loop/shots/dailymotion-UPLOADER_NOT_FOUND-2-1797302307443.json",
+      "pageUrl": "https://www.dailymotion.com/partner/x6vvqeu/media/video",
+      "pageText": "Upload Media Videos Playlists Analytics Earnings Settings coderedengine Videos Add video You can now choose whether to allow or prevent third parties from using your content for AI training. Manage settings Select all Delete Add to Filters Sort by 0:27 DRAFT / PRIVATE short Dec 15, 2026 Action needed Add info 0:27 DRAFT / PRIVATE short Dec 15, 2026 Action needed Add info 0:37 PUBLIC Cheetah vs Leopard: the spots and the tear marks Dec 14, 2026 0 views Previous1Next 36 per page",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "",
+          "id": "",
+          "placeholder": "Search videos",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": "",
+          "placeholder": "",
+          "aria": "",
+          "label": "Select all",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": "",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": "",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": "",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "search",
+          "name": "",
+          "id": "rc_select_0",
+          "placeholder": "",
+          "aria": "Page Size",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        }
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Upload",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Media",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Analytics",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Settings",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Add video",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Delete",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Add to",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Filters",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Sort by",
+          "type": "",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Add info",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Add info",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "platform": "dailymotion",
+      "kind": "long",
+      "ok": false,
+      "reason": "UPLOADER_NOT_FOUND",
+      "detail": "media page https://www.dailymotion.com/partner/x6vvqeu/media/video: pressed Add video, landed https://www.dailymotion.com/partner/x6vvqeu/media/video, no file input; drafts removed 0; page said \"Upload Media Videos Playlists Analytics Earnings Settings coderedengine Videos Add video You can now choose whether to allow or prevent third parties from using your content for AI trai",
+      "seconds": 122,
+      "shot": "loop/shots/dailymotion-UPLOADER_NOT_FOUND-2-2026-12-15T02-40-29-268Z.png",
+      "pageDump": "loop/shots/dailymotion-UPLOADER_NOT_FOUND-2-1797302429347.json",
+      "pageUrl": "https://www.dailymotion.com/partner/x6vvqeu/media/video",
+      "pageText": "Upload Media Videos Playlists Analytics Earnings Settings coderedengine Videos Add video You can now choose whether to allow or prevent third parties from using your content for AI training. Manage settings Select all Delete Add to Filters Sort by 0:27 DRAFT / PRIVATE short Dec 15, 2026 Action needed Add info 0:27 DRAFT / PRIVATE short Dec 15, 2026 Action needed Add info 0:37 PUBLIC Cheetah vs Leopard: the spots and the tear marks Dec 14, 2026 0 views Previous1Next 36 per page",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "",
+          "id": "",
+          "placeholder": "Search videos",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": "",
+          "placeholder": "",
+          "aria": "",
+          "label": "Select all",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": "",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": "",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "name": "",
+          "id": "",
+          "placeholder": "",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "tag": "input",
+          "type": "search",
+          "name": "",
+          "id": "rc_select_0",
+          "placeholder": "",
+          "aria": "Page Size",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        }
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Upload",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Media",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Analytics",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Settings",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Add video",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Delete",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Add to",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Filters",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Sort by",
+          "type": "",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Add info",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Add info",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        }
+      ]
+    }
+  ]
+}
