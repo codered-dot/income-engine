@@ -87,6 +87,18 @@ export function retryKey(episode, platform, kind) {
   return `${episode || "?"}|${platform || "?"}|${kind || "?"}`;
 }
 
+/** The newest row for each episode|platform|kind. Reports must be newest first. */
+export function latestReportRows(reports = []) {
+  const rows = new Map();
+  for (const report of reports) {
+    for (const row of report?.rows || []) {
+      const key = retryKey(report?.episode, row?.platform, row?.kind);
+      if (!rows.has(key)) rows.set(key, row);
+    }
+  }
+  return rows;
+}
+
 /**
  * What to do with one report row on the next run.
  *   done  - a real readback exists
@@ -185,6 +197,42 @@ export function updateRetryState(state = {}, report = {}, now = Date.now()) {
     }
   }
   return next;
+}
+
+/**
+ * True when this episode still has a platform/kind that can be attempted now.
+ * A published hash, a capped row, a future limit, or a pending Dailymotion file
+ * whose 24-hour window is closed does not count. The retry lane still sees it.
+ */
+export function episodeHasActionableWork({
+  episode,
+  videos = [],
+  ledger = null,
+  retryState = {},
+  latestRows = new Map(),
+  platforms = [],
+  now = Date.now(),
+} = {}) {
+  for (const video of videos) {
+    if (!video?.sha256) continue;
+    for (const platform of platforms) {
+      if (alreadyPublished(ledger, video.sha256, platform)) continue;
+      const key = retryKey(episode, platform, video.kind);
+      const state = retryState?.rows?.[key] || null;
+      if (state?.status === "capped") continue;
+      const row = latestRows.get(key) || (state ? {
+        platform,
+        kind: video.kind,
+        ok: false,
+        skipped: state.status === "limited" || state.status === "pending" ? "PLATFORM_LIMIT" : undefined,
+        nextEligibleAt: state.nextEligibleAt || null,
+        platformLimit: state.nextEligibleAt ? { nextAllowedUtc: state.nextEligibleAt } : null,
+      } : null);
+      if (!row) return true;
+      if (retryDecision({ row, state, now, ledger }).action === "retry") return true;
+    }
+  }
+  return false;
 }
 
 /** The `platform:kind` pairs the next broadcast must not touch. */
