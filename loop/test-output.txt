@@ -2,33 +2,406 @@ TAP version 13
 # Subtest: mp4Duration reads the header without ffprobe
 ok 1 - mp4Duration reads the header without ffprobe
   ---
-  duration_ms: 3.944605
+  duration_ms: 7.19479
   type: 'test'
   ...
 # Subtest: the Short and the Long are found by name, and by length when unnamed
 ok 2 - the Short and the Long are found by name, and by length when unnamed
   ---
-  duration_ms: 2.934445
+  duration_ms: 7.347787
   type: 'test'
   ...
 # Subtest: seo.json gives both formats their own title, and the Short keeps \#Shorts
 ok 3 - seo.json gives both formats their own title, and the Short keeps \#Shorts
   ---
-  duration_ms: 0.702658
+  duration_ms: 1.07472
   type: 'test'
   ...
 # Subtest: the browser layer closes the banner, uses the hidden input, ticks both boxes and reads the address
 ok 4 - the browser layer closes the banner, uses the hidden input, ticks both boxes and reads the address
   ---
-  duration_ms: 1668.505088
+  duration_ms: 2091.959928
   type: 'test'
   ...
-1..4
-# tests 4
-# suites 0
-# pass 4
-# fail 0
+# Subtest: dailymotion walks sign-in, upload, facts and save, and returns the video address
+not ok 5 - dailymotion walks sign-in, upload, facts and save, and returns the video address
+  ---
+  duration_ms: 31436.675641
+  type: 'test'
+  location: '/home/runner/work/income-engine/income-engine/test/dailymotion.test.mjs:78:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /\/video\/abc123-test-clip$/. Input:
+    
+    'http://127.0.0.1:33499/video/abc123'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'http://127.0.0.1:33499/video/abc123'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///home/runner/work/income-engine/income-engine/test/dailymotion.test.mjs:97:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: a token is derived from the Stripe id, so one payment has one folder
+ok 6 - a token is derived from the Stripe id, so one payment has one folder
+  ---
+  duration_ms: 1.557475
+  type: 'test'
+  ...
+# Subtest: a duplicate Stripe id cannot produce a second email or a second report
+ok 7 - a duplicate Stripe id cannot produce a second email or a second report
+  ---
+  duration_ms: 40.170325
+  type: 'test'
+  ...
+# {
+#   "dry": false,
+#   "looked": 1,
+#   "queued": 1,
+#   "already": 0,
+#   "blocked": [],
+#   "skipped": [],
+#   "delivered": [
+#     {
+#       "id": "cs_test_duplicate",
+#       "site": "https://example.com",
+#       "token": "3piuu77c2gcgfr4g7fy3x5467kjp7o2usmmpcih7d7gh6xvwuqqp",
+#       "url": "https://codered-dot.github.io/income-engine/reports/3piuu77c2gcgfr4g7fy3x5467kjp7o2usmmpcih7d7gh6xvwuqqp/",
+#       "score": 80,
+#       "grade": "B",
+#       "sent": true
+#     }
+#   ]
+# }
+# {
+#   "dry": false,
+#   "looked": 1,
+#   "queued": 0,
+#   "already": 1,
+#   "blocked": [],
+#   "skipped": [],
+#   "delivered": []
+# }
+# Subtest: the whole job runs, sends one mail and is safe to run again
+ok 8 - the whole job runs, sends one mail and is safe to run again
+  ---
+  duration_ms: 61.739376
+  type: 'test'
+  ...
+# Subtest: only paid sessions from the audit link are delivered
+ok 9 - only paid sessions from the audit link are delivered
+  ---
+  duration_ms: 0.584743
+  type: 'test'
+  ...
+# {
+#   "dry": false,
+#   "looked": 1,
+#   "queued": 0,
+#   "already": 0,
+#   "blocked": [
+#     {
+#       "id": "cs_test_no_site",
+#       "email": "6a6c26195c3682fa",
+#       "reason": "paid, but the checkout has no site URL"
+#     }
+#   ],
+#   "skipped": [],
+#   "delivered": []
+# }
+# blocked: 1 paid session(s) have no site URL. No email was sent for them. Ask the buyer for the site URL, then run this job again.
+#   cs_test_no_site (buyer hash 6a6c26195c3682fa)
+# Subtest: a paid buyer with no site URL blocks the job instead of faking a delivery
+ok 10 - a paid buyer with no site URL blocks the job instead of faking a delivery
+  ---
+  duration_ms: 10.862057
+  type: 'test'
+  ...
+# Subtest: a missing secret is named in the error and nothing is sent
+ok 11 - a missing secret is named in the error and nothing is sent
+  ---
+  duration_ms: 0.692597
+  type: 'test'
+  ...
+# Subtest: the report and the email say the same score in plain words
+ok 12 - the report and the email say the same score in plain words
+  ---
+  duration_ms: 0.634578
+  type: 'test'
+  ...
+# Subtest: a secret in the environment turns the platform on and the file leaves disk
+ok 13 - a secret in the environment turns the platform on and the file leaves disk
+  ---
+  duration_ms: 43.770159
+  type: 'test'
+  ...
+# Subtest: the receipt is printed and stored with all six facts
+ok 14 - the receipt is printed and stored with all six facts
+  ---
+  duration_ms: 35.768976
+  type: 'test'
+  ...
+# Subtest: the same hash is never sent twice
+ok 15 - the same hash is never sent twice
+  ---
+  duration_ms: 65.937975
+  type: 'test'
+  ...
+# Subtest: no credential means no call and the exact names are named
+ok 16 - no credential means no call and the exact names are named
+  ---
+  duration_ms: 49.485822
+  type: 'test'
+  ...
+# Subtest: a row with no demand evidence is refused before the uploader
+ok 17 - a row with no demand evidence is refused before the uploader
+  ---
+  duration_ms: 51.988537
+  type: 'test'
+  ...
+# Subtest: a row with no duration is refused before the uploader
+ok 18 - a row with no duration is refused before the uploader
+  ---
+  duration_ms: 51.097832
+  type: 'test'
+  ...
+# Subtest: a riddle title is refused and a query-led title passes
+ok 19 - a riddle title is refused and a query-led title passes
+  ---
+  duration_ms: 102.778564
+  type: 'test'
+  ...
+# Subtest: the daily cap counts uploads in the last 24 hours
+ok 20 - the daily cap counts uploads in the last 24 hours
+  ---
+  duration_ms: 79.502277
+  type: 'test'
+  ...
+# {
+#   "gate": "STOP",
+#   "code": "LONG_PAUSED",
+#   "detail": "long uploads are paused: the file is rendered and kept, never published. Set LOOP_ALLOW_LONG=1 to lift this."
+# }
+# {
+#   "record": "STOP",
+#   "reason": "ALREADY_RECORDED",
+#   "url": "https://rumble.com/shorts/v7jx2v0",
+#   "detail": "this pack already has a public URL. A published video is never replaced: leave it and record nothing."
+# }
+# Subtest: a Short that passes the gate leaves a pack with every field the form asks for
+not ok 21 - a Short that passes the gate leaves a pack with every field the form asks for
+  ---
+  duration_ms: 78.819624
+  type: 'test'
+  location: '/home/runner/work/income-engine/income-engine/test/rumble.test.mjs:96:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    a Short is vertical
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/runner/work/income-engine/income-engine/test/rumble.test.mjs:125:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: a Long is refused by the gate and gets no pack
+ok 22 - a Long is refused by the gate and gets no pack
+  ---
+  duration_ms: 32.800148
+  type: 'test'
+  ...
+# Subtest: the title is cut to the form limit on a word boundary
+ok 23 - the title is cut to the form limit on a word boundary
+  ---
+  duration_ms: 0.333153
+  type: 'test'
+  ...
+# Subtest: tags stop at ten and each stays short
+ok 24 - tags stop at ten and each stays short
+  ---
+  duration_ms: 0.371041
+  type: 'test'
+  ...
+# Subtest: a pack without credits or a source link is refused by name
+ok 25 - a pack without credits or a source link is refused by name
+  ---
+  duration_ms: 2.499769
+  type: 'test'
+  ...
+# Subtest: a browser upload is recorded once, and a second record is refused
+ok 26 - a browser upload is recorded once, and a second record is refused
+  ---
+  duration_ms: 132.331996
+  type: 'test'
+  ...
+# Subtest: the build exists
+    # Subtest: the four sections are present
+    ok 1 - the four sections are present # SKIP run migrate/build.mjs first
+      ---
+      duration_ms: 0.437094
+      type: 'test'
+      ...
+    1..1
+ok 27 - the build exists
+  ---
+  duration_ms: 1.313561
+  type: 'suite'
+  ...
+# Subtest: workflow output shapes
+    # Subtest: inventory.json
+    ok 1 - inventory.json # SKIP run migrate/build.mjs first
+      ---
+      duration_ms: 0.141632
+      type: 'test'
+      ...
+    # Subtest: stats.json
+    ok 2 - stats.json # SKIP run migrate/build.mjs first
+      ---
+      duration_ms: 0.146798
+      type: 'test'
+      ...
+    # Subtest: counters: one aggregated file per day
+    ok 3 - counters: one aggregated file per day # SKIP run migrate/build.mjs first
+      ---
+      duration_ms: 0.125094
+      type: 'test'
+      ...
+    # Subtest: check results
+    ok 4 - check results # SKIP run migrate/build.mjs first
+      ---
+      duration_ms: 0.061881
+      type: 'test'
+      ...
+    1..4
+ok 28 - workflow output shapes
+  ---
+  duration_ms: 0.953251
+  type: 'suite'
+  ...
+# Subtest: sitemaps and robots
+    # Subtest: every sitemap URL is absolute and on the site origin
+    ok 1 - every sitemap URL is absolute and on the site origin # SKIP run migrate/build.mjs first
+      ---
+      duration_ms: 0.151003
+      type: 'test'
+      ...
+    # Subtest: the sitemap index lists all four sitemaps
+    ok 2 - the sitemap index lists all four sitemaps # SKIP run migrate/build.mjs first
+      ---
+      duration_ms: 0.149714
+      type: 'test'
+      ...
+    # Subtest: robots.txt hides the private reports
+    ok 3 - robots.txt hides the private reports # SKIP run migrate/build.mjs first
+      ---
+      duration_ms: 0.116013
+      type: 'test'
+      ...
+    1..3
+ok 29 - sitemaps and robots
+  ---
+  duration_ms: 0.630842
+  type: 'suite'
+  ...
+# Subtest: private reports
+    # Subtest: the report folder index is noindex and lists no token
+    ok 1 - the report folder index is noindex and lists no token # SKIP run migrate/build.mjs first
+      ---
+      duration_ms: 0.127078
+      type: 'test'
+      ...
+    # Subtest: registry tokens never appear in public/
+    ok 2 - registry tokens never appear in public/ # SKIP run migrate/build.mjs first
+      ---
+      duration_ms: 0.138039
+      type: 'test'
+      ...
+    1..2
+ok 30 - private reports
+  ---
+  duration_ms: 0.336288
+  type: 'suite'
+  ...
+# Subtest: the move kept the old URLs
+    # Subtest: every stub has a canonical, a refresh, and a target that exists
+    ok 1 - every stub has a canonical, a refresh, and a target that exists # SKIP run migrate/build.mjs first
+      ---
+      duration_ms: 0.071565
+      type: 'test'
+      ...
+    # Subtest: the main moved URLs have stubs
+    ok 2 - the main moved URLs have stubs # SKIP run migrate/build.mjs first
+      ---
+      duration_ms: 0.768368
+      type: 'test'
+      ...
+    # Subtest: no page still points at an old worker host
+    ok 3 - no page still points at an old worker host # SKIP run migrate/build.mjs first
+      ---
+      duration_ms: 0.043112
+      type: 'test'
+      ...
+    1..3
+ok 31 - the move kept the old URLs
+  ---
+  duration_ms: 1.040489
+  type: 'suite'
+  ...
+# Subtest: internal links resolve
+    # Subtest: every href and src points at a file or a real external URL
+    ok 1 - every href and src points at a file or a real external URL # SKIP run migrate/build.mjs first
+      ---
+      duration_ms: 0.042046
+      type: 'test'
+      ...
+    1..1
+ok 32 - internal links resolve
+  ---
+  duration_ms: 0.081795
+  type: 'suite'
+  ...
+# Subtest: the new pages
+    # Subtest: the check page is static and honest about the limits
+    ok 1 - the check page is static and honest about the limits # SKIP run migrate/build.mjs first
+      ---
+      duration_ms: 0.070259
+      type: 'test'
+      ...
+    # Subtest: the stats page reads committed JSON only
+    ok 2 - the stats page reads committed JSON only # SKIP run migrate/build.mjs first
+      ---
+      duration_ms: 0.038369
+      type: 'test'
+      ...
+    # Subtest: tool forms became GET to the static check page
+    ok 3 - tool forms became GET to the static check page # SKIP run migrate/build.mjs first
+      ---
+      duration_ms: 0.03997
+      type: 'test'
+      ...
+    1..3
+ok 33 - the new pages
+  ---
+  duration_ms: 0.226095
+  type: 'suite'
+  ...
+1..33
+# tests 43
+# suites 7
+# pass 24
+# fail 2
 # cancelled 0
-# skipped 0
+# skipped 17
 # todo 0
-# duration_ms 1734.0459
+# duration_ms 31519.645774
