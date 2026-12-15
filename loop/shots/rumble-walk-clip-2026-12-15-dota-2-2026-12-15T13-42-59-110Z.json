@@ -1,0 +1,164 @@
+{
+  "platform": "rumble",
+  "at": "2026-12-15T13:40:26.808Z",
+  "episode": "clip-2026-12-15-dota-2",
+  "studioHome": "https://studio.rumble.com/home",
+  "video": {
+    "file": "clip-2026-12-15-dota-2-short.mp4",
+    "kind": "short",
+    "bytes": 40786575,
+    "seconds": 39.6
+  },
+  "expected": {
+    "title": "Dota 2 - the 31 clips everyone watched today #Shorts",
+    "descriptionChars": 644,
+    "tags": [
+      "dota 2",
+      "gaming",
+      "twitch",
+      "gameplay",
+      "highlights",
+      "codered"
+    ],
+    "category": "Gaming",
+    "visibility": "Public",
+    "licence": "Rumble Only (monetized, non-exclusive)"
+  },
+  "steps": [
+    {
+      "at": "2026-12-15T13:40:26.808Z",
+      "step": "start",
+      "url": "about:blank",
+      "detail": "Rumble Studio path starts at https://studio.rumble.com/home (Create -> Upload Video -> Select File); file clip-2026-12-15-dota-2-short.mp4, kind short"
+    },
+    {
+      "at": "2026-12-15T13:40:31.238Z",
+      "step": "studio-signed-in",
+      "url": "https://studio.rumble.com/home",
+      "detail": "opened https://studio.rumble.com/home signed in as @coderedengine (account control \"Open account menu, signed in as @coderedengine\")"
+    },
+    {
+      "at": "2026-12-15T13:40:31.332Z",
+      "step": "create-menu",
+      "url": "https://studio.rumble.com/home",
+      "detail": "clicked button \"Create\"; menu items [Upload Video Upload your video directly to Rumble | Canvas Stream New Go live directly from your browser with an improved streaming experience. | Direct RTMP Go live directly from OBS and other streaming software | Premiere Video Upload a video and schedule it as a live stream | Canvas Stream Legacy Access your existing templates and media files. This version will be phased out soon. | Scheduled Canvas Stream Legacy Schedule a Canvas stream for a later date (not Direct RTMP)]"
+    },
+    {
+      "at": "2026-12-15T13:40:31.467Z",
+      "step": "uploader-ready",
+      "url": "https://studio.rumble.com/home",
+      "detail": "modal heading \"Upload Video\"; button \"Select File\" enabled; video file input accept=\"video/*\" id=\"ci-rumble-video-upload-_r_7_\" aria=\"Choose video file to upload\" connected=true disabled=false"
+    },
+    {
+      "at": "2026-12-15T13:40:31.555Z",
+      "step": "select-file",
+      "url": "https://studio.rumble.com/home",
+      "detail": "pressed \"Select File\"; set clip-2026-12-15-dota-2-short.mp4 via Select File filechooser -> clip-2026-12-15-dota-2-short.mp4; details form appeared with field \"Title (required)\" and \"Description (required)\""
+    },
+    {
+      "at": "2026-12-15T13:42:48.524Z",
+      "step": "category-retry",
+      "url": "https://studio.rumble.com/home",
+      "detail": "category attempt 1/3: clicked category \"Gaming\" but the dropdown now shows \"\"; retrying the dropdown in place without restarting the upload"
+    }
+  ],
+  "failure": {
+    "at": "2026-12-15T13:42:59.110Z",
+    "name": "TimeoutError",
+    "reason": "",
+    "detail": "locator.click: Timeout 10000ms exceeded.\nCall log:\n  - waiting for locator('[data-sentry-component=\"CIDropdown\"]').filter({ hasText: /Primary category/i }).first().locator('button').first()\n",
+    "screenshot": "loop/shots/rumble-failure-2026-12-15T13-42-59-039Z.png",
+    "pageDump": "loop/shots/rumble-failure-1797342179109.json",
+    "controlLabels": {
+      "url": "https://studio.rumble.com/home",
+      "title": "Rumble Studio",
+      "alerts": [],
+      "buttons": [
+        {
+          "role": "button",
+          "text": "",
+          "aria": "Collapse sidebar",
+          "checked": "",
+          "disabled": false,
+          "expanded": "true"
+        },
+        {
+          "role": "button",
+          "text": "Create",
+          "aria": "Create",
+          "checked": "",
+          "disabled": false,
+          "expanded": "false"
+        },
+        {
+          "role": "button",
+          "text": "",
+          "aria": "Open account menu, signed in as @coderedengine",
+          "checked": "",
+          "disabled": false,
+          "expanded": "false"
+        },
+        {
+          "role": "button",
+          "text": "Go live",
+          "aria": "",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "Upload video",
+          "aria": "",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "Premiere",
+          "aria": "",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "Go live",
+          "aria": "",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "Upload video",
+          "aria": "",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "",
+          "aria": "Previous slide",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "",
+          "aria": "Next slide",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        }
+      ],
+      "fields": [],
+      "labels": [],
+      "modalText": [],
+      "bodyText": "Create Dashboard Content Earnings Campaigns Boost Campaigns Library Settings Help Center Dashboard Go live Upload video Premiere Active Rooms Ready to create? Go live for real-time streaming, or upload a video to start building your audience on Rumble. Go live Upload video Performance Overview Current Followers 1 +1 in last 30 days Summary Last 30 days Views 15 Watch time (hours) 0 Hourly rate (est) $0.00/hr Top Videos Last 48 hours • Views Cheetah vs Leopard: the spots and the tear marks 14 Dota 2 - the 31 clips everyone watched today 1 Path of Exile 2 - the 32 clips everyone watched today #Shorts 0 View earnings Balance View total earnings Current Balance $0.00 USD Unlock your earnings potential on Rumble by monetizing your content. Introducing Rumble Wallet Earn and Tip crypto all in one easy to use app. Visit legacy dashboard to connect Rumble Wallet What's New In Studio 1/5 All New Canvas Canvas brings pro-grade live production to Rumble Studio - design your stream, add guests, and go live seamlessly across platforms. Create new Canvas Livestream commercials upgrade Run longer ad breaks, up to 2 minutes, and let Auto Play Ads schedule them for you every 15 to 60 minutes. Set it up in Ad Manager. Learn More Boost a video Pick a video, set a budget, and get it in front of more viewers Boost Now Your new Earnings dashboard See what each video earns and where your revenue comes from Explore Earnings Take live calls like a pro with Caller Queue The new Rumble Studio feature that lets you manage callers, screen guests, and bring your community right into the show, all in one slick interface. Create new Canvas All New Canvas Canvas brings pro-grade live production to Rumble Studio - design your stream, add guests, and go live seamlessly across platforms. Create new Canvas Livestream commercials upgrade Run longer ad breaks, up to 2 minutes, and let Auto Play Ads schedule them for you every 15 to 60 minutes. Set it up in Ad Manager. Learn More Knowledge Base How to use"
+    }
+  }
+}
