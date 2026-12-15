@@ -1,36 +1,35 @@
 {
-  "episode": "test-episode",
-  "at": "2026-12-15T05:25:50.523Z",
-  "dir": "/home/runner/work/_temp/test-episode",
+  "episode": "clip-2026-12-15-counter-strike",
+  "at": "2026-12-15T05:51:09.978Z",
+  "dir": "/home/runner/work/income-engine/income-engine/stream/episodes/clip-2026-12-15-counter-strike",
   "dryRun": false,
   "files": [
     {
       "kind": "short",
-      "name": "short.mp4",
-      "sha256": "62c65525d663f640023d336d9561ded5227b3bc94c361ad2f455948d48de2b7a",
-      "seconds": 6,
-      "bytes": 13657
+      "name": "clip-2026-12-15-counter-strike-short.mp4",
+      "sha256": "48455dd97046b260b9b59ec84484d2e5ab0a0c8a0ccb43d75a8c4e0222bda2d2",
+      "seconds": 39.6,
+      "bytes": 46314885
     },
     {
       "kind": "long",
-      "name": "long.mp4",
-      "sha256": "c91ac7000005d28dfd969bdbce099d588cc143cb59b5e556e5fb35fd0a496ffa",
-      "seconds": 481,
-      "bytes": 601926
+      "name": "clip-2026-12-15-counter-strike-long.mp4",
+      "sha256": "24d00d8aedb728692d44f4b27383de12ded85153f129e83aa9349ac15e569a8e",
+      "seconds": 565.03,
+      "bytes": 93335699
     }
   ],
-  "thumbnail": null,
+  "thumbnail": "thumb-1280x720.jpg",
   "titled": {
-    "short": "Publisher test clip",
-    "long": "Publisher test clip"
+    "short": "Counter-Strike - the 33 clips everyone watched today #Shorts",
+    "long": "Counter-Strike - the 33 clips everyone watched today"
   },
   "gate": {
     "ok": true,
     "problems": [],
     "notes": [
-      "VERIFY_MISSING allowed for this test clip only",
-      "short.mp4 1080x1920 6.0 s",
-      "long.mp4 1080x1920 481.0 s"
+      "clip-2026-12-15-counter-strike-short.mp4 1080x1920 39.6 s",
+      "clip-2026-12-15-counter-strike-long.mp4 1920x1080 565.0 s"
     ],
     "rules": [
       "no generated audio: no TTS, no narration, no music, no sound effects",
@@ -44,40 +43,272 @@
     ]
   },
   "warnings": [
-    "SHORT_TITLE HOOK_MISSING: the part after the query is empty or too short",
-    "SHORT_DESCRIPTION has no credit link: every clip and creator must be named",
-    "LONG_TITLE HOOK_MISSING: the part after the query is empty or too short",
-    "LONG_DESCRIPTION has no credit link: every clip and creator must be named",
+    "LEDGER_PRUNED 2 untrusted row(s): tiktok 7719262752207818006 6f4fdbdba368, tiktok 7719262752207818006 62c65525d663",
     "YOUTUBE_THUMBNAIL_403 (2026-12-15T00:42:00Z): The authenticated user doesn't have permissions to upload and set custom video thumbnails.. The channel needs verification for custom thumbnails. Not retried."
   ],
   "links": [
     {
       "platform": "tiktok",
-      "kind": "long",
-      "url": "https://www.tiktok.com/@coderedengine/video/7719397619537120534",
+      "kind": "short",
+      "url": "https://www.tiktok.com/@coderedengine/video/7719403745167084822",
       "state": "in_review"
     }
   ],
   "rows": [
     {
+      "platform": "dailymotion",
+      "kind": "short",
+      "ok": false,
+      "reason": "SESSION_EXPIRED",
+      "detail": "the partner area sent the page to https://www.dailymotion.com/dm/partner/sign-in?urlback=/partner/x6vvqeu/media/video; it said \"COMPANY SOLUTIONS CAREERS Home Manage Distribute Monetize Offers Log in Continue Or No Dailymotion account yet? Sign up COMPANY About Press News Our Story Dailymotion.com SOLUTIONS Advertisers Publish\" | page https://www.dailymotion.com/dm/partner/sign",
+      "refused": true,
+      "seconds": 26,
+      "shot": "loop/shots/dailymotion-SESSION_EXPIRED-1-2026-12-15T05-45-23-632Z.png",
+      "pageDump": "loop/shots/dailymotion-SESSION_EXPIRED-1-1797313523669.json",
+      "pageUrl": "https://www.dailymotion.com/dm/partner/sign-in?urlback=/partner/x6vvqeu/media/video",
+      "pageText": "COMPANY SOLUTIONS CAREERS Home Manage Distribute Monetize Offers Log in Continue Or No Dailymotion account yet? Sign up COMPANY About Press News Our Story Dailymotion.com SOLUTIONS Advertisers Publishers Developers Help center CAREERS Company culture Job Offers Blog Manage cookies Terms and conditions © 2026 Dailymotion",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "username",
+          "id": "username",
+          "placeholder": "Email address",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Continue",
+          "type": "submit",
+          "disabled": true,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "platform": "dailymotion",
+      "kind": "long",
+      "ok": false,
+      "reason": "SESSION_EXPIRED",
+      "detail": "the partner area sent the page to https://www.dailymotion.com/dm/partner/sign-in?urlback=/partner/x6vvqeu/media/video; it said \"COMPANY SOLUTIONS CAREERS Home Manage Distribute Monetize Offers Log in Continue Or No Dailymotion account yet? Sign up COMPANY About Press News Our Story Dailymotion.com SOLUTIONS Advertisers Publish\" | page https://www.dailymotion.com/dm/partner/sign",
+      "refused": true,
+      "seconds": 24,
+      "shot": "loop/shots/dailymotion-SESSION_EXPIRED-1-2026-12-15T05-45-47-767Z.png",
+      "pageDump": "loop/shots/dailymotion-SESSION_EXPIRED-1-1797313547800.json",
+      "pageUrl": "https://www.dailymotion.com/dm/partner/sign-in?urlback=/partner/x6vvqeu/media/video",
+      "pageText": "COMPANY SOLUTIONS CAREERS Home Manage Distribute Monetize Offers Log in Continue Or No Dailymotion account yet? Sign up COMPANY About Press News Our Story Dailymotion.com SOLUTIONS Advertisers Publishers Developers Help center CAREERS Company culture Job Offers Blog Manage cookies Terms and conditions © 2026 Dailymotion",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "name": "username",
+          "id": "username",
+          "placeholder": "Email address",
+          "aria": "",
+          "label": "",
+          "accept": "",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": true
+        }
+      ],
+      "buttons": [
+        {
+          "text": "Continue",
+          "type": "submit",
+          "disabled": true,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        }
+      ]
+    },
+    {
       "platform": "tiktok",
       "kind": "short",
       "ok": true,
-      "skipped": "ALREADY_PUBLISHED",
-      "url": "https://www.tiktok.com/@coderedengine/video/7719262752207818006",
-      "id": "7719262752207818006"
+      "url": "https://www.tiktok.com/@coderedengine/video/7719403745167084822",
+      "id": "7719403745167084822",
+      "state": "in_review",
+      "seconds": 275,
+      "evidence": "new video id 7719403745167084822 (chosen newest of 1 new id(s) by id time) on the content manager; 2 old id(s) excluded (content manager had 2 id(s) before upload, ledger 1); caption 810/809 chars via full text try 2; Select video pressed, then input 1 took clip-2026-12-15-counter-strike-short.mp4 (46314885 bytes); drafts cleared 0; account still shows it in review",
+      "attempts": 2,
+      "thumb": null,
+      "readBack": true
     },
     {
       "platform": "tiktok",
       "kind": "long",
+      "ok": false,
+      "reason": "FILE_INPUT_NOT_FOUND",
+      "detail": "tiktok: no file input took the buffer; fields: none visible | page https://www.tiktok.com/tiktokstudio/upload?from=upload | evidence loop/shots/tiktok-FILE_INPUT_NOT_FOUND-2-1797313869931.json | said \"Upload MANAGE Home Posts Analytics Comments TOOLS Inspiration Monetization Creator Academy Royalty-free sounds OTHERS Fe\"",
+      "seconds": 97,
+      "shot": "loop/shots/tiktok-FILE_INPUT_NOT_FOUND-2-2026-12-15T05-51-09-891Z.png",
+      "pageDump": "loop/shots/tiktok-FILE_INPUT_NOT_FOUND-2-1797313869931.json",
+      "pageUrl": "https://www.tiktok.com/tiktokstudio/upload?from=upload",
+      "pageText": "Upload MANAGE Home Posts Analytics Comments TOOLS Inspiration Monetization Creator Academy Royalty-free sounds OTHERS Feedback Back to TikTok Videos Photos Select video to upload Or drag and drop it here Select video Size and duration Maximum size: 30 GB, video duration: 60 minutes. File formats Recommended: “.mp4”. Other major formats are supported. Video resolutions High-resolution recommended: 1080p, 1440p, 4K. Aspect ratios Recommended: 16:9 for landscape, 9:16 for vertical. Create high quality videos on CapCut Online Automatically shorten your videos and create videos from scripts with AI-powered features. Try now",
+      "fields": [
+        {
+          "tag": "input",
+          "type": "file",
+          "name": "",
+          "id": "",
+          "placeholder": "",
+          "aria": "",
+          "label": "Select video to upload Or drag and drop it here Select video Size and duration M",
+          "accept": "video/*",
+          "required": false,
+          "checked": false,
+          "disabled": false,
+          "visible": false
+        }
+      ],
+      "buttons": [
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Upload",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "button",
+          "disabled": false,
+          "visible": false
+        },
+        {
+          "text": "Home",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Posts",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Analytics",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Comments",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Inspiration",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Monetization",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Creator Academy",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Royalty-free sounds",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Feedback",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Videos",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Photos",
+          "type": "submit",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Select video to upload Or drag and drop it here Select video",
+          "type": "",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Select video",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        },
+        {
+          "text": "Try now",
+          "type": "button",
+          "disabled": false,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "platform": "odysee",
+      "kind": "short",
       "ok": true,
-      "url": "https://www.tiktok.com/@coderedengine/video/7719397619537120534",
-      "id": "7719397619537120534",
-      "state": "in_review",
-      "seconds": 172,
-      "evidence": "new video id 7719397619537120534 (chosen newest of 1 new id(s) by id time) on the content manager; 1 old id(s) excluded (content manager had 1 id(s) before upload, ledger 2); caption 142/142 chars via full text try 2; Select video pressed, then input 1 took long.mp4 (601926 bytes); drafts cleared 0; account still shows it in review",
-      "attempts": 2,
-      "thumb": null
+      "skipped": "ALREADY_PUBLISHED",
+      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-15-counter-strike-short:0",
+      "id": "clip-2026-12-15-counter-strike-short:0",
+      "detail": "ledger hash match: clip-2026-12-15-counter-strike-short:0 was read back on an earlier run"
+    },
+    {
+      "platform": "odysee",
+      "kind": "long",
+      "ok": true,
+      "skipped": "ALREADY_PUBLISHED",
+      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-15-counter-strike-long:1",
+      "id": "clip-2026-12-15-counter-strike-long:1",
+      "detail": "ledger hash match: clip-2026-12-15-counter-strike-long:1 was read back on an earlier run"
     }
   ]
 }
