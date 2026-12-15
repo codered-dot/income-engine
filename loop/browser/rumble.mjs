@@ -804,7 +804,7 @@ async function clickFinishAndCapture(page, finish, box, step) {
         method: req.method(),
         url,
         status: res.status(),
-        statusText: res.statusText,
+        statusText: res.statusText(),
         body: "",
         requestBody: post.slice(0, 1200),
         done: false,
