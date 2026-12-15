@@ -1,0 +1,68 @@
+name: ingest episode
+
+# The publisher runs from a checkout, so the files it uploads must be in the
+# repository. This workflow puts them there: it downloads each file of one
+# episode folder and commits it to main. GitHub refuses a file over 100 MB, so
+# every file must be under that line.
+#
+#   inputs.files   name=url pairs, one per line
+#   inputs.episode folder name under stream/episodes/
+
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: "episode folder under stream/episodes"
+        required: true
+      files:
+        description: "name=url pairs, one per line"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency: ingest-episode
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: download every file into the episode folder
+        env:
+          FILES: ${{ inputs.files }}
+          EPISODE: ${{ inputs.episode }}
+        run: |
+          set -euo pipefail
+          DIR="stream/episodes/$EPISODE"
+          mkdir -p "$DIR"
+          printf '%s\n' "$FILES" | while IFS= read -r line; do
+            [ -z "$line" ] && continue
+            NAME="${line%%=*}"
+            URL="${line#*=}"
+            echo "get $NAME"
+            curl -fsSL --retry 3 --retry-delay 5 -o "$DIR/$NAME" "$URL"
+            BYTES=$(stat -c %s "$DIR/$NAME")
+            echo "  $NAME $BYTES bytes"
+            if [ "$BYTES" -ge 104857600 ]; then
+              echo "REFUSED $NAME is $BYTES bytes: GitHub refuses any file of 100 MB or more"
+              exit 1
+            fi
+          done
+          ls -l "$DIR"
+
+      - name: commit and push
+        env:
+          EPISODE: ${{ inputs.episode }}
+        run: |
+          set -euo pipefail
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add -f "stream/episodes/$EPISODE"
+          git diff --cached --quiet && { echo "nothing new"; exit 0; }
+          git commit -m "ingest: $EPISODE, the files the publisher reads"
+          git push
