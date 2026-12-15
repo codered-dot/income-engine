@@ -86,6 +86,25 @@ export function retryKey(episode, platform, kind) {
   return `${episode || "?"}|${platform || "?"}|${kind || "?"}`;
 }
 
+/** Order pool files by the trend queue, then any leftovers. */
+export function orderPoolsByQueue(pools = [], queue = []) {
+  const items = (queue?.queue || []).filter((item) => item?.eligible !== false);
+  const used = new Set();
+  const ordered = [];
+  for (const item of items) {
+    const wanted = item.episode_slug || item.slug || "";
+    const match = pools.find((pool) => !used.has(pool) && (
+      (wanted && pool.slug === wanted) || (item.game && pool.game === item.game)
+    ));
+    if (match) {
+      used.add(match);
+      ordered.push(match);
+    }
+  }
+  for (const pool of pools) if (!used.has(pool)) ordered.push(pool);
+  return ordered;
+}
+
 /** The newest row for each episode|platform|kind. Reports must be newest first. */
 export function latestReportRows(reports = []) {
   const rows = new Map();
