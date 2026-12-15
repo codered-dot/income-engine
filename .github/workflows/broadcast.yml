@@ -29,6 +29,9 @@ on:
         description: "publish a throwaway silent test clip instead of an episode"
         type: boolean
         default: false
+      kinds:
+        description: "empty = Short and Long; short or long to pick one"
+        default: ""
       allow_long_under_8:
         description: "no longer lifts the 8 minute rule; kept so old runs still parse"
         type: boolean
@@ -134,6 +137,7 @@ jobs:
           EPISODE: ${{ inputs.episode }}
           TEST_DIR: ${{ steps.testclip.outputs.dir }}
           PLATFORMS: ${{ inputs.platforms }}
+          KINDS: ${{ inputs.kinds }}
         run: |
           set +e
           if [ -n "$TEST_DIR" ]; then
@@ -144,6 +148,7 @@ jobs:
             ARGS="--latest"
           fi
           if [ -n "$PLATFORMS" ] && [ "$PLATFORMS" != "all" ]; then ARGS="$ARGS --platforms $PLATFORMS"; fi
+          if [ -n "$KINDS" ]; then ARGS="$ARGS --kinds $KINDS"; fi
           node loop/broadcast.mjs $ARGS
           CODE=$?
           echo "code=$CODE" >> "$GITHUB_OUTPUT"

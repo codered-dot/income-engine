@@ -297,6 +297,7 @@ export async function upload({ page, video, meta, box, knownIds = [] }) {
     id,
     url,
     state,
+    readBack: true,
     evidence: `new claim ${id} appeared after Publish (not in ${knownList.length} known ids: ledger ${(knownIds || []).length} + channel snapshot ${snapshot.length}; ${fresh.length} new candidate(s)); the claim page is ${url}${state === "confirming" ? " (the page still shows it waiting for confirmation)" : ""}; attached by ${attached}; ${steps.join(", ")}`,
   };
 }

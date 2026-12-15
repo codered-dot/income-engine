@@ -27,7 +27,8 @@ import { withPlatform, Stop } from "./browser/session.mjs";
 import { appendReceipt, titleProblem } from "./receipt.mjs";
 import { printReport, writeReport } from "./report.mjs";
 import { checkEpisode, gateLine } from "./rules.mjs";
-import { IMAGE_EXT, alreadyThere, latestEpisode, mp4Duration, pickVideos, readSeo, sha256, walk } from "./episode.mjs";
+import { IMAGE_EXT, latestEpisode, mp4Duration, pickVideos, readSeo, sha256, walk } from "./episode.mjs";
+import { alreadyPublished, appendCreatedRecord, sanitizeLedger } from "./ledger-guard.mjs";
 
 const ROOT = resolve(new URL("..", import.meta.url).pathname);
 const LEDGER = join(ROOT, "loop/ledger.json");
@@ -36,7 +37,7 @@ const REPORTS = join(ROOT, "loop/reports");
 const THUMB_LOG = join(ROOT, "loop/youtube-thumb-refusal.json");
 
 function parseArgs(argv) {
-  const out = { episode: "", latest: false, platforms: "all", dryRun: false, allowLongUnder8: false, allowMissingVerify: false, json: false };
+  const out = { episode: "", latest: false, platforms: "all", kinds: "", dryRun: false, allowLongUnder8: false, allowMissingVerify: false, json: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     const next = () => argv[++i];
@@ -44,6 +45,8 @@ function parseArgs(argv) {
     else if (arg.startsWith("--episode=")) out.episode = arg.slice(10);
     else if (arg === "--platforms" || arg === "-p") out.platforms = next() || "all";
     else if (arg.startsWith("--platforms=")) out.platforms = arg.slice(12);
+    else if (arg === "--kinds") out.kinds = next() || "";
+    else if (arg.startsWith("--kinds=")) out.kinds = arg.slice(8);
     else if (arg === "--latest") out.latest = true;
     else if (arg === "--dry-run") out.dryRun = true;
     else if (arg === "--allow-long-under-8") out.allowLongUnder8 = true;
@@ -64,8 +67,20 @@ const readJson = async (path, fallback) => {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const ledger = await readJson(LEDGER, { records: [] });
+  const rawLedger = await readJson(LEDGER, { records: [] });
+  const cleaned = sanitizeLedger(rawLedger);
+  const ledger = cleaned.ledger;
   ledger.records = ledger.records || [];
+  const ledgerNotes = [];
+  if (cleaned.dropped.length) {
+    ledger.updatedAt = new Date().toISOString();
+    await writeFile(LEDGER, `${JSON.stringify(ledger, null, 2)}\n`);
+    ledgerNotes.push(
+      `LEDGER_PRUNED ${cleaned.dropped.length} untrusted row(s): ${cleaned.dropped
+        .map((row) => `${row.platform || "?"} ${row.id || "(no id)"} ${String(row.sha256 || "(no hash)").slice(0, 12)}`)
+        .join(", ")}`,
+    );
+  }
   const platforms = platformsFrom(args.platforms);
 
   if (args.latest && !args.episode) {
@@ -95,7 +110,7 @@ async function main() {
   }
   const seo = readSeo(await readJson(join(dir, "seo.json"), {}), episodeId);
 
-  const videos = [];
+  let videos = [];
   for (const [kind, path] of [["short", short], ["long", long]]) {
     if (!path) continue;
     const buf = await readFile(path);
@@ -106,7 +121,7 @@ async function main() {
     });
   }
 
-  const warnings = [];
+  const warnings = [...ledgerNotes];
 
   // The render gate. It runs before any platform is touched, and one problem
   // refuses the whole episode everywhere.
@@ -173,6 +188,20 @@ async function main() {
     process.exit(3);
   }
 
+  if (args.kinds) {
+    const wanted = new Set(args.kinds.split(",").map((kind) => kind.trim().toLowerCase()).filter(Boolean));
+    const bad = [...wanted].filter((kind) => kind !== "short" && kind !== "long");
+    if (bad.length) {
+      console.error(`KINDS_BAD ${args.kinds}: use short, long or short,long. Nothing was uploaded.`);
+      process.exit(2);
+    }
+    videos = videos.filter((video) => wanted.has(video.kind));
+    if (!videos.length) {
+      console.error(`KINDS_EMPTY ${args.kinds}: this episode has no such file. Nothing was uploaded.`);
+      process.exit(2);
+    }
+  }
+
   const results = [];
   const saveLedger = async () => {
     ledger.updatedAt = new Date().toISOString();
@@ -199,9 +228,12 @@ async function main() {
       }
     };
     for (const video of videos) {
-      if (alreadyThere(ledger, video.sha256, platform)) {
-        const prior = ledger.records.find((row) => row.sha256 === video.sha256 && row.platform === platform && row.ok);
-        rows.push({ platform, kind: video.kind, ok: true, skipped: "ALREADY_PUBLISHED", url: prior?.url, id: prior?.id });
+      const prior = alreadyPublished(ledger, video.sha256, platform);
+      if (prior) {
+        rows.push({
+          platform, kind: video.kind, ok: true, skipped: "ALREADY_PUBLISHED", url: prior.url, id: prior.id,
+          detail: `ledger hash match: ${prior.id} was read back on an earlier run`,
+        });
         continue;
       }
       if (args.dryRun) {
@@ -212,9 +244,11 @@ async function main() {
       const started = Date.now();
       try {
         const out = mod.transport === "api"
-          ? await mod.upload({ video: { path: video.path, kind: video.kind, seconds: video.seconds }, meta, knownIds: knownIdsFor() })
-          : await withPlatform(platform, (page, ctx) => mod.upload({ page, video: { path: video.path, kind: video.kind, seconds: video.seconds }, meta, box: ctx.box, knownIds: knownIdsFor() }), { box: {} });
+          ? await mod.upload({ video: { path: video.path, kind: video.kind, seconds: video.seconds, bytes: video.bytes }, meta, knownIds: knownIdsFor() })
+          : await withPlatform(platform, (page, ctx) => mod.upload({ page, video: { path: video.path, kind: video.kind, seconds: video.seconds, bytes: video.bytes }, meta, box: ctx.box, knownIds: knownIdsFor() }), { box: {} });
         if (!out?.url) throw new Stop("NO_URL", `${platform} returned no address`);
+        if (!String(out?.id || "").trim()) throw new Stop("NO_NEW_ID", `${platform} returned an address but no id; nothing was written to the ledger`);
+        if (out.readBack !== true) throw new Stop("NO_READBACK", `${platform} returned a link without a same-run read-back; nothing was written to the ledger`);
         // An id the ledger already holds is NEVER a new link.
         const returnedId = bare(out.id);
         const returnedUrl = bare(out.url);
@@ -236,9 +270,14 @@ async function main() {
         const at = new Date().toISOString();
         const row = {
           sha256: video.sha256, platform, item: `${episodeId}-${video.kind}`, kind: video.kind,
-          id: out.id || null, url: out.url, at, ok: true, dryRun: false, duration: Number(video.seconds.toFixed(2)),
+          id: out.id, url: out.url, at, ok: true, dryRun: false, readBack: true,
+          duration: Number(video.seconds.toFixed(2)),
         };
-        ledger.records.push(row);
+        try {
+          appendCreatedRecord(ledger, row);
+        } catch (err) {
+          throw new Stop("LEDGER_REFUSED", String(err?.message || err));
+        }
         await saveLedger();
         await appendReceipt(PUBLISH_LOG, {
           at, platform, kind: video.kind, item: row.item, url: out.url, id: out.id, title: video.title,
@@ -248,7 +287,7 @@ async function main() {
         rows.push({
           platform, kind: video.kind, ok: true, url: out.url, id: out.id, state: out.state || "published",
           seconds: Math.round((Date.now() - started) / 1000), evidence: out.evidence || null,
-          attempts: out.attempts || 1, thumb: out.thumb || null,
+          attempts: out.attempts || 1, thumb: out.thumb || null, readBack: true,
         });
       } catch (err) {
         const picture = err?.scene || null;
@@ -284,7 +323,7 @@ async function main() {
     titled: { short: seo.short.title, long: seo.long.title },
     gate: { ok: true, problems: [], notes: gate.notes, rules: gate.rules },
     warnings,
-    links: ok.filter((row) => row.url && !row.skipped).map((row) => ({ platform: row.platform, kind: row.kind, url: row.url, state: row.state })),
+    links: ok.filter((row) => row.id && row.url && !row.skipped).map((row) => ({ platform: row.platform, kind: row.kind, url: row.url, state: row.state })),
     rows: results,
   };
 

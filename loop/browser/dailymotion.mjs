@@ -16,9 +16,10 @@
  * be tested while the cookie is being refreshed.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { stat } from "node:fs/promises";
+import { basename, join, relative } from "node:path";
 import { SHOT_DIR, open, Retry, Stop } from "./session.mjs";
-import { attachAny, click, dismiss, fieldLine, fillFirstField, fillText, hasFileInput, readBackUrl, waitDone, waitFileInput } from "./forms.mjs";
+import { attachAny, click, dismiss, fieldLine, hasFileInput, readBackUrl, waitFileInput } from "./forms.mjs";
 
 export const name = "dailymotion";
 export const transport = "browser";
@@ -27,7 +28,7 @@ export const needs = ["DAILYMOTION_COOKIES"];
 const BASE = (process.env.DAILYMOTION_BASE || "https://www.dailymotion.com").replace(/\/+$/, "");
 const PARTNER = process.env.DAILYMOTION_PARTNER || "x6vvqeu";
 const MEDIA = `${BASE}/partner/${PARTNER}/media/video`;
-const VIDEO_URL = new RegExp(`${BASE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/video/[a-zA-Z0-9]{6,}`, "g");
+const VIDEO_URL = new RegExp(`${BASE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/(?:partner/[^/\\s]+/media/)?video/[a-zA-Z0-9]{6,}`, "g");
 const signedOut = (page) => /sign-in|\/login|\/signin|auth\.dailymotion/i.test(page.url());
 const DIALOG_SELECTOR = '[role="dialog"], dialog[open], [class*="modal" i], [class*="Modal"], [class*="popover" i], [class*="Popover"], [class*="dropdown" i], [class*="Dropdown"], [class*="menu" i], [class*="Menu"]';
 
@@ -355,6 +356,103 @@ async function openUploader(page, videoPath) {
   return { pressed, before, landed: page.url(), action, trace, firstTrace };
 }
 
+const UPLOAD_FAILED_LINE =
+  /(?:Upload failed|Upload fehlgeschlagen|Échec du t(?:é|e)léversement|Failed to upload|couldn't upload|konnte nicht hochgeladen werden)[\s\S]{0,220}/i;
+
+async function visibleDialogText(page) {
+  const dialogs = page.locator(DIALOG_SELECTOR).filter({ visible: true });
+  const count = Math.min(await dialogs.count().catch(() => 0), 8);
+  let best = "";
+  for (let i = count - 1; i >= 0; i -= 1) {
+    const text = (await dialogs.nth(i).innerText().catch(() => "")).replace(/\s+/g, " ").trim();
+    if (text.length > best.length) best = text;
+  }
+  if (best) return best.slice(0, 900);
+  return (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").trim().slice(0, 900);
+}
+
+async function failureState(page) {
+  const modal = await visibleDialogText(page);
+  const body = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ");
+  const hit = modal.match(UPLOAD_FAILED_LINE) || body.match(UPLOAD_FAILED_LINE);
+  if (!hit) return null;
+  return { text: modal, error: hit[0].replace(/\s+/g, " ").trim().slice(0, 300) };
+}
+
+async function peekField(page, kind) {
+  const candidates = [];
+  if (kind === "title") {
+    candidates.push(
+      page.getByLabel(/^(title|titel|video title|add a title)$/i).first(),
+      page.getByPlaceholder(/^(title|titel|video title|add a title)$/i).first(),
+      page.locator('input[name*="title" i], input[id*="title" i]').first(),
+    );
+  } else if (kind === "description") {
+    candidates.push(
+      page.getByLabel(/^(description|beschreibung|video description)$/i).first(),
+      page.getByPlaceholder(/description|beschreibung|add a description/i).first(),
+      page.locator('textarea[name*="description" i], textarea[id*="description" i]').first(),
+      page.locator('textarea').filter({ visible: true }).first(),
+    );
+  } else if (kind === "tags") {
+    candidates.push(
+      page.getByLabel(/^(tags?|schlagwörter|mots-clés|add tags)$/i).first(),
+      page.getByPlaceholder(/tags?|schlagwörter|mots-clés|add tags/i).first(),
+      page.locator('input[name*="tag" i], input[id*="tag" i], input[aria-label*="tag" i], input[placeholder*="tag" i]').first(),
+    );
+  }
+  for (const locator of candidates) {
+    if (!(await locator.count().catch(() => 0))) continue;
+    if (await locator.isVisible().catch(() => false)) return locator;
+  }
+  return null;
+}
+
+async function waitField(page, kind, timeout = 30_000) {
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    const field = await peekField(page, kind);
+    if (field) return field;
+    await page.waitForTimeout(1000);
+  }
+  return null;
+}
+
+async function setField(locator, value, page) {
+  const text = String(value || "");
+  await locator.scrollIntoViewIfNeeded().catch(() => {});
+  await locator.fill(text).catch(() => {});
+  let read = await locator
+    .evaluate((el) => (el.tagName === "TEXTAREA" || el.tagName === "INPUT" ? el.value : el.innerText || el.textContent || ""))
+    .catch(() => "");
+  if (!String(read || "").trim()) {
+    await locator.click({ timeout: 6000, force: true }).catch(() => {});
+    await page.keyboard.press("Control+A").catch(() => {});
+    await page.keyboard.type(text, { delay: 4 }).catch(() => {});
+    read = await locator
+      .evaluate((el) => (el.tagName === "TEXTAREA" || el.tagName === "INPUT" ? el.value : el.innerText || el.textContent || ""))
+      .catch(() => "");
+  }
+  return String(read || "").replace(/\u200b/g, "").trim();
+}
+
+async function visibleSave(page) {
+  const groups = [
+    /^(Save|Speichern|Publish|Veröffentlichen)$/i,
+    /^(Save video|Video speichern|Save changes|Änderungen speichern)$/i,
+  ];
+  for (const pattern of groups) {
+    const buttons = page.getByRole("button", { name: pattern }).filter({ visible: true });
+    const count = Math.min(await buttons.count().catch(() => 0), 5);
+    for (let i = 0; i < count; i += 1) {
+      const button = buttons.nth(i);
+      const enabled = await button.isEnabled().catch(() => false);
+      return { locator: button, enabled, text: (await button.innerText().catch(() => "")).trim() };
+    }
+  }
+  return null;
+}
+
 export async function upload({ page, video, meta, box }) {
   await open(page, MEDIA, "dailymotion media");
   await dismiss(page, 3);
@@ -369,13 +467,17 @@ export async function upload({ page, video, meta, box }) {
   const drafts = await removeDrafts(page);
   await dismiss(page, 2);
 
+  const size = await stat(video.path).then((info) => info.size).catch(() => Number(video.bytes || 0));
+  const fileName = basename(video.path);
+  const fileFacts = `${fileName} ${size} bytes, ${Number(video.seconds || 0).toFixed(2)} s`;
+
   const opened = await openUploader(page, video.path);
   if (opened.page) page = opened.page;
 
   let attached = "";
   if (opened.attachedByChooser) {
-    attached = `filechooser took ${video.path.split("/").pop()}`;
-  } else if (!(await hasFileInput(page)) || !(await waitFileInput(page, { timeout: 8_000 }))) {
+    attached = `filechooser took ${fileName}`;
+  } else if (!(await hasFileInput(page)) || !(await waitFileInput(page, { timeout: 15_000 }))) {
     const trace = opened.trace || (await saveTrace(page, "dailymotion-uploader-not-found"));
     const fileInputs = trace.frames
       .map((frame) => `${frame.url || "(frame)"} file inputs=${frame.fileInputs.length}${frame.fileInputs.length ? `[${frame.fileInputs.map((i) => i.accept || i.name || "file").join(",")}]` : ""}`)
@@ -389,64 +491,109 @@ export async function upload({ page, video, meta, box }) {
       `media page ${MEDIA}: pressed ${opened.pressed || "nothing"}${opened.action ? ` then ${opened.action}` : ""}, landed ${opened.landed || page.url()}, no file input; drafts removed ${drafts.removed} (${drafts.detail}); frames [${fileInputs}]; modals [${dialogsText}]; menu items [${menusText}]; trace ${trace.file || "not saved"}; page said "${String(trace.text || "").slice(0, 220)}"; ${await fieldLine(page)}`,
     );
   } else {
-    attached = await attachAny(page, video.path, { timeout: 90_000 });
+    // The dialog trace found one hidden input behind "Select videos". Attach
+    // the file there first; do not sweep dialogs after this point.
+    const took = await attachAny(page, video.path, {
+      timeout: 90_000,
+      selectors: ['input[type="file"][accept*="video"]', 'input[type="file"]'],
+    });
+    attached = `hidden input took ${fileName} via ${took.selector}`;
   }
-  // Do NOT sweep dialogs after the file is attached: the upload modal has a
-  // close X, and closing it cancels the upload (the row becomes "Upload failed").
-  await waitDone(page, { timeout: 10 * 60_000, quiet: 10_000 }).catch(() => {});
 
-  let filled = false;
-  let saved = false;
-  const steps = [];
-  const fillDeadline = Date.now() + 10 * 60_000;
-  let round = 0;
-  while (Date.now() < fillDeadline && !saved) {
-    round += 1;
-    if (!filled) {
-      try {
-        const hit = await fillText(page, ["Title", "Titel", "Video title", "Add a title"], meta.title, { timeout: 3000 });
-        filled = true;
-        steps.push(`title by ${hit}`);
-        const description = page.locator('[contenteditable="true"], textarea').first();
-        if (await description.count().catch(() => 0)) await description.fill(String(meta.description || "").slice(0, 5000)).catch(() => {});
-      } catch {
-        if (round === 1 || round % 15 === 0) steps.push(`round ${round}: no title field`);
-      }
-    }
+  const checkFailure = async (where) => {
+    const state = await failureState(page);
+    if (!state) return;
+    throw new Stop(
+      "UPLOAD_FAILED",
+      `dailymotion ${where}: modal said "${state.text.slice(0, 500)}"; error text "${state.error}"; file ${fileFacts}; page ${page.url()}`,
+    );
+  };
 
-    const notForKids = page.getByText(/not directed to children|not made for kids|all audiences|für kinder geeignet/i).first();
-    if ((await notForKids.count().catch(() => 0)) && (await notForKids.isVisible().catch(() => false))) {
-      await notForKids.click({ timeout: 4000 }).catch(() => {});
-    }
-    const visibleChoice = page.getByText(/^(Public|Öffentlich|Everyone can see)$/i).first();
-    if ((await visibleChoice.count().catch(() => 0)) && (await visibleChoice.isVisible().catch(() => false))) {
-      await visibleChoice.click({ timeout: 4000 }).catch(() => {});
-    }
-
-    const save = page.getByRole("button", { name: /^(Save|Speichern|Publish|Veröffentlichen|Next|Weiter)$/i }).first();
-    if ((await save.count().catch(() => 0)) && (await save.isVisible().catch(() => false)) && !(await save.isDisabled().catch(() => true))) {
-      if (!filled) {
-        await fillFirstField(page, meta.title, { timeout: 15_000, skip: ["search", "tag"] }).catch(() => {});
-        filled = true;
-        steps.push("title by order");
-      }
-      box.submitted = true;
-      await save.click({ timeout: 25_000 }).catch(() => {});
-      saved = true;
-      steps.push("save clicked");
-      break;
-    }
+  // Wait for the modal to move from the drop zone to the details step: a
+  // visible title field, or Dailymotion's own Upload failed text.
+  let titleField = null;
+  const detailsDeadline = Date.now() + 10 * 60_000;
+  while (Date.now() < detailsDeadline) {
+    await checkFailure("after attach");
+    titleField = await peekField(page, "title");
+    if (titleField) break;
     await page.waitForTimeout(2000);
   }
+  if (!titleField) {
+    const modal = await visibleDialogText(page);
+    throw new Retry(
+      "DETAILS_LATE",
+      `dailymotion: modal never showed the details step after attach (${attached}; ${fileFacts}); modal said "${modal.slice(0, 400)}"; ${await fieldLine(page)}`,
+    );
+  }
 
-  if (!saved) throw new Retry("SUBMIT_NOT_FOUND", `dailymotion: no Save button became enabled (${steps.join(", ")}; attached ${attached}); ${await fieldLine(page)}`);
+  const steps = [`details step opened (${attached}; ${fileFacts})`];
+  const title = await setField(titleField, meta.title, page);
+  steps.push(`title filled ${title.length} chars`);
+  if (!title) throw new Stop("DETAILS_FIELD", `dailymotion: title field stayed empty; modal said "${(await visibleDialogText(page)).slice(0, 500)}"; ${await fieldLine(page)}`);
 
-  await page.waitForLoadState("domcontentloaded", { timeout: 60_000 }).catch(() => {});
-  const url = await readBackUrl(page, [VIDEO_URL], { timeout: 6 * 60_000 });
+  const descField = await waitField(page, "description", 20_000);
+  if (descField) {
+    const description = await setField(descField, String(meta.description || "").slice(0, 5000), page);
+    steps.push(`description filled ${description.length} chars`);
+  } else {
+    steps.push("description field not found");
+  }
+
+  const tagsField = await waitField(page, "tags", 20_000);
+  if (tagsField) {
+    const tagText = (meta.tags || []).map((tag) => String(tag).replace(/^#/, "").trim()).filter(Boolean).join(", ");
+    const tags = await setField(tagsField, tagText, page);
+    steps.push(`tags filled ${tags.length} chars`);
+  } else {
+    steps.push("tags field not found");
+  }
+
+  const notForKids = page.getByText(/not directed to children|not made for kids|all audiences|für kinder geeignet/i).first();
+  if ((await notForKids.count().catch(() => 0)) && (await notForKids.isVisible().catch(() => false))) {
+    await notForKids.click({ timeout: 4000 }).catch(() => {});
+  }
+  const visibleChoice = page.getByText(/^(Public|Öffentlich|Everyone can see)$/i).first();
+  if ((await visibleChoice.count().catch(() => 0)) && (await visibleChoice.isVisible().catch(() => false))) {
+    await visibleChoice.click({ timeout: 4000 }).catch(() => {});
+  }
+
+  let save = null;
+  const saveDeadline = Date.now() + 3 * 60_000;
+  while (Date.now() < saveDeadline) {
+    await checkFailure("before Save");
+    save = await visibleSave(page);
+    if (save && save.enabled) break;
+    await page.waitForTimeout(2000);
+  }
+  if (!save || !save.enabled) {
+    throw new Retry(
+      "SUBMIT_NOT_FOUND",
+      `dailymotion: Save never became enabled (${steps.join(", ")}; save ${save ? `"${save.text}" disabled` : "not found"}; ${await fieldLine(page)}; modal said "${(await visibleDialogText(page)).slice(0, 300)}")`,
+    );
+  }
+
+  box.submitted = true;
+  await save.locator.scrollIntoViewIfNeeded().catch(() => {});
+  await save.locator.click({ timeout: 25_000 }).catch(async () => {
+    await save.locator.click({ force: true, timeout: 10_000 }).catch(() => {});
+  });
+  steps.push(`Save clicked once ("${save.text}")`);
+  await page.waitForTimeout(4000);
+  await checkFailure("after Save");
+
+  let url;
+  try {
+    url = await readBackUrl(page, [VIDEO_URL], { timeout: 6 * 60_000 });
+  } catch (err) {
+    await checkFailure("after Save");
+    throw err;
+  }
   return {
     id: (url.match(/video\/([a-zA-Z0-9]{6,})/) || ["", ""])[1],
     url,
     state: "public",
-    evidence: `media page ${MEDIA}; drafts removed ${drafts.removed} (${drafts.detail}); pressed ${opened.pressed}${opened.action ? ` then ${opened.action}` : ""}; attached ${attached}; saved at ${url}; ${steps.join(", ")}`,
+    readBack: true,
+    evidence: `media page ${MEDIA}; drafts removed ${drafts.removed} (${drafts.detail}); pressed ${opened.pressed}${opened.action ? ` then ${opened.action}` : ""}; attached ${attached}; ${steps.join(", ")}; saved at ${url}`,
   };
 }

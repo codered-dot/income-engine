@@ -105,6 +105,7 @@ export async function upload({ video, meta }) {
     url: `https://www.youtube.com/watch?v=${out.id}`,
     state: "public",
     thumb,
+    readBack: true,
     evidence: `videos.insert returned ${out.id}`,
   };
 }

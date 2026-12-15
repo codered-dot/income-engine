@@ -210,10 +210,10 @@ export async function upload({ page, video, meta, box }) {
 
   // Studio first: it is the uploader Rumble advertises on this page.
   const studio = await tryStudio(page, video, meta, box);
-  if (studio.url) return { id: (studio.url.match(/v[a-z0-9]{5,}/i) || [""])[0], url: studio.url, state: "published", evidence: studio.evidence };
+  if (studio.url) return { id: (studio.url.match(/v[a-z0-9]{5,}/i) || [""])[0], url: studio.url, state: "published", readBack: true, evidence: studio.evidence };
 
   const legacy = await tryLegacy(page, video, meta, box);
-  if (legacy.url) return { id: (legacy.url.match(/v[a-z0-9]{5,}/i) || [""])[0], url: legacy.url, state: "published", evidence: legacy.evidence };
+  if (legacy.url) return { id: (legacy.url.match(/v[a-z0-9]{5,}/i) || [""])[0], url: legacy.url, state: "published", readBack: true, evidence: legacy.evidence };
 
   throw new Retry("SUBMIT_REFUSED", `studio: ${studio.why} | legacy: ${legacy.why}`);
 }

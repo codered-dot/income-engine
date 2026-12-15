@@ -406,6 +406,7 @@ export async function upload({ page, video, meta, box, knownIds = [] }) {
     id,
     url,
     state,
+    readBack: true,
     evidence: `new video id ${id} (chosen newest of ${fresh.length} new id(s) by id time) on the content manager; ${known.size} old id(s) excluded (${snapshotNote}, ledger ${ledgerIds.length}); caption ${typed.value.length}/${typed.wantedLength} chars via ${typed.via}; ${attached.how}; drafts cleared ${drafts}; ${state === "in_review" ? "account still shows it in review" : "listed"}`,
   };
 }
