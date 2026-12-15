@@ -6,9 +6,11 @@
  * shape on a local server: a media page with two DRAFT rows named "short", one
  * PUBLIC row, a "Select all" checkbox that would tick all three, per-row
  * checkboxes, a toolbar Delete with a confirm dialog, the "Add video" button,
- * an upload form with a hidden file input and a Save button that really
- * submits, and a video page at the end. The module must remove ONLY the two
- * drafts, walk the form and return the video address.
+ * an upload modal with the hidden file input behind "Select videos" that moves
+ * to a details form after the file is attached (title, description, tags, Save
+ * disabled until title), and a video page at the end. The module must remove
+ * ONLY the two drafts, attach to the hidden input, fill the details and return
+ * the video address.
  *
  * Run with PW_NO_BROWSER=1 on a machine without the Chromium system libraries.
  */
@@ -50,13 +52,29 @@ const MEDIA_PAGE = `<!doctype html><html><body>
 
 const UPLOAD_PAGE = `<!doctype html><html><body>
 <h1>Upload</h1>
-<form method="post" action="/save" enctype="multipart/form-data">
-  <input type="file" name="file" style="display:none" />
-  <input type="text" name="title" placeholder="Title" />
-  <textarea name="description" placeholder="Description"></textarea>
-  <p>Public</p>
-  <button type="submit" id="save">Save</button>
-</form>
+<div id="modal" role="dialog">
+  <div id="drop">Upload videos Drag and drop up to 10 videos <button type="button" id="select">Select videos</button></div>
+  <form id="details" method="post" action="/save" enctype="multipart/form-data" style="display:none">
+    <input type="file" name="file" style="display:none" />
+    <input type="text" name="title" placeholder="Title" />
+    <textarea name="description" placeholder="Description"></textarea>
+    <input type="text" name="tags" placeholder="Tags" />
+    <p>Public</p>
+    <button type="submit" id="save" disabled>Save</button>
+  </form>
+  <p id="failed" style="display:none">Upload failed Reupload</p>
+</div>
+<script>
+  const file = document.querySelector('input[type="file"]');
+  const details = document.getElementById('details');
+  const drop = document.getElementById('drop');
+  const title = details.querySelector('input[name="title"]');
+  const save = document.getElementById('save');
+  file.addEventListener('change', () => {
+    if (file.files.length) { drop.style.display = 'none'; details.style.display = 'block'; }
+  });
+  title.addEventListener('input', () => { save.disabled = !title.value.trim(); });
+</script>
 </body></html>`;
 
 let server;
@@ -126,6 +144,7 @@ test("dailymotion removes only the DRAFT rows, walks the media page and returns 
 
   assert.equal(out.ok, true);
   assert.match(out.url, /\/video\/abc123testclip$/);
+  assert.equal(out.readBack, true);
   assert.deepEqual(deleted.sort(), ["draft1", "draft2"], "only the two DRAFT rows were deleted, never the PUBLIC row");
   assert.ok(!deleted.includes("public"), "the published video was not deleted");
   const saved = posts.find((post) => post.url === "/save");
