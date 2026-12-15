@@ -129,7 +129,7 @@ async function tryFileInputs(page, fileName, buffer) {
       const accept = (await input.getAttribute("accept").catch(() => "")) || "";
       if (accept && !/video|\*|mp4|quicktime|\./i.test(accept)) continue;
       const took = await input
-        .setInputFiles({ name: fileName, mimeType: "video/mp4", buffer }, { timeout: 60_000 })
+        .setInputFiles({ name: fileName, mimeType: "video/mp4", buffer }, { timeout: 12_000 })
         .then(() => true)
         .catch(() => false);
       if (took) return { how: `input ${i + 1} in ${frame.url() || "main frame"} took ${fileName} (${buffer.length} bytes)`, bytes: buffer.length };
@@ -138,17 +138,15 @@ async function tryFileInputs(page, fileName, buffer) {
   return null;
 }
 
-/** Attach the file buffer: hidden input first, then filechooser behind Select video. */
+/** Attach the file buffer: press Select video first, then chooser or hidden input. */
 async function putFile(page, filePath) {
   const buffer = await readFile(filePath);
   const fileName = basename(filePath);
-
-  const direct = await tryFileInputs(page, fileName, buffer);
-  if (direct) return direct;
-
   const button = page.getByRole("button", { name: /^Select video$/i }).first();
-  if ((await button.count().catch(() => 0)) && (await button.isVisible().catch(() => false))) {
-    const chooserPromise = page.waitForEvent("filechooser", { timeout: 15_000 }).catch(() => null);
+  const hasButton = (await button.count().catch(() => 0)) && (await button.isVisible().catch(() => false));
+
+  if (hasButton) {
+    const chooserPromise = page.waitForEvent("filechooser", { timeout: 12_000 }).catch(() => null);
     await button.click({ timeout: 10_000 }).catch(async () => {
       await button.click({ timeout: 10_000, force: true }).catch(() => {});
     });
@@ -161,18 +159,18 @@ async function putFile(page, filePath) {
       if (took) return { how: `Select video filechooser took ${fileName} (${buffer.length} bytes)`, bytes: buffer.length };
     }
     // Some builds mount or enable the input late; poll for it after the click.
-    for (let round = 0; round < 10; round += 1) {
-      await page.waitForTimeout(1500);
+    for (let round = 0; round < 15; round += 1) {
+      await page.waitForTimeout(1000);
       const late = await tryFileInputs(page, fileName, buffer);
       if (late) return { ...late, how: `Select video pressed, then ${late.how}` };
     }
     return null;
   }
 
-  for (let round = 0; round < 20; round += 1) {
-    await page.waitForTimeout(1000);
+  for (let round = 0; round < 15; round += 1) {
     const late = await tryFileInputs(page, fileName, buffer);
     if (late) return late;
+    await page.waitForTimeout(1000);
   }
   return null;
 }
