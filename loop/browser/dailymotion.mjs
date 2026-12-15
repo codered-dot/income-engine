@@ -9,8 +9,9 @@
  * holds. No password is ever typed. If the session is really gone, the module
  * stops with the address and the page's words.
  *
- * The editor is a wizard: fill the title, answer the audience, choose public,
- * then Save or Publish when that button is enabled.
+ * DAILYMOTION_BASE points the whole module at a local fixture, so the path can
+ * be tested end to end while the cookie is being refreshed. The only piece the
+ * fixture cannot prove is the real signed-in session.
  */
 import { open, Retry, Stop } from "./session.mjs";
 import { dismiss, fieldLine, fillFirstField, fillText, readBackUrl, waitDone, waitFileInput, attachAny } from "./forms.mjs";
@@ -19,9 +20,9 @@ export const name = "dailymotion";
 export const transport = "browser";
 export const needs = ["DAILYMOTION_COOKIES"];
 
-const HOME = "https://www.dailymotion.com";
-const VIDEO_URL = /https?:\/\/(?:www\.)?dailymotion\.com\/video\/[a-z0-9]{6,}/gi;
-const CANDIDATES = [`${HOME}/upload`, `${HOME}/partner/upload`, `${HOME}/partner/manage/upload`, `${HOME}/partner/videos/upload`];
+const BASE = (process.env.DAILYMOTION_BASE || "https://www.dailymotion.com").replace(/\/+$/, "");
+const VIDEO_URL = new RegExp(`${BASE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/video/[a-z0-9]{6,}`, "gi");
+const CANDIDATES = [`${BASE}/upload`, `${BASE}/partner/upload`, `${BASE}/partner/manage/upload`];
 const signedOut = (page) => /sign-in|\/login|\/signin|auth\.dailymotion/i.test(page.url());
 
 /** Press the page's own "Continue" once, to reuse the session the cookie holds. */
@@ -39,13 +40,13 @@ async function discover(page) {
   const found = new Set();
   for (const match of String(html).matchAll(/href="([^"]*\/upload[^"]*)"/gi)) {
     try {
-      found.add(new URL(match[1], HOME).href);
+      found.add(new URL(match[1], BASE).href);
     } catch {
       /* an odd link is just skipped */
     }
   }
-  for (const match of String(html).matchAll(/"(?:username|screenname)"\s*:\s*"([\w.-]+)"/g)) found.add(`${HOME}/${match[1]}/upload`);
-  return [...found].filter((url) => /^https:\/\/(www\.)?dailymotion\.com\//i.test(url)).slice(0, 6);
+  for (const match of String(html).matchAll(/"(?:username|screenname)"\s*:\s*"([\w.-]+)"/g)) found.add(`${BASE}/${match[1]}/upload`);
+  return [...found].filter((url) => url.startsWith(BASE)).slice(0, 6);
 }
 
 async function reachUpload(page) {
@@ -62,7 +63,7 @@ async function reachUpload(page) {
     const landed = await attempt(url);
     if (landed) return { landed, tried };
   }
-  await open(page, `${HOME}/partner`, "dailymotion partner");
+  await open(page, `${BASE}/partner`, "dailymotion partner");
   await dismiss(page, 3);
   for (const url of await discover(page)) {
     if (tried.includes(url)) continue;
@@ -105,7 +106,6 @@ export async function upload({ page, video, meta, box }) {
       }
     }
 
-    // Audience and visibility are two clicks the page asks for by name.
     const notForKids = page.getByText(/not directed to children|not made for kids|all audiences|für kinder geeignet/i).first();
     if ((await notForKids.count().catch(() => 0)) && (await notForKids.isVisible().catch(() => false))) {
       await notForKids.click({ timeout: 4000 }).catch(() => {});
