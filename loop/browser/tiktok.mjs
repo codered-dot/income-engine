@@ -103,33 +103,76 @@ async function clearDrafts(page) {
   return cleared;
 }
 
-/** Press the page's own "Select video" button, then give the input a buffer. */
+/** Wait until the upload page has rendered its own Select video control. */
+async function waitUploadScreen(page, timeout = 120_000) {
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    if (/\/login|signup|sign-up/i.test(page.url())) {
+      throw new Stop("SESSION_EXPIRED", `the studio sent the page to ${page.url()}`);
+    }
+    const button = page.getByRole("button", { name: /^Select video$/i }).first();
+    const hasButton = (await button.count().catch(() => 0)) && (await button.isVisible().catch(() => false));
+    const hasText = await page.getByText(/Select video to upload|Or drag and drop it here/i).count().catch(() => 0);
+    if (hasButton || hasText || (await hasFileInput(page))) return true;
+    await page.waitForTimeout(1500);
+  }
+  return false;
+}
+
+/** Send the file buffer to the first file input that will take it. */
+async function tryFileInputs(page, fileName, buffer) {
+  for (const frame of page.frames()) {
+    const inputs = frame.locator('input[type="file"]');
+    const count = Math.min(await inputs.count().catch(() => 0), 6);
+    for (let i = 0; i < count; i += 1) {
+      const input = inputs.nth(i);
+      const accept = (await input.getAttribute("accept").catch(() => "")) || "";
+      if (accept && !/video|\*|mp4|quicktime|\./i.test(accept)) continue;
+      const took = await input
+        .setInputFiles({ name: fileName, mimeType: "video/mp4", buffer }, { timeout: 60_000 })
+        .then(() => true)
+        .catch(() => false);
+      if (took) return { how: `input ${i + 1} in ${frame.url() || "main frame"} took ${fileName} (${buffer.length} bytes)`, bytes: buffer.length };
+    }
+  }
+  return null;
+}
+
+/** Attach the file buffer: hidden input first, then filechooser behind Select video. */
 async function putFile(page, filePath) {
   const buffer = await readFile(filePath);
   const fileName = basename(filePath);
+
+  const direct = await tryFileInputs(page, fileName, buffer);
+  if (direct) return direct;
+
   const button = page.getByRole("button", { name: /^Select video$/i }).first();
-  let pressed = false;
   if ((await button.count().catch(() => 0)) && (await button.isVisible().catch(() => false))) {
-    // No filechooser listener: Playwright dismisses the dialog, and the input
-    // the page keeps behind the button is the one that takes the buffer.
-    await button.click({ timeout: 10_000 }).catch(() => {});
-    pressed = true;
-    await page.waitForTimeout(1500);
-  }
-  const inputs = page.locator('input[type="file"]');
-  const count = Math.min(await inputs.count().catch(() => 0), 6);
-  for (let i = 0; i < count; i += 1) {
-    const input = inputs.nth(i);
-    const took = await input
-      .setInputFiles({ name: fileName, mimeType: "video/mp4", buffer }, { timeout: 60_000 })
-      .then(() => true)
-      .catch(() => false);
-    if (took) {
-      return {
-        how: `${pressed ? "Select video pressed, then " : ""}input ${i + 1} took ${fileName} (${buffer.length} bytes)`,
-        bytes: buffer.length,
-      };
+    const chooserPromise = page.waitForEvent("filechooser", { timeout: 15_000 }).catch(() => null);
+    await button.click({ timeout: 10_000 }).catch(async () => {
+      await button.click({ timeout: 10_000, force: true }).catch(() => {});
+    });
+    const chooser = await chooserPromise;
+    if (chooser) {
+      const took = await chooser
+        .setFiles({ name: fileName, mimeType: "video/mp4", buffer })
+        .then(() => true)
+        .catch(() => false);
+      if (took) return { how: `Select video filechooser took ${fileName} (${buffer.length} bytes)`, bytes: buffer.length };
     }
+    // Some builds mount or enable the input late; poll for it after the click.
+    for (let round = 0; round < 10; round += 1) {
+      await page.waitForTimeout(1500);
+      const late = await tryFileInputs(page, fileName, buffer);
+      if (late) return { ...late, how: `Select video pressed, then ${late.how}` };
+    }
+    return null;
+  }
+
+  for (let round = 0; round < 20; round += 1) {
+    await page.waitForTimeout(1000);
+    const late = await tryFileInputs(page, fileName, buffer);
+    if (late) return late;
   }
   return null;
 }
@@ -312,13 +355,22 @@ export async function upload({ page, video, meta, box, knownIds = [] }) {
 
   const drafts = await clearDrafts(page);
   await dismiss(page, 2);
-  if (!(await hasFileInput(page))) {
-    const body = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 160);
-    throw new Retry("FILE_INPUT_NOT_FOUND", `tiktok: no file input after clearing ${drafts} draft(s); page says: ${body}`);
+  const ready = await waitUploadScreen(page, 120_000);
+  if (!ready) {
+    const body = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 200);
+    throw new Retry("UPLOAD_PAGE_LATE", `tiktok: upload page did not show Select video after clearing ${drafts} draft(s); page ${page.url()}; page says: ${body}`);
   }
 
   const attached = await putFile(page, video.path);
-  if (!attached) throw new Retry("FILE_INPUT_NOT_FOUND", `tiktok: no file input took the buffer; ${await fieldLine(page)}`);
+  if (!attached) {
+    const framesWithInputs = [];
+    for (const frame of page.frames()) {
+      const n = await frame.locator('input[type="file"]').count().catch(() => 0);
+      framesWithInputs.push(`${frame.url() || "(frame)"}=${n}`);
+    }
+    const body = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 220);
+    throw new Retry("FILE_INPUT_NOT_FOUND", `tiktok: no file input took the buffer; file inputs [${framesWithInputs.join(" ; ")}]; page ${page.url()}; page says "${body}"; ${await fieldLine(page)}`);
+  }
 
   const editor = await waitEditor(page, 180_000);
   if (!editor) {
