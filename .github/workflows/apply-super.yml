@@ -24,11 +24,11 @@ jobs:
           node --check loop/auto.mjs
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          rm -f super.patch
           git add loop/thumbnails.mjs loop/browser/tiktok.mjs loop/mirror-adapters.mjs loop/mirror.mjs loop/broadcast.mjs stream/edit.mjs test/thumbnails.test.mjs test/tiktok.test.mjs
           git commit -m "fix: black-cover gate uses frame-0 luma and variance; render picks a bright first segment; TikTok sends measured video_cover_timestamp_ms"
-          git add loop/auto.mjs super.patch
-          git rm -q super.patch
+          git add loop/auto.mjs
           git commit -m "auto: randomised rhythm jitter on scheduled runs"
+          git rm -q super.patch
+          git commit -m "chore: remove temp patch file"
           git pull --rebase --autostash origin main || true
           git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; }
