@@ -1,0 +1,128 @@
+{
+  "episode": "2026-12-15-hot-spring",
+  "at": "2026-12-15T00:22:23.738Z",
+  "dir": "/home/runner/work/_temp/engine/episode/2026-12-15-hot-spring",
+  "dryRun": false,
+  "files": [
+    {
+      "kind": "short",
+      "name": "short.mp4",
+      "sha256": "6f4fdbdba368107644ed65d2573b3dde719176aab2f7f35a5c928604aaf326bc",
+      "seconds": 27.27,
+      "bytes": 21634710
+    },
+    {
+      "kind": "long",
+      "name": "long.mp4",
+      "sha256": "9015e9eb12b890c09a345fb63ecfa59634fa7bee5074725b401f042c97d29201",
+      "seconds": 238.8,
+      "bytes": 257797091
+    }
+  ],
+  "thumbnail": null,
+  "titled": {
+    "short": "2026-12-15-hot-spring #Shorts",
+    "long": "2026-12-15-hot-spring"
+  },
+  "warnings": [
+    "SHORT_DESCRIPTION has no credit link: every clip and creator must be named",
+    "LONG_DESCRIPTION has no credit link: every clip and creator must be named"
+  ],
+  "links": [
+    {
+      "platform": "youtube",
+      "kind": "short",
+      "url": "https://www.youtube.com/watch?v=-n2SgfiWPwg",
+      "state": "public"
+    },
+    {
+      "platform": "tiktok",
+      "kind": "short",
+      "url": "https://www.tiktok.com/@coderedengine/video/7719262752207818006",
+      "state": "public"
+    }
+  ],
+  "rows": [
+    {
+      "platform": "youtube",
+      "kind": "short",
+      "ok": true,
+      "url": "https://www.youtube.com/watch?v=-n2SgfiWPwg",
+      "id": "-n2SgfiWPwg",
+      "state": "public",
+      "seconds": 2,
+      "evidence": "videos.insert returned -n2SgfiWPwg",
+      "attempts": 1,
+      "thumb": {
+        "state": "none"
+      }
+    },
+    {
+      "platform": "youtube",
+      "kind": "long",
+      "ok": false,
+      "skipped": "LONG_UNDER_8_MIN 238.8 s: the Long must be 8 minutes or more"
+    },
+    {
+      "platform": "rumble",
+      "kind": "short",
+      "ok": false,
+      "reason": "CONSENT_BOXES",
+      "detail": "only 0 consent boxes could be ticked; Submit stays dead without both",
+      "seconds": 52
+    },
+    {
+      "platform": "rumble",
+      "kind": "long",
+      "ok": false,
+      "skipped": "LONG_UNDER_8_MIN 238.8 s: the Long must be 8 minutes or more"
+    },
+    {
+      "platform": "dailymotion",
+      "kind": "short",
+      "ok": false,
+      "reason": "URL_NOT_SHOWN",
+      "detail": "no address after 300 s: Upload Media Videos Playlists Analytics Earnings Settings coderedengine Videos Add video You can now choose whether to allow or prevent third parties from using your content for AI training. Manage se",
+      "refused": true,
+      "seconds": 461
+    },
+    {
+      "platform": "dailymotion",
+      "kind": "long",
+      "ok": false,
+      "skipped": "LONG_UNDER_8_MIN 238.8 s: the Long must be 8 minutes or more"
+    },
+    {
+      "platform": "tiktok",
+      "kind": "short",
+      "ok": true,
+      "url": "https://www.tiktok.com/@coderedengine/video/7719262752207818006",
+      "id": "7719262752207818006",
+      "state": "public",
+      "seconds": 107,
+      "evidence": "content manager lists https://www.tiktok.com/@coderedengine/video/7719262752207818006",
+      "attempts": 1,
+      "thumb": null
+    },
+    {
+      "platform": "tiktok",
+      "kind": "long",
+      "ok": false,
+      "skipped": "LONG_UNDER_8_MIN 238.8 s: the Long must be 8 minutes or more"
+    },
+    {
+      "platform": "odysee",
+      "kind": "short",
+      "ok": false,
+      "reason": "FIELD_NOT_FOUND",
+      "detail": "could not fill Title | Titel | Name",
+      "seconds": 89
+    },
+    {
+      "platform": "odysee",
+      "kind": "long",
+      "ok": false,
+      "skipped": "LONG_UNDER_8_MIN 238.8 s: the Long must be 8 minutes or more"
+    }
+  ]
+}
