@@ -19,6 +19,7 @@ import { alreadyPublished } from "./ledger-guard.mjs";
 import { episodeHasActionableWork, latestReportRows, retryDecision, retryKey } from "./auto-policy.mjs";
 import { mp4Duration, pickVideos, readSeo, sha256, walk } from "./episode.mjs";
 import { checkEpisode } from "./rules.mjs";
+import { queueHasActionableVideoWork, queueKey, readUploadQueue, syncQueueFromLedger } from "./upload-queue.mjs";
 
 export const REFUSED_FILE = "loop/refused-episodes.json";
 
@@ -200,6 +201,8 @@ export async function selectEpisode({
   const excluded = new Set(exclude);
   const cache = new Map();
   const rowsByKey = latestRows || latestReportRows(reports);
+  const uploadQueue = await readUploadQueue(root);
+  syncQueueFromLedger(uploadQueue, ledger);
 
   const save = async () => {
     if (!dirty) return;
@@ -246,6 +249,15 @@ export async function selectEpisode({
       if (rowsByKey.get(key) !== row) continue;
       if (!info.hashes[row.kind]) continue;
       if (alreadyPublished(ledger, info.hashes[row.kind], row.platform)) continue;
+      const qItem = uploadQueue.items[queueKey(slug, row.platform, row.kind)];
+      if (qItem) {
+        if (qItem.state === "uploaded" || qItem.state === "uploading" || qItem.needsHuman) continue;
+        if (qItem.state === "withheld") {
+          const earliest = Date.parse(qItem.earliestAllowedUtc || "");
+          if (Number.isFinite(earliest) && earliest > now) continue;
+          if (qItem.waitingFor && uploadQueue.items[qItem.waitingFor]?.state !== "uploaded") continue;
+        }
+      }
       const decision = retryDecision({ row, state: retryState.rows?.[key], now, ledger });
       if (decision.action === "retry") {
         await save();
@@ -272,7 +284,11 @@ export async function selectEpisode({
       const info = await usable(slug);
       if (!info) continue;
       const videos = Object.entries(info.hashes).map(([kind, sha256Value]) => ({ kind, sha256: sha256Value }));
-      if (episodeHasActionableWork({ episode: slug, videos, ledger, retryState, latestRows: rowsByKey, platforms, now })) {
+      const hasQueueItems = Object.values(uploadQueue.items).some((item) => item.episode === slug && item.scope === "video");
+      const actionable = hasQueueItems
+        ? queueHasActionableVideoWork(uploadQueue, slug, { now })
+        : episodeHasActionableWork({ episode: slug, videos, ledger, retryState, latestRows: rowsByKey, platforms, now });
+      if (actionable) {
         await save();
         return {
           episode: slug,

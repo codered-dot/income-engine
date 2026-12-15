@@ -98,6 +98,71 @@ async function setThumbnail(token, id, thumbPath) {
   }
 }
 
+/** Read one video back from YouTube. Used to verify a thumbnail set. */
+export async function readBackVideo(token, id) {
+  try {
+    const res = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,status&id=${encodeURIComponent(id)}`, {
+      headers: { authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      const detail = (await res.text().catch(() => "")).slice(0, 300);
+      return { ok: false, status: res.status, detail };
+    }
+    const json = await res.json().catch(() => ({}));
+    const item = Array.isArray(json?.items) ? json.items[0] : null;
+    if (!item || item.id !== id) {
+      return { ok: false, detail: "videos.list returned no item with this id" };
+    }
+    const thumbnails = item.snippet?.thumbnails || {};
+    const hasThumbnail = Boolean(thumbnails.maxres || thumbnails.standard || thumbnails.high || thumbnails.medium || thumbnails.default);
+    return {
+      ok: true,
+      id: item.id,
+      title: item.snippet?.title || "",
+      privacyStatus: item.status?.privacyStatus || "",
+      thumbnails,
+      hasThumbnail,
+      detail: `videos.list returned ${item.id} (${item.snippet?.title || "no title"})`,
+    };
+  } catch (err) {
+    return { ok: false, detail: String(err?.message || err).slice(0, 300) };
+  }
+}
+
+/**
+ * Set a custom thumbnail through the queue retry path, then read the video back
+ * from the YouTube Data API. Only a set call plus a matching videos.list item
+ * with a thumbnail is marked verified.
+ */
+export async function setThumbnailAndVerify({ id, thumbPath, title = null, skipProcessingWait = false }) {
+  if (!id) return { state: "error", detail: "video id is missing" };
+  if (!thumbPath) return { state: "none" };
+  const token = await accessToken();
+  if (!skipProcessingWait) await waitForProcessing(token, id).catch(() => {});
+  const thumb = await setThumbnail(token, id, thumbPath);
+  if (thumb.state !== "set") return thumb;
+  const rb = await readBackVideo(token, id);
+  if (!rb.ok) {
+    return { ...thumb, verified: false, readBack: false, detail: rb.detail || "videos.list read-back failed" };
+  }
+  const titleOk = !title || rb.title === title;
+  const verified = rb.hasThumbnail && titleOk;
+  return {
+    ...thumb,
+    verified,
+    readBack: true,
+    video: {
+      id: rb.id,
+      title: rb.title,
+      privacyStatus: rb.privacyStatus,
+      hasThumbnail: rb.hasThumbnail,
+    },
+    detail: verified
+      ? `thumbnails.set ok; videos.list read-back ok for ${rb.id} with title "${rb.title}"`
+      : `thumbnails.set ok but videos.list read-back did not confirm the thumbnail/title for ${rb.id}`,
+  };
+}
+
 export async function upload({ video, meta }) {
   const token = await accessToken();
   const m = youtubeMeta(video, meta);
@@ -159,7 +224,16 @@ export async function upload({ video, meta }) {
     throw new Error(`YOUTUBE_UPLOAD_${put.status}: ${JSON.stringify(out).slice(0, 400)}`);
   }
   if (video.kind === "short") await waitForProcessing(token, out.id).catch(() => {});
-  const thumb = await setThumbnail(token, out.id, meta.thumbnail);
+  let thumb = await setThumbnail(token, out.id, meta.thumbnail);
+  if (thumb.state === "set") {
+    const rb = await readBackVideo(token, out.id);
+    thumb = {
+      ...thumb,
+      verified: Boolean(rb.ok && rb.hasThumbnail && (!m.title || rb.title === m.title)),
+      readBack: Boolean(rb.ok),
+      detail: rb.ok ? rb.detail : rb.detail || "videos.list read-back failed",
+    };
+  }
   return {
     id: out.id,
     url: `https://www.youtube.com/watch?v=${out.id}`,

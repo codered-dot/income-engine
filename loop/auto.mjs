@@ -24,6 +24,7 @@ import { ORDER } from "./browser/index.mjs";
 import { pickVideos, walk } from "./episode.mjs";
 import { recordRefused, selectEpisode } from "./episode-select.mjs";
 import { buildPoolFromQueue } from "./pool.mjs";
+import { processDueThumbnails } from "./upload-queue.mjs";
 import {
   acquireLock,
   latestReportRows,
@@ -242,6 +243,21 @@ async function main() {
 
     const reports = await listReports();
     const latestRows = latestReportRows(reports);
+    let thumbnailRetries = [];
+    try {
+      const thumbRun = await processDueThumbnails({
+        root: ROOT,
+        now,
+        dryRun: args.dryRun,
+        log: (line) => console.log(line),
+      });
+      thumbnailRetries = thumbRun.rows || [];
+      for (const row of thumbnailRetries) {
+        console.log(`THUMBNAIL ${row.episode} ${row.kind}: ${row.ok ? "VERIFIED" : row.reason || "NOT_SET"}${row.detail ? ` ${String(row.detail).slice(0, 240)}` : ""}`);
+      }
+    } catch (err) {
+      console.error(`THUMBNAIL_QUEUE_FAILED ${String(err?.message || err).slice(0, 400)}`);
+    }
 
     if (!episode) {
       const picked = await selectEpisode({
@@ -367,6 +383,7 @@ async function main() {
       render,
       skip,
       tried,
+      thumbnailRetries,
       broadcastExit: code,
       broadcast: broadcast
         ? { episode: broadcast.episode, at: broadcast.at, dryRun: broadcast.dryRun, links: broadcast.links || [], rows: summaryRows }

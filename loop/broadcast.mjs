@@ -21,7 +21,7 @@
  */
 import { existsSync } from "node:fs";
 import { readFile, stat, unlink, writeFile } from "node:fs/promises";
-import { basename, extname, join, resolve } from "node:path";
+import { basename, extname, join, relative, resolve } from "node:path";
 import { PLATFORMS, platformsFrom } from "./browser/index.mjs";
 import { claimProblemForVideo } from "./browser/odysee.mjs";
 import { withPlatform, Stop } from "./browser/session.mjs";
@@ -30,9 +30,25 @@ import { printReport, writeReport } from "./report.mjs";
 import { checkEpisode, gateLine } from "./rules.mjs";
 import { IMAGE_EXT, latestEpisode, mp4Duration, pickVideos, readSeo, sha256, walk } from "./episode.mjs";
 import { alreadyPublished, appendCreatedRecord, sanitizeLedger } from "./ledger-guard.mjs";
-import { berlinTime, chooseDailymotionVideo } from "./auto-policy.mjs";
+import { berlinTime, chooseDailymotionVideo, dailymotionUploadState } from "./auto-policy.mjs";
 import { buildPlatformMetadata, validateAllPlatformMeta } from "./platform-meta.mjs";
 import { checkThumbnailFile, generateThumbnails, resolveThumbnail, thumbnailSummary } from "./thumbnails.mjs";
+import {
+  applyPlatformLimit,
+  claimQueueItem,
+  ensureEpisodeQueue,
+  failQueueItem,
+  finishQueueItem,
+  getQueueItem,
+  nextLoopRunUtc,
+  planDailymotionOrder,
+  planQueue,
+  queueKey,
+  readUploadQueue,
+  setThumbnailState,
+  syncQueueWithLimits,
+  writeUploadQueue,
+} from "./upload-queue.mjs";
 
 const ROOT = resolve(new URL("..", import.meta.url).pathname);
 const LEDGER = join(ROOT, "loop/ledger.json");
@@ -437,6 +453,26 @@ async function main() {
     }
   }
 
+  // Durable upload queue: every publish attempt reads this first. A platform
+  // limit is withheld with the wake-up time the platform gave us, never a
+  // refusal and never a lost link.
+  const queueNow = Date.now();
+  const uploadQueue = await readUploadQueue(ROOT);
+  ensureEpisodeQueue(uploadQueue, {
+    episode: episodeId,
+    platforms,
+    videos: videos.map((video) => ({ kind: video.kind, sha256: video.sha256 })),
+    thumbnails: true,
+  });
+  syncQueueWithLimits(uploadQueue, {
+    now: queueNow,
+    ytLimit: youtubeLimitActive(ytState, queueNow),
+    thumbLimit: youtubeThumbnailLimitActive(ytThumbState, queueNow),
+    ledger,
+  });
+  if (args.dryRun) planDailymotionOrder(uploadQueue, [episodeId]);
+  else await writeUploadQueue(ROOT, uploadQueue);
+
   const results = [];
   const saveLedger = async () => {
     ledger.updatedAt = new Date().toISOString();
@@ -511,6 +547,56 @@ async function main() {
         });
         continue;
       }
+      // Every publish attempt reads the durable queue first.
+      const qKey = queueKey(episodeId, platform, video.kind);
+      const q = args.dryRun ? uploadQueue.items[qKey] : await getQueueItem(ROOT, qKey);
+      if (q) {
+        if (q.state === "uploaded") {
+          rows.push({
+            platform, kind: video.kind, ok: true, skipped: "ALREADY_PUBLISHED",
+            url: q.url || null, id: q.id || null,
+            detail: `queue item is uploaded${q.uploadedAt ? ` at ${q.uploadedAt}` : ""}; no second upload`,
+          });
+          continue;
+        }
+        if (q.state === "uploading") {
+          rows.push({
+            platform, kind: video.kind, ok: false, skipped: "PLATFORM_LIMIT", state: "PLATFORM_LIMIT",
+            reason: "QUEUE_UPLOADING",
+            detail: `another run claimed this queue item${q.lastAttemptAt ? ` at ${q.lastAttemptAt}` : ""}; this run will not touch it`,
+            nextAction: "wait for that run; inspect loop/upload-queue.json if it stays uploading",
+          });
+          continue;
+        }
+        if (q.needsHuman) {
+          rows.push({
+            platform, kind: video.kind, ok: false, skipped: "RETRY_CAP", state: "RETRY_CAP",
+            reason: q.reason || "RETRY_CAP", detail: q.detail || "queue item needs a person",
+            nextAction: q.nextAction || "needs a person",
+          });
+          continue;
+        }
+        if (q.state === "withheld") {
+          const earliest = Date.parse(q.earliestAllowedUtc || "");
+          if (!Number.isFinite(earliest) || earliest > Date.now()) {
+            const limit = {
+              code: q.reason || "PLATFORM_LIMIT",
+              text: q.detail || "",
+              at: q.lastAttemptAt || null,
+              ...(q.earliestAllowedUtc ? {
+                nextAllowedUtc: q.earliestAllowedUtc,
+                nextAllowedBerlin: q.earliestAllowedBerlin || berlinTime(earliest),
+              } : {}),
+              source: "loop/upload-queue.json",
+            };
+            rows.push({
+              ...limitRow(video, limit, q.detail || "withheld by the upload queue"),
+              nextAction: q.nextAction || (q.earliestAllowedUtc ? `retry after ${q.earliestAllowedUtc}` : "wait for the queue dependency"),
+            });
+            continue;
+          }
+        }
+      }
       if (skip.has(`${platform}:${video.kind}`)) {
         rows.push({
           platform, kind: video.kind, ok: false, skipped: "RETRY_CAP", state: "RETRY_CAP",
@@ -568,14 +654,55 @@ async function main() {
       }
       const thumbBlocked = platform === "youtube" && Boolean(ytThumbLimit);
       if (args.dryRun) {
-        rows.push({ platform, kind: video.kind, ok: true, skipped: "DRY_RUN" });
+        const qPlan = uploadQueue.items[qKey];
+        rows.push({
+          platform, kind: video.kind, ok: true, skipped: "DRY_RUN",
+          queueState: qPlan?.state || "pending",
+          ...(qPlan?.reason ? { queueReason: qPlan.reason } : {}),
+          ...(qPlan?.earliestAllowedUtc ? { queueEarliestUtc: qPlan.earliestAllowedUtc } : {}),
+        });
         if (thumbBlocked) rows.push(thumbnailLimitRow(video, ytThumbLimit));
+        continue;
+      }
+      const claim = await claimQueueItem(ROOT, qKey, { now: Date.now(), claimId: `${process.pid}-${qKey}-${Date.now()}` });
+      if (!claim.ok) {
+        if (claim.reason === "ALREADY_UPLOADED" || claim.item?.state === "uploaded") {
+          rows.push({
+            platform, kind: video.kind, ok: true, skipped: "ALREADY_PUBLISHED",
+            url: claim.item?.url || null, id: claim.item?.id || null,
+            detail: "queue item was uploaded by another run; no second upload",
+          });
+        } else if (claim.reason === "IN_FLIGHT") {
+          rows.push({
+            platform, kind: video.kind, ok: false, skipped: "PLATFORM_LIMIT", state: "PLATFORM_LIMIT",
+            reason: "QUEUE_UPLOADING", detail: "another run claimed this queue item; no upload from this run",
+          });
+        } else if (claim.reason === "WITHHELD" || claim.reason === "WAITING_FOR") {
+          rows.push({
+            platform, kind: video.kind, ok: false, skipped: "PLATFORM_LIMIT", state: "PLATFORM_LIMIT",
+            reason: claim.item?.reason || "PLATFORM_LIMIT",
+            detail: claim.item?.detail || `queue item is not due (${claim.reason})`,
+            nextAction: claim.item?.nextAction || "wait for the queue wake-up time",
+          });
+        } else if (claim.reason === "NEEDS_HUMAN" || claim.item?.needsHuman) {
+          rows.push({
+            platform, kind: video.kind, ok: false, skipped: "RETRY_CAP", state: "RETRY_CAP",
+            reason: claim.item?.reason || "RETRY_CAP", detail: claim.item?.detail || "queue item needs a person",
+            nextAction: claim.item?.nextAction || "needs a person",
+          });
+        } else {
+          rows.push({
+            platform, kind: video.kind, ok: false, skipped: "PLATFORM_LIMIT", state: "PLATFORM_LIMIT",
+            reason: claim.reason || "QUEUE_CLAIM_REFUSED", detail: "queue claim was refused; no upload was made",
+          });
+        }
         continue;
       }
       const pmeta = platformMeta?.platforms?.[platform]?.[video.kind] || null;
       const platformThumb = thumbs ? resolveThumbnail(dir, thumbs, platform, video.kind) : null;
       const fallbackThumb = video.meta.thumbnail ? join(dir, video.meta.thumbnail) : null;
       const thumbPath = platformThumb || (fallbackThumb && existsSync(fallbackThumb) ? fallbackThumb : null);
+      const thumbRel = thumbPath ? (thumbPath === dir || thumbPath.startsWith(`${dir}/`) ? relative(dir, thumbPath) : thumbPath) : null;
       const meta = {
         ...video.meta,
         ...(pmeta || {}),
@@ -603,6 +730,11 @@ async function main() {
           (returnedId && bare(row.id) === returnedId) || (returnedUrl && bare(row.url) === returnedUrl)
         ));
         if (priorSame) {
+          await finishQueueItem(ROOT, qKey, {
+            now: Date.now(), id: priorSame.id, url: priorSame.url,
+            uploadedAt: priorSame.at || new Date().toISOString(), readBack: true, verified: true,
+            detail: `upload returned an id the ledger already holds (${priorSame.id || priorSame.url}); no new link`,
+          });
           rows.push({
             platform, kind: video.kind, ok: true, skipped: "ALREADY_PUBLISHED",
             url: priorSame.url, id: priorSame.id,
@@ -633,11 +765,15 @@ async function main() {
             };
             warnings.push(`YOUTUBE_THUMBNAIL_403: ${String(out.thumb.detail || "custom thumbnails need channel verification").slice(0, 200)}. Known limit; not retried until ${limit.nextAllowedUtc} after the verification review. The bright first frame is used meanwhile.`);
           } else if (out.thumb && out.thumb.state === "set") {
-            if (ytThumbState) {
-              ytThumbState = null;
-              await unlink(THUMB_LOG).catch(() => {});
+            if (out.thumb.verified === true) {
+              if (ytThumbState) {
+                ytThumbState = null;
+                await unlink(THUMB_LOG).catch(() => {});
+              }
+              ytThumbLimit = null;
+            } else {
+              warnings.push(`YOUTUBE_THUMBNAIL_NOT_VERIFIED: ${String(out.thumb.detail || "videos.list read-back did not confirm the custom thumbnail").slice(0, 200)}. Queued for a retry; the bright first frame is used meanwhile.`);
             }
-            ytThumbLimit = null;
           } else if (out.thumb && out.thumb.state === "refused") {
             warnings.push(`YOUTUBE_THUMBNAIL_${out.thumb.status || "REFUSED"}: ${String(out.thumb.detail || "").slice(0, 200)}. The bright first frame is used meanwhile.`);
           } else if (thumbBlocked) {
@@ -661,12 +797,73 @@ async function main() {
           ...(out.claimName ? { claimName: out.claimName } : {}),
           ...(out.claimQuery ? { claimQuery: out.claimQuery } : {}),
         };
+        let ledgerSaved = true;
         try {
           appendCreatedRecord(ledger, row);
         } catch (err) {
-          throw new Stop("LEDGER_REFUSED", String(err?.message || err));
+          ledgerSaved = false;
+          warnings.push(`LEDGER_REFUSED_AFTER_UPLOAD ${String(err?.message || err).slice(0, 300)}; the queue marks this item uploaded to prevent a duplicate, a person must repair the ledger`);
         }
-        await saveLedger();
+        if (ledgerSaved) await saveLedger();
+        const uploadedAtMs = Date.parse(at);
+        await finishQueueItem(ROOT, qKey, {
+          now: uploadedAtMs, id: out.id, url: out.url, uploadedAt: at, readBack: true, verified: ledgerSaved,
+          detail: ledgerSaved ? "uploaded and read back" : "uploaded and read back; ledger append was refused",
+        });
+        if (platform === "dailymotion") {
+          const nextQueue = await readUploadQueue(ROOT);
+          const nextMs = uploadedAtMs + 24 * 60 * 60 * 1000;
+          for (const [k, it] of Object.entries(nextQueue.items)) {
+            if (it.platform !== "dailymotion" || it.scope !== "video" || k === qKey) continue;
+            if (it.state === "uploaded" || it.state === "uploading" || it.needsHuman) continue;
+            it.state = "withheld";
+            it.reason = "DAILYMOTION_ONE_FILE_PER_DAY";
+            it.detail = `Dailymotion takes one file per day; waits 24 h after ${qKey} uploaded at ${at}`;
+            it.waitingFor = qKey;
+            it.earliestAllowedUtc = new Date(nextMs).toISOString();
+            it.earliestAllowedBerlin = berlinTime(nextMs);
+            it.updatedAt = at;
+          }
+          nextQueue.updated_at = at;
+          await writeUploadQueue(ROOT, nextQueue);
+        }
+        if (platform === "youtube") {
+          const thumbKey = queueKey(episodeId, "youtube", video.kind, "thumbnail");
+          if (out.thumb?.state === "set" && out.thumb.verified === true) {
+            await finishQueueItem(ROOT, thumbKey, {
+              now: uploadedAtMs, id: out.id, url: out.url, uploadedAt: at, readBack: true, verified: true,
+              detail: out.thumb.detail || "custom thumbnail set and verified by videos.list read-back",
+            });
+          } else if (out.thumb?.state === "set") {
+            await setThumbnailState(ROOT, {
+              episode: episodeId, kind: video.kind, videoId: out.id, url: out.url, sha256: video.sha256,
+              thumbPath: thumbRel, state: "pending", reason: "THUMBNAIL_NOT_VERIFIED",
+              detail: out.thumb.detail || "custom thumbnail was not verified by the videos.list read-back", now: uploadedAtMs,
+            });
+          } else if (thumbnailLimitForRow) {
+            await setThumbnailState(ROOT, {
+              episode: episodeId, kind: video.kind, videoId: out.id, url: out.url, sha256: video.sha256,
+              thumbPath: thumbRel, limit: thumbnailLimitForRow,
+              detail: `custom thumbnail withheld until ${thumbnailLimitForRow.nextAllowedUtc}; YouTube needs channel verification.`,
+              now: uploadedAtMs,
+            });
+            const q2 = await readUploadQueue(ROOT);
+            applyPlatformLimit(q2, {
+              platform: "youtube", code: "YOUTUBE_THUMBNAIL_403",
+              nextAllowedUtc: thumbnailLimitForRow.nextAllowedUtc,
+              nextAllowedBerlin: thumbnailLimitForRow.nextAllowedBerlin,
+              detail: "Custom thumbnails need channel verification; the bright first frame covers the video meanwhile.",
+              scope: "thumbnail",
+            });
+            await writeUploadQueue(ROOT, q2);
+          } else if (out.thumb && out.thumb.state === "refused") {
+            await setThumbnailState(ROOT, {
+              episode: episodeId, kind: video.kind, videoId: out.id, url: out.url, sha256: video.sha256,
+              thumbPath: thumbRel, state: "pending", reason: `YOUTUBE_THUMBNAIL_${out.thumb.status || "REFUSED"}`,
+              detail: out.thumb.detail || "custom thumbnail was refused", now: uploadedAtMs,
+            });
+          }
+        }
         await appendReceipt(PUBLISH_LOG, {
           at, platform, kind: video.kind, item: row.item, url: out.url, id: out.id, title: out.title || video.title,
           duration: row.duration, sha256: video.sha256, bytes: video.bytes, state: out.state || "published",
@@ -683,6 +880,23 @@ async function main() {
         const picture = err?.scene || null;
         const network = err?.network || picture?.network || null;
         let limit = err?.platformLimit || (platform === "dailymotion" ? dailymotionQuotaLimit(err, network) : platform === "youtube" ? youtubeUploadLimit(err, Date.now()) : null);
+        if (platform === "dailymotion" && limit && !limit.nextAllowedUtc) {
+          const dmNow = Date.now();
+          const hourLimit = /HOUR/.test(String(limit.code || ""));
+          const dmStateNow = dailymotionUploadState(ledger, dmNow);
+          const lastNextMs = dmStateNow.last ? Date.parse(dmStateNow.last.at) + 24 * 60 * 60 * 1000 : NaN;
+          const nextMs = hourLimit
+            ? dmNow + 60 * 60 * 1000
+            : Number.isFinite(lastNextMs) && lastNextMs > dmNow
+              ? lastNextMs
+              : dmNow + 24 * 60 * 60 * 1000;
+          limit = {
+            ...limit,
+            nextAllowedUtc: new Date(nextMs).toISOString(),
+            nextAllowedBerlin: berlinTime(nextMs),
+            source: `${limit.source || "Dailymotion upload answer"}; next allowed ${hourLimit ? "from the hourly rule" : dmStateNow.last ? "from the last successful upload + 24 h" : "from the platform 24 h rule"}`,
+          };
+        }
         if (limit && platform === "youtube") {
           ytLimit = limit;
           ytState = {
@@ -696,6 +910,23 @@ async function main() {
           }
         }
         if (limit) {
+          await failQueueItem(ROOT, qKey, {
+            now: Date.now(), limit, reason: limit.code || "PLATFORM_LIMIT",
+            detail: limit.text || String(err?.detail || err?.message || err).slice(0, 600),
+            nextAction: limit.nextAllowedUtc ? `retry after ${limit.nextAllowedUtc}` : "retry on the next run",
+          });
+          if (platform === "youtube" || platform === "dailymotion") {
+            const q2 = await readUploadQueue(ROOT);
+            applyPlatformLimit(q2, {
+              platform,
+              code: limit.code || "PLATFORM_LIMIT",
+              nextAllowedUtc: limit.nextAllowedUtc,
+              nextAllowedBerlin: limit.nextAllowedBerlin,
+              detail: limit.text || String(err?.detail || err?.message || err).slice(0, 600),
+              scope: "video",
+            });
+            await writeUploadQueue(ROOT, q2);
+          }
           const detail = platform === "youtube"
             ? `YouTube daily upload limit reached: ${limit.text}. Next attempt allowed ${limit.nextAllowedBerlin} Berlin (${limit.nextAllowedUtc} UTC). YouTube clears by waiting 24 hours; no retry was made and no link is claimed.`
             : String(err?.detail || err?.message || err).slice(0, 2600);
@@ -712,10 +943,16 @@ async function main() {
           });
           continue;
         }
+        const failReason = err?.name === "Stop" || err?.reason ? err.reason : err?.name || "ERROR";
+        const failDetail = String(err?.detail || err?.message || err).slice(0, 2600);
+        await failQueueItem(ROOT, qKey, {
+          now: Date.now(), reason: failReason, detail: failDetail,
+          nextAction: "retry on the next run unless the two-run cap is reached",
+        });
         rows.push({
           platform, kind: video.kind, ok: false,
-          reason: err?.name === "Stop" || err?.reason ? err.reason : err?.name || "ERROR",
-          detail: String(err?.detail || err?.message || err).slice(0, 2600),
+          reason: failReason,
+          detail: failDetail,
           refused: err?.name === "Stop" || undefined,
           seconds: Math.round((Date.now() - started) / 1000),
           shot: picture?.shot || null,
@@ -741,6 +978,20 @@ async function main() {
   ));
   for (const group of groups) results.push(...group);
 
+  const queuePlan = args.dryRun
+    ? planQueue(uploadQueue, { now: queueNow, runAt: nextLoopRunUtc(queueNow), episodes: [episodeId] })
+    : null;
+  if (!args.dryRun) {
+    const qFinal = await readUploadQueue(ROOT);
+    syncQueueWithLimits(qFinal, {
+      now: Date.now(),
+      ytLimit: youtubeLimitActive(ytState, Date.now()),
+      thumbLimit: youtubeThumbnailLimitActive(ytThumbState, Date.now()),
+      ledger,
+    });
+    await writeUploadQueue(ROOT, qFinal);
+  }
+
   const ok = results.filter((row) => row.ok);
   const broken = results.filter((row) => !row.ok && row.skipped !== "PLATFORM_LIMIT" && row.skipped !== "RETRY_CAP");
   const report = {
@@ -752,6 +1003,12 @@ async function main() {
     platform_metadata: platformMeta ? { generated_at: platformMeta.generated_at, trends: platformMeta.trends, platforms: platformMeta.platforms } : null,
     gate: { ok: true, problems: [], notes: gate.notes, rules: gate.rules },
     warnings,
+    upload_queue: args.dryRun ? {
+      path: "loop/upload-queue.json",
+      at: new Date(queueNow).toISOString(),
+      nextRunAt: nextLoopRunUtc(queueNow),
+      items: queuePlan,
+    } : null,
     links: ok.filter((row) => row.id && row.url && !row.skipped).map((row) => ({ platform: row.platform, kind: row.kind, url: row.url, state: row.state })),
     rows: results,
   };
