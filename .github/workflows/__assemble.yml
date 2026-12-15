@@ -14,7 +14,8 @@ jobs:
         run: |
           set -e
           cat .assemble/chunk-*.b64 | tr -d '\n' | base64 -d > /tmp/payload.tgz
-          tar -xzf /tmp/payload.tgz -C .
+          gzip -dc /tmp/payload.tgz > /tmp/payload.tar.gz
+          tar -xzf /tmp/payload.tar.gz -C .
           rm -rf .assemble .github/workflows/__assemble.yml
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
