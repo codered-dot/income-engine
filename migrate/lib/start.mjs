@@ -265,17 +265,11 @@ export async function writeStartSite({ outDir, origin, rootDir, today = new Date
   const invFile = join(outDir, "data/inventory.json");
   if (existsSync(invFile)) {
     const inv = JSON.parse(await readFile(invFile, "utf8"));
-    const enCount = enAdded ? 1 : 0;
-    const deCount = deAdded ? 1 : 0;
+    const startCount = (enAdded ? 1 : 0) + (deAdded ? 1 : 0);
     if (inv.sections) {
-      inv.sections.blogEn = (inv.sections.blogEn || 0) + enCount;
-      inv.sections.blogDe = (inv.sections.blogDe || 0) + deCount;
+      inv.sections.start = (inv.sections.start || 0) + startCount;
     }
-    if (inv.articles) {
-      inv.articles.en = (inv.articles.en || 0) + enCount;
-      inv.articles.de = (inv.articles.de || 0) + deCount;
-    }
-    inv.pages = (inv.pages || 0) + enCount + deCount;
+    inv.pages = (inv.pages || 0) + startCount;
     inv.generatedAt = new Date().toISOString();
     await writeFile(invFile, JSON.stringify(inv, null, 2) + "\n");
 

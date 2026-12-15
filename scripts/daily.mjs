@@ -93,7 +93,7 @@ export async function readInventory() {
     const d = JSON.parse(await readFile(join(DATA, "inventory.json"), "utf8"));
     if (d && d.sections) return d;
   } catch { /* fall through */ }
-  const sections = { blogEn: 0, blogDe: 0, tools: 0, hire: 0, reports: 0 };
+  const sections = { blogEn: 0, blogDe: 0, start: 0, tools: 0, hire: 0, reports: 0 };
   async function walk(dir, rel = "") {
     let out = 0;
     if (!existsSync(dir)) return 0;
@@ -104,6 +104,7 @@ export async function readInventory() {
         if (r.startsWith("/tools/")) sections.tools++;
         else if (r.startsWith("/hire/")) sections.hire++;
         else if (r.startsWith("/reports/")) sections.reports++;
+        else if (r.startsWith("/start/")) sections.start++;
         else if (r.startsWith("/de/")) sections.blogDe++;
         else sections.blogEn++;
         out++;
