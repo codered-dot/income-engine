@@ -1,0 +1,223 @@
+{
+  "day": "2026-12-15",
+  "checked_at": "2026-12-15T08:39:12.102Z",
+  "source": "stream/trends/queue.json",
+  "queue_position": 1,
+  "readers": {
+    "twitch": {
+      "url": "https://www.twitch.tv/directory",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "how": "public web client id, no key, no login"
+    },
+    "youtube": {
+      "url": "https://www.youtube.com/results?search_query=League%20of%20Legends%20clips&hl=en&gl=US",
+      "how": "public results page, ytInitialData, no key",
+      "ok": true
+    },
+    "riot": {
+      "url": "https://ddragon.leagueoflegends.com/api/versions.json",
+      "how": "Riot Data Dragon / public VALORANT version endpoint, keyless",
+      "ok": true
+    },
+    "steam": {
+      "url": "https://store.steampowered.com/charts/mostplayed",
+      "endpoint": "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/"
+    },
+    "tiktok": {
+      "url": "https://www.tiktok.com/search?q=World%20of%20Warcraft",
+      "ok": false,
+      "note": "login wall: the page asks for a login and carries no item list"
+    },
+    "instagram": {
+      "url": "https://www.instagram.com/explore/tags/worldofwarcraft/",
+      "ok": false,
+      "note": "login wall: the page asks for a login and carries no media"
+    }
+  },
+  "top": [
+    {
+      "id": "21779",
+      "name": "League of Legends",
+      "viewers": 37010,
+      "steam": null,
+      "score": 0.5846,
+      "why": [
+        "37,010 viewers on Twitch now (read 2026-12-15T08:39:12.102Z)",
+        "96 downloadable 1080p Twitch clips in the last 24 h, 570.2 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 20 results, 177,934,255 views in total, 1 posted in the last 24 h",
+        "Riot: live patch 16.24.1",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "29595",
+      "name": "Dota 2",
+      "viewers": 26606,
+      "steam": {
+        "rank": 2,
+        "last_week_rank": 2,
+        "peak": 840802,
+        "jump": 0,
+        "appid": 570
+      },
+      "score": 0.6204,
+      "why": [
+        "26,606 viewers on Twitch now (read 2026-12-15T08:39:12.102Z)",
+        "97 downloadable 1080p Twitch clips in the last 24 h, 557.8 s of Long footage",
+        "Steam rank 2 this week (2 last week), peak 840,802",
+        "YouTube: 15 results, 4,550,581 views in total, 1 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "516575",
+      "name": "VALORANT",
+      "viewers": 20801,
+      "steam": null,
+      "score": 0.5679,
+      "why": [
+        "20,801 viewers on Twitch now (read 2026-12-15T08:39:12.102Z)",
+        "92 downloadable 1080p Twitch clips in the last 24 h, 563.2 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 20 results, 10,735,004 views in total, 0 posted in the last 24 h",
+        "Riot: live patch 8",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "18122",
+      "name": "World of Warcraft",
+      "viewers": 42580,
+      "steam": null,
+      "score": 0.5586,
+      "why": [
+        "42,580 viewers on Twitch now (read 2026-12-15T08:39:12.102Z)",
+        "89 downloadable 1080p Twitch clips in the last 24 h, 560 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 18 results, 122,075,226 views in total, 0 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "32982",
+      "name": "Grand Theft Auto V",
+      "viewers": 15642,
+      "steam": {
+        "rank": 19,
+        "last_week_rank": 14,
+        "peak": 96240,
+        "jump": -5,
+        "appid": 3240220
+      },
+      "score": 0.5396,
+      "why": [
+        "15,642 viewers on Twitch now (read 2026-12-15T08:39:12.102Z)",
+        "91 downloadable 1080p Twitch clips in the last 24 h, 556.2 s of Long footage",
+        "Steam rank 19 this week (14 last week), peak 96,240",
+        "YouTube: 20 results, 448,829,584 views in total, 0 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    }
+  ],
+  "pick": {
+    "id": "21779",
+    "name": "League of Legends",
+    "viewers": 37010,
+    "steam": null,
+    "score": 0.5846,
+    "why": [
+      "37,010 viewers on Twitch now (read 2026-12-15T08:39:12.102Z)",
+      "96 downloadable 1080p Twitch clips in the last 24 h, 570.2 s of Long footage",
+      "no Steam chart match",
+      "YouTube: 20 results, 177,934,255 views in total, 1 posted in the last 24 h",
+      "Riot: live patch 16.24.1",
+      "Hacker News: no matching story in the last 24 h",
+      "TikTok blocked: login wall: the page asks for a login and carries no item list",
+      "Instagram blocked: login wall: the page asks for a login and carries no media"
+    ],
+    "evidence": [
+      {
+        "source": "twitch",
+        "number": "37,010 viewers now",
+        "url": "https://www.twitch.tv/directory",
+        "endpoint": "https://gql.twitch.tv/gql",
+        "checked_at": "2026-12-15T08:39:12.102Z"
+      },
+      {
+        "source": "twitch_clips",
+        "number": "96 downloadable 1080p clips in the last 24 h; top clips carry 570.2 s",
+        "url": "https://www.twitch.tv/directory/category/league-of-legends",
+        "endpoint": "https://gql.twitch.tv/gql",
+        "checked_at": "2026-12-15T08:39:12.102Z"
+      },
+      {
+        "source": "youtube",
+        "number": "20 results, 177934255 total views, 1 posted in the last 24 h",
+        "url": "https://www.youtube.com/results?search_query=League%20of%20Legends%20clips&hl=en&gl=US",
+        "checked_at": "2026-12-15T08:39:12.102Z"
+      },
+      {
+        "source": "riot",
+        "number": "League of Legends live patch 16.24.1",
+        "url": "https://ddragon.leagueoflegends.com/api/versions.json",
+        "checked_at": "2026-12-15T08:39:12.102Z"
+      }
+    ],
+    "source_mix": [
+      "riot",
+      "twitch",
+      "youtube"
+    ]
+  },
+  "evidence": [
+    {
+      "source": "twitch",
+      "number": "37,010 viewers now",
+      "url": "https://www.twitch.tv/directory",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "checked_at": "2026-12-15T08:39:12.102Z"
+    },
+    {
+      "source": "twitch_clips",
+      "number": "96 downloadable 1080p clips in the last 24 h; top clips carry 570.2 s",
+      "url": "https://www.twitch.tv/directory/category/league-of-legends",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "checked_at": "2026-12-15T08:39:12.102Z"
+    },
+    {
+      "source": "youtube",
+      "number": "20 results, 177934255 total views, 1 posted in the last 24 h",
+      "url": "https://www.youtube.com/results?search_query=League%20of%20Legends%20clips&hl=en&gl=US",
+      "checked_at": "2026-12-15T08:39:12.102Z"
+    },
+    {
+      "source": "riot",
+      "number": "League of Legends live patch 16.24.1",
+      "url": "https://ddragon.leagueoflegends.com/api/versions.json",
+      "checked_at": "2026-12-15T08:39:12.102Z"
+    }
+  ],
+  "blocked_sources": [
+    {
+      "source": "tiktok",
+      "url": "https://www.tiktok.com/search?q=World%20of%20Warcraft",
+      "reason": "login wall: the page asks for a login and carries no item list"
+    },
+    {
+      "source": "instagram",
+      "url": "https://www.instagram.com/explore/tags/worldofwarcraft/",
+      "reason": "login wall: the page asks for a login and carries no media"
+    }
+  ]
+}
