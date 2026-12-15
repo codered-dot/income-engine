@@ -209,7 +209,7 @@ async function clickCaptionUntilReady(page, box) {
     if (rect) {
       await page.mouse.click(rect.x + Math.max(8, rect.width / 2), rect.y + Math.min(Math.max(8, rect.height / 2), 24)).catch(() => {});
     } else {
-      await box.click({ timeout: 6000, force: true, catch: true }).catch(() => {});
+      await box.click({ timeout: 6000, force: true }).catch(() => {});
     }
     await page.waitForTimeout(450);
     const focused = await box
@@ -341,9 +341,25 @@ export async function upload({ page, video, meta, box, knownIds = [] }) {
     );
   }
 
+  // Wait for the visible Post button to be enabled, then press it exactly once.
+  let postButton = null;
+  for (const label of ["Post", "Veröffentlichen", "Publish", "Beitrag veröffentlichen"]) {
+    const candidate = page.getByRole("button", { name: label, exact: true }).filter({ visible: true }).first();
+    if ((await candidate.count().catch(() => 0)) && (await candidate.isVisible().catch(() => false))) {
+      postButton = candidate;
+      break;
+    }
+  }
+  if (!postButton) throw new Retry("SUBMIT_NOT_FOUND", `tiktok: no visible Post button; ${await fieldLine(page)}`);
+  const enableDeadline = Date.now() + 120_000;
+  while (Date.now() < enableDeadline && !(await postButton.isEnabled().catch(() => false))) {
+    await page.waitForTimeout(2000);
+  }
+  await postButton.scrollIntoViewIfNeeded().catch(() => {});
   box.submitted = true;
-  const posted = await click(page, ["Veröffentlichen", "Post", "Publish", "Beitrag veröffentlichen"], { timeout: 30_000, exact: true });
-  if (!posted) throw new Retry("SUBMIT_NOT_FOUND", `tiktok: no publish control; ${await fieldLine(page)}`);
+  await postButton.click({ timeout: 30_000 }).catch(() => {});
+  await page.waitForTimeout(5000);
+  const studioAfter = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 500);
 
   // Read the id back by identity: only a numeric id that is NEW against the
   // ledger and the pre-upload content-manager snapshot is accepted.
@@ -377,7 +393,7 @@ export async function upload({ page, video, meta, box, knownIds = [] }) {
     const body = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 400);
     throw new Stop(
       "NO_NEW_ID",
-      `tiktok: no new video id appeared in ${Math.round(waitMs / 1000)} s; ${known.size} known id(s) excluded (ledger ${ledgerIds.length} + snapshot ${beforeIds.length}); page ${page.url()}; page said "${body.slice(0, 220)}"; ${await fieldLine(page)}`,
+      `tiktok: no new video id appeared in ${Math.round(waitMs / 1000)} s; ${known.size} known id(s) excluded (ledger ${ledgerIds.length} + snapshot ${beforeIds.length}); studio after Post said "${studioAfter.slice(0, 220)}"; page ${page.url()}; page said "${body.slice(0, 220)}"; ${await fieldLine(page)}`,
     );
   }
 
