@@ -245,7 +245,7 @@ async function main() {
       try {
         const out = mod.transport === "api"
           ? await mod.upload({ video: { path: video.path, kind: video.kind, seconds: video.seconds, bytes: video.bytes }, meta, knownIds: knownIdsFor() })
-          : await withPlatform(platform, (page, ctx) => mod.upload({ page, video: { path: video.path, kind: video.kind, seconds: video.seconds, bytes: video.bytes }, meta, box: ctx.box, knownIds: knownIdsFor() }), { box: {} });
+          : await withPlatform(platform, (page, ctx) => mod.upload({ page, video: { path: video.path, kind: video.kind, seconds: video.seconds, bytes: video.bytes }, meta, box: ctx.box, knownIds: knownIdsFor(), net: ctx.net, attempt: ctx.attempt }), { box: {} });
         if (!out?.url) throw new Stop("NO_URL", `${platform} returned no address`);
         if (!String(out?.id || "").trim()) throw new Stop("NO_NEW_ID", `${platform} returned an address but no id; nothing was written to the ledger`);
         if (out.readBack !== true) throw new Stop("NO_READBACK", `${platform} returned a link without a same-run read-back; nothing was written to the ledger`);
@@ -291,10 +291,11 @@ async function main() {
         });
       } catch (err) {
         const picture = err?.scene || null;
+        const network = err?.network || picture?.network || null;
         rows.push({
           platform, kind: video.kind, ok: false,
           reason: err?.name === "Stop" || err?.reason ? err.reason : err?.name || "ERROR",
-          detail: String(err?.detail || err?.message || err).slice(0, 1200),
+          detail: String(err?.detail || err?.message || err).slice(0, 2600),
           refused: err?.name === "Stop" || undefined,
           seconds: Math.round((Date.now() - started) / 1000),
           shot: picture?.shot || null,
@@ -303,6 +304,12 @@ async function main() {
           pageText: picture?.text ? picture.text.slice(0, 800) : null,
           fields: picture?.controls?.fields || null,
           buttons: picture?.controls?.buttons || null,
+          failureDetails: err?.failureDetails || null,
+          fileFacts: err?.fileFacts || null,
+          attachment: err?.attachment || null,
+          failureEvidence: err?.failureEvidence ? { shot: err.failureEvidence.shot || null, dump: err.failureEvidence.dump || null } : null,
+          network,
+          console: network?.console?.length ? network.console : null,
         });
       }
     }

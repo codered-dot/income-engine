@@ -16,6 +16,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const cell = (value) => String(value ?? "").replace(/\|/g, "/").replace(/\s+/g, " ").slice(0, 240);
+const long = (value, limit = 1600) => String(value ?? "").replace(/\|/g, "/").replace(/\s+/g, " ").slice(0, limit);
 
 function refusedSection(report) {
   const refused = (report.rows || []).filter((row) => !row.ok);
@@ -24,7 +25,42 @@ function refusedSection(report) {
   for (const row of refused) {
     lines.push(`### ${row.platform} ${row.kind}: ${row.reason || "failed"}`);
     lines.push("");
-    if (row.detail) lines.push(`- said: ${cell(row.detail)}`);
+    if (row.detail) lines.push(`- said: ${long(row.detail, 2400)}`);
+    if (row.failureDetails) {
+      const details = row.failureDetails;
+      if (details.banner) lines.push(`- upload banner: ${long(details.banner, 600)}`);
+      if (details.details) lines.push(`- See details text: ${long(details.details, 1600)}`);
+      if (details.clicked === false) lines.push("- See details: link was not found or not clicked");
+      if (details.signedOut) lines.push("- session: page was sent to sign-in during the upload");
+      if (details.evidence) lines.push(`- details dump: ${details.evidence}`);
+      if (details.shot) lines.push(`- details screenshot: ${details.shot}`);
+    }
+    if (row.fileFacts) {
+      const f = row.fileFacts;
+      const size = f.bytes == null ? `unreadable${f.error ? ` (${long(f.error, 120)})` : ""}` : `${f.bytes} bytes${f.expectedBytes ? ` (expected ${f.expectedBytes})` : ""}`;
+      lines.push(`- file: ${long(f.path || "", 240)}; ${size}; seconds=${f.seconds ?? "?"}; ftyp=${f.ftyp || "none"}; atoms=${(f.atoms || []).join(",") || "none"}; codecs=${(f.codecs || []).join(",") || "none"}`);
+    }
+    const requests = Array.isArray(row.network?.requests) ? row.network.requests : [];
+    for (const req of requests) {
+      const status = req.status == null ? (req.failure ? `FAILED ${req.failure}` : "NO RESPONSE") : `${req.status}${req.statusText ? ` ${req.statusText}` : ""}`;
+      const body = req.body ? ` body=${long(req.body, 1600)}` : "";
+      lines.push(`- network: ${req.method} ${long(req.url, 320)} -> ${status}${body}`);
+    }
+    if (Array.isArray(row.network?.console)) {
+      for (const item of row.network.console.slice(0, 6)) lines.push(`- console ${item.type}: ${long(item.text, 320)}`);
+    }
+    if (row.attachment) {
+      const a = row.attachment;
+      const state = (s) =>
+        s
+          ? `doc=${s.docState || "?"} button=${Boolean(s.buttonVisible)}/${Boolean(s.buttonEnabled)} input=${
+              s.input ? (s.input.disabled ? "disabled" : "ready") : "missing"
+            } dialogs=${s.dialogs ?? "?"}`
+          : "unknown";
+      lines.push(`- attach: clicked=${Boolean(a.clicked)}${a.clickError ? ` (${long(a.clickError, 200)})` : ""}; chooser=${Boolean(a.chooserFired)}; setFiles=${long(a.setError || "not called", 320)}; hidden input=${long(a.fallbackError || "not usable", 320)}; before ${state(a.before)}; after ${state(a.after)}`);
+    }
+    if (row.failureEvidence?.dump) lines.push(`- attach dump: ${row.failureEvidence.dump}`);
+    if (row.failureEvidence?.shot) lines.push(`- attach screenshot: ${row.failureEvidence.shot}`);
     if (row.pageUrl) lines.push(`- page: ${row.pageUrl}`);
     if (row.shot) lines.push(`- screenshot: ${row.shot}`);
     if (row.pageDump) lines.push(`- text dump: ${row.pageDump}`);
@@ -113,9 +149,16 @@ export function printReport(report, results, jsonPath) {
     for (const row of results) console.log(`  PLAN ${row.platform.padEnd(12)} ${row.kind.padEnd(5)} ${row.skipped || "upload"}`);
   }
   for (const row of results.filter((item) => !item.ok)) {
-    console.log(`  ${row.platform.padEnd(12)} ${row.kind.padEnd(5)} REFUSED ${row.reason || ""} ${row.detail || row.skipped || ""}`);
+    console.log(`  ${row.platform.padEnd(12)} ${row.kind.padEnd(5)} REFUSED ${row.reason || ""} ${String(row.detail || row.skipped || "").slice(0, 1600)}`);
     if (row.shot) console.log(`    screenshot: ${row.shot}`);
     if (row.pageText) console.log(`    page text: ${row.pageText.slice(0, 500)}`);
+    if (row.failureDetails?.details) console.log(`    See details text: ${row.failureDetails.details.slice(0, 1000)}`);
+    const requests = Array.isArray(row.network?.requests) ? row.network.requests : [];
+    for (const req of requests.filter((e) => e.failure || Number(e.status) >= 400 || /upload|video|media|publish|create/i.test(String(e.url))).slice(0, 6)) {
+      const status = req.status == null ? (req.failure ? `FAILED ${req.failure}` : "NO RESPONSE") : `${req.status}${req.statusText ? ` ${req.statusText}` : ""}`;
+      console.log(`    network: ${req.method} ${String(req.url).slice(0, 220)} -> ${status}${req.body ? ` body=${String(req.body).slice(0, 600)}` : ""}`);
+    }
+    if (row.fileFacts) console.log(`    file: ${row.fileFacts.bytes ?? "?"} bytes, ftyp=${row.fileFacts.ftyp || "none"}, codecs=${(row.fileFacts.codecs || []).join(",") || "none"}`);
   }
   for (const warning of report.warnings || []) console.log(`  warning: ${warning}`);
   console.log(`\nreport: ${jsonPath}`);
