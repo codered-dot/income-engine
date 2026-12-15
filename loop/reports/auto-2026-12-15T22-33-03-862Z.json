@@ -1,0 +1,166 @@
+{
+  "at": "2026-12-15T22:33:03.862Z",
+  "episode": "clip-2026-12-15-valorant",
+  "source": "argument",
+  "render": null,
+  "skip": [],
+  "tried": [
+    "clip-2026-12-15-valorant"
+  ],
+  "thumbnailRetries": [],
+  "broadcastExit": 1,
+  "broadcast": {
+    "episode": "clip-2026-12-15-valorant",
+    "at": "2026-12-15T22:33:03.806Z",
+    "dryRun": false,
+    "links": [
+      {
+        "platform": "tiktok",
+        "kind": "short",
+        "url": "https://www.tiktok.com/@coderedengine/video/7719661786009537814",
+        "state": "in_review"
+      },
+      {
+        "platform": "tiktok",
+        "kind": "long",
+        "url": "https://www.tiktok.com/@coderedengine/video/7719662377242823958",
+        "state": "in_review"
+      }
+    ],
+    "rows": [
+      {
+        "platform": "dailymotion",
+        "kind": "short",
+        "ok": false,
+        "skipped": null,
+        "reason": "SESSION_EXPIRED",
+        "url": null,
+        "id": null,
+        "state": null,
+        "nextAction": null,
+        "detail": "the partner area sent the page to https://www.dailymotion.com/dm/partner/sign-in?urlback=/partner/x6vvqeu/media/video; it said \"COMPANY SOLUTIONS CAREERS Home Manage Distribute Monetize Offers Log in Continue Or No Dailymotion account yet? Sign up COMPANY About Press News Our Story Dailymotion.com SOLUTIONS Advertisers Publish\"; See details link was not found or not clicked; network: POST https://oauth2.dailymotion.com/v2/token -> 400 body={\"error\":\"invalid_grant\",\"error_description\":\"The provided grant is invalid or expired.\",\"error_reason\":\"invalid_grant\"} ; POST https://www.google.com/ccm/c"
+      },
+      {
+        "platform": "dailymotion",
+        "kind": "long",
+        "ok": false,
+        "skipped": "PLATFORM_LIMIT",
+        "reason": "DAILYMOTION_ONE_FILE_PER_DAY",
+        "url": null,
+        "id": null,
+        "state": "PLATFORM_LIMIT",
+        "nextAction": "wait for the queue dependency",
+        "detail": "Dailymotion takes one file per day; waits for clip-2026-12-15-valorant|dailymotion|short"
+      },
+      {
+        "platform": "tiktok",
+        "kind": "short",
+        "ok": true,
+        "skipped": null,
+        "reason": null,
+        "url": "https://www.tiktok.com/@coderedengine/video/7719661786009537814",
+        "id": "7719661786009537814",
+        "state": "in_review",
+        "nextAction": null,
+        "detail": null
+      },
+      {
+        "platform": "tiktok",
+        "kind": "long",
+        "ok": true,
+        "skipped": null,
+        "reason": null,
+        "url": "https://www.tiktok.com/@coderedengine/video/7719662377242823958",
+        "id": "7719662377242823958",
+        "state": "in_review",
+        "nextAction": null,
+        "detail": null
+      }
+    ]
+  },
+  "retry": {
+    "version": 1,
+    "updatedAt": "2026-12-15T22:33:03.848Z",
+    "rows": {
+      "clip-2026-12-15-valorant|dailymotion|short": {
+        "attempts": 1,
+        "status": "failed",
+        "lastReason": "SESSION_EXPIRED",
+        "nextAction": "retry once on the next run",
+        "updatedAt": "2026-12-15T22:33:03.848Z"
+      },
+      "clip-2026-12-15-valorant|dailymotion|long": {
+        "attempts": 0,
+        "status": "limited",
+        "nextEligibleAt": null,
+        "lastReason": "DAILYMOTION_ONE_FILE_PER_DAY",
+        "nextAction": "wait for the queue dependency",
+        "updatedAt": "2026-12-15T22:33:03.848Z"
+      }
+    }
+  },
+  "rows": [
+    {
+      "platform": "dailymotion",
+      "kind": "short",
+      "ok": false,
+      "skipped": null,
+      "reason": "SESSION_EXPIRED",
+      "url": null,
+      "id": null,
+      "state": null,
+      "nextAction": null,
+      "detail": "the partner area sent the page to https://www.dailymotion.com/dm/partner/sign-in?urlback=/partner/x6vvqeu/media/video; it said \"COMPANY SOLUTIONS CAREERS Home Manage Distribute Monetize Offers Log in Continue Or No Dailymotion account yet? Sign up COMPANY About Press News Our Story Dailymotion.com SOLUTIONS Advertisers Publish\"; See details link was not found or not clicked; network: POST https://oauth2.dailymotion.com/v2/token -> 400 body={\"error\":\"invalid_grant\",\"error_description\":\"The provided grant is invalid or expired.\",\"error_reason\":\"invalid_grant\"} ; POST https://www.google.com/ccm/c"
+    },
+    {
+      "platform": "dailymotion",
+      "kind": "long",
+      "ok": false,
+      "skipped": "PLATFORM_LIMIT",
+      "reason": "DAILYMOTION_ONE_FILE_PER_DAY",
+      "url": null,
+      "id": null,
+      "state": "PLATFORM_LIMIT",
+      "nextAction": "wait for the queue dependency",
+      "detail": "Dailymotion takes one file per day; waits for clip-2026-12-15-valorant|dailymotion|short"
+    },
+    {
+      "platform": "tiktok",
+      "kind": "short",
+      "ok": true,
+      "skipped": null,
+      "reason": null,
+      "url": "https://www.tiktok.com/@coderedengine/video/7719661786009537814",
+      "id": "7719661786009537814",
+      "state": "in_review",
+      "nextAction": null,
+      "detail": null
+    },
+    {
+      "platform": "tiktok",
+      "kind": "long",
+      "ok": true,
+      "skipped": null,
+      "reason": null,
+      "url": "https://www.tiktok.com/@coderedengine/video/7719662377242823958",
+      "id": "7719662377242823958",
+      "state": "in_review",
+      "nextAction": null,
+      "detail": null
+    }
+  ],
+  "links": [
+    {
+      "platform": "tiktok",
+      "kind": "short",
+      "url": "https://www.tiktok.com/@coderedengine/video/7719661786009537814",
+      "state": "in_review"
+    },
+    {
+      "platform": "tiktok",
+      "kind": "long",
+      "url": "https://www.tiktok.com/@coderedengine/video/7719662377242823958",
+      "state": "in_review"
+    }
+  ]
+}
