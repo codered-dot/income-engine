@@ -10,6 +10,8 @@
  *
  * A captcha, an expired cookie or a refused account stops that one platform.
  * The other four keep going. Nothing is ever deleted, replaced or re-uploaded.
+ * A refused row carries its evidence: the page address, the picture, the text
+ * the page showed and the fields it really has.
  */
 import { existsSync } from "node:fs";
 import { readFile, stat, writeFile } from "node:fs/promises";
@@ -24,15 +26,16 @@ const ROOT = resolve(new URL("..", import.meta.url).pathname);
 const LEDGER = join(ROOT, "loop/ledger.json");
 const PUBLISH_LOG = join(ROOT, "loop/publish-log.jsonl");
 const REPORTS = join(ROOT, "loop/reports");
+const THUMB_LOG = join(ROOT, "loop/youtube-thumb-refusal.json");
 
 function parseArgs(argv) {
   const out = { episode: "", latest: false, platforms: "all", dryRun: false, allowLongUnder8: false, json: false };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
-    const value = () => argv[++i] || "";
-    if (arg === "--episode" || arg === "-e") out.episode = value();
+    const next = () => argv[++i];
+    if (arg === "--episode" || arg === "-e") out.episode = next() || "";
     else if (arg.startsWith("--episode=")) out.episode = arg.slice(10);
-    else if (arg === "--platforms" || arg === "-p") out.platforms = value() || "all";
+    else if (arg === "--platforms" || arg === "-p") out.platforms = next() || "all";
     else if (arg.startsWith("--platforms=")) out.platforms = arg.slice(12);
     else if (arg === "--latest") out.latest = true;
     else if (arg === "--dry-run") out.dryRun = true;
@@ -105,6 +108,14 @@ async function main() {
   }
   if (!longVideo) warnings.push("NO_LONG_FILE: the folder holds no Long, so only five links can come out of it");
 
+  // A refusal that has already happened stays in every report, and is never retried.
+  const thumbRefusal = await readJson(THUMB_LOG, null);
+  if (thumbRefusal) {
+    warnings.push(
+      `YOUTUBE_THUMBNAIL_${thumbRefusal.status || "REFUSED"} (${thumbRefusal.at || "logged"}): ${String(thumbRefusal.detail || "").slice(0, 160)}. The channel needs verification for custom thumbnails. Not retried.`,
+    );
+  }
+
   const images = files.filter((file) => IMAGE_EXT.has(extname(file).toLowerCase()));
   const thumbnail = images.find((file) => /thumb|cover|poster/i.test(basename(file))) || images[0] || null;
 
@@ -150,13 +161,15 @@ async function main() {
         continue;
       }
       const meta = { ...video.meta, thumbnail: thumbnail || video.meta.thumbnail };
-      const payload = { path: video.path, kind: video.kind, seconds: video.seconds };
       const started = Date.now();
       try {
         const out = mod.transport === "api"
-          ? await mod.upload({ video: payload, meta })
-          : await withPlatform(platform, (page, ctx) => mod.upload({ page, video: payload, meta, box: ctx.box }), { box: {} });
+          ? await mod.upload({ video: { path: video.path, kind: video.kind, seconds: video.seconds }, meta })
+          : await withPlatform(platform, (page, ctx) => mod.upload({ page, video: { path: video.path, kind: video.kind, seconds: video.seconds }, meta, box: ctx.box }), { box: {} });
         if (!out?.url) throw new Stop("NO_URL", `${platform} returned no address`);
+        if (out.thumb && out.thumb.state === "refused") {
+          warnings.push(`YOUTUBE_THUMBNAIL_${out.thumb.status || "REFUSED"}: ${String(out.thumb.detail || "").slice(0, 200)}. Not retried.`);
+        }
         const at = new Date().toISOString();
         const row = {
           sha256: video.sha256, platform, item: `${episodeId}-${video.kind}`, kind: video.kind,
@@ -175,39 +188,39 @@ async function main() {
           attempts: out.attempts || 1, thumb: out.thumb || null,
         });
       } catch (err) {
+        const picture = err?.scene || null;
         rows.push({
           platform, kind: video.kind, ok: false,
           reason: err?.name === "Stop" || err?.reason ? err.reason : err?.name || "ERROR",
           detail: String(err?.detail || err?.message || err).slice(0, 400),
           refused: err?.name === "Stop" || undefined,
           seconds: Math.round((Date.now() - started) / 1000),
+          shot: picture?.shot || null,
+          pageDump: picture?.dump || null,
+          pageUrl: picture?.url || null,
+          pageText: picture?.text ? picture.text.slice(0, 800) : null,
+          fields: picture?.controls?.fields || null,
+          buttons: picture?.controls?.buttons || null,
         });
       }
     }
     return rows;
   };
 
-  // One platform at a time. Five browsers uploading two large files at once on
-  // one runner starve each other: the pages that refused with nothing on them
-  // were the ones that never finished loading. A platform still cannot stop the
-  // others, because each one is caught on its own.
-  const groups = [];
-  for (const platform of platforms) {
-    const rows = await runPlatform(platform).catch((err) => [
-      { platform, kind: "?", ok: false, reason: "RUN_FAILED", detail: String(err?.message || err).slice(0, 400) },
-    ]);
-    groups.push(rows);
-    console.log(`  ${platform}: ${rows.filter((row) => row.ok && row.url).length} link(s), ${rows.filter((row) => !row.ok).length} not`);
-  }
+  const groups = await Promise.all(platforms.map((platform) =>
+    runPlatform(platform).catch((err) => [{ platform, kind: "?", ok: false, reason: "RUN_FAILED", detail: String(err?.message || err) }]),
+  ));
   for (const group of groups) results.push(...group);
 
+  const ok = results.filter((row) => row.ok);
+  const broken = results.filter((row) => !row.ok);
   const report = {
     episode: episodeId, at: new Date().toISOString(), dir, dryRun: args.dryRun,
     files: videos.map((video) => ({ kind: video.kind, name: video.name, sha256: video.sha256, seconds: Number(video.seconds.toFixed(2)), bytes: video.bytes })),
     thumbnail: thumbnail ? basename(thumbnail) : null,
     titled: { short: seo.short.title, long: seo.long.title },
     warnings,
-    links: results.filter((row) => row.ok && row.url).map((row) => ({ platform: row.platform, kind: row.kind, url: row.url, state: row.state })),
+    links: ok.filter((row) => row.url).map((row) => ({ platform: row.platform, kind: row.kind, url: row.url, state: row.state })),
     rows: results,
   };
 
@@ -215,7 +228,7 @@ async function main() {
   printReport(report, results, jsonPath);
   if (args.json) console.log(JSON.stringify(report, null, 2));
 
-  if (results.some((row) => !row.ok)) process.exit(1);
+  if (broken.length) process.exit(1);
   if (!report.links.length) process.exit(2);
   process.exit(0);
 }
