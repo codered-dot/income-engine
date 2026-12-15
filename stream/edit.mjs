@@ -155,14 +155,22 @@ const panel = (w, h, seconds) => `fps=${FPS},scale=${w}:${h}:force_original_aspe
  */
 const clipAudio = (index) => `[${index}:a]atempo=${SPEED},aresample=48000,aformat=channel_layouts=stereo,apad[a]`;
 
+/** Keep a window inside the clip, with a margin so the encoder always has frames. */
+function safeStart(at, clip, length) {
+  const total = Number(clip?.seconds || 0);
+  if (!(total > length + 0.8)) return 0;
+  return Math.max(0, Math.min(Number(at) || 0, total - length - 0.8));
+}
+
 function shortSegment(seg, i) {
   const topClip = clipOf(seg.top);
   const botClip = clipOf(seg.bottom);
   const need = Number((seg.seconds * SPEED + 0.3).toFixed(2));
+  const span = Number((seg.seconds * SPEED + 0.2).toFixed(2));
   const tops = loudWindows(topClip, need, 6);
   const bots = loudWindows(botClip, need, 6);
-  const inTop = tops[i % 6] ?? 0;
-  const inBot = bots[i % 6] ?? 0;
+  const inTop = safeStart(tops[i % 6] ?? 0, topClip, span);
+  const inBot = safeStart(bots[i % 6] ?? 0, botClip, span);
   const out = join(work, "short", `seg-${String(seg.index).padStart(2, "0")}.mp4`);
   const graph =
     `[0:v]${panel(W, TOP, seg.seconds)}[t];` +
@@ -171,8 +179,8 @@ function shortSegment(seg, i) {
     clipAudio(0);
   run([
     "-y", "-hide_banner", "-loglevel", "error",
-    "-ss", String(inTop + 0.2), "-t", String(seg.seconds * SPEED + 0.2), "-i", topClip.path,
-    "-ss", String(inBot + 0.2), "-t", String(seg.seconds * SPEED + 0.2), "-i", botClip.path,
+    "-ss", String(Number((inTop + 0.2).toFixed(2))), "-t", String(span), "-i", topClip.path,
+    "-ss", String(Number((inBot + 0.2).toFixed(2))), "-t", String(span), "-i", botClip.path,
     "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
     "-t", String(seg.seconds), "-r", String(FPS),
     "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
@@ -185,15 +193,16 @@ function shortSegment(seg, i) {
 function longSegment(seg) {
   const clip = clipOf(seg.clip);
   const need = Number((seg.seconds * SPEED + 0.3).toFixed(2));
+  const span = Number((seg.seconds * SPEED + 0.2).toFixed(2));
   const wins = loudWindows(clip, need, 8);
-  const at = wins[seg.index % Math.max(1, wins.length)] ?? 0;
+  const at = safeStart(wins[seg.index % Math.max(1, wins.length)] ?? 0, clip, span);
   const out = join(work, "long", `seg-${String(seg.index).padStart(2, "0")}.mp4`);
   const graph =
     `[0:v]fps=${FPS},scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,${GRADE},setpts=PTS/${SPEED}${punch(1920, 1080).replace("__OUT__", Math.max(0, seg.seconds - 0.08).toFixed(2))}[v];` +
     clipAudio(0);
   run([
     "-y", "-hide_banner", "-loglevel", "error",
-    "-ss", String(at + 0.2), "-t", String(seg.seconds * SPEED + 0.2), "-i", clip.path,
+    "-ss", String(Number((at + 0.2).toFixed(2))), "-t", String(span), "-i", clip.path,
     "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
     "-t", String(seg.seconds), "-r", String(FPS),
     "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
