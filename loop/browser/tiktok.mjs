@@ -1,17 +1,17 @@
 /**
- * TikTok. The studio serves a different upload page per session: a "Continue
- * as ..." dialog or a cookie banner can sit in front of it, and the file input
- * can be behind a drop zone that opens a file chooser. So this module closes
- * what is in front, waits for the upload address, then attaches through any
- * file input on the page (any frame, video accept or not) or through the drop
- * zone itself.
+ * TikTok. The studio serves a different upload page per session and it resumes
+ * an unfinished draft: opening /tiktokstudio/upload can land straight in the
+ * editor with the last file already uploaded ("Uploaded"). So this module
+ * closes what is in front, waits for the upload address, clears a leftover
+ * draft, then attaches the file: any file input in any frame (video accept or
+ * not) or the drop zone that opens a file chooser. The input can vanish the
+ * moment the page takes the file; attachAny counts that as taken.
  *
- * A new account often answers "in review": the video is real and its address
- * is real, but it shows as private for a few minutes. The address is read from
- * the content manager, because the studio does not put it on screen itself.
+ * The address is read from the content manager, because the studio does not
+ * put it on screen itself.
  */
 import { open, Retry, Stop } from "./session.mjs";
-import { attachAny, click, dismiss, fieldLine, readBackUrl, waitDone } from "./forms.mjs";
+import { attachAny, click, dismiss, fieldLine, hasFileInput, readBackUrl, waitDone, waitFileInput } from "./forms.mjs";
 
 export const name = "tiktok";
 export const transport = "browser";
@@ -29,7 +29,7 @@ async function waitUploadPage(page, { timeout = 45_000 } = {}) {
     await dismiss(page, 1);
     if (/tiktokstudio\/upload|\/upload(\?|$)/i.test(page.url())) {
       const ready = await page
-        .locator('input[type="file"], [class*="upload"], [class*="Upload"]')
+        .locator('input[type="file"], [class*="upload"], [class*="Upload"], button')
         .first()
         .count()
         .catch(() => 0);
@@ -38,6 +38,21 @@ async function waitUploadPage(page, { timeout = 45_000 } = {}) {
     await page.waitForTimeout(900);
   }
   return /tiktokstudio\/upload|\/upload/i.test(page.url());
+}
+
+/** Clear an unfinished draft the studio resumed, so a fresh file can go in. */
+async function clearDraft(page) {
+  const discard = page.getByRole("button", { name: /^Discard$/i }).first();
+  if (!(await discard.count().catch(() => 0))) return "no discard button";
+  if (!(await discard.isVisible().catch(() => false))) return "discard hidden";
+  await discard.click({ timeout: 6000 }).catch(() => {});
+  await page.waitForTimeout(1500);
+  const again = page.getByRole("button", { name: /^Discard$/i }).last();
+  if ((await again.count().catch(() => 0)) && (await again.isVisible().catch(() => false))) {
+    await again.click({ timeout: 4000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+  }
+  return "discarded";
 }
 
 /** The caption box is a rich editor: a contenteditable, not always a textarea. */
@@ -68,7 +83,17 @@ export async function upload({ page, video, meta, box }) {
     throw new Retry("UPLOAD_PAGE_NOT_READY", `the studio stayed at ${page.url()}; ${await fieldLine(page)}`);
   }
 
-  // Input first (any frame, video accept or not), then the drop zone and its file chooser.
+  // A previous run can leave a draft open in the editor. Clear it first.
+  let draft = "none";
+  if (!(await hasFileInput(page))) {
+    draft = await clearDraft(page);
+    await page.waitForTimeout(2500);
+    await dismiss(page, 2);
+    if (!(await waitFileInput(page, { timeout: 20_000 }))) {
+      throw new Retry("FILE_INPUT_NOT_FOUND", `tiktok: no file input and the draft stayed (${draft}); ${await fieldLine(page)}`);
+    }
+  }
+
   const attached = await attachAny(page, video.path, {
     timeout: 90_000,
     selectors: ['input[type="file"][accept*="video"]', 'input[type="file"]', 'input[accept*="video"]'],
@@ -80,7 +105,7 @@ export async function upload({ page, video, meta, box }) {
   const editor = await page
     .locator('[contenteditable="true"], .public-DraftEditor-content, [data-contents="true"], textarea')
     .first()
-    .waitFor({ state: "visible", timeout: 120_000 })
+    .waitFor({ state: "visible", timeout: 180_000 })
     .then(() => true)
     .catch(() => false);
   if (!editor) throw new Retry("EDITOR_LATE", `tiktok: the caption box never appeared after ${attached}; ${await fieldLine(page)}`);
@@ -100,7 +125,7 @@ export async function upload({ page, video, meta, box }) {
 
   // The studio does not show the address. The content manager lists it.
   const fromPage = await readBackUrl(page, [VIDEO_URL], { timeout: 45_000 }).catch(() => null);
-  if (fromPage) return { id: fromPage.split("/").pop(), url: fromPage, state: "public", evidence: `the studio page linked ${fromPage} (attached by ${attached})` };
+  if (fromPage) return { id: fromPage.split("/").pop(), url: fromPage, state: "public", evidence: `the studio page linked ${fromPage} (attached by ${attached}; draft ${draft})` };
 
   await open(page, CONTENT, "tiktok content manager");
   await dismiss(page, 2);
@@ -111,6 +136,6 @@ export async function upload({ page, video, meta, box }) {
     id: url.split("/").pop(),
     url,
     state,
-    evidence: `content manager lists ${url}${state === "in_review" ? " (account still shows it in review)" : ""}; attached by ${attached}`,
+    evidence: `content manager lists ${url}${state === "in_review" ? " (account still shows it in review)" : ""}; attached by ${attached}; draft ${draft}`,
   };
 }
