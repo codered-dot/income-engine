@@ -1,0 +1,60 @@
+========================================================================
+POSTING NOTES - DO NOT PASTE THIS BLOCK
+========================================================================
+Answer: Answer 1. Post second, after Answer 3 has stayed visible for at least 48 hours. One link.
+Question URL: https://www.quora.com/unanswered/Why-does-my-content-appear-in-ChatGPT-but-not-in-Perplexity-or-Google-AI-overviews
+Question as asked: Why does my content appear in ChatGPT but not in Perplexity or Google AI overviews?
+Date asked: Not verified. Quora blocked logged-out access to the question page on 15 December 2026.
+Current status: Unanswered when checked on 15 December 2026.
+Quora rule: Question and Answer Policies: "Self-promotional links or self-promotion that does not form a part of a direct and helpful response to the question is not allowed." The answer is self-contained, gives the full method, discloses the checker in one sentence and uses one relevant link. https://help.quora.com/hc/en-us/articles/9456583756180-Question-and-Answer-Policies
+Gist rule: "The gist of the answer should be able to be understood without having to leave Quora to access an external website." The full method is in the paste text.
+Affiliation rule: "A user should disclose any relevant affiliations explicitly in an answer or in the credential that appears with the answer." https://help.quora.com/hc/en-us/articles/360055133711-What-is-Quora-s-policy-on-disclosing-affiliations-in-answers
+Risk: Medium. The link fits the question, but a no-history account can still have a link answer collapsed or removed. Keep one link and do not reuse this text elsewhere.
+Links in paste text: 1 (free checker only, no paid link)
+Fact sources checked on 15 December 2026:
+- https://developers.openai.com/api/docs/bots
+- https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt
+- https://docs.perplexity.ai/guides/bots
+- https://www.perplexity.ai/help-center/en/articles/10354969-how-does-perplexity-follow-robots-txt
+- https://developers.google.com/search/docs/appearance/ai-features
+- https://developers.google.com/crawling/docs/google-extended
+- https://vercel.com/blog/the-rise-of-the-ai-crawler
+- https://codered-dot.github.io/income-engine/tools/
+- https://help.quora.com/hc/en-us/articles/360000470706-Platform-Policies
+========================================================================
+PASTE TEXT STARTS BELOW THIS LINE. DO NOT PASTE THE NOTES ABOVE.
+========================================================================
+
+They use different crawlers and different indexes, so "works in ChatGPT" does not mean "works everywhere." A crawler is a bot that reads pages. An index is the stored copy that an engine searches. Test each step before you change the page.
+
+1. Check access for each engine's crawlers.
+OpenAI uses OAI-SearchBot to surface sites in ChatGPT search answers. Sites that opt out of OAI-SearchBot will not be shown in those answers. ChatGPT-User visits a page when a user asks ChatGPT to open it, and OpenAI says robots.txt may not apply to that user-triggered visit.
+Perplexity uses PerplexityBot to surface and link sites in its search results. Perplexity-User fetches a page when a user asks a question, and Perplexity says it generally ignores robots.txt because the user requested the fetch.
+Google says robots.txt rules for Googlebot control access to Search, including AI Overviews. Google-Extended is not the AI Overviews control. It covers training and grounding for other Google generative AI products, and Google says it does not affect a site's inclusion in Search.
+
+Open /robots.txt, the file that tells crawlers what they may read, and confirm none of the crawlers you need is blocked. Do not stop there. OpenAI and Perplexity publish the IP addresses their bots use and recommend allowing them at your hosting or firewall. Perplexity warns that Cloudflare Bot Fight Mode can still challenge its bots even when you add a firewall allow rule. Check firewall events and server logs for OAI-SearchBot, PerplexityBot and Googlebot.
+
+2. Read the page source as a plain fetcher.
+Run:
+curl -sL -A "Mozilla/5.0 (compatible; OAI-SearchBot/1.0)" YOUR-PAGE-URL | head -c 3000
+Then repeat with no custom user agent and with a Googlebot user agent. This command fetches the page source only. It does not run JavaScript. OpenAI and Perplexity do not document JavaScript execution for their crawlers. A 2024 Vercel and MERJ study found OAI-SearchBot and PerplexityBot did not execute scripts. The answer, headings, author, date and numbers must be in the HTML your server returns, meaning the page source before scripts run. This test only shows what your server returns. It does not prove the real crawler reached the page. For that, check logs and the published IP addresses.
+
+3. Check the index behind each engine.
+Google AI Overviews use pages from the Google Search index. Google says a page must be indexed and eligible for a normal Search snippet to be shown as a supporting link. ChatGPT search uses OAI-SearchBot and sometimes uses third-party search providers, so do not assume a page indexed in Google is in the index behind ChatGPT. Perplexity says it partners with third-party crawlers to help build its search index. Check Google Search Console for Google and Bing Webmaster Tools for Bing. Submit your sitemap in both.
+
+4. Check the shape of the page.
+Use one H1, the main heading. Put the exact question in an H2, a subheading. Answer it in the first 40 to 60 words under that heading. Add a visible author, a date, and one checkable number or fact. Google says there are no extra technical requirements for AI Overviews beyond normal Search indexing. Clear text and the same basics as normal Google Search are the base. If the answer is buried in brand copy, there is little precise text to pull.
+
+5. Run the same query in all three engines, signed out where the tool allows it, three times. Write down which URL each one cites and which competitor pages it cites instead. If third-party pages dominate, your gap is mentions, not formatting.
+
+Checklist:
+[ ] robots.txt allows OAI-SearchBot, PerplexityBot and Googlebot
+[ ] hosting or firewall allows the published bot IP addresses
+[ ] answer text is in the page source before scripts run
+[ ] one main heading, clear question-led subheadings, direct answer near the top
+[ ] author, date and a checkable fact are visible
+[ ] page is indexed in Google and Bing
+[ ] relevant third-party pages mention the brand
+
+I built the free CodeRed Engine checker that shows the text an AI reads from a page and flags robots.txt rules for several AI crawlers, heading issues, structured data and sitemap problems: https://codered-dot.github.io/income-engine/tools/
+No account is needed. It checks access and readability, not whether an engine will cite you.

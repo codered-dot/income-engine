@@ -1,0 +1,52 @@
+========================================================================
+POSTING NOTES - DO NOT PASTE THIS BLOCK
+========================================================================
+Answer: Answer 2. Post third, at least 7 days after Answer 1. One link.
+Question URL: https://www.quora.com/unanswered/How-can-I-see-if-my-brand-appears-in-AI-search-results
+Question as asked: How can I see if my brand appears in AI search results?
+Date asked: Not verified. Quora blocked logged-out access to the question page on 15 December 2026.
+Current status: Unanswered when checked on 15 December 2026.
+Quora rule: Question and Answer Policies: "Self-promotional links or self-promotion that does not form a part of a direct and helpful response to the question is not allowed." The answer is self-contained, gives the full test, discloses the checker in one sentence and uses one relevant link. https://help.quora.com/hc/en-us/articles/9456583756180-Question-and-Answer-Policies
+Gist rule: "The gist of the answer should be able to be understood without having to leave Quora to access an external website." The full test is in the paste text.
+Affiliation rule: "A user should disclose any relevant affiliations explicitly in an answer or in the credential that appears with the answer." https://help.quora.com/hc/en-us/articles/360055133711-What-is-Quora-s-policy-on-disclosing-affiliations-in-answers
+Risk: Medium. The question directly asks how to check, so the link fits. A no-history account can still have a link answer collapsed or removed. Keep one link and do not reuse this text elsewhere.
+Links in paste text: 1 (free checker only, no paid link)
+Fact sources checked on 15 December 2026:
+- https://developers.openai.com/api/docs/bots
+- https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt
+- https://docs.perplexity.ai/guides/bots
+- https://www.perplexity.ai/help-center/en/articles/10354969-how-does-perplexity-follow-robots-txt
+- https://developers.google.com/search/docs/appearance/ai-features
+- https://vercel.com/blog/the-rise-of-the-ai-crawler
+- https://codered-dot.github.io/income-engine/tools/
+- https://help.quora.com/hc/en-us/articles/360000470706-Platform-Policies
+========================================================================
+PASTE TEXT STARTS BELOW THIS LINE. DO NOT PASTE THE NOTES ABOVE.
+========================================================================
+
+Separate two questions that often get mixed up:
+
+1. Does an assistant name your brand in an answer?
+2. Can the assistant read the page that should support that answer?
+
+Question 1 is tested by asking the assistants. Question 2 is tested on the page.
+
+Test the answers:
+Write 15 to 25 questions a real buyer would ask, without your brand name. Keep 3 to 5 branded questions in a separate list.
+Ask each question in a fresh chat, signed out where the tool allows it, in ChatGPT, Perplexity and Google AI Overviews or AI Mode. Add Claude if your buyers use it.
+Run each question 3 times. Log every run.
+Log one row per run: date, engine, exact prompt, brand named yes/no, page cited yes/no, cited URL, competitors named, and the answer text or a screenshot.
+Report rates per engine, not one score: named 8/60, cited 3/60. "We show up" is not a measurement.
+Keep branded questions separate from the non-brand questions. That shows two different results: whether the assistant knows you when asked directly, and whether it names you when a buyer does not mention you.
+
+Test the page:
+Fetch the page source with this command:
+curl -sL YOUR-PAGE-URL | head -c 3000
+The answer, headings, author, date and numbers must be in the page source before scripts run. OpenAI and Perplexity do not promise JavaScript execution in their crawler docs. JavaScript is the code that runs in a visitor's browser. A 2024 Vercel and MERJ study found OAI-SearchBot and PerplexityBot did not execute page scripts.
+Check robots.txt, the file that tells crawlers what they may read, for OAI-SearchBot, PerplexityBot and Googlebot. OpenAI and Perplexity publish the IP addresses their bots use and recommend allowing them at your hosting or firewall. Perplexity warns that Cloudflare Bot Fight Mode can still challenge its bots when you add a firewall allow rule.
+Check the headings: one H1 (the main heading), clear H2 subheadings that match buyer questions, a direct answer in the first 40 to 60 words, and a visible author and date.
+Check Google Search Console for Google indexing. Google says a page must be indexed and eligible for a normal Search snippet to be shown in Google AI Overviews. There are no extra technical requirements.
+Check Bing Webmaster Tools for Bing indexing. OpenAI says ChatGPT search sometimes uses third-party search providers, so do not rely on Google indexing alone.
+
+I built the free checker at CodeRed Engine; it shows the page text an AI reads, checks robots.txt rules for several AI crawlers, and looks at headings, structured data and the sitemap: https://codered-dot.github.io/income-engine/tools/
+No account is needed. It checks the page, not brand mentions or citations.

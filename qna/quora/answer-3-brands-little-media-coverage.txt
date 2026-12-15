@@ -1,0 +1,54 @@
+========================================================================
+POSTING NOTES - DO NOT PASTE THIS BLOCK
+========================================================================
+Answer: Answer 3. Post this first. No link.
+Question URL: https://www.quora.com/Will-brands-that-get-little-media-coverage-struggle-to-appear-in-AI-search-answers
+Question as asked: Will brands that get little media coverage struggle to appear in AI search answers?
+Date asked: Not verified. Quora blocked logged-out access to the question page on 15 December 2026. The first visible answer is dated 24 November 2026.
+Current status: At least two answers are visible, dated 24 and 26 November 2026. Both are short and give no test steps.
+Quora rule: Question and Answer Policies: "Answers should respond to the question asked." Also: "Self-promotional links or self-promotion that does not form a part of a direct and helpful response to the question is not allowed." This answer has no link and no promotion. https://help.quora.com/hc/en-us/articles/9456583756180-Question-and-Answer-Policies
+Risk: Low. No link, no product mention and no sales pitch. Normal no-history account risk remains.
+Links in paste text: 0
+Fact sources checked on 15 December 2026:
+- https://developers.openai.com/api/docs/bots
+- https://docs.perplexity.ai/guides/bots
+- https://www.perplexity.ai/help-center/en/articles/10354969-how-does-perplexity-follow-robots-txt
+- https://developers.google.com/search/docs/appearance/ai-features
+- https://developers.google.com/crawling/docs/google-extended
+- https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt
+- https://vercel.com/blog/the-rise-of-the-ai-crawler
+- https://help.quora.com/hc/en-us/articles/360000470706-Platform-Policies
+========================================================================
+PASTE TEXT STARTS BELOW THIS LINE. DO NOT PASTE THE NOTES ABOVE.
+========================================================================
+
+Media coverage is one way to earn mentions, but it is not the first gate. An AI answer needs a page it can retrieve and read, then enough corroboration to trust it. A small brand with no press can be cited if its pages answer the exact question. A brand with press can still be skipped if its pages are blocked, empty to crawlers or vague.
+
+Check the first gate before you chase coverage.
+
+1. Crawler access. A crawler is a bot that reads pages. Open /robots.txt on your domain, the file that tells crawlers what they may read, and confirm OAI-SearchBot, PerplexityBot and Googlebot are not blocked. OpenAI says sites that opt out of OAI-SearchBot will not be shown in ChatGPT search answers. Perplexity says PerplexityBot exists to surface and link sites in its search results. Google says robots.txt rules for Googlebot control access to Search, including AI Overviews.
+
+Do not stop at robots.txt. OpenAI and Perplexity publish the IP addresses their bots use and recommend allowing them at your hosting or firewall. Check those addresses and your firewall logs. Perplexity warns that Cloudflare Bot Fight Mode can still challenge its bots even when you add a firewall allow rule.
+
+2. Raw HTML. Raw HTML means the page source your server sends, before any scripts run. Fetch it with:
+curl -sL YOUR-PAGE-URL | head -c 3000
+The answer, headings, author, date and any numbers must be in that output. OpenAI and Perplexity do not say their crawlers run JavaScript, the code that runs in a visitor's browser. A 2024 Vercel and MERJ study found OAI-SearchBot and PerplexityBot did not execute scripts. If the text only appears after JavaScript runs, do not assume crawlers see it.
+
+This test shows what your server returns. It does not prove the real crawler reached the page. Check server logs and the published IP addresses for that.
+
+3. Page shape. Use one H1, the main heading. Put the question in an H2, a subheading. Answer it in the first 40 to 60 words under that heading. Add a visible author, a date and one checkable fact. Google says AI Overviews need a page indexed and eligible for a normal Search snippet. There are no extra technical requirements. Clear text and the same basics as normal Google Search are the base, not special AI markup.
+
+4. Index status. The index is the stored copy an engine searches. Check Google Search Console for Google and Bing Webmaster Tools for Bing. OpenAI says ChatGPT search sometimes uses third-party search providers. Perplexity says it partners with third-party crawlers to help build its search index. Do not assume that a page indexed in Google is present in the index behind every engine.
+
+5. Third-party proof. Coverage is not the only proof. Relevant forum answers, comparison pages, directories, reviews and partner pages can all give an assistant a reason to mention you. Search the question you care about in each engine and write down which third-party pages get cited. That list is your real target list.
+
+Checklist:
+[ ] robots.txt allows OAI-SearchBot, PerplexityBot and Googlebot
+[ ] hosting or firewall allows the published bot IP addresses
+[ ] answer text is in the raw HTML
+[ ] one main heading, clear question-led subheadings, direct answer near the top
+[ ] author, date and a checkable fact are visible
+[ ] page is indexed in Google and Bing
+[ ] at least one relevant third-party page mentions the brand
+
+If a crawler cannot see the answer text, fix that before you pitch media. Coverage will not fix a page the engine cannot read.
