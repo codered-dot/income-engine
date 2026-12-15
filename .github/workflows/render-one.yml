@@ -1,0 +1,58 @@
+name: render queued episode
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-one
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: build pool, render and verify
+        env:
+          FFMPEG: ffmpeg
+          FFPROBE: ffprobe
+        run: |
+          set -e
+          node --input-type=module <<'EOF'
+          import { spawnSync } from "node:child_process";
+          import { buildPoolFromQueue } from "./loop/pool.mjs";
+          const day = new Date().toISOString().slice(0, 10);
+          const b = await buildPoolFromQueue({ root: process.cwd(), day, log: console.log });
+          if (!b.ok) { console.error("POOL_FAILED " + JSON.stringify(b).slice(0, 4000)); process.exit(1); }
+          const rel = (p) => p.replace(process.cwd() + "/", "");
+          console.log("POOL_READY " + b.slug + " clips=" + b.pool.clips.length);
+          let r = spawnSync(process.execPath, ["stream/edit.mjs", "--pool", rel(b.poolPath), "--trend", rel(b.trendPath), ...(b.suffix ? ["--suffix", b.suffix] : [])], { stdio: "inherit", env: process.env });
+          if (r.status !== 0) process.exit(r.status ?? 1);
+          r = spawnSync(process.execPath, ["stream/verify.mjs", "--episode", `stream/episodes/${b.slug}`], { stdio: "inherit", env: process.env });
+          if (r.status !== 0) process.exit(r.status ?? 1);
+          console.log("RENDERED " + b.slug);
+          EOF
+
+      - name: commit rendered episode
+        if: always()
+        run: |
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add footage stream/episodes stream/pools stream/trends stream/subjects.json loop/render-state.json 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "render: clip-2026-12-15-valorant from the trend queue"
+          git pull --rebase --autostash origin main || true
+          git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice"
