@@ -134,9 +134,9 @@
     },
     {
       "id": "S10",
-      "name": "seo title, tags and description carry the game, the streamers and every clip",
+      "name": "seo title, description and tags are clean: plain ASCII, no handle, no CHAPTERS, no view count, no audio-text words",
       "ok": true,
-      "detail": "title 65 chars, 0 tag(s) missing, 0 clip URL(s) missing from the description"
+      "detail": "title 61 chars, ASCII, no handle, no pipe; description 748 chars, no CHAPTERS, no view count, no clip URLs; 7 ASCII tags, no handle"
     },
     {
       "id": "L1",
@@ -164,9 +164,9 @@
     },
     {
       "id": "L5",
-      "name": "the description carries chapters",
+      "name": "the long is chaptered in the cut, and no chapter text is in the metadata",
       "ok": true,
-      "detail": "32 chapter timestamps in the description for 32 chaptered segments"
+      "detail": "32 chaptered segments, 0 with a missing or wrong start"
     },
     {
       "id": "L6",
@@ -182,5 +182,5 @@
     }
   ],
   "ok": true,
-  "at": "2026-12-15T02:18:12.817Z"
+  "at": "2026-12-15T02:44:38.292Z"
 }
