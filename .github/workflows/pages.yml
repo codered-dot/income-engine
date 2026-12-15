@@ -85,6 +85,9 @@ jobs:
           SITE_ORIGIN: ${{ vars.SITE_ORIGIN || 'https://codered-dot.github.io/income-engine' }}
         run: node scripts/daily.mjs
 
+      - name: Install the root test dependencies (never the browsers)
+        run: npm ci --ignore-scripts
+
       - name: Test the output shapes
         run: node --test test/*.test.mjs
 
