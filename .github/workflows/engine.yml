@@ -1,8 +1,8 @@
 name: engine
 
 # One episode, no human step: trend -> filmable check -> intake -> script ->
-# render short and long -> preflight -> gate -> broadcast both files to all five
-# platforms -> thumbnail.
+# render short and long -> preflight -> gate -> publish the short -> thumbnail.
+# The long renders and is kept as an artifact; it is not published.
 # Publishes nothing when any check fails, and a failed check turns the run red.
 
 on:
@@ -145,7 +145,8 @@ jobs:
         # One command, ten links: YouTube, Rumble, Dailymotion, TikTok, Odysee.
         # loop/PUBLISH.md is the contract. A captcha costs that one platform and
         # the run carries on with the other four; the ledger stops a second
-        # upload of the same bytes.
+        # upload of the same bytes. A refused platform keeps its evidence in
+        # loop/shots, which the step below commits with the report.
         if: steps.make.outputs.shortOk == '1' || steps.make.outputs.longOk == '1'
         env:
           RUMBLE_COOKIES: ${{ secrets.RUMBLE_COOKIES }}
@@ -155,7 +156,7 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          BROADCAST_SHOTS: ${{ runner.temp }}/shots
+          BROADCAST_SHOTS: ${{ github.workspace }}/loop/shots
         run: |
           DIR="${{ steps.make.outputs.dir }}"
           node loop/broadcast.mjs --episode "$DIR"
@@ -197,18 +198,8 @@ jobs:
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
           git add loop/*.json loop/*.jsonl 2>/dev/null || true
-          git add loop/reports 2>/dev/null || true
+          git add loop/shots 2>/dev/null || true
+          git add rumble 2>/dev/null || true
           git diff --cached --quiet || git commit -m "engine: episode run $(date -u +%FT%TZ)"
           git pull --rebase --autostash origin main || true
           git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice: rows stay in the artifact"
-
-      - name: keep the render report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: episode-${{ github.run_id }}
-          path: |
-            ${{ runner.temp }}/engine/engine-out.json
-            ${{ runner.temp }}/preflight.json
-            ${{ runner.temp }}/gate-short.json
-          if-no-files-found: warn
