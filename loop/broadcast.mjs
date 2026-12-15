@@ -187,9 +187,18 @@ async function main() {
     return rows;
   };
 
-  const groups = await Promise.all(platforms.map((platform) =>
-    runPlatform(platform).catch((err) => [{ platform, kind: "?", ok: false, reason: "RUN_FAILED", detail: String(err?.message || err) }]),
-  ));
+  // One platform at a time. Five browsers uploading two large files at once on
+  // one runner starve each other: the pages that refused with nothing on them
+  // were the ones that never finished loading. A platform still cannot stop the
+  // others, because each one is caught on its own.
+  const groups = [];
+  for (const platform of platforms) {
+    const rows = await runPlatform(platform).catch((err) => [
+      { platform, kind: "?", ok: false, reason: "RUN_FAILED", detail: String(err?.message || err).slice(0, 400) },
+    ]);
+    groups.push(rows);
+    console.log(`  ${platform}: ${rows.filter((row) => row.ok && row.url).length} link(s), ${rows.filter((row) => !row.ok).length} not`);
+  }
   for (const group of groups) results.push(...group);
 
   const report = {
