@@ -2,43 +2,43 @@ TAP version 13
 # Subtest: mp4Duration reads the header without ffprobe
 ok 1 - mp4Duration reads the header without ffprobe
   ---
-  duration_ms: 6.28505
+  duration_ms: 9.324715
   type: 'test'
   ...
 # Subtest: the Short and the Long are found by name, and by length when unnamed
 ok 2 - the Short and the Long are found by name, and by length when unnamed
   ---
-  duration_ms: 5.695351
+  duration_ms: 11.110248
   type: 'test'
   ...
 # Subtest: seo.json gives both formats their own title, and the Short keeps \#Shorts
 ok 3 - seo.json gives both formats their own title, and the Short keeps \#Shorts
   ---
-  duration_ms: 0.914019
+  duration_ms: 1.42794
   type: 'test'
   ...
 # Subtest: the browser layer closes the banner, uses the hidden input, ticks both boxes and reads the address
 ok 4 - the browser layer closes the banner, uses the hidden input, ticks both boxes and reads the address
   ---
-  duration_ms: 2125.491775
+  duration_ms: 2781.654922
   type: 'test'
   ...
 # Subtest: dailymotion removes only the DRAFT rows, walks the media page and returns the video address
 ok 5 - dailymotion removes only the DRAFT rows, walks the media page and returns the video address
   ---
-  duration_ms: 10348.687879
+  duration_ms: 10965.685598
   type: 'test'
   ...
 # Subtest: a token is derived from the Stripe id, so one payment has one folder
 ok 6 - a token is derived from the Stripe id, so one payment has one folder
   ---
-  duration_ms: 1.083437
+  duration_ms: 1.996251
   type: 'test'
   ...
 # Subtest: a duplicate Stripe id cannot produce a second email or a second report
 ok 7 - a duplicate Stripe id cannot produce a second email or a second report
   ---
-  duration_ms: 23.418295
+  duration_ms: 81.134113
   type: 'test'
   ...
 # {
@@ -72,15 +72,17 @@ ok 7 - a duplicate Stripe id cannot produce a second email or a second report
 # Subtest: the whole job runs, sends one mail and is safe to run again
 ok 8 - the whole job runs, sends one mail and is safe to run again
   ---
-  duration_ms: 20.832555
+  duration_ms: 69.372287
   type: 'test'
   ...
 # Subtest: only paid sessions from the audit link are delivered
 ok 9 - only paid sessions from the audit link are delivered
   ---
-  duration_ms: 0.328647
+  duration_ms: 0.657078
   type: 'test'
   ...
+# blocked: 1 paid session(s) have no site URL. No email was sent for them. Ask the buyer for the site URL, then run this job again.
+#   cs_test_no_site (buyer hash 6a6c26195c3682fa)
 # {
 #   "dry": false,
 #   "looked": 1,
@@ -96,192 +98,190 @@ ok 9 - only paid sessions from the audit link are delivered
 #   "skipped": [],
 #   "delivered": []
 # }
-# blocked: 1 paid session(s) have no site URL. No email was sent for them. Ask the buyer for the site URL, then run this job again.
-#   cs_test_no_site (buyer hash 6a6c26195c3682fa)
 # Subtest: a paid buyer with no site URL blocks the job instead of faking a delivery
 ok 10 - a paid buyer with no site URL blocks the job instead of faking a delivery
   ---
-  duration_ms: 4.416343
+  duration_ms: 9.341206
   type: 'test'
   ...
 # Subtest: a missing secret is named in the error and nothing is sent
 ok 11 - a missing secret is named in the error and nothing is sent
   ---
-  duration_ms: 0.578814
+  duration_ms: 1.106094
   type: 'test'
   ...
 # Subtest: the report and the email say the same score in plain words
 ok 12 - the report and the email say the same score in plain words
   ---
-  duration_ms: 0.536392
+  duration_ms: 0.980156
   type: 'test'
   ...
 # Subtest: a bogus ledger id with another hash is dropped, not trusted, and a clean Short publishes with a new id
 ok 13 - a bogus ledger id with another hash is dropped, not trusted, and a clean Short publishes with a new id
   ---
-  duration_ms: 2.349083
+  duration_ms: 3.06863
   type: 'test'
   ...
 # Subtest: conflicting rows that reuse one id with two hashes are dropped as untrusted
 ok 14 - conflicting rows that reuse one id with two hashes are dropped as untrusted
   ---
-  duration_ms: 0.307666
+  duration_ms: 0.38202
   type: 'test'
   ...
 # Subtest: an ok row with no id or url is converted to NO_NEW_ID by the report writer
 ok 15 - an ok row with no id or url is converted to NO_NEW_ID by the report writer
   ---
-  duration_ms: 1.412763
+  duration_ms: 2.037047
   type: 'test'
   ...
 # Subtest: claimIdFromUrl strips the query string and keeps the claim suffix
 ok 16 - claimIdFromUrl strips the query string and keeps the claim suffix
   ---
-  duration_ms: 0.758749
+  duration_ms: 1.148794
   type: 'test'
   ...
 # Subtest: an id already in the ledger is never returned as a new claim
 ok 17 - an id already in the ledger is never returned as a new claim
   ---
-  duration_ms: 0.724589
+  duration_ms: 0.740194
   type: 'test'
   ...
 # Subtest: only the new claim survives the ledger + snapshot filter
 ok 18 - only the new claim survives the ledger + snapshot filter
   ---
-  duration_ms: 0.67832
+  duration_ms: 0.811589
   type: 'test'
   ...
 # Subtest: with two new claims the newer own date wins
 ok 19 - with two new claims the newer own date wins
   ---
-  duration_ms: 0.773519
+  duration_ms: 0.852586
   type: 'test'
   ...
 # Subtest: a secret in the environment turns the platform on and the file leaves disk
 ok 20 - a secret in the environment turns the platform on and the file leaves disk
   ---
-  duration_ms: 41.284899
+  duration_ms: 46.172275
   type: 'test'
   ...
 # Subtest: the receipt is printed and stored with all six facts
 ok 21 - the receipt is printed and stored with all six facts
   ---
-  duration_ms: 40.487488
+  duration_ms: 43.620909
   type: 'test'
   ...
 # Subtest: the same hash is never sent twice
 ok 22 - the same hash is never sent twice
   ---
-  duration_ms: 73.974984
+  duration_ms: 94.005208
   type: 'test'
   ...
 # Subtest: no credential means no call and the exact names are named
 ok 23 - no credential means no call and the exact names are named
   ---
-  duration_ms: 38.794115
+  duration_ms: 48.431986
   type: 'test'
   ...
 # Subtest: a row with no demand evidence is refused before the uploader
 ok 24 - a row with no demand evidence is refused before the uploader
   ---
-  duration_ms: 33.099934
+  duration_ms: 43.814263
   type: 'test'
   ...
 # Subtest: a row with no duration is refused before the uploader
 ok 25 - a row with no duration is refused before the uploader
   ---
-  duration_ms: 35.291473
+  duration_ms: 44.677264
   type: 'test'
   ...
 # Subtest: a riddle title is refused and a query-led title passes
 ok 26 - a riddle title is refused and a query-led title passes
   ---
-  duration_ms: 31.340349
+  duration_ms: 47.491313
   type: 'test'
   ...
 # Subtest: the daily cap counts uploads in the last 24 hours
 ok 27 - the daily cap counts uploads in the last 24 hours
   ---
-  duration_ms: 32.725467
+  duration_ms: 59.13511
   type: 'test'
   ...
 # Subtest: the frame size is read from the header
 ok 28 - the frame size is read from the header
   ---
-  duration_ms: 1.420603
+  duration_ms: 3.241987
   type: 'test'
   ...
 # Subtest: a clean episode passes
 ok 29 - a clean episode passes
   ---
-  duration_ms: 6.68767
+  duration_ms: 14.862907
   type: 'test'
   ...
 # Subtest: generated audio is refused
 ok 30 - generated audio is refused
   ---
-  duration_ms: 1.348125
+  duration_ms: 3.741908
   type: 'test'
   ...
 # Subtest: a caption file in verify.json or on disk is refused
 ok 31 - a caption file in verify.json or on disk is refused
   ---
-  duration_ms: 1.619706
+  duration_ms: 6.085273
   type: 'test'
   ...
 # Subtest: burned text is refused
 ok 32 - burned text is refused
   ---
-  duration_ms: 1.304558
+  duration_ms: 3.514911
   type: 'test'
   ...
 # Subtest: a non-ASCII title is refused
 ok 33 - a non-ASCII title is refused
   ---
-  duration_ms: 1.190558
+  duration_ms: 2.745352
   type: 'test'
   ...
 # Subtest: a view count in the description is refused
 ok 34 - a view count in the description is refused
   ---
-  duration_ms: 1.5921
+  duration_ms: 3.445711
   type: 'test'
   ...
 # Subtest: a CHAPTERS block is refused
 ok 35 - a CHAPTERS block is refused
   ---
-  duration_ms: 0.963384
+  duration_ms: 2.730453
   type: 'test'
   ...
 # Subtest: the old captioned and voice-over line is refused
 ok 36 - the old captioned and voice-over line is refused
   ---
-  duration_ms: 1.027135
+  duration_ms: 2.195325
   type: 'test'
   ...
 # Subtest: a Long under 8 minutes is refused
 ok 37 - a Long under 8 minutes is refused
   ---
-  duration_ms: 1.066766
+  duration_ms: 2.493086
   type: 'test'
   ...
 # Subtest: a file under 1080p is refused
 ok 38 - a file under 1080p is refused
   ---
-  duration_ms: 0.897555
+  duration_ms: 1.925487
   type: 'test'
   ...
 # Subtest: a missing verify.json is refused, and the test clip flag names itself
 ok 39 - a missing verify.json is refused, and the test clip flag names itself
   ---
-  duration_ms: 1.10368
+  duration_ms: 7.493175
   type: 'test'
   ...
 # Subtest: every problem is named at once, not one at a time
 ok 40 - every problem is named at once, not one at a time
   ---
-  duration_ms: 0.816262
+  duration_ms: 1.99027
   type: 'test'
   ...
 # {
@@ -298,212 +298,212 @@ ok 40 - every problem is named at once, not one at a time
 # Subtest: a Short that passes the gate leaves a pack with every field the form asks for
 ok 41 - a Short that passes the gate leaves a pack with every field the form asks for
   ---
-  duration_ms: 43.543821
+  duration_ms: 75.689627
   type: 'test'
   ...
 # Subtest: a Long is refused by the gate and gets no pack
 ok 42 - a Long is refused by the gate and gets no pack
   ---
-  duration_ms: 31.529695
+  duration_ms: 64.980635
   type: 'test'
   ...
 # Subtest: the title is cut to the form limit on a word boundary
 ok 43 - the title is cut to the form limit on a word boundary
   ---
-  duration_ms: 0.241224
+  duration_ms: 0.425541
   type: 'test'
   ...
 # Subtest: tags stop at ten and each stays short
 ok 44 - tags stop at ten and each stays short
   ---
-  duration_ms: 0.227523
+  duration_ms: 0.437564
   type: 'test'
   ...
 # Subtest: a pack without credits or a source link is refused by name
 ok 45 - a pack without credits or a source link is refused by name
   ---
-  duration_ms: 1.677279
+  duration_ms: 2.975946
   type: 'test'
   ...
 # Subtest: a browser upload is recorded once, and a second record is refused
 ok 46 - a browser upload is recorded once, and a second record is refused
   ---
-  duration_ms: 89.552942
+  duration_ms: 172.487001
   type: 'test'
   ...
 # Subtest: the build exists
     # Subtest: the four sections are present
     ok 1 - the four sections are present # SKIP run migrate/build.mjs first
       ---
-      duration_ms: 0.377719
+      duration_ms: 0.880749
       type: 'test'
       ...
     1..1
 ok 47 - the build exists
   ---
-  duration_ms: 0.955591
+  duration_ms: 2.311765
   type: 'suite'
   ...
 # Subtest: workflow output shapes
     # Subtest: inventory.json
     ok 1 - inventory.json # SKIP run migrate/build.mjs first
       ---
-      duration_ms: 0.124733
+      duration_ms: 0.319332
       type: 'test'
       ...
     # Subtest: stats.json
     ok 2 - stats.json # SKIP run migrate/build.mjs first
       ---
-      duration_ms: 0.06586
+      duration_ms: 0.17472
       type: 'test'
       ...
     # Subtest: counters: one aggregated file per day
     ok 3 - counters: one aggregated file per day # SKIP run migrate/build.mjs first
       ---
-      duration_ms: 0.052772
+      duration_ms: 0.15942
       type: 'test'
       ...
     # Subtest: check results
     ok 4 - check results # SKIP run migrate/build.mjs first
       ---
-      duration_ms: 0.049734
+      duration_ms: 0.186592
       type: 'test'
       ...
     1..4
 ok 48 - workflow output shapes
   ---
-  duration_ms: 0.551718
+  duration_ms: 1.491529
   type: 'suite'
   ...
 # Subtest: sitemaps and robots
     # Subtest: every sitemap URL is absolute and on the site origin
     ok 1 - every sitemap URL is absolute and on the site origin # SKIP run migrate/build.mjs first
       ---
-      duration_ms: 0.135278
+      duration_ms: 0.395846
       type: 'test'
       ...
     # Subtest: the sitemap index lists all four sitemaps
     ok 2 - the sitemap index lists all four sitemaps # SKIP run migrate/build.mjs first
       ---
-      duration_ms: 0.13537
+      duration_ms: 0.396547
       type: 'test'
       ...
     # Subtest: robots.txt hides the private reports
     ok 3 - robots.txt hides the private reports # SKIP run migrate/build.mjs first
       ---
-      duration_ms: 0.09936
+      duration_ms: 0.306217
       type: 'test'
       ...
     1..3
 ok 49 - sitemaps and robots
   ---
-  duration_ms: 0.564788
+  duration_ms: 1.678712
   type: 'suite'
   ...
 # Subtest: private reports
     # Subtest: the report folder index is noindex and lists no token
     ok 1 - the report folder index is noindex and lists no token # SKIP run migrate/build.mjs first
       ---
-      duration_ms: 0.114173
+      duration_ms: 0.327577
       type: 'test'
       ...
     # Subtest: registry tokens never appear in public/
     ok 2 - registry tokens never appear in public/ # SKIP run migrate/build.mjs first
       ---
-      duration_ms: 0.123173
+      duration_ms: 0.334329
       type: 'test'
       ...
     1..2
 ok 50 - private reports
   ---
-  duration_ms: 0.306266
+  duration_ms: 0.898553
   type: 'suite'
   ...
 # Subtest: the move kept the old URLs
     # Subtest: every stub has a canonical, a refresh, and a target that exists
     ok 1 - every stub has a canonical, a refresh, and a target that exists # SKIP run migrate/build.mjs first
       ---
-      duration_ms: 0.063389
+      duration_ms: 0.21222
       type: 'test'
       ...
     # Subtest: the main moved URLs have stubs
     ok 2 - the main moved URLs have stubs # SKIP run migrate/build.mjs first
       ---
-      duration_ms: 0.054843
+      duration_ms: 0.105669
       type: 'test'
       ...
     # Subtest: no page still points at an old worker host
     ok 3 - no page still points at an old worker host # SKIP run migrate/build.mjs first
       ---
-      duration_ms: 0.064766
+      duration_ms: 1.097638
       type: 'test'
       ...
     1..3
 ok 51 - the move kept the old URLs
   ---
-  duration_ms: 0.928138
+  duration_ms: 1.708418
   type: 'suite'
   ...
 # Subtest: internal links resolve
     # Subtest: every href and src points at a file or a real external URL
     ok 1 - every href and src points at a file or a real external URL # SKIP run migrate/build.mjs first
       ---
-      duration_ms: 0.036636
+      duration_ms: 0.169649
       type: 'test'
       ...
     1..1
 ok 52 - internal links resolve
   ---
-  duration_ms: 0.071627
+  duration_ms: 0.291339
   type: 'suite'
   ...
 # Subtest: the new pages
     # Subtest: the check page is static and honest about the limits
     ok 1 - the check page is static and honest about the limits # SKIP run migrate/build.mjs first
       ---
-      duration_ms: 0.039859
+      duration_ms: 0.171143
       type: 'test'
       ...
     # Subtest: the stats page reads committed JSON only
     ok 2 - the stats page reads committed JSON only # SKIP run migrate/build.mjs first
       ---
-      duration_ms: 0.060669
+      duration_ms: 0.067287
       type: 'test'
       ...
     # Subtest: tool forms became GET to the static check page
     ok 3 - tool forms became GET to the static check page # SKIP run migrate/build.mjs first
       ---
-      duration_ms: 0.024138
+      duration_ms: 0.066065
       type: 'test'
       ...
     1..3
 ok 53 - the new pages
   ---
-  duration_ms: 0.170691
+  duration_ms: 0.484382
   type: 'suite'
   ...
 # Subtest: an id already in the ledger or the snapshot is never new
 ok 54 - an id already in the ledger or the snapshot is never new
   ---
-  duration_ms: 1.228729
+  duration_ms: 1.348232
   type: 'test'
   ...
 # Subtest: only the new id is returned
 ok 55 - only the new id is returned
   ---
-  duration_ms: 0.22575
+  duration_ms: 0.281455
   type: 'test'
   ...
 # Subtest: two new ids: the newest by the id's own timestamp wins
 ok 56 - two new ids: the newest by the id's own timestamp wins
   ---
-  duration_ms: 0.257075
+  duration_ms: 0.289519
   type: 'test'
   ...
 # Subtest: the old hot-spring id is refused when the ledger already holds it
 ok 57 - the old hot-spring id is refused when the ledger already holds it
   ---
-  duration_ms: 0.092163
+  duration_ms: 0.146303
   type: 'test'
   ...
 1..57
@@ -514,4 +514,4 @@ ok 57 - the old hot-spring id is refused when the ledger already holds it
 # cancelled 0
 # skipped 17
 # todo 0
-# duration_ms 10423.367637
+# duration_ms 11089.022033
