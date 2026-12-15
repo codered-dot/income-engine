@@ -1,0 +1,33 @@
+name: apply fix
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apply-fix
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: apply patch in two commits
+        run: |
+          set -e
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          cat fixpart-00.part fixpart-01.part fixpart-02.part fixpart-03.part > fix.patch
+          git apply --include='loop/browser/tiktok.mjs' --include='loop/thumbnails.mjs' --include='loop/browser/forms.mjs' --include='test/tiktok.test.mjs' fix.patch
+          git add loop/browser/tiktok.mjs loop/thumbnails.mjs loop/browser/forms.mjs test/tiktok.test.mjs
+          git commit -m "tiktok: require a bright verified cover; reject black covers and pick sharper frames"
+          git apply --include='.github/workflows/auto.yml' --include='loop/auto.mjs' --include='loop/auto-policy.mjs' --include='loop/upload-queue.mjs' --include='test/auto-policy.test.mjs' --include='test/upload-queue.test.mjs' fix.patch
+          git add .github/workflows/auto.yml loop/auto.mjs loop/auto-policy.mjs loop/upload-queue.mjs test/auto-policy.test.mjs test/upload-queue.test.mjs
+          git rm -q fix.patch fixpart-00.part fixpart-01.part fixpart-02.part fixpart-03.part .github/workflows/apply-fix.yml
+          git commit -m "auto: run every 30 minutes and skip queue work that is not due"
+          git push
