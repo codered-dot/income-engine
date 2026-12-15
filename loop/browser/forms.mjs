@@ -180,6 +180,11 @@ export async function waitFileInput(page, { timeout = 45_000 } = {}) {
 
 const VIDEO_ACCEPT = /video|\*|mp4|quicktime|\./i;
 
+/** What attach returns: the input it used and how many files the page now holds. */
+function attached(selector, files) {
+  return { selector, files, toString: () => selector };
+}
+
 async function setOnInputs(page, filePath, selectors) {
   for (const frame of page.frames()) {
     for (const selector of selectors) {
@@ -193,7 +198,12 @@ async function setOnInputs(page, filePath, selectors) {
           .setInputFiles(filePath, { timeout: 15_000 })
           .then(() => true)
           .catch(() => false);
-        if (took) return selector;
+        if (!took) continue;
+        // Read the page's own state: the input must really hold the file.
+        const files = await input
+          .evaluate((element) => (element.files ? element.files.length : 0))
+          .catch(() => 0);
+        if (files > 0) return { selector, files };
       }
     }
   }
@@ -235,10 +245,10 @@ export async function attachAny(page, filePath, { timeout = 60_000, selectors = 
   let chooserTried = false;
   while (Date.now() < deadline) {
     const byInput = await setOnInputs(page, filePath, list);
-    if (byInput) return byInput;
+    if (byInput) return attached(byInput.selector, byInput.files);
     if (!chooserTried) {
       const byChooser = await clickToChooser(page, filePath);
-      if (byChooser) return byChooser;
+      if (byChooser) return attached(byChooser, 1);
       chooserTried = true;
     }
     await page.waitForTimeout(900);
@@ -252,7 +262,7 @@ export async function attach(page, filePath, { timeout = 30_000, selectors = [] 
   const deadline = Date.now() + timeout;
   while (Date.now() < deadline) {
     const took = await setOnInputs(page, filePath, list);
-    if (took) return took;
+    if (took) return attached(took.selector, took.files);
     await page.waitForTimeout(700);
   }
   throw new Retry("FILE_INPUT_NOT_FOUND", `no file input took ${filePath}`);
