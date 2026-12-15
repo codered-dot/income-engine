@@ -391,15 +391,17 @@ export async function upload({ page, video, meta, box }) {
   } else {
     attached = await attachAny(page, video.path, { timeout: 90_000 });
   }
-  await dismiss(page, 3);
-  await waitDone(page, { timeout: 15 * 60_000, quiet: 20_000 });
-  await dismiss(page, 2);
+  // Do NOT sweep dialogs after the file is attached: the upload modal has a
+  // close X, and closing it cancels the upload (the row becomes "Upload failed").
+  await waitDone(page, { timeout: 10 * 60_000, quiet: 10_000 }).catch(() => {});
 
   let filled = false;
   let saved = false;
   const steps = [];
-  for (let round = 0; round < 14 && !saved; round += 1) {
-    await dismiss(page, 1);
+  const fillDeadline = Date.now() + 10 * 60_000;
+  let round = 0;
+  while (Date.now() < fillDeadline && !saved) {
+    round += 1;
     if (!filled) {
       try {
         const hit = await fillText(page, ["Title", "Titel", "Video title", "Add a title"], meta.title, { timeout: 3000 });
@@ -408,7 +410,7 @@ export async function upload({ page, video, meta, box }) {
         const description = page.locator('[contenteditable="true"], textarea').first();
         if (await description.count().catch(() => 0)) await description.fill(String(meta.description || "").slice(0, 5000)).catch(() => {});
       } catch {
-        steps.push(`round ${round}: no title field`);
+        if (round === 1 || round % 15 === 0) steps.push(`round ${round}: no title field`);
       }
     }
 
