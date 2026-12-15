@@ -1,0 +1,144 @@
+{
+  "platform": "rumble",
+  "at": "2026-12-15T22:19:05.224Z",
+  "episode": "clip-2026-12-15-valorant",
+  "studioHome": "https://studio.rumble.com/home",
+  "video": {
+    "file": "clip-2026-12-15-valorant-long.mp4",
+    "kind": "long",
+    "bytes": 90461064,
+    "seconds": 557.434
+  },
+  "expected": {
+    "title": "VALORANT Highlights: 30 Twitch Clips From Today",
+    "descriptionChars": 723,
+    "tags": [
+      "valorant",
+      "valorantclips",
+      "twitch",
+      "highlights",
+      "gameplay",
+      "gaming",
+      "gamingclips",
+      "codered"
+    ],
+    "category": "Gaming",
+    "visibility": "Public",
+    "licence": "Rumble Only (monetized, non-exclusive)"
+  },
+  "steps": [
+    {
+      "at": "2026-12-15T22:19:05.224Z",
+      "step": "start",
+      "url": "about:blank",
+      "detail": "Rumble Studio path starts at https://studio.rumble.com/home (Create -> Upload Video -> Select File); file clip-2026-12-15-valorant-long.mp4, kind long"
+    },
+    {
+      "at": "2026-12-15T22:19:08.429Z",
+      "step": "studio-signed-in",
+      "url": "https://studio.rumble.com/home",
+      "detail": "opened https://studio.rumble.com/home signed in as @coderedengine (account control \"Open account menu, signed in as @coderedengine\")"
+    },
+    {
+      "at": "2026-12-15T22:19:08.504Z",
+      "step": "create-menu",
+      "url": "https://studio.rumble.com/home",
+      "detail": "clicked button \"Create\"; menu items [Upload Video Upload your video directly to Rumble | Canvas Stream New Go live directly from your browser with an improved streaming experience. | Direct RTMP Go live directly from OBS and other streaming software | Premiere Video Upload a video and schedule it as a live stream | Canvas Stream Legacy Access your existing templates and media files. This version will be phased out soon. | Scheduled Canvas Stream Legacy Schedule a Canvas stream for a later date (not Direct RTMP)]"
+    },
+    {
+      "at": "2026-12-15T22:19:08.597Z",
+      "step": "uploader-ready",
+      "url": "https://studio.rumble.com/home",
+      "detail": "modal heading \"Upload Video\"; button \"Select File\" enabled; video file input accept=\"video/*\" id=\"ci-rumble-video-upload-_r_7_\" aria=\"Choose video file to upload\" connected=true disabled=false"
+    },
+    {
+      "at": "2026-12-15T22:19:08.685Z",
+      "step": "select-file",
+      "url": "https://studio.rumble.com/home",
+      "detail": "pressed \"Select File\"; set clip-2026-12-15-valorant-long.mp4 via Select File filechooser -> clip-2026-12-15-valorant-long.mp4; details form appeared with field \"Title (required)\" and \"Description (required)\""
+    },
+    {
+      "at": "2026-12-15T22:19:10.675Z",
+      "step": "category",
+      "url": "https://studio.rumble.com/home",
+      "detail": "Primary category \"Gaming\" selected (from meta category \"Gaming\"); dropdown now \"Gaming\"; secondary category left blank (optional)"
+    },
+    {
+      "at": "2026-12-15T22:19:10.675Z",
+      "step": "details-filled",
+      "url": "https://studio.rumble.com/home",
+      "detail": "title \"VALORANT Highlights: 30 Twitch Clips From Today\" (47 chars, plain ASCII, no CHAPTERS, no view count); description 723 chars; tags \"valorant, valorantclips, twitch, highlights, gameplay, gaming, gamingclips, codered\"; Video Author option matching \"codered\" selected (channel radio); Gaming; thumbnail left at Rumble default"
+    },
+    {
+      "at": "2026-12-15T22:19:12.195Z",
+      "step": "upload-done",
+      "url": "https://studio.rumble.com/home",
+      "detail": "upload finished: \"Checks complete. No issues found.\"; alerts [\"For best results, please use a thumbnail that's at least 1280x720 pixels and has an aspect ratio of 16:9.\"]"
+    },
+    {
+      "at": "2026-12-15T22:19:12.260Z",
+      "step": "next-to-settings",
+      "url": "https://studio.rumble.com/home",
+      "detail": "pressed Next (\"Go to next step\") once; moved to Visibility / Terms & Conditions step"
+    },
+    {
+      "at": "2026-12-15T22:19:13.447Z",
+      "step": "long-control-check",
+      "url": "https://studio.rumble.com/home",
+      "detail": "Long video: settings controls match the verified Short walk; Rumble Short toggle not shown"
+    },
+    {
+      "at": "2026-12-15T22:19:14.558Z",
+      "step": "settings",
+      "url": "https://studio.rumble.com/home",
+      "detail": "Monetization/licence=\"Rumble Only. Monetized, non-exclusive, similar to YouTube.\" (non-exclusive wording seen: \"Rumble Only (monetized, non-exclusive, similar to YouTube) Personal Use (not monetized, not searchable, available to all your subscribers)\"); Content Availability section not shown (default free); Visibility=\"Public\" [Public [checked], Scheduled, Unlisted, Private]; Rumble Short toggle not shown; terms checkboxes ticked with labels \"You have not signed an exclusive agreement with any other parties.\" and \"You have read and agree to the Rumble terms of service.\""
+    },
+    {
+      "at": "2026-12-15T22:19:14.605Z",
+      "step": "finish-clicked",
+      "url": "https://studio.rumble.com/home",
+      "detail": "pressed \"Finish\" once; waiting for the upload.php?form=1 finalization response"
+    },
+    {
+      "at": "2026-12-15T22:19:15.406Z",
+      "step": "finalize-accepted",
+      "url": "https://studio.rumble.com/home",
+      "detail": "POST https://web12.rumble.com/upload.php?form=1&api=1.3 -> 200 ; setSuccess url \"https://rumble.com/v7jzfpk-valorant-highlights-30-twitch-clips-from-today.html\" title \"VALORANT Highlights: 30 Twitch Clips From Today\""
+    },
+    {
+      "at": "2026-12-15T22:19:15.415Z",
+      "step": "published-toast",
+      "url": "https://studio.rumble.com/home",
+      "detail": "toast \"Upload finished successfully. + button \"View video\"\" visible"
+    },
+    {
+      "at": "2026-12-15T22:19:18.665Z",
+      "step": "readback",
+      "url": "https://rumble.com/v7jzfpk-valorant-highlights-30-twitch-clips-from-today.html",
+      "detail": "public page https://rumble.com/v7jzfpk-valorant-highlights-30-twitch-clips-from-today.html shows title \"VALORANT Highlights: 30 Twitch Clips From Today\" (title tag \"VALORANT Highlights: 30 Twitch Clips From Today\", og:title \"VALORANT Highlights: 30 Twitch Clips From Today\", channel coderedengine seen=true, attempt 1)"
+    },
+    {
+      "at": "2026-12-15T22:19:18.829Z",
+      "step": "published-scene",
+      "url": "https://rumble.com/v7jzfpk-valorant-highlights-30-twitch-clips-from-today.html",
+      "detail": "saved published page evidence loop/shots/rumble-published-1797373158829.json shot loop/shots/rumble-published-2026-12-15T22-19-18-665Z.png"
+    }
+  ],
+  "result": {
+    "verified": {
+      "url": "https://rumble.com/v7jzfpk-valorant-highlights-30-twitch-clips-from-today.html",
+      "title": "VALORANT Highlights: 30 Twitch Clips From Today",
+      "finalUrl": "https://rumble.com/v7jzfpk-valorant-highlights-30-twitch-clips-from-today.html",
+      "titleTag": "VALORANT Highlights: 30 Twitch Clips From Today",
+      "ogTitle": "VALORANT Highlights: 30 Twitch Clips From Today",
+      "channelSeen": true,
+      "attempts": 1,
+      "bodySnippet": "Please wait till your video finishes processing: 0% VALORANT Highlights: 30 Twitch Clips From Today Codered 2 followers Boost Video 0 0 Repost Comments Share just now valorant valorantclips twitch highlights gameplay gaming gamingclips codered VALORANT highlights: 30 Twitch clips from today. Show more 0 Comments Sort by likes Sort by newest 0/2000 Comment Give this video a boost Get your video in "
+    },
+    "finalization": {
+      "url": "https://rumble.com/v7jzfpk-valorant-highlights-30-twitch-clips-from-today.html",
+      "title": "VALORANT Highlights: 30 Twitch Clips From Today",
+      "fid": "453173330"
+    }
+  }
+}
