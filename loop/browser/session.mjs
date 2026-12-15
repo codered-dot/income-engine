@@ -142,6 +142,12 @@ export async function open(page, url, label) {
   return body;
 }
 
+/** The visible words on the page, for the report. Never guessed, never invented. */
+export async function pageWords(page, max = 240) {
+  const text = await page.locator("body").innerText().catch(() => "");
+  return String(text ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+}
+
 /**
  * Run one platform: a signed-in page, two attempts at most, and never a second
  * attempt after Submit was pressed, because that makes a second video.
@@ -169,7 +175,15 @@ export async function withPlatform(platform, task, opts = {}) {
           return { ok: true, attempts: attempt, notes, ...value };
         } catch (err) {
           last = err;
-          if (err?.name === "Stop") throw err;
+          if (err?.name === "Stop") {
+            // Keep the page's own words in the report, so a refusal can be read
+            // and quoted instead of guessed at.
+            const said = await pageWords(page);
+            if (said && !String(err.detail || "").includes(said.slice(0, 40))) {
+              err.detail = `${err.detail ? `${err.detail} | ` : ""}page said: ${said}`;
+            }
+            throw err;
+          }
           await shot(page, `${platform}-fail-${attempt}`);
         }
       }
