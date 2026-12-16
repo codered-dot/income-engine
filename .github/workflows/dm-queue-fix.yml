@@ -1,8 +1,7 @@
 name: dailymotion queue reset
 
-# Temporary helper: set the VALORANT Dailymotion Short row due at 00:00 UTC
-# on 16 Dec so one upload attempt can test whether the Dailymotion daily limit
-# has reset at midnight UTC.
+# Temporary helper: put the VALORANT Dailymotion Short row back to pending so
+# one upload attempt can run right after midnight UTC.
 
 on:
   workflow_dispatch:
@@ -17,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: set the queue row due at midnight UTC
+      - name: reset the queue row
         run: |
           node -e '
             const fs = require("fs");
@@ -26,23 +25,25 @@ jobs:
             const key = "clip-2026-12-15-valorant|dailymotion|short";
             const it = q.items[key];
             if (!it) throw new Error("missing " + key);
-            it.state = "withheld";
-            it.reason = "DAILYMOTION_DAILY_UPLOAD_LIMIT";
-            it.earliestAllowedUtc = "2026-12-16T00:00:00.000Z";
-            it.earliestAllowedBerlin = "2026-12-16T01:00:00.000+01:00";
+            it.state = "pending";
+            it.reason = null;
+            it.detail = null;
+            it.attempts = 0;
+            it.earliestAllowedUtc = null;
+            it.earliestAllowedBerlin = null;
             it.needsHuman = false;
             it.waitingFor = null;
-            it.nextAction = "one upload attempt after 00:00 UTC to test the Dailymotion daily reset";
+            it.nextAction = null;
             it.updatedAt = new Date().toISOString();
             q.updated_at = it.updatedAt;
             fs.writeFileSync(path, JSON.stringify(q, null, 2) + "\n");
-            console.log("woke " + key + " at 2026-12-16T00:00:00Z");
+            console.log("reset " + key + " to pending");
           '
       - name: commit and push
         run: |
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
           git add loop/upload-queue.json
-          git diff --cached --quiet || git commit -m "queue: dailymotion valorant short due at 00:00 UTC for reset test"
+          git diff --cached --quiet || git commit -m "queue: dailymotion valorant short pending for midnight UTC retry"
           git pull --rebase --autostash origin main || true
           git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; }
