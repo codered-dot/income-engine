@@ -7,7 +7,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, truncateSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -136,6 +136,14 @@ test("a file under 1080p is refused", async () => {
   const ctx = episode({ verify: CLEAN_VERIFY, short: { width: 720, height: 1280 } });
   const gate = await checkEpisode(ctx);
   assert.ok(codes(gate).includes("UNDER_1080P"), JSON.stringify(gate.problems));
+});
+
+test("a Short master over 50 MB is refused", async () => {
+  const ctx = episode({ verify: CLEAN_VERIFY });
+  truncateSync(ctx.videos[0].path, 50 * 1000 * 1000 + 1);
+  const gate = await checkEpisode(ctx);
+  assert.equal(gate.ok, false);
+  assert.ok(codes(gate).includes("SHORT_OVER_50MB"), JSON.stringify(gate.problems));
 });
 
 test("a missing verify.json is refused, and the test clip flag names itself", async () => {

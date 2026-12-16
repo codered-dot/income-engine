@@ -10,13 +10,13 @@
  *   - no narration, no music, no sound effect, no generated audio;
  *   - no caption file, no subtitle track, no text burned on the frame.
  *
- * Ten rules for the Short (S1-S10), seven for the Long (L1-L7). Each line shows
+ * Eleven rules for the Short (S1-S11), seven for the Long (L1-L7). Each line shows
  * the number that was measured. Exit 4 if any rule fails.
  */
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { createReadStream, existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -131,7 +131,7 @@ const shortBytes = cutShort ? await sha256(cutShort.file).catch(() => null) : nu
 const longBytes = cutLong ? await sha256(cutLong.file).catch(() => null) : null;
 
 // ---------------- Short ----------------
-const S_IDS = ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10"];
+const S_IDS = ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11"];
 const S_NAMES = [
   "short is 1080x1920, h264, aac",
   "short is 36 to 45 s",
@@ -143,6 +143,7 @@ const S_NAMES = [
   "credits name every clip page and creator",
   "two or more clips, each from the last 26 h, none reused",
   "seo title, description and tags are clean: plain ASCII, no handle, no CHAPTERS, no view count, no audio-text words",
+  "short master is not over 50 MB",
 ];
 
 if (!cutShort || !existsSync(cutShort.file)) {
@@ -229,6 +230,15 @@ if (!cutShort || !existsSync(cutShort.file)) {
       detail: r.ok
         ? `title ${String(seo.title).length} chars, ASCII, no handle, no pipe; description ${String(seo.description).length} chars, no CHAPTERS, no view count, no clip URLs; ${(seo.tags ?? []).length} ASCII tags, no handle`
         : r.failures.join("; "),
+    };
+  });
+
+  measure("S11", S_NAMES[10], () => {
+    const bytes = statSync(cutShort.file).size;
+    const kbps = Math.round((bytes * 8) / info.seconds / 1000);
+    return {
+      ok: bytes <= 50 * 1000 * 1000,
+      detail: `${bytes} bytes (${(bytes / 1e6).toFixed(2)} MB), ${kbps} kbps total; limit 50.00 MB`,
     };
   });
 }

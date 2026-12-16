@@ -271,7 +271,11 @@ const shortJoined = join(work, "short-joined.mp4");
 run(["-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", shortList, "-c", "copy", shortJoined]);
 
 const shortFile = join(outDir, `${plan.slug}-short.mp4`);
-const shortOut = finish({
+// GitHub's recommended file size is 50 MB. A 1080x1920 Short at 30 fps fits
+// well under it with an 8500k video cap and CRF 18, without losing quality.
+const SHORT_LIMIT_BYTES = 50 * 1000 * 1000;
+let shortCapKbps = 8500;
+let shortOut = finish({
   joined: shortJoined,
   total: shortTotal,
   file: shortFile,
@@ -280,8 +284,29 @@ const shortOut = finish({
   preset: "slow",
   crf: 18,
   bitrate: "192k",
+  maxRate: `${shortCapKbps}k`,
 });
-console.log(`   short: ${shortOut.seconds}s ${(shortOut.bytes / 1e6).toFixed(1)} MB`);
+for (let guard = 0; guard < 3 && shortOut.bytes > SHORT_LIMIT_BYTES; guard += 1) {
+  shortCapKbps = Math.floor(shortCapKbps * 0.85);
+  console.log(`   short: ${(shortOut.bytes / 1e6).toFixed(1)} MB is over 50 MB, encoding again at ${shortCapKbps}k`);
+  shortOut = finish({
+    joined: shortJoined,
+    total: shortTotal,
+    file: shortFile,
+    width: 1080,
+    height: 1920,
+    preset: "slow",
+    crf: 19,
+    bitrate: "192k",
+    maxRate: `${shortCapKbps}k`,
+  });
+}
+if (shortOut.bytes > SHORT_LIMIT_BYTES) {
+  console.error(`\nSHORT MASTER REFUSED: ${shortOut.bytes} bytes is over 50 MB`);
+  process.exit(5);
+}
+const shortKbps = Math.round((shortOut.bytes * 8) / shortOut.seconds / 1000);
+console.log(`   short: ${shortOut.seconds}s ${(shortOut.bytes / 1e6).toFixed(2)} MB, ${shortKbps} kbps total, video cap ${shortCapKbps}k`);
 
 // ======================= the Long ========================================
 console.log(`   long: ${plan.long.segments.length} chapters, ${plan.long.seconds}s planned`);

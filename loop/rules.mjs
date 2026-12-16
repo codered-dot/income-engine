@@ -32,6 +32,7 @@ export const RULES = [
   "the title is plain ASCII",
   "the description carries no per-clip view count and no CHAPTERS block",
   "one Short and one Long, the Long 8 minutes or more",
+  "the Short master is under 50 MB",
   "every video is 1080p or larger",
   "verify.json says what the renderer did",
 ];
@@ -41,6 +42,8 @@ const CLAIM = /\b(captions?|subtitles?|subtitled|captioned|closed captions?|narr
 const VIEW_COUNT = /\b\d[\d.,]*\s*(?:k|m|million|thousand|tsd\.?)?\s*(?:views?|aufrufe|vues|visualizaciones|reproducciones)\b/i;
 const CHAPTERS = /(^|\n)\s*(?:chapters?|kapitel|chapitres|capitulos)\s*:?\s*(\n|$)/i;
 const CAPTION_FILE = /\.(srt|vtt|ass|ssa|sbv|ttml)$/i;
+/** GitHub's recommended file size is 50 MB; a Short master over it is refused. */
+export const SHORT_MAX_BYTES = 50 * 1000 * 1000;
 
 const AUDIO_KEY = /(generated|tts|narration|voice|music|soundeffect|sound_effect|piper|speech)/i;
 const CAPTION_KEY = /(caption|subtitle|srt|vtt|transcript|track)/i;
@@ -140,12 +143,15 @@ export async function checkEpisode({ dir, files = [], videos = [], verify = null
   if (!long) refuse("NO_LONG", "the folder holds no Long: every episode needs one Short and one Long");
   else if (!(Number(long.seconds) >= 480)) refuse("LONG_UNDER_8_MIN", `the Long is ${Number(long.seconds || 0).toFixed(1)} s: it must be 480 s or more`);
 
-  // 5. Every video is 1080p or larger.
+  // 5. Every video is 1080p or larger, and the Short is under 50 MB.
   for (const video of videos) {
     const buf = await readFile(video.path).catch(() => null);
     if (!buf) {
       refuse("FILE_UNREADABLE", `${basename(video.path)} could not be read`);
       continue;
+    }
+    if (video.kind === "short" && buf.length > SHORT_MAX_BYTES) {
+      refuse("SHORT_OVER_50MB", `${basename(video.path)} is ${(buf.length / 1e6).toFixed(2)} MB (${buf.length} bytes): the Short master must be 50 MB or less`);
     }
     const { width, height } = mp4Size(buf);
     if (!width || !height) {
@@ -155,7 +161,8 @@ export async function checkEpisode({ dir, files = [], videos = [], verify = null
     if (width < 1080 || height < 1080) {
       refuse("UNDER_1080P", `${basename(video.path)} is ${width}x${height}: every video must be 1080p or larger`);
     }
-    notes.push(`${basename(video.path)} ${width}x${height} ${Number(video.seconds || 0).toFixed(1)} s`);
+    const sizeNote = video.kind === "short" ? `, ${(buf.length / 1e6).toFixed(2)} MB` : "";
+    notes.push(`${basename(video.path)} ${width}x${height} ${Number(video.seconds || 0).toFixed(1)} s${sizeNote}`);
   }
 
   return { ok: problems.length === 0, problems, notes, rules: RULES };
