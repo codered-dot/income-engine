@@ -1,0 +1,40 @@
+name: stage6-apply
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch and verify Stage 6 patch
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 'https://tmpfiles.org/dl/1797405719.cdc47b7edd73e077/wMAi2YH3f8ST/stage6-code-data.b64' -o /tmp/stage6.b64
+          echo 'e4fe643635c67acf938cb2e4f6c2ef57757068306c655a3c4d70c7687c4d7dc2  /tmp/stage6.b64' | sha256sum -c -
+          base64 -d /tmp/stage6.b64 > /tmp/stage6.patch.xz
+          xz -d -c /tmp/stage6.patch.xz > /tmp/stage6.patch
+
+      - name: Apply and commit Stage 6 files
+        shell: bash
+        run: |
+          git config user.name "codered-engine"
+          git config user.email "codered-engine@users.noreply.github.com"
+          git apply --check /tmp/stage6.patch
+          git apply /tmp/stage6.patch
+          git status --short
+          git add docs data freelance migrate scripts test
+          if git diff --staged --quiet; then
+            echo 'nothing to apply'
+            exit 1
+          fi
+          git commit -m "stage6: real job sources, source health, German drafts, send-ready packs"
+          git push origin HEAD:main

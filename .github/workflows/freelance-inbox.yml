@@ -73,7 +73,7 @@ jobs:
         run: |
           git config user.name "codered-engine"
           git config user.email "codered-engine@users.noreply.github.com"
-          git add data/proposals/today.json data/proposals/refusals.json data/proposals/archive freelance/agent/state/live/*.jsonl 2>/dev/null || true
+          git add data/proposals/today.json data/proposals/refusals.json data/proposals/archive freelance/agent/state/live/*.jsonl freelance/agent/state/live/source-health.json 2>/dev/null || true
           if ! git diff --staged --quiet; then
             git commit -m "inbox: autopilot $(date -u +%FT%TZ)"
           fi
