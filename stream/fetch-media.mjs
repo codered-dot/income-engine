@@ -16,7 +16,7 @@
  */
 import { createHash } from "node:crypto";
 import { existsSync, statSync } from "node:fs";
-import { mkdir, readFile, rename, unlink } from "node:fs/promises";
+import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -77,6 +77,7 @@ async function downloadTo(url, dest, expected, { attempts = 3, log = () => {} } 
         throw new Error(`sha256 mismatch for ${url}: got ${digest}, manifest says ${expected.sha256}`);
       }
       await mkdir(dirname(dest), { recursive: true });
+      await writeFile(tmp, buf);
       await rename(tmp, dest);
       return { bytes: buf.length, sha256: digest };
     } catch (err) {
