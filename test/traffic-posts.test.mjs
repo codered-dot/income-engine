@@ -29,8 +29,10 @@ describe("traffic post records", () => {
       assert.ok(["ready", "published"].includes(record.status));
       assert.ok(Array.isArray(record.tags) && record.tags.length <= 4);
       assert.ok(record.tags.includes("abotwrotethis"));
-      assert.equal(record.exactText, article, "exactText matches article.md");
+      const body = typeof record.exactText === "string" ? record.exactText : article;
+      if (typeof record.exactText === "string") assert.equal(record.exactText, article, "exactText matches article.md");
       assert.equal(record.textSha256, sha256(article), "sha256 matches article.md");
+      assert.ok(article.length > 1000);
       assert.ok(record.articleFile === `traffic/posts/${slug}/article.md`);
       assert.ok(record.ruleChecked);
       assert.ok(record.ruleChecked.source.startsWith("https://dev.to/terms"));
@@ -54,8 +56,7 @@ describe("traffic post records", () => {
     });
 
     test(`${slug}: article stands alone and links only to the free checker`, () => {
-      const record = readRecord(slug);
-      const text = record.exactText;
+      const text = readFileSync(join(POSTS, slug, "article.md"), "utf8");
       assert.match(text, /^# /m);
       assert.match(text, /AI assistant/i, "AI disclosure in copy");
       assert.match(text, /## Method|## The robots\.txt groups/);
@@ -81,7 +82,7 @@ describe("traffic post records", () => {
 
   test("study numbers match the stored run used by article 1", () => {
     const run = JSON.parse(readFileSync(join(ROOT, "traffic/studies/2026-12-16-ai-crawlers/run.json"), "utf8"));
-    const article1 = readRecord("2026-12-16-ai-crawlers-40-sites").exactText;
+    const article1 = readFileSync(join(POSTS, "2026-12-16-ai-crawlers-40-sites", "article.md"), "utf8");
     for (const value of ["33.3%", "23.1%", "25.6%", "5.1%", "28.2%", "35.9%", "41.0%", "27.5%", "35.0%", "42.5%"]) {
       assert.ok(article1.includes(value), `article includes ${value}`);
     }
@@ -93,7 +94,7 @@ describe("traffic post records", () => {
   });
 
   test("article 2 quotes the stored robots.txt groups and proof run", () => {
-    const article2 = readRecord("2026-12-16-llms-robots-exact-lines").exactText;
+    const article2 = readFileSync(join(POSTS, "2026-12-16-llms-robots-exact-lines", "article.md"), "utf8");
     const robots = readFileSync(join(ROOT, "migrate/proof/llms-robots/robots.txt"), "utf8");
     for (const block of robots.split(/\n\n+/)) {
       if (!/^User-agent:/m.test(block)) continue;

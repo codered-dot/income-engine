@@ -5,7 +5,7 @@ Each published or ready post has one folder under `traffic/posts/` with:
 - `article.md`: the exact Markdown body sent to the venue.
 - `record.json`: venue, target account, title, description, tags, rule checked with exact quotes, data sources, SHA-256 of the body, and the live URL after publishing.
 
-`record.json` keeps `exactText` equal to `article.md`, and `textSha256` checks it.
+`record.json` names `articleFile` (`article.md` in the same folder) and stores `textSha256` of that exact text. The publisher sends the bytes of `article.md` after checking the hash; it refuses to send if the hash does not match.
 
 ## Publishing
 

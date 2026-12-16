@@ -3,8 +3,8 @@
  * Publish the ready post records listed in traffic/posts/RELEASE to dev.to.
  *
  * The API key is read from DEVTO_API_KEY (or DEV_TO_API_KEY). It is never
- * written to a record or printed. Each record keeps the exact Markdown body,
- * the rule checked, and the live URL returned by dev.to.
+ * written to a record or printed. Each record names the exact Markdown file
+ * and its SHA-256; the rule checked; and the live URL returned by dev.to.
  *
  *   node scripts/publish-devto.mjs
  */
@@ -115,8 +115,11 @@ export async function publishReady({
       skipped.push(slug);
       continue;
     }
-    if (!record.title || !record.exactText || !Array.isArray(record.tags) || !record.tags.length) {
-      const reason = "record is missing title, exactText or tags";
+    const articlePath = join(root, POSTS, slug, "article.md");
+    let body = typeof record.exactText === "string" ? record.exactText : "";
+    if (!body && existsSync(articlePath)) body = await readFile(articlePath, "utf8");
+    if (!record.title || !body || !Array.isArray(record.tags) || !record.tags.length) {
+      const reason = "record is missing title, article text or tags";
       await recordFailure(root, slug, record, { reason });
       failed.push({ slug, reason });
       continue;
@@ -127,8 +130,8 @@ export async function publishReady({
       failed.push({ slug, reason });
       continue;
     }
-    if (record.textSha256 && record.textSha256 !== sha256(record.exactText)) {
-      const reason = "textSha256 does not match exactText";
+    if (record.textSha256 && record.textSha256 !== sha256(body)) {
+      const reason = "textSha256 does not match the article text";
       await recordFailure(root, slug, record, { reason });
       failed.push({ slug, reason });
       continue;
@@ -155,7 +158,7 @@ export async function publishReady({
         body: JSON.stringify({
           article: {
             title: record.title,
-            body_markdown: record.exactText,
+            body_markdown: body,
             published: true,
             description: record.description || "",
             tags: record.tags,
