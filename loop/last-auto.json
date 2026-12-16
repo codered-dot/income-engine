@@ -1,59 +1,43 @@
 {
-  "at": "2026-12-16T08:59:08.540Z",
+  "at": "2026-12-16T09:03:47.934Z",
   "episode": "clip-2026-12-15-valorant",
-  "source": "argument",
+  "source": "window-owner",
   "render": null,
   "skip": [],
   "tried": [
     "clip-2026-12-15-valorant"
   ],
   "thumbnailRetries": [],
-  "broadcastExit": 1,
-  "broadcast": {
-    "episode": "clip-2026-12-15-valorant",
-    "at": "2026-12-16T08:59:08.495Z",
-    "dryRun": false,
-    "links": [],
-    "rows": [
-      {
-        "platform": "dailymotion",
-        "kind": "short",
-        "ok": false,
-        "skipped": null,
-        "reason": "SESSION_EXPIRED",
-        "url": null,
-        "id": null,
-        "state": null,
-        "nextAction": null,
-        "detail": "the partner area sent the page to https://www.dailymotion.com/dm/partner/sign-in?urlback=/partner/x6vvqeu/media/video; it said \"COMPANY SOLUTIONS CAREERS Home Manage Distribute Monetize Offers Log in Continue Or No Dailymotion account yet? Sign up COMPANY About Press News Our Story Dailymotion.com SOLUTIONS Advertisers Publish\"; See details link was not found or not clicked; network: POST https://oauth2.dailymotion.com/v2/token -> 400 body={\"error\":\"invalid_grant\",\"error_description\":\"The provided grant is invalid or expired.\",\"error_reason\":\"invalid_grant\"} ; POST https://www.google.com/ccm/c"
-      }
-    ]
+  "window": {
+    "owner": "clip-2026-12-15-valorant",
+    "windowStartedAt": "2026-12-16T04:20:20.541Z",
+    "nextAllowedUtc": "2026-12-17T04:20:20.541Z"
   },
-  "retry": {
-    "version": 1,
-    "updatedAt": "2026-12-16T08:59:08.539Z",
-    "rows": {
-      "clip-2026-12-15-valorant|dailymotion|short": {
-        "attempts": 1,
-        "status": "failed",
-        "lastReason": "SESSION_EXPIRED",
-        "nextAction": "retry once on the next run",
-        "updatedAt": "2026-12-16T08:59:08.539Z"
-      }
-    }
+  "refusal": {
+    "at": "2026-12-16T09:03:47.934Z",
+    "code": "ONE_EPISODE_PER_24H",
+    "episode": null,
+    "requested": "new-episode",
+    "platform": "all",
+    "reason": "ONE_EPISODE_PER_24H: window owner clip-2026-12-15-valorant has no due work now; starting a second episode is refused until 2026-12-17T04:20:20.541Z",
+    "blocker": {
+      "episode": "clip-2026-12-15-valorant",
+      "windowStartedAt": "2026-12-16T04:20:20.541Z",
+      "source": "state"
+    },
+    "nextAllowedUtc": "2026-12-17T04:20:20.541Z"
   },
+  "broadcastExit": 0,
+  "skipped": "NO_DUE_WORK",
+  "broadcast": null,
   "rows": [
     {
-      "platform": "dailymotion",
-      "kind": "short",
+      "platform": "all",
+      "kind": "all",
       "ok": false,
-      "skipped": null,
-      "reason": "SESSION_EXPIRED",
-      "url": null,
-      "id": null,
-      "state": null,
-      "nextAction": null,
-      "detail": "the partner area sent the page to https://www.dailymotion.com/dm/partner/sign-in?urlback=/partner/x6vvqeu/media/video; it said \"COMPANY SOLUTIONS CAREERS Home Manage Distribute Monetize Offers Log in Continue Or No Dailymotion account yet? Sign up COMPANY About Press News Our Story Dailymotion.com SOLUTIONS Advertisers Publish\"; See details link was not found or not clicked; network: POST https://oauth2.dailymotion.com/v2/token -> 400 body={\"error\":\"invalid_grant\",\"error_description\":\"The provided grant is invalid or expired.\",\"error_reason\":\"invalid_grant\"} ; POST https://www.google.com/ccm/c"
+      "skipped": "NOT_DUE",
+      "reason": "NO_DUE_WORK",
+      "detail": "upload queue has no item due for this episode now; nothing was uploaded"
     }
   ],
   "links": []
