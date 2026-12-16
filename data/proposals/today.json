@@ -1,6 +1,6 @@
 {
   "schema": "income-engine/proposals-v1",
-  "generatedAt": "2026-12-16T07:11:25.029Z",
+  "generatedAt": "2026-12-16T07:19:18.093Z",
   "state": "draft_you_send",
   "headline": "Draft only. You send it.",
   "note": "No proposal was sent. Open the job link, review the draft, and send it yourself.",
@@ -11,15 +11,15 @@
       "min": 6,
       "max": 12
     },
-    "nextPassAt": "2026-12-16T07:18:22.651Z",
-    "delayMinutes": 6.96,
+    "nextPassAt": "2026-12-16T07:24:49.101Z",
+    "delayMinutes": 5.52,
     "randomized": true
   },
   "digest": {
     "date": "2026-12-16",
-    "generatedAt": "2026-12-16T07:11:25.029Z",
-    "jobsSeen": 1741,
-    "freshJobs": 859,
+    "generatedAt": "2026-12-16T07:19:18.093Z",
+    "jobsSeen": 1130,
+    "freshJobs": 726,
     "draftsReady": 5,
     "waitingOnMe": 5,
     "bestDraft": {
@@ -54,19 +54,19 @@
           "duplicate": 12,
           "cap": 8
         },
-        "lastFetchAt": "2026-12-16T07:11:25.029Z",
-        "lastJobAt": "2026-12-16T07:11:25.029Z",
+        "lastFetchAt": "2026-12-16T07:19:18.093Z",
+        "lastJobAt": "2026-12-16T07:19:18.093Z",
         "droppedAt": null,
         "dropReason": null,
         "consecutiveEmptyRuns": 0,
-        "runs": 2
+        "runs": 3
       },
       {
         "id": "freelancermap",
         "name": "freelancermap.de projects",
-        "status": "active",
+        "status": "dropped",
         "dead": false,
-        "dropped": false,
+        "dropped": true,
         "seen": 21,
         "fresh": 21,
         "eligible": 0,
@@ -75,19 +75,19 @@
         "refusedByCode": {
           "fit_reject": 21
         },
-        "lastFetchAt": "2026-12-16T07:11:25.029Z",
-        "lastJobAt": "2026-12-16T07:11:25.029Z",
-        "droppedAt": null,
-        "dropReason": null,
-        "consecutiveEmptyRuns": 1,
-        "runs": 1
+        "lastFetchAt": "2026-12-16T07:19:18.093Z",
+        "lastJobAt": "2026-12-16T07:19:18.093Z",
+        "droppedAt": "2026-12-16T07:19:18.093Z",
+        "dropReason": "2 runs with no usable job (2 runs checked)",
+        "consecutiveEmptyRuns": 2,
+        "runs": 2
       },
       {
         "id": "arbeitnow",
         "name": "Arbeitnow API",
-        "status": "active",
+        "status": "dropped",
         "dead": false,
-        "dropped": false,
+        "dropped": true,
         "seen": 300,
         "fresh": 279,
         "eligible": 0,
@@ -97,12 +97,12 @@
           "fit_reject": 279,
           "duplicate": 21
         },
-        "lastFetchAt": "2026-12-16T07:11:25.029Z",
-        "lastJobAt": "2026-12-16T07:11:25.029Z",
-        "droppedAt": null,
-        "dropReason": null,
-        "consecutiveEmptyRuns": 1,
-        "runs": 1
+        "lastFetchAt": "2026-12-16T07:19:18.093Z",
+        "lastJobAt": "2026-12-16T07:19:18.093Z",
+        "droppedAt": "2026-12-16T07:19:18.093Z",
+        "dropReason": "2 runs with no usable job (2 runs checked)",
+        "consecutiveEmptyRuns": 2,
+        "runs": 2
       },
       {
         "id": "hn_who_is_hiring",
@@ -110,16 +110,12 @@
         "status": "dropped",
         "dead": false,
         "dropped": true,
-        "seen": 229,
+        "seen": 0,
         "fresh": 0,
         "eligible": 0,
         "drafted": 0,
-        "refused": 229,
-        "refusedByCode": {
-          "fit_reject": 9,
-          "too_old": 217,
-          "closed": 3
-        },
+        "refused": 0,
+        "refusedByCode": {},
         "lastFetchAt": "2026-12-16T07:11:25.029Z",
         "lastJobAt": "2026-12-16T07:11:25.029Z",
         "droppedAt": "2026-12-16T07:11:25.029Z",
@@ -133,14 +129,12 @@
         "status": "dropped",
         "dead": false,
         "dropped": true,
-        "seen": 11,
+        "seen": 0,
         "fresh": 0,
         "eligible": 0,
         "drafted": 0,
-        "refused": 11,
-        "refusedByCode": {
-          "too_old": 11
-        },
+        "refused": 0,
+        "refusedByCode": {},
         "lastFetchAt": "2026-12-16T07:11:25.029Z",
         "lastJobAt": "2026-12-16T07:11:25.029Z",
         "droppedAt": "2026-12-16T07:11:25.029Z",
@@ -154,15 +148,12 @@
         "status": "dropped",
         "dead": false,
         "dropped": true,
-        "seen": 100,
-        "fresh": 99,
+        "seen": 0,
+        "fresh": 0,
         "eligible": 0,
         "drafted": 0,
-        "refused": 100,
-        "refusedByCode": {
-          "fit_reject": 99,
-          "duplicate": 1
-        },
+        "refused": 0,
+        "refusedByCode": {},
         "lastFetchAt": "2026-12-16T07:11:25.029Z",
         "lastJobAt": "2026-12-16T07:11:25.029Z",
         "droppedAt": "2026-12-16T07:11:25.029Z",
@@ -176,16 +167,12 @@
         "status": "dropped",
         "dead": false,
         "dropped": true,
-        "seen": 100,
-        "fresh": 5,
+        "seen": 0,
+        "fresh": 0,
         "eligible": 0,
         "drafted": 0,
-        "refused": 100,
-        "refusedByCode": {
-          "fit_reject": 24,
-          "too_old": 73,
-          "duplicate": 3
-        },
+        "refused": 0,
+        "refusedByCode": {},
         "lastFetchAt": "2026-12-16T07:11:25.029Z",
         "lastJobAt": "2026-12-16T07:11:25.029Z",
         "droppedAt": "2026-12-16T07:11:25.029Z",
@@ -199,14 +186,12 @@
         "status": "dropped",
         "dead": false,
         "dropped": true,
-        "seen": 20,
-        "fresh": 20,
+        "seen": 0,
+        "fresh": 0,
         "eligible": 0,
         "drafted": 0,
-        "refused": 20,
-        "refusedByCode": {
-          "fit_reject": 20
-        },
+        "refused": 0,
+        "refusedByCode": {},
         "lastFetchAt": "2026-12-16T07:11:25.029Z",
         "lastJobAt": "2026-12-16T07:11:25.029Z",
         "droppedAt": "2026-12-16T07:11:25.029Z",
@@ -220,16 +205,12 @@
         "status": "dropped",
         "dead": false,
         "dropped": true,
-        "seen": 40,
+        "seen": 0,
         "fresh": 0,
         "eligible": 0,
         "drafted": 0,
-        "refused": 40,
-        "refusedByCode": {
-          "fit_reject": 2,
-          "too_old": 36,
-          "duplicate": 2
-        },
+        "refused": 0,
+        "refusedByCode": {},
         "lastFetchAt": "2026-12-16T07:11:25.029Z",
         "lastJobAt": "2026-12-16T07:11:25.029Z",
         "droppedAt": "2026-12-16T07:11:25.029Z",
@@ -243,16 +224,12 @@
         "status": "dropped",
         "dead": false,
         "dropped": true,
-        "seen": 99,
-        "fresh": 9,
+        "seen": 0,
+        "fresh": 0,
         "eligible": 0,
         "drafted": 0,
-        "refused": 99,
-        "refusedByCode": {
-          "fit_reject": 8,
-          "too_old": 89,
-          "duplicate": 2
-        },
+        "refused": 0,
+        "refusedByCode": {},
         "lastFetchAt": "2026-12-16T07:11:25.029Z",
         "lastJobAt": "2026-12-16T07:11:25.029Z",
         "droppedAt": "2026-12-16T07:11:25.029Z",
@@ -266,15 +243,12 @@
         "status": "dropped",
         "dead": false,
         "dropped": true,
-        "seen": 12,
+        "seen": 0,
         "fresh": 0,
         "eligible": 0,
         "drafted": 0,
-        "refused": 12,
-        "refusedByCode": {
-          "fit_reject": 1,
-          "too_old": 11
-        },
+        "refused": 0,
+        "refusedByCode": {},
         "lastFetchAt": "2026-12-16T07:11:25.029Z",
         "lastJobAt": "2026-12-16T07:11:25.029Z",
         "droppedAt": "2026-12-16T07:11:25.029Z",
@@ -298,12 +272,12 @@
           "too_old": 16,
           "cap": 2
         },
-        "lastFetchAt": "2026-12-16T07:11:25.029Z",
-        "lastJobAt": "2026-12-16T07:11:25.029Z",
+        "lastFetchAt": "2026-12-16T07:19:18.093Z",
+        "lastJobAt": "2026-12-16T07:19:18.093Z",
         "droppedAt": null,
         "dropReason": null,
         "consecutiveEmptyRuns": 0,
-        "runs": 1
+        "runs": 2
       },
       {
         "id": "twine",
@@ -322,19 +296,19 @@
           "duplicate": 1,
           "cap": 1
         },
-        "lastFetchAt": "2026-12-16T07:11:25.029Z",
-        "lastJobAt": "2026-12-16T07:11:25.029Z",
+        "lastFetchAt": "2026-12-16T07:19:18.093Z",
+        "lastJobAt": "2026-12-16T07:19:18.093Z",
         "droppedAt": null,
         "dropReason": null,
         "consecutiveEmptyRuns": 0,
-        "runs": 1
+        "runs": 2
       },
       {
         "id": "contra_public",
         "name": "Contra public listings",
-        "status": "active",
+        "status": "dropped",
         "dead": false,
-        "dropped": false,
+        "dropped": true,
         "seen": 10,
         "fresh": 0,
         "eligible": 0,
@@ -343,15 +317,27 @@
         "refusedByCode": {
           "closed": 10
         },
-        "lastFetchAt": "2026-12-16T07:11:25.029Z",
-        "lastJobAt": "2026-12-16T07:11:25.029Z",
-        "droppedAt": null,
-        "dropReason": null,
-        "consecutiveEmptyRuns": 1,
-        "runs": 1
+        "lastFetchAt": "2026-12-16T07:19:18.093Z",
+        "lastJobAt": "2026-12-16T07:19:18.093Z",
+        "droppedAt": "2026-12-16T07:19:18.093Z",
+        "dropReason": "2 runs with no usable job (2 runs checked)",
+        "consecutiveEmptyRuns": 2,
+        "runs": 2
       }
     ],
     "droppedSources": [
+      {
+        "id": "freelancermap",
+        "name": "freelancermap.de projects",
+        "droppedAt": "2026-12-16T07:19:18.093Z",
+        "reason": "2 runs with no usable job (2 runs checked)"
+      },
+      {
+        "id": "arbeitnow",
+        "name": "Arbeitnow API",
+        "droppedAt": "2026-12-16T07:19:18.093Z",
+        "reason": "2 runs with no usable job (2 runs checked)"
+      },
       {
         "id": "hn_who_is_hiring",
         "name": "Hacker News Who is hiring",
@@ -399,6 +385,12 @@
         "name": "Berlin Startup Jobs RSS",
         "droppedAt": "2026-12-16T07:11:25.029Z",
         "reason": "2 runs with no usable job (2 runs checked)"
+      },
+      {
+        "id": "contra_public",
+        "name": "Contra public listings",
+        "droppedAt": "2026-12-16T07:19:18.093Z",
+        "reason": "2 runs with no usable job (2 runs checked)"
       }
     ],
     "deadSources": [],
@@ -414,7 +406,7 @@
         {
           "code": "fit_reject",
           "label": "Fit reject",
-          "count": 953
+          "count": 790
         },
         {
           "code": "below_floor",
@@ -424,17 +416,17 @@
         {
           "code": "too_old",
           "label": "Too old",
-          "count": 717
+          "count": 280
         },
         {
           "code": "closed",
           "label": "Closed",
-          "count": 13
+          "count": 10
         },
         {
           "code": "duplicate",
           "label": "Duplicate",
-          "count": 42
+          "count": 34
         },
         {
           "code": "cap",
@@ -447,23 +439,23 @@
           "count": 0
         }
       ],
-      "fitRejectTotal": 953,
+      "fitRejectTotal": 790,
       "topFitSubReasons": [
         {
           "reason": "outside our delivery ability: no real service match",
-          "count": 482
+          "count": 427
         },
         {
           "reason": "low fit score (below 65)",
-          "count": 455
+          "count": 351
         },
         {
           "reason": "employment role is outside our fixed-scope service model",
-          "count": 378
+          "count": 248
         },
         {
           "reason": "AWS/Docker infrastructure work is outside our proof list",
-          "count": 60
+          "count": 37
         },
         {
           "reason": "budget not confirmed on detail page",
@@ -471,7 +463,7 @@
         }
       ],
       "otherFitRejects": 0,
-      "duplicatesWithinSource": 455,
+      "duplicatesWithinSource": 454,
       "unusableSources": [
         {
           "id": "freelancermap",
@@ -480,11 +472,11 @@
           "eligible": 0,
           "drafts": 0,
           "historyDrafts": 0,
-          "status": "active",
-          "dropped": false,
+          "status": "dropped",
+          "dropped": true,
           "dead": false,
-          "dropReason": null,
-          "detail": "21 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+          "dropReason": "2 runs with no usable job (2 runs checked)",
+          "detail": "dropped after two runs with nothing usable (2 runs with no usable job (2 runs checked))"
         },
         {
           "id": "arbeitnow",
@@ -493,16 +485,16 @@
           "eligible": 0,
           "drafts": 0,
           "historyDrafts": 0,
-          "status": "active",
-          "dropped": false,
+          "status": "dropped",
+          "dropped": true,
           "dead": false,
-          "dropReason": null,
-          "detail": "300 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+          "dropReason": "2 runs with no usable job (2 runs checked)",
+          "detail": "dropped after two runs with nothing usable (2 runs with no usable job (2 runs checked))"
         },
         {
           "id": "hn_who_is_hiring",
           "name": "Hacker News Who is hiring",
-          "seen": 229,
+          "seen": 0,
           "eligible": 0,
           "drafts": 0,
           "historyDrafts": 0,
@@ -515,7 +507,7 @@
         {
           "id": "remotive",
           "name": "Remotive API",
-          "seen": 11,
+          "seen": 0,
           "eligible": 0,
           "drafts": 0,
           "historyDrafts": 0,
@@ -528,7 +520,7 @@
         {
           "id": "jobicy",
           "name": "Jobicy API",
-          "seen": 100,
+          "seen": 0,
           "eligible": 0,
           "drafts": 0,
           "historyDrafts": 0,
@@ -541,7 +533,7 @@
         {
           "id": "remoteok",
           "name": "Remote OK API",
-          "seen": 100,
+          "seen": 0,
           "eligible": 0,
           "drafts": 0,
           "historyDrafts": 0,
@@ -554,7 +546,7 @@
         {
           "id": "himalayas",
           "name": "Himalayas API",
-          "seen": 20,
+          "seen": 0,
           "eligible": 0,
           "drafts": 0,
           "historyDrafts": 0,
@@ -567,7 +559,7 @@
         {
           "id": "workingnomads",
           "name": "Working Nomads API",
-          "seen": 40,
+          "seen": 0,
           "eligible": 0,
           "drafts": 0,
           "historyDrafts": 0,
@@ -580,7 +572,7 @@
         {
           "id": "weworkremotely",
           "name": "We Work Remotely RSS",
-          "seen": 99,
+          "seen": 0,
           "eligible": 0,
           "drafts": 0,
           "historyDrafts": 0,
@@ -593,7 +585,7 @@
         {
           "id": "berlinstartupjobs",
           "name": "Berlin Startup Jobs RSS",
-          "seen": 12,
+          "seen": 0,
           "eligible": 0,
           "drafts": 0,
           "historyDrafts": 0,
@@ -610,14 +602,26 @@
           "eligible": 0,
           "drafts": 0,
           "historyDrafts": 0,
-          "status": "active",
-          "dropped": false,
+          "status": "dropped",
+          "dropped": true,
           "dead": false,
-          "dropReason": null,
-          "detail": "10 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+          "dropReason": "2 runs with no usable job (2 runs checked)",
+          "detail": "dropped after two runs with nothing usable (2 runs with no usable job (2 runs checked))"
         }
       ],
       "droppedSources": [
+        {
+          "id": "freelancermap",
+          "name": "freelancermap.de projects",
+          "droppedAt": "2026-12-16T07:19:18.093Z",
+          "reason": "2 runs with no usable job (2 runs checked)"
+        },
+        {
+          "id": "arbeitnow",
+          "name": "Arbeitnow API",
+          "droppedAt": "2026-12-16T07:19:18.093Z",
+          "reason": "2 runs with no usable job (2 runs checked)"
+        },
         {
           "id": "hn_who_is_hiring",
           "name": "Hacker News Who is hiring",
@@ -665,6 +669,12 @@
           "name": "Berlin Startup Jobs RSS",
           "droppedAt": "2026-12-16T07:11:25.029Z",
           "reason": "2 runs with no usable job (2 runs checked)"
+        },
+        {
+          "id": "contra_public",
+          "name": "Contra public listings",
+          "droppedAt": "2026-12-16T07:19:18.093Z",
+          "reason": "2 runs with no usable job (2 runs checked)"
         }
       ],
       "deadSources": []
@@ -672,20 +682,20 @@
   },
   "totals": {
     "sources": 14,
-    "activeSources": 6,
+    "activeSources": 3,
     "deadSources": 0,
-    "droppedSources": 8,
-    "seen": 1741,
-    "rawItems": 2196,
-    "duplicatesWithinSource": 455,
-    "newJobs": 859,
-    "ledgerDuplicates": 42,
-    "staleRefused": 34,
-    "rechecked": 804,
+    "droppedSources": 11,
+    "seen": 1130,
+    "rawItems": 1584,
+    "duplicatesWithinSource": 454,
+    "newJobs": 726,
+    "ledgerDuplicates": 34,
+    "staleRefused": 14,
+    "rechecked": 354,
     "eligible": 14,
     "drafts": 5,
-    "refused": 1737,
-    "networkRequests": 71,
+    "refused": 1126,
+    "networkRequests": 62,
     "freshTarget": 200,
     "freshTargetMet": true,
     "globalDraftCap": 5,
@@ -707,38 +717,38 @@
     "records": []
   },
   "refusalReasons": {
-    "older_than_36_hours": 693,
-    "outside our delivery ability: no real service match": 482,
-    "low fit score (below 65)": 455,
-    "employment role is outside our fixed-scope service model": 378,
-    "AWS/Docker infrastructure work is outside our proof list": 60,
+    "outside our delivery ability: no real service match": 427,
+    "low fit score (below 65)": 351,
+    "older_than_36_hours": 276,
+    "employment role is outside our fixed-scope service model": 248,
+    "AWS/Docker infrastructure work is outside our proof list": 37,
     "budget not confirmed on detail page": 28,
-    "creative scripted video or motion-graphics work is outside our pipeline": 28,
-    "content_hash_already_seen": 25,
-    "older_than_30_days": 24,
-    "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 18,
-    "title_already_seen": 14,
-    "job_closed": 13,
+    "creative scripted video or motion-graphics work is outside our pipeline": 27,
+    "content_hash_already_seen": 22,
+    "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 13,
     "global_daily_cap_reached": 10,
+    "job_closed": 10,
+    "title_already_seen": 9,
     "role has a location or residency restriction we do not meet": 5,
     "mail server or infrastructure engineering is outside our service inventory": 4,
+    "older_than_30_days": 4,
     "bulk email or personal-data scraping is outside our delivery rules": 3,
     "incomplete job: title, URL or description missing": 2,
-    "off-platform payment, fake reviews or bypass request": 2,
     "proposal_already_drafted": 2,
     "below_floor": 1,
     "daily_cap_reached": 1,
+    "off-platform payment, fake reviews or bypass request": 1,
     "url_already_seen": 1
   },
   "refusals": {
     "schema": "income-engine/refusals-v1",
-    "generatedAt": "2026-12-16T07:11:25.029Z",
+    "generatedAt": "2026-12-16T07:19:18.093Z",
     "date": "2026-12-16",
     "codes": [
       {
         "code": "fit_reject",
         "label": "Fit reject",
-        "count": 953
+        "count": 790
       },
       {
         "code": "below_floor",
@@ -748,17 +758,17 @@
       {
         "code": "too_old",
         "label": "Too old",
-        "count": 717
+        "count": 280
       },
       {
         "code": "closed",
         "label": "Closed",
-        "count": 13
+        "count": 10
       },
       {
         "code": "duplicate",
         "label": "Duplicate",
-        "count": 42
+        "count": 34
       },
       {
         "code": "cap",
@@ -772,31 +782,31 @@
       }
     ],
     "byCode": {
-      "fit_reject": 953,
+      "fit_reject": 790,
       "below_floor": 1,
-      "too_old": 717,
-      "closed": 13,
-      "duplicate": 42,
+      "too_old": 280,
+      "closed": 10,
+      "duplicate": 34,
       "cap": 11,
       "other": 0
     },
-    "fitRejectTotal": 953,
+    "fitRejectTotal": 790,
     "topFitSubReasons": [
       {
         "reason": "outside our delivery ability: no real service match",
-        "count": 482
+        "count": 427
       },
       {
         "reason": "low fit score (below 65)",
-        "count": 455
+        "count": 351
       },
       {
         "reason": "employment role is outside our fixed-scope service model",
-        "count": 378
+        "count": 248
       },
       {
         "reason": "AWS/Docker infrastructure work is outside our proof list",
-        "count": 60
+        "count": 37
       },
       {
         "reason": "budget not confirmed on detail page",
@@ -804,12 +814,12 @@
       }
     ],
     "otherFitRejects": 0,
-    "duplicatesWithinSource": 455,
+    "duplicatesWithinSource": 454,
     "totals": {
-      "seen": 1741,
+      "seen": 1130,
       "eligible": 14,
       "drafts": 5,
-      "refused": 1737
+      "refused": 1126
     },
     "unusableSources": [
       {
@@ -819,11 +829,11 @@
         "eligible": 0,
         "drafts": 0,
         "historyDrafts": 0,
-        "status": "active",
-        "dropped": false,
+        "status": "dropped",
+        "dropped": true,
         "dead": false,
-        "dropReason": null,
-        "detail": "21 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+        "dropReason": "2 runs with no usable job (2 runs checked)",
+        "detail": "dropped after two runs with nothing usable (2 runs with no usable job (2 runs checked))"
       },
       {
         "id": "arbeitnow",
@@ -832,16 +842,16 @@
         "eligible": 0,
         "drafts": 0,
         "historyDrafts": 0,
-        "status": "active",
-        "dropped": false,
+        "status": "dropped",
+        "dropped": true,
         "dead": false,
-        "dropReason": null,
-        "detail": "300 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+        "dropReason": "2 runs with no usable job (2 runs checked)",
+        "detail": "dropped after two runs with nothing usable (2 runs with no usable job (2 runs checked))"
       },
       {
         "id": "hn_who_is_hiring",
         "name": "Hacker News Who is hiring",
-        "seen": 229,
+        "seen": 0,
         "eligible": 0,
         "drafts": 0,
         "historyDrafts": 0,
@@ -854,7 +864,7 @@
       {
         "id": "remotive",
         "name": "Remotive API",
-        "seen": 11,
+        "seen": 0,
         "eligible": 0,
         "drafts": 0,
         "historyDrafts": 0,
@@ -867,7 +877,7 @@
       {
         "id": "jobicy",
         "name": "Jobicy API",
-        "seen": 100,
+        "seen": 0,
         "eligible": 0,
         "drafts": 0,
         "historyDrafts": 0,
@@ -880,7 +890,7 @@
       {
         "id": "remoteok",
         "name": "Remote OK API",
-        "seen": 100,
+        "seen": 0,
         "eligible": 0,
         "drafts": 0,
         "historyDrafts": 0,
@@ -893,7 +903,7 @@
       {
         "id": "himalayas",
         "name": "Himalayas API",
-        "seen": 20,
+        "seen": 0,
         "eligible": 0,
         "drafts": 0,
         "historyDrafts": 0,
@@ -906,7 +916,7 @@
       {
         "id": "workingnomads",
         "name": "Working Nomads API",
-        "seen": 40,
+        "seen": 0,
         "eligible": 0,
         "drafts": 0,
         "historyDrafts": 0,
@@ -919,7 +929,7 @@
       {
         "id": "weworkremotely",
         "name": "We Work Remotely RSS",
-        "seen": 99,
+        "seen": 0,
         "eligible": 0,
         "drafts": 0,
         "historyDrafts": 0,
@@ -932,7 +942,7 @@
       {
         "id": "berlinstartupjobs",
         "name": "Berlin Startup Jobs RSS",
-        "seen": 12,
+        "seen": 0,
         "eligible": 0,
         "drafts": 0,
         "historyDrafts": 0,
@@ -949,14 +959,26 @@
         "eligible": 0,
         "drafts": 0,
         "historyDrafts": 0,
-        "status": "active",
-        "dropped": false,
+        "status": "dropped",
+        "dropped": true,
         "dead": false,
-        "dropReason": null,
-        "detail": "10 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+        "dropReason": "2 runs with no usable job (2 runs checked)",
+        "detail": "dropped after two runs with nothing usable (2 runs with no usable job (2 runs checked))"
       }
     ],
     "droppedSources": [
+      {
+        "id": "freelancermap",
+        "name": "freelancermap.de projects",
+        "droppedAt": "2026-12-16T07:19:18.093Z",
+        "reason": "2 runs with no usable job (2 runs checked)"
+      },
+      {
+        "id": "arbeitnow",
+        "name": "Arbeitnow API",
+        "droppedAt": "2026-12-16T07:19:18.093Z",
+        "reason": "2 runs with no usable job (2 runs checked)"
+      },
       {
         "id": "hn_who_is_hiring",
         "name": "Hacker News Who is hiring",
@@ -1003,6 +1025,12 @@
         "id": "berlinstartupjobs",
         "name": "Berlin Startup Jobs RSS",
         "droppedAt": "2026-12-16T07:11:25.029Z",
+        "reason": "2 runs with no usable job (2 runs checked)"
+      },
+      {
+        "id": "contra_public",
+        "name": "Contra public listings",
+        "droppedAt": "2026-12-16T07:19:18.093Z",
         "reason": "2 runs with no usable job (2 runs checked)"
       }
     ],
@@ -1044,20 +1072,20 @@
           "proposal_already_drafted": 2,
           "url_already_seen": 1
         },
-        "lastFetchAt": "2026-12-16T07:11:25.029Z",
-        "lastJobAt": "2026-12-16T07:11:25.029Z",
+        "lastFetchAt": "2026-12-16T07:19:18.093Z",
+        "lastJobAt": "2026-12-16T07:19:18.093Z",
         "dropReason": null,
         "droppedAt": null,
         "consecutiveEmptyRuns": 0,
-        "runs": 2,
+        "runs": 3,
         "errors": []
       },
       {
         "id": "freelancermap",
         "name": "freelancermap.de projects",
-        "status": "active",
+        "status": "dropped",
         "dead": false,
-        "dropped": false,
+        "dropped": true,
         "seen": 21,
         "fresh": 21,
         "rawItems": 21,
@@ -1076,20 +1104,20 @@
           "other": 0
         },
         "dedupeReasons": {},
-        "lastFetchAt": "2026-12-16T07:11:25.029Z",
-        "lastJobAt": "2026-12-16T07:11:25.029Z",
-        "dropReason": null,
-        "droppedAt": null,
-        "consecutiveEmptyRuns": 1,
-        "runs": 1,
+        "lastFetchAt": "2026-12-16T07:19:18.093Z",
+        "lastJobAt": "2026-12-16T07:19:18.093Z",
+        "dropReason": "2 runs with no usable job (2 runs checked)",
+        "droppedAt": "2026-12-16T07:19:18.093Z",
+        "consecutiveEmptyRuns": 2,
+        "runs": 2,
         "errors": []
       },
       {
         "id": "arbeitnow",
         "name": "Arbeitnow API",
-        "status": "active",
+        "status": "dropped",
         "dead": false,
-        "dropped": false,
+        "dropped": true,
         "seen": 300,
         "fresh": 279,
         "rawItems": 300,
@@ -1111,12 +1139,12 @@
           "content_hash_already_seen": 19,
           "title_already_seen": 2
         },
-        "lastFetchAt": "2026-12-16T07:11:25.029Z",
-        "lastJobAt": "2026-12-16T07:11:25.029Z",
-        "dropReason": null,
-        "droppedAt": null,
-        "consecutiveEmptyRuns": 1,
-        "runs": 1,
+        "lastFetchAt": "2026-12-16T07:19:18.093Z",
+        "lastJobAt": "2026-12-16T07:19:18.093Z",
+        "dropReason": "2 runs with no usable job (2 runs checked)",
+        "droppedAt": "2026-12-16T07:19:18.093Z",
+        "consecutiveEmptyRuns": 2,
+        "runs": 2,
         "errors": []
       },
       {
@@ -1125,19 +1153,19 @@
         "status": "dropped",
         "dead": false,
         "dropped": true,
-        "seen": 229,
+        "seen": 0,
         "fresh": 0,
-        "rawItems": 229,
+        "rawItems": 0,
         "duplicatesWithinSource": 0,
         "eligible": 0,
         "drafts": 0,
         "drafted": 0,
-        "refused": 229,
+        "refused": 0,
         "refusedByCode": {
-          "fit_reject": 9,
+          "fit_reject": 0,
           "below_floor": 0,
-          "too_old": 217,
-          "closed": 3,
+          "too_old": 0,
+          "closed": 0,
           "duplicate": 0,
           "cap": 0,
           "other": 0
@@ -1157,18 +1185,18 @@
         "status": "dropped",
         "dead": false,
         "dropped": true,
-        "seen": 11,
+        "seen": 0,
         "fresh": 0,
-        "rawItems": 11,
+        "rawItems": 0,
         "duplicatesWithinSource": 0,
         "eligible": 0,
         "drafts": 0,
         "drafted": 0,
-        "refused": 11,
+        "refused": 0,
         "refusedByCode": {
           "fit_reject": 0,
           "below_floor": 0,
-          "too_old": 11,
+          "too_old": 0,
           "closed": 0,
           "duplicate": 0,
           "cap": 0,
@@ -1189,26 +1217,24 @@
         "status": "dropped",
         "dead": false,
         "dropped": true,
-        "seen": 100,
-        "fresh": 99,
-        "rawItems": 100,
+        "seen": 0,
+        "fresh": 0,
+        "rawItems": 0,
         "duplicatesWithinSource": 0,
         "eligible": 0,
         "drafts": 0,
         "drafted": 0,
-        "refused": 100,
+        "refused": 0,
         "refusedByCode": {
-          "fit_reject": 99,
+          "fit_reject": 0,
           "below_floor": 0,
           "too_old": 0,
           "closed": 0,
-          "duplicate": 1,
+          "duplicate": 0,
           "cap": 0,
           "other": 0
         },
-        "dedupeReasons": {
-          "content_hash_already_seen": 1
-        },
+        "dedupeReasons": {},
         "lastFetchAt": "2026-12-16T07:11:25.029Z",
         "lastJobAt": "2026-12-16T07:11:25.029Z",
         "dropReason": "2 runs with no usable job (2 runs checked)",
@@ -1223,27 +1249,24 @@
         "status": "dropped",
         "dead": false,
         "dropped": true,
-        "seen": 100,
-        "fresh": 5,
-        "rawItems": 100,
+        "seen": 0,
+        "fresh": 0,
+        "rawItems": 0,
         "duplicatesWithinSource": 0,
         "eligible": 0,
         "drafts": 0,
         "drafted": 0,
-        "refused": 100,
+        "refused": 0,
         "refusedByCode": {
-          "fit_reject": 24,
+          "fit_reject": 0,
           "below_floor": 0,
-          "too_old": 73,
+          "too_old": 0,
           "closed": 0,
-          "duplicate": 3,
+          "duplicate": 0,
           "cap": 0,
           "other": 0
         },
-        "dedupeReasons": {
-          "title_already_seen": 2,
-          "content_hash_already_seen": 1
-        },
+        "dedupeReasons": {},
         "lastFetchAt": "2026-12-16T07:11:25.029Z",
         "lastJobAt": "2026-12-16T07:11:25.029Z",
         "dropReason": "2 runs with no usable job (2 runs checked)",
@@ -1258,16 +1281,16 @@
         "status": "dropped",
         "dead": false,
         "dropped": true,
-        "seen": 20,
-        "fresh": 20,
-        "rawItems": 20,
+        "seen": 0,
+        "fresh": 0,
+        "rawItems": 0,
         "duplicatesWithinSource": 0,
         "eligible": 0,
         "drafts": 0,
         "drafted": 0,
-        "refused": 20,
+        "refused": 0,
         "refusedByCode": {
-          "fit_reject": 20,
+          "fit_reject": 0,
           "below_floor": 0,
           "too_old": 0,
           "closed": 0,
@@ -1290,27 +1313,24 @@
         "status": "dropped",
         "dead": false,
         "dropped": true,
-        "seen": 40,
+        "seen": 0,
         "fresh": 0,
-        "rawItems": 40,
+        "rawItems": 0,
         "duplicatesWithinSource": 0,
         "eligible": 0,
         "drafts": 0,
         "drafted": 0,
-        "refused": 40,
+        "refused": 0,
         "refusedByCode": {
-          "fit_reject": 2,
+          "fit_reject": 0,
           "below_floor": 0,
-          "too_old": 36,
+          "too_old": 0,
           "closed": 0,
-          "duplicate": 2,
+          "duplicate": 0,
           "cap": 0,
           "other": 0
         },
-        "dedupeReasons": {
-          "content_hash_already_seen": 1,
-          "title_already_seen": 1
-        },
+        "dedupeReasons": {},
         "lastFetchAt": "2026-12-16T07:11:25.029Z",
         "lastJobAt": "2026-12-16T07:11:25.029Z",
         "dropReason": "2 runs with no usable job (2 runs checked)",
@@ -1325,26 +1345,24 @@
         "status": "dropped",
         "dead": false,
         "dropped": true,
-        "seen": 99,
-        "fresh": 9,
-        "rawItems": 100,
-        "duplicatesWithinSource": 1,
+        "seen": 0,
+        "fresh": 0,
+        "rawItems": 0,
+        "duplicatesWithinSource": 0,
         "eligible": 0,
         "drafts": 0,
         "drafted": 0,
-        "refused": 99,
+        "refused": 0,
         "refusedByCode": {
-          "fit_reject": 8,
+          "fit_reject": 0,
           "below_floor": 0,
-          "too_old": 89,
+          "too_old": 0,
           "closed": 0,
-          "duplicate": 2,
+          "duplicate": 0,
           "cap": 0,
           "other": 0
         },
-        "dedupeReasons": {
-          "title_already_seen": 2
-        },
+        "dedupeReasons": {},
         "lastFetchAt": "2026-12-16T07:11:25.029Z",
         "lastJobAt": "2026-12-16T07:11:25.029Z",
         "dropReason": "2 runs with no usable job (2 runs checked)",
@@ -1359,18 +1377,18 @@
         "status": "dropped",
         "dead": false,
         "dropped": true,
-        "seen": 12,
+        "seen": 0,
         "fresh": 0,
-        "rawItems": 12,
+        "rawItems": 0,
         "duplicatesWithinSource": 0,
         "eligible": 0,
         "drafts": 0,
         "drafted": 0,
-        "refused": 12,
+        "refused": 0,
         "refusedByCode": {
-          "fit_reject": 1,
+          "fit_reject": 0,
           "below_floor": 0,
-          "too_old": 11,
+          "too_old": 0,
           "closed": 0,
           "duplicate": 0,
           "cap": 0,
@@ -1409,12 +1427,12 @@
           "other": 0
         },
         "dedupeReasons": {},
-        "lastFetchAt": "2026-12-16T07:11:25.029Z",
-        "lastJobAt": "2026-12-16T07:11:25.029Z",
+        "lastFetchAt": "2026-12-16T07:19:18.093Z",
+        "lastJobAt": "2026-12-16T07:19:18.093Z",
         "dropReason": null,
         "droppedAt": null,
         "consecutiveEmptyRuns": 0,
-        "runs": 1,
+        "runs": 2,
         "errors": []
       },
       {
@@ -1443,20 +1461,20 @@
         "dedupeReasons": {
           "title_already_seen": 1
         },
-        "lastFetchAt": "2026-12-16T07:11:25.029Z",
-        "lastJobAt": "2026-12-16T07:11:25.029Z",
+        "lastFetchAt": "2026-12-16T07:19:18.093Z",
+        "lastJobAt": "2026-12-16T07:19:18.093Z",
         "dropReason": null,
         "droppedAt": null,
         "consecutiveEmptyRuns": 0,
-        "runs": 1,
+        "runs": 2,
         "errors": []
       },
       {
         "id": "contra_public",
         "name": "Contra public listings",
-        "status": "active",
+        "status": "dropped",
         "dead": false,
-        "dropped": false,
+        "dropped": true,
         "seen": 10,
         "fresh": 0,
         "rawItems": 10,
@@ -1475,12 +1493,12 @@
           "other": 0
         },
         "dedupeReasons": {},
-        "lastFetchAt": "2026-12-16T07:11:25.029Z",
-        "lastJobAt": "2026-12-16T07:11:25.029Z",
-        "dropReason": null,
-        "droppedAt": null,
-        "consecutiveEmptyRuns": 1,
-        "runs": 1,
+        "lastFetchAt": "2026-12-16T07:19:18.093Z",
+        "lastJobAt": "2026-12-16T07:19:18.093Z",
+        "dropReason": "2 runs with no usable job (2 runs checked)",
+        "droppedAt": "2026-12-16T07:19:18.093Z",
+        "consecutiveEmptyRuns": 2,
+        "runs": 2,
         "errors": []
       }
     ]
@@ -1494,15 +1512,15 @@
   ],
   "sourceHealth": {
     "schema": "income-engine/source-health-v1",
-    "generatedAt": "2026-12-16T07:11:25.029Z",
+    "generatedAt": "2026-12-16T07:19:18.093Z",
     "sources": {
       "freelancer_rss": {
         "id": "freelancer_rss",
         "firstSeenAt": "2026-12-16T05:36:51.339Z",
-        "lastRunAt": "2026-12-16T07:11:25.029Z",
-        "lastFetchAt": "2026-12-16T07:11:25.029Z",
-        "lastJobAt": "2026-12-16T07:11:25.029Z",
-        "runs": 2,
+        "lastRunAt": "2026-12-16T07:19:18.093Z",
+        "lastFetchAt": "2026-12-16T07:19:18.093Z",
+        "lastJobAt": "2026-12-16T07:19:18.093Z",
+        "runs": 3,
         "consecutiveEmptyRuns": 0,
         "dropped": false,
         "droppedAt": null,
@@ -1625,38 +1643,38 @@
       "freelancermap": {
         "id": "freelancermap",
         "firstSeenAt": "2026-12-16T07:11:25.029Z",
-        "lastRunAt": "2026-12-16T07:11:25.029Z",
-        "lastFetchAt": "2026-12-16T07:11:25.029Z",
-        "lastJobAt": "2026-12-16T07:11:25.029Z",
-        "runs": 1,
-        "consecutiveEmptyRuns": 1,
-        "dropped": false,
-        "droppedAt": null,
-        "dropReason": null,
+        "lastRunAt": "2026-12-16T07:19:18.093Z",
+        "lastFetchAt": "2026-12-16T07:19:18.093Z",
+        "lastJobAt": "2026-12-16T07:19:18.093Z",
+        "runs": 2,
+        "consecutiveEmptyRuns": 2,
+        "dropped": true,
+        "droppedAt": "2026-12-16T07:19:18.093Z",
+        "dropReason": "2 runs with no usable job (2 runs checked)",
         "dead": false,
         "lastError": null
       },
       "arbeitnow": {
         "id": "arbeitnow",
         "firstSeenAt": "2026-12-16T07:11:25.029Z",
-        "lastRunAt": "2026-12-16T07:11:25.029Z",
-        "lastFetchAt": "2026-12-16T07:11:25.029Z",
-        "lastJobAt": "2026-12-16T07:11:25.029Z",
-        "runs": 1,
-        "consecutiveEmptyRuns": 1,
-        "dropped": false,
-        "droppedAt": null,
-        "dropReason": null,
+        "lastRunAt": "2026-12-16T07:19:18.093Z",
+        "lastFetchAt": "2026-12-16T07:19:18.093Z",
+        "lastJobAt": "2026-12-16T07:19:18.093Z",
+        "runs": 2,
+        "consecutiveEmptyRuns": 2,
+        "dropped": true,
+        "droppedAt": "2026-12-16T07:19:18.093Z",
+        "dropReason": "2 runs with no usable job (2 runs checked)",
         "dead": false,
         "lastError": null
       },
       "peopleperhour_public": {
         "id": "peopleperhour_public",
         "firstSeenAt": "2026-12-16T07:11:25.029Z",
-        "lastRunAt": "2026-12-16T07:11:25.029Z",
-        "lastFetchAt": "2026-12-16T07:11:25.029Z",
-        "lastJobAt": "2026-12-16T07:11:25.029Z",
-        "runs": 1,
+        "lastRunAt": "2026-12-16T07:19:18.093Z",
+        "lastFetchAt": "2026-12-16T07:19:18.093Z",
+        "lastJobAt": "2026-12-16T07:19:18.093Z",
+        "runs": 2,
         "consecutiveEmptyRuns": 0,
         "dropped": false,
         "droppedAt": null,
@@ -1667,10 +1685,10 @@
       "twine": {
         "id": "twine",
         "firstSeenAt": "2026-12-16T07:11:25.029Z",
-        "lastRunAt": "2026-12-16T07:11:25.029Z",
-        "lastFetchAt": "2026-12-16T07:11:25.029Z",
-        "lastJobAt": "2026-12-16T07:11:25.029Z",
-        "runs": 1,
+        "lastRunAt": "2026-12-16T07:19:18.093Z",
+        "lastFetchAt": "2026-12-16T07:19:18.093Z",
+        "lastJobAt": "2026-12-16T07:19:18.093Z",
+        "runs": 2,
         "consecutiveEmptyRuns": 0,
         "dropped": false,
         "droppedAt": null,
@@ -1681,14 +1699,14 @@
       "contra_public": {
         "id": "contra_public",
         "firstSeenAt": "2026-12-16T07:11:25.029Z",
-        "lastRunAt": "2026-12-16T07:11:25.029Z",
-        "lastFetchAt": "2026-12-16T07:11:25.029Z",
-        "lastJobAt": "2026-12-16T07:11:25.029Z",
-        "runs": 1,
-        "consecutiveEmptyRuns": 1,
-        "dropped": false,
-        "droppedAt": null,
-        "dropReason": null,
+        "lastRunAt": "2026-12-16T07:19:18.093Z",
+        "lastFetchAt": "2026-12-16T07:19:18.093Z",
+        "lastJobAt": "2026-12-16T07:19:18.093Z",
+        "runs": 2,
+        "consecutiveEmptyRuns": 2,
+        "dropped": true,
+        "droppedAt": "2026-12-16T07:19:18.093Z",
+        "dropReason": "2 runs with no usable job (2 runs checked)",
         "dead": false,
         "lastError": null
       }
@@ -1765,9 +1783,9 @@
       "dropped": false,
       "droppedAt": null,
       "dropReason": null,
-      "lastFetchAt": "2026-12-16T07:11:25.029Z",
-      "lastJobAt": "2026-12-16T07:11:25.029Z",
-      "runs": 2,
+      "lastFetchAt": "2026-12-16T07:19:18.093Z",
+      "lastJobAt": "2026-12-16T07:19:18.093Z",
+      "runs": 3,
       "consecutiveEmptyRuns": 0,
       "lastError": null,
       "fresh": 319
@@ -1819,15 +1837,15 @@
       "cached": 0,
       "errors": [],
       "priorDraftedDuplicates": 0,
-      "status": "active",
+      "status": "dropped",
       "dead": false,
-      "dropped": false,
-      "droppedAt": null,
-      "dropReason": null,
-      "lastFetchAt": "2026-12-16T07:11:25.029Z",
-      "lastJobAt": "2026-12-16T07:11:25.029Z",
-      "runs": 1,
-      "consecutiveEmptyRuns": 1,
+      "dropped": true,
+      "droppedAt": "2026-12-16T07:19:18.093Z",
+      "dropReason": "2 runs with no usable job (2 runs checked)",
+      "lastFetchAt": "2026-12-16T07:19:18.093Z",
+      "lastJobAt": "2026-12-16T07:19:18.093Z",
+      "runs": 2,
+      "consecutiveEmptyRuns": 2,
       "lastError": null,
       "fresh": 21
     },
@@ -1887,15 +1905,15 @@
       "cached": 0,
       "errors": [],
       "priorDraftedDuplicates": 0,
-      "status": "active",
+      "status": "dropped",
       "dead": false,
-      "dropped": false,
-      "droppedAt": null,
-      "dropReason": null,
-      "lastFetchAt": "2026-12-16T07:11:25.029Z",
-      "lastJobAt": "2026-12-16T07:11:25.029Z",
-      "runs": 1,
-      "consecutiveEmptyRuns": 1,
+      "dropped": true,
+      "droppedAt": "2026-12-16T07:19:18.093Z",
+      "dropReason": "2 runs with no usable job (2 runs checked)",
+      "lastFetchAt": "2026-12-16T07:19:18.093Z",
+      "lastJobAt": "2026-12-16T07:19:18.093Z",
+      "runs": 2,
+      "consecutiveEmptyRuns": 2,
       "lastError": null,
       "fresh": 279
     },
@@ -1914,36 +1932,29 @@
         "daily": 1,
         "weekly": 4
       },
-      "seen": 229,
-      "rawItems": 229,
+      "seen": 0,
+      "rawItems": 0,
       "duplicatesWithinSource": 0,
       "newJobs": 0,
       "ledgerDuplicates": 0,
       "dedupeReasons": {},
       "staleRefused": 0,
-      "rechecked": 229,
+      "rechecked": 0,
       "eligible": 0,
       "drafts": 0,
-      "refused": 229,
-      "refusalReasons": {
-        "older_than_36_hours": 217,
-        "employment role is outside our fixed-scope service model": 9,
-        "outside our delivery ability: no real service match": 5,
-        "low fit score (below 65)": 4,
-        "job_closed": 3,
-        "AWS/Docker infrastructure work is outside our proof list": 2
-      },
+      "refused": 0,
+      "refusalReasons": {},
       "refusedByCode": {
-        "fit_reject": 9,
+        "fit_reject": 0,
         "below_floor": 0,
-        "too_old": 217,
-        "closed": 3,
+        "too_old": 0,
+        "closed": 0,
         "duplicate": 0,
         "cap": 0,
         "other": 0
       },
-      "networkRequests": 2,
-      "downloaded": 2,
+      "networkRequests": 0,
+      "downloaded": 0,
       "cached": 0,
       "errors": [],
       "priorDraftedDuplicates": 0,
@@ -1974,31 +1985,29 @@
         "daily": 2,
         "weekly": 8
       },
-      "seen": 11,
-      "rawItems": 11,
+      "seen": 0,
+      "rawItems": 0,
       "duplicatesWithinSource": 0,
       "newJobs": 0,
       "ledgerDuplicates": 0,
       "dedupeReasons": {},
       "staleRefused": 0,
-      "rechecked": 11,
+      "rechecked": 0,
       "eligible": 0,
       "drafts": 0,
-      "refused": 11,
-      "refusalReasons": {
-        "older_than_36_hours": 11
-      },
+      "refused": 0,
+      "refusalReasons": {},
       "refusedByCode": {
         "fit_reject": 0,
         "below_floor": 0,
-        "too_old": 11,
+        "too_old": 0,
         "closed": 0,
         "duplicate": 0,
         "cap": 0,
         "other": 0
       },
-      "networkRequests": 1,
-      "downloaded": 1,
+      "networkRequests": 0,
+      "downloaded": 0,
       "cached": 0,
       "errors": [],
       "priorDraftedDuplicates": 0,
@@ -2029,38 +2038,29 @@
         "daily": 2,
         "weekly": 8
       },
-      "seen": 100,
-      "rawItems": 100,
+      "seen": 0,
+      "rawItems": 0,
       "duplicatesWithinSource": 0,
-      "newJobs": 99,
-      "ledgerDuplicates": 1,
-      "dedupeReasons": {
-        "content_hash_already_seen": 1
-      },
+      "newJobs": 0,
+      "ledgerDuplicates": 0,
+      "dedupeReasons": {},
       "staleRefused": 0,
       "rechecked": 0,
       "eligible": 0,
       "drafts": 0,
-      "refused": 100,
-      "refusalReasons": {
-        "employment role is outside our fixed-scope service model": 97,
-        "low fit score (below 65)": 57,
-        "outside our delivery ability: no real service match": 42,
-        "AWS/Docker infrastructure work is outside our proof list": 12,
-        "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 2,
-        "content_hash_already_seen": 1
-      },
+      "refused": 0,
+      "refusalReasons": {},
       "refusedByCode": {
-        "fit_reject": 99,
+        "fit_reject": 0,
         "below_floor": 0,
         "too_old": 0,
         "closed": 0,
-        "duplicate": 1,
+        "duplicate": 0,
         "cap": 0,
         "other": 0
       },
-      "networkRequests": 1,
-      "downloaded": 1,
+      "networkRequests": 0,
+      "downloaded": 0,
       "cached": 0,
       "errors": [],
       "priorDraftedDuplicates": 0,
@@ -2074,7 +2074,7 @@
       "runs": 2,
       "consecutiveEmptyRuns": 2,
       "lastError": null,
-      "fresh": 99
+      "fresh": 0
     },
     {
       "id": "remoteok",
@@ -2091,41 +2091,29 @@
         "daily": 2,
         "weekly": 8
       },
-      "seen": 100,
-      "rawItems": 100,
+      "seen": 0,
+      "rawItems": 0,
       "duplicatesWithinSource": 0,
-      "newJobs": 5,
-      "ledgerDuplicates": 3,
-      "dedupeReasons": {
-        "title_already_seen": 2,
-        "content_hash_already_seen": 1
-      },
+      "newJobs": 0,
+      "ledgerDuplicates": 0,
+      "dedupeReasons": {},
       "staleRefused": 0,
-      "rechecked": 92,
+      "rechecked": 0,
       "eligible": 0,
       "drafts": 0,
-      "refused": 100,
-      "refusalReasons": {
-        "older_than_36_hours": 73,
-        "low fit score (below 65)": 19,
-        "employment role is outside our fixed-scope service model": 10,
-        "outside our delivery ability: no real service match": 5,
-        "AWS/Docker infrastructure work is outside our proof list": 3,
-        "title_already_seen": 2,
-        "content_hash_already_seen": 1,
-        "creative scripted video or motion-graphics work is outside our pipeline": 1
-      },
+      "refused": 0,
+      "refusalReasons": {},
       "refusedByCode": {
-        "fit_reject": 24,
+        "fit_reject": 0,
         "below_floor": 0,
-        "too_old": 73,
+        "too_old": 0,
         "closed": 0,
-        "duplicate": 3,
+        "duplicate": 0,
         "cap": 0,
         "other": 0
       },
-      "networkRequests": 1,
-      "downloaded": 1,
+      "networkRequests": 0,
+      "downloaded": 0,
       "cached": 0,
       "errors": [],
       "priorDraftedDuplicates": 0,
@@ -2139,7 +2127,7 @@
       "runs": 2,
       "consecutiveEmptyRuns": 2,
       "lastError": null,
-      "fresh": 5
+      "fresh": 0
     },
     {
       "id": "himalayas",
@@ -2156,26 +2144,20 @@
         "daily": 2,
         "weekly": 8
       },
-      "seen": 20,
-      "rawItems": 20,
+      "seen": 0,
+      "rawItems": 0,
       "duplicatesWithinSource": 0,
-      "newJobs": 20,
+      "newJobs": 0,
       "ledgerDuplicates": 0,
       "dedupeReasons": {},
       "staleRefused": 0,
       "rechecked": 0,
       "eligible": 0,
       "drafts": 0,
-      "refused": 20,
-      "refusalReasons": {
-        "low fit score (below 65)": 15,
-        "employment role is outside our fixed-scope service model": 10,
-        "AWS/Docker infrastructure work is outside our proof list": 3,
-        "outside our delivery ability: no real service match": 2,
-        "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 1
-      },
+      "refused": 0,
+      "refusalReasons": {},
       "refusedByCode": {
-        "fit_reject": 20,
+        "fit_reject": 0,
         "below_floor": 0,
         "too_old": 0,
         "closed": 0,
@@ -2183,8 +2165,8 @@
         "cap": 0,
         "other": 0
       },
-      "networkRequests": 1,
-      "downloaded": 1,
+      "networkRequests": 0,
+      "downloaded": 0,
       "cached": 0,
       "errors": [],
       "priorDraftedDuplicates": 0,
@@ -2198,7 +2180,7 @@
       "runs": 2,
       "consecutiveEmptyRuns": 2,
       "lastError": null,
-      "fresh": 20
+      "fresh": 0
     },
     {
       "id": "workingnomads",
@@ -2215,40 +2197,29 @@
         "daily": 2,
         "weekly": 8
       },
-      "seen": 40,
-      "rawItems": 40,
+      "seen": 0,
+      "rawItems": 0,
       "duplicatesWithinSource": 0,
       "newJobs": 0,
-      "ledgerDuplicates": 2,
-      "dedupeReasons": {
-        "content_hash_already_seen": 1,
-        "title_already_seen": 1
-      },
+      "ledgerDuplicates": 0,
+      "dedupeReasons": {},
       "staleRefused": 0,
-      "rechecked": 38,
+      "rechecked": 0,
       "eligible": 0,
       "drafts": 0,
-      "refused": 40,
-      "refusalReasons": {
-        "older_than_36_hours": 36,
-        "AWS/Docker infrastructure work is outside our proof list": 2,
-        "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 2,
-        "low fit score (below 65)": 2,
-        "content_hash_already_seen": 1,
-        "employment role is outside our fixed-scope service model": 1,
-        "title_already_seen": 1
-      },
+      "refused": 0,
+      "refusalReasons": {},
       "refusedByCode": {
-        "fit_reject": 2,
+        "fit_reject": 0,
         "below_floor": 0,
-        "too_old": 36,
+        "too_old": 0,
         "closed": 0,
-        "duplicate": 2,
+        "duplicate": 0,
         "cap": 0,
         "other": 0
       },
-      "networkRequests": 1,
-      "downloaded": 1,
+      "networkRequests": 0,
+      "downloaded": 0,
       "cached": 0,
       "errors": [],
       "priorDraftedDuplicates": 0,
@@ -2279,39 +2250,29 @@
         "daily": 1,
         "weekly": 4
       },
-      "seen": 99,
-      "rawItems": 100,
-      "duplicatesWithinSource": 1,
-      "newJobs": 9,
-      "ledgerDuplicates": 2,
-      "dedupeReasons": {
-        "title_already_seen": 2
-      },
-      "staleRefused": 18,
-      "rechecked": 70,
+      "seen": 0,
+      "rawItems": 0,
+      "duplicatesWithinSource": 0,
+      "newJobs": 0,
+      "ledgerDuplicates": 0,
+      "dedupeReasons": {},
+      "staleRefused": 0,
+      "rechecked": 0,
       "eligible": 0,
       "drafts": 0,
-      "refused": 99,
-      "refusalReasons": {
-        "older_than_36_hours": 71,
-        "older_than_30_days": 18,
-        "low fit score (below 65)": 7,
-        "employment role is outside our fixed-scope service model": 3,
-        "title_already_seen": 2,
-        "AWS/Docker infrastructure work is outside our proof list": 1,
-        "off-platform payment, fake reviews or bypass request": 1
-      },
+      "refused": 0,
+      "refusalReasons": {},
       "refusedByCode": {
-        "fit_reject": 8,
+        "fit_reject": 0,
         "below_floor": 0,
-        "too_old": 89,
+        "too_old": 0,
         "closed": 0,
-        "duplicate": 2,
+        "duplicate": 0,
         "cap": 0,
         "other": 0
       },
-      "networkRequests": 1,
-      "downloaded": 1,
+      "networkRequests": 0,
+      "downloaded": 0,
       "cached": 0,
       "errors": [],
       "priorDraftedDuplicates": 0,
@@ -2325,7 +2286,7 @@
       "runs": 2,
       "consecutiveEmptyRuns": 2,
       "lastError": null,
-      "fresh": 9
+      "fresh": 0
     },
     {
       "id": "berlinstartupjobs",
@@ -2342,33 +2303,29 @@
         "daily": 1,
         "weekly": 4
       },
-      "seen": 12,
-      "rawItems": 12,
+      "seen": 0,
+      "rawItems": 0,
       "duplicatesWithinSource": 0,
       "newJobs": 0,
       "ledgerDuplicates": 0,
       "dedupeReasons": {},
-      "staleRefused": 2,
-      "rechecked": 10,
+      "staleRefused": 0,
+      "rechecked": 0,
       "eligible": 0,
       "drafts": 0,
-      "refused": 12,
-      "refusalReasons": {
-        "older_than_36_hours": 9,
-        "older_than_30_days": 2,
-        "outside our delivery ability: no real service match": 1
-      },
+      "refused": 0,
+      "refusalReasons": {},
       "refusedByCode": {
-        "fit_reject": 1,
+        "fit_reject": 0,
         "below_floor": 0,
-        "too_old": 11,
+        "too_old": 0,
         "closed": 0,
         "duplicate": 0,
         "cap": 0,
         "other": 0
       },
-      "networkRequests": 1,
-      "downloaded": 1,
+      "networkRequests": 0,
+      "downloaded": 0,
       "cached": 0,
       "errors": [],
       "priorDraftedDuplicates": 0,
@@ -2440,9 +2397,9 @@
       "dropped": false,
       "droppedAt": null,
       "dropReason": null,
-      "lastFetchAt": "2026-12-16T07:11:25.029Z",
-      "lastJobAt": "2026-12-16T07:11:25.029Z",
-      "runs": 1,
+      "lastFetchAt": "2026-12-16T07:19:18.093Z",
+      "lastJobAt": "2026-12-16T07:19:18.093Z",
+      "runs": 2,
       "consecutiveEmptyRuns": 0,
       "lastError": null,
       "fresh": 50
@@ -2506,9 +2463,9 @@
       "dropped": false,
       "droppedAt": null,
       "dropReason": null,
-      "lastFetchAt": "2026-12-16T07:11:25.029Z",
-      "lastJobAt": "2026-12-16T07:11:25.029Z",
-      "runs": 1,
+      "lastFetchAt": "2026-12-16T07:19:18.093Z",
+      "lastJobAt": "2026-12-16T07:19:18.093Z",
+      "runs": 2,
       "consecutiveEmptyRuns": 0,
       "lastError": null,
       "fresh": 57
@@ -2556,15 +2513,15 @@
       "cached": 0,
       "errors": [],
       "priorDraftedDuplicates": 0,
-      "status": "active",
+      "status": "dropped",
       "dead": false,
-      "dropped": false,
-      "droppedAt": null,
-      "dropReason": null,
-      "lastFetchAt": "2026-12-16T07:11:25.029Z",
-      "lastJobAt": "2026-12-16T07:11:25.029Z",
-      "runs": 1,
-      "consecutiveEmptyRuns": 1,
+      "dropped": true,
+      "droppedAt": "2026-12-16T07:19:18.093Z",
+      "dropReason": "2 runs with no usable job (2 runs checked)",
+      "lastFetchAt": "2026-12-16T07:19:18.093Z",
+      "lastJobAt": "2026-12-16T07:19:18.093Z",
+      "runs": 2,
+      "consecutiveEmptyRuns": 2,
       "lastError": null,
       "fresh": 0
     }
