@@ -1,6 +1,6 @@
 # Freelance agent architecture (Stage 1)
 
-Date: 2026-12-16. Scope: research and architecture only. No profile edited, no message or proposal sent, no spend. All platform terms checked on 2026-12-16; policies change, so re-check before enabling a channel.
+Date: 2026-12-16. Scope: research and architecture only. No profile edited, no message or proposal sent, no spend. All platform terms checked on 2026-12-16; policies change, so re-check before enabling a channel. Sources are listed without the https:// prefix; prepend it.
 
 Goal: a 24/7 freelance service business for CodeRed Engine until about EUR 1,000/day net, with human-quality writing, a real service inventory, and strict platform safety. "Fully automatic" means unattended on official API/MCP paths that allow it. Where terms require a human confirmation or manual submission, the agent prepares and queues the work and never bypasses that gate.
 
@@ -43,7 +43,7 @@ Prices are list prices in EUR/USD at 1:1 before platform fees. Keep net at least
 | GitHub Actions automation | 1-3 workflows; dry-run logs; rollback notes; README and secret list. | YAML + Node scripts, local test, workflow_dispatch test in client repo; client owns secrets; no external uptime guarantee. | 1-3 days | EUR 249 / $249 |
 | Node.js script/CLI | Tested script or CLI, tests, README, sample run. | Node 20 + `node --test`; repo scripts/tests prove skill. One bounded scope; maintenance is separate. | 1-2 days | EUR 149 / $149 (multi-step 299+) |
 | Sheets / Apps Script repair | Working copy; trigger setup note; test run; short what-broke note. | Read log, check installable triggers, run failing function on a copy. No public client sheet sample yet: say so. Never change Google account settings. | 1-2 days | EUR 149 / $149 |
-| Apify public-data collection | Actor/config + CSV/JSON dataset + run report; up to 1,000 records or agreed scope. | Node/TS Actor, public pages only; no login/CAPTCHA bypass; respect site terms, robots and privacy law. Proof: 10 public Actors live, 16 built. | 2-4 days | EUR 199 / $119? -> $199 |
+| Apify public-data collection | Actor/config + CSV/JSON dataset + run report; up to 1,000 records or agreed scope. | Node/TS Actor, public pages only; no login/CAPTCHA bypass; respect site terms, robots and privacy law. Proof: 10 public Actors live, 16 built. | 2-4 days | EUR 199 / $199 |
 | Video editing pipeline | 1080p long cut + 9:16 short; real cuts, light grade, thumbnail, edit list/credits. | ffmpeg + repo `stream/` pipeline; checked outputs in repo. Client must own/licence footage; no advanced VFX/motion design. | 2-3 days | EUR 149 short; EUR 349 long+short |
 | Technical writing EN/DE | Researched article/docs in Markdown/HTML, sources, metadata, one revision. | Natural human first-person voice; fact-checked; AI assistance disclosed where required. Live bilingual blog + dev.to proof. No academic/legal/financial advice. | 2-4 days | EUR 149 per <=1,200 words; EUR 0.12/word after |
 | Cloudflare Worker / API | Worker, tests, endpoint docs, OpenAPI 3.1 if API, deploy guide. | Free Cloudflare tier; client account/token for deployment; own audit API/OpenAPI proof. No uptime SLA. | 3-5 days | EUR 299 / $299 |
