@@ -29,6 +29,7 @@ import { appendReceipt, titleProblem } from "./receipt.mjs";
 import { printReport, writeReport } from "./report.mjs";
 import { checkEpisode, gateLine } from "./rules.mjs";
 import { IMAGE_EXT, latestEpisode, mp4Duration, pickVideos, readSeo, sha256, walk } from "./episode.mjs";
+import { ensureEpisodeMedia } from "../stream/fetch-media.mjs";
 import { alreadyPublished, appendCreatedRecord, sanitizeLedger } from "./ledger-guard.mjs";
 import { berlinTime, chooseDailymotionVideo, dailymotionUploadState } from "./auto-policy.mjs";
 import { buildPlatformMetadata, validateAllPlatformMeta } from "./platform-meta.mjs";
@@ -291,6 +292,12 @@ async function main() {
   }
 
   const episodeId = basename(dir);
+  // mp4 files live in GitHub Releases; fetch any that are not in this checkout.
+  const media = await ensureEpisodeMedia(dir, { root: ROOT, log: (line) => console.log(line) });
+  if (!media.ok) {
+    console.error(`EPISODE_MEDIA_MISSING ${episodeId}: ${media.failed.map((f) => `${f.path} (${f.error})`).join("; ")}. Nothing was uploaded.`);
+    process.exit(2);
+  }
   const files = await walk(dir);
   const { short, long } = await pickVideos(files);
   if (!short) {

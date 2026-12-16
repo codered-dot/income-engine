@@ -48,6 +48,10 @@ node stream/guard.mjs --episode stream/episodes/<slug>
 
 # 5. The web-ready copies: Short under 20 MB, Long in parts under 24 MB, index.
 node stream/web.mjs --episode stream/episodes/<slug>
+
+# 6. Media: mp4 files live in GitHub Releases, not git.
+node stream/fetch-media.mjs <slug>         # download this episode's mp4s
+node stream/release-media.mjs --episode stream/episodes/<slug>   # upload new masters
 ```
 
 ffmpeg and ffprobe come from the environment, as in `formats/`: `FFMPEG`,
@@ -60,7 +64,7 @@ ffmpeg and ffprobe come from the environment, as in `formats/`: `FFMPEG`,
 | `stream/trends/<day>.json` | The trend evidence: the top ten games, viewers, Steam rank and jump, the URL of each reader, the time it was read. |
 | `stream/pools/<day>-<game>.json` | The clips: page, creator, view count, post time, licence note, sha256, the ledger gate. |
 | `stream/skips.json` | Every game that was not queued, with the reason. |
-| `stream/episodes/<slug>/` | `record.json`, `cut-short.json`, `cut-long.json`, `credits.txt`, `seo.json`, `thumb-1280x720.jpg`, `<slug>-short.mp4`, `<slug>-long.mp4`, `verify.json`, `report.json`. |
+| `stream/episodes/<slug>/` | `record.json`, `cut-short.json`, `cut-long.json`, `credits.txt`, `seo.json`, `thumb-1280x720.jpg`, `verify.json`, `report.json`. The mp4 masters and `web/` copies are not in git: they are assets in the GitHub Release tagged `media/<slug>`, listed in `stream/episodes/manifest.json`. Run `node stream/fetch-media.mjs <slug>` to download them. |
 
 ## What each clip gets
 

@@ -18,6 +18,7 @@ import { basename, dirname, join } from "node:path";
 import { alreadyPublished } from "./ledger-guard.mjs";
 import { dueBroadcastFilter, episodeHasActionableWork, latestReportRows, retryDecision, retryKey, skipListForEpisode } from "./auto-policy.mjs";
 import { mp4Duration, pickVideos, readSeo, sha256, walk } from "./episode.mjs";
+import { ensureEpisodeMedia } from "../stream/fetch-media.mjs";
 import { checkEpisode } from "./rules.mjs";
 import { queueKey, readUploadQueue, syncQueueFromLedger } from "./upload-queue.mjs";
 
@@ -236,6 +237,12 @@ export async function selectEpisode({
     if (cache.has(slug)) return cache.get(slug);
     const folder = dir || join(root, "stream/episodes", slug);
     if (!folder || !existsSync(folder)) {
+      cache.set(slug, null);
+      return null;
+    }
+    const media = await ensureEpisodeMedia(folder, { root, log: (line) => log(line) });
+    if (!media.ok) {
+      log(`MEDIA_UNAVAILABLE ${slug}: ${media.failed.map((f) => `${f.path} (${f.error})`).join("; ")}`);
       cache.set(slug, null);
       return null;
     }

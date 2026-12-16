@@ -24,6 +24,8 @@ import { ORDER } from "./browser/index.mjs";
 import { pickVideos, walk } from "./episode.mjs";
 import { recordRefused, selectEpisode } from "./episode-select.mjs";
 import { buildPoolFromQueue } from "./pool.mjs";
+import { loadManifest } from "../stream/fetch-media.mjs";
+import { publishEpisodeMedia } from "../stream/release-media.mjs";
 import { processDueThumbnails, readUploadQueue } from "./upload-queue.mjs";
 import { checkEpisodeGate, logEpisodeRefusal, resolveEpisodeWindow, ONE_EPISODE_PER_24H } from "./episode-window.mjs";
 import {
@@ -129,9 +131,12 @@ async function findRenderPool() {
       game: pool.game.name,
     });
   }
+  const manifest = await loadManifest(ROOT);
   for (const pool of orderPoolsByQueue(pools, queue)) {
     const dirForEpisode = join(ROOT, "stream/episodes", pool.slug);
     if (existsSync(dirForEpisode)) {
+      // A folder with its media in GitHub Releases is already rendered.
+      if (manifest?.episodes?.[pool.slug]) continue;
       const { short, long } = await pickVideos(await walk(dirForEpisode));
       if (short && long) continue;
     }
@@ -222,6 +227,23 @@ async function renderNext() {
       pool: pool.poolPath,
       trend: pool.trendPath,
       nextAction: "read the render log and loop/render-state.json; do not publish this folder",
+    };
+  }
+  // New masters go to GitHub Releases, never git history. The manifest is
+  // updated here and committed by auto.yml with the other loop state.
+  try {
+    const media = await publishEpisodeMedia(join(ROOT, "stream/episodes", pool.slug), { root: ROOT, log: (line) => console.log(line) });
+    if (!media.ok) throw new Error(`${media.reason}${media.problems ? `: ${media.problems.join("; ")}` : ""}`);
+  } catch (err) {
+    const detail = String(err?.message || err).slice(0, 500);
+    await writeRenderState({ ok: false, reason: "MEDIA_UPLOAD_FAILED", detail, pool: pool.poolPath, trend: pool.trendPath, episode: pool.slug });
+    return {
+      ok: false,
+      reason: "MEDIA_UPLOAD_FAILED",
+      detail,
+      pool: pool.poolPath,
+      trend: pool.trendPath,
+      nextAction: "the rendered media is on the runner only; fix GITHUB_TOKEN/release access and rerun before it is lost",
     };
   }
   return { ok: true, episode: pool.slug, pool: pool.poolPath, trend: pool.trendPath, pool_build: build ? { attempts: build.attempts, blocked: build.blocked } : null };

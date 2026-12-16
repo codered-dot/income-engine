@@ -89,6 +89,35 @@ npm run smoke       # 30 URLs against a running server
 `npm run fulfil` also needs `GMAIL_USER` and `GMAIL_APP_PASSWORD`, and it sends
 mail, so only run it where that is intended.
 
+## Clone and media (important for chats)
+
+Episode mp4 files (masters and web copies) are **not tracked in git**. They are
+stored as assets in GitHub Releases, one release per episode with tag
+`media/<episode-id>`. `stream/episodes/manifest.json` lists the release tag, asset
+names, sizes and sha256 for every episode.
+
+Old history still holds the mp4 blobs, so a full clone is about 3 GB. Always
+clone shallow:
+
+```bash
+git clone --depth 1 https://github.com/codered-dot/income-engine.git
+# even smaller, no old blobs and no episode mp4 files at all:
+git clone --depth 1 --filter=blob:none --sparse https://github.com/codered-dot/income-engine.git
+```
+
+Fetch an episode's mp4 files only when you need them:
+
+```bash
+node stream/fetch-media.mjs <episode-id>          # into stream/episodes/<episode-id>/
+node stream/fetch-media.mjs --all --json          # every episode in the manifest
+```
+
+The publisher (`loop/broadcast.mjs`, `loop/auto.mjs`, `loop/episode.mjs`,
+`loop/episode-select.mjs`) calls the same fetch function when a local mp4 is
+missing. New masters must never be committed to git: the automatic loop uploads
+them with `stream/release-media.mjs` before it publishes, and
+`stream/episodes/**/*.mp4` is in `.gitignore`.
+
 ## Free tools and the index
 
 The tools section carries the checkers, the generators and the guides. The

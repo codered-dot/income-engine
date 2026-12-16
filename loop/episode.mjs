@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { readFile, readdir } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
+import { ensureEpisodeMedia } from "../stream/fetch-media.mjs";
 
 const VIDEO_EXT = new Set([".mp4", ".mov", ".m4v"]);
 export const IMAGE_EXT = new Set([".jpg", ".jpeg", ".png", ".webp"]);
@@ -102,6 +103,8 @@ export async function latestEpisode(root, ledger, platforms) {
     .reverse();
   for (const name of names) {
     const full = join(dir, name);
+    const media = await ensureEpisodeMedia(full, { root });
+    if (!media.ok) continue;
     const { short, long } = await pickVideos(await walk(full));
     if (!short) continue;
     const hashes = [];

@@ -25,3 +25,7 @@ loop/auto.lock
 # Stage 4 autopilot: raw response cache is runtime state. The JSONL ledger is
 # committed by freelance-inbox.yml so it survives between runs.
 freelance/agent/state/live/cache/
+
+# Episode mp4 files (masters and web copies) live in GitHub Releases, not git.
+# See stream/episodes/manifest.json and stream/fetch-media.mjs.
+stream/episodes/**/*.mp4
