@@ -25,7 +25,7 @@ jobs:
           tar -xzf /tmp/stage10.tgz -C .
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add data/proposals/today.json freelance
+          git add data/proposals/today.json freelance migrate/lib/inbox.mjs
           git status --short
           if git diff --cached --quiet; then echo "no changes"; exit 1; fi
           git commit -m "freelance: stage 10 manual-safe channels and per-platform send funnel"
