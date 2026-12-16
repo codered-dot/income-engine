@@ -21,6 +21,7 @@ on:
       - "test/**"
       - "public/data/**"
       - "public/reports/**"
+      - "data/proposals/**"
       - "public/blog/**"
       - "blog/**"
       - "package.json"
@@ -91,7 +92,7 @@ jobs:
       # they fail for reasons that have nothing to do with the site, and the
       # site must keep deploying every day regardless.
       - name: Test the output shapes
-        run: node --test test/site.test.mjs
+        run: node --test test/site.test.mjs test/inbox.test.mjs
 
       - name: Serve locally and smoke test the build
         run: |

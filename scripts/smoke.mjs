@@ -51,6 +51,9 @@ const PAGE = [
   ["/data/counters/latest.json", "\"version\""],
   ["/data/inventory.json", "\"sections\""],
   ["/data/check/index.json", "\"results\""],
+  ["/inbox/", "DRAFT — YOU SEND IT"],
+  ["/inbox/", "Copy proposal"],
+  ["/data/proposals/today.json", "\"drafts\""],
 ];
 
 const STUBS = [
