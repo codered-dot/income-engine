@@ -11,6 +11,8 @@ const POSTS = join(ROOT, "traffic/posts");
 const POSTS_READY = [
   "2026-12-16-ai-crawlers-40-sites",
   "2026-12-16-llms-robots-exact-lines",
+  "2026-12-16-from-84-to-95-same-site",
+  "2026-12-16-github-release-hit-counter",
 ];
 
 function readRecord(slug) {
@@ -112,6 +114,53 @@ describe("traffic post records", () => {
     assert.ok(article2.includes("8 HTTP requests"));
   });
 
+  test("article 3 numbers match the two stored Netlify audit runs", () => {
+    const a = JSON.parse(readFileSync(join(ROOT, "blog/report/sample/netlify.com-2026-12-12.json"), "utf8"));
+    const b = JSON.parse(readFileSync(join(ROOT, "report/sample/netlify.com-2026-12-14.json"), "utf8"));
+    const article = readFileSync(join(POSTS, "2026-12-16-from-84-to-95-same-site", "article.md"), "utf8");
+    assert.equal(a.score, 84);
+    assert.equal(a.grade, "B");
+    assert.equal(a.checked_at, "2026-12-12T10:17:04.523Z");
+    assert.equal(b.score, 95);
+    assert.equal(b.grade, "A");
+    assert.equal(b.fetchedAt, "2026-12-14T10:07:24.120Z");
+    assert.equal(a.stats.htmlBytes, 197936);
+    assert.equal(b.stats.htmlBytes, 197936);
+    assert.equal(a.stats.ttfbMs, 195);
+    assert.equal(b.stats.ttfbMs, 22);
+    assert.equal(a.stats.totalMs, 1438);
+    assert.equal(b.stats.totalMs, 301);
+    assert.equal(a.stats.requests, 8);
+    assert.equal(b.stats.requests, 11);
+    for (const value of ["84", "B", "95", "A", "+11", "2026-12-12T10:17:04.523Z", "2026-12-14T10:07:24.120Z", "197,936", "195 ms", "22 ms", "1438 ms", "301 ms", "1 child sitemaps", "missing FAQPage", "2 of 6 present"]) {
+      assert.ok(article.includes(value), `article 3 includes ${value}`);
+    }
+    const moved = { sitemap: [0, 6], "machine-interfaces": [1, 5], "performance-safety": [4.5, 5.5] };
+    for (const [id, [x, y]] of Object.entries(moved)) {
+      assert.equal(a.checks.find((c) => c.id === id).score, x);
+      assert.equal(b.checks.find((c) => c.id === id).score, y);
+    }
+    assert.equal(b.fixes.reduce((sum, f) => sum + f.points, 0), 5.5);
+    assert.equal(b.fixes.length, 4);
+  });
+
+  test("article 4 numbers match the frozen hit-counter snapshot and beacon files", () => {
+    const snap = JSON.parse(readFileSync(join(ROOT, "traffic/hits/2026-12-16T14-37-13Z.json"), "utf8"));
+    const article = readFileSync(join(POSTS, "2026-12-16-github-release-hit-counter", "article.md"), "utf8");
+    assert.equal(snap.generatedAt, "2026-12-16T14:37:13.559Z");
+    assert.equal(snap.total, 85);
+    assert.deepEqual(snap.counts, { hire: 82, "hire-de": 0, start: 1, "start-de": 0, check: 1, "ai-readiness-check": 1 });
+    for (const value of ["2026-12-16T14:37:13.559Z", "85", "82", "252 bytes", "42 bytes"]) {
+      assert.ok(article.includes(value), `article 4 includes ${value}`);
+    }
+    for (const key of Object.keys(snap.counts)) {
+      assert.equal(article.includes(`| \`${key}.gif\` | ${snap.counts[key]} |`), true, `article 4 has the ${key} row`);
+    }
+    for (const name of ["hire", "hire-de", "start", "start-de", "check", "ai-readiness-check"]) {
+      assert.equal(readFileSync(join(ROOT, `traffic/beacons/${name}.gif`)).length, 42);
+    }
+  });
+
   test("drafts exist and name a stored data source", () => {
     const drafts = [
       "2026-12-16-from-84-to-95-same-site.md",
@@ -127,7 +176,9 @@ describe("traffic post records", () => {
     }
   });
 
-  test("RELEASE slugs parse and do not repeat", () => {
+  test("RELEASE slugs parse, do not repeat and include all four posts", () => {
     assert.deepEqual(slugsFromRelease("# comment\nfoo\nfoo\n\nbar\n"), ["foo", "bar"]);
+    const release = readFileSync(join(POSTS, "RELEASE"), "utf8");
+    assert.deepEqual(slugsFromRelease(release), POSTS_READY);
   });
 });
