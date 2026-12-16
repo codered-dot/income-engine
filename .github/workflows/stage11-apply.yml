@@ -10,18 +10,86 @@ jobs:
   apply:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Decode and apply Stage 11 files
+      - name: Apply Stage 11 files through GitHub API
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          cat .stage11-p0.b64 .stage11-p1.b64 .stage11-p2.b64 .stage11-p3.b64 .stage11-p4.b64 .stage11-p5.b64 .stage11-p6.b64 .stage11-p7.b64 | base64 -d > /tmp/stage11-files.tgz
-          echo "681712ab16f6ee7af461120122620bc8e644c58d0319f526035af2bf545f040d  /tmp/stage11-files.tgz" | sha256sum -c -
-          tar -xzf /tmp/stage11-files.tgz
-          rm -f .stage11-p*.b64
-          git config user.name "codered-engine"
-          git config user.email "codered-engine@users.noreply.github.com"
-          git add -A
-          git status --short
-          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
-          git commit -m "Stage 11: record honest freelancermap refusal, add EUR299 Middle delivery kit and D05 auto-reply"
-          git push origin HEAD:main
+          python3 - <<'PY'
+          import base64, hashlib, io, json, os, tarfile, urllib.request
+
+          repo = "codered-dot/income-engine"
+          api = "https://api.github.com/repos/" + repo
+          token = os.environ["GH_TOKEN"]
+          sha = os.environ["GITHUB_SHA"]
+          headers = {
+              "Authorization": "Bearer " + token,
+              "Accept": "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+          }
+
+          def request(method, path, data=None):
+              h = dict(headers)
+              body = None if data is None else json.dumps(data).encode()
+              if body is not None:
+                  h["Content-Type"] = "application/json"
+              req = urllib.request.Request(api + path, data=body, headers=h, method=method)
+              with urllib.request.urlopen(req) as response:
+                  raw = response.read()
+              return json.loads(raw) if raw else None
+
+          parts = []
+          for i in range(8):
+              content = request("GET", f"/contents/.stage11-p{i}.b64?ref={sha}")
+              parts.append(base64.b64decode(content["content"]))
+          tgz = base64.b64decode(b"".join(parts))
+          digest = hashlib.sha256(tgz).hexdigest()
+          assert digest == "681712ab16f6ee7af461120122620bc8e644c58d0319f526035af2bf545f040d", digest
+
+          main = request("GET", "/git/ref/heads/main")
+          head = main["object"]["sha"]
+          base = request("GET", "/git/commits/" + head)
+          base_tree = base["tree"]["sha"]
+          tree_entries = []
+          with tarfile.open(fileobj=io.BytesIO(tgz), mode="r:gz") as tf:
+              for member in tf.getmembers():
+                  if not member.isfile():
+                      continue
+                  data = tf.extractfile(member).read()
+                  blob = request("POST", "/git/blobs", {
+                      "content": base64.b64encode(data).decode(),
+                      "encoding": "base64",
+                  })
+                  tree_entries.append({
+                      "path": member.name,
+                      "mode": "100644",
+                      "type": "blob",
+                      "sha": blob["sha"],
+                  })
+          for i in range(8):
+              tree_entries.append({
+                  "path": f".stage11-p{i}.b64",
+                  "mode": "100644",
+                  "type": "blob",
+                  "sha": None,
+              })
+          tree_entries.append({
+              "path": ".github/workflows/stage11-apply.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": None,
+          })
+          tree = request("POST", "/git/trees", {"base_tree": base_tree, "tree": tree_entries})
+          author = {
+              "name": "codered-engine",
+              "email": "codered-engine@users.noreply.github.com",
+          }
+          commit = request("POST", "/git/commits", {
+              "message": "Stage 11: record honest freelancermap refusal, add EUR299 Middle delivery kit and D05 auto-reply",
+              "tree": tree["sha"],
+              "parents": [head],
+              "author": author,
+              "committer": author,
+          })
+          request("PATCH", "/git/refs/heads/main", {"sha": commit["sha"], "force": False})
+          print("created", commit["sha"])
+          PY
