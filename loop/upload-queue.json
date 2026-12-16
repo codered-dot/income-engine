@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-16T04:20:39.255Z",
+  "updated_at": "2026-12-16T08:59:08.490Z",
   "items": {
     "clip-2026-12-15-valorant|youtube|short": {
       "episode": "clip-2026-12-15-valorant",
@@ -171,12 +171,12 @@
       "scope": "video",
       "sha256": "502c55a41ff833077dbf3f8867791bf36a5624007df359fce0ecb6cf1d175ca6",
       "state": "withheld",
-      "reason": "DAILYMOTION_DAILY_UPLOAD_LIMIT",
-      "detail": "You have reached your upload file limit for the day clip-2026-12-15-league-of-legends-short Check your plan limits",
-      "attempts": 1,
-      "earliestAllowedUtc": "2026-12-17T01:18:03.185Z",
-      "earliestAllowedBerlin": "2026-12-17 02:18:03 CET",
-      "lastAttemptAt": "2026-12-16T00:06:13.031Z",
+      "reason": "RETRY_CAP",
+      "detail": "the partner area sent the page to https://www.dailymotion.com/dm/partner/sign-in?urlback=/partner/x6vvqeu/media/video; it said \"COMPANY SOLUTIONS CAREERS Home Manage Distribute Monetize Offers Log in Continue Or No Dailymotion account yet? Sign up COMPANY About Press News Our Story Dailymotion.com SOLUTIONS Advertisers Publish\"; See details link was not found or not clicked; network: POST https://oauth2.dailymotion.com/v2/token -> 400 body={\"error\":\"invalid_grant\",\"error_description\":\"The provided grant is invalid or expired.\",\"error_reason\":\"invalid_grant\"} ; POST https://www.google.com/ccm/collect?rcb=2&frm=0&apvc=1&ae=g&auid=461659417.1797411526&dt=Dailymotion%20Studio&en=page_view&dl=https%3A%2F%2Fwww.dailymotion.com%2Fdm%2Fpartner%2Fsign-in%3Furlback%3D%2Fpartner%2Fx6vvqeu%2Fmedia%2Fvideo&scrsrc= -> 200 ; POST https://www.google.com/rmkt/collect/17075499452/?random=1797411526093&cv=11&fst=1797411526093&fmt=8&bg=ffffff&guid=ON&async=1&en=gtag.config&gtm=45be6ce1v9220149563za20ozb831295831zd831295831xecxf1&gcd=13l3l3l3l1l1&dma=0&tag_exp=115938466~1 -> 200 ; POST https://www.google.com/ccm/collect?rcb=3&frm=0&apvc=0&auid=461659417.1797411526&dt=Dailymotion%20Studio&tid=AW-17075499452&en=page_view&dl=https%3A%2F%2Fwww.dailymotion.com%2Fdm%2Fpartner%2Fsign-in%3Furlback%3D%2Fpartner%2Fx6vvqeu%2Fmedia%2 -> 200 ; GET https://www.facebook.com/tr/?id=1688738021767438&ev=PageView&dl=https%3A%2F%2Fwww.dailymotion.com%2Fdm%2Fpartner%2Fsign-in%3Furlback%3D%2Fpartner%2Fx6vvqeu%2Fmedia%2Fvideo&rl=&if=false&ts=1797411526570&iw=false&sw=1440&sh=900&v=2.9.447&r=st -> 200 ; GET https://www.facebook.com/tr/?id=1688738021767438&ev=PageView&dl=https%3A%2F%2Fwww.dailymotion.com%2Fdm%2Fpartner%2Fsign-in%3Furlback%3D%2Fpartner%2Fx6vvqeu%2Fmedia%2Fvideo&rl=&if=false&ts=1797411526575&iw=false&sw=1440&sh=900&v=2.9.447&r=st -> 200; file clip-2026-12-15-valorant-short.mp4; 31964586 bytes (matches expected); 39.60 s; ftyp=isom; atoms=ftyp,moov,free,mdat; codecs=avc1,mp4a; evidence loop/shots/dailymotion-upload-details-1797411548412.json | network: POST https://oauth2.dailymotion.com/v2/token -> 400 body={\"error\":\"invalid_grant\",\"error_description\":\"The provided grant is invalid or expired.\",\"error_reason\":\"invalid_grant\"} ; POST https://www.google.com/ccm/collect?rcb=2&frm=0&apvc=1&ae=g&auid=461659417.1797411526&dt=Dailymotion%20Studio&en=page_view&dl=https%3A%2F%2Fwww.dailymotion.com%2Fdm%2Fpartner%2Fsign-in%3Furlback%3D%2Fpartner%2Fx6vvqeu%2Fmedia%2Fvideo&scrsrc= -> 200 ; POST https://www.google.com/rmkt/collect/17075499452/?random=1797411526093&cv=11&fst=1797411526093&fmt=8&bg=",
+      "attempts": 2,
+      "earliestAllowedUtc": null,
+      "earliestAllowedBerlin": null,
+      "lastAttemptAt": "2026-12-16T08:58:42.361Z",
       "uploadedAt": null,
       "id": null,
       "url": null,
@@ -184,12 +184,12 @@
       "thumbPath": null,
       "waitingFor": null,
       "waitingForVideo": false,
-      "needsHuman": false,
+      "needsHuman": true,
       "readBack": false,
       "verified": false,
       "claimId": null,
-      "nextAction": "retry at 06:52 UTC after the Dailymotion 24 h upload window; one file per day still applies",
-      "updatedAt": "2026-12-16T00:09:17.967Z"
+      "nextAction": "retry on the next run unless the two-run cap is reached",
+      "updatedAt": "2026-12-16T08:59:08.490Z"
     },
     "clip-2026-12-15-valorant|dailymotion|long": {
       "episode": "clip-2026-12-15-valorant",

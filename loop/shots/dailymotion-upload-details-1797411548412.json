@@ -1,0 +1,269 @@
+{
+  "at": "2026-12-16T08:59:08.412Z",
+  "label": "dailymotion-upload-details",
+  "url": "https://www.dailymotion.com/dm/partner/sign-in?urlback=/partner/x6vvqeu/media/video",
+  "title": "Dailymotion Studio",
+  "text": "COMPANY SOLUTIONS CAREERS Home Manage Distribute Monetize Offers Log in Continue Or No Dailymotion account yet? Sign up COMPANY About Press News Our Story Dailymotion.com SOLUTIONS Advertisers Publishers Developers Help center CAREERS Company culture Job Offers Blog Manage cookies Terms and conditions © 2026 Dailymotion",
+  "shot": "loop/shots/dailymotion-upload-details-2026-12-16T08-59-08-359Z.png",
+  "controls": {
+    "url": "https://www.dailymotion.com/dm/partner/sign-in?urlback=/partner/x6vvqeu/media/video",
+    "title": "Dailymotion Studio",
+    "fields": [
+      {
+        "tag": "input",
+        "type": "text",
+        "name": "username",
+        "id": "username",
+        "placeholder": "Email address",
+        "aria": "",
+        "label": "",
+        "accept": "",
+        "required": false,
+        "checked": false,
+        "disabled": false,
+        "visible": true
+      }
+    ],
+    "buttons": [
+      {
+        "text": "Continue",
+        "type": "submit",
+        "disabled": true,
+        "visible": true
+      },
+      {
+        "text": "",
+        "type": "button",
+        "disabled": false,
+        "visible": true
+      }
+    ],
+    "labels": [],
+    "dialogs": []
+  },
+  "banner": "",
+  "details": "",
+  "detailsClicked": false,
+  "fileFacts": {
+    "path": "/home/runner/work/income-engine/income-engine/stream/episodes/clip-2026-12-15-valorant/clip-2026-12-15-valorant-short.mp4",
+    "bytes": 31964586,
+    "expectedBytes": 31964586,
+    "seconds": 39.6,
+    "readable": true,
+    "ftyp": "isom",
+    "atoms": [
+      "ftyp",
+      "moov",
+      "free",
+      "mdat"
+    ],
+    "codecs": [
+      "avc1",
+      "mp4a"
+    ]
+  },
+  "network": {
+    "requests": [
+      {
+        "at": "2026-12-16T08:58:43.317Z",
+        "method": "POST",
+        "url": "https://oauth2.dailymotion.com/v2/token",
+        "resourceType": "fetch",
+        "status": 400,
+        "statusText": "",
+        "contentType": "application/json",
+        "body": "{\"error\":\"invalid_grant\",\"error_description\":\"The provided grant is invalid or expired.\",\"error_reason\":\"invalid_grant\"}",
+        "bodyTruncated": false,
+        "failure": null
+      },
+      {
+        "at": "2026-12-16T08:58:43.760Z",
+        "method": "POST",
+        "url": "https://oauth2.dailymotion.com/v2/token",
+        "resourceType": "fetch",
+        "status": 200,
+        "statusText": "",
+        "contentType": "application/json",
+        "body": "{\"access_token\":\"eyJhbGciOiJSUzI1NiIsImtpZCI6ImI5MWY5ZTVlLTlhMmYtNGIzYy04OWI3LTllNjhjNjZkMGM0MiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL29hdXRoMi5kYWlseW1vdGlvbi5jb20iLCJzdWIiOiJmMWEzNjJkMjg4YzFiOTgwOTljNyIsImNpZCI6ImYxYTM2MmQyODhjMWI5ODA5OWM3IiwiYXVkIjpbImYxYTM2MmQyODhjMWI5ODA5OWM3Il0sImlhdCI6MTc5NzQxMTUyMywiZXhwIjoxNzk3NDIyMzIzLCJhdHAiOiJicm93c2VyIiwic2NvcGUiOiJidW5kbGUudXNlciIsImp0aSI6IjMxNjc5ODY2LTVjYTktNDIxNi05YmZkLTU4YTcyNjE3NzQwZiIsInR5cCI6ImFjY2VzcyIsInZpZCI6Im51bGwiLCJhZGEiOiJ3d3cuZGFpbHltb3Rpb24uY29tIiwiYWRnIjp0cnVlLCJhaW4iOnRydWUsImNhZCI6MiwiY3hwIjoyLCJjYXUiOjJ9.Hm1lk0_Qh0VmRlSxx-aUZRrgP7HYGhAbjc6Tskp0HUMv2zXaEXlfZc_7mFrhpscK2JwFLnYTeaeW1tfWbhRsM5oZDvV6s2cSjaWztdXnbC6K4gPpddudqQvu9QX9TVZe30xUYelufcHl02gMz8d1rDWElmpnI8XEXrvsK5CbC6e6h8m-UxcMa74meKe78wBuZTXtzQFfg4fTT9uHDX6XnCATWiNn4klMDlOH344W56WfFu9UbUCgjVYvR_O5MPCFFrcPSwSfzg0Sb1TMFepMvUbGVIkHRdml60E8OVIMGklpEj50qV9Oeu3H68eRcFYMjNRL6rSRHnMkDWzJ57rWyg\",\"token_type\":\"Bearer\",\"expires_in\":10800,\"scope\":\"bundle.user\"}",
+        "bodyTruncated": false,
+        "failure": null
+      },
+      {
+        "at": "2026-12-16T08:58:43.941Z",
+        "method": "POST",
+        "url": "https://api.dailymotion.com/v1/graphql",
+        "resourceType": "fetch",
+        "status": 200,
+        "statusText": "",
+        "contentType": "application/json; charset=utf-8",
+        "body": "{\"data\":{\"behavior\":{\"matchedFeatures\":{\"edges\":[{\"node\":{\"id\":\"RmVhdHVyZU1hdGNoOmIyY19mb2xsb3dpbmdfZmVlZF93aXRoX2NvbnRlbnRfdG9vbA==\",\"name\":\"b2c_following_feed_with_content_tool\",\"__typename\":\"FeatureMatch\"},\"__typename\":\"FeatureMatchEdge\"},{\"node\":{\"id\":\"RmVhdHVyZU1hdGNoOmNvcHBhX2VuYWJsZWQ=\",\"name\":\"coppa_enabled\",\"__typename\":\"FeatureMatch\"},\"__typename\":\"FeatureMatchEdge\"},{\"node\":{\"id\":\"RmVhdHVyZU1hdGNoOmV2ZW50YnVzX2RtX2V2ZW50X25ldA==\",\"name\":\"eventbus_dm_event_net\",\"__typename\":\"FeatureMatch\"},\"__typename\":\"FeatureMatchEdge\"},{\"node\":{\"id\":\"RmVhdHVyZU1hdGNoOmdyYXZpdHlfcmVnaW9uX3NlcnZlcg==\",\"name\":\"gravity_region_server\",\"__typename\":\"FeatureMatch\"},\"__typename\":\"FeatureMatchEdge\"},{\"node\":{\"id\":\"RmVhdHVyZU1hdGNoOm5lb25fY3JpdGljYWxfY3Nz\",\"name\":\"neon_critical_css\",\"__typename\":\"FeatureMatch\"},\"__typename\":\"FeatureMatchEdge\"},{\"node\":{\"id\":\"RmVhdHVyZU1hdGNoOm5lb25fZGlzYWJsZV9mYWNlYm9va19sb2dpbl9idXR0b24=\",\"name\":\"neon_disable_facebook_login_button\",\"__typename\":\"FeatureMatch\"},\"__typename\":\"FeatureMatchEdge\"},{\"node\":{\"id\":\"RmVhdHVyZU1hdGNoOm5lb25fZW5hYmxlX2h1YnZpc29yX3N0aWNreV9mb290ZXJfYWRz\",\"name\":\"neon_enable_hubvisor_sticky_footer_ads\",\"__typename\":\"FeatureMatch\"},\"__typename\":\"FeatureMatchEdge\"},{\"node\":{\"id\":\"RmVhdHVyZU1hdGNoOm5lb25faGlkZV92aWV3c19zdGF0cw==\",\"name\":\"neon_hide_views_stats\",\"__typename\":\"FeatureMatch\"},\"__typename\":\"FeatureMatchEdge\"},{\"node\":{\"id\":\"RmVhdHVyZU1hdGNoOm5lb25fbG9hZGluZ19wbGF5ZXJfcGxhY2Vob2xkZXI=\",\"name\":\"neon_loading_player_placeholder\",\"__typename\":\"FeatureMatch\"},\"__typename\":\"FeatureMatchEdge\"},{\"node\":{\"id\":\"RmVhdHVyZU1hdGNoOm5lb25fbW9iaWxlX2Fkc19ub3RfY2VudGVyZWQ=\",\"name\":\"neon_mobile_ads_not_centered\",\"__typename\":\"FeatureMatch\"},\"__typename\":\"FeatureMatchEdge\"},{\"node\":{\"id\":\"RmVhdHVyZU1hdGNoOm5lb25fbW9iaWxlX3N0aWNreV9iYW5uZXI=\",\"name\":\"neon_mobile_sticky_banner\",\"__typename\":\"FeatureMatch\"},\"__typename\":\"FeatureMatchEdge\"},{\"node\":{\"id\":\"RmVhdHVyZU1hdGNoOm5lb25fbm9fY3NzX2Fk\",\"name\":\"neon_no_css_ad\",\"__typename\":\"FeatureM",
+        "bodyTruncated": true,
+        "failure": null
+      },
+      {
+        "at": "2026-12-16T08:58:44.319Z",
+        "method": "POST",
+        "url": "https://api.amplitude.com/",
+        "resourceType": "xhr",
+        "status": 200,
+        "statusText": "",
+        "contentType": "text/html;charset=utf-8",
+        "body": "success",
+        "bodyTruncated": false,
+        "failure": null
+      },
+      {
+        "at": "2026-12-16T08:58:44.721Z",
+        "method": "POST",
+        "url": "https://webed.dm-event.net/",
+        "resourceType": "fetch",
+        "status": 200,
+        "statusText": "OK",
+        "contentType": "application/json",
+        "body": "{\"status\":\"ok\"}",
+        "bodyTruncated": false,
+        "failure": null
+      },
+      {
+        "at": "2026-12-16T08:58:44.722Z",
+        "method": "POST",
+        "url": "https://api.amplitude.com/",
+        "resourceType": "xhr",
+        "status": 200,
+        "statusText": "",
+        "contentType": "text/html;charset=utf-8",
+        "body": "success",
+        "bodyTruncated": false,
+        "failure": null
+      },
+      {
+        "at": "2026-12-16T08:58:45.998Z",
+        "method": "POST",
+        "url": "https://www.google.com/ccm/collect?rcb=2&frm=0&apvc=1&ae=g&auid=461659417.1797411526&dt=Dailymotion%20Studio&en=page_view&dl=https%3A%2F%2Fwww.dailymotion.com%2Fdm%2Fpartner%2Fsign-in%3Furlback%3D%2Fpartner%2Fx6vvqeu%2Fmedia%2Fvideo&scrsrc=www.googletagmanager.com&rnd=1232517678.1797411526&navt=n&npa=0&ep.ads_data_redaction=0&gtm=45He6ce1v831295831za200zd831295831xeaxf1&gcd=13l3l3l3l1l1&dma=0&tag_exp=115938466~115938468~119863601~120385422~123322203~124706729~124706737&tft=1797411525993&tfd=3486&fmt=8",
+        "resourceType": "fetch",
+        "status": 200,
+        "statusText": "",
+        "contentType": "",
+        "body": null,
+        "bodyTruncated": false,
+        "failure": null
+      },
+      {
+        "at": "2026-12-16T08:58:45.998Z",
+        "method": "POST",
+        "url": "https://ad.doubleclick.net/ccm/s/collect?auid=461659417.1797411526&gtm=45He6ce1v831295831za200zd831295831xeaxf1&fmt=8",
+        "resourceType": "fetch",
+        "status": 204,
+        "statusText": "",
+        "contentType": "",
+        "body": null,
+        "bodyTruncated": false,
+        "failure": null
+      },
+      {
+        "at": "2026-12-16T08:58:46.124Z",
+        "method": "POST",
+        "url": "https://www.google.com/rmkt/collect/17075499452/?random=1797411526093&cv=11&fst=1797411526093&fmt=8&bg=ffffff&guid=ON&async=1&en=gtag.config&gtm=45be6ce1v9220149563za20ozb831295831zd831295831xecxf1&gcd=13l3l3l3l1l1&dma=0&tag_exp=115938466~115938468~119863601~120213116~120385422~123322203~124706729~124706737&u_w=1440&u_h=900&url=https%3A%2F%2Fwww.dailymotion.com%2Fdm%2Fpartner%2Fsign-in%3Furlback%3D%2Fpartner%2Fx6vvqeu%2Fmedia%2Fvideo&rcb=3&frm=0&tiba=Dailymotion%20Studio&hn=www.googleadservices.com&npa=0&pscdl=noapi&auid=461659417.1797411526&uaa=x86&uab=64&uafvl=Chromium%3B160.0.8195.19%7CHeadlessChrome%3B160.0.8195.19%7CNot)A%253BBrand%3B99.0.0.0&uamb=0&uam=&uap=Linux&uapv=&uaw=0&data=event%3Dgtag.config&ept=68&gcp=5",
+        "resourceType": "fetch",
+        "status": 200,
+        "statusText": "",
+        "contentType": "",
+        "body": null,
+        "bodyTruncated": false,
+        "failure": null
+      },
+      {
+        "at": "2026-12-16T08:58:46.125Z",
+        "method": "POST",
+        "url": "https://www.google.com/ccm/collect?rcb=3&frm=0&apvc=0&auid=461659417.1797411526&dt=Dailymotion%20Studio&tid=AW-17075499452&en=page_view&dl=https%3A%2F%2Fwww.dailymotion.com%2Fdm%2Fpartner%2Fsign-in%3Furlback%3D%2Fpartner%2Fx6vvqeu%2Fmedia%2Fvideo&scrsrc=www.googletagmanager.com&rnd=1232517678.1797411526&navt=n&npa=0&gtm=45be6ce1v9220149563za20ozb831295831zd831295831xecxf1&gcd=13l3l3l3l1l1&dma=0&tag_exp=115938466~115938468~119863601~120213116~120385422~123322203~124706729~124706737&tft=1797411526121&tfd=3613&tids=AW-17075499452&fmt=8",
+        "resourceType": "fetch",
+        "status": 200,
+        "statusText": "",
+        "contentType": "",
+        "body": null,
+        "bodyTruncated": false,
+        "failure": null
+      },
+      {
+        "at": "2026-12-16T08:58:46.580Z",
+        "method": "GET",
+        "url": "https://www.facebook.com/tr/?id=1688738021767438&ev=PageView&dl=https%3A%2F%2Fwww.dailymotion.com%2Fdm%2Fpartner%2Fsign-in%3Furlback%3D%2Fpartner%2Fx6vvqeu%2Fmedia%2Fvideo&rl=&if=false&ts=1797411526570&iw=false&sw=1440&sh=900&v=2.9.447&r=stable&a=tmSimo-GTM-WebTemplate&ec=0&o=12318&aems=0%3B0&fbp=fb.1.1797411526562.412469938977107768&ler=empty&pmd[title]=Dailymotion%20Studio&pmd[locale]=en&plt=802.1000000000058&iss=1&ss=%7B%22entity_brand%22%3A%5B%7B%22rid%22%3A%221133388265842256%22%2C%22v%22%3A%5B%22Dailymotion.com%22%5D%7D%5D%2C%22entity_name%22%3A%5B%7B%22rid%22%3A%22879138741956259%22%2C%22v%22%3A%5B%22Dailymotion.com%22%5D%7D%2C%7B%22rid%22%3A%221722188332612012%22%2C%22v%22%3A%5B%22No%20Dailymotion%20account%20yet%3F%20Sign%20up%22%5D%7D%5D%2C%22publisher%22%3A%5B%7B%22rid%22%3A%221188712073494060%22%2C%22v%22%3A%5B%22No%20Dailymotion%20account%20yet%3F%20Sign%20up%22%5D%7D%5D%2C%22author%22%3A%5B%7B%22rid%22%3A%221708300637576311%22%2C%22v%22%3A%5B%22No%20Dailymotion%20account%20yet%3F%20Sign%20up%22%5D%7D%5D%2C%22entity_description%22%3A%5B%7B%22rid%22%3A%221883990629289940%22%2C%22v%22%3A%5B%22No%20Dailymotion%20account%20yet%3F%20Sign%20up%22%5D%7D%5D%7D&imft=1&tz=0&it=1797411526333&coo=false&tm=1&expv2[0]=pl1&expv2[1]=el2&expv2[2]=bc1&expv2[3]=ra2&expv2[4]=rp2&expv2[5]=im0&expv2[6]=hf0&expv2[7]=md1&expv2[8]=ot1&expv2[9]=hv1&expv2[10]=rh0&expv2[11]=ah0&expv2[12]=nv1&rqm=GET",
+        "resourceType": "image",
+        "status": 200,
+        "statusText": "",
+        "contentType": "text/plain",
+        "body": null,
+        "bodyTruncated": false,
+        "failure": null
+      },
+      {
+        "at": "2026-12-16T08:58:46.580Z",
+        "method": "GET",
+        "url": "https://www.facebook.com/tr/?id=1688738021767438&ev=PageView&dl=https%3A%2F%2Fwww.dailymotion.com%2Fdm%2Fpartner%2Fsign-in%3Furlback%3D%2Fpartner%2Fx6vvqeu%2Fmedia%2Fvideo&rl=&if=false&ts=1797411526575&iw=false&sw=1440&sh=900&v=2.9.447&r=stable&a=tmSimo-GTM-WebTemplate&ec=1&o=12318&aems=0%3B0&fbp=fb.1.1797411526562.412469938977107768&ler=empty&pmd[title]=Dailymotion%20Studio&pmd[locale]=en&plt=802.1000000000058&iss=1&ss=%7B%22entity_brand%22%3A%5B%7B%22rid%22%3A%221133388265842256%22%2C%22v%22%3A%5B%22Dailymotion.com%22%5D%7D%5D%2C%22entity_name%22%3A%5B%7B%22rid%22%3A%22879138741956259%22%2C%22v%22%3A%5B%22Dailymotion.com%22%5D%7D%2C%7B%22rid%22%3A%221722188332612012%22%2C%22v%22%3A%5B%22No%20Dailymotion%20account%20yet%3F%20Sign%20up%22%5D%7D%5D%2C%22publisher%22%3A%5B%7B%22rid%22%3A%221188712073494060%22%2C%22v%22%3A%5B%22No%20Dailymotion%20account%20yet%3F%20Sign%20up%22%5D%7D%5D%2C%22author%22%3A%5B%7B%22rid%22%3A%221708300637576311%22%2C%22v%22%3A%5B%22No%20Dailymotion%20account%20yet%3F%20Sign%20up%22%5D%7D%5D%2C%22entity_description%22%3A%5B%7B%22rid%22%3A%221883990629289940%22%2C%22v%22%3A%5B%22No%20Dailymotion%20account%20yet%3F%20Sign%20up%22%5D%7D%5D%7D&imft=1&tz=0&it=1797411526333&coo=false&tm=1&expv2[0]=pl1&expv2[1]=el3&expv2[2]=bc1&expv2[3]=ra2&expv2[4]=rp2&expv2[5]=im0&expv2[6]=hf0&expv2[7]=md1&expv2[8]=ot1&expv2[9]=hv1&expv2[10]=rh0&expv2[11]=ah0&expv2[12]=nv1&rqm=GET",
+        "resourceType": "image",
+        "status": 200,
+        "statusText": "",
+        "contentType": "text/plain",
+        "body": null,
+        "bodyTruncated": false,
+        "failure": null
+      },
+      {
+        "at": "2026-12-16T08:58:46.580Z",
+        "method": "GET",
+        "url": "https://www.facebook.com/tr/?id=1688738021767438&ev=PageView&dl=https%3A%2F%2Fwww.dailymotion.com%2Fdm%2Fpartner%2Fsign-in%3Furlback%3D%2Fpartner%2Fx6vvqeu%2Fmedia%2Fvideo&rl=&if=false&ts=1797411526577&iw=false&cd[value]=0&cd[currency]=EUR&sw=1440&sh=900&v=2.9.447&r=stable&a=tmSimo-GTM-WebTemplate&ec=2&o=12318&aems=0%3B0&fbp=fb.1.1797411526562.412469938977107768&ler=empty&pmd[title]=Dailymotion%20Studio&pmd[locale]=en&plt=802.1000000000058&iss=1&ss=%7B%22entity_brand%22%3A%5B%7B%22rid%22%3A%221133388265842256%22%2C%22v%22%3A%5B%22Dailymotion.com%22%5D%7D%5D%2C%22entity_name%22%3A%5B%7B%22rid%22%3A%22879138741956259%22%2C%22v%22%3A%5B%22Dailymotion.com%22%5D%7D%2C%7B%22rid%22%3A%221722188332612012%22%2C%22v%22%3A%5B%22No%20Dailymotion%20account%20yet%3F%20Sign%20up%22%5D%7D%5D%2C%22publisher%22%3A%5B%7B%22rid%22%3A%221188712073494060%22%2C%22v%22%3A%5B%22No%20Dailymotion%20account%20yet%3F%20Sign%20up%22%5D%7D%5D%2C%22author%22%3A%5B%7B%22rid%22%3A%221708300637576311%22%2C%22v%22%3A%5B%22No%20Dailymotion%20account%20yet%3F%20Sign%20up%22%5D%7D%5D%2C%22entity_description%22%3A%5B%7B%22rid%22%3A%221883990629289940%22%2C%22v%22%3A%5B%22No%20Dailymotion%20account%20yet%3F%20Sign%20up%22%5D%7D%5D%7D&imft=1&tz=0&it=1797411526333&coo=false&tm=1&expv2[0]=pl1&expv2[1]=el2&expv2[2]=bc1&expv2[3]=ra2&expv2[4]=rp2&expv2[5]=im0&expv2[6]=hf0&expv2[7]=md1&expv2[8]=ot1&expv2[9]=hv1&expv2[10]=rh0&expv2[11]=ah0&expv2[12]=nv1&rqm=GET",
+        "resourceType": "image",
+        "status": 200,
+        "statusText": "",
+        "contentType": "text/plain",
+        "body": null,
+        "bodyTruncated": false,
+        "failure": null
+      },
+      {
+        "at": "2026-12-16T08:58:47.364Z",
+        "method": "POST",
+        "url": "https://www.facebook.com/tr/",
+        "resourceType": "ping",
+        "status": 200,
+        "statusText": "",
+        "contentType": "text/plain",
+        "body": "",
+        "bodyTruncated": false,
+        "failure": null
+      },
+      {
+        "at": "2026-12-16T08:58:47.364Z",
+        "method": "POST",
+        "url": "https://api.amplitude.com/",
+        "resourceType": "xhr",
+        "status": 200,
+        "statusText": "",
+        "contentType": "text/html;charset=utf-8",
+        "body": "success",
+        "bodyTruncated": false,
+        "failure": null
+      },
+      {
+        "at": "2026-12-16T08:58:55.433Z",
+        "method": "POST",
+        "url": "https://play.google.com/log?format=json&hasfast=true&authuser=0",
+        "resourceType": "fetch",
+        "status": 200,
+        "statusText": "",
+        "contentType": "text/plain; charset=UTF-8",
+        "body": "[\"-1\",null,[[[\"ANDROID_BACKUP\",0],[\"BATTERY_STATS\",0],[\"SMART_SETUP\",0],[\"TRON\",0]],-3334737594024971225],[],{\"175237375\":[10000]}]",
+        "bodyTruncated": false,
+        "failure": null
+      }
+    ],
+    "console": [
+      {
+        "at": "2026-12-16T08:58:43.758Z",
+        "type": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 ()"
+      }
+    ]
+  },
+  "signedOut": true
+}
