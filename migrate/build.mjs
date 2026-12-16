@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeStartSite } from "./lib/start.mjs";
 import { buildToolPages } from "./lib/tool-pages.mjs";
+import { writeInbox } from "./lib/inbox.mjs";
 
 await import("./build-base.mjs");
 
@@ -62,3 +63,6 @@ const sitemapAdded = {
 console.log(`root sitemap: /start/de/ ${sitemapAdded["/start/de/"] ? "added" : "present"}, /hire/ ${sitemapAdded["/hire/"] ? "added" : "present"}`);
 
 await buildToolPages();
+
+const inbox = await writeInbox({ root: ROOT, outDir: join(ROOT, "public"), origin: ORIGIN });
+console.log(`inbox page: /inbox/ (${inbox.drafts} drafts)`);
