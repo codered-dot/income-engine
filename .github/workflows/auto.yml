@@ -161,11 +161,14 @@ jobs:
         run: |
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/upload-queue.json loop/reports \
+          for path in \
+            loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/upload-queue.json loop/reports \
             loop/shots loop/youtube-upload-limit.json loop/youtube-thumb-refusal.json loop/perf.json \
-            loop/playbooks loop/published-meta.json loop/refusal-log.jsonl loop/episode-window.json 2>/dev/null || true
-          git add footage stream/episodes stream/pools stream/trends stream/subjects.json 2>/dev/null || true
-          git add loop/last-auto.json loop/retry-state.json loop/render-state.json 2>/dev/null || true
+            loop/playbooks loop/published-meta.json loop/refusal-log.jsonl loop/episode-window.json \
+            loop/last-auto.json loop/retry-state.json loop/render-state.json \
+            footage stream/episodes stream/pools stream/trends stream/subjects.json; do
+            if [ -e "$path" ]; then git add "$path" 2>/dev/null || true; fi
+          done
           git diff --cached --quiet || git commit -m "auto: $(date -u +%FT%TZ)"
           git pull --rebase --autostash origin main || true
           git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice: the rows stay in the artifact"
