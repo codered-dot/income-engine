@@ -169,9 +169,7 @@ jobs:
             footage stream/episodes stream/pools stream/trends stream/subjects.json; do
             if [ -e "$path" ]; then git add "$path" 2>/dev/null || true; fi
           done
-          git diff --cached --quiet || git commit -m "auto: $(date -u +%FT%TZ)"
-          git pull --rebase --autostash origin main || true
-          git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice: the rows stay in the artifact"
+          node loop/commit-state.mjs --message "auto: $(date -u +%FT%TZ)"
 
       - uses: actions/upload-artifact@v4
         if: always()

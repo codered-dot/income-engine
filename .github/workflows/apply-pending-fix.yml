@@ -1,0 +1,43 @@
+name: apply pending fix
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: commit message
+        default: "Fix read-back, failed queue state and conflict-safe commits"
+      patch_b64:
+        description: xz patch base64
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apply-pending-fix
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: apply checked patch and commit
+        env:
+          PATCH_B64: ${{ inputs.patch_b64 }}
+          COMMIT_MESSAGE: ${{ inputs.message }}
+        run: |
+          set -eu
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          printf '%s' "$PATCH_B64" | tr -d '\r\n ' | base64 -d | xz -dc > /tmp/fix.patch
+          git apply --check /tmp/fix.patch
+          git apply /tmp/fix.patch
+          for p in loop/publish-readback.mjs loop/commit-state.mjs loop/browser/dailymotion.mjs loop/browser/youtube.mjs loop/broadcast.mjs loop/upload-queue.mjs loop/auto-policy.mjs loop/dailymotion-pause.json loop/upload-queue.json test/publish-readback.test.mjs test/commit-state.test.mjs test/dailymotion.test.mjs test/queue-failed-pause.test.mjs; do git add "$p"; done
+          node loop/commit-state.mjs --message "$COMMIT_MESSAGE"
