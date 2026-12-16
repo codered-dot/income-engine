@@ -1,14 +1,22 @@
 name: perf measure
 
 # Every 30 minutes (minutes 17 and 47 UTC, staggered from the publish loop), pull
-# real view numbers for published items. New items are measured shortly after a
-# publish and again at +6 h; TikTok and Rumble stay unknown. The script decides
-# what is due from loop/perf.json and never invents a number.
+# real view numbers for all five platforms. YouTube uses OAuth videos.list
+# statistics (youtube.readonly); Odysee uses ODYSEE_AUTH_TOKEN with a public
+# page fallback; TikTok reads public page stats; Rumble reads the public watch
+# page through Playwright with saved cookies. A platform that still exposes no
+# integer stays unknown with the exact reason, never an invented number. After
+# every check loop/playbooks/<platform>.json is updated from the real numbers.
 
 on:
   schedule:
     - cron: "17,47 * * * *"
   workflow_dispatch:
+    inputs:
+      all:
+        description: "re-measure every published item now"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -20,7 +28,7 @@ concurrency:
 jobs:
   perf:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,21 +38,34 @@ jobs:
         with:
           node-version: "22"
 
+      - name: install the browser for public page fallbacks
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
       - name: measure published items
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           ODYSEE_AUTH_TOKEN: ${{ secrets.ODYSEE_AUTH_TOKEN }}
-        run: node loop/perf.mjs --due
+          RUMBLE_COOKIES: ${{ secrets.RUMBLE_COOKIES }}
+          TIKTOK_COOKIES: ${{ secrets.TIKTOK_COOKIES }}
+          ODYSEE_COOKIES: ${{ secrets.ODYSEE_COOKIES }}
+        run: |
+          if [ "${{ inputs.all }}" = "true" ]; then
+            node loop/perf.mjs --all
+          else
+            node loop/perf.mjs --due
+          fi
 
-      - name: keep loop/perf.json
+      - name: keep loop/perf.json and the playbooks
         if: always()
         continue-on-error: true
         run: |
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add loop/perf.json 2>/dev/null || true
+          git add loop/perf.json loop/playbooks 2>/dev/null || true
           git diff --cached --quiet || git commit -m "perf: $(date -u +%FT%TZ)"
           git pull --rebase --autostash origin main || true
           git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice: the numbers stay in the artifact"
