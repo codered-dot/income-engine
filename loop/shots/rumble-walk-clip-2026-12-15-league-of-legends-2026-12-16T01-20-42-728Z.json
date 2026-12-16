@@ -1,0 +1,139 @@
+{
+  "platform": "rumble",
+  "at": "2026-12-16T01:20:26.946Z",
+  "episode": "clip-2026-12-15-league-of-legends",
+  "studioHome": "https://studio.rumble.com/home",
+  "video": {
+    "file": "clip-2026-12-15-league-of-legends-short.mp4",
+    "kind": "short",
+    "bytes": 24551502,
+    "seconds": 39.6
+  },
+  "expected": {
+    "title": "League of Legends Clips: 30 Quick Twitch Highlights Today",
+    "descriptionChars": 692,
+    "tags": [
+      "leagueoflegends",
+      "league",
+      "leagueclips",
+      "twitch",
+      "highlights",
+      "gameplay",
+      "gaming",
+      "gamingclips",
+      "codered"
+    ],
+    "category": "Gaming",
+    "visibility": "Public",
+    "licence": "Rumble Only (monetized, non-exclusive)"
+  },
+  "steps": [
+    {
+      "at": "2026-12-16T01:20:26.946Z",
+      "step": "start",
+      "url": "about:blank",
+      "detail": "Rumble Studio path starts at https://studio.rumble.com/home (Create -> Upload Video -> Select File); file clip-2026-12-15-league-of-legends-short.mp4, kind short"
+    },
+    {
+      "at": "2026-12-16T01:20:33.827Z",
+      "step": "studio-signed-in",
+      "url": "https://studio.rumble.com/home",
+      "detail": "opened https://studio.rumble.com/home signed in as @coderedengine (account control \"Open account menu, signed in as @coderedengine\")"
+    },
+    {
+      "at": "2026-12-16T01:20:33.909Z",
+      "step": "create-menu",
+      "url": "https://studio.rumble.com/home",
+      "detail": "clicked button \"Create\"; menu items [Upload Video Upload your video directly to Rumble | Canvas Stream New Go live directly from your browser with an improved streaming experience. | Direct RTMP Go live directly from OBS and other streaming software | Premiere Video Upload a video and schedule it as a live stream | Canvas Stream Legacy Access your existing templates and media files. This version will be phased out soon. | Scheduled Canvas Stream Legacy Schedule a Canvas stream for a later date (not Direct RTMP)]"
+    },
+    {
+      "at": "2026-12-16T01:20:34.008Z",
+      "step": "uploader-ready",
+      "url": "https://studio.rumble.com/home",
+      "detail": "modal heading \"Upload Video\"; button \"Select File\" enabled; video file input accept=\"video/*\" id=\"ci-rumble-video-upload-_r_7_\" aria=\"Choose video file to upload\" connected=true disabled=false"
+    },
+    {
+      "at": "2026-12-16T01:20:34.089Z",
+      "step": "select-file",
+      "url": "https://studio.rumble.com/home",
+      "detail": "pressed \"Select File\"; set clip-2026-12-15-league-of-legends-short.mp4 via Select File filechooser -> clip-2026-12-15-league-of-legends-short.mp4; details form appeared with field \"Title (required)\" and \"Description (required)\""
+    },
+    {
+      "at": "2026-12-16T01:20:36.131Z",
+      "step": "category",
+      "url": "https://studio.rumble.com/home",
+      "detail": "Primary category \"Gaming\" selected (from meta category \"Gaming\"); dropdown now \"Gaming\"; secondary category left blank (optional)"
+    },
+    {
+      "at": "2026-12-16T01:20:36.131Z",
+      "step": "details-filled",
+      "url": "https://studio.rumble.com/home",
+      "detail": "title \"League of Legends Clips: 30 Quick Twitch Highlights Today\" (57 chars, plain ASCII, no CHAPTERS, no view count); description 692 chars; tags \"leagueoflegends, league, leagueclips, twitch, highlights, gameplay, gaming, gamingclips, codered\"; Video Author option matching \"codered\" selected (channel radio); Gaming; thumbnail left at Rumble default"
+    },
+    {
+      "at": "2026-12-16T01:20:36.142Z",
+      "step": "upload-done",
+      "url": "https://studio.rumble.com/home",
+      "detail": "upload finished: \"Checks complete. No issues found.\"; alerts [\"For best results use a thumbnail that is at least 1280×720 pixels with a 16:9 aspect ratio for landscape videos and at least 720×1280 pixels with a 9:16 aspect ratio for Shorts.\"]"
+    },
+    {
+      "at": "2026-12-16T01:20:36.210Z",
+      "step": "next-to-settings",
+      "url": "https://studio.rumble.com/home",
+      "detail": "pressed Next (\"Go to next step\") once; moved to Visibility / Terms & Conditions step"
+    },
+    {
+      "at": "2026-12-16T01:20:38.515Z",
+      "step": "settings",
+      "url": "https://studio.rumble.com/home",
+      "detail": "Monetization/licence=\"Rumble Only. Monetized, non-exclusive, similar to YouTube.\" (non-exclusive wording seen: \"Rumble Only (monetized, non-exclusive, similar to YouTube) Personal Use (not monetized, not searchable, available to all your subscribers)\"); Content Availability section not shown (default free); Visibility=\"Public\" [Public [checked], Scheduled, Unlisted, Private]; Rumble Short toggle not shown; terms checkboxes ticked with labels \"You have not signed an exclusive agreement with any other parties.\" and \"You have read and agree to the Rumble terms of service.\""
+    },
+    {
+      "at": "2026-12-16T01:20:38.560Z",
+      "step": "finish-clicked",
+      "url": "https://studio.rumble.com/home",
+      "detail": "pressed \"Finish\" once; waiting for the upload.php?form=1 finalization response"
+    },
+    {
+      "at": "2026-12-16T01:20:39.362Z",
+      "step": "finalize-accepted",
+      "url": "https://studio.rumble.com/home",
+      "detail": "POST https://web12.rumble.com/upload.php?form=1&api=1.3 -> 200 ; setSuccess url \"https://rumble.com/v7jzq4g-league-of-legends-clips-30-quick-twitch-highlights-today.html\" title \"League of Legends Clips: 30 Quick Twitch Highlights Today\""
+    },
+    {
+      "at": "2026-12-16T01:20:39.372Z",
+      "step": "published-toast",
+      "url": "https://studio.rumble.com/home",
+      "detail": "toast \"Upload finished successfully. + button \"View video\"\" visible"
+    },
+    {
+      "at": "2026-12-16T01:20:42.547Z",
+      "step": "readback",
+      "url": "https://rumble.com/v7jzq4g-league-of-legends-clips-30-quick-twitch-highlights-today.html",
+      "detail": "public page https://rumble.com/v7jzq4g-league-of-legends-clips-30-quick-twitch-highlights-today.html shows title \"League of Legends Clips: 30 Quick Twitch Highlights Today\" (title tag \"League of Legends Clips: 30 Quick Twitch Highlights Today\", og:title \"League of Legends Clips: 30 Quick Twitch Highlights Today\", channel coderedengine seen=true, attempt 1)"
+    },
+    {
+      "at": "2026-12-16T01:20:42.728Z",
+      "step": "published-scene",
+      "url": "https://rumble.com/v7jzq4g-league-of-legends-clips-30-quick-twitch-highlights-today.html",
+      "detail": "saved published page evidence loop/shots/rumble-published-1797384042728.json shot loop/shots/rumble-published-2026-12-16T01-20-42-547Z.png"
+    }
+  ],
+  "result": {
+    "verified": {
+      "url": "https://rumble.com/v7jzq4g-league-of-legends-clips-30-quick-twitch-highlights-today.html",
+      "title": "League of Legends Clips: 30 Quick Twitch Highlights Today",
+      "finalUrl": "https://rumble.com/v7jzq4g-league-of-legends-clips-30-quick-twitch-highlights-today.html",
+      "titleTag": "League of Legends Clips: 30 Quick Twitch Highlights Today",
+      "ogTitle": "League of Legends Clips: 30 Quick Twitch Highlights Today",
+      "channelSeen": true,
+      "attempts": 1,
+      "bodySnippet": "Please wait till your video finishes processing: 0% League of Legends Clips: 30 Quick Twitch Highlights Today Codered 2 followers Boost Video 0 0 Repost Comments Share just now leagueoflegends league leagueclips twitch highlights gameplay gaming gamingclips codered League of Legends clips: 30 fresh Twitch highlights from the last 24 hours. Show more 0 Comments Sort by likes Sort by newest 0/2000 C"
+    },
+    "finalization": {
+      "url": "https://rumble.com/v7jzq4g-league-of-legends-clips-30-quick-twitch-highlights-today.html",
+      "title": "League of Legends Clips: 30 Quick Twitch Highlights Today",
+      "fid": "453186826"
+    }
+  }
+}
