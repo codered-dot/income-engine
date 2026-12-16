@@ -18,6 +18,25 @@ export const EXAGGERATED_PATTERNS = [
   /\b100% guaranteed\b|\bguarantee[d]?\b|\brank #?1\b|\bviral\b|\binstant results\b|\bworld[- ]class\b/i
 ];
 
+// Stage 4 quality gate: no own tooling names, internal file names or internal IDs.
+// Public proof URLs are stripped before this check, because those links are our
+// portfolio evidence, not internal tooling talk.
+export const INTERNAL_TOOLING_PATTERNS = [
+  /\bincome[- ]engine\b/i,
+  /\bcodered(?:[-_ ]?(?:engine|watch))?\b/i,
+  /\bfreebuff\b/i,
+  /\b(?:run-live|run-dry-run|audit-pdf|live-ingest|build-base|daily-data)\b/i,
+  /\b[a-z0-9_-]+\.(?:mjs|cjs|js|ts|py|json|jsonl|ya?ml|toml)\b/i,
+  /(?:^|[\s(`'"])[a-z0-9_-]+\/(?:freelance|agent|data|docs|delivery|migrate|scripts|config|lib|workflows)\/[a-z0-9._/-]+/i,
+  /\.github\//i,
+  /\b(?:draft_you_send|liveSendAllowed|public_feed_draft_only_human_applies|proposal_drafted|draft_outcome|outcome_marked|daily_cap_reached|global_daily_cap_reached|run_live|sheets_apps_script|llms_robots|worker_api|static_site|node_script|freelancer_rss|hn_who_is_hiring)\b/
+];
+
+export function internalToolingHits(text) {
+  const prose = String(text || '').replace(/https?:\/\/[^\s)]+/gi, ' ');
+  return INTERNAL_TOOLING_PATTERNS.filter((re) => re.test(prose)).map(String);
+}
+
 export function extractQuote(job, service) {
   if (job.quote && job.description && job.description.includes(job.quote)) return job.quote.trim();
   const sentences = (job.description || '').split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
@@ -93,17 +112,35 @@ export function generateProposal(job, serviceId, price) {
 
 export function checkProposal(proposal, job, price) {
   const errors = [];
-  const words = proposal.trim().split(/\s+/).filter(Boolean).length;
-  const quote = job.quote || '';
+  const text = String(proposal || '');
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  const quote = String(job.quote || '').trim();
   if (words < 70 || words > 175) errors.push(`word count ${words} outside 70-175`);
-  if (quote && !proposal.includes(quote)) errors.push('missing client quote');
-  if (!price.formatted || !proposal.includes(price.formatted)) errors.push('missing exact price');
-  if ((proposal.match(/\?/g) || []).length !== 1) errors.push('must have exactly one clear question');
-  if (!/\bI\b/.test(proposal)) errors.push('must be first person');
-  if (!/https?:\/\/|test copy|test set/i.test(proposal)) errors.push('missing concrete proof');
-  const filler = GENERIC_PATTERNS.filter((re) => re.test(proposal)).map(String);
+  if (!quote || quote.length < 8 || !text.includes(quote)) errors.push('missing client quote');
+  if (!price || price.refused) errors.push(`price not allowed: ${price?.reason || 'refused'}`);
+  if (!price?.formatted || !text.includes(price.formatted)) errors.push('missing exact price');
+  if ((text.match(/\?/g) || []).length !== 1) errors.push('must have exactly one clear question');
+  if (!text.trim().endsWith('?')) errors.push('must end with the question');
+  if (!/\bI\b/.test(text)) errors.push('must be first person');
+  if (!/https?:\/\/|test copy|test set/i.test(text)) errors.push('missing concrete proof');
+
+  const floor = Number(price?.floor ?? SERVICES[job.serviceId]?.floor ?? 0);
+  if (price?.amountEur != null && floor && Number(price.amountEur) < floor) {
+    errors.push(`price below floor (${price.amountEur} < ${floor})`);
+  }
+  if (floor) {
+    const amounts = [];
+    for (const match of text.matchAll(/(?:€|\$)\s*(\d[\d,]*(?:\.\d+)?)/g)) amounts.push(Number(match[1].replace(/,/g, '')));
+    for (const match of text.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(?:EUR|USD)\b/g)) amounts.push(Number(match[1].replace(/,/g, '')));
+    const below = amounts.filter((n) => Number.isFinite(n) && n > 0 && n < floor);
+    if (below.length) errors.push(`price below floor (${Math.min(...below)} < ${floor})`);
+  }
+
+  const internal = internalToolingHits(text);
+  if (internal.length) errors.push(`internal tooling name or file name: ${internal.join(', ')}`);
+  const filler = GENERIC_PATTERNS.filter((re) => re.test(text)).map(String);
   if (filler.length) errors.push(`generic filler: ${filler.join(', ')}`);
-  const hype = EXAGGERATED_PATTERNS.filter((re) => re.test(proposal)).map(String);
+  const hype = EXAGGERATED_PATTERNS.filter((re) => re.test(text)).map(String);
   if (hype.length) errors.push(`exaggerated claim: ${hype.join(', ')}`);
   return { ok: errors.length === 0, errors, wordCount: words };
 }
