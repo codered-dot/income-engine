@@ -1,0 +1,42 @@
+name: daily link health
+
+# Once a day, re-read every published link in loop/upload-queue.json through
+# the platform's public view. A link that no longer resolves becomes
+# DEAD_LINK with the platform's answer. Nothing is deleted or re-uploaded.
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: link-health
+  cancel-in-progress: false
+
+jobs:
+  link-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: check every published link in the queue
+        run: node loop/link-health.mjs
+
+      - name: keep the queue and the link health state
+        if: always()
+        continue-on-error: true
+        run: |
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add loop/upload-queue.json loop/link-health.json 2>/dev/null || true
+          node loop/commit-state.mjs --message "link-health: $(date -u +%FT%TZ)"
