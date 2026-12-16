@@ -35,7 +35,7 @@
       "reason": "No automated access or bidding without express written permission. Public RSS is read only as a public feed; the bid form is queued for a human hand. No Freelancer session is used by the rail."
     },
     "peopleperhour": {
-      "status": "awaiting_guided_signin",
+      "status": "manual_queue_only_no_active_fitting_listing",
       "account": "PeoplePerHour own account (owner login; no site password in repo or chat)",
       "sessionSecret": "PEOPLEPERHOUR_COOKIE",
       "secretStored": false,
@@ -45,8 +45,20 @@
         "url": "https://www.peopleperhour.com/static/terms-of-website-use",
         "quote": "You shall not run any form of auto-responder or ‘spam’ on the services; use manual or automated software, devices, or other processes to “crawl” or “spider” any page of the site; harvest or scrape any Content from the services."
       },
-      "reason": "The site bans crawling/spidering/scraping and auto-responder spam; no proposal API; 15 free credits/month. One human-reviewed proposal in the logged-in form may be legal, so the next step is the guided sign-in card. If sign-in is blocked or CAPTCHA appears, stop and queue the exact send for a human hand instead of automating.",
-      "verificationNeeded": "After guided sign-in: store the browser session as PEOPLEPERHOUR_COOKIE secret, find a fitting live listing, send one reviewed proposal legally, record exact text/hash/timestamp/platform response/screenshot text like D05. No fitting confirmed live listing has been selected yet."
+      "reason": "The owner could not sign in right now, so no PeoplePerHour browser session exists and no session secret was stored. PeoplePerHour Terms of Website Use ban crawling/spidering/scraping and auto-responder spam; there is no proposal API and 15 free credits/month. One human-reviewed proposal in the logged-in form remains manual-only. The public feed checked at 2026-12-16 10:28 UTC had 50 jobs; the only recent relevant project (Create software to bill calls from monthly call data records, #4534874, fixed £176) is marked Paused on its public detail page, and the other candidates are wrong fit or below threshold. No active fitting listing exists to write an exact queued send against, so PeoplePerHour is queued for a human hand: sign in, choose a live fitting project, and send reviewed text manually.",
+      "verificationNeeded": "After guided sign-in: store the browser session as PEOPLEPERHOUR_COOKIE secret, find a fitting live listing, send one reviewed proposal legally, record exact text/hash/timestamp/platform response/screenshot text like D05. No fitting confirmed live listing has been selected yet.",
+      "signIn": "declined_now",
+      "checkedFeedAt": "2026-12-16T10:40:21.433Z",
+      "fittingLiveListings": 0,
+      "verifiedPublicListing": {
+        "url": "https://www.peopleperhour.com/freelance-jobs/technology-programming/databases/create-software-to-bill-calls-from-monthly-call-data-records-4534874",
+        "title": "Create software to bill calls from monthly call data records",
+        "fixedPriceGbp": 176,
+        "statusOnPage": "Paused",
+        "checkedVia": "https://r.jina.ai/<listing URL> HTTP 200; page text includes OPPORTUNITY Paused and Fixed Price £176",
+        "canQueueExactSend": false
+      },
+      "nextAction": "If the owner signs in later: store the browser cookie value only as the PEOPLEPERHOUR_COOKIE repo secret, find an active fitting live listing, draft reviewed text, send one proposal manually in the logged-in form, and record it exactly like freelancermap D05."
     },
     "twine": {
       "status": "blocked_automation_and_no_fitting_listing",

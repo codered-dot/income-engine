@@ -183,7 +183,9 @@ test('Stage 10: channel status and D05 reply check are written honestly', () => 
   assert.equal(status.channels.freelancer.status, 'manual_queue_only');
   assert.equal(status.channels.upwork.status, 'manual_queue_only');
   assert.equal(status.channels.twine.status, 'blocked_automation_and_no_fitting_listing');
-  assert.equal(status.channels.peopleperhour.status, 'awaiting_guided_signin');
+  assert.equal(status.channels.peopleperhour.status, 'manual_queue_only_no_active_fitting_listing');
+  assert.equal(status.channels.peopleperhour.secretStored, false);
+  assert.equal(status.channels.peopleperhour.signIn, 'declined_now');
   assert.equal(status.channels.malt.status, 'blocked_no_account_evidence_and_no_public_listings');
   for (const key of Object.keys(status.channels)) {
     const c = status.channels[key];
