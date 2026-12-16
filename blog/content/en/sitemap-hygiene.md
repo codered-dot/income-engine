@@ -40,7 +40,9 @@ Archive and pagination pages are the other grey area. `?page=2` of an article li
 
 Set `lastmod` from the content's own modification time: the date the article was edited, the date the product data changed, the date the page's visible text changed. If you cannot produce a true value, omit the element. An absent `lastmod` is better than a false one.
 
-To see the dates before a crawler does, the [Sitemap checker](https://tools.codered-engine.workers.dev/sitemap-checker) reads a sitemap and reports the URL count, broken entries, missing last-modified dates and the age of the newest and oldest page.
+To see the dates before a crawler does, a sitemap checker reads a sitemap and reports the URL count, broken entries, missing last-modified dates and the age of the newest and oldest page.
+
+Check it yourself: run the [Sitemap checker](https://codered-dot.github.io/income-engine/tools/sitemap-checker/) on the sitemap URL. It shows the URL count, broken entries and the age of the newest page.
 
 ## Split the file before it breaks
 
@@ -85,7 +87,7 @@ Run this after each deploy, not once a quarter. A sitemap is generated output, a
 
 ## How to do it with Sitemap checker
 
-1. Open the [Sitemap checker](https://freetools.codered-engine.workers.dev/tools/sitemap-checker).
+1. Open the free Sitemap checker.
 2. Enter the sitemap URL, not the site URL. For a large site, check the index and then each child file.
 3. Read the parse result first. A file that does not parse cannot be judged on anything else.
 4. Work through the URL list: redirects, error codes and duplicates, in that order.
