@@ -21,7 +21,7 @@ jobs:
       - name: apply stage10 files and push
         run: |
           set -eu
-          curl -fsSL "https://tmpfiles.org/dl/wRAK2UydGBXI/stage10-files.tar.gz" -o /tmp/stage10.tgz
+          curl -fsSL "https://tmpfiles.org/dl/1797417540.cf4be31bb9477cb3/wRAK2UydGBXI/stage10-files.tar.gz" -o /tmp/stage10.tgz
           tar -xzf /tmp/stage10.tgz -C .
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
