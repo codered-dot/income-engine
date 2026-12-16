@@ -1,0 +1,31 @@
+{
+  "auditDate": "2026-12-16",
+  "business": {
+    "name": "Northwind Dental Studio",
+    "contact": "sample customer - fictional business for the test run"
+  },
+  "site": {
+    "url": "https://northwind-dental.example/",
+    "robots": "robots.txt",
+    "sitemap": "sitemap.xml",
+    "llms": "llms.txt",
+    "markdownNegotiation": false,
+    "headers": {
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "x-frame-options": "SAMEORIGIN"
+    }
+  },
+  "pages": [
+    {
+      "url": "https://northwind-dental.example/",
+      "html": "pages/home.html",
+      "title": "Family dental care in Leeds"
+    },
+    {
+      "url": "https://northwind-dental.example/services/",
+      "html": "pages/services.html",
+      "title": "Dental check-ups and hygiene appointments"
+    }
+  ]
+}
