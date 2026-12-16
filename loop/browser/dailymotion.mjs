@@ -19,7 +19,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { stat } from "node:fs/promises";
 import { basename, join, relative } from "node:path";
 import { SHOT_DIR, open, Retry, Stop } from "./session.mjs";
-import { click, dismiss, fieldLine, hasFileInput, readBackUrl, waitFileInput } from "./forms.mjs";
+import { click, dismiss, fieldLine, hasFileInput, waitFileInput } from "./forms.mjs";
+import { findDailymotionIdInJson, readBackDailymotion, resolveFreshDailymotionId } from "../publish-readback.mjs";
 
 export const name = "dailymotion";
 export const transport = "browser";
@@ -28,7 +29,6 @@ export const needs = ["DAILYMOTION_COOKIES"];
 const BASE = (process.env.DAILYMOTION_BASE || "https://www.dailymotion.com").replace(/\/+$/, "");
 const PARTNER = process.env.DAILYMOTION_PARTNER || "x6vvqeu";
 const MEDIA = `${BASE}/partner/${PARTNER}/media/video`;
-const VIDEO_URL = new RegExp(`${BASE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/(?:partner/[^/\\s]+/media/)?video/[a-zA-Z0-9]{6,}`, "g");
 const signedOut = (page) => /sign-in|\/login|\/signin|auth\.dailymotion/i.test(page.url());
 const DIALOG_SELECTOR = '[role="dialog"], dialog[open], [class*="modal" i], [class*="Modal"], [class*="popover" i], [class*="Popover"], [class*="dropdown" i], [class*="Dropdown"], [class*="menu" i], [class*="Menu"]';
 
@@ -491,6 +491,30 @@ async function visibleButton(scope, patterns) {
 }
 
 export async function upload({ page, video, meta, box }) {
+  const uploadStartedAt = Date.now();
+  const responseIds = [];
+  const onResponse = (res) => {
+    try {
+      const req = res.request();
+      const method = String(req.method() || "").toUpperCase();
+      if (!["POST", "PUT", "PATCH"].includes(method)) return;
+      const url = String(res.url() || "");
+      if (/google|facebook|doubleclick|collect|gtag|tagmanager|analytics/i.test(url)) return;
+      const contentType = String((res.headers && res.headers()["content-type"]) || "").toLowerCase();
+      if (!contentType.includes("json")) return;
+      if (!/video|media|upload|publish|create|save/i.test(url)) return;
+      Promise.resolve()
+        .then(async () => {
+          const json = await res.json().catch(() => null);
+          const id = findDailymotionIdInJson(json);
+          if (id) responseIds.push({ id, url, at: Date.now() });
+        })
+        .catch(() => {});
+    } catch {
+      /* one unreadable response does not stop the read-back */
+    }
+  };
+  page.on("response", onResponse);
   await open(page, MEDIA, "dailymotion media");
   await dismiss(page, 3);
   if (signedOut(page)) {
@@ -673,18 +697,63 @@ export async function upload({ page, video, meta, box }) {
   await page.waitForTimeout(4000);
   await checkFailure("after submit");
 
-  let url;
+  // Real id only: take it from the upload response or from the newest channel
+  // media with a fresh created_time. Never trust the page URL the session is on:
+  // the partner details page ends in /video/details and is not a video.
+  const waitMs = Number(process.env.DAILYMOTION_ID_WAIT_MS || 4 * 60_000);
+  const pollMs = Number(process.env.DAILYMOTION_ID_POLL_MS || 3000);
+  const idDeadline = Date.now() + waitMs;
+  let candidateId = null;
+  let idSource = "";
+  let lastReadbackError = null;
+  let lastChannelNote = "";
   try {
-    url = await readBackUrl(page, [VIDEO_URL], { timeout: 6 * 60_000 });
-  } catch (err) {
-    await checkFailure("after submit");
-    throw err;
+    while (Date.now() < idDeadline) {
+      await checkFailure("after submit");
+      if (!candidateId && responseIds.length) {
+        const hit = responseIds[responseIds.length - 1];
+        candidateId = hit.id;
+        idSource = `upload response ${hit.url}`;
+      }
+      if (!candidateId) {
+        const fresh = await resolveFreshDailymotionId({ channel: PARTNER, startedAtMs: uploadStartedAt, windowMs: 15 * 60_000 });
+        lastChannelNote = fresh.detail || "";
+        if (fresh.id) {
+          candidateId = fresh.id;
+          idSource = fresh.detail || `newest fresh channel media ${fresh.id}`;
+        }
+      }
+      if (candidateId) {
+        try {
+          const rb = await readBackDailymotion(candidateId);
+          page.off("response", onResponse);
+          return {
+            id: rb.id,
+            url: rb.url,
+            state: rb.state || "published",
+            readBack: true,
+            publicCheck: { ok: true, id: rb.id, url: rb.url, source: rb.source },
+            evidence: `media page ${MEDIA}; drafts removed ${drafts.removed} (${drafts.detail}); pressed ${opened.pressed}${opened.action ? ` then ${opened.action}` : ""}; ${steps.join(", ")}; id ${rb.id} from ${idSource}; public read-back ${rb.source} confirmed ${rb.url} (status ${rb.status}, private ${rb.private}, created_time ${rb.created_time}); session page was ${page.url()}`,
+          };
+        } catch (err) {
+          lastReadbackError = err;
+          if (err?.reason === "NOT_A_PUBLIC_LINK" || err?.reason === "READBACK_MISMATCH") throw err;
+        }
+      }
+      await page.waitForTimeout(pollMs);
+    }
+    const pageText = (await page.locator("body").innerText().catch(() => "")).replace(/\s+/g, " ").trim().slice(0, 1200);
+    if (candidateId && lastReadbackError) {
+      throw new Stop(
+        lastReadbackError.reason || "READBACK_FAILED",
+        `${lastReadbackError.detail || lastReadbackError.message || "dailymotion read-back failed"}; page said "${pageText}"; page ${page.url()}`,
+      );
+    }
+    throw new Stop(
+      "NO_VIDEO_ID_AFTER_UPLOAD",
+      `dailymotion: publish was pressed, but no video id came back from the upload response or the public channel media with a fresh created_time in ${Math.round(waitMs / 1000)} s; ${lastChannelNote ? `${lastChannelNote}; ` : ""}page said "${pageText}"; page ${page.url()}; evidence ${opened.trace?.file || "not saved"}`,
+    );
+  } finally {
+    page.off("response", onResponse);
   }
-  return {
-    id: (url.match(/video\/([a-zA-Z0-9]{6,})/) || ["", ""])[1],
-    url,
-    state: "public",
-    readBack: true,
-    evidence: `media page ${MEDIA}; drafts removed ${drafts.removed} (${drafts.detail}); pressed ${opened.pressed}${opened.action ? ` then ${opened.action}` : ""}; ${steps.join(", ")}; saved at ${url}`,
-  };
 }

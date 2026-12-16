@@ -79,6 +79,7 @@ const UPLOAD_PAGE = `<!doctype html><html><body>
 
 let server;
 let base;
+let apiMode = "ok";
 const posts = [];
 const deleted = [];
 
@@ -92,6 +93,19 @@ before(async () => {
     if (req.method === "GET" && req.url === "/partner/x6vvqeu/media/video/upload") {
       res.writeHead(200, { "content-type": "text/html" });
       res.end(UPLOAD_PAGE);
+      return;
+    }
+    if (req.method === "GET" && req.url.startsWith("/user/x6vvqeu/videos")) {
+      const cheetah = { id: "xc5f7d2", title: "Cheetah vs Leopard", created_time: 1797281402, status: "published", private: false, url: "https://www.dailymotion.com/video/xc5f7d2" };
+      const fresh = { id: "abc123testclip", title: "Publisher test clip", created_time: Math.floor(Date.now() / 1000), status: "published", private: false, url: "https://www.dailymotion.com/video/abc123testclip" };
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify({ list: apiMode === "noid" ? [cheetah] : [cheetah, fresh] }));
+      return;
+    }
+    if (req.method === "GET" && req.url.startsWith("/video/abc123testclip?")) {
+      const good = { id: "abc123testclip", title: "Publisher test clip", created_time: Math.floor(Date.now() / 1000), status: "published", private: false, url: "https://www.dailymotion.com/video/abc123testclip" };
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(JSON.stringify(apiMode === "poison" ? { ...good, url: "https://www.dailymotion.com/partner/x6vvqeu/media/video/details" } : good));
       return;
     }
     if (req.method === "GET" && req.url.startsWith("/video/")) {
@@ -124,30 +138,73 @@ before(async () => {
 
 after(() => server.close());
 
-test("dailymotion removes only the DRAFT rows, walks the media page and returns the video address", { skip: process.env.PW_NO_BROWSER === "1" && "no browser on this machine", timeout: 240_000 }, async () => {
+async function setupEnv() {
   process.env.DAILYMOTION_COOKIES = JSON.stringify([
     { name: "sid", value: "test", domain: "127.0.0.1", path: "/", expires: -1, httpOnly: true, secure: false, sameSite: "Lax" },
   ]);
   process.env.DAILYMOTION_BASE = base;
+  process.env.DAILYMOTION_API_BASE = base;
+  process.env.DAILYMOTION_ID_WAIT_MS = "5000";
+  process.env.DAILYMOTION_ID_POLL_MS = "100";
   const { withPlatform } = await import("../loop/browser/session.mjs");
   const dailymotion = await import("../loop/browser/dailymotion.mjs");
-
   const dir = mkdtempSync(join(tmpdir(), "dm-"));
   const file = join(dir, "test-clip.mp4");
   writeFileSync(file, Buffer.alloc(8192, 7));
+  return { withPlatform, dailymotion, file };
+}
 
-  const out = await withPlatform(
+function runUpload({ withPlatform, dailymotion, file }) {
+  return withPlatform(
     "dailymotion",
     (page, ctx) => dailymotion.upload({ page, video: { path: file, kind: "short", seconds: 6 }, meta: { title: "Publisher test clip", description: "Test clip. No footage.", tags: ["test"] }, box: ctx.box }),
     { timeout: 60_000 },
   );
+}
+
+test("dailymotion removes only the DRAFT rows and returns the public video after API read-back", { skip: process.env.PW_NO_BROWSER === "1" && "no browser on this machine", timeout: 240_000 }, async () => {
+  apiMode = "ok";
+  const env = await setupEnv();
+  const out = await runUpload(env);
 
   assert.equal(out.ok, true);
+  assert.equal(out.id, "abc123testclip", "id came from fresh channel media, not the partner page");
+  assert.equal(out.url, "https://www.dailymotion.com/video/abc123testclip");
   assert.match(out.url, /\/video\/abc123testclip$/);
   assert.equal(out.readBack, true);
+  assert.match(out.evidence, /public read-back dailymotion public API .*status published, private false/);
   assert.deepEqual(deleted.sort(), ["draft1", "draft2"], "only the two DRAFT rows were deleted, never the PUBLIC row");
   assert.ok(!deleted.includes("public"), "the published video was not deleted");
   const saved = posts.find((post) => post.url === "/save");
   assert.ok(saved, "the form was submitted once");
   assert.ok(saved.bytes > 8000, `the file bytes reached the form: got ${saved.bytes}`);
+});
+
+test("dailymotion rejects a partner/media URL from the public API as NOT_A_PUBLIC_LINK", { skip: process.env.PW_NO_BROWSER === "1" && "no browser on this machine", timeout: 240_000 }, async () => {
+  apiMode = "poison";
+  const env = await setupEnv();
+  await assert.rejects(
+    () => runUpload(env),
+    (err) => {
+      assert.equal(err?.reason, "NOT_A_PUBLIC_LINK", `got ${err?.reason}: ${err?.message}`);
+      assert.match(String(err?.detail || err?.message), /partner\/x6vvqeu\/media\/video\/details/);
+      return true;
+    },
+  );
+});
+
+test("dailymotion without a new video id ends NO_VIDEO_ID_AFTER_UPLOAD with the page's own words", { skip: process.env.PW_NO_BROWSER === "1" && "no browser on this machine", timeout: 240_000 }, async () => {
+  apiMode = "noid";
+  const env = await setupEnv();
+  process.env.DAILYMOTION_ID_WAIT_MS = "400";
+  process.env.DAILYMOTION_ID_POLL_MS = "50";
+  await assert.rejects(
+    () => runUpload(env),
+    (err) => {
+      assert.equal(err?.reason, "NO_VIDEO_ID_AFTER_UPLOAD", `got ${err?.reason}: ${err?.message}`);
+      assert.match(String(err?.detail || err?.message), /page said "Test clip"/);
+      assert.match(String(err?.detail || err?.message), /abc123testclip|\/video\/abc123testclip/);
+      return true;
+    },
+  );
 });

@@ -35,7 +35,9 @@ import { buildPlatformMetadata, validateAllPlatformMeta } from "./platform-meta.
 import { checkThumbnailFile, firstBrightFrameMs, generateThumbnails, resolveThumbnail, thumbnailSummary } from "./thumbnails.mjs";
 import { checkEpisodeGate, logEpisodeRefusal, markEpisodeStart, platformBlocker, resolveEpisodeWindow, ONE_EPISODE_PER_24H } from "./episode-window.mjs";
 import { publishSlotFor } from "./playbook.mjs";
+import { readBackPublished } from "./publish-readback.mjs";
 import {
+  FAILED_QUEUE_REASONS,
   applyPlatformLimit,
   claimQueueItem,
   ensureEpisodeQueue,
@@ -46,6 +48,7 @@ import {
   planDailymotionOrder,
   planQueue,
   queueKey,
+  readDailymotionPause,
   readUploadQueue,
   setThumbnailState,
   syncQueueWithLimits,
@@ -504,6 +507,7 @@ async function main() {
   // limit is withheld with the wake-up time the platform gave us, never a
   // refusal and never a lost link.
   const queueNow = Date.now();
+  const dmPause = await readDailymotionPause(ROOT);
   const uploadQueue = await readUploadQueue(ROOT);
   ensureEpisodeQueue(uploadQueue, {
     episode: episodeId,
@@ -516,6 +520,7 @@ async function main() {
     ytLimit: youtubeLimitActive(ytState, queueNow),
     thumbLimit: youtubeThumbnailLimitActive(ytThumbState, queueNow),
     ledger,
+    dmPause,
   });
   if (args.dryRun) planDailymotionOrder(uploadQueue, [episodeId]);
   else await writeUploadQueue(ROOT, uploadQueue);
@@ -666,6 +671,23 @@ async function main() {
           });
           continue;
         }
+        if (q.state === "failed") {
+          rows.push({
+            platform, kind: video.kind, ok: false, skipped: "FAILED", state: "failed",
+            reason: q.reason || "FAILED", detail: q.detail || "queue item failed; no link was printed",
+            nextAction: q.nextAction || "needs a person: inspect the failed read-back; no automatic retry",
+          });
+          continue;
+        }
+        if (q.neverReupload || q.reason === "DAILYMOTION_REMOVED_NEVER_REUPLOAD") {
+          rows.push({
+            platform, kind: video.kind, ok: false, skipped: "NEVER_REUPLOAD", state: "withheld",
+            reason: "DAILYMOTION_REMOVED_NEVER_REUPLOAD",
+            detail: q.detail || "the removed Dailymotion video is never re-uploaded; the appeal is pending",
+            nextAction: q.nextAction || "do not re-upload; wait for the Dailymotion appeal answer",
+          });
+          continue;
+        }
         if (q.needsHuman) {
           rows.push({
             platform, kind: video.kind, ok: false, skipped: "RETRY_CAP", state: "RETRY_CAP",
@@ -793,6 +815,19 @@ async function main() {
             detail: claim.item?.detail || `queue item is not due (${claim.reason})`,
             nextAction: claim.item?.nextAction || "wait for the queue wake-up time",
           });
+        } else if (claim.reason === "FAILED") {
+          rows.push({
+            platform, kind: video.kind, ok: false, skipped: "FAILED", state: "failed",
+            reason: claim.item?.reason || "FAILED", detail: claim.item?.detail || "queue item failed; no link was printed",
+            nextAction: claim.item?.nextAction || "needs a person: inspect the failed read-back; no automatic retry",
+          });
+        } else if (claim.reason === "NEVER_REUPLOAD") {
+          rows.push({
+            platform, kind: video.kind, ok: false, skipped: "NEVER_REUPLOAD", state: "withheld",
+            reason: "DAILYMOTION_REMOVED_NEVER_REUPLOAD",
+            detail: claim.item?.detail || "the removed Dailymotion video is never re-uploaded; the appeal is pending",
+            nextAction: claim.item?.nextAction || "do not re-upload; wait for the Dailymotion appeal answer",
+          });
         } else if (claim.reason === "NEEDS_HUMAN" || claim.item?.needsHuman) {
           rows.push({
             platform, kind: video.kind, ok: false, skipped: "RETRY_CAP", state: "RETRY_CAP",
@@ -851,19 +886,48 @@ async function main() {
         const out = mod.transport === "api"
           ? await mod.upload({ video: { path: video.path, kind: video.kind, seconds: video.seconds, bytes: video.bytes }, meta, knownIds: knownIdsFor(), episode: episodeId })
           : await withPlatform(platform, (page, ctx) => mod.upload({ page, video: { path: video.path, kind: video.kind, seconds: video.seconds, bytes: video.bytes }, meta, box: ctx.box, knownIds: knownIdsFor(), net: ctx.net, attempt: ctx.attempt, episode: episodeId }), { box: {} });
-        if (!out?.url) throw new Stop("NO_URL", `${platform} returned no address`);
-        if (!String(out?.id || "").trim()) throw new Stop("NO_NEW_ID", `${platform} returned an address but no id; nothing was written to the ledger`);
-        if (out.readBack !== true) throw new Stop("NO_READBACK", `${platform} returned a link without a same-run read-back; nothing was written to the ledger`);
+        if (!String(out?.id || "").trim()) {
+          const pageWords = out?.pageText ? `page said "${String(out.pageText).slice(0, 700)}"` : "upload returned no id";
+          throw new Stop("NO_VIDEO_ID_AFTER_UPLOAD", `${platform}: ${pageWords}; nothing was written to the ledger`);
+        }
+        const returnedId = String(out.id).trim();
+        // Read-back BEFORE any link, ledger row, uploaded state or report link.
+        // A disagreement fails the item instead of printing a link.
+        const verified = await readBackPublished(platform, {
+          id: returnedId,
+          url: out.url,
+          claimName: out.claimName,
+          claimId: out.claimId,
+          publicCheck: out.publicCheck || (platform === "rumble" && out.readBack === true
+            ? {
+                ok: true,
+                id: returnedId,
+                url: out.url,
+                title: out.title || null,
+                state: out.state || "published",
+                source: "rumble public page read in a fresh browser page (stranger view)",
+              }
+            : null),
+          title: out.title || null,
+          pageText: out.pageText || null,
+        });
+        if (String(verified?.id || "").trim() !== returnedId) {
+          throw new Stop("READBACK_MISMATCH", `${platform}: public read-back id "${String(verified?.id || "").slice(0, 80)}" does not match returned id ${returnedId}`);
+        }
+        if (!String(verified?.url || "").trim()) {
+          throw new Stop("NOT_A_PUBLIC_LINK", `${platform}: public read-back returned no public url for ${returnedId}`);
+        }
+        const publicUrl = String(verified.url).trim();
+        const publicState = verified.state || out.state || "published";
         if (platform === "odysee") {
-          const problem = claimProblemForVideo(video, { name: out.claimName, claimId: out.claimId, url: out.url });
+          const problem = claimProblemForVideo(video, { name: out.claimName, claimId: out.claimId, url: publicUrl });
           if (problem) throw new Stop("CLAIM_NAME_MISMATCH", `odysee: ${problem}; nothing was written to the ledger`);
         }
         // An id the ledger already holds is NEVER a new link.
         // Ids are exact and case sensitive. A URL is only compared whole: a YouTube id
         // lives in the query string, so stripping the query made every upload look like
         // the first video the ledger held.
-        const returnedId = String(out.id || "").trim();
-        const returnedUrl = String(out.url || "").trim().replace(/#.*$/, "");
+        const returnedUrl = publicUrl.replace(/#.*$/, "");
         const priorSame = ledger.records.find((row) => row.platform === platform && row.ok && (
           (returnedId && String(row.id || "").trim() === returnedId) ||
           (returnedUrl && String(row.url || "").trim().replace(/#.*$/, "") === returnedUrl)
@@ -879,6 +943,7 @@ async function main() {
             url: priorSame.url, id: priorSame.id,
             detail: `upload returned an id the ledger already holds (${priorSame.id || priorSame.url}); not recorded as a new link`,
             seconds: Math.round((Date.now() - started) / 1000), evidence: out.evidence || null,
+            readBack: true,
           });
           continue;
         }
@@ -927,9 +992,10 @@ async function main() {
           }
         }
         const at = new Date().toISOString();
+        const publicEvidence = [out.evidence, `public read-back: ${verified.source || "passed"}`].filter(Boolean).join("; ");
         const row = {
           sha256: video.sha256, platform, item: `${episodeId}-${video.kind}`, kind: video.kind,
-          id: out.id, url: out.url, at, ok: true, dryRun: false, readBack: true,
+          id: returnedId, url: publicUrl, at, ok: true, dryRun: false, readBack: true,
           ...(out.title ? { title: out.title } : {}),
           duration: Number(video.seconds.toFixed(2)),
           ...(out.claimSource ? { claimSource: out.claimSource } : {}),
@@ -945,7 +1011,7 @@ async function main() {
         }
         if (ledgerSaved) await saveLedger();
         publishedMeta.items[`${episodeId}|${platform}|${video.kind}`] = {
-          episode: episodeId, platform, kind: video.kind, at, id: out.id, url: out.url,
+          episode: episodeId, platform, kind: video.kind, at, id: returnedId, url: publicUrl,
           title: meta.title || null, title_formula: pmeta?.title_formula || null,
           hashtags: Array.isArray(meta.hashtags) ? meta.hashtags : [], hashtag_variant: pmeta?.hashtag_variant || null,
           thumbnail_variant: pmeta?.thumbnail_variant || null, thumbnail_path: thumbRel || null,
@@ -957,15 +1023,17 @@ async function main() {
         await publishedMetaWrite;
         const uploadedAtMs = Date.parse(at);
         await finishQueueItem(ROOT, qKey, {
-          now: uploadedAtMs, id: out.id, url: out.url, uploadedAt: at, readBack: true, verified: ledgerSaved,
-          detail: ledgerSaved ? "uploaded and read back" : "uploaded and read back; ledger append was refused",
+          now: uploadedAtMs, id: returnedId, url: publicUrl, uploadedAt: at, readBack: true, verified: ledgerSaved,
+          detail: ledgerSaved
+            ? `uploaded and passed public read-back: ${verified.source || "public check"}; ${publicUrl}`
+            : `uploaded and passed public read-back; ledger append was refused: ${verified.source || "public check"}; ${publicUrl}`,
         });
         if (platform === "dailymotion") {
           const nextQueue = await readUploadQueue(ROOT);
           const nextMs = uploadedAtMs + 24 * 60 * 60 * 1000;
           for (const [k, it] of Object.entries(nextQueue.items)) {
             if (it.platform !== "dailymotion" || it.scope !== "video" || k === qKey) continue;
-            if (it.state === "uploaded" || it.state === "uploading" || it.needsHuman) continue;
+            if (it.state === "uploaded" || it.state === "uploading" || it.state === "failed" || it.needsHuman || it.neverReupload) continue;
             it.state = "withheld";
             it.reason = "DAILYMOTION_ONE_FILE_PER_DAY";
             it.detail = `Dailymotion takes one file per day; waits 24 h after ${qKey} uploaded at ${at}`;
@@ -981,18 +1049,18 @@ async function main() {
           const thumbKey = queueKey(episodeId, "youtube", video.kind, "thumbnail");
           if (out.thumb?.state === "set" && out.thumb.verified === true) {
             await finishQueueItem(ROOT, thumbKey, {
-              now: uploadedAtMs, id: out.id, url: out.url, uploadedAt: at, readBack: true, verified: true,
+              now: uploadedAtMs, id: returnedId, url: publicUrl, uploadedAt: at, readBack: true, verified: true,
               detail: out.thumb.detail || "custom thumbnail set and verified by videos.list read-back",
             });
           } else if (out.thumb?.state === "set") {
             await setThumbnailState(ROOT, {
-              episode: episodeId, kind: video.kind, videoId: out.id, url: out.url, sha256: video.sha256,
+              episode: episodeId, kind: video.kind, videoId: returnedId, url: publicUrl, sha256: video.sha256,
               thumbPath: thumbRel, state: "pending", reason: "THUMBNAIL_NOT_VERIFIED",
               detail: out.thumb.detail || "custom thumbnail was not verified by the videos.list read-back", now: uploadedAtMs,
             });
           } else if (thumbnailLimitForRow) {
             await setThumbnailState(ROOT, {
-              episode: episodeId, kind: video.kind, videoId: out.id, url: out.url, sha256: video.sha256,
+              episode: episodeId, kind: video.kind, videoId: returnedId, url: publicUrl, sha256: video.sha256,
               thumbPath: thumbRel, limit: thumbnailLimitForRow,
               detail: `custom thumbnail withheld until ${thumbnailLimitForRow.nextAllowedUtc}; YouTube needs channel verification.`,
               now: uploadedAtMs,
@@ -1008,21 +1076,21 @@ async function main() {
             await writeUploadQueue(ROOT, q2);
           } else if (out.thumb && out.thumb.state === "refused") {
             await setThumbnailState(ROOT, {
-              episode: episodeId, kind: video.kind, videoId: out.id, url: out.url, sha256: video.sha256,
+              episode: episodeId, kind: video.kind, videoId: returnedId, url: publicUrl, sha256: video.sha256,
               thumbPath: thumbRel, state: "pending", reason: `YOUTUBE_THUMBNAIL_${out.thumb.status || "REFUSED"}`,
               detail: out.thumb.detail || "custom thumbnail was refused", now: uploadedAtMs,
             });
           }
         }
         await appendReceipt(PUBLISH_LOG, {
-          at, platform, kind: video.kind, item: row.item, url: out.url, id: out.id, title: out.title || video.title,
-          duration: row.duration, sha256: video.sha256, bytes: video.bytes, state: out.state || "published",
-          evidence: out.evidence || null, episode: episodeId,
+          at, platform, kind: video.kind, item: row.item, url: publicUrl, id: returnedId, title: out.title || video.title,
+          duration: row.duration, sha256: video.sha256, bytes: video.bytes, state: publicState,
+          evidence: publicEvidence, episode: episodeId,
         }).catch(() => {});
         rows.push({
-          platform, kind: video.kind, ok: true, url: out.url, id: out.id, title: out.title || video.title, state: out.state || "published",
+          platform, kind: video.kind, ok: true, url: publicUrl, id: returnedId, title: out.title || video.title, state: publicState,
           claimSource: out.claimSource || null, claimName: out.claimName || null, claimQuery: out.claimQuery || null,
-          seconds: Math.round((Date.now() - started) / 1000), evidence: out.evidence || null,
+          seconds: Math.round((Date.now() - started) / 1000), evidence: publicEvidence,
           attempts: out.attempts || 1, thumb: thumbForRow, readBack: true,
         });
         if (platform === "youtube" && thumbnailLimitForRow) rows.push(thumbnailLimitRow(video, thumbnailLimitForRow));
@@ -1093,11 +1161,18 @@ async function main() {
           });
           continue;
         }
-        const failReason = err?.name === "Stop" || err?.reason ? err.reason : err?.name || "ERROR";
+        let failReason = err?.name === "Stop" || err?.reason ? err.reason : err?.name || "ERROR";
+        if (failReason === "NO_NEW_ID") failReason = "NO_VIDEO_ID_AFTER_UPLOAD";
+        else if (failReason === "NO_READBACK") failReason = "READBACK_FAILED";
+        else if (failReason === "NO_URL") failReason = "NOT_A_PUBLIC_LINK";
+        const failedState = FAILED_QUEUE_REASONS.has(failReason);
         const failDetail = String(err?.detail || err?.message || err).slice(0, 2600);
         await failQueueItem(ROOT, qKey, {
           now: Date.now(), reason: failReason, detail: failDetail,
-          nextAction: "retry on the next run unless the two-run cap is reached",
+          ...(failedState ? { state: "failed" } : {}),
+          nextAction: failedState
+            ? "needs a person: no link was printed; inspect the failed read-back before another attempt"
+            : "retry on the next run unless the two-run cap is reached",
         });
         rows.push({
           platform, kind: video.kind, ok: false,
@@ -1138,6 +1213,7 @@ async function main() {
       ytLimit: youtubeLimitActive(ytState, Date.now()),
       thumbLimit: youtubeThumbnailLimitActive(ytThumbState, Date.now()),
       ledger,
+      dmPause,
     });
     await writeUploadQueue(ROOT, qFinal);
   }

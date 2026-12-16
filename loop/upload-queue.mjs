@@ -27,7 +27,15 @@ import { ORDER } from "./browser/index.mjs";
 
 export const UPLOAD_QUEUE_FILE = "loop/upload-queue.json";
 export const QUEUE_LOCK_FILE = "loop/upload-queue.lock";
-export const QUEUE_STATES = ["pending", "uploading", "uploaded", "withheld"];
+export const QUEUE_STATES = ["pending", "uploading", "uploaded", "withheld", "failed"];
+export const FAILED_QUEUE_REASONS = new Set([
+  "NO_VIDEO_ID_AFTER_UPLOAD",
+  "NOT_A_PUBLIC_LINK",
+  "READBACK_FAILED",
+  "READBACK_MISMATCH",
+  "READBACK_NOT_PUBLIC",
+]);
+export const DAILYMOTION_PAUSE_FILE = "loop/dailymotion-pause.json";
 export const DAY_MS = 24 * 60 * 60 * 1000;
 export const THUMBNAIL_WINDOW_MS = 24 * 60 * 60 * 1000;
 
@@ -73,6 +81,7 @@ function normalizeItem(item) {
     readBack: Boolean(item.readBack),
     verified: Boolean(item.verified),
     claimId: item.claimId || null,
+    neverReupload: Boolean(item.neverReupload),
     nextAction: item.nextAction || null,
     updatedAt: item.updatedAt || null,
   };
@@ -115,6 +124,28 @@ export async function writeUploadQueue(root, queue) {
   renameSync(tmp, path);
   return path;
 }
+
+/** Read the Dailymotion appeal pause. Missing file means no pause. */
+export async function readDailymotionPause(root) {
+  const path = join(root, DAILYMOTION_PAUSE_FILE);
+  if (!existsSync(path)) return null;
+  try {
+    const data = JSON.parse(await readFile(path, "utf8"));
+    if (!data || data.paused !== true) return null;
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+const matchesRemovedUpload = (pause, item) => {
+  const removed = pause?.removed || null;
+  if (!removed) return false;
+  if (removed.sha256 && item.sha256 && String(removed.sha256).toLowerCase() === String(item.sha256).toLowerCase()) return true;
+  if (removed.episode && removed.kind && removed.episode === item.episode && removed.kind === item.kind) return true;
+  if (removed.key && removed.key === queueKey(item.episode, item.platform, item.kind)) return true;
+  return false;
+};
 
 function lockHeld(file, now, staleMs) {
   try {
@@ -261,7 +292,7 @@ export function applyPlatformLimit(queue, {
     if (episode && item.episode !== episode) continue;
     if (kinds && !kinds.includes(item.kind)) continue;
     if (excludeKey && key === excludeKey) continue;
-    if (item.state === "uploaded" || item.state === "uploading") continue;
+    if (item.state === "uploaded" || item.state === "uploading" || item.state === "failed" || item.neverReupload) continue;
     item.state = "withheld";
     item.reason = code;
     item.detail = detail || item.detail || null;
@@ -277,7 +308,7 @@ export function applyPlatformLimit(queue, {
  * Wake withheld items whose window is now open, and apply live platform files.
  * This does not choose Dailymotion's one file per day; broadcast does that per run.
  */
-export function syncQueueWithLimits(queue, { now = Date.now(), ytLimit = null, thumbLimit = null, ledger = null } = {}) {
+export function syncQueueWithLimits(queue, { now = Date.now(), ytLimit = null, thumbLimit = null, ledger = null, dmPause = null } = {}) {
   if (ledger) syncQueueFromLedger(queue, ledger);
   if (!queue?.items) return queue;
 
@@ -345,6 +376,7 @@ export function syncQueueWithLimits(queue, { now = Date.now(), ytLimit = null, t
     } else {
       for (const item of Object.values(queue.items)) {
         if (item.platform !== "dailymotion" || item.scope !== "video") continue;
+        if (item.state === "failed" || item.neverReupload) continue;
         if (item.reason === "DAILYMOTION_DAILY_UPLOAD_LIMIT" && item.state === "withheld" && !item.needsHuman) {
           const due = parseMs(item.earliestAllowedUtc);
           if (!Number.isFinite(due) || due <= now) {
@@ -372,6 +404,53 @@ export function syncQueueWithLimits(queue, { now = Date.now(), ytLimit = null, t
       }
     }
   }
+
+  // Dailymotion appeal pause: every Dailymotion row stays withheld while the
+  // appeal is unanswered, and the removed VALORANT file is never re-uploaded.
+  for (const item of Object.values(queue.items || {})) {
+    if (item.platform !== "dailymotion" || item.scope !== "video") continue;
+    if (item.state === "uploaded" || item.state === "uploading") continue;
+    if (item.state === "failed") continue;
+    if (dmPause?.paused === true) {
+      if (matchesRemovedUpload(dmPause, item)) {
+        item.state = "withheld";
+        item.reason = "DAILYMOTION_REMOVED_NEVER_REUPLOAD";
+        item.detail = dmPause.removed?.detail || "This upload was removed on Dailymotion and is never re-uploaded; the appeal is pending.";
+        item.earliestAllowedUtc = null;
+        item.earliestAllowedBerlin = null;
+        item.needsHuman = true;
+        item.neverReupload = true;
+        item.waitingFor = null;
+        item.waitingForVideo = null;
+        item.nextAction = "do not re-upload; wait for the Dailymotion appeal answer";
+      } else {
+        item.state = "withheld";
+        item.reason = dmPause.reason || "DAILYMOTION_APPEAL_PAUSED";
+        item.detail = dmPause.detail || "Dailymotion uploads are paused until the appeal for the removed VALORANT upload is answered.";
+        item.earliestAllowedUtc = null;
+        item.earliestAllowedBerlin = null;
+        item.needsHuman = false;
+        item.waitingFor = null;
+        item.waitingForVideo = null;
+        item.nextAction = "wait for the Dailymotion appeal answer; no upload until then";
+      }
+    } else if (item.neverReupload || item.reason === "DAILYMOTION_REMOVED_NEVER_REUPLOAD") {
+      item.state = "withheld";
+      item.reason = "DAILYMOTION_REMOVED_NEVER_REUPLOAD";
+      item.needsHuman = true;
+      item.neverReupload = true;
+      item.earliestAllowedUtc = null;
+      item.earliestAllowedBerlin = null;
+      item.nextAction = "do not re-upload; the removed video is permanently blocked";
+    } else if (item.state === "withheld" && item.reason === (dmPause?.reason || "DAILYMOTION_APPEAL_PAUSED")) {
+      item.state = "pending";
+      item.reason = null;
+      item.detail = null;
+      item.earliestAllowedUtc = null;
+      item.earliestAllowedBerlin = null;
+      item.nextAction = null;
+    }
+  }
   return queue;
 }
 
@@ -380,7 +459,7 @@ export function queueHasActionableVideoWork(queue, episode, { now = Date.now() }
   const items = Object.values(queue?.items || {}).filter((item) => item.episode === episode && item.scope === "video");
   if (!items.length) return false;
   for (const item of items) {
-    if (item.state === "uploaded" || item.state === "uploading" || item.needsHuman) continue;
+    if (item.state === "uploaded" || item.state === "uploading" || item.state === "failed" || item.needsHuman || item.neverReupload) continue;
     if (item.state === "pending") {
       const earliest = parseMs(item.earliestAllowedUtc);
       if (!Number.isFinite(earliest) || earliest <= now) return true;
@@ -395,7 +474,7 @@ export function queueHasActionableVideoWork(queue, episode, { now = Date.now() }
         continue;
       }
       const earliest = parseMs(item.earliestAllowedUtc);
-      if (!Number.isFinite(earliest) || earliest <= now) return true;
+      if (Number.isFinite(earliest) && earliest <= now) return true;
     }
   }
   return false;
@@ -419,6 +498,8 @@ export function nextLoopRunUtc(now = Date.now()) {
 function itemFire(item, { now, runAt, queue, episodeOrder }) {
   if (item.state === "uploaded") return { action: "done", fireAtUtc: item.uploadedAt || null };
   if (item.state === "uploading") return { action: "in_flight", fireAtUtc: null };
+  if (item.state === "failed") return { action: "failed", fireAtUtc: null, detail: item.detail || "failed; no automatic retry" };
+  if (item.neverReupload) return { action: "blocked", fireAtUtc: null, detail: item.detail || "removed video; never re-upload" };
   if (item.needsHuman) return { action: "human", fireAtUtc: null };
   const earliest = parseMs(item.earliestAllowedUtc);
   if (Number.isFinite(earliest) && earliest > now) {
@@ -532,6 +613,7 @@ export function planQueue(queue, {
       waitingFor: item.waitingFor || waitingOnVideo || null,
       attempts: item.attempts,
       needsHuman: item.needsHuman,
+      neverReupload: Boolean(item.neverReupload),
       id: item.id || null,
       url: item.url || null,
       videoId: item.videoId || null,
@@ -558,10 +640,14 @@ export async function claimQueueItem(root, key, { now = Date.now(), claimId = `$
     if (!item) return { ok: false, reason: "NO_ITEM" };
     if (item.state === "uploaded") return { ok: false, reason: "ALREADY_UPLOADED", item };
     if (item.state === "uploading") return { ok: false, reason: "IN_FLIGHT", item };
+    if (item.state === "failed") return { ok: false, reason: "FAILED", item };
+    if (item.neverReupload) return { ok: false, reason: "NEVER_REUPLOAD", item };
+    if (item.state === "withheld" && item.reason === "DAILYMOTION_APPEAL_PAUSED") return { ok: false, reason: "WITHHELD", item };
     if (item.needsHuman) return { ok: false, reason: "NEEDS_HUMAN", item };
     if (item.state === "withheld") {
       const earliest = parseMs(item.earliestAllowedUtc);
       if (Number.isFinite(earliest) && earliest > now) return { ok: false, reason: "WITHHELD", item };
+      if (!Number.isFinite(earliest) && item.reason !== "DAILYMOTION_ONE_FILE_PER_DAY") return { ok: false, reason: "WITHHELD", item };
       if (item.waitingFor && item.waitingFor !== key) {
         const prior = queue.items[item.waitingFor];
         if (prior && prior.state !== "uploaded") return { ok: false, reason: "WAITING_FOR", item };
@@ -592,6 +678,9 @@ export async function finishQueueItem(root, key, {
   verified = false,
   detail = null,
 } = {}) {
+  if (readBack !== true) {
+    throw new Error(`FINISH_REQUIRES_READBACK ${key}: a queue row moves to uploaded only on a passing read-back`);
+  }
   return withQueueLock(root, async () => {
     const queue = await readUploadQueue(root);
     const item = queue.items[key];
@@ -621,6 +710,7 @@ export async function failQueueItem(root, key, {
   reason = "UPLOAD_FAILED",
   detail = null,
   nextAction = null,
+  state = null,
 } = {}) {
   return withQueueLock(root, async () => {
     const queue = await readUploadQueue(root);
@@ -635,6 +725,14 @@ export async function failQueueItem(root, key, {
       item.earliestAllowedBerlin = limit.nextAllowedBerlin || (earliest ? berlinTime(earliest) : null);
       item.needsHuman = false;
       item.nextAction = nextAction || (earliest ? `retry after ${earliest}` : null);
+    } else if (state === "failed" || FAILED_QUEUE_REASONS.has(reason)) {
+      item.state = "failed";
+      item.reason = reason || "FAILED";
+      item.detail = detail || null;
+      item.earliestAllowedUtc = null;
+      item.earliestAllowedBerlin = null;
+      item.needsHuman = true;
+      item.nextAction = nextAction || "needs a person: inspect the failed read-back; no automatic retry";
     } else if (Number(item.attempts || 0) >= 2) {
       item.state = "withheld";
       item.reason = "RETRY_CAP";
@@ -718,7 +816,7 @@ export async function setThumbnailState(root, { episode, kind, videoId, url = nu
 /** Pure plan helper: order Dailymotion items so one is due and the rest wait. */
 export function planDailymotionOrder(queue, episodeOrder = []) {
   const dmItems = Object.values(queue?.items || {})
-    .filter((item) => item.platform === "dailymotion" && item.scope === "video" && item.state !== "uploaded" && !item.needsHuman)
+    .filter((item) => item.platform === "dailymotion" && item.scope === "video" && item.state !== "uploaded" && item.state !== "failed" && !item.needsHuman && !item.neverReupload && item.reason !== "DAILYMOTION_APPEAL_PAUSED")
     .sort((a, b) => {
       const ai = episodeOrder.indexOf(a.episode);
       const bi = episodeOrder.indexOf(b.episode);

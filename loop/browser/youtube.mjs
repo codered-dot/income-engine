@@ -221,6 +221,13 @@ export async function upload({ video, meta }) {
   });
   const out = await put.json().catch(() => ({}));
   if (!put.ok || !out.id) {
+    if (put.ok && !out.id) {
+      const err = new Error(`YOUTUBE_UPLOAD_${put.status}: response carried no video id: ${JSON.stringify(out).slice(0, 400)}`);
+      err.name = "Stop";
+      err.reason = "NO_VIDEO_ID_AFTER_UPLOAD";
+      err.detail = `youtube upload response had no video id (HTTP ${put.status}): ${JSON.stringify(out).slice(0, 500)}`;
+      throw err;
+    }
     throw new Error(`YOUTUBE_UPLOAD_${put.status}: ${JSON.stringify(out).slice(0, 400)}`);
   }
   if (video.kind === "short") await waitForProcessing(token, out.id).catch(() => {});

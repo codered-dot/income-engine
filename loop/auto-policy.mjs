@@ -265,11 +265,16 @@ export function dueBroadcastFilter(queue, episode, { now = Date.now(), skip = []
   const skipSet = new Set(skip);
   const due = [];
   for (const item of items) {
-    if (item.state === "uploaded" || item.state === "uploading" || item.needsHuman) continue;
+    if (item.state === "uploaded" || item.state === "uploading" || item.state === "failed" || item.needsHuman || item.neverReupload) continue;
     if (skipSet.has(`${item.platform}:${item.kind}`)) continue;
     if (item.state === "withheld") {
       const earliest = Date.parse(item.earliestAllowedUtc || "");
-      if (Number.isFinite(earliest) && earliest > now) continue;
+      if (Number.isFinite(earliest)) {
+        if (earliest > now) continue;
+      } else if (item.reason !== "DAILYMOTION_ONE_FILE_PER_DAY") {
+        // No wake time means a pause or another indefinite hold, not due work.
+        continue;
+      }
       if (item.reason === "DAILYMOTION_ONE_FILE_PER_DAY" && item.waitingFor) {
         const prior = queue.items[item.waitingFor];
         if (prior?.state !== "uploaded") continue;
