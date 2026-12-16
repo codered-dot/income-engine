@@ -20,7 +20,7 @@
     "smoke": "node scripts/smoke.mjs",
     "deploy": "bash scripts/deploy.sh",
     "broadcast": "node loop/broadcast.mjs",
-    "test": "node --test test/",
+    "test": "node --test \"test/*.test.mjs\"",
     "test:agentready": "npm --prefix agentready test"
   },
   "dependencies": {
