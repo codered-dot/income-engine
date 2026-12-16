@@ -58,7 +58,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - uses: actions/setup-node@v4
         with:
@@ -75,6 +75,8 @@ jobs:
       - name: run the automatic loop
         id: run
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
           RUMBLE_COOKIES: ${{ secrets.RUMBLE_COOKIES }}
           DAILYMOTION_COOKIES: ${{ secrets.DAILYMOTION_COOKIES }}
           TIKTOK_COOKIES: ${{ secrets.TIKTOK_COOKIES }}
