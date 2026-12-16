@@ -73,6 +73,11 @@ jobs:
           FREELANCERMAP_COOKIE: ${{ secrets.FREELANCERMAP_COOKIE }}
         run: node freelance/agent/run-live.mjs --autopilot
 
+      - name: Watch D05 client reply
+        env:
+          FREELANCERMAP_COOKIE: ${{ secrets.FREELANCERMAP_COOKIE }}
+        run: node freelance/agent/reply-watch.mjs --now "$(date -u +%FT%TZ)"
+
       - name: Reviewed autonomous send pass
         env:
           FREELANCERMAP_COOKIE: ${{ secrets.FREELANCERMAP_COOKIE }}
