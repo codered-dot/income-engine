@@ -178,9 +178,12 @@ function deriveDigest(data) {
   const unavailableSources = Array.isArray(data?.digest?.unavailableSources)
     ? data.digest.unavailableSources
     : (Array.isArray(data?.unavailableSources) ? data.unavailableSources : (Array.isArray(data?.refusals?.unavailableSources) ? data.refusals.unavailableSources : []));
+  const refusedSources = Array.isArray(data?.digest?.refusedSources)
+    ? data.digest.refusedSources
+    : (Array.isArray(data?.refusedSources) ? data.refusedSources : (Array.isArray(data?.refusals?.refusedSources) ? data.refusals.refusedSources : []));
   return {
     date, jobsSeen, freshJobs, draftsReady: drafts.length, waitingOnMe, bestDraft: best, bestDraftReason,
-    refusals, sourceTable, droppedSources, deadSources, unavailableSources,
+    refusals, sourceTable, droppedSources, deadSources, unavailableSources, refusedSources,
     sent: stats.sent, replied: stats.replied, won: stats.won, lost: stats.lost,
     winRate: stats.winRate, winRatePercent: stats.winRatePercent,
     revenueWonEur: stats.revenueWonEur, pipelineValueEur: stats.pipelineValueEur,
@@ -223,6 +226,10 @@ function sourceYieldHtml(digest, e = escapeHtml) {
   const unavailableHtml = unavailable.length
     ? `<h3>Not added (no login-free feed)</h3><ul class="source-notes unavailable-list">${unavailable.map((s) => `<li><strong>${e(s.name || s.id)}</strong>: ${e(s.reason || "")}</li>`).join("")}</ul>`
     : "";
+  const refused = Array.isArray(digest.refusedSources) ? digest.refusedSources : [];
+  const refusedHtml = refused.length
+    ? `<h3>Refused sources (not project sources)</h3><ul class="source-notes refused-list">${refused.map((s) => `<li><strong>${e(s.name || s.id)}</strong> <span class="code-key">${e(s.code || "REFUSED")}</span>: ${e(s.reason || "")}${Array.isArray(s.removedDrafts) && s.removedDrafts.length ? ` Removed drafts: ${e(s.removedDrafts.join(", "))}.` : ""}</li>`).join("")}</ul>`
+    : "";
   return `<div class="source-yield" id="source-yield">
     <h3>Source yield</h3>
     ${rows.length ? `<div class="table-wrap"><table class="source-table">
@@ -233,6 +240,7 @@ function sourceYieldHtml(digest, e = escapeHtml) {
     ${droppedHtml}
     <h3>Dead sources</h3>
     ${deadHtml}
+    ${refusedHtml}
     ${unavailableHtml}
   </div>`;
 }

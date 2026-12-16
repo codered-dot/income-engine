@@ -68,25 +68,16 @@ export const LIVE_SOURCES = {
     homepage: 'https://www.freelancermap.de/',
     attribution: 'Project from freelancermap.de project search. Source: freelancermap.de.',
     termsNote: 'Logged-in freelancermap.de project search used with the account owner\'s own session from the FREELANCERMAP_COOKIE secret, falling back to the public search page when no session is set. German projects are in scope and German proposals are allowed; a person reviews and sends each proposal on freelancermap.de. No proposal API and no automated application.',
-    requestBudget: { perRun: 7, perDay: 14, cacheTtlMinutes: 30 },
+    requestBudget: { perRun: 20, perDay: 60, cacheTtlMinutes: 30 },
     maxAgeDays: 30,
     draftCap: { daily: 2, weekly: 6 },
     authEnv: 'FREELANCERMAP_COOKIE',
-    detailLimit: 6,
+    detailLimit: 8,
+    // Stage 8: logged-in project search beyond the top-21 IT feed. Active
+    // project listings stay open until their own expiry date.
+    activeUntilExpiry: true,
+    queries: ['Webseite', 'SEO', 'GEO', 'Google Sheets', 'Apps Script', 'Content', 'Automatisierung', 'Landingpage'],
     url: 'https://www.freelancermap.de/projekte'
-  },
-  arbeitnow: {
-    id: 'arbeitnow',
-    name: 'Arbeitnow API',
-    kind: 'json',
-    adapter: 'arbeitnow',
-    homepage: 'https://www.arbeitnow.com/',
-    attribution: 'Job listed on Arbeitnow. Source: Arbeitnow.',
-    termsNote: 'Free public Arbeitnow job-board API. No login, no key. Link back to the source job page; a person applies manually.',
-    requestBudget: { perRun: 1, perDay: 4, cacheTtlMinutes: 60 },
-    maxAgeDays: 30,
-    draftCap: { daily: 2, weekly: 8 },
-    url: 'https://arbeitnow.com/api/job-board-api'
   },
   hn_who_is_hiring: {
     id: 'hn_who_is_hiring',
@@ -236,6 +227,10 @@ export const LIVE_SOURCES = {
 };
 
 export const LIVE_SOURCE_IDS = Object.keys(LIVE_SOURCES);
+
+// Stage 8: job boards are not project sources. Arbeitnow was dropped from
+// LIVE_SOURCES; the refusal reason and removed drafts live in REFUSED_SOURCES.
+export { REFUSED_SOURCES, DROPPED_SOURCE_IDS } from '../lib/listing-policy.mjs';
 
 // Sources checked and not added because no login-free public feed or page exists.
 export const UNAVAILABLE_SOURCES = Object.freeze([

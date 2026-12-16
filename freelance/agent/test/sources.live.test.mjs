@@ -27,7 +27,7 @@ async function get(url, headers = {}) {
 
 test('every required public source returns real jobs from its live feed or page', async () => {
   const required = [
-    'freelancermap', 'weworkremotely', 'himalayas', 'jobicy', 'arbeitnow', 'remoteok',
+    'freelancermap', 'weworkremotely', 'himalayas', 'jobicy', 'remoteok',
     'peopleperhour_public', 'twine', 'contra_public'
   ];
   const results = await Promise.all(required.map(async (id) => {

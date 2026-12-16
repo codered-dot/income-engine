@@ -3,7 +3,7 @@
 // Stage 5 adds scopeNote and playbook paths for the services we can really deliver.
 // Stage 7 adds three priced tiers per service.
 export const SCORE_THRESHOLD = 65;
-export const POLICY_VERSION = 'stage7-2026-12-16';
+export const POLICY_VERSION = 'stage8-2026-12-16';
 
 export const SERVICES = {
   audit: {
@@ -31,8 +31,8 @@ export const SERVICES = {
     deliveryDays: 1,
     scopeNote: 'One site up to 40 sitemap URLs: finished llms.txt, exact robots.txt lines for the AI bots you choose, link checks and a short note. No content writing and no ranking promise.',
     playbook: 'docs/delivery/llms_robots.md',
-    proof: 'Six llms.txt files on my own domains answer HTTP 200: https://freetools.codered-engine.workers.dev/llms.txt',
-    proofUrl: 'https://freetools.codered-engine.workers.dev/llms.txt',
+    proof: 'A real generator run on hire.codered-engine.workers.dev: llms.txt from 7 fetched pages and robots.txt lines for the named AI crawlers, with the fetch log: https://codered-dot.github.io/income-engine/proof/llms-robots/',
+    proofUrl: 'https://codered-dot.github.io/income-engine/proof/llms-robots/',
     strong: ['llms.txt', 'llms-full.txt', 'llms txt'],
     normal: ['robots.txt', 'ai crawlers', 'sitemap', 'gptbot', 'claudebot', 'perplexitybot', 'ki-crawler', 'ki crawler'],
     negative: ['ranking guarantee', 'monthly content', 'link building', 'ranking-garantie', 'monatliche inhalte', 'linkaufbau'],
@@ -117,8 +117,8 @@ export const SERVICES = {
     deliveryDays: 2,
     scopeNote: 'One existing spreadsheet or Apps Script project: reproduce the failure on a copy, fix up to two functions/triggers, test and deliver handover notes. No rebuild, data entry or Google account setting changes.',
     playbook: 'docs/delivery/sheets_apps_script.md',
-    proof: 'I test trigger and log flows on a copy before touching live data; no public client sheet sample yet.',
-    proofUrl: null,
+    proof: 'Working, tested Google Sheets + Apps Script repair demo (Dates, duplicate emails, follow-up dates, guarded trigger; Node tests run the .gs files): https://github.com/codered-dot/sheets-apps-script-repair-demo',
+    proofUrl: 'https://github.com/codered-dot/sheets-apps-script-repair-demo',
     strong: ['google apps script', 'apps script', 'app script', 'google sheets', 'google forms', 'form publisher', 'google calendar', 'excel repair', 'excel formula', 'spreadsheet repair', 'google tabellen', 'google-tabellen', 'excel reparieren', 'excel formel', 'tabelle reparieren', 'tabellenreparatur'],
     normal: ['spreadsheet', 'spreadsheets', 'excel', 'workbook', 'trigger', 'formula', 'google workspace', 'google docs', 'reporting system', 'tabelle', 'tabellen', 'arbeitsmappe', 'formel', 'formeln', 'berichtssystem'],
     negative: ['zapier', 'power automate', 'excel vba', 'sap', 'salesforce', 'data entry', 'part-time assistant', 'admin tasks', 'administrative support', 'enter contact details', 'real-time data pipeline', 'commodity market', 'live market prices', 'excel workbook', 'dateneingabe', 'teilzeit-assistenz', 'administrative unterstützung', 'excel-arbeitsmappe', 'excel vba', 'real-time datenpipeline'],

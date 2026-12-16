@@ -189,7 +189,7 @@ test('dry run processes 20 real jobs, drafts 4, stops dupes and sends nothing', 
   assert.ok(ledger.proposals().every((p) => p.gate.liveSendAllowed === false));
   assert.ok(ledger.actions().every((a) => !String(a.type).includes('send')));
   assert.ok(ledger.refusals().some((r) => r.stage === 'cap' && r.reason === 'daily_cap_reached' && r.platform === 'freelancer'));
-  assert.ok(ledger.refusals().some((r) => r.stage === 'price' && r.reason === 'below_floor' && r.ref === 'j06'));
+  assert.ok(ledger.refusals().some((r) => r.stage === 'score' && r.refusalCode === 'STACK_NOT_OFFERED' && r.ref === 'j06'));
   assert.ok(ledger.refusals().some((r) => r.ref === 'j08' && r.stage === 'score'));
   const report = fs.readFileSync(path.join(stateDir, 'dry-run-report.md'), 'utf8');
   assert.ok(report.includes('YES draft only; live send NO'));

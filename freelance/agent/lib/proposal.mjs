@@ -1,5 +1,6 @@
 import { SERVICES } from '../config/services.mjs';
 import { FX_TO_EUR } from '../config/platforms.mjs';
+import { PAYMENT_LINE_EN, PAYMENT_LINE_DE } from '../config/payments.mjs';
 import { detectLanguage } from './scorer.mjs';
 
 export const GENERIC_PATTERNS = [
@@ -86,10 +87,10 @@ function auditText({ job, quote, price, service, text }) {
   return `You wrote: "${quote}". I would start with a measured GEO audit of ${who}: what ChatGPT, Gemini, Perplexity and AI Overviews can actually read, which pages are blocked, and where the technical gaps are.\n\nI wrote the checker and report pipeline. A real ten-page run on www.netlify.com scored 91.4/100; the PDF is here: ${service.proofUrl}\n\nThe audit covers ${pageCount} pages: a scored report, a finished llms.txt, the exact robots.txt lines and a fix list in order. Fixed price: ${price.formatted}, delivery in ${price.deliveryLabel}. I do not promise a ranking or an AI citation.\n\nCan you send the site URL and the three pages that matter most?`;
 }
 
-function sheetsText({ quote, price, text }) {
+function sheetsText({ quote, price, service, text }) {
   const complex = /form publisher|patient|reporting and follow-up/i.test(text);
   if (complex) {
-    return `You wrote: "${quote}". I would treat this as a repair and completion job: read the current Apps Script and logs, test the Form Publisher flow on a copy, then fix the report generation, follow-up reminders and date triggers before writing the handover notes.\n\nI work on Google Sheets and Apps Script the same way: check installable triggers, run the failing function by hand, and write down what broke. I do not have a public client sheet to show you, so I would rather prove the first fix on a test copy before you commit to the rest.\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}, including tests and documentation. I do not change your Google account settings.\n\nIs the current tracker a copy you can share with edit access, or should I start from a duplicate?`;
+    return `You wrote: "${quote}". I would treat this as a repair and completion job: read the current Apps Script and logs, test the Form Publisher flow on a copy, then fix the report generation, follow-up reminders and date triggers before writing the handover notes.\n\nI work on Google Sheets and Apps Script the same way: check installable triggers, run the failing function by hand, and write down what broke. A working, tested Apps Script and Sheets repair demo is public here: ${service.proofUrl} — it has fixture data only, no client sheet.\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}, including tests and documentation. I do not change your Google account settings.\n\nIs the current tracker a copy you can share with edit access, or should I start from a duplicate?`;
   }
   const debugFix = /\b(debug|debugging|fix|fixing|broken|bug|errors?|not working|failure)\b/i.test(text) && /apps script|google sheets|firebase|javascript|html|booking|dashboard/i.test(text);
   if (debugFix) {
@@ -97,13 +98,13 @@ function sheetsText({ quote, price, text }) {
   }
   const excelOnly = /\bexcel\b|\bworkbook\b/i.test(text) && !/google sheets|apps script/i.test(text);
   if (excelOnly) {
-    return `You wrote: "${quote}". I would ask for a copy of the workbook, find the formula, import or layout step that fails, and test the fix on a duplicate first. Then I would send the repaired workbook plus a short note that names the broken part and how to check it.\n\nI work from a test copy and do not touch live files until the fix is checked. I do not have a public client sheet to show you, so I would prove the first fix on a test copy before you commit to the rest.\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}, including the test copy and handover note.\n\nIs the problem a formula error, a broken import, or a macro that will not run?`;
+    return `You wrote: "${quote}". I would ask for a copy of the workbook, find the formula, import or layout step that fails, and test the fix on a duplicate first. Then I would send the repaired workbook plus a short note that names the broken part and how to check it.\n\nI work from a test copy and do not touch live files until the fix is checked. A working, tested Apps Script and Sheets repair demo is public here: ${service.proofUrl} — it has fixture data only, no client sheet.\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}, including the test copy and handover note.\n\nIs the problem a formula error, a broken import, or a macro that will not run?`;
   }
   const crm = /\bcrm\b|workspace infrastructure|task management|business automation/i.test(text);
   if (crm) {
     return `You wrote: "${quote}". I would audit the current Apps Script and Google Workspace setup on a test copy first: triggers, sheet structure, CRM flow and failure logs. Then I would fix the broken automation, add the missing CRM and task steps, and write short handover notes.\n\nI work on Sheets and Apps Script this way: check installable triggers, run the failing function by hand, and write down what broke. I do not change your Google account settings.\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}, including tests and documentation.\n\nIs the current CRM built on Google Sheets plus Forms, or should I inspect the existing script with view access first?`;
   }
-  return `You wrote: "${quote}". I would open the script on a copy, check the installable triggers, run the failing function by hand and read the log. Ten minutes decide repair or rebuild, and I say which before touching live data.\n\nI test Sheets and Apps Script workflows on a test copy first. I do not have a public client sheet to show you, so I would prove the first fix before you commit to the full job. Fixed price: ${price.formatted}, delivery in ${price.deliveryLabel}.\n\nIs the broken file a copy of a sheet that still works?`;
+  return `You wrote: "${quote}". I would open the script on a copy, check the installable triggers, run the failing function by hand and read the log. Ten minutes decide repair or rebuild, and I say which before touching live data.\n\nI test Sheets and Apps Script workflows on a test copy first. A working, tested Apps Script and Sheets repair demo is public here: ${service.proofUrl} — it has fixture data only, no client sheet. Fixed price: ${price.formatted}, delivery in ${price.deliveryLabel}.\n\nIs the broken file a copy of a sheet that still works?`;
 }
 
 const HANDLERS = {
@@ -128,7 +129,12 @@ const HANDLERS = {
   },
   technical_seo: ({ quote, price, service }) => `You wrote: "${quote}". I would check the public crawl path first: robots.txt, sitemap, canonical tags, meta robots and internal links for the affected URLs. If you can share the Google Search Console export, I would compare it with what search engines report. You get a short technical SEO fix list in priority order, the evidence for each finding, and a re-check note for every fix.\n\nMy public audit report shows the same evidence-first format: ${service.proofUrl}\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}. I do not promise rankings or an indexing timeline.\n\nCan you send the affected URLs and the Search Console export for the pages that are not indexed?`,
   sheets_apps_script: sheetsText,
-  landing_page_copy: ({ quote, price, service }) => `You wrote: "${quote}". I would write one landing page in clear English or German: one main promise, three benefit blocks, proof points from your facts, a short FAQ and one call to action. You get Markdown copy plus a simple section outline for your builder. I do not invent earnings, statistics or testimonials.\n\nMy bilingual site copy and walkthroughs are public: ${service.proofUrl}\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}, one revision included.\n\nCan you send the audience, the exact action you want, and three facts I may use on the page?`,
+  landing_page_copy: ({ quote, price, service, text }) => {
+    if (/\b(?:seo|geo|b2b|leistungsseiten|branchenseiten|onepage)\b/i.test(text)) {
+      return `You wrote: "${quote}". I would write one technically researched SEO/GEO service or industry page for your B2B client: keyword focus, clear headings, concrete machine, material and certification facts instead of generic text, and a short FAQ for classic search and AI search. You get Markdown copy plus meta title, meta description and placement notes for OnePage.io. I do not invent technical data or references; I ask for missing facts before writing.\n\nMy bilingual site copy and the public GEO audit report (91.4/100) are here: ${service.proofUrl} and ${SERVICES.audit.proofUrl}\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel} after the briefing is approved, one revision included.\n\nCan you send the briefing and the machine and certification data for one first service page?`;
+    }
+    return `You wrote: "${quote}". I would write one landing page in clear English or German: one main promise, three benefit blocks, proof points from your facts, a short FAQ and one call to action. You get Markdown copy plus a simple section outline for your builder. I do not invent earnings, statistics or testimonials.\n\nMy bilingual site copy and walkthroughs are public: ${service.proofUrl}\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}, one revision included.\n\nCan you send the audience, the exact action you want, and three facts I may use on the page?`;
+  },
   apify: ({ quote, price, service, text }) => {
     if (/evaluate existing|actors/i.test(text) && /dach|germany|austria|switzerland/i.test(text)) {
       return `You wrote: "${quote}". I would compare the current Actors on a small DACH test set, keep the ones that return reliable listings, and adapt only what is needed for on-demand and scheduled runs that return new listings.\n\nI have 10 public Apify Actors in my store, with 16 built in total: ${service.proofUrl}. I would keep the integration small: one reusable API call for searches, a stored schedule two or three times a week, and a dedupe rule so old listings stay out.\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}. I use public listings only and do not bypass logins or CAPTCHAs.\n\nWhich two or three job titles should I use for the first DACH test run?`;
@@ -154,9 +160,10 @@ function auditTextDe({ job, quote, price, service, text }) {
 }
 
 function sheetsTextDe({ quote, price, service, text }) {
+  // proof URL is also appended to every branch below
   const del = deDelivery(price);
   if (/form publisher|patient|reporting and follow-up/i.test(text)) {
-    return `Sie schrieben: "${quote}". Ich behandle das als Reparatur und Fertigstellung: Ich lese das bestehende Apps Script und die Protokolle, teste den Form-Publisher-Ablauf an einer Kopie und repariere dann die Berichterstellung, die Erinnerungen und die Datums-Trigger, bevor ich eine kurze Übergabe schreibe.\n\nIch arbeite bei Google Sheets und Apps Script genauso: installierbare Trigger prüfen, die fehlerhafte Funktion von Hand ausführen und aufschreiben, was nicht funktioniert. Ich habe kein öffentliches Kundenblatt als Beispiel und zeige den ersten Fix deshalb lieber an einer Testkopie, bevor Sie sich zum Rest entscheiden.\n\nFestpreis: ${price.formatted}, Lieferung in ${del}, inklusive Tests und Dokumentation. Ich ändere keine Einstellungen in Ihrem Google-Konto.\n\nIst der bestehende Tracker eine Kopie, die Sie mit Bearbeitungsrechten teilen können, oder soll ich mit einer Duplikation beginnen?`;
+    return `Sie schrieben: "${quote}". Ich behandle das als Reparatur und Fertigstellung: Ich lese das bestehende Apps Script und die Protokolle, teste den Form-Publisher-Ablauf an einer Kopie und repariere dann die Berichterstellung, die Erinnerungen und die Datums-Trigger, bevor ich eine kurze Übergabe schreibe.\n\nIch arbeite bei Google Sheets und Apps Script genauso: installierbare Trigger prüfen, die fehlerhafte Funktion von Hand ausführen und aufschreiben, was nicht funktioniert. Eine funktionierende, getestete Apps-Script- und Sheets-Reparatur-Demo ist hier öffentlich: ${service.proofUrl} — nur mit Testdaten, kein Kundenblatt.\n\nFestpreis: ${price.formatted}, Lieferung in ${del}, inklusive Tests und Dokumentation. Ich ändere keine Einstellungen in Ihrem Google-Konto.\n\nIst der bestehende Tracker eine Kopie, die Sie mit Bearbeitungsrechten teilen können, oder soll ich mit einer Duplikation beginnen?`;
   }
   const debugFix = /\b(debug|debugging|fix|fixing|broken|bug|errors?|not working|failure)\b/i.test(text) && /apps script|google sheets|firebase|javascript|html|booking|dashboard/i.test(text);
   if (debugFix) {
@@ -164,13 +171,13 @@ function sheetsTextDe({ quote, price, service, text }) {
   }
   const excelOnly = /\bexcel\b|\bworkbook\b|\barbeitsmappe\b/i.test(text) && !/google sheets|apps script|google tabellen/i.test(text);
   if (excelOnly) {
-    return `Sie schrieben: "${quote}". Ich bitte um eine Kopie der Arbeitsmappe, suche die Formel, den Import oder das Layout, das den Fehler auslöst, und teste die Korrektur zuerst an einer Duplikation. Danach erhalten Sie die reparierte Arbeitsmappe und eine kurze Notiz, die den defekten Teil nennt und erklärt, wie Sie das Ergebnis prüfen.\n\nIch arbeite mit einer Testkopie und ändere keine live genutzten Dateien, bevor der Fix geprüft ist. Ich habe kein öffentliches Kundenblatt als Beispiel und zeige den ersten Fix deshalb lieber an einer Testkopie, bevor Sie sich zum Rest entscheiden.\n\nFestpreis: ${price.formatted}, Lieferung in ${del}, inklusive Testkopie und Übergabenotiz.\n\nIst das Problem ein Formelfehler, ein defekter Import oder ein Makro, das nicht läuft?`;
+    return `Sie schrieben: "${quote}". Ich bitte um eine Kopie der Arbeitsmappe, suche die Formel, den Import oder das Layout, das den Fehler auslöst, und teste die Korrektur zuerst an einer Duplikation. Danach erhalten Sie die reparierte Arbeitsmappe und eine kurze Notiz, die den defekten Teil nennt und erklärt, wie Sie das Ergebnis prüfen.\n\nIch arbeite mit einer Testkopie und ändere keine live genutzten Dateien, bevor der Fix geprüft ist. Eine funktionierende, getestete Apps-Script- und Sheets-Reparatur-Demo ist hier öffentlich: ${service.proofUrl} — nur mit Testdaten, kein Kundenblatt.\n\nFestpreis: ${price.formatted}, Lieferung in ${del}, inklusive Testkopie und Übergabenotiz.\n\nIst das Problem ein Formelfehler, ein defekter Import oder ein Makro, das nicht läuft?`;
   }
   const crm = /\bcrm\b|workspace infrastructure|task management|business automation/i.test(text);
   if (crm) {
     return `Sie schrieben: "${quote}". Ich prüfe zuerst das bestehende Apps Script und die Google-Workspace-Einrichtung an einer Testkopie: Trigger, Tabellenstruktur, CRM-Ablauf und Fehlerprotokolle. Danach repariere ich die defekte Automatisierung, ergänze die fehlenden CRM- und Aufgaben-Schritte und schreibe eine kurze Übergabe.\n\nIch arbeite bei Sheets und Apps Script so: installierbare Trigger prüfen, die fehlerhafte Funktion von Hand ausführen und aufschreiben, was nicht funktioniert. Ich ändere keine Einstellungen in Ihrem Google-Konto.\n\nFestpreis: ${price.formatted}, Lieferung in ${del}, inklusive Tests und Dokumentation.\n\nIst das bestehende CRM mit Google Sheets und Formularen gebaut, oder soll ich das vorhandene Skript zuerst mit Lesezugriff ansehen?`;
   }
-  return `Sie schrieben: "${quote}". Ich öffne das Skript an einer Kopie, prüfe die installierbaren Trigger, führe die fehlerhafte Funktion von Hand aus und lese das Protokoll. Nach zehn Minuten weiß ich, ob eine Reparatur oder ein Neubau sinnvoll ist, und sage Ihnen das, bevor ich live genutzte Daten anfasse.\n\nIch teste Sheets- und Apps-Script-Abläufe zuerst an einer Testkopie. Ich habe kein öffentliches Kundenblatt als Beispiel und zeige den ersten Fix, bevor Sie sich zum vollständigen Auftrag entscheiden. Festpreis: ${price.formatted}, Lieferung in ${del}.\n\nIst die defekte Datei eine Kopie einer Tabelle, die noch funktioniert?`;
+  return `Sie schrieben: "${quote}". Ich öffne das Skript an einer Kopie, prüfe die installierbaren Trigger, führe die fehlerhafte Funktion von Hand aus und lese das Protokoll. Nach zehn Minuten weiß ich, ob eine Reparatur oder ein Neubau sinnvoll ist, und sage Ihnen das, bevor ich live genutzte Daten anfasse.\n\nIch teste Sheets- und Apps-Script-Abläufe zuerst an einer Testkopie. Eine funktionierende, getestete Apps-Script- und Sheets-Reparatur-Demo ist hier öffentlich: ${service.proofUrl} — nur mit Testdaten, kein Kundenblatt. Festpreis: ${price.formatted}, Lieferung in ${del}.\n\nIst die defekte Datei eine Kopie einer Tabelle, die noch funktioniert?`;
 }
 
 const HANDLERS_DE = {
@@ -195,7 +202,12 @@ const HANDLERS_DE = {
   },
   technical_seo: ({ quote, price, service }) => `Sie schrieben: "${quote}". Ich prüfe zuerst den öffentlichen Crawl-Pfad: robots.txt, Sitemap, Canonical-Tags, Meta-Robots und interne Links für die betroffenen URLs. Wenn Sie einen Export aus der Google Search Console haben, vergleiche ich ihn mit den Angaben der Suchmaschine. Sie erhalten eine technische SEO-Fixliste in Prioritätsreihenfolge, den Nachweis für jeden Befund und einen kurzen Prüfschritt nach der Umsetzung.\n\nMein öffentlicher Audit-Bericht zeigt dasselbe Format: ${service.proofUrl}\n\nFestpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}. Ich verspreche keine Rankings und keinen Zeitpunkt für die Indexierung.\n\nKönnen Sie die betroffenen URLs und den Search-Console-Export für die nicht indexierten Seiten senden?`,
   sheets_apps_script: sheetsTextDe,
-  landing_page_copy: ({ quote, price, service }) => `Sie schrieben: "${quote}". Ich schreibe eine Landingpage in klarem Deutsch oder Englisch: ein Hauptversprechen, drei Nutzenblöcke, Belege aus Ihren Fakten, eine kurze FAQ und einen klaren Handlungsaufruf. Sie erhalten die Texte als Markdown und eine einfache Gliederung für Ihren Baukasten. Ich erfinde keine Umsätze, Zahlen oder Testimonials.\n\nMeine zweisprachigen Website-Texte und Walkthroughs sind öffentlich: ${service.proofUrl}\n\nFestpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}, eine Korrekturrunde inbegriffen.\n\nKönnen Sie Zielgruppe, die genaue gewünschte Aktion und drei Fakten nennen, die ich auf der Seite verwenden darf?`,
+  landing_page_copy: ({ quote, price, service, text }) => {
+    if (/\b(?:seo|geo|b2b|leistungsseiten|branchenseiten|onepage)\b/i.test(text)) {
+      return `Sie schrieben: "${quote}". Ich schreibe für Ihre B2B-Kunden einen technisch fundierten SEO-/GEO-Text für eine Leistungs- oder Branchenseite: klare Überschriften, relevante Suchbegriffe, konkrete Angaben zu Fertigungsverfahren, Maschinen, Materialien und Zertifizierungen statt austauschbarer Texte sowie eine kurze FAQ für klassische Suchmaschinen und KI-gestützte Suche. Sie erhalten den Text als Markdown mit Meta Title, Meta Description und einer kurzen Einpflege-Anleitung für OnePage.io. Ich erfinde keine technischen Daten oder Referenzen; fehlende Angaben frage ich vor dem Schreiben ab.\n\nMeine zweisprachigen Website-Texte und der öffentliche GEO-Audit-Bericht (91,4/100) sind hier prüfbar: ${service.proofUrl} und ${SERVICES.audit.proofUrl}\n\nFestpreis: ${price.formatted}, Lieferzeit: ${(price.deliveryDays ?? 1) <= 1 ? '24 Stunden' : `${price.deliveryDays} Werktage`} nach Freigabe des Briefings, eine Korrekturrunde inbegriffen.\n\nKönnen Sie mir das Kundenbriefing und die vorhandenen Maschinen- und Zertifizierungsdaten für eine erste Leistungsseite senden?`;
+    }
+    return `Sie schrieben: "${quote}". Ich schreibe eine Landingpage in klarem Deutsch oder Englisch: ein Hauptversprechen, drei Nutzenblöcke, Belege aus Ihren Fakten, eine kurze FAQ und einen klaren Handlungsaufruf. Sie erhalten die Texte als Markdown und eine einfache Gliederung für Ihren Baukasten. Ich erfinde keine Umsätze, Zahlen oder Testimonials.\n\nMeine zweisprachigen Website-Texte und Walkthroughs sind öffentlich: ${service.proofUrl}\n\nFestpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}, eine Korrekturrunde inbegriffen.\n\nKönnen Sie Zielgruppe, die genaue gewünschte Aktion und drei Fakten nennen, die ich auf der Seite verwenden darf?`;
+  },
   apify: ({ quote, price, service, text }) => {
     if (/evaluate existing|actors|akteure/i.test(text) && /dach|germany|austria|switzerland|deutschland|österreich|schweiz/i.test(text)) {
       return `Sie schrieben: "${quote}". Ich vergleiche die vorhandenen Actors an einem kleinen DACH-Testsatz, behalte die zuverlässigen Quellen und passe nur an, was für manuelle und geplante Läufe mit neuen Einträgen nötig ist.\n\nIch habe 10 öffentliche Apify-Actors in meinem Store und insgesamt 16 gebaut: ${service.proofUrl}. Ich halte die Integration klein: ein wiederverwendbarer API-Aufruf für Suchen, ein gespeicherter Zeitplan zwei- oder dreimal pro Woche und eine Regel gegen doppelte Einträge.\n\nFestpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}. Ich nutze nur öffentliche Einträge und umgehe keine Logins oder CAPTCHAs.\n\nWelche zwei oder drei Stellentitel soll ich für den ersten DACH-Testlauf verwenden?`;
@@ -220,15 +232,21 @@ export function generateProposal(job, serviceId, price) {
   const tierIndex = tiers.findIndex((t) => t.id === price?.tier);
   if (tierIndex > 0) {
     const previous = tiers.slice(1, tierIndex + 1);
-    const scopeLine = language === 'de'
-      ? `Dieses Paket ergänzt ${previous.map((t) => t.scopeAddonDe).filter(Boolean).join(' und ')}.`
-      : `This ${price.tier} package adds ${previous.map((t) => t.scopeAddonEn).filter(Boolean).join(' and ')}.`;
+    const seoContent = serviceId === 'landing_page_copy' && /\b(?:seo|geo|b2b|leistungsseiten|branchenseiten|onepage)\b/i.test(text);
+    const scopeLine = seoContent
+      ? (language === 'de' ? 'Dieses Paket ergänzt eine zweite Leistungs- oder Branchenseite in derselben Sprache.' : 'This package adds a second service or industry page in the same language.')
+      : (language === 'de'
+        ? `Dieses Paket ergänzt ${previous.map((t) => t.scopeAddonDe).filter(Boolean).join(' und ')}.`
+        : `This ${price.tier} package adds ${previous.map((t) => t.scopeAddonEn).filter(Boolean).join(' and ')}.`);
     const finalQ = body.match(/\n\n([^\n]*\?)\s*$/);
     if (finalQ) body = body.slice(0, finalQ.index) + '\n\n' + scopeLine + '\n\n' + finalQ[1];
     else body += '\n\n' + scopeLine;
   }
   const upsell = language === 'de' ? (price?.upsellDe || price?.upsell) : (price?.upsellEn || price?.upsell);
   if (upsell) body += '\n\n' + upsell;
+  // Stage 8: every draft ends with one short line offering the small GEO audit
+  // tier at its live Stripe payment link, so a client who answers yes can pay.
+  body += '\n\n' + (language === 'de' ? PAYMENT_LINE_DE : PAYMENT_LINE_EN);
   return body.trim();
 }
 
@@ -245,8 +263,13 @@ export function checkProposal(proposal, job, price) {
   if (!/\?/.test(text)) errors.push('must have one clear question');
   const language = job.language === 'de' ? 'de' : detectLanguage(job);
   const expectedUpsell = language === 'de' ? (price?.upsellDe || price?.upsell) : (price?.upsellEn || price?.upsell);
+  const expectedPayment = language === 'de' ? PAYMENT_LINE_DE : PAYMENT_LINE_EN;
   if (!expectedUpsell) errors.push('missing next-tier upsell line');
-  else if (!text.trim().endsWith(expectedUpsell)) errors.push('must end with the next-tier upsell line');
+  else if (!text.includes(expectedUpsell)) errors.push('missing next-tier upsell line');
+  if (!text.trim().endsWith(expectedPayment)) errors.push('must end with the small GEO audit payment line');
+  else if (expectedUpsell && !text.trim().slice(0, -expectedPayment.length).trim().endsWith(expectedUpsell)) {
+    errors.push('next-tier upsell line must come before the payment line');
+  }
   if (!/\b(?:I|ich)\b/i.test(text)) errors.push('must be first person');
   if (!/https?:\/\/|test copy|test set|testkopie|testlauf/i.test(text)) errors.push('missing concrete proof');
 
@@ -256,7 +279,9 @@ export function checkProposal(proposal, job, price) {
   }
   if (floor) {
     const amounts = [];
-    const pricingText = quote ? text.split(quote).join(' ') : text;
+    // The payment line is a separate small GEO audit offer (€149), not the
+    // quoted service price, so it must not trip the service floor check.
+    const pricingText = (quote ? text.split(quote).join(' ') : text).split(expectedPayment).join(' ');
     const symbols = { '€': 'EUR', '$': 'USD', '£': 'GBP' };
     for (const match of pricingText.matchAll(/([€$£])\s*(\d[\d,]*(?:\.\d+)?)/g)) {
       const currency = symbols[match[1]];

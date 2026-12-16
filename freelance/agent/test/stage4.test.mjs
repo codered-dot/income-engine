@@ -13,6 +13,7 @@ import { buildDigest } from '../lib/digest.mjs';
 import { archiveExistingToday } from '../lib/archive.mjs';
 import { remainingGlobalDrafts, sortDraftCandidates } from '../lib/draft-policy.mjs';
 import { GLOBAL_DRAFT_CAP } from '../config/sources.mjs';
+import { PAYMENT_LINE_EN } from '../config/payments.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const agentDir = path.resolve(here, '..');
@@ -56,7 +57,9 @@ test('Stage 4 kills drafts with internal names, internal files, bad quotes or be
   assert.ok(checkProposal(noQuestion, job, price).errors.some((e) => e.includes('one clear question')));
 
   const noUpsell = good.replace(price.upsellEn, '').trim();
-  assert.ok(checkProposal(noUpsell, job, price).errors.includes('must end with the next-tier upsell line'));
+  assert.ok(checkProposal(noUpsell, job, price).errors.includes('missing next-tier upsell line'));
+  const noPayment = good.replace(PAYMENT_LINE_EN, '').trim();
+  assert.ok(checkProposal(noPayment, job, price).errors.includes('must end with the small GEO audit payment line'));
   const pressure = `${good}\n\nAct now, limited time only.`;
   assert.ok(checkProposal(pressure, job, price).errors.some((e) => e.includes('pressure language')));
 });

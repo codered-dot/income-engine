@@ -59,8 +59,9 @@ async function addRootSitemap(sitePath) {
 const sitemapAdded = {
   "/start/de/": await addRootSitemap("/start/de/"),
   "/hire/": await addRootSitemap("/hire/"),
+  "/proof/llms-robots/": await addRootSitemap("/proof/llms-robots/"),
 };
-console.log(`root sitemap: /start/de/ ${sitemapAdded["/start/de/"] ? "added" : "present"}, /hire/ ${sitemapAdded["/hire/"] ? "added" : "present"}`);
+console.log(`root sitemap: /start/de/ ${sitemapAdded["/start/de/"] ? "added" : "present"}, /hire/ ${sitemapAdded["/hire/"] ? "added" : "present"}, /proof/llms-robots/ ${sitemapAdded["/proof/llms-robots/"] ? "added" : "present"}`);
 
 await buildToolPages();
 

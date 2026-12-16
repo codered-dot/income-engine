@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { SERVICES, SERVICE_IDS } from '../config/services.mjs';
 import { LIVE_SOURCES, LIVE_SOURCE_IDS, UNAVAILABLE_SOURCES } from '../config/sources.mjs';
+import { PAYMENT_LINE_EN } from '../config/payments.mjs';
 import { priceJob, formatMoney, convertToEur } from '../lib/pricer.mjs';
 import { generateProposal, checkProposal, PRESSURE_PATTERNS } from '../lib/proposal.mjs';
 import { OUTCOME_STATUSES, outcomeSummary } from '../lib/outcomes.mjs';
@@ -113,7 +114,7 @@ test('Stage 7: quotes use listing currency, human rounding and store the euro va
   assert.equal(convertToEur(130, 'GBP'), 149.5);
 });
 
-test('Stage 7: every draft ends with a neutral next-tier upsell and one question', () => {
+test('Stage 7/8: every draft has a neutral next-tier upsell, one question and ends with the small GEO audit payment line', () => {
   const description = 'We need help with this project. Please send a plan for the site.';
   for (const id of SERVICE_IDS) {
     const [small, middle, high] = SERVICES[id].tiers;
@@ -131,7 +132,8 @@ test('Stage 7: every draft ends with a neutral next-tier upsell and one question
       const check = checkProposal(text, job, price);
       assert.equal(check.ok, true, `${id} case ${i}: ${check.errors.join('; ')}`);
       assert.equal((text.match(/\?/g) || []).length, 1, `${id} case ${i} one question`);
-      assert.ok(text.trim().endsWith(price.upsellEn), `${id} case ${i} upsell at end`);
+      assert.ok(text.includes(price.upsellEn), `${id} case ${i} upsell present`);
+      assert.ok(text.trim().endsWith(PAYMENT_LINE_EN), `${id} case ${i} payment line at end`);
       assert.equal(PRESSURE_PATTERNS.some((re) => re.test(text)), false, `${id} case ${i} no pressure`);
     }
   }

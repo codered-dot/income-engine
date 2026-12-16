@@ -195,6 +195,8 @@ describe("the move kept the old URLs", () => {
       ]) {
         // The tracked audit redirect intentionally sends readers to the live offer.
         if (host === "hire.codered-engine.workers.dev" && (f === "/go/audit/index.html" || f === "/tools/go/audit/index.html")) continue;
+        // The proof page records the exact host that was fetched in the real run.
+        if (host === "hire.codered-engine.workers.dev" && f.startsWith("/proof/llms-robots/")) continue;
         assert.ok(!text.includes(host), `${f} still mentions ${host}`);
       }
     }

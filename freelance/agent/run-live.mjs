@@ -8,8 +8,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  LIVE_SOURCES, LIVE_SOURCE_IDS, GLOBAL_DRAFT_CAP, DRAFT_MAX_AGE_HOURS, UNAVAILABLE_SOURCES
+  LIVE_SOURCES, LIVE_SOURCE_IDS, GLOBAL_DRAFT_CAP, DRAFT_MAX_AGE_HOURS, UNAVAILABLE_SOURCES, REFUSED_SOURCES
 } from './config/sources.mjs';
+import { PAYMENT_LINE_EN, PAYMENT_LINE_DE } from './config/payments.mjs';
+import { projectListingFilter, stackRefusal } from './lib/listing-policy.mjs';
 import { SERVICES, POLICY_VERSION } from './config/services.mjs';
 import { scoreJob, detectLanguage } from './lib/scorer.mjs';
 import { priceJob } from './lib/pricer.mjs';
@@ -145,8 +147,30 @@ let existingToday = null;
 try {
   if (fs.existsSync(proposalsFile)) existingToday = JSON.parse(fs.readFileSync(proposalsFile, 'utf8'));
 } catch { /* ignore a bad old file; the archive step preserves it */ }
+// Stage 8: carry only drafts that still pass today's source/policy rules. A
+// draft from a dropped source (arbeitnow) or an older draft without the
+// payment-line ending is not carried forward; it gets re-evaluated or logged.
+function normalizeTodayDraft(draft) {
+  if (!draft || !draft.jobId || !LIVE_SOURCE_IDS.includes(draft.source)) return null;
+  if (!SERVICES[draft.serviceId]) return null;
+  const expectedPayment = draft.language === 'de' ? PAYMENT_LINE_DE : PAYMENT_LINE_EN;
+  const checkJob = {
+    title: draft.title, description: draft.quote || '', platform: draft.source,
+    budget: { currency: draft.currency, min: draft.amountLocal, max: draft.amountLocal, basis: 'fixed' }
+  };
+  if (!projectListingFilter(checkJob).ok) return null;
+  if (stackRefusal(checkJob, draft.serviceId)) return null;
+  if (scoreJob(checkJob).status !== 'eligible') return null;
+  let proposal = String(draft.proposal || '').trim();
+  if (!proposal.endsWith(expectedPayment)) {
+    // An older draft that still matches the client's stack gets the new
+    // payment line. A stack mismatch is dropped so the live pass logs it.
+    proposal = `${proposal}\n\n${expectedPayment}`;
+  }
+  return { ...draft, proposal };
+}
 const sameDayBase = existingToday && String(existingToday.generatedAt || '').slice(0, 10) === nowIso.slice(0, 10)
-  ? (Array.isArray(existingToday.drafts) ? existingToday.drafts : [])
+  ? (Array.isArray(existingToday.drafts) ? existingToday.drafts : []).map(normalizeTodayDraft).filter(Boolean)
   : [];
 const baseDraftJobIds = new Set(sameDayBase.map((draft) => draft.jobId).filter(Boolean));
 
@@ -170,9 +194,9 @@ function refuseJob(sourceId, job, jobId, stage, reason, extra = {}) {
   const st = stats[sourceId];
   markRefused(st, stage, reason);
   ledger.updateJob(jobId, {
-    status: stage === 'price' ? 'refused_price' : stage === 'gate' ? 'refused_gate' : stage === 'cap' ? 'refused_cap' : stage === 'score' ? 'rejected' : 'refused_quality',
-    score: extra.score ?? null, serviceId: extra.serviceId ?? null, price: extra.price ?? null, reason,
-    policyVersion: POLICY_VERSION
+    status: stage === 'price' ? 'refused_price' : stage === 'gate' ? 'refused_gate' : stage === 'cap' ? 'refused_cap' : (stage === 'score' || stage === 'filter') ? 'rejected' : 'refused_quality',
+    score: extra.score ?? null, serviceId: extra.serviceId ?? null, price: extra.price ?? null,
+    reason, refusalCode: extra.refusalCode || null, policyVersion: POLICY_VERSION
   }, nowIso);
   ledger.refuse({
     jobId, platform: sourceId, source: sourceId, stage, reason,
@@ -235,6 +259,25 @@ for (const sourceId of LIVE_SOURCE_IDS) {
           st.priorDraftedDuplicates += 1;
           continue;
         }
+        // Stage 8: a prior draft that was removed from today.json is re-checked
+        // once under current policy, so a stack mismatch is logged explicitly.
+        const priorListing = projectListingFilter(job);
+        if (!priorListing.ok) {
+          markRefused(st, 'filter', priorListing.code);
+          ledger.updateJob(prior.jobId, { status: 'rejected', refusalCode: priorListing.code, reason: priorListing.reason, policyVersion: POLICY_VERSION }, nowIso);
+          ledger.refuse({ stage: 'filter', platform: sourceId, source: sourceId, jobId: prior.jobId, title: job.title, url: job.url, reason: priorListing.code, detail: priorListing.reason, refusalCode: priorListing.code, filter: priorListing }, nowIso);
+          continue;
+        }
+        const priorScore = scoreJob(job);
+        if (priorScore.status !== 'eligible') {
+          const priorReasons = Array.isArray(priorScore.reasons) && priorScore.reasons.length ? priorScore.reasons : ['scorer_rejected'];
+          markRefused(st, 'score', priorReasons.join('; '));
+          for (const reason of priorReasons) { st.refusalReasons[reason] = (st.refusalReasons[reason] || 0) + 1; }
+          fitSubReasons[priorScore.refusalCode || priorReasons[0]] = (fitSubReasons[priorScore.refusalCode || priorReasons[0]] || 0) + 1;
+          ledger.updateJob(prior.jobId, { status: 'rejected', score: priorScore.score, serviceId: priorScore.serviceId, reasons: priorReasons, refusalCode: priorScore.refusalCode || null, policyVersion: POLICY_VERSION }, nowIso);
+          ledger.refuse({ stage: 'score', platform: sourceId, source: sourceId, jobId: prior.jobId, title: job.title, url: job.url, score: priorScore.score, serviceId: priorScore.serviceId, reason: priorReasons.join('; '), reasons: priorReasons, refusalCode: priorScore.refusalCode || null }, nowIso);
+          continue;
+        }
         st.ledgerDuplicates += 1;
         st.priorDraftedDuplicates += 1;
         st.dedupeReasons.proposal_already_drafted = (st.dedupeReasons.proposal_already_drafted || 0) + 1;
@@ -243,7 +286,8 @@ for (const sourceId of LIVE_SOURCE_IDS) {
         continue;
       }
       const priorRefused = String(prior.status || '').startsWith('rejected') || String(prior.status || '').startsWith('refused');
-      if (priorRefused && prior.policyVersion !== POLICY_VERSION) {
+      const capRecheck = prior.status === 'refused_cap' && prior.reason === 'global_daily_cap_reached';
+      if (priorRefused && (prior.policyVersion !== POLICY_VERSION || capRecheck)) {
         jobId = prior.jobId;
         st.rechecked += 1;
       } else {
@@ -275,22 +319,30 @@ for (const sourceId of LIVE_SOURCE_IDS) {
       continue;
     }
 
+    const listingCheck = projectListingFilter(job);
+    if (!listingCheck.ok) {
+      refuseJob(sourceId, job, jobId, 'filter', `${listingCheck.code}: ${listingCheck.reason}`, {
+        refusalCode: listingCheck.code, detail: listingCheck.reason, filter: listingCheck
+      });
+      continue;
+    }
+
     const score = scoreJob(job);
     if (score.status !== 'eligible') {
       const rawReasons = Array.isArray(score.reasons) && score.reasons.length ? score.reasons : [score.reason || 'scorer_rejected'];
       const reasons = rawReasons.map((r) => (/^low fit score/i.test(r) ? 'low fit score (below 65)' : r));
       st.refused += 1;
-      const code = classifyRefusal({ stage: 'score' });
+      const code = classifyRefusal({ stage: 'score', reason: score.refusalCode || '' });
       st.refusedByCode[code] = (st.refusedByCode[code] || 0) + 1;
       for (const reason of reasons) {
         st.refusalReasons[reason] = (st.refusalReasons[reason] || 0) + 1;
-        const key = /^low fit score/i.test(reason) ? 'low fit score (below 65)' : reason;
+        const key = score.refusalCode === 'STACK_NOT_OFFERED' ? 'STACK_NOT_OFFERED' : (/^low fit score/i.test(reason) ? 'low fit score (below 65)' : reason);
         fitSubReasons[key] = (fitSubReasons[key] || 0) + 1;
       }
-      ledger.updateJob(jobId, { status: 'rejected', score: score.score, serviceId: score.serviceId, reasons, policyVersion: POLICY_VERSION }, nowIso);
+      ledger.updateJob(jobId, { status: 'rejected', score: score.score, serviceId: score.serviceId, reasons, refusalCode: score.refusalCode || null, policyVersion: POLICY_VERSION }, nowIso);
       ledger.refuse({
         stage: 'score', platform: sourceId, source: sourceId, jobId, title: job.title, url: job.url,
-        score: score.score, serviceId: score.serviceId, reason: reasons.join('; '), reasons
+        score: score.score, serviceId: score.serviceId, reason: reasons.join('; '), reasons, refusalCode: score.refusalCode || null
       }, nowIso);
       continue;
     }
@@ -561,7 +613,8 @@ for (const proposalRow of ledger.proposals()) {
 }
 const refusalBreakdown = buildRefusalBreakdown({
   generatedAt: nowIso, date: nowIso.slice(0, 10), totals, sourceRows,
-  fitSubReasons, historyProposalsBySource, unavailableSources: UNAVAILABLE_SOURCES
+  fitSubReasons, historyProposalsBySource, unavailableSources: UNAVAILABLE_SOURCES,
+  refusedSources: REFUSED_SOURCES
 });
 const rhythmInfo = {
   minMinutes: RHYTHM.minMinutes, maxMinutes: RHYTHM.maxMinutes,
@@ -570,7 +623,7 @@ const rhythmInfo = {
 };
 const digest = buildDigest({
   generatedAt: nowIso, totals, drafts, outcomeMarks, refusalBreakdown,
-  sourceRows, unavailableSources: UNAVAILABLE_SOURCES
+  sourceRows, unavailableSources: UNAVAILABLE_SOURCES, refusedSources: REFUSED_SOURCES
 });
 
 const today = {
@@ -586,6 +639,7 @@ const today = {
   refusalReasons,
   refusals: refusalBreakdown,
   unavailableSources: UNAVAILABLE_SOURCES,
+  refusedSources: REFUSED_SOURCES,
   sourceHealth: { schema: sourceHealth.schema, generatedAt: sourceHealth.generatedAt, sources: sourceHealth.sources },
   sources: sourceRows,
   drafts
@@ -607,6 +661,7 @@ const summary = {
   refusalReasons,
   refusals: refusalBreakdown,
   unavailableSources: UNAVAILABLE_SOURCES,
+  refusedSources: REFUSED_SOURCES,
   sources: sourceRows.map((st) => ({
     id: st.id, name: st.name, status: st.status, dead: st.dead, dropped: st.dropped,
     seen: st.seen, fresh: st.fresh, newJobs: st.newJobs, rawItems: st.rawItems,

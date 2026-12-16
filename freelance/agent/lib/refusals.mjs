@@ -16,7 +16,7 @@ export const REFUSAL_CODES = [
 export function classifyRefusal({ stage = '', reason = '' } = {}) {
   const s = String(stage || '').toLowerCase();
   const r = String(reason || '').toLowerCase();
-  if (s === 'score' || r.includes('fit score') || r.includes('no real service match') || r.includes('outside our delivery ability')) return 'fit_reject';
+  if (s === 'score' || s === 'filter' || s === 'listing_policy' || r.includes('fit score') || r.includes('no real service match') || r.includes('outside our delivery ability') || r.includes('stack_not_offered') || r.includes('employment_or_leasing') || r.includes('job_board_not_project') || r.includes('no_project_signal')) return 'fit_reject';
   if (r.includes('below_floor') || r.includes('below floor') || (s === 'price' && r.includes('floor'))) return 'below_floor';
   if (r.includes('older_than') || r.includes('too_old') || r.includes('expired')) return 'too_old';
   if (r.includes('job_closed') || r === 'closed' || r.includes('already closed')) return 'closed';
@@ -44,7 +44,7 @@ export function topFitSubReasons(subReasons = {}, limit = 5) {
 
 export function buildRefusalBreakdown({
   generatedAt, date, totals, sourceRows = [], fitSubReasons = {},
-  historyProposalsBySource = {}, unavailableSources = []
+  historyProposalsBySource = {}, unavailableSources = [], refusedSources = []
 }) {
   const codes = REFUSAL_CODES.map(({ code, label }) => {
     const count = sourceRows.reduce((sum, row) => sum + Number(row.refusedByCode?.[code] || 0), 0);
@@ -118,6 +118,7 @@ export function buildRefusalBreakdown({
     byCode,
     fitRejectTotal,
     topFitSubReasons: top,
+    refusedSources,
     otherFitRejects,
     duplicatesWithinSource: Number(totals?.duplicatesWithinSource || 0),
     totals: {

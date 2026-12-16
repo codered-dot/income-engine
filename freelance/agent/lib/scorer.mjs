@@ -1,5 +1,6 @@
 import { SERVICES, SCORE_THRESHOLD } from '../config/services.mjs';
 import { FX_TO_EUR, PLATFORMS } from '../config/platforms.mjs';
+import { stackRefusal } from './listing-policy.mjs';
 
 const HARD_FLAGS = [
   {
@@ -24,8 +25,19 @@ const HARD_FLAGS = [
   },
   {
     id: 'full_time_employment',
-    reason: 'employment role is outside our fixed-scope service model',
-    test: (t) => /\b(full[- ]time|fulltime|part[- ]time|parttime|permanent role|position responsibilities|key responsibilities|reporting to|reports to|employment type|salary range|annual salary|salary of|paid time off|health insurance|401\(k\)|visa sponsorship|equal opportunity employer|working student|werkstudent|student assistant|studentische hilfskraft|internship|praktikum|praktikant|fest angestellt|festanstellung|arbeitnehmerüberlassung|sozialversicherungspflichtig|unbefristet|vollzeit|teilzeit|arbeitsvertrag|zeitarbeit)\b/i.test(t) || /(?:^|\s)anü(?=\s|$|[.,;:])/i.test(t)
+    reason: 'employment or employee-leasing role is outside our fixed-scope service model',
+    test: (t, job) => {
+      const type = String(job?.contractType || '').toLowerCase();
+      if (/employee[_-]?leasing|permanent[_-]?position/.test(type)) return true;
+      // Stage 8: do not flag availability words such as Vollzeit/full-time on a
+      // genuine freelance project. Flag only explicit employment/leasing wording.
+      return /\b(feste anstellung|fest angestellt|festanstellung|arbeitsvertrag|sozialversicherungspflichtig|unbefristet|befristete stelle|befristeter arbeitsvertrag|auf \d+ monate befristet|fixed[- ]term position|contract duration of \d+ months|arbeitnehmerüberlassung|zeitarbeit|leiharbeit|employee[- ]leasing|permanent role|permanent position|full[- ]time position|part[- ]time position|position responsibilities|key responsibilities|reporting to|reports to|employment type|salary range|annual salary|salary of|paid time off|health insurance|401\(k\)|visa sponsorship|equal opportunity employer|working student|werkstudent|student assistant|studentische hilfskraft|internship|praktikum|praktikant)\b/i.test(t) || /\bm\s*\/\s*w\s*\/\s*d\b/i.test(t) || /\bauslastung\s*:\s*(?:vollzeit|teilzeit)\b/i.test(t) || /\blaufzeit\s*:\s*\d+\s*(?:monate|monaten|wochen)\b/i.test(t) || /\b(?:attach(?:ing)? (?:your )?resume|send (?:your )?resume|upload (?:your )?resume|apply with your resume|english speaking jobs in)\b/i.test(t) || /(?:^|[\s(])anü(?=\s|$|[.,;:])/i.test(t);
+    }
+  },
+  {
+    id: 'out_of_scope_sales_role',
+    reason: 'sales, commission or business-development role is outside our fixed-scope service model',
+    test: (t) => /\b(vertriebler|vertriebsmitarbeiter|vertriebspartner|sales manager|sales representative|sales executive|business development|akquise|kaltakquise|commission[- ]only|provision[- ]only|provisionsbasis)\b/i.test(t)
   },
   {
     id: 'out_of_scope_platform_build',
@@ -114,6 +126,8 @@ export function scoreJob(job) {
     serviceName: null,
     status: 'rejected',
     reasons: [],
+    refusalCode: null,
+    stackRefusal: null,
     matchedKeywords: [],
     budgetNote: null
   };
@@ -128,7 +142,7 @@ export function scoreJob(job) {
     return { ...base, reasons: ['incomplete job: title, URL or description missing'] };
   }
 
-  const flags = HARD_FLAGS.filter((flag) => flag.test(text)).map((flag) => ({ id: flag.id, reason: flag.reason }));
+  const flags = HARD_FLAGS.filter((flag) => flag.test(text, job)).map((flag) => ({ id: flag.id, reason: flag.reason }));
   let best = null;
   for (const [serviceId, service] of Object.entries(SERVICES)) {
     const strong = hits(mainText, service.strong);
@@ -147,8 +161,18 @@ export function scoreJob(job) {
   const reasons = [];
   if (flags.length) reasons.push(...flags.map((f) => f.reason));
   if (job.budgetUnconfirmed) reasons.push('budget not confirmed on detail page');
+  const stack = best && best.serviceMatch >= 8 ? stackRefusal(job, best.serviceId) : null;
+  if (stack) reasons.push(stack.reason);
   if (!best || best.serviceMatch < 8) reasons.push('outside our delivery ability: no real service match');
   else if (best.score < SCORE_THRESHOLD) reasons.push(`low fit score (${best.score} < ${SCORE_THRESHOLD})`);
+
+  let refusalCode = null;
+  if (flags.some((f) => f.id === 'full_time_employment')) refusalCode = 'EMPLOYMENT_OR_LEASING';
+  else if (flags.length) refusalCode = flags[0].id.toUpperCase();
+  else if (stack) refusalCode = 'STACK_NOT_OFFERED';
+  else if (!best || best.serviceMatch < 8) refusalCode = 'NO_SERVICE_MATCH';
+  else if (best.score < SCORE_THRESHOLD) refusalCode = 'LOW_FIT_SCORE';
+  else if (job.budgetUnconfirmed) refusalCode = 'BUDGET_NOT_CONFIRMED';
 
   return {
     ...base,
@@ -158,6 +182,8 @@ export function scoreJob(job) {
     serviceName: best && best.serviceMatch >= 8 ? best.service.name : null,
     status: reasons.length === 0 ? 'eligible' : 'rejected',
     reasons,
+    refusalCode,
+    stackRefusal: stack,
     hardFlags: flags.map((f) => f.id),
     matchedKeywords: best ? [...best.strong, ...best.normal].slice(0, 8) : [],
     negativeKeywords: best ? best.negative : [],

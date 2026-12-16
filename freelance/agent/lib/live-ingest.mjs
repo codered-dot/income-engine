@@ -72,6 +72,9 @@ export function draftFreshnessRefusal(job, now, maxAgeHours = 36) {
   const text = `${job.title || ''} ${job.description || ''}`;
   if (/\b(?:applications? (?:are |is )?(?:now )?closed|position (?:has been |is )?filled|no longer (?:accepting|hiring|open)|job (?:is |has been )?closed|this (?:job|position|role) has been closed|vacancy (?:is )?closed)\b/i.test(text)) return 'job_closed';
   if (!job.publishedAt) return 'missing_published_at';
+  // Stage 8: a project listing that is still open until a future expiry is
+  // not stale, even when its first posting date is older than 36 hours.
+  if (job.expiryAt && new Date(job.expiryAt).getTime() > new Date(now).getTime()) return null;
   const ageHours = (new Date(now).getTime() - new Date(job.publishedAt).getTime()) / 3600000;
   if (Number.isNaN(ageHours)) return 'invalid_published_at';
   if (ageHours > maxAgeHours) return `older_than_${maxAgeHours}_hours`;
@@ -82,6 +85,9 @@ export function draftFreshnessRefusal(job, now, maxAgeHours = 36) {
 export function freshnessRefusal(job, source, now) {
   if (job.closed === true || /^(closed|filled)$/i.test(String(job.status || ''))) return 'job_closed';
   if (job.expiryAt && new Date(job.expiryAt).getTime() < new Date(now).getTime()) return 'expired';
+  // Stage 8: freelancermap project listings are live until their own expiry.
+  // Do not drop a still-active project only because it was first posted weeks ago.
+  if (source?.adapter === 'freelancermap' && job.expiryAt && new Date(job.expiryAt).getTime() > new Date(now).getTime()) return null;
   if (!job.publishedAt) return 'missing_published_at';
   const ageDays = (new Date(now).getTime() - new Date(job.publishedAt).getTime()) / 86400000;
   if (Number.isNaN(ageDays)) return 'invalid_published_at';
@@ -414,35 +420,51 @@ export function hasSourceSession(source, env = process.env) {
 
 // freelancermap.de embeds ProjectSearch JSON in the public or logged-in /projekte page.
 export function parseFreelancermapJobs(raws, source) {
-  const raw = raws[0];
-  if (!raw) return [];
-  const m = String(raw.body || '').match(/<script[^>]*data-component-name="ProjectSearch"[^>]*>([\s\S]*?)<\/script>/);
-  if (!m) return [];
-  let data;
-  try { data = JSON.parse(m[1]); } catch { return []; }
-  const results = Array.isArray(data.initialResults) ? data.initialResults : [];
-  return results.map((r) => {
-    const slug = String(r.slug || '').trim();
-    const title = stripHtml(r.title || '').slice(0, 300);
-    if (!slug || !title) return null;
-    const type = r.projectContractType?.type || '';
-    const skills = [];
-    for (const sub of r.subCategories || []) skills.push(String(sub?.name || sub?.nameDe || sub?.title || sub));
-    if (type === 'employee_leasing') skills.push('Arbeitnehmerüberlassung');
-    else if (type) skills.push(type);
-    let budget = {};
-    if (typeof r.budget === 'string') budget = parseBudget(r.budget);
-    else if (r.budget && typeof r.budget === 'object' && (r.budget.currency || r.budget.min || r.budget.max)) budget = r.budget;
-    return {
-      source: source.id, platform: source.id, sourceName: source.name,
-      ref: r.id == null ? null : String(r.id),
-      title, company: r.company || r.poster?.company || null,
-      url: normalizeUrl(`https://www.freelancermap.de/projekt/${slug}`),
-      description: stripHtml(r.description || '').slice(0, 6000),
-      skills, budget, publishedAt: isoDate(r.created), fetchedAt: raw.fetchedAt,
-      sourceHomepage: source.homepage, attribution: source.attribution
-    };
-  }).filter((job) => job && job.title && job.url && job.publishedAt);
+  const all = new Map();
+  for (const raw of Array.isArray(raws) ? raws : [raws]) {
+    if (!raw) continue;
+    const m = String(raw.body || '').match(/<script[^>]*data-component-name="ProjectSearch"[^>]*>([\s\S]*?)<\/script>/);
+    if (!m) continue;
+    let data;
+    try { data = JSON.parse(m[1]); } catch { continue; }
+    const results = Array.isArray(data.initialResults) ? data.initialResults : [];
+    for (const r of results) {
+      const slug = String(r.slug || '').trim();
+      const title = stripHtml(r.title || '').slice(0, 300);
+      if (!slug || !title) continue;
+      const type = r.projectContractType?.type || r.contractType || '';
+      const skills = [];
+      for (const sub of r.subCategories || []) skills.push(String(sub?.name || sub?.nameDe || sub?.title || sub));
+      for (const skill of Array.isArray(r.skills?.enabled) ? r.skills.enabled : []) {
+        const name = skill?.localizedName || skill?.nameDe || skill?.nameEn;
+        if (name) skills.push(String(name));
+      }
+      if (type === 'employee_leasing') skills.push('Arbeitnehmerüberlassung');
+      else if (type) skills.push(type);
+      let budget = {};
+      if (typeof r.budget === 'string') budget = parseBudget(r.budget);
+      else if (r.budget && typeof r.budget === 'object' && (r.budget.currency || r.budget.min || r.budget.max)) budget = r.budget;
+      const job = {
+        source: source.id, platform: source.id, sourceName: source.name,
+        ref: r.id == null ? null : String(r.id),
+        title, company: r.company || r.poster?.company || null,
+        url: normalizeUrl(`https://www.freelancermap.de/projekt/${slug}`),
+        description: stripHtml(r.description || '').slice(0, 6000),
+        skills, budget, publishedAt: isoDate(r.created), fetchedAt: raw.fetchedAt,
+        expiryAt: isoDate(r.expires) || null,
+        contractType: type || null,
+        remoteInPercent: r.projectContractType?.remoteInPercent ?? r.remoteInPercent ?? null,
+        applicationsPaused: Boolean(r.applicationsPaused),
+        closed: Boolean(r.applicationsPaused),
+        searchQuery: raw.query || null,
+        sourceHomepage: source.homepage, attribution: source.attribution
+      };
+      const prev = all.get(job.ref || job.url);
+      if (!prev) all.set(job.ref || job.url, job);
+      else if ((job.description || '').length > (prev.description || '').length) all.set(job.ref || job.url, { ...prev, ...job, skills: [...new Set([...(prev.skills || []), ...(job.skills || [])])] });
+    }
+  }
+  return [...all.values()].filter((job) => job.title && job.url && job.publishedAt);
 }
 
 // freelancermap.de project detail pages embed ProjectShow JSON with the real
@@ -470,6 +492,10 @@ export function parseFreelancermapDetail(html, job) {
     if (desc.length >= 50) job.description = desc;
   }
   if (p.active === false || p.isArchived === true || p.applicationsPaused === true) job.closed = true;
+  const contractType = p.projectContractType?.type || p.contractType?.contractType || p.contractType;
+  if (typeof contractType === 'string' && contractType) job.contractType = contractType;
+  if (p.projectContractType?.remoteInPercent != null) job.remoteInPercent = p.projectContractType.remoteInPercent;
+  if (p.workload != null) job.workload = p.workload;
   job.detailFetched = true;
   return job;
 }
@@ -662,6 +688,23 @@ export async function collectSource(source, { cacheDir, now, log, maxRequests })
       const raw = await cachedFetch({ cacheDir, source, url, label: `jobs-page-${page}`, ttlMs, now, maxRequests: limit, ctx });
       if (raw) raws.push(raw);
     }
+  } else if (source.adapter === 'freelancermap') {
+    // Stage 8: read the default logged-in feed plus keyword searches that cover
+    // the services we actually sell. 1 + queries requests, then detail reads.
+    const raw = await cachedFetch({
+      cacheDir, source, url: source.url, label: source.id,
+      headers: sourceHeaders(source), ttlMs, now, maxRequests: limit, ctx
+    });
+    if (raw) raws.push({ ...raw, query: null });
+    for (const query of source.queries || []) {
+      if (ctx.requestsUsed >= limit) break;
+      const url = `${source.url}?query=${encodeURIComponent(query)}&sort=1`;
+      const result = await cachedFetch({
+        cacheDir, source, url, label: `query-${query}`,
+        headers: sourceHeaders(source), ttlMs, now, maxRequests: limit, ctx
+      });
+      if (result) raws.push({ ...result, query });
+    }
   } else {
     const raw = await cachedFetch({
       cacheDir, source, url: source.url, label: source.adapter === 'peopleperhour' ? 'feed' : source.id,
@@ -711,9 +754,9 @@ export async function collectSource(source, { cacheDir, now, log, maxRequests })
       let pre = { score: 0, serviceId: null, hardFlags: [] };
       try { pre = scoreJob(job); } catch { /* pre-rank is best effort */ }
       return { job, index, pre };
-    }).filter(({ job, pre }) => !job.budget?.currency && pre.serviceId && !(pre.hardFlags || []).length)
+    }).filter(({ job, pre }) => !job.budget?.currency && pre.serviceId && !(pre.hardFlags || []).length && !(pre.reasons || []).some((r) => /STACK_NOT_OFFERED/.test(r)))
       .sort((a, b) => (b.pre.score || 0) - (a.pre.score || 0) || a.index - b.index)
-      .slice(0, source.detailLimit || 6);
+      .slice(0, source.detailLimit || 8);
     for (const { job } of ranked) {
       if (ctx.requestsUsed >= limit) break;
       const raw = await cachedFetch({

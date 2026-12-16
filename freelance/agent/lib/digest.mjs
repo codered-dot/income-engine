@@ -50,7 +50,7 @@ export function draftStatusFor(draft, marked) {
 
 export function buildDigest({
   generatedAt, totals, drafts = [], outcomeMarks = [], refusalBreakdown = null,
-  sourceRows = [], unavailableSources = []
+  sourceRows = [], unavailableSources = [], refusedSources = []
 }) {
   const list = Array.isArray(drafts) ? drafts : [];
   const marked = latestOutcomeByDraft(outcomeMarks);
@@ -128,6 +128,7 @@ export function buildDigest({
     droppedSources,
     deadSources,
     unavailableSources: Array.isArray(unavailableSources) ? unavailableSources : [],
+    refusedSources: Array.isArray(refusedSources) ? refusedSources : [],
     refusals: compactRefusals(refusalBreakdown)
   };
 }

@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LIVE_SOURCES, LIVE_SOURCE_IDS, UNAVAILABLE_SOURCES } from '../config/sources.mjs';
+import { LIVE_SOURCES, LIVE_SOURCE_IDS, UNAVAILABLE_SOURCES, REFUSED_SOURCES } from '../config/sources.mjs';
+import { PAYMENT_LINE_DE, PAYMENT_LINE_EN } from '../config/payments.mjs';
 import { SERVICES, SERVICE_IDS } from '../config/services.mjs';
 import { PARSERS, parsePeoplePerHourDetail, freshnessRefusal } from '../lib/live-ingest.mjs';
 import { scoreJob, detectLanguage } from '../lib/scorer.mjs';
@@ -25,7 +26,7 @@ const raw = (body, label = 'test', url = 'https://example.test/feed') => ({
 
 test('Stage 6 required real sources are configured with public feeds and more Freelancer categories', () => {
   const required = [
-    'freelancermap', 'weworkremotely', 'himalayas', 'jobicy', 'arbeitnow', 'remoteok',
+    'freelancermap', 'weworkremotely', 'himalayas', 'jobicy', 'remoteok',
     'peopleperhour_public', 'twine', 'contra_public', 'freelancer_rss'
   ];
   for (const id of required) {
@@ -34,7 +35,9 @@ test('Stage 6 required real sources are configured with public feeds and more Fr
     assert.ok(LIVE_SOURCES[id].attribution, `${id} attribution`);
     assert.ok(LIVE_SOURCES[id].requestBudget.perRun >= 1, `${id} budget`);
   }
-  assert.equal(LIVE_SOURCE_IDS.length, 14);
+  assert.equal(LIVE_SOURCE_IDS.length, 13);
+  assert.equal(LIVE_SOURCES.arbeitnow, undefined, 'Arbeitnow is a job board and is refused');
+  assert.ok(REFUSED_SOURCES.some((s) => s.id === 'arbeitnow' && /job board/i.test(s.reason)), 'Arbeitnow refusal is recorded');
   const feeds = LIVE_SOURCES.freelancer_rss.feeds;
   assert.ok(feeds.length > 20, 'Freelancer.com has more categories than Stage 5');
   assert.equal(new Set(feeds.map((f) => f.id)).size, feeds.length, 'feed ids are unique');
@@ -74,7 +77,7 @@ test('Stage 6 parsers read real freelancermap, Twine, Arbeitnow and Contra shape
   assert.ok(twineJobs.find((j) => j.ref === '168218').skills.includes('remote'));
 
   const arbeitnowData = { data: [{ slug: 'a', company_name: 'Acme', title: 'Werkstudent Marketing', description: '<p>Support the marketing team with campaigns and reports.</p>', remote: true, url: 'https://www.arbeitnow.com/jobs/a', tags: ['Marketing'], job_types: ['Full Time'], location: 'Berlin', created_at: 1797307200 }] };
-  const arbeitnowJobs = PARSERS.arbeitnow([raw(JSON.stringify(arbeitnowData))], LIVE_SOURCES.arbeitnow);
+  const arbeitnowJobs = PARSERS.arbeitnow([raw(JSON.stringify(arbeitnowData))], { id: 'arbeitnow', name: 'Arbeitnow', attribution: 'Arbeitnow', termsNote: 'Refused job board; parser kept only to audit rejected rows.' });
   assert.equal(arbeitnowJobs.length, 1);
   assert.ok(arbeitnowJobs[0].skills.includes('Full Time'));
   assert.equal(arbeitnowJobs[0].publishedAt, '2026-12-15T04:00:00.000Z');
@@ -238,7 +241,8 @@ test('Stage 6 German jobs get native German drafts with the same quote, price an
   assert.ok(text.includes(deJob.quote));
   assert.ok(text.includes(price.formatted));
   assert.equal((text.match(/\?/g) || []).length, 1);
-  assert.ok(text.trim().endsWith(price.upsellDe));
+  assert.ok(text.includes(price.upsellDe));
+  assert.ok(text.trim().endsWith(PAYMENT_LINE_DE));
 
   const enJob = {
     platform: 'freelancer_rss', title: 'Technical SEO fix list for our website', url: 'https://example.test/job-en',
@@ -278,7 +282,8 @@ test('every service has a German handler that passes the checker at or above its
     assert.ok(text.includes(job.quote), id);
     assert.ok(text.includes(price.formatted), id);
     assert.equal((text.match(/\?/g) || []).length, 1, id);
-    assert.ok(text.trim().endsWith(price.upsellDe), id);
+    assert.ok(text.includes(price.upsellDe), id);
+    assert.ok(text.trim().endsWith(PAYMENT_LINE_DE), id);
     assert.ok(price.amountEur >= SERVICES[id].floor, id);
   }
 });

@@ -49,7 +49,7 @@ test('proposals are specific and honest', () => {
   const p3 = priceJob(byRef.j03, 'sheets_apps_script');
   const t3 = generateProposal(byRef.j03, 'sheets_apps_script', p3);
   assert.ok(t3.includes('sYlfTracker'));
-  assert.ok(t3.includes('public client sheet'));
+  assert.ok(t3.includes('github.com/codered-dot/sheets-apps-script-repair-demo'));
   assert.ok(t3.includes('$499 USD'));
 
   const p5 = priceJob(byRef.j05, 'apify');

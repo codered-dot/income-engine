@@ -59,8 +59,8 @@ for (const rawJob of saved.jobs) {
 
   if (score.status === 'rejected') {
     const reason = score.reasons.join('; ');
-    ledger.updateJob(jobId, { status: 'rejected', score: score.score, serviceId: score.serviceId, reasons: score.reasons }, now);
-    ledger.refuse({ jobId, ref: job.id, platform: job.platform, stage: 'score', reason, score: score.score, serviceId: score.serviceId }, now);
+    ledger.updateJob(jobId, { status: 'rejected', score: score.score, serviceId: score.serviceId, reasons: score.reasons, refusalCode: score.refusalCode || null }, now);
+    ledger.refuse({ jobId, ref: job.id, platform: job.platform, stage: 'score', reason, score: score.score, serviceId: score.serviceId, refusalCode: score.refusalCode || null }, now);
     rows.push({
       job, jobId, score, decision: `rejected: ${reason}`, price: null, channel: PLATFORMS[job.platform]?.draftChannel || '—',
       gate: 'NO — stopped at scorer (no proposal)', proposal: null

@@ -13,6 +13,7 @@
  */
 
 import { readFile, writeFile, mkdir, rm, readdir, copyFile } from "node:fs/promises";
+import { writeProofPages } from "./lib/proof-pages.mjs";
 import { existsSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { stubPage, checkPage, statsPage, notFoundPage, relLink } from "./lib/pages.mjs";
@@ -385,6 +386,11 @@ async function write(sitePath, content) {
 }
 
 await clean();
+// Stage 8 proof page is written before link rewriting so /hire/ can link to it.
+await writeProofPages({ outDir: OUT, origin: SITE_ORIGIN });
+files.add("/proof/llms-robots/index.html");
+files.add("/proof/llms-robots/llms.txt");
+files.add("/proof/llms-robots/robots.txt");
 
 for (const p of plan) {
   const raw = await readFile(join(SNAP, p.snapFile), "utf8");
