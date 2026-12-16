@@ -18,8 +18,8 @@ jobs:
       - name: Decode and verify the report payload
         run: |
           set -euo pipefail
-          cat research/.upload-20261216/part-* > /tmp/report.b64
-          base64 -d /tmp/report.b64 | gunzip > research/2026-12-16-agent-data-product-research.md
+          cat research/.upload-20261216/part-* > /tmp/report.gz
+          gunzip -c /tmp/report.gz > research/2026-12-16-agent-data-product-research.md
           echo "e662bf834c9da7e8f6f0c262dde317e96e6b96834d34edbcddee90e5b340010c  research/2026-12-16-agent-data-product-research.md" | sha256sum -c -
 
       - name: Commit the report and remove helper files
