@@ -1,0 +1,49 @@
+{
+  "schema": "income-engine/manual-send-queue-v1",
+  "status": "awaiting_human_hand",
+  "platform": "upwork",
+  "platformName": "Upwork",
+  "channel": "upwork_logged_in_proposal_form",
+  "listingUrl": "https://www.upwork.com/freelance-jobs/apply/Google-Apps-Script-Automation-Specialist_~022131155166260694135",
+  "draftId": "D07",
+  "jobId": "job_upwork_022131155166260694135",
+  "title": "Google Apps Script Automation Specialist",
+  "price": "$499 USD",
+  "amountEur": 499,
+  "currency": "USD",
+  "language": "en",
+  "tier": "high",
+  "serviceId": "sheets_apps_script",
+  "queuedAt": "2026-12-16T10:22:22.711Z",
+  "exactTextFile": "freelance/sent/queue/2026-12-16-D07.txt",
+  "exactTextSha256": "804d4ea2cdf2d27e97b32b7de8df8542108c79bb73998885ca8c13107d6ff925",
+  "exactTextBytes": 895,
+  "exactTextChars": 895,
+  "exactText": "You wrote: \"audit, update, and complete our existing sYlfTracker\". I can audit the current Google Forms, Sheets and Apps Script setup, reproduce the reporting issue on a copy, and fix up to two functions or triggers. You get the updated script, a short test log and handover notes. I do not change Google account settings, and I do not invent a prior client result for this tracker.\n\nMy public Apps Script repair demo with tests is here: https://github.com/codered-dot/sheets-apps-script-repair-demo\n\nFixed price: $499 USD, delivery in 6 days for the High package: the repair, two related automations or a second sheet template tested on a copy, plus 30 days of trigger monitoring. The scope starts with one existing spreadsheet or Apps Script project; it does not include a full rebuild or data entry.\n\nCan you share a copy of the tracker and the exact report or follow-up that currently fails?",
+  "humanReview": {
+    "ok": true,
+    "code": null,
+    "reason": null,
+    "checks": [
+      "quote",
+      "language",
+      "fit",
+      "human_style",
+      "payment_link"
+    ]
+  },
+  "rule": {
+    "name": "Upwork: Use bots and other automation properly",
+    "url": "https://support.upwork.com/hc/en-us/articles/43342677368467-Use-bots-and-other-automation-properly",
+    "quote": "Upwork defines bots and automated tools as any scripts, programs, or browser extensions that perform actions faster than a human. Unauthorized use can lead to warnings or bans. Even non-malicious tools can trigger enforcement. No exceptions are made, but compliant automation is possible through an approved API key request."
+  },
+  "reason": "No unapproved browser automation or scripts. Upwork MCP proposals need the owner’s explicit confirmation and an approved connection; no session or MCP connection is used by the rail. The exact send is queued for a human hand.",
+  "rulesUrl": "https://support.upwork.com/hc/en-us/articles/43342677368467-Use-bots-and-other-automation-properly",
+  "limits": null,
+  "instructions": [
+    "Open listingUrl while signed in as the account owner. Do not use an automated script or bot.",
+    "Paste the exact text from exactTextFile; do not edit it after sending.",
+    "After the platform confirms, save its response and screenshot text, then record the send like freelancermap D05."
+  ],
+  "operator": "Buffy freelance send rail (Stage 10 manual-safe queue)"
+}

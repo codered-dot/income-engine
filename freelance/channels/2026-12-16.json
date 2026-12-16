@@ -1,0 +1,94 @@
+{
+  "schema": "income-engine/channel-status-v1",
+  "date": "2026-12-16",
+  "checkedAt": "2026-12-16T10:23:04.062Z",
+  "policyBasis": "Platform rules checked 2026-12-16. Losing an account costs more than a send: banned channels are manual-only and never automated.",
+  "channels": {
+    "freelancermap": {
+      "status": "proven_send",
+      "account": "owner logged-in freelancermap.de account",
+      "sessionSecret": "FREELANCERMAP_COOKIE",
+      "secretStored": true,
+      "channel": "freelancermap_logged_in_application_form",
+      "proof": "freelance/sent/2026-12-16-D05.json",
+      "sentAt": "2026-12-16T09:38:53.000Z",
+      "httpStatus": 201,
+      "inboxConversationId": 5360020,
+      "sameDayReplyRule": "Answer any client reply in German within the day, quote the Middle package at €299 EUR, and record the reply/state change.",
+      "replyCheck": "freelance/sent/2026-12-16-D05-reply-check.json",
+      "reason": "Proven legal send D05 was confirmed by the platform (HTTP 201, hasApplied true, inbox conversation 5360020). The same-day German reply rule is armed; session secret name is FREELANCERMAP_COOKIE."
+    },
+    "freelancer": {
+      "status": "manual_queue_only",
+      "account": "alirezaarmon (Freelancer.com profile; account exists, confirmation emails in Gmail)",
+      "sessionSecret": "FREELANCER_COOKIE",
+      "secretStored": false,
+      "secretPolicy": "Do not store or use a session while automated access is banned. Reserved name only; no automation.",
+      "queueDraft": "D06",
+      "queueRecord": "freelance/sent/queue/2026-12-16-D06.json",
+      "listingUrl": "https://freelancer.com/projects/content-writing/training-work-landing-page",
+      "rule": {
+        "name": "Freelancer User Agreement §33 (Access and Interference)",
+        "url": "https://www.freelancer.com/about/terms",
+        "quote": "You agree that you will not use any robot, spider, scraper or other automated means to access the Website via any means, including for the avoidance of doubt access to our API or application programming interface, for any purpose without our express written permission."
+      },
+      "reason": "No automated access or bidding without express written permission. Public RSS is read only as a public feed; the bid form is queued for a human hand. No Freelancer session is used by the rail."
+    },
+    "peopleperhour": {
+      "status": "awaiting_guided_signin",
+      "account": "PeoplePerHour own account (owner login; no site password in repo or chat)",
+      "sessionSecret": "PEOPLEPERHOUR_COOKIE",
+      "secretStored": false,
+      "channel": "peopleperhour_logged_in_proposal_form",
+      "rule": {
+        "name": "PeoplePerHour Terms of Website Use: Acceptable use",
+        "url": "https://www.peopleperhour.com/static/terms-of-website-use",
+        "quote": "You shall not run any form of auto-responder or ‘spam’ on the services; use manual or automated software, devices, or other processes to “crawl” or “spider” any page of the site; harvest or scrape any Content from the services."
+      },
+      "reason": "The site bans crawling/spidering/scraping and auto-responder spam; no proposal API; 15 free credits/month. One human-reviewed proposal in the logged-in form may be legal, so the next step is the guided sign-in card. If sign-in is blocked or CAPTCHA appears, stop and queue the exact send for a human hand instead of automating.",
+      "verificationNeeded": "After guided sign-in: store the browser session as PEOPLEPERHOUR_COOKIE secret, find a fitting live listing, send one reviewed proposal legally, record exact text/hash/timestamp/platform response/screenshot text like D05. No fitting confirmed live listing has been selected yet."
+    },
+    "twine": {
+      "status": "blocked_automation_and_no_fitting_listing",
+      "account": "Twine own account (owner login; no session used)",
+      "sessionSecret": "TWINE_COOKIE",
+      "secretStored": false,
+      "secretPolicy": "Do not store or use a Twine session at all: Twine bans automated login and account use.",
+      "queueDraft": null,
+      "reason": "Twine help article bans any third-party AI agent, bot or script, including searching/browsing, drafting/sending applications and logging in; permanent suspension. No automation or login is allowed. Current 62-listing feed has no live listing that fits the 13-service list (candidates were video/design/UGC/audio/roles; wrong-fit drafts were not forced). A reviewed exact send can be queued only when a real fitting Twine listing is found by the human.",
+      "rule": {
+        "name": "Twine Trust & Safety: AI agents and bots are not allowed",
+        "url": "https://help.twine.net/en/article/can-i-use-an-ai-agent-or-bot-on-twine-11ym3pa",
+        "quote": "No. Twine doesn’t allow any account to be run, in whole or in part, by a third-party AI agent, bot, script or other automated tool. Any account we find using one is permanently suspended without warning. This covers searching or browsing Twine automatically, drafting or sending messages or applications, and logging in to your account."
+      }
+    },
+    "upwork": {
+      "status": "manual_queue_only",
+      "account": "Upwork account exists (Gmail Upwork emails Dec 8 and Dec 12, 2026)",
+      "sessionSecret": "UPWORK_COOKIE",
+      "secretStored": false,
+      "secretPolicy": "Do not store or use an Upwork session without an approved API/MCP path and explicit human confirmation. Reserved name only; no automation.",
+      "queueDraft": "D07",
+      "queueRecord": "freelance/sent/queue/2026-12-16-D07.json",
+      "listingUrl": "https://www.upwork.com/freelance-jobs/apply/Google-Apps-Script-Automation-Specialist_~022131155166260694135",
+      "rule": {
+        "name": "Upwork: Use bots and other automation properly",
+        "url": "https://support.upwork.com/hc/en-us/articles/43342677368467-Use-bots-and-other-automation-properly",
+        "quote": "Upwork defines bots and automated tools as any scripts, programs, or browser extensions that perform actions faster than a human. Unauthorized use can lead to warnings or bans. Even non-malicious tools can trigger enforcement. No exceptions are made, but compliant automation is possible through an approved API key request."
+      },
+      "reason": "No unapproved browser automation or scripts. Upwork MCP proposals need the owner’s explicit confirmation and an approved connection; no session or MCP connection is used by the rail. The exact send is queued for a human hand."
+    },
+    "malt": {
+      "status": "blocked_no_account_evidence_and_no_public_listings",
+      "account": "No Gmail evidence of a Malt account; user asked to use Malt only if the account already exists. Needs Master to confirm.",
+      "sessionSecret": "MALT_COOKIE",
+      "secretStored": false,
+      "reason": "Malt is direct matchmaking: no public job listings, quotes start from a client invitation. Art 10.2 bans scraping/bots/extraction. No automation and no queue item without a real invitation and confirmed account.",
+      "rule": {
+        "name": "Malt General Terms §10.2 (Prohibition on scraping)",
+        "url": "https://en.malt.de/legal",
+        "quote": "It is strictly prohibited to extract, collect, transfer or reuse information from web pages hosted by Malt, whether automatically or otherwise, using dedicated software, bots or any other device designed, in particular, to scrape user data available on the Marketplace."
+      }
+    }
+  }
+}

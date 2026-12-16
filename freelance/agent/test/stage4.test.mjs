@@ -174,5 +174,6 @@ test('Stage 4 workflow has a jittered schedule under 6 hours, cache, ledger comm
   assert.match(wf, /GITHUB_TOKEN:\s*\$\{\{\s*secrets\.GITHUB_TOKEN\s*\}\}/);
   const secretRefs = [...wf.matchAll(/secrets\.[A-Za-z0-9_]+/g)].map((m) => m[0]);
   assert.ok(secretRefs.length >= 1);
-  assert.deepEqual([...new Set(secretRefs)].sort(), ['secrets.FREELANCERMAP_COOKIE', 'secrets.GITHUB_TOKEN'], 'only the owner session secret is added');
+  // Stage 10 adds the guided PeoplePerHour session secret; banned channels never get a session secret.
+  assert.deepEqual([...new Set(secretRefs)].sort(), ['secrets.FREELANCERMAP_COOKIE', 'secrets.GITHUB_TOKEN', 'secrets.PEOPLEPERHOUR_COOKIE'], 'only the owner session secrets are added');
 });

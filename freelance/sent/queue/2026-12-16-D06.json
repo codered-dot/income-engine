@@ -1,0 +1,49 @@
+{
+  "schema": "income-engine/manual-send-queue-v1",
+  "status": "awaiting_human_hand",
+  "platform": "freelancer_rss",
+  "platformName": "Freelancer.com public RSS",
+  "channel": "freelancer_logged_in_bid_form",
+  "listingUrl": "https://freelancer.com/projects/content-writing/training-work-landing-page",
+  "draftId": "D06",
+  "jobId": "job_4528e8b59f72",
+  "title": "AI Training Work Landing Page",
+  "price": "$499 USD",
+  "amountEur": 499,
+  "currency": "USD",
+  "language": "en",
+  "tier": "high",
+  "serviceId": "landing_page_copy",
+  "queuedAt": "2026-12-16T10:22:22.711Z",
+  "exactTextFile": "freelance/sent/queue/2026-12-16-D06.txt",
+  "exactTextSha256": "6af03d7cb8db410c217728700d5c3dd118903e70d52483034a93caeba521c796",
+  "exactTextBytes": 819,
+  "exactTextChars": 819,
+  "exactText": "You wrote: \"I need a clear, persuasive landing page focused exclusively on our AI training work opportunity\". I would write one landing page in clear English or German: one main promise, three benefit blocks, proof points from the facts you provide, a short FAQ and one call to action. You get Markdown copy and a simple section outline for your builder. I do not invent earnings, statistics or testimonials.\n\nMy bilingual site copy is public here: https://codered-dot.github.io/income-engine/\n\nFixed price: $499 USD, delivery in 6 days, one revision included. The High package covers the landing page, a second page such as services or FAQ in the same language, the copy in a second language and 30 days of small text fixes.\n\nCan you send the audience, the exact action you want, and three facts I may use on the page?",
+  "humanReview": {
+    "ok": true,
+    "code": null,
+    "reason": null,
+    "checks": [
+      "quote",
+      "language",
+      "fit",
+      "human_style",
+      "payment_link"
+    ]
+  },
+  "rule": {
+    "name": "Freelancer User Agreement §33 (Access and Interference)",
+    "url": "https://www.freelancer.com/about/terms",
+    "quote": "You agree that you will not use any robot, spider, scraper or other automated means to access the Website via any means, including for the avoidance of doubt access to our API or application programming interface, for any purpose without our express written permission."
+  },
+  "reason": "No automated access or bidding without express written permission. Public RSS is read only as a public feed; the bid form is queued for a human hand. No Freelancer session is used by the rail.",
+  "rulesUrl": "https://www.freelancer.com/about/terms",
+  "limits": null,
+  "instructions": [
+    "Open listingUrl while signed in as the account owner. Do not use an automated script or bot.",
+    "Paste the exact text from exactTextFile; do not edit it after sending.",
+    "After the platform confirms, save its response and screenshot text, then record the send like freelancermap D05."
+  ],
+  "operator": "Buffy freelance send rail (Stage 10 manual-safe queue)"
+}

@@ -1,8 +1,10 @@
-// Stage 9: autonomous send rail.
+// Stage 9/10: autonomous send rail with manual-safe queue.
 // - checks the sent folder first (dedupe by draft, job, URL and exact text)
 // - runs the human-style send review before any network call
 // - uses only legal logged-in send paths and the platform's own limits
 // - writes confirmed sends under freelance/sent/ with exact text and platform response
+// - where a platform rule forbids automated access/sending, writes the exact send
+//   under freelance/sent/queue/ as awaiting_human_hand instead of automating it
 // - logs failures/refusals with error and public page text; never marks sent without confirmation
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,11 +16,14 @@ import { reviewDraftForSend } from './send-review.mjs';
 
 export const SENT_SCHEMA = 'income-engine/sent-proposal-v1';
 export const FAILURE_SCHEMA = 'income-engine/send-failure-v1';
+export const MANUAL_QUEUE_SCHEMA = 'income-engine/manual-send-queue-v1';
 export const SEND_TARGET_DAILY = 5;
 
-// Rules checked 2026-12-16. Only freelancermap exposes a usable logged-in
-// application form for this account. The other feeds have no permitted
-// automated bid path, and no logged-in session exists for them in this run.
+// Rules checked 2026-12-16. Only freelancermap has a permitted automated form
+// used by this rail today. Freelancer.com, Twine and Upwork forbid automated
+// access/sending; they get a manual-safe queue record instead of automation.
+// PeoplePerHour is the next channel to verify with the owner's own browser
+// session; until that path is proven, a reviewed PPH draft is queued too.
 export const SEND_PLATFORMS = Object.freeze({
   freelancermap: {
     id: 'freelancermap', name: 'freelancermap.de', autoSendSupported: true,
@@ -26,44 +31,98 @@ export const SEND_PLATFORMS = Object.freeze({
     channel: 'freelancermap_logged_in_application_form',
     rulesUrl: 'https://www.freelancermap.de/allgemeine-geschaeftsbedingungen.html',
     caps: { daily: 1, weekly: 3, monthly: 10 },
+    rule: {
+      name: 'freelancermap AGB §4 (proper use; no spam or mass messages)',
+      url: 'https://www.freelancermap.de/allgemeine-geschaeftsbedingungen.html',
+      quote: 'Single personalised applications are allowed; mass messages, spam and abusive load are banned.'
+    },
     notes: 'Logged-in application form /api/projects/apply. Basic account limit 10 applications/month, self-cap 1/day and 3/week. No mass messages; AGB §4 bans spam/abuse.'
   },
   freelancer_rss: {
     id: 'freelancer_rss', name: 'Freelancer.com public RSS', autoSendSupported: false,
-    requiresSession: true, sessionEnv: 'FREELANCER_COOKIE',
+    requiresSession: true, sessionEnv: 'FREELANCER_COOKIE', manualQueueAllowed: true,
     channel: 'freelancer_logged_in_bid_form',
-    rulesUrl: 'https://www.freelancer.com/terms',
-    notes: 'Public RSS has no bid form endpoint. Freelancer API/MCP/bid automation needs express written permission; the manual bid form needs a logged-in Freelancer session. No session is present in this run, so the rail does not bid.'
+    rulesUrl: 'https://www.freelancer.com/about/terms',
+    rule: {
+      name: 'Freelancer User Agreement §33 (Access and Interference)',
+      url: 'https://www.freelancer.com/about/terms',
+      quote: 'You agree that you will not use any robot, spider, scraper or other automated means to access the Website via any means, including for the avoidance of doubt access to our API or application programming interface, for any purpose without our express written permission.'
+    },
+    notes: 'No automated access or bidding without express written permission. Public RSS is read only as a public feed; the bid form is queued for a human hand. No Freelancer session is used by the rail.'
   },
   freelancer: {
     id: 'freelancer', name: 'Freelancer.com', autoSendSupported: false,
-    requiresSession: true, sessionEnv: 'FREELANCER_COOKIE',
+    requiresSession: true, sessionEnv: 'FREELANCER_COOKIE', manualQueueAllowed: true,
     channel: 'freelancer_logged_in_bid_form',
-    rulesUrl: 'https://www.freelancer.com/terms',
-    notes: 'Manual bid form only; automated bidding is not permitted without written permission and no logged-in session is present.'
+    rulesUrl: 'https://www.freelancer.com/about/terms',
+    rule: {
+      name: 'Freelancer User Agreement §33 (Access and Interference)',
+      url: 'https://www.freelancer.com/about/terms',
+      quote: 'You agree that you will not use any robot, spider, scraper or other automated means to access the Website via any means, including for the avoidance of doubt access to our API or application programming interface, for any purpose without our express written permission.'
+    },
+    notes: 'Manual bid form only; automated access/bidding is not permitted without written permission. The rail queues the exact send for a human hand.'
   },
   twine: {
     id: 'twine', name: 'Twine public listings', autoSendSupported: false,
-    requiresSession: true, sessionEnv: 'TWINE_COOKIE',
+    requiresSession: true, sessionEnv: 'TWINE_COOKIE', manualQueueAllowed: true,
     channel: 'twine_logged_in_proposal_form',
-    rulesUrl: 'https://www.twine.net/terms',
-    notes: 'Twine has no proposal API for this feed; proposals are manual in the logged-in form. No Twine session is present in this run.'
+    rulesUrl: 'https://help.twine.net/en/article/can-i-use-an-ai-agent-or-bot-on-twine-11ym3pa',
+    rule: {
+      name: 'Twine Trust & Safety: AI agents and bots are not allowed',
+      url: 'https://help.twine.net/en/article/can-i-use-an-ai-agent-or-bot-on-twine-11ym3pa',
+      quote: 'No. Twine doesn’t allow any account to be run, in whole or in part, by a third-party AI agent, bot, script or other automated tool. Any account we find using one is permanently suspended without warning. This covers searching or browsing Twine automatically, drafting or sending messages or applications, and logging in to your account.'
+    },
+    notes: 'No automation at all: no automated login, browsing, drafting or sending. The rail never logs in or touches a Twine account; a reviewed exact send can only be queued for a human hand.'
   },
   peopleperhour_public: {
     id: 'peopleperhour_public', name: 'PeoplePerHour public feed', autoSendSupported: false,
-    requiresSession: true, sessionEnv: 'PEOPLEPERHOUR_COOKIE',
+    requiresSession: true, sessionEnv: 'PEOPLEPERHOUR_COOKIE', manualQueueAllowed: true,
     channel: 'peopleperhour_logged_in_proposal_form',
-    rulesUrl: 'https://www.peopleperhour.com/static/terms',
+    rulesUrl: 'https://www.peopleperhour.com/static/terms-of-website-use',
     caps: { daily: 1, weekly: 4, monthly: 15 },
-    notes: 'No proposal API; 15 free credits/month and automation is not sanctioned. Manual submission in the logged-in form. No PeoplePerHour session is present in this run.'
+    rule: {
+      name: 'PeoplePerHour Terms of Website Use: Acceptable use',
+      url: 'https://www.peopleperhour.com/static/terms-of-website-use',
+      quote: 'You shall not run any form of auto-responder or ‘spam’ on the services; use manual or automated software, devices, or other processes to “crawl” or “spider” any page of the site; harvest or scrape any Content from the services.'
+    },
+    notes: 'No proposal API; 15 free credits/month. No explicit clause bans one human-reviewed proposal in the logged-in form, but the site bans crawling/spidering/scraping and auto-responder spam. The rail may use the owner’s browser session only after a guided sign-in; otherwise it queues the exact send for a human hand.'
   },
   peopleperhour: {
     id: 'peopleperhour', name: 'PeoplePerHour', autoSendSupported: false,
-    requiresSession: true, sessionEnv: 'PEOPLEPERHOUR_COOKIE',
+    requiresSession: true, sessionEnv: 'PEOPLEPERHOUR_COOKIE', manualQueueAllowed: true,
     channel: 'peopleperhour_logged_in_proposal_form',
-    rulesUrl: 'https://www.peopleperhour.com/static/terms',
+    rulesUrl: 'https://www.peopleperhour.com/static/terms-of-website-use',
     caps: { daily: 1, weekly: 4, monthly: 15 },
-    notes: 'No proposal API; manual submission only. No session present.'
+    rule: {
+      name: 'PeoplePerHour Terms of Website Use: Acceptable use',
+      url: 'https://www.peopleperhour.com/static/terms-of-website-use',
+      quote: 'You shall not run any form of auto-responder or ‘spam’ on the services; use manual or automated software, devices, or other processes to “crawl” or “spider” any page of the site; harvest or scrape any Content from the services.'
+    },
+    notes: 'No proposal API; manual submission or one reviewed logged-in form send only after guided sign-in. No automated crawling/spam.'
+  },
+  upwork: {
+    id: 'upwork', name: 'Upwork', autoSendSupported: false,
+    requiresSession: true, sessionEnv: 'UPWORK_COOKIE', manualQueueAllowed: true,
+    channel: 'upwork_logged_in_proposal_form',
+    rulesUrl: 'https://support.upwork.com/hc/en-us/articles/43342677368467-Use-bots-and-other-automation-properly',
+    rule: {
+      name: 'Upwork: Use bots and other automation properly',
+      url: 'https://support.upwork.com/hc/en-us/articles/43342677368467-Use-bots-and-other-automation-properly',
+      quote: 'Upwork defines bots and automated tools as any scripts, programs, or browser extensions that perform actions faster than a human. Unauthorized use can lead to warnings or bans. Even non-malicious tools can trigger enforcement. No exceptions are made, but compliant automation is possible through an approved API key request.'
+    },
+    notes: 'No unapproved browser automation or scripts. Upwork MCP proposals need the owner’s explicit confirmation and an approved connection; no session or MCP connection is used by the rail. The exact send is queued for a human hand.'
+  },
+  malt: {
+    id: 'malt', name: 'Malt', autoSendSupported: false,
+    requiresSession: true, sessionEnv: 'MALT_COOKIE', manualQueueAllowed: false,
+    channel: 'malt_logged_in_quote',
+    rulesUrl: 'https://en.malt.de/legal',
+    rule: {
+      name: 'Malt General Terms §10.2 (Prohibition on scraping)',
+      url: 'https://en.malt.de/legal',
+      quote: 'It is strictly prohibited to extract, collect, transfer or reuse information from web pages hosted by Malt, whether automatically or otherwise, using dedicated software, bots or any other device designed, in particular, to scrape user data available on the Marketplace.'
+    },
+    notes: 'Malt is direct matchmaking: it publishes no job listings, and quotes start only after a client invitation. Scraping and bots are banned; no Malt account session was found. No automated queue item is created without a live invitation.'
   }
 });
 
@@ -220,6 +279,89 @@ export function writeSentRecord({ sentDir, repoRoot, draft, sentAt, platformResp
   };
   fs.writeFileSync(files.json, JSON.stringify(record, null, 2) + '\n', 'utf8');
   return { record, files };
+}
+
+export function manualQueueFile(queueDir, draft, at) {
+  const date = String(at || new Date().toISOString()).slice(0, 10);
+  const id = String(draft.id || draft.jobId || 'draft').replace(/[^A-Za-z0-9_-]/g, '_');
+  return {
+    json: path.join(queueDir, `${date}-${id}.json`),
+    txt: path.join(queueDir, `${date}-${id}.txt`)
+  };
+}
+
+export function loadQueueRecords(queueDir) {
+  return walkFiles(queueDir)
+    .filter((file) => file.endsWith('.json'))
+    .map((file) => {
+      try {
+        const record = JSON.parse(fs.readFileSync(file, 'utf8'));
+        return { ...record, queueFile: path.relative(queueDir, file).replace(/\\/g, '/') };
+      } catch { return null; }
+    })
+    .filter((record) => record && record.schema === MANUAL_QUEUE_SCHEMA && record.status === 'awaiting_human_hand')
+    .sort((a, b) => String(a.queuedAt || '').localeCompare(String(b.queuedAt || '')));
+}
+
+export function findQueueRecord(draft, queueRecords = []) {
+  if (!draft) return null;
+  const url = normalizeUrl(draft.url || '');
+  const id = String(draft.id || '');
+  const jobId = String(draft.jobId || '');
+  return queueRecords.find((record) =>
+    (id && String(record.draftId || '') === id)
+    || (jobId && String(record.jobId || '') === jobId)
+    || (url && record.listingUrl && normalizeUrl(record.listingUrl) === url)
+  ) || null;
+}
+
+export function writeManualQueueRecord({ queueDir, repoRoot = null, draft, queuedAt = new Date().toISOString(), review, policy = null }) {
+  const activePolicy = policy || sendPolicyFor(draft.source);
+  const text = exactTextFor(draft);
+  const queueFiles = manualQueueFile(queueDir, draft, queuedAt);
+  if (fs.existsSync(queueFiles.json)) {
+    const existing = JSON.parse(fs.readFileSync(queueFiles.json, 'utf8'));
+    if (existing.exactTextSha256 === sha256(text)) return { record: existing, files: queueFiles, existing: true };
+    throw new Error(`manual queue record already exists with different text: ${queueFiles.json}`);
+  }
+  fs.mkdirSync(queueDir, { recursive: true });
+  fs.writeFileSync(queueFiles.txt, text, 'utf8');
+  const record = {
+    schema: MANUAL_QUEUE_SCHEMA,
+    status: 'awaiting_human_hand',
+    platform: draft.source,
+    platformName: activePolicy.name,
+    channel: activePolicy.channel,
+    listingUrl: draft.url,
+    draftId: draft.id,
+    jobId: draft.jobId || null,
+    title: draft.title || null,
+    price: draft.price || null,
+    amountEur: draft.amountEur ?? null,
+    currency: draft.currency || null,
+    language: draft.language || null,
+    tier: draft.tier || null,
+    serviceId: draft.serviceId || null,
+    queuedAt,
+    exactTextFile: repoRoot ? path.relative(repoRoot, queueFiles.txt).replace(/\\/g, '/') : path.basename(queueFiles.txt),
+    exactTextSha256: sha256(text),
+    exactTextBytes: Buffer.byteLength(text, 'utf8'),
+    exactTextChars: text.length,
+    exactText: text,
+    humanReview: review || { passed: true },
+    rule: activePolicy.rule || null,
+    reason: activePolicy.notes || 'Platform rules do not permit automated sending.',
+    rulesUrl: activePolicy.rulesUrl || activePolicy.rule?.url || null,
+    limits: activePolicy.caps || null,
+    instructions: [
+      'Open listingUrl while signed in as the account owner. Do not use an automated script or bot.',
+      'Paste the exact text from exactTextFile; do not edit it after sending.',
+      'After the platform confirms, save its response and screenshot text, then record the send like freelancermap D05.'
+    ],
+    operator: 'Buffy freelance send rail (Stage 10 manual-safe queue)'
+  };
+  fs.writeFileSync(queueFiles.json, JSON.stringify(record, null, 2) + '\n', 'utf8');
+  return { record, files: queueFiles, existing: false };
 }
 
 export function appendFailureRecord({ sentDir, now, draft, outcome, code, reason, error = null, screenshotText = null, platformResponse = null, policy = null }) {
@@ -455,16 +597,18 @@ async function logFailure({ sentDir, now, draft, outcome, code, reason, error = 
 }
 
 export async function runSendPass({
-  drafts = [], sentDir, repoRoot = null, proposalsFile = null, stateDir = null, ledger = null,
+  drafts = [], sentDir, queueDir = null, repoRoot = null, proposalsFile = null, stateDir = null, ledger = null,
   now = new Date().toISOString(), dryRun = false, cookieFile = null, env = process.env,
   fetchImpl = fetch, captureFailureText = true, draftId = null, markOutcomes = true
 }) {
   const activeLedger = ledger || new Ledger(stateDir || path.join(repoRoot || process.cwd(), 'freelance/agent/state/live'));
+  const activeQueueDir = queueDir || path.join(sentDir, 'queue');
   const sentRecords = loadSentRecords(sentDir);
+  const queueRecords = loadQueueRecords(activeQueueDir);
   const outcomeMap = latestOutcomeByDraft(activeLedger.outcomeMarks());
   const selected = draftId ? drafts.filter((d) => String(d.id) === String(draftId) || String(d.jobId) === String(draftId)) : drafts;
   const results = [];
-  const summary = { processed: 0, sent: [], refused: [], failed: [], skipped: [], dryRun: Boolean(dryRun) };
+  const summary = { processed: 0, sent: [], queued: [], refused: [], failed: [], skipped: [], dryRun: Boolean(dryRun) };
 
   for (const draft of selected) {
     summary.processed += 1;
@@ -476,6 +620,11 @@ export async function runSendPass({
     const marked = outcomeMap.get(String(draft.id));
     if (marked && ['sent', 'replied', 'won', 'lost'].includes(marked.status)) {
       const result = { draftId: draft.id, outcome: 'already_marked', status: marked.status, note: 'outcome already marked; sent folder has no record, so the rail does not resend' };
+      results.push(result); summary.skipped.push(result); continue;
+    }
+    const existingQueue = findQueueRecord(draft, queueRecords);
+    if (existingQueue) {
+      const result = { draftId: draft.id, outcome: 'already_queued', queueFile: repoRoot ? path.relative(repoRoot, path.join(activeQueueDir, existingQueue.queueFile)).replace(/\\/g, '/') : existingQueue.queueFile, status: existingQueue.status };
       results.push(result); summary.skipped.push(result); continue;
     }
 
@@ -491,11 +640,21 @@ export async function runSendPass({
     }
 
     if (!policy.autoSendSupported) {
+      if (policy.manualQueueAllowed) {
+        const queued = writeManualQueueRecord({ queueDir: activeQueueDir, repoRoot, draft, queuedAt: now, review, policy });
+        const queueFile = repoRoot ? path.relative(repoRoot, queued.files.json).replace(/\\/g, '/') : queued.files.json;
+        const result = {
+          draftId: draft.id, outcome: 'awaiting_human_hand', platform: draft.source,
+          queueFile, exactTextFile: queued.record.exactTextFile, exactTextSha256: queued.record.exactTextSha256,
+          rule: policy.rule || null, reason: policy.notes
+        };
+        results.push(result); summary.queued.push(result); queueRecords.push({ ...queued.record, queueFile: path.basename(queued.files.json) }); continue;
+      }
       const failure = await logFailure({
-        sentDir, now, draft, outcome: 'failed_before_send', code: 'NO_LOGGED_IN_SESSION',
+        sentDir, now, draft, outcome: 'failed_before_send', code: 'MANUAL_SEND_NOT_AVAILABLE',
         reason: policy.notes, policy, captureFailureText, fetchImpl
       });
-      const result = { draftId: draft.id, outcome: 'failed_before_send', code: 'NO_LOGGED_IN_SESSION', reason: policy.notes, failureFile: failure.file };
+      const result = { draftId: draft.id, outcome: 'failed_before_send', code: 'MANUAL_SEND_NOT_AVAILABLE', reason: policy.notes, failureFile: failure.file };
       results.push(result); summary.failed.push(result); continue;
     }
 

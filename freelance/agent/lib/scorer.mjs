@@ -58,6 +58,29 @@ const HARD_FLAGS = [
     id: 'out_of_scope_infra',
     reason: 'AWS/Docker infrastructure work is outside our proof list',
     test: (t) => /\b(aws|amazon web services|ecs|ecr|kubernetes|k8s|terraform|dockerized|devops|sre)\b/i.test(t) || /\b(docker (?:builds?|deploy|image|compose)|deploy (?:on|to) docker)\b/i.test(t)
+  },
+  {
+    id: 'out_of_scope_paid_ads',
+    reason: 'paid ads campaign management is outside our copy and build services',
+    test: (t, job) => {
+      const title = String(job?.title || '');
+      const body = `${title} ${job?.description || ''}`;
+      const adWork = /\b(google ads|google adwords|meta ads|facebook ads|linkedin ads|ppc|paid ads|adwords|ads manager|campaign management|ad optimisation|ad optimization|google ads specialist|google ads manager)\b/i.test(body);
+      const adRole = /\b(specialist|manager|expert|consultant|management|manage|optimise|optimize|campaign|set ?up|run)\b/i.test(title);
+      const copyJob = /\b(landing page copy|landing-page copy|website copy|web copy|copywriting|copy writer|video editing|apps script|technical writing)\b/i.test(title);
+      return adWork && adRole && !copyJob;
+    }
+  },
+  {
+    id: 'out_of_scope_email_outreach',
+    reason: 'cold email outreach and lead-generation work is outside our service list',
+    test: (t, job) => {
+      const title = String(job?.title || '');
+      const body = `${title} ${job?.description || ''}`;
+      const outreach = /\b(email outreach|b2b email outreach|cold email|outreach specialist|outreach campaign|lead generation specialist|appointment setting|lead generation executive|outbound email)\b/i.test(body);
+      const copyJob = /\b(landing page copy|website copy|copywriting|technical writing|google apps script|apps script|video editing)\b/i.test(title);
+      return outreach && !copyJob;
+    }
   }
 ];
 

@@ -1,0 +1,18 @@
+{
+  "schema": "income-engine/reply-check-v1",
+  "platform": "freelancermap",
+  "platformName": "freelancermap.de",
+  "draftId": "D05",
+  "sentRecord": "freelance/sent/2026-12-16-D05.json",
+  "conversationId": 5360020,
+  "checkedAt": "2026-12-16T10:23:04.062Z",
+  "source": "GET https://www.freelancermap.de/api/conversations/5360020",
+  "httpStatus": 200,
+  "replied": false,
+  "hasEverReplied": false,
+  "hasRejected": false,
+  "itemCount": 1,
+  "stateChange": false,
+  "note": "No client reply yet. The same-day German reply rule stays armed: if a reply arrives, answer in German, quote the Middle package at €299 EUR, record the reply and state change with cli.mjs mark D05 replied, and keep the sent text locked.",
+  "nextAction": "Check this conversation on every run. If replied becomes true, draft and send a German answer within the same day and record the outcome."
+}

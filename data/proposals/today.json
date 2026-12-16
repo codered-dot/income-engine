@@ -2821,7 +2821,26 @@
         "refusedBeforeSend": 0,
         "note": "No draft in today.json; no logged-in PeoplePerHour session."
       }
-    ]
+    ],
+    "queuedForHumanThisPass": 2,
+    "awaitingHumanHand": 2,
+    "sentByPlatform": {
+      "freelancermap": 1
+    },
+    "queuedByPlatform": {
+      "freelancer_rss": 1,
+      "upwork": 1
+    },
+    "manualOnlyPlatforms": [
+      "freelancer_rss",
+      "upwork"
+    ],
+    "automationBlockedPlatforms": [
+      "freelancer_rss",
+      "upwork"
+    ],
+    "draftsReady": 5,
+    "awaitingSendRail": 4
   },
   "sendAudit": {
     "at": "2026-12-16T09:52:12.000Z",
@@ -2861,6 +2880,153 @@
         "sentAt": "2026-12-16T09:38:53.000Z"
       }
     ],
-    "failureLog": "freelance/sent/failures/2026-12-16.jsonl"
-  }
+    "failureLog": "freelance/sent/failures/2026-12-16.jsonl",
+    "queued": [
+      {
+        "draftId": "D06",
+        "outcome": "awaiting_human_hand",
+        "platform": "freelancer_rss",
+        "queueFile": "freelance/sent/queue/2026-12-16-D06.json",
+        "exactTextFile": "freelance/sent/queue/2026-12-16-D06.txt",
+        "exactTextSha256": "6af03d7cb8db410c217728700d5c3dd118903e70d52483034a93caeba521c796",
+        "rule": {
+          "name": "Freelancer User Agreement §33 (Access and Interference)",
+          "url": "https://www.freelancer.com/about/terms",
+          "quote": "You agree that you will not use any robot, spider, scraper or other automated means to access the Website via any means, including for the avoidance of doubt access to our API or application programming interface, for any purpose without our express written permission."
+        },
+        "reason": "No automated access or bidding without express written permission. Public RSS is read only as a public feed; the bid form is queued for a human hand. No Freelancer session is used by the rail."
+      },
+      {
+        "draftId": "D07",
+        "outcome": "awaiting_human_hand",
+        "platform": "upwork",
+        "queueFile": "freelance/sent/queue/2026-12-16-D07.json",
+        "exactTextFile": "freelance/sent/queue/2026-12-16-D07.txt",
+        "exactTextSha256": "804d4ea2cdf2d27e97b32b7de8df8542108c79bb73998885ca8c13107d6ff925",
+        "rule": {
+          "name": "Upwork: Use bots and other automation properly",
+          "url": "https://support.upwork.com/hc/en-us/articles/43342677368467-Use-bots-and-other-automation-properly",
+          "quote": "Upwork defines bots and automated tools as any scripts, programs, or browser extensions that perform actions faster than a human. Unauthorized use can lead to warnings or bans. Even non-malicious tools can trigger enforcement. No exceptions are made, but compliant automation is possible through an approved API key request."
+        },
+        "reason": "No unapproved browser automation or scripts. Upwork MCP proposals need the owner’s explicit confirmation and an approved connection; no session or MCP connection is used by the rail. The exact send is queued for a human hand."
+      }
+    ]
+  },
+  "manualQueue": [
+    {
+      "jobId": "job_4528e8b59f72",
+      "source": "freelancer_rss",
+      "sourceName": "Freelancer.com public RSS",
+      "sourceHomepage": "https://www.freelancer.com/",
+      "title": "AI Training Work Landing Page",
+      "company": null,
+      "url": "https://freelancer.com/projects/content-writing/training-work-landing-page",
+      "publishedAt": "2026-12-15T16:03:43.000Z",
+      "score": 76,
+      "serviceId": "landing_page_copy",
+      "serviceName": "Landing-page copy EN/DE",
+      "price": "$499 USD",
+      "amountLocal": 499,
+      "amountEur": 499,
+      "currency": "USD",
+      "tier": "high",
+      "tierName": "High package",
+      "nextTierName": "High package",
+      "upsell": "The next tier is the Retainer package: it delivers the same scope and monitoring for one site each month.",
+      "delivery": "6 days",
+      "wordCount": 139,
+      "language": "en",
+      "proposal": "You wrote: \"I need a clear, persuasive landing page focused exclusively on our AI training work opportunity\". I would write one landing page in clear English or German: one main promise, three benefit blocks, proof points from the facts you provide, a short FAQ and one call to action. You get Markdown copy and a simple section outline for your builder. I do not invent earnings, statistics or testimonials.\n\nMy bilingual site copy is public here: https://codered-dot.github.io/income-engine/\n\nFixed price: $499 USD, delivery in 6 days, one revision included. The High package covers the landing page, a second page such as services or FAQ in the same language, the copy in a second language and 30 days of small text fixes.\n\nCan you send the audience, the exact action you want, and three facts I may use on the page?",
+      "quote": "I need a clear, persuasive landing page focused exclusively on our AI training work opportunity",
+      "attribution": "Project from Freelancer.com public RSS. Source: Freelancer.com.",
+      "termsNote": "Public Freelancer.com RSS is read only. Freelancer User Agreement §33 bans robot, spider, scraper or other automated access, including API access, without express written permission. The bid form is never automated; the exact reviewed send is queued for the account owner.",
+      "channel": "freelancer_logged_in_bid_form",
+      "state": "draft_you_send",
+      "stateLabel": "DRAFT — you send it",
+      "gateReason": "manual_queue_platform_blocks_automation",
+      "liveSendAllowed": false,
+      "requiresHuman": true,
+      "rank": 6,
+      "id": "D06",
+      "sendPack": "SEND-READY PACK — D06 · Freelancer.com public RSS\nJob: AI Training Work Landing Page\nURL: https://freelancer.com/projects/content-writing/training-work-landing-page\nPrice: $499 USD\nTier: High package\nCurrency: USD\nPlatform: Freelancer.com public RSS\nDelivery: 6 days\nLanguage: English\n--- PROPOSAL (copy everything below this line) ---\nYou wrote: \"I need a clear, persuasive landing page focused exclusively on our AI training work opportunity\". I would write one landing page in clear English or German: one main promise, three benefit blocks, proof points from the facts you provide, a short FAQ and one call to action. You get Markdown copy and a simple section outline for your builder. I do not invent earnings, statistics or testimonials.\n\nMy bilingual site copy is public here: https://codered-dot.github.io/income-engine/\n\nFixed price: $499 USD, delivery in 6 days, one revision included. The High package covers the landing page, a second page such as services or FAQ in the same language, the copy in a second language and 30 days of small text fixes.\n\nCan you send the audience, the exact action you want, and three facts I may use on the page?\n--- END PROPOSAL ---\nAWAITING HUMAN HAND — do not automate this send. Rule: Freelancer User Agreement §33 (Access and Interference). You agree that you will not use any robot, spider, scraper or other automated means to access the Website via any means, including for the avoidance of doubt access to our API or application programming interface, for any purpose without our express written permission. https://www.freelancer.com/about/terms Queue record: freelance/sent/queue/2026-12-16-D06.json",
+      "replacesRefusedDraft": "D01",
+      "sendDisposition": "awaiting_human_hand",
+      "queueRecord": "freelance/sent/queue/2026-12-16-D06.json",
+      "queueRule": {
+        "name": "Freelancer User Agreement §33 (Access and Interference)",
+        "url": "https://www.freelancer.com/about/terms",
+        "quote": "You agree that you will not use any robot, spider, scraper or other automated means to access the Website via any means, including for the avoidance of doubt access to our API or application programming interface, for any purpose without our express written permission."
+      },
+      "queuedAt": "2026-12-16T10:22:22.711Z",
+      "sendReview": {
+        "ok": true,
+        "code": null,
+        "reason": null,
+        "checks": [
+          "quote",
+          "language",
+          "fit",
+          "human_style",
+          "payment_link"
+        ]
+      }
+    },
+    {
+      "jobId": "job_upwork_022131155166260694135",
+      "source": "upwork",
+      "sourceName": "Upwork",
+      "sourceHomepage": "https://www.upwork.com/",
+      "title": "Google Apps Script Automation Specialist",
+      "company": "SYLF Stem Cell Institute",
+      "url": "https://www.upwork.com/freelance-jobs/apply/Google-Apps-Script-Automation-Specialist_~022131155166260694135",
+      "publishedAt": "2026-12-16T10:22:22.711Z",
+      "score": 80,
+      "serviceId": "sheets_apps_script",
+      "serviceName": "Spreadsheet / Apps Script repair",
+      "price": "$499 USD",
+      "amountLocal": 499,
+      "amountEur": 499,
+      "currency": "USD",
+      "tier": "high",
+      "tierName": "High package",
+      "nextTierName": "Retainer package",
+      "upsell": "The next tier is the Retainer package: it delivers the same scope and monitoring for one site each month.",
+      "delivery": "6 days",
+      "wordCount": 148,
+      "language": "en",
+      "proposal": "You wrote: \"audit, update, and complete our existing sYlfTracker\". I can audit the current Google Forms, Sheets and Apps Script setup, reproduce the reporting issue on a copy, and fix up to two functions or triggers. You get the updated script, a short test log and handover notes. I do not change Google account settings, and I do not invent a prior client result for this tracker.\n\nMy public Apps Script repair demo with tests is here: https://github.com/codered-dot/sheets-apps-script-repair-demo\n\nFixed price: $499 USD, delivery in 6 days for the High package: the repair, two related automations or a second sheet template tested on a copy, plus 30 days of trigger monitoring. The scope starts with one existing spreadsheet or Apps Script project; it does not include a full rebuild or data entry.\n\nCan you share a copy of the tracker and the exact report or follow-up that currently fails?",
+      "quote": "audit, update, and complete our existing sYlfTracker",
+      "attribution": "Jobs saved from Upwork public search in the Stage 9 dry-run data. Source: Upwork.",
+      "termsNote": "Upwork support article: unauthorized bots, scripts and browser automation are banned and can lead to warnings or bans; approved API/MCP proposals need explicit human confirmation. No Upwork session or MCP connection is used by the rail; the exact reviewed send is queued for a human hand.",
+      "channel": "upwork_logged_in_proposal_form",
+      "state": "draft_you_send",
+      "stateLabel": "DRAFT — you send it",
+      "gateReason": "manual_queue_platform_blocks_automation",
+      "liveSendAllowed": false,
+      "requiresHuman": true,
+      "rank": 7,
+      "id": "D07",
+      "sendPack": "SEND-READY PACK — D07 · Upwork\nJob: Google Apps Script Automation Specialist\nURL: https://www.upwork.com/freelance-jobs/apply/Google-Apps-Script-Automation-Specialist_~022131155166260694135\nPrice: $499 USD\nTier: High package\nCurrency: USD\nPlatform: Upwork\nDelivery: 6 days\nLanguage: English\n--- PROPOSAL (copy everything below this line) ---\nYou wrote: \"audit, update, and complete our existing sYlfTracker\". I can audit the current Google Forms, Sheets and Apps Script setup, reproduce the reporting issue on a copy, and fix up to two functions or triggers. You get the updated script, a short test log and handover notes. I do not change Google account settings, and I do not invent a prior client result for this tracker.\n\nMy public Apps Script repair demo with tests is here: https://github.com/codered-dot/sheets-apps-script-repair-demo\n\nFixed price: $499 USD, delivery in 6 days for the High package: the repair, two related automations or a second sheet template tested on a copy, plus 30 days of trigger monitoring. The scope starts with one existing spreadsheet or Apps Script project; it does not include a full rebuild or data entry.\n\nCan you share a copy of the tracker and the exact report or follow-up that currently fails?\n--- END PROPOSAL ---\nAWAITING HUMAN HAND — do not automate this send. Rule: Upwork: Use bots and other automation properly. Upwork defines bots and automated tools as any scripts, programs, or browser extensions that perform actions faster than a human. Unauthorized use can lead to warnings or bans. Even non-malicious tools can trigger enforcement. No exceptions are made, but compliant automation is possible through an approved API key request. https://support.upwork.com/hc/en-us/articles/43342677368467-Use-bots-and-other-automation-properly Queue record: freelance/sent/queue/2026-12-16-D07.json",
+      "sendDisposition": "awaiting_human_hand",
+      "queueRecord": "freelance/sent/queue/2026-12-16-D07.json",
+      "queueRule": {
+        "name": "Upwork: Use bots and other automation properly",
+        "url": "https://support.upwork.com/hc/en-us/articles/43342677368467-Use-bots-and-other-automation-properly",
+        "quote": "Upwork defines bots and automated tools as any scripts, programs, or browser extensions that perform actions faster than a human. Unauthorized use can lead to warnings or bans. Even non-malicious tools can trigger enforcement. No exceptions are made, but compliant automation is possible through an approved API key request."
+      },
+      "queuedAt": "2026-12-16T10:22:22.711Z",
+      "sendReview": {
+        "ok": true,
+        "code": null,
+        "reason": null,
+        "checks": [
+          "quote",
+          "language",
+          "fit",
+          "human_style",
+          "payment_link"
+        ]
+      }
+    }
+  ]
 }

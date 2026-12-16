@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { Ledger } from './lib/ledger.mjs';
 import { OUTCOME_STATUSES, outcomeSummary } from './lib/outcomes.mjs';
 import { buildDigest } from './lib/digest.mjs';
-import { runSendPass, loadSentRecords, SEND_TARGET_DAILY } from './lib/send.mjs';
+import { runSendPass, loadSentRecords, loadQueueRecords, findQueueRecord, SEND_TARGET_DAILY } from './lib/send.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '../..');
@@ -91,23 +91,48 @@ async function main() {
       const latest = JSON.parse(fs.readFileSync(proposalsFile, 'utf8'));
       applyStage9Header(latest);
       const confirmed = loadSentRecords(sentDir);
+      const queueDir = path.join(sentDir, 'queue');
+      const queuedRecords = loadQueueRecords(queueDir);
+      if (Array.isArray(latest.drafts)) {
+        latest.drafts = latest.drafts.map((d) => {
+          const queued = findQueueRecord(d, queuedRecords);
+          if (queued) {
+            return {
+              ...d,
+              sendDisposition: 'awaiting_human_hand',
+              queueRecord: path.relative(repoRoot, path.join(queueDir, queued.queueFile)).replace(/\\/g, '/'),
+              queueRule: queued.rule || null,
+              queuedAt: queued.queuedAt
+            };
+          }
+          const sent = confirmed.find((r) => r.draftId === d.id || (r.jobId && r.jobId === d.jobId));
+          if (sent) return { ...d, sendDisposition: 'sent_confirmed', sentRecord: sent.recordFile, sentAt: sent.sentAt };
+          return d;
+        });
+      }
       const sentToday = Array.isArray(latest.drafts)
         ? latest.drafts.filter((d) => confirmed.some((r) => r.draftId === d.id || (r.jobId && r.jobId === d.jobId))).length
         : 0;
+      const byPlatform = (records) => records.reduce((acc, rec) => { acc[rec.platform] = (acc[rec.platform] || 0) + 1; return acc; }, {});
       latest.sendFunnel = {
         targetPerRun: SEND_TARGET_DAILY,
         draftsInToday: Array.isArray(latest.drafts) ? latest.drafts.length : 0,
-        qualityPassedThisPass: result.sent.length + result.failed.length + result.skipped.filter((x) => x.outcome === 'already_sent').length,
+        qualityPassedThisPass: result.sent.length + result.queued.length + result.failed.length + result.skipped.filter((x) => x.outcome === 'already_sent').length,
         sentConfirmedThisPass: result.sent.length,
+        queuedForHumanThisPass: result.queued.length,
         refusedBeforeSendThisPass: result.refused.length,
         failedBeforeSendThisPass: result.failed.length,
         alreadySentInToday: sentToday,
+        awaitingHumanHand: Array.isArray(latest.drafts) ? latest.drafts.filter((d) => d.sendDisposition === 'awaiting_human_hand').length : 0,
         confirmedSentRecords: confirmed.length,
-        confirmedByPlatform: confirmed.reduce((acc, rec) => { acc[rec.platform] = (acc[rec.platform] || 0) + 1; return acc; }, {})
+        confirmedByPlatform: byPlatform(confirmed),
+        sentByPlatform: byPlatform(confirmed),
+        queuedByPlatform: byPlatform(queuedRecords)
       };
       latest.sendAudit = {
         at: nowIso,
         sent: result.sent,
+        queued: result.queued,
         refused: result.refused,
         failed: result.failed,
         skipped: result.skipped,
@@ -121,6 +146,7 @@ async function main() {
       dryRun,
       processed: result.processed,
       sent: result.sent,
+      queued: result.queued,
       refused: result.refused,
       failed: result.failed,
       skipped: result.skipped,

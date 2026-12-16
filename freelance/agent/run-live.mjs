@@ -29,7 +29,7 @@ import { outcomeSummary } from './lib/outcomes.mjs';
 import { buildDigest } from './lib/digest.mjs';
 import { sortDraftCandidates } from './lib/draft-policy.mjs';
 import { classifyRefusal, emptyCodeCounts, buildRefusalBreakdown } from './lib/refusals.mjs';
-import { loadSentRecords, findSentRecord, sendPolicyFor, SEND_TARGET_DAILY } from './lib/send.mjs';
+import { loadSentRecords, loadQueueRecords, findQueueRecord, findSentRecord, sendPolicyFor, SEND_TARGET_DAILY } from './lib/send.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '../..');
@@ -151,12 +151,27 @@ try {
 // Stage 8: carry only drafts that still pass today's source/policy rules. A
 // draft from a dropped source (arbeitnow) or an older draft without the
 // payment-line ending is not carried forward; it gets re-evaluated or logged.
-const confirmedSentRecords = loadSentRecords(path.join(repoRoot, 'freelance', 'sent'));
+const sentRoot = path.join(repoRoot, 'freelance', 'sent');
+const confirmedSentRecords = loadSentRecords(sentRoot);
+const queuedSendRecords = loadQueueRecords(path.join(sentRoot, 'queue'));
 function normalizeTodayDraft(draft) {
   // A proposal already sent and confirmed by the platform is locked: never edit,
   // rewrite or remove it on a later pass. The send record under freelance/sent/
   // is the authority.
   if (draft && findSentRecord(draft, confirmedSentRecords)) return draft;
+  // A manual-safe queue draft is also locked: keep the exact text untouched and
+  // carry the rule/queue metadata so the human hand sees the same send.
+  const queued = draft && findQueueRecord(draft, queuedSendRecords);
+  if (queued) {
+    return {
+      ...draft,
+      sendDisposition: 'awaiting_human_hand',
+      queueRecord: path.relative(repoRoot, path.join(sentRoot, 'queue', queued.queueFile)).replace(/\\/g, '/'),
+      queueRule: queued.rule || null,
+      queuedAt: queued.queuedAt
+    };
+  }
+  if (draft && draft.sendDisposition === 'awaiting_human_hand') return draft;
   if (!draft || !draft.jobId || !LIVE_SOURCE_IDS.includes(draft.source)) return null;
   if (!SERVICES[draft.serviceId]) return null;
   const expectedPayment = draft.language === 'de' ? PAYMENT_LINE_DE : PAYMENT_LINE_EN;
@@ -175,8 +190,24 @@ function normalizeTodayDraft(draft) {
   }
   return { ...draft, proposal };
 }
-const sameDayBase = existingToday && String(existingToday.generatedAt || '').slice(0, 10) === nowIso.slice(0, 10)
+const sameDay = existingToday && String(existingToday.generatedAt || '').slice(0, 10) === nowIso.slice(0, 10);
+const sameDayBase = sameDay
   ? (Array.isArray(existingToday.drafts) ? existingToday.drafts : []).map(normalizeTodayDraft).filter(Boolean)
+  : [];
+const sameDayManualQueue = sameDay
+  ? (Array.isArray(existingToday.manualQueue) ? existingToday.manualQueue : [])
+    .map((draft) => {
+      const queued = findQueueRecord(draft, queuedSendRecords);
+      if (!queued) return null;
+      return {
+        ...draft,
+        sendDisposition: 'awaiting_human_hand',
+        queueRecord: path.relative(repoRoot, path.join(sentRoot, 'queue', queued.queueFile)).replace(/\\/g, '/'),
+        queueRule: queued.rule || null,
+        queuedAt: queued.queuedAt
+      };
+    })
+    .filter(Boolean)
   : [];
 const baseDraftJobIds = new Set(sameDayBase.map((draft) => draft.jobId).filter(Boolean));
 
@@ -636,17 +667,25 @@ const digest = buildDigest({
   sourceRows, unavailableSources: UNAVAILABLE_SOURCES, refusedSources: REFUSED_SOURCES
 });
 const sentDraftCount = drafts.filter((draft) => findSentRecord(draft, confirmedSentRecords)).length;
+const queuedDrafts = [...drafts, ...sameDayManualQueue].filter((draft) => draft.sendDisposition === 'awaiting_human_hand');
+const byPlatform = (records) => Object.fromEntries(Object.entries(records.reduce((acc, rec) => {
+  acc[rec.platform] = (acc[rec.platform] || 0) + 1;
+  return acc;
+}, {})).sort((a, b) => a[0].localeCompare(b[0])));
+const sentByPlatform = byPlatform(confirmedSentRecords);
 const sendFunnel = {
   targetPerRun: SEND_TARGET_DAILY,
   draftsReady: drafts.length,
   alreadySentInToday: sentDraftCount,
-  awaitingSendRail: drafts.length - sentDraftCount,
+  awaitingHumanHand: queuedDrafts.length,
+  awaitingSendRail: drafts.length - sentDraftCount - queuedDrafts.length,
   confirmedSentRecords: confirmedSentRecords.length,
-  confirmedByPlatform: Object.fromEntries(Object.entries(confirmedSentRecords.reduce((acc, rec) => {
-    acc[rec.platform] = (acc[rec.platform] || 0) + 1;
-    return acc;
-  }, {})).sort((a, b) => a[0].localeCompare(b[0]))),
-  sendablePlatforms: [...new Set(drafts.map((draft) => draft.source).filter((id) => sendPolicyFor(id).autoSendSupported))]
+  confirmedByPlatform: sentByPlatform,
+  sentByPlatform,
+  queuedByPlatform: byPlatform(queuedDrafts),
+  sendablePlatforms: [...new Set(drafts.map((draft) => draft.source).filter((id) => sendPolicyFor(id).autoSendSupported))],
+  manualOnlyPlatforms: [...new Set(drafts.map((draft) => draft.source).filter((id) => !sendPolicyFor(id).autoSendSupported && sendPolicyFor(id).manualQueueAllowed))],
+  automationBlockedPlatforms: [...new Set(drafts.map((draft) => draft.source).filter((id) => sendPolicyFor(id).automationBanned))]
 };
 
 const today = {
@@ -666,7 +705,8 @@ const today = {
   refusedSources: REFUSED_SOURCES,
   sourceHealth: { schema: sourceHealth.schema, generatedAt: sourceHealth.generatedAt, sources: sourceHealth.sources },
   sources: sourceRows,
-  drafts
+  drafts,
+  manualQueue: sameDayManualQueue
 };
 
 const summary = {

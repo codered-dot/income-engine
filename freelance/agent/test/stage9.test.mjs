@@ -95,8 +95,10 @@ test('Stage 9: cookie header comes from env or a Netscape jar and never from com
 
 test('Stage 9: failed send logs error and public screenshot text, never marks sent', async () => {
   const dir = tempDir();
+  // Stage 10 queues reviewed Freelancer.com drafts for a human hand; use a
+  // blocked platform with no queue path to keep testing failure logging.
   const draft = {
-    id: 'T02', jobId: 'job_test_fail', source: 'freelancer_rss',
+    id: 'T02', jobId: 'job_test_fail', source: 'malt',
     url: 'https://freelancer.example/projects/test-fail', title: 'Landing page copy', price: '$299 USD', amountEur: 299,
     currency: 'USD', language: 'en', tier: 'middle', serviceId: 'landing_page_copy',
     quote: 'I need a clear landing page for my new service',
@@ -114,7 +116,7 @@ test('Stage 9: failed send logs error and public screenshot text, never marks se
   const lines = fs.readFileSync(path.join(failDir, '2026-12-16.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
   assert.equal(lines.length, 1);
   assert.equal(lines[0].draftId, 'T02');
-  assert.equal(lines[0].code, 'NO_LOGGED_IN_SESSION');
+  assert.equal(lines[0].code, 'MANUAL_SEND_NOT_AVAILABLE');
   assert.ok(lines[0].reason.length > 20);
   assert.match(lines[0].screenshotText, /Log in/i);
   assert.equal(loadSentRecords(path.join(dir, 'sent')).length, 0, 'no sent JSON record for a failure');

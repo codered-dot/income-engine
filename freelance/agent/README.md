@@ -1,19 +1,33 @@
-# Freelance agent — Stage 9 autonomous send rail
+# Freelance agent — Stage 10 multi-channel manual-safe send rail
 
-Reads legal job feeds, dedupes against the ledger, scores fit, prices the work in the listing currency, applies caps, drafts proposals, reviews each draft like a human and sends every good draft through a legal logged-in path. The optional logged-in freelancermap.de project search and application form use the owner's own session cookie from the `FREELANCERMAP_COOKIE` secret. The agent never logs in, never creates accounts, never buys credits and never uses a cold email, scraper or bot against a platform that forbids one.
+Reads legal job feeds, dedupes against the ledger, scores fit, prices the work in the listing currency, applies caps, drafts proposals, reviews each draft like a human and sends every good draft through a legal logged-in path. The optional logged-in freelancermap.de project search and application form use the owner's own session cookie from the `FREELANCERMAP_COOKIE` secret. The agent never logs in, never creates accounts, never buys credits and never uses a cold email, scraper or bot against a platform that forbids one. Session secret names and refresh steps are in [`SESSION_SECRETS.md`](SESSION_SECRETS.md).
+
+## Stage 10: channels checked, manual-safe queue
+
+Policy checks on 2026-12-16 (full text in `lib/send.mjs` and `freelance/channels/2026-12-16.json`):
+
+- **freelancermap.de** — proven send D05 exists; `FREELANCERMAP_COOKIE` is stored; still capped at 1/day, 3/week, 10/month.
+- **Freelancer.com** (`alirezaarmon`) — User Agreement §33 bans robot/spider/scraper/automated access including the API without written permission. No automation, no session stored. Exact send for the live listing is queued as D06: `freelance/sent/queue/2026-12-16-D06.json` + `.txt`.
+- **PeoplePerHour** — Terms of Website Use bans crawling/spidering/scraping and auto-responder spam; no proposal API, 15 free credits/month. One human-reviewed proposal in the logged-in form may be legal; waiting for the owner's guided sign-in to obtain the browser session and store it as `PEOPLEPERHOUR_COOKIE`. If CAPTCHA or a block appears, stop and queue the exact send manually.
+- **Twine** — help article bans any third-party AI agent, bot or script, including searching/browsing, drafting/sending and logging in; permanent suspension. No automation, no login, no session. Current feed had no fitting live listing, so none was forced.
+- **Upwork** — account exists; unauthorized bots/scripts/browser automation are banned and approved MCP still needs explicit human confirmation. Exact send for a fitting live listing is queued as D07: `freelance/sent/queue/2026-12-16-D07.json` + `.txt`.
+- **Malt** — no Gmail evidence of an account, no public listings (direct matchmaking), and General Terms §10.2 bans scraping/bots. Blocked until Master confirms the account and a client invitation exists.
+
+The queue works like a sent-folder parallel record: every queued draft passes `reviewDraftForSend`, gets exact text, SHA-256, rule name/URL/quote, listing URL and send instructions, and stays `awaiting_human_hand` in `today.json` and `/inbox/`. `sendFunnel.sentByPlatform` and `queuedByPlatform` show both counts. The rail never turns a queued draft into a sent one without platform confirmation. D05 reply watch: `freelance/sent/2026-12-16-D05-reply-check.json` records `replied: false`; if a client reply arrives, answer in German within the day, quote the €299 Middle package, and record the reply/state change with the CLI.
 
 The human-style gate and the rail sit before every send:
 
 - **Fit and human review** (`lib/send-review.mjs`) refuses machine-made drafts, wrong-language replies, stack/scope mismatches and off-topic payment links with an explicit code and reason.
-- **Legal send path** (`lib/send.mjs`) sends only where a logged-in form path exists and the platform rules allow it. Today that is freelancermap.de (`/api/projects/apply`), with the account's own 10 applications/month and the rail's 1/day, 3/week self-cap. PeoplePerHour, Twine and Freelancer.com have no permitted automated bid path in this run and no logged-in session, so the rail records a failure instead of pretending to send.
-- **Sent folder first** (`freelance/sent/`) stores one JSON record plus the exact `.txt` text per confirmed send. A draft already in the folder, or already marked sent, can never be sent again. Confirmed proposals are locked: never edit or delete them; corrections go in the next message.
+- **Legal send path** (`lib/send.mjs`) sends only where a logged-in form path exists and the platform rules allow it. Today that is freelancermap.de (`/api/projects/apply`), with the account's own 10 applications/month and the rail's 1/day, 3/week self-cap. Freelancer.com, Twine and Upwork ban automated sending/access, so the rail writes a manual-safe queue record with the rule instead of automating or pretending to send; PeoplePerHour waits for a guided owner sign-in and otherwise queues the send.
+- **Manual-safe queue** (`freelance/sent/queue/`) stores the exact text, SHA-256, rule name/URL/quote, listing URL and human send instructions for drafts whose platform forbids automation. These records never count as sent.
+- **Sent folder first** (`freelance/sent/`) stores one JSON record plus the exact `.txt` text per confirmed send. A draft already in the folder, already queued, or already marked sent can never be sent again. Confirmed proposals are locked: never edit or delete them; corrections go in the next message.
 - **Failures** (`freelance/sent/failures/YYYY-MM-DD.jsonl`) record platform, listing URL, draft id, error, reason, public-page screenshot text and platform response where one exists. Nothing is marked sent without platform confirmation.
 - **Honest conversion** — `outcomes` keeps `new`, `sent`, `replied`, `won`, `lost`, win rate and revenue won in EUR. `sendFunnel` and the per-source yield table show eligible, drafted, refused and confirmed-sent counts honestly.
 
 ## Layout
 
 - `config/platforms.mjs` — platform rules and caps. `livePlatformEntry` marks freelancermap as the only live source with a legal logged-in send channel; the rest stay manual-only until a legal session path is configured.
-- `config/sources.mjs` — legal sources with request budgets, cache TTL, attribution/terms notes and draft caps. `freelancermap` uses the logged-in project search when `FREELANCERMAP_COOKIE` is set and falls back to the public page without it. Stage 9 adds two high-fit German queries (`Technische Redaktion`, `Copywriting`) and raises the detail limit to 10 inside the same 20-request per-run budget to lift honest eligible supply. Upwork stays out: no legal login-free route.
+- `config/sources.mjs` — legal sources with request budgets, cache TTL, attribution/terms notes and draft caps. `freelancermap` uses the logged-in project search when `FREELANCERMAP_COOKIE` is set and falls back to the public page without it. Stage 10 uses 20 exact-service German queries, raises the detail limit to 12 and the request budget to 24/run and 72/day; `lib/scorer.mjs` also rejects paid-ads and cold-email-outreach roles so wrong fits stay out. Upwork stays out of live feeds: no legal login-free route, manual queue only.
 - `config/services.mjs` — 13 services, each with three tiers and floors.
 - `lib/ledger.mjs` — JSONL ledger in `state/` and outcome marks. Dedupe checks URL, content hash and title against the live ledger and the Stage 2 seed ledger.
 - `lib/live-ingest.mjs` — adapters/parsers for the public feeds and the logged-in freelancermap search/detail pages.
@@ -73,7 +87,7 @@ Use `--proposals <file> --state-dir <dir> --sent-dir <dir> --now <ISO>` to test 
 ## Safety rules
 
 - No new accounts, no paid APIs, no bought credits, no cold email, no product pushing, no spend and no profile edits.
-- `FREELANCERMAP_COOKIE` carries the owner's own freelancermap session only through a GitHub secret; it is never committed. Without the secret the source falls back to the public page and the send rail records `NO_LOGGED_IN_SESSION`.
+- `FREELANCERMAP_COOKIE` carries the owner's own freelancermap session only through a GitHub secret; it is never committed. Without the secret the source falls back to the public page and the send rail records `NO_LOGGED_IN_SESSION`. `PEOPLEPERHOUR_COOKIE` is the only other intended session secret once the guided sign-in completes; `FREELANCER_COOKIE`, `TWINE_COOKIE`, `UPWORK_COOKIE` and `MALT_COOKIE` are reserved names only and must not be stored or used while those platforms ban automation. See `SESSION_SECRETS.md`.
 - Other sources use public feeds/APIs and public pages readable without an account. Sources with no legal route stay out with a reason (Upwork).
 - A confirmed sent proposal is immutable; never delete, rewrite or resend it. Corrections go in the next message. A client reply is answered the same day in human German or English.
 - No claim, number, reference or result is invented.

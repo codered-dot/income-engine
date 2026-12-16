@@ -68,17 +68,24 @@ export const LIVE_SOURCES = {
     homepage: 'https://www.freelancermap.de/',
     attribution: 'Project from freelancermap.de project search. Source: freelancermap.de.',
     termsNote: 'Logged-in freelancermap.de project search and application form used with the account owner\'s own session from the FREELANCERMAP_COOKIE secret, falling back to the public search page when no session is set. German projects are in scope and German proposals are allowed; Stage 9 sends a reviewed single application through the logged-in form, respecting the account\'s 10 applications/month and the rail\'s 1/day, 3/week limits. No mass messages and no spam.',
-    requestBudget: { perRun: 20, perDay: 60, cacheTtlMinutes: 30 },
+    requestBudget: { perRun: 24, perDay: 72, cacheTtlMinutes: 30 },
     maxAgeDays: 30,
     draftCap: { daily: 2, weekly: 6 },
     authEnv: 'FREELANCERMAP_COOKIE',
-    detailLimit: 10,
+    detailLimit: 12,
     // Stage 8: logged-in project search beyond the top-21 IT feed. Active
     // project listings stay open until their own expiry date. Stage 9 adds
-    // two high-fit German queries to lift honest eligible supply within the
-    // same 20-request per-run budget.
+    // two high-fit German queries to lift honest eligible supply. Stage 10
+    // widens to 20 exact-service German queries (still under the 24-request
+    // per-run budget) and reads 12 candidate detail pages instead of 10.
     activeUntilExpiry: true,
-    queries: ['Webseite', 'SEO', 'GEO', 'Google Sheets', 'Apps Script', 'Content', 'Automatisierung', 'Landingpage', 'Technische Redaktion', 'Copywriting'],
+    queries: [
+      'Webseite', 'SEO', 'GEO', 'Google Sheets', 'Apps Script', 'Content', 'Automatisierung',
+      'Landingpage', 'Technische Redaktion', 'Copywriting', 'Google Sheets Automatisierung',
+      'Google Apps Script Entwickler', 'Website Texte', 'SEO Texte', 'Landingpage Texte',
+      'Google Workspace', 'Formular Automatisierung', 'Prozessautomatisierung',
+      'Technische Dokumentation', 'Website Content'
+    ],
     url: 'https://www.freelancermap.de/projekte'
   },
   hn_who_is_hiring: {
