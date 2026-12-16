@@ -208,6 +208,15 @@ test('Stage 10: channel status and D05 reply check are written honestly', () => 
   assert.match(workflow, /reply-watch\.mjs/);
 });
 
+test('Stage 10: the reply watch treats an HTML answer as a spent session, not a crash', () => {
+  const watch = fs.readFileSync(path.join(repoRoot, 'freelance/agent/reply-watch.mjs'), 'utf8');
+  assert.match(watch, /typeof conv !== 'object'/);
+  assert.match(watch, /answered with HTML, not JSON/);
+  assert.match(watch, /needsHuman: true/);
+  assert.match(watch, /FREELANCERMAP_COOKIE/);
+  assert.doesNotMatch(watch, /await res\.json\(\)/);
+});
+
 test('Stage 10: secret note lists names only and workflow passes the PeoplePerHour session secret', () => {
   const note = fs.readFileSync(path.join(repoRoot, 'freelance/agent/SESSION_SECRETS.md'), 'utf8');
   for (const name of ['FREELANCERMAP_COOKIE', 'PEOPLEPERHOUR_COOKIE', 'FREELANCER_COOKIE', 'TWINE_COOKIE', 'UPWORK_COOKIE', 'MALT_COOKIE']) {

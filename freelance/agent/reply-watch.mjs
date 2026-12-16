@@ -45,8 +45,47 @@ if (!cookie) {
 const res = await fetch(`https://www.freelancermap.de/api/conversations/${conversationId}`, {
   headers: { Cookie: cookie, Accept: 'application/json' }
 });
-if (!res.ok) throw new Error(`freelancermap conversation ${conversationId} returned HTTP ${res.status}`);
-const conv = await res.json();
+const contentType = String(res.headers.get('content-type') || '');
+const bodyText = await res.text();
+
+// The site answers a spent session or a bot wall with an HTML page and a 200.
+// That is not a client reply and not an outage, so record it as a session
+// problem for a person to fix and let the scheduled rail stay green. A red run
+// here would only bury the next real reply under notification noise.
+function recordSessionProblem(reason) {
+  const record = {
+    schema: 'income-engine/reply-check-v1',
+    platform: 'freelancermap',
+    platformName: 'freelancermap.de',
+    draftId: 'D05',
+    sentRecord: 'freelance/sent/2026-12-16-D05.json',
+    conversationId,
+    checkedAt: nowIso,
+    source: `GET https://www.freelancermap.de/api/conversations/${conversationId}`,
+    httpStatus: res.status,
+    contentType,
+    bodyStartsWith: bodyText.slice(0, 40).replace(/\s+/g, ' '),
+    replied: null,
+    stateChange: false,
+    needsHuman: true,
+    reason,
+    note: 'No JSON came back from freelancermap, so the reply state is unknown. Refresh FREELANCERMAP_COOKIE with a live session; then this check reads the conversation again. Private message text stays on the platform and is never committed here.',
+    nextAction: 'Refresh FREELANCERMAP_COOKIE from a live freelancermap session and rerun this check.'
+  };
+  fs.mkdirSync(path.dirname(checkFile), { recursive: true });
+  fs.writeFileSync(checkFile, JSON.stringify(record, null, 2) + '\n');
+  console.log(JSON.stringify({ ok: true, soft: true, needsHuman: true, httpStatus: res.status, contentType, reason, checkFile }));
+  process.exit(0);
+}
+
+if (!res.ok) recordSessionProblem(`freelancermap conversation ${conversationId} returned HTTP ${res.status}`);
+let conv;
+try {
+  conv = JSON.parse(bodyText);
+} catch {
+  recordSessionProblem('freelancermap answered with HTML, not JSON: the session cookie is spent or the request hit a bot wall');
+}
+if (!conv || typeof conv !== 'object') recordSessionProblem('freelancermap returned JSON, but not a conversation object');
 const previous = fs.existsSync(checkFile) ? JSON.parse(fs.readFileSync(checkFile, 'utf8')) : null;
 const replied = Boolean(conv.replied);
 const hasRejected = Boolean(conv.hasRejected);
