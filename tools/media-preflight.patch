@@ -1,0 +1,310 @@
+diff --git a/loop/dryrun-meta.mjs b/loop/dryrun-meta.mjs
+index d19981c..9c75a74 100644
+--- a/loop/dryrun-meta.mjs
++++ b/loop/dryrun-meta.mjs
+@@ -15,6 +15,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+ import { join, resolve } from "node:path";
+ import { buildPlatformMetadata, validateAllPlatformMeta } from "./platform-meta.mjs";
+ import { assertFirstFrameBright, checkThumbnailFile, generateThumbnails, measureFrame, thumbnailSummary } from "./thumbnails.mjs";
++import { ensureEpisodeMedia } from "../stream/fetch-media.mjs";
+ 
+ const argv = process.argv.slice(2);
+ const flag = (name, fallback = null) => {
+@@ -31,6 +32,11 @@ if (!existsSync(seoPath)) {
+   process.exit(2);
+ }
+ const seo = JSON.parse(readFileSync(seoPath, "utf8"));
++const media = await ensureEpisodeMedia(episodeDir, { root: process.cwd(), log: (line) => console.error(line) });
++if (!media.ok) {
++  console.error(`EPISODE_MEDIA_MISSING ${episodeDir}: ${media.failed.map((f) => `${f.path} (${f.error})`).join("; ")}`);
++  process.exit(2);
++}
+ const shortFile = resolve(flag("short", join(episodeDir, `${seo.slug}-short.mp4`)));
+ const longFile = resolve(flag("long", join(episodeDir, `${seo.slug}-long.mp4`)));
+ const legacyThumb = flag("legacy-thumb", "");
+diff --git a/loop/platform-rules-2026.json b/loop/platform-rules-2026.json
+index 4b3a862..e4c8386 100644
+--- a/loop/platform-rules-2026.json
++++ b/loop/platform-rules-2026.json
+@@ -23,7 +23,7 @@
+       "hashtags_long_max": 5,
+       "language": "en",
+       "start_line": "full",
+-      "thumbnail": { "short": [1080, 1920], "long": [1280, 720] },
++      "thumbnail": { "short": [1080, 1920], "long": [1920, 1080] },
+       "notes": "Shorts and Longs use separate titles, descriptions and hashtag sets. Up to 3 hashtags show above the title; more than 60 hashtags on one video makes YouTube ignore all of them. Custom Shorts thumbnails are 9:16 and set through the Data API after processing."
+     },
+     "rumble": {
+@@ -33,7 +33,7 @@
+       "hashtags_max": 0,
+       "language": "en",
+       "start_line": "full",
+-      "thumbnail": { "short": [1080, 1920], "long": [1280, 720] },
++      "thumbnail": { "short": [1080, 1920], "long": [1920, 1080] },
+       "notes": "Plain ASCII title. Hashtags do not help in the Rumble description, so the tag field carries the keywords. Longs use a custom 1280x720 cover; Rumble Shorts uses a random video frame, so every frame must stay real gameplay."
+     },
+     "dailymotion": {
+@@ -44,7 +44,7 @@
+       "hashtags_max": 3,
+       "language": "en",
+       "start_line": "full",
+-      "thumbnail": { "short": [1080, 1920], "long": [1280, 720] },
++      "thumbnail": { "short": [1080, 1920], "long": [1920, 1080] },
+       "notes": "Hashtags are added in the description field. Standard accounts select a video frame; uploading a custom image is a Premium/Pro feature. Keep hashtags few and relevant."
+     },
+     "odysee": {
+@@ -54,7 +54,7 @@
+       "hashtags_max": 0,
+       "language": "en",
+       "start_line": "full",
+-      "thumbnail": { "short": [1280, 720], "long": [1280, 720] },
++      "thumbnail": { "short": [1080, 1920], "long": [1920, 1080] },
+       "notes": "Videos can hold up to 5 tags and the upload form has a Thumbnail step. Odysee recommends 1280x720; keyword stuffing in the description has no effect, so tags carry the keywords."
+     }
+   },
+diff --git a/loop/session-probe.mjs b/loop/session-probe.mjs
+index 6fb5290..0758361 100644
+--- a/loop/session-probe.mjs
++++ b/loop/session-probe.mjs
+@@ -21,6 +21,7 @@
+  */
+ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+ import { dirname, join, resolve } from "node:path";
++import { ensureEpisodeMedia } from "../stream/fetch-media.mjs";
+ 
+ const ROOT = resolve(new URL("..", import.meta.url).pathname);
+ const OUT = join(ROOT, "loop/shots/session-probe.json");
+@@ -56,7 +57,7 @@ function responseErrorBody(text, parsed) {
+ }
+ 
+ /** Read the ARK YouTube Short metadata the real upload would use. */
+-export function loadArkShortProbeMeta(root = ROOT) {
++export async function loadArkShortProbeMeta(root = ROOT) {
+   const fallback = {
+     title: "ARK: Survival Ascended Clips: 29 Quick Twitch Highlights #Shorts",
+     description: "ARK: Survival Ascended clips: 29 fresh Twitch highlights. #Shorts #ark #arkclips",
+@@ -68,8 +69,10 @@ export function loadArkShortProbeMeta(root = ROOT) {
+     const queue = JSON.parse(readFileSync(join(root, "loop/upload-queue.json"), "utf8"));
+     const item = queue?.items?.[`${ARK}|youtube|short`];
+     const meta = item?.metadata || {};
+-    const path = join(root, "stream/episodes", ARK, `${ARK}-short.mp4`);
+-    const bytes = existsSync(path) ? statSync(path).size : fallback.bytes;
++    const folder = join(root, "stream/episodes", ARK);
++    const media = await ensureEpisodeMedia(folder, { root });
++    const path = join(folder, `${ARK}-short.mp4`);
++    const bytes = media.ok && existsSync(path) ? statSync(path).size : fallback.bytes;
+     return {
+       title: clean(meta.title || fallback.title, 100),
+       description: clean(meta.description || fallback.description, 5000),
+@@ -112,9 +115,10 @@ function youtubeSnippet(meta) {
+ export async function probeYoutube({
+   env = process.env,
+   fetchImpl = fetch,
+-  meta = loadArkShortProbeMeta(),
++  meta = null,
+   now = Date.now(),
+ } = {}) {
++  if (!meta) meta = await loadArkShortProbeMeta();
+   const at = new Date(now).toISOString();
+   const missing = ["YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN"].filter(
+     (name) => !env[name],
+@@ -708,7 +712,7 @@ function summarize(report) {
+ 
+ async function main() {
+   const now = Date.now();
+-  const youtube = await probeYoutube({ meta: loadArkShortProbeMeta() });
++  const youtube = await probeYoutube({ meta: await loadArkShortProbeMeta() });
+   const browser = await probeBrowserSessions({});
+   const report = {
+     at: new Date(now).toISOString(),
+diff --git a/loop/thumbnails.mjs b/loop/thumbnails.mjs
+index 21ea85c..99271d5 100644
+--- a/loop/thumbnails.mjs
++++ b/loop/thumbnails.mjs
+@@ -12,8 +12,8 @@
+  *   3. YouTube custom thumbnails were refused until the channel was verified.
+  *
+  * This module picks a bright, high-contrast, high-saturation frame from each
+- * delivered video, writes the right shape per kind (1080x1920 Short, 1280x720
+- * Long), copies a platform asset for every platform, and refuses a thumbnail
++ * delivered video, writes the right shape per kind (1080x1920 Short, 1920x1080
++ * Long, 1080x1920 TikTok Long), copies a platform asset for every platform, and refuses a thumbnail
+  * that is near-uniform black by mean luma proof.
+  */
+ import { execFileSync } from "node:child_process";
+@@ -231,8 +231,11 @@ export function firstBrightFrameMs(file, { maxSeconds = 10, step = 0.1 } = {}) {
+   throw err;
+ }
+ 
+-export function dimensionsFor(kind) {
+-  return kind === "short" ? { width: 1080, height: 1920 } : { width: 1280, height: 720 };
++export function dimensionsFor(kind, platform = null) {
++  if (kind === "short") return { width: 1080, height: 1920 };
++  // TikTok covers are vertical; every other Long cover is 1920x1080 (1080p+).
++  if (platform === "tiktok") return { width: 1080, height: 1920 };
++  return { width: 1920, height: 1080 };
+ }
+ 
+ const PLATFORMS = ["tiktok", "youtube", "rumble", "dailymotion", "odysee"];
+@@ -310,6 +313,21 @@ export function makeThumbnail({ videoPath, kind, outDir, prefix = "" }) {
+   if (midActionVariant) variants.mid_action = midActionVariant;
+   const platformPaths = {};
+   for (const platform of PLATFORMS) {
++    if (platform === "tiktok" && kind === "long") {
++      // TikTok Long cover is vertical 1080x1920, cut from the same action frame.
++      const dims = dimensionsFor(kind, platform);
++      const rel = `thumbs/tiktok-${kind}.jpg`;
++      const full = join(outDir, rel);
++      const verticalFilter = `scale=${dims.width}:${dims.height}:force_original_aspect_ratio=increase,crop=${dims.width}:${dims.height},eq=contrast=1.22:saturation=1.35:brightness=0.03,unsharp=5:5:0.6:5:5:0.0`;
++      run(FFMPEG(), [
++        "-y", "-hide_banner", "-loglevel", "error", "-ss", String(best.at), "-i", videoPath,
++        "-frames:v", "1", "-vf", verticalFilter, "-q:v", "2", full,
++      ]);
++      const vCheck = checkThumbnailFile(full);
++      if (!vCheck.ok) throw new Error(`BLACK_THUMBNAIL ${platform} ${kind}: ${vCheck.failures.join("; ")}`);
++      platformPaths[platform] = rel;
++      continue;
++    }
+     const copy = join(dir, `${platform}-${kind}.jpg`);
+     copyFileSync(outPath, copy);
+     platformPaths[platform] = `thumbs/${platform}-${kind}.jpg`;
+@@ -363,18 +381,40 @@ export function generateThumbnails({ episodeDir, shortFile, longFile, prefix = "
+   return out;
+ }
+ 
++/** Pixel width and height from a JPEG header; null when it cannot be read. */
++export function jpegDimensions(file) {
++  try {
++    const buf = readFileSync(file);
++    if (buf.length < 4 || buf[0] !== 0xff || buf[1] !== 0xd8) return null;
++    let i = 2;
++    while (i + 9 < buf.length) {
++      if (buf[i] !== 0xff) { i += 1; continue; }
++      const marker = buf[i + 1];
++      if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
++        return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
++      }
++      const len = buf.readUInt16BE(i + 2);
++      i += 2 + len;
++    }
++    return null;
++  } catch {
++    return null;
++  }
++}
++
+ /** Resolve a thumbnail block from seo.json to an absolute path. */
+ export function resolveThumbnail(episodeDir, thumbnails, platform, kind, variant = null) {
+   const entry = thumbnails?.[kind];
+   if (!entry) return null;
+-  if (variant && entry.variants?.[variant]?.path) {
+-    const fullVariant = join(episodeDir, entry.variants[variant].path);
+-    if (existsSync(fullVariant)) return fullVariant;
+-  }
++  // The per-platform copy wins: TikTok Long is vertical, the others are 1920x1080.
+   if (variant && entry.variants?.[variant]?.platforms?.[platform]) {
+     const fullVariant = join(episodeDir, entry.variants[variant].platforms[platform]);
+     if (existsSync(fullVariant)) return fullVariant;
+   }
++  if (variant && entry.variants?.[variant]?.path) {
++    const fullVariant = join(episodeDir, entry.variants[variant].path);
++    if (existsSync(fullVariant)) return fullVariant;
++  }
+   const rel = entry.platforms?.[platform] || entry.path || (typeof entry === "string" ? entry : null);
+   if (!rel) return null;
+   const full = join(episodeDir, rel);
+diff --git a/stream/verify.mjs b/stream/verify.mjs
+index 59b0050..70ac283 100644
+--- a/stream/verify.mjs
++++ b/stream/verify.mjs
+@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
+ import { probe } from "../video/pipeline/lib/audio.mjs";
+ import { checkSeoMeta } from "./seo.mjs";
+ import { checkOutputGuard } from "./guard.mjs";
++import { ensureEpisodeMedia } from "./fetch-media.mjs";
+ 
+ const HERE = dirname(fileURLToPath(import.meta.url));
+ const ROOT = resolve(HERE, "..");
+@@ -36,6 +37,13 @@ if (!flag("episode")) {
+   process.exit(1);
+ }
+ const episode = resolve(ROOT, flag("episode"));
++// mp4 files live in GitHub Releases; fetch any that are not in this checkout
++// before the gate measures the cut files.
++const media = await ensureEpisodeMedia(episode, { root: ROOT, log: (line) => console.error(line) });
++if (!media.ok) {
++  console.error(`EPISODE_MEDIA_MISSING ${episode}: ${media.failed.map((f) => `${f.path} (${f.error})`).join("; ")}. Nothing was verified.`);
++  process.exit(2);
++}
+ const FFMPEG = process.env.FFMPEG ?? "/tmp/bin/ffmpeg";
+ const FFPROBE = process.env.FFPROBE ?? "/tmp/bin/ffprobe";
+ 
+diff --git a/stream/web.mjs b/stream/web.mjs
+index dfe3079..f2cd38d 100644
+--- a/stream/web.mjs
++++ b/stream/web.mjs
+@@ -19,6 +19,7 @@ import { execFileSync } from "node:child_process";
+ import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+ import { dirname, join, resolve } from "node:path";
+ import { fileURLToPath } from "node:url";
++import { ensureEpisodeMedia } from "./fetch-media.mjs";
+ 
+ const HERE = dirname(fileURLToPath(import.meta.url));
+ const ROOT = resolve(HERE, "..");
+@@ -35,6 +36,12 @@ if (!flag("episode")) {
+   process.exit(1);
+ }
+ const episode = resolve(ROOT, flag("episode"));
++// Make sure the masters are in the checkout before the cut files are read.
++const media = await ensureEpisodeMedia(episode, { root: ROOT, log: (line) => console.error(line) });
++if (!media.ok) {
++  console.error(`EPISODE_MEDIA_MISSING ${episode}: ${media.failed.map((f) => `${f.path} (${f.error})`).join("; ")}`);
++  process.exit(2);
++}
+ const SHORT_LIMIT = 20_000_000; // "under 20 MB"
+ const PART_LIMIT = 24_000_000; // "under 24 MB"
+ const PART_SECONDS = 60;
+diff --git a/test/thumbnails.test.mjs b/test/thumbnails.test.mjs
+index d210fe9..ac23165 100644
+--- a/test/thumbnails.test.mjs
++++ b/test/thumbnails.test.mjs
+@@ -16,7 +16,9 @@ import {
+   firstBrightFrameMs,
+   frameStatsAt,
+   generateThumbnails,
++  jpegDimensions,
+   measureFrameVariance,
++  resolveThumbnail,
+   MIN_FIRST_FRAME_VARIANCE,
+   parseSignalStats,
+   sampleTimes,
+@@ -64,7 +66,8 @@ test("frame chooser prefers bright, high-contrast, saturated frames and avoids t
+ 
+ test("thumbnail dimensions and sample times are per kind", () => {
+   assert.deepEqual(dimensionsFor("short"), { width: 1080, height: 1920 });
+-  assert.deepEqual(dimensionsFor("long"), { width: 1280, height: 720 });
++  assert.deepEqual(dimensionsFor("long"), { width: 1920, height: 1080 });
++  assert.deepEqual(dimensionsFor("long", "tiktok"), { width: 1080, height: 1920 });
+   const shortTimes = sampleTimes("short", 39.6);
+   assert.ok(shortTimes.every((t) => t >= 0.7 && t < 39.6));
+   const longTimes = sampleTimes("long", 555);
+@@ -130,8 +133,8 @@ test("end-to-end: a fade-from-black first frame is refused, and generated thumbn
+   const thumbs = generateThumbnails({ episodeDir: dir, shortFile: short, longFile: long, prefix: "t" });
+   assert.equal(thumbs.short.width, 1080);
+   assert.equal(thumbs.short.height, 1920);
+-  assert.equal(thumbs.long.width, 1280);
+-  assert.equal(thumbs.long.height, 720);
++  assert.equal(thumbs.long.width, 1920);
++  assert.equal(thumbs.long.height, 1080);
+   for (const kind of ["short", "long"]) {
+     assert.ok(thumbs[kind].stats.meanLuma >= 45, `${kind} mean luma ${thumbs[kind].stats.meanLuma}`);
+     assert.ok(thumbs[kind].stats.yHigh >= 70);
+@@ -141,4 +144,8 @@ test("end-to-end: a fade-from-black first frame is refused, and generated thumbn
+       assert.ok(existsSync(join(dir, thumbs[kind].platforms[platform])), `${kind} ${platform} copy exists`);
+     }
+   }
++  assert.deepEqual(jpegDimensions(join(dir, thumbs.long.platforms.tiktok)), { width: 1080, height: 1920 });
++  assert.deepEqual(jpegDimensions(join(dir, thumbs.long.platforms.youtube)), { width: 1920, height: 1080 });
++  assert.equal(resolveThumbnail(dir, thumbs, "tiktok", "long", "best_score"), join(dir, thumbs.long.platforms.tiktok));
++  assert.equal(resolveThumbnail(dir, thumbs, "youtube", "long", "best_score"), join(dir, thumbs.long.platforms.youtube));
+ });
