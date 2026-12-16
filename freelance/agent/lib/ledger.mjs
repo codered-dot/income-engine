@@ -7,6 +7,41 @@ export function jobIdFor(job) {
   return 'job_' + crypto.createHash('sha256').update(key).digest('hex').slice(0, 12);
 }
 
+export function normalizeUrl(url) {
+  const raw = String(url || '').trim();
+  if (!raw) return '';
+  try {
+    const u = new URL(raw);
+    u.hash = '';
+    for (const key of [...u.searchParams.keys()]) {
+      if (/^(utm_|ref$|source$|mc_|cmpid$)/i.test(key)) u.searchParams.delete(key);
+    }
+    let pathname = u.pathname.replace(/\/+$/, '');
+    if (/(^|\.)freelancer\.com$/i.test(u.hostname)) pathname = pathname.toLowerCase().replace(/\.html$/i, '');
+    if (/(^|\.)weworkremotely\.com$/i.test(u.hostname)) pathname = pathname.toLowerCase();
+    const host = u.hostname.toLowerCase().replace(/^www\./, '');
+    const query = u.searchParams.toString();
+    return `${u.protocol}//${host}${pathname}${query ? '?' + query : ''}`;
+  } catch {
+    return raw.toLowerCase();
+  }
+}
+
+export function urlKeyFor(url) {
+  return crypto.createHash('sha256').update(normalizeUrl(url)).digest('hex').slice(0, 16);
+}
+
+export function titleKeyFor(title, company = '') {
+  const clean = `${title || ''} ${company || ''}`.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return clean ? crypto.createHash('sha256').update(clean).digest('hex').slice(0, 16) : null;
+}
+
+export function contentHashFor(job) {
+  if (job.contentHash) return job.contentHash;
+  const text = `${job.title || ''}|${job.company || ''}|${String(job.description || '').replace(/\W+/g, ' ').toLowerCase().slice(0, 800)}`.trim();
+  return text ? crypto.createHash('sha256').update(text).digest('hex') : null;
+}
+
 function readJsonl(file) {
   if (!fs.existsSync(file)) return [];
   return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
@@ -18,8 +53,9 @@ function appendJsonl(file, value) {
 }
 
 export class Ledger {
-  constructor(dir) {
+  constructor(dir, options = {}) {
     this.dir = dir;
+    this.seedDir = options.seedDir || null;
     this.files = {
       jobs: path.join(dir, 'jobs.jsonl'),
       proposals: path.join(dir, 'proposals.jsonl'),
@@ -30,26 +66,49 @@ export class Ledger {
   }
 
   jobs() { return readJsonl(this.files.jobs); }
+  seedJobs() { return this.seedDir ? readJsonl(path.join(this.seedDir, 'jobs.jsonl')) : []; }
+  allKnownJobs() { return [...this.jobs(), ...this.seedJobs()]; }
   proposals() { return readJsonl(this.files.proposals); }
   actions() { return readJsonl(this.files.actions); }
   refusals() { return readJsonl(this.files.refusals); }
 
   hasJob(jobId) {
-    return this.jobs().some((row) => row.jobId === jobId);
+    return this.allKnownJobs().some((row) => row.jobId === jobId);
+  }
+
+  findDuplicate(job, jobId) {
+    const urlKey = job.urlKey || urlKeyFor(job.url);
+    const contentHash = contentHashFor(job);
+    const titleKey = job.titleKey || titleKeyFor(job.title, job.company);
+    for (const row of this.allKnownJobs()) {
+      const rowUrlKey = row.urlKey || urlKeyFor(row.url);
+      if (row.jobId === jobId || (urlKey && rowUrlKey === urlKey)) return { jobId: row.jobId, reason: 'url_already_seen' };
+      if (contentHash && (row.contentHash === contentHash || (!row.contentHash && contentHashFor(row) === contentHash))) {
+        return { jobId: row.jobId, reason: 'content_hash_already_seen' };
+      }
+      if (titleKey && (row.titleKey || titleKeyFor(row.title, row.company)) === titleKey) {
+        return { jobId: row.jobId, reason: 'title_already_seen' };
+      }
+    }
+    return null;
   }
 
   recordJobSeen(job, extra = {}) {
     const jobId = job.jobId || jobIdFor(job);
     const now = extra.now || new Date().toISOString();
-    if (this.hasJob(jobId)) {
-      this.action({ type: 'dedupe_skip', platform: job.platform, jobId, reason: 'job_already_seen' }, now);
-      return { jobId, duplicate: true };
+    const duplicate = this.findDuplicate(job, jobId);
+    if (duplicate) {
+      this.action({ type: 'dedupe_skip', platform: job.platform, jobId: duplicate.jobId, reason: duplicate.reason }, now);
+      return { jobId: duplicate.jobId, duplicate: true, reason: duplicate.reason };
     }
     appendJsonl(this.files.jobs, {
-      jobId, ref: job.id || null, platform: job.platform, title: job.title,
-      url: job.url, seenAt: now, status: 'seen'
+      jobId, ref: job.ref || null, platform: job.platform || null, source: job.source || extra.source || null,
+      title: job.title, company: job.company || null, url: job.url, urlKey: job.urlKey || urlKeyFor(job.url),
+      contentHash: contentHashFor(job), titleKey: job.titleKey || titleKeyFor(job.title, job.company),
+      publishedAt: job.publishedAt || null, fetchedAt: job.fetchedAt || now, seenAt: now, firstSeenAt: now,
+      status: 'seen'
     });
-    this.action({ type: 'job_seen', platform: job.platform, jobId }, now);
+    this.action({ type: 'job_seen', platform: job.platform, source: job.source || null, jobId }, now);
     return { jobId, duplicate: false };
   }
 
@@ -71,7 +130,7 @@ export class Ledger {
       return { duplicate: true };
     }
     appendJsonl(this.files.proposals, { jobId, ...data, createdAt: now });
-    this.action({ type: 'proposal_drafted', platform: data.platform, jobId, price: data.price }, now);
+    this.action({ type: 'proposal_drafted', platform: data.platform, source: data.source || null, jobId, price: data.price }, now);
     return { duplicate: false };
   }
 
