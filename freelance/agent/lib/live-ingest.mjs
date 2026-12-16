@@ -64,6 +64,19 @@ export function isoDate(value) {
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
+export function draftFreshnessRefusal(job, now, maxAgeHours = 36) {
+  if (job.expiryAt && new Date(job.expiryAt).getTime() <= new Date(now).getTime()) return 'job_closed';
+  if (job.closed === true || /^(closed|filled)$/i.test(String(job.status || ''))) return 'job_closed';
+  const text = `${job.title || ''} ${job.description || ''}`;
+  if (/\b(?:applications? (?:are |is )?(?:now )?closed|position (?:has been |is )?filled|no longer (?:accepting|hiring|open)|job (?:is |has been )?closed|this (?:job|position|role) has been closed|vacancy (?:is )?closed)\b/i.test(text)) return 'job_closed';
+  if (!job.publishedAt) return 'missing_published_at';
+  const ageHours = (new Date(now).getTime() - new Date(job.publishedAt).getTime()) / 3600000;
+  if (Number.isNaN(ageHours)) return 'invalid_published_at';
+  if (ageHours > maxAgeHours) return `older_than_${maxAgeHours}_hours`;
+  if (ageHours < -1) return 'future_published_at';
+  return null;
+}
+
 export function freshnessRefusal(job, source, now) {
   if (job.expiryAt && new Date(job.expiryAt).getTime() < new Date(now).getTime()) return 'expired';
   if (!job.publishedAt) return 'missing_published_at';
