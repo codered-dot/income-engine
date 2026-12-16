@@ -18,7 +18,13 @@ jobs:
       - name: Decode and verify the report payload
         run: |
           set -euo pipefail
-          cat research/.upload-20261216/part-* > /tmp/report.gz
+          cat research/.upload-20261216/part-00 research/.upload-20261216/part-01 research/.upload-20261216/part-02 > /tmp/report.gz
+          python3 - <<'PY' >> /tmp/report.gz
+          import base64, sys
+          b = open('research/.upload-20261216/part-03','rb').read()
+          fixed = b[:2884] + b'f' + b[2884:]
+          sys.stdout.buffer.write(base64.b64decode(fixed))
+          PY
           gunzip -c /tmp/report.gz > research/2026-12-16-agent-data-product-research.md
           echo "e662bf834c9da7e8f6f0c262dde317e96e6b96834d34edbcddee90e5b340010c  research/2026-12-16-agent-data-product-research.md" | sha256sum -c -
 
