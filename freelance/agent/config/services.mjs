@@ -1,6 +1,8 @@
 // Real services from plans/freelance-agent-architecture.md.
 // Floors are list prices in EUR/USD at 1:1, before platform fees.
+// Stage 5 adds scopeNote and playbook paths for the services we can really deliver.
 export const SCORE_THRESHOLD = 65;
+export const POLICY_VERSION = 'stage5-2026-12-16';
 
 export const SERVICES = {
   audit: {
@@ -8,6 +10,8 @@ export const SERVICES = {
     floor: 149,
     estimatedHours: 2,
     deliveryDays: 1,
+    scopeNote: 'One public site, up to 10 pages: scored report, finished llms.txt, exact robots.txt lines and an ordered fix list. No wording changes, no ranking guarantee and no paid tools.',
+    playbook: 'docs/delivery/audit.md',
     proof: 'A real ten-page run on www.netlify.com scored 91.4/100: https://pomf2.lain.la/f/rl8fr74l.pdf',
     proofUrl: 'https://pomf2.lain.la/f/rl8fr74l.pdf',
     strong: ['ai readiness', 'geo/aeo', 'geo audit', 'generative engine', 'ai search', 'ai visibility', 'ai overviews', 'chatgpt', 'perplexity', 'ai crawlers', 'llms.txt', 'technical seo'],
@@ -24,6 +28,8 @@ export const SERVICES = {
     floor: 129,
     estimatedHours: 2,
     deliveryDays: 1,
+    scopeNote: 'One site up to 40 sitemap URLs: finished llms.txt, exact robots.txt lines for the AI bots you choose, link checks and a short note. No content writing and no ranking promise.',
+    playbook: 'docs/delivery/llms_robots.md',
     proof: 'Six llms.txt files on my own domains answer HTTP 200: https://freetools.codered-engine.workers.dev/llms.txt',
     proofUrl: 'https://freetools.codered-engine.workers.dev/llms.txt',
     strong: ['llms.txt', 'llms-full.txt', 'llms txt'],
@@ -36,6 +42,7 @@ export const SERVICES = {
     floor: 149,
     estimatedHours: 3,
     deliveryDays: 1,
+    scopeNote: 'One page set with agreed schema types: valid JSON-LD, placement notes and test output. Facts only from the page; no fake reviews and no rich-result promise.',
     proof: 'My own page validates with 3 JSON-LD objects and 0 errors: https://freetools.codered-engine.workers.dev/',
     proofUrl: 'https://freetools.codered-engine.workers.dev/',
     strong: ['json-ld', 'schema markup', 'schema.org', 'structured data', 'faqpage', 'localbusiness', 'breadcrumblist'],
@@ -43,16 +50,34 @@ export const SERVICES = {
     negative: ['review markup', 'fake reviews', 'guaranteed rich results', 'local seo', 'google business profile', 'link building', 'monthly content', 'white-label', 'local citations'],
     addons: [{ id: 'schema_types', label: 'extra schema types', amount: 75, extraDays: 0, patterns: [/full schema|all schema|multiple schema|schema types/i] }]
   },
+  technical_seo: {
+    name: 'Technical SEO fix list',
+    floor: 149,
+    estimatedHours: 3,
+    deliveryDays: 2,
+    scopeNote: 'One public website up to 20 URLs: crawl and index checks, five priority fixes with evidence, and a re-check step for each. Add-on covers up to four extra sites (five sites total). No backlinks, content writing or ranking guarantee.',
+    playbook: 'docs/delivery/technical_seo.md',
+    proof: 'My public audit report shows the same evidence-first format: https://pomf2.lain.la/f/rl8fr74l.pdf',
+    proofUrl: 'https://pomf2.lain.la/f/rl8fr74l.pdf',
+    strong: ['crawled - not indexed', 'crawled not indexed', 'not indexed', 'indexation', 'indexing issues', 'seo fix list', 'technical fix list', 'search console', 'google search console', 'canonical tags', 'meta robots', 'title tags', 'redirect chain', 'crawl budget', 'technical seo'],
+    normal: ['seo', 'robots.txt', 'sitemap', 'website audit', 'crawl', 'audit', 'html', 'wordpress', 'shopify'],
+    negative: ['backlinks', 'link building', 'monthly content', 'content strategy', 'rank guarantee', 'ranking guarantee', 'local seo', 'google business profile', 'paid ads', 'social media', 'theme migration', 'wordpress remediation', 'wcag'],
+    addons: [
+      { id: 'extra_sites', label: 'up to four extra sites', amount: 198, extraDays: 1, patterns: [/two to five websites|2[- ]?5 websites|two[- ]five websites|multiple websites|three websites|four websites|five websites/i] }
+    ]
+  },
   static_site: {
     name: 'GitHub Pages static site',
     floor: 349,
     estimatedHours: 12,
     deliveryDays: 4,
+    scopeNote: 'One to five static pages: responsive HTML/CSS, sitemap, robots.txt and deploy guide. Client owns domain and form endpoint. No CMS, e-commerce, web app or logo design.',
+    playbook: 'docs/delivery/static_site.md',
     proof: 'This static site is built, tested and deployed on GitHub Pages: https://codered-dot.github.io/income-engine/',
     proofUrl: 'https://codered-dot.github.io/income-engine/',
-    strong: ['github pages', 'cloudflare pages', 'static html', 'static site', 'wordpress to static', 'static html/css', 'single-page rebuild'],
-    normal: ['html', 'css', 'landing page', 'deployment guide', 'migration', 'responsive'],
-    negative: ['e-commerce', 'woocommerce', 'shopify', 'theme migration', 'wordpress theme', 'web app'],
+    strong: ['github pages', 'cloudflare pages', 'static html', 'static site', 'wordpress to static', 'static html/css', 'single-page rebuild', 'landing page', 'landing pages', 'web design', 'website design'],
+    normal: ['html', 'css', 'website', 'deployment guide', 'migration', 'responsive', 'coming soon', 'sign-up'],
+    negative: ['e-commerce', 'woocommerce', 'shopify', 'theme migration', 'wordpress theme', 'web app', 'saas', 'marketplace', 'content management system', 'cms', 'branding', 'logo design', 'canva', 'elementor'],
     addons: [{ id: 'extra_pages', label: 'extra pages', amount: 99, extraDays: 1, patterns: [/up to 10 pages|10 pages|more than 5 pages/i] }]
   },
   actions: {
@@ -60,11 +85,12 @@ export const SERVICES = {
     floor: 249,
     estimatedHours: 8,
     deliveryDays: 2,
+    scopeNote: 'One repo and up to three workflows: YAML, Node scripts, tests, secrets list and rollback notes. No AWS/ECS/Jenkins migration and no ongoing ops.',
     proof: 'Public build, data, order and smoke workflows run in this repo: https://github.com/codered-dot/income-engine',
     proofUrl: 'https://github.com/codered-dot/income-engine',
     strong: ['github actions', 'ci/cd', 'workflow', 'deployment pipeline'],
     normal: ['github', 'node.js', 'tests', 'deploy', 'automation'],
-    negative: ['aws', 'ecs', 'ecr', 'iam', 'docker', 'kubernetes', 'jenkins', 'several years', 'full-time', 'long-term', 'professional development experience', 'solutions architect', 'ai automation consultant', 'ai strategy', 'business consulting', 'meta ads', 'gohighlevel', 'follow business procedure', 'n8n', 'monday.com', 'make.com', 'zapier', 'airtable', 'hubspot', 'clickup', 'power automate'],
+    negative: ['aws', 'ecs', 'ecr', 'iam', 'docker', 'kubernetes', 'jenkins', 'several years', 'full-time', 'long-term', 'professional development experience', 'solutions architect', 'ai automation consultant', 'ai strategy', 'business consulting', 'meta ads', 'gohighlevel', 'follow business procedure', 'n8n', 'monday.com', 'make.com', 'zapier', 'airtable', 'hubspot', 'clickup', 'power automate', 'ai chatbot', 'chatbot development', 'mobile app', 'full-featured apps', 'whatsapp and instagram'],
     addons: [{ id: 'extra_workflows', label: 'extra workflows', amount: 100, extraDays: 1, patterns: [/three workflows|3 workflows|multiple workflows/i] }]
   },
   node_script: {
@@ -72,23 +98,26 @@ export const SERVICES = {
     floor: 149,
     estimatedHours: 6,
     deliveryDays: 2,
+    scopeNote: 'One Node 20 script or CLI: one input, one output, tests, sample run and README. No trading/real-time market feeds, no desktop app and no hosted backend.',
     proof: 'Node 20 tools and `node --test` suites live in this repo: https://github.com/codered-dot/income-engine',
     proofUrl: 'https://github.com/codered-dot/income-engine',
     strong: ['node.js', 'node script', 'cli tool', 'typescript', 'mcp'],
     normal: ['javascript', 'api', 'automated testing', 'ci/cd', 'script', 'automation'],
-    negative: ['several years', 'full-time', 'long-term', 'backend applications', 'production codebase', 'senior', 'postgresql', 'drizzle', 'react', 'code review', 'security review', 'meta ads', 'gohighlevel', 'full stack', 'kumomta', 'wildduck', 'proxmox', 'ansible', 'email infrastructure'],
+    negative: ['several years', 'full-time', 'long-term', 'backend applications', 'production codebase', 'senior', 'postgresql', 'drizzle', 'react', 'code review', 'security review', 'meta ads', 'gohighlevel', 'full stack', 'kumomta', 'wildduck', 'proxmox', 'ansible', 'email infrastructure', 'real-time data pipeline', 'commodity market', 'live market prices', 'excel workbook'],
     addons: [{ id: 'multi_step', label: 'multi-step automation', amount: 150, extraDays: 2, patterns: [/multi-step|multi step|several services|full pipeline/i] }]
   },
   sheets_apps_script: {
-    name: 'Sheets / Apps Script repair',
+    name: 'Spreadsheet / Apps Script repair',
     floor: 149,
     estimatedHours: 6,
     deliveryDays: 2,
+    scopeNote: 'One existing spreadsheet or Apps Script project: reproduce the failure on a copy, fix up to two functions/triggers, test and deliver handover notes. No rebuild, data entry or Google account setting changes.',
+    playbook: 'docs/delivery/sheets_apps_script.md',
     proof: 'I test trigger and log flows on a copy before touching live data; no public client sheet sample yet.',
     proofUrl: null,
-    strong: ['google apps script', 'apps script', 'app script', 'google sheets', 'google forms', 'form publisher', 'google calendar'],
-    normal: ['spreadsheet', 'spreadsheets', 'trigger', 'formula', 'google workspace', 'google docs', 'reporting system'],
-    negative: ['zapier', 'power automate', 'excel vba', 'sap', 'salesforce', 'data entry', 'part-time assistant', 'admin tasks', 'administrative support', 'enter contact details'],
+    strong: ['google apps script', 'apps script', 'app script', 'google sheets', 'google forms', 'form publisher', 'google calendar', 'excel repair', 'excel formula', 'spreadsheet repair'],
+    normal: ['spreadsheet', 'spreadsheets', 'excel', 'workbook', 'trigger', 'formula', 'google workspace', 'google docs', 'reporting system'],
+    negative: ['zapier', 'power automate', 'excel vba', 'sap', 'salesforce', 'data entry', 'part-time assistant', 'admin tasks', 'administrative support', 'enter contact details', 'real-time data pipeline', 'commodity market', 'live market prices', 'excel workbook'],
     addons: [
       { id: 'complex_repair', label: 'existing system audit + rebuild', amount: 150, extraDays: 1, patterns: [/existing .*(system|tracker|platform)|existing google workspace infrastructure|\bcrm\b|form publisher|multiple (forms|triggers)|patient|reporting and follow-up/i] }
     ]
@@ -98,12 +127,28 @@ export const SERVICES = {
     floor: 199,
     estimatedHours: 10,
     deliveryDays: 3,
+    scopeNote: 'One public site or search listing, up to 500 rows: small Actor, one sample run, CSV/Excel export with dedupe and a short run report. Public data only; no login, CAPTCHA bypass or private personal data.',
+    playbook: 'docs/delivery/apify.md',
     proof: '10 public Apify Actors live, 16 built: https://apify.com/codered_engine',
     proofUrl: 'https://apify.com/codered_engine',
-    strong: ['apify', 'scraper', 'scraping', 'actors', 'dataset', 'public data', 'publicly available sources'],
-    normal: ['data collection', 'lead generation', 'excel spreadsheet', 'api integration', 'scheduled searches', 'extraction'],
-    negative: ['login', 'captcha bypass', 'private data', 'hundreds of thousands', 'lead generation', 'email verification', 'pdf', 'enter contact', 'contact details', 'social media and marketplace'],
+    strong: ['apify', 'scraper', 'scraping', 'actors', 'dataset', 'public data', 'publicly available sources', 'product research', 'data extraction', 'extract data', 'public listings', 'shopping data'],
+    normal: ['data collection', 'excel spreadsheet', 'api integration', 'scheduled searches', 'extraction', 'csv'],
+    negative: ['login', 'captcha bypass', 'private data', 'hundreds of thousands', 'thousands of records', 'lead generation', 'email verification', 'pdf', 'enter contact', 'contact details', 'social media and marketplace', 'entire united states', 'all 50 states', 'nationwide', 'complete database'],
     addons: [{ id: 'larger_run', label: 'larger dataset', amount: 100, extraDays: 1, patterns: [/10,000|10000|multiple countries|recurring for months/i] }]
+  },
+  landing_page_copy: {
+    name: 'Landing-page copy EN/DE',
+    floor: 149,
+    estimatedHours: 4,
+    deliveryDays: 2,
+    scopeNote: 'One landing page up to 700 words in English or German: headline, sections, proof points from client facts, short FAQ, one call to action and one revision. Add-on covers a second language. No invented earnings, stats or testimonials.',
+    playbook: 'docs/delivery/landing_page_copy.md',
+    proof: 'Bilingual English/German site copy and walkthroughs: https://codered-dot.github.io/income-engine/',
+    proofUrl: 'https://codered-dot.github.io/income-engine/',
+    strong: ['landing page copy', 'landing-page copy', 'landing page', 'sales page', 'website copy', 'web copy', 'homepage copy', 'page copy', 'copywriting', 'copy writer', 'landing page text', 'website text', 'persuasive landing page', 'clear landing page'],
+    normal: ['copy', 'content writing', 'website content', 'translation', 'german', 'deutsch', 'english', 'homepage', 'about page', 'services page'],
+    negative: ['backlinks', 'seo article', 'academic', 'legal advice', 'financial advice', 'ghostwriting full book', 'screenplay', 'picture book', 'novel', 'thesis', 'dissertation', 'social media management', 'monthly content', 'blog posts'],
+    addons: [{ id: 'second_language', label: 'second language', amount: 99, extraDays: 1, patterns: [/english and german|german and english|both languages|bilingual|zweisprachig/i] }]
   },
   video: {
     name: 'Video editing pipeline',
@@ -111,6 +156,8 @@ export const SERVICES = {
     estimatedHours: 6,
     deliveryDays: 2,
     floorLong: 349,
+    scopeNote: 'One batch of client-owned footage: clean cuts, light grade, captions and one 9:16 or 16:9 export per agreed cut, plus one recut. No new filming, scripting, motion graphics or licensed music.',
+    playbook: 'docs/delivery/video.md',
     proof: 'Checked 1080p long and 9:16 short outputs are in the repo stream pipeline.',
     proofUrl: 'https://github.com/codered-dot/income-engine/tree/main/stream/episodes',
     strong: ['video editing', 'video editor', 'ffmpeg', 'short-form', 'tiktok video', 'long-form video'],
@@ -123,6 +170,7 @@ export const SERVICES = {
     floor: 149,
     estimatedHours: 6,
     deliveryDays: 3,
+    scopeNote: 'One technical article or guide up to 1,200 words in English or German, one revision, sources checked. No academic writing, legal/financial advice or sales copy.',
     proof: 'Bilingual blog and dev.to walkthroughs: https://codered-dot.github.io/income-engine/',
     proofUrl: 'https://codered-dot.github.io/income-engine/',
     strong: ['technical writer', 'technical writing', 'science writer', 'white paper', 'whitepaper', 'developer documentation'],
@@ -135,6 +183,7 @@ export const SERVICES = {
     floor: 299,
     estimatedHours: 12,
     deliveryDays: 4,
+    scopeNote: 'One small Cloudflare Worker or API: up to four endpoints, tests, OpenAPI spec and deploy guide. Client owns the Cloudflare account. No existing platform takeover or long-lived secret storage.',
     proof: 'Live audit API and OpenAPI 3.1 spec: https://agentready.codered-engine.workers.dev/',
     proofUrl: 'https://agentready.codered-engine.workers.dev/',
     strong: ['cloudflare workers', 'cloudflare worker', 'openapi', 'backend automations', 'worker api'],

@@ -1,8 +1,20 @@
 // Person-readable digest stored in today.json and rendered at the top of /inbox/.
-// It uses only the run totals, the drafts and the outcome marks.
+// It uses only the run totals, the drafts, the refusal table and the outcome marks.
 import { latestOutcomeByDraft } from './outcomes.mjs';
 
-export function buildDigest({ generatedAt, totals, drafts = [], outcomeMarks = [] }) {
+function compactRefusals(breakdown) {
+  if (!breakdown) return null;
+  return {
+    codes: Array.isArray(breakdown.codes) ? breakdown.codes.map((row) => ({ code: row.code, label: row.label, count: row.count })) : [],
+    fitRejectTotal: Number(breakdown.fitRejectTotal || breakdown.byCode?.fit_reject || 0),
+    topFitSubReasons: Array.isArray(breakdown.topFitSubReasons) ? breakdown.topFitSubReasons : [],
+    otherFitRejects: Number(breakdown.otherFitRejects || 0),
+    duplicatesWithinSource: Number(breakdown.duplicatesWithinSource || 0),
+    unusableSources: Array.isArray(breakdown.unusableSources) ? breakdown.unusableSources : []
+  };
+}
+
+export function buildDigest({ generatedAt, totals, drafts = [], outcomeMarks = [], refusalBreakdown = null }) {
   const list = Array.isArray(drafts) ? drafts : [];
   const marked = latestOutcomeByDraft(outcomeMarks);
   const waiting = list.filter((draft) => !marked.has(String(draft.id ?? draft.jobId)));
@@ -38,6 +50,7 @@ export function buildDigest({ generatedAt, totals, drafts = [], outcomeMarks = [
     draftsReady: list.length,
     waitingOnMe: waiting.length,
     bestDraft,
-    bestDraftReason
+    bestDraftReason,
+    refusals: compactRefusals(refusalBreakdown)
   };
 }
