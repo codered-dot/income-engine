@@ -1,9 +1,11 @@
 name: freelance-inbox
 
-# Stage 4 autopilot. Runs the free live ingest on a jittered schedule, rebuilds
+# Stage 9 autopilot. Runs the free live ingest on a jittered schedule, rebuilds
 # data/proposals/today.json, keeps the previous file in data/proposals/archive,
-# commits today.json plus the JSONL ledger, then asks the existing pages
-# workflow to publish /inbox/. No paid APIs and no new accounts. The optional
+# then runs the reviewed autonomous send rail (only legal logged-in paths,
+# platform-confirmed sends under freelance/sent/, failures logged), commits
+# the JSON, ledger and send records, then asks pages.yml to publish /inbox/.
+# No paid APIs, no new accounts, no cold email. The optional
 # FREELANCERMAP_COOKIE secret carries the owner's own freelancermap session.
 #
 # Cron is every 4 hours; the 0-35 minute random wait makes the start time
@@ -68,14 +70,19 @@ jobs:
           FREELANCERMAP_COOKIE: ${{ secrets.FREELANCERMAP_COOKIE }}
         run: node freelance/agent/run-live.mjs --autopilot
 
-      - name: Commit inbox JSON, archive and ledger
+      - name: Reviewed autonomous send pass
+        env:
+          FREELANCERMAP_COOKIE: ${{ secrets.FREELANCERMAP_COOKIE }}
+        run: node freelance/agent/cli.mjs send --now "$(date -u +%FT%TZ)"
+
+      - name: Commit inbox JSON, archive, ledger and sent records
         shell: bash
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config user.name "codered-engine"
           git config user.email "codered-engine@users.noreply.github.com"
-          git add data/proposals/today.json data/proposals/refusals.json data/proposals/archive freelance/agent/state/live/*.jsonl freelance/agent/state/live/source-health.json 2>/dev/null || true
+          git add data/proposals/today.json data/proposals/refusals.json data/proposals/archive freelance/agent/state/live/*.jsonl freelance/agent/state/live/source-health.json freelance/sent 2>/dev/null || true
           if ! git diff --staged --quiet; then
             git commit -m "inbox: autopilot $(date -u +%FT%TZ)"
           fi
