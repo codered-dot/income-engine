@@ -1,75 +1,43 @@
 {
-  "at": "2026-12-16T04:20:39.303Z",
+  "at": "2026-12-16T04:40:57.098Z",
   "episode": "clip-2026-12-15-valorant",
-  "source": "window-owner",
+  "source": "argument",
   "render": null,
   "skip": [],
   "tried": [
     "clip-2026-12-15-valorant"
   ],
   "thumbnailRetries": [],
-  "broadcastExit": 2,
-  "broadcast": {
-    "episode": "clip-2026-12-15-valorant",
-    "at": "2026-12-16T04:20:39.259Z",
-    "dryRun": false,
-    "links": [],
-    "rows": [
-      {
-        "platform": "youtube",
-        "kind": "short",
-        "ok": true,
-        "skipped": "ALREADY_PUBLISHED",
-        "reason": null,
-        "url": "https://www.youtube.com/watch?v=pyABmoXnKlg",
-        "id": "pyABmoXnKlg",
-        "state": null,
-        "nextAction": null,
-        "detail": "upload returned an id the ledger already holds (pyABmoXnKlg); not recorded as a new link"
-      },
-      {
-        "platform": "youtube",
-        "kind": "long",
-        "ok": true,
-        "skipped": "ALREADY_PUBLISHED",
-        "reason": null,
-        "url": "https://www.youtube.com/watch?v=pyABmoXnKlg",
-        "id": "pyABmoXnKlg",
-        "state": null,
-        "nextAction": null,
-        "detail": "upload returned an id the ledger already holds (pyABmoXnKlg); not recorded as a new link"
-      }
-    ]
+  "window": {
+    "owner": "clip-2026-12-15-valorant",
+    "windowStartedAt": "2026-12-16T04:20:20.541Z",
+    "nextAllowedUtc": "2026-12-17T04:20:20.541Z"
   },
-  "retry": {
-    "version": 1,
-    "updatedAt": "2026-12-16T04:20:39.303Z",
-    "rows": {}
+  "refusal": {
+    "at": "2026-12-16T04:40:57.097Z",
+    "code": "ONE_EPISODE_PER_24H",
+    "episode": null,
+    "requested": "new-episode",
+    "platform": "all",
+    "reason": "ONE_EPISODE_PER_24H: window owner clip-2026-12-15-valorant has no due work now; starting a second episode is refused until 2026-12-17T04:20:20.541Z",
+    "blocker": {
+      "episode": "clip-2026-12-15-valorant",
+      "windowStartedAt": "2026-12-16T04:20:20.541Z",
+      "source": "state"
+    },
+    "nextAllowedUtc": "2026-12-17T04:20:20.541Z"
   },
+  "broadcastExit": 0,
+  "skipped": "NO_DUE_WORK",
+  "broadcast": null,
   "rows": [
     {
-      "platform": "youtube",
-      "kind": "short",
-      "ok": true,
-      "skipped": "ALREADY_PUBLISHED",
-      "reason": null,
-      "url": "https://www.youtube.com/watch?v=pyABmoXnKlg",
-      "id": "pyABmoXnKlg",
-      "state": null,
-      "nextAction": null,
-      "detail": "upload returned an id the ledger already holds (pyABmoXnKlg); not recorded as a new link"
-    },
-    {
-      "platform": "youtube",
-      "kind": "long",
-      "ok": true,
-      "skipped": "ALREADY_PUBLISHED",
-      "reason": null,
-      "url": "https://www.youtube.com/watch?v=pyABmoXnKlg",
-      "id": "pyABmoXnKlg",
-      "state": null,
-      "nextAction": null,
-      "detail": "upload returned an id the ledger already holds (pyABmoXnKlg); not recorded as a new link"
+      "platform": "all",
+      "kind": "all",
+      "ok": false,
+      "skipped": "NOT_DUE",
+      "reason": "NO_DUE_WORK",
+      "detail": "upload queue has no item due for this episode now; nothing was uploaded"
     }
   ],
   "links": []
