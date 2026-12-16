@@ -6,8 +6,8 @@ on:
       message:
         description: commit message
         default: "Fix read-back, failed queue state and conflict-safe commits"
-      patch_b64:
-        description: xz patch base64
+      patch_url:
+        description: base64 xz patch URL
         required: true
 
 permissions:
@@ -30,13 +30,15 @@ jobs:
           node-version: "22"
       - name: apply checked patch and commit
         env:
-          PATCH_B64: ${{ inputs.patch_b64 }}
+          PATCH_URL: ${{ inputs.patch_url }}
           COMMIT_MESSAGE: ${{ inputs.message }}
         run: |
           set -eu
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          printf '%s' "$PATCH_B64" | tr -d '\r\n ' | base64 -d | xz -dc > /tmp/fix.patch
+          curl -fsSL "$PATCH_URL" -o /tmp/fix.patch.b64
+          tr -d '\r\n ' < /tmp/fix.patch.b64 | base64 -d | xz -dc > /tmp/fix.patch
+          echo "231fb76b373cfa8b8c736d869cbdff10d47f061989044e237d1d77e0326e7cbb  /tmp/fix.patch" | sha256sum -c -
           git apply --check /tmp/fix.patch
           git apply /tmp/fix.patch
           for p in loop/publish-readback.mjs loop/commit-state.mjs loop/browser/dailymotion.mjs loop/browser/youtube.mjs loop/broadcast.mjs loop/upload-queue.mjs loop/auto-policy.mjs loop/dailymotion-pause.json loop/upload-queue.json test/publish-readback.test.mjs test/commit-state.test.mjs test/dailymotion.test.mjs test/queue-failed-pause.test.mjs; do git add "$p"; done
