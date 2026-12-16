@@ -40,7 +40,7 @@ export function countsFromRelease(release, generatedAt = new Date().toISOString(
     releaseUrl: `https://github.com/${REPO}/releases/tag/${TAG}`,
     counts,
     total: Object.values(counts).reduce((a, b) => a + b, 0),
-    note: "Counts are GitHub release asset download_count values for the six beacon GIFs. One page load sends one no-cors GET. No cookie, IP address or user agent is stored.",
+    note: "Counts are GitHub release asset download_count values for the six beacon GIFs. One page load sends one no-cors GET. GitHub updates the count after a delay of about ten minutes and may deduplicate rapid requests from the same IP. No cookie, IP address or user agent is stored.",
     urls,
   };
 }

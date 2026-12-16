@@ -4,6 +4,8 @@ Six 1x1 GIF files. Each file is attached once to the GitHub release tagged `hits
 
 No cookie, IP address, user agent or referrer is stored. The beacon script is in `migrate/lib/hit-beacon.mjs`.
 
+Limits, observed on 2026-12-16: GitHub updates the count about ten minutes after the request, not at once. It may deduplicate rapid requests from the same IP. The count is requests for the beacon URL, not unique people, and a visitor with JavaScript off is not counted. Browsers with Do Not Track set to 1 skip the beacon.
+
 | Asset | Page |
 | --- | --- |
 | `hire.gif` | `/hire/` |

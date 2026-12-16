@@ -44,6 +44,11 @@ jobs:
             echo "no run change"
           else
             git commit -m "traffic: store the 40-site AI crawler run"
-            git pull --rebase origin main
-            git push
+            for attempt in 1 2 3 4 5; do
+              git pull --rebase origin main
+              if git push; then exit 0; fi
+              sleep 4
+            done
+            echo "push failed after retries"
+            exit 1
           fi
