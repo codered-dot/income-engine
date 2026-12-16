@@ -151,7 +151,7 @@ jobs:
           fi
           if [ -n "$PLATFORMS" ] && [ "$PLATFORMS" != "all" ]; then ARGS="$ARGS --platforms $PLATFORMS"; fi
           if [ -n "$KINDS" ]; then ARGS="$ARGS --kinds $KINDS"; fi
-          node loop/broadcast.mjs $ARGS
+          node loop/publish-window.mjs $ARGS
           CODE=$?
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
           echo "broadcast exit $CODE"
@@ -196,7 +196,7 @@ jobs:
         run: |
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/reports loop/shots loop/test-output.txt loop/youtube-thumb-refusal.json loop/youtube-upload-limit.json loop/upload-queue.json loop/last-auto.json loop/published-meta.json 2>/dev/null || true
+          git add loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/reports loop/shots loop/test-output.txt loop/youtube-thumb-refusal.json loop/youtube-upload-limit.json loop/upload-queue.json loop/window-record.json loop/last-auto.json loop/published-meta.json 2>/dev/null || true
           node loop/commit-state.mjs --message "broadcast: $(date -u +%FT%TZ)"
 
       - uses: actions/upload-artifact@v4
