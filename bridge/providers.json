@@ -1,0 +1,542 @@
+{
+  "version": 1,
+  "checked": "2026-12-16",
+  "note": "Per-provider registry for the overflow web bridge. All research was checked on 2026-12-16. A provider may be automated ONLY when automation_policy is 'allowed' AND policy_basis records the terms or written permission that allow it. Every researched provider is 'manual_only'.",
+  "order": [
+    "aistudio",
+    "qwen",
+    "kimi",
+    "zai",
+    "deepseek",
+    "grok",
+    "chatgpt",
+    "perplexity",
+    "mistral"
+  ],
+  "providers": {
+    "aistudio": {
+      "id": "aistudio",
+      "name": "Google AI Studio",
+      "url": "https://aistudio.google.com/prompts/new_chat",
+      "login_required": true,
+      "login": "Google account required. The strongest models (Gemini 4 Neon) need a paid Gemini API tier or Google AI Pro/Ultra. A free Google account gets Gemini 4 Hydrogen/Carbon with thinking levels. Sign in with tasdit44@gmail.com.",
+      "automation_policy": "manual_only",
+      "policy_stance": "unclear, leaning not permitted (not for consumer use; Google does not confirm agent operation)",
+      "policy_basis": "Gemini API Additional Terms (effective 2026-03-23): 'Use of Google AI Studio and Gemini API is for developers building with Google AI models for professional or business purposes, not for consumer use.' There is no explicit bot clause. Google community and staff answers on 2026-10-31 and 2026-12-14 said browser automation is not confirmed permitted and point to the Gemini API. Google sign-in may refuse browsers controlled by software automation.",
+      "policy_sources": [
+        {
+          "title": "Gemini API Additional Terms of Service (effective 2026-03-23)",
+          "url": "https://ai.google.dev/gemini-api/terms"
+        },
+        {
+          "title": "Google Account Help: sign-in from software-automated browsers",
+          "url": "https://support.google.com/accounts/answer/7675428"
+        },
+        {
+          "title": "Google AI Developers Forum: Is it OK for my AI agent to use AI Studio for me? (2026-12-14)",
+          "url": "https://discuss.ai.google.dev/t/is-it-ok-for-my-ai-agent-to-use-ai-studio-for-me/213854"
+        },
+        {
+          "title": "AI Studio troubleshooting: Access Restricted and security checks",
+          "url": "https://aistudio.google.com/docs/troubleshoot-ai-studio"
+        }
+      ],
+      "best_reasoning": {
+        "model": "Gemini 4 Hydrogen (free default); Gemini 4 Neon only if your account shows it",
+        "effort": "Thinking level: Extra high (xhigh) when shown, otherwise High",
+        "steps": [
+          "Open https://aistudio.google.com/prompts/new_chat and sign in with the Google account if asked.",
+          "In the right-hand Run settings panel, open the model list and pick Gemini 4 Hydrogen (or Gemini 4 Neon if your account offers it).",
+          "In the same panel, open Thinking level. Pick Extra high (xhigh) when it is shown; otherwise pick High.",
+          "Paste the prompt into the prompt box and click Run (or press Ctrl+Enter)."
+        ],
+        "note": "The exact label for xhigh ('Extra high'?) and whether Neon is offered on your account is not verified. Check the picker before you paste the prompt."
+      },
+      "finish_signals": [
+        "The Run button comes back and the streaming indicator stops.",
+        "Copy and thumbs up/down buttons show under the answer.",
+        "The answer text does not change for about 3 seconds."
+      ],
+      "anti_automation": [
+        "Google sign-in can refuse browsers controlled by software automation.",
+        "AI Studio can show automated security checks, 403 Access Restricted, or a phone/project verification step.",
+        "Do not bypass a CAPTCHA, phone check or verification step. Stop and tell the user."
+      ],
+      "manual_guide": "manual/aistudio.md",
+      "automation": {
+        "verified_against_live_ui": false,
+        "note": "Starting-point selectors only. This provider is manual_only, so they were not run against the live UI on 2026-12-16. Check them with a human at the keyboard before you change automation_policy to allowed.",
+        "input": ["textarea", "[contenteditable='true'][role='textbox']"],
+        "send": ["button:has-text('Run')", "button[aria-label*='Run' i]"],
+        "answer": ["ms-chat-turn .chat-turn-container", "[data-turn-role='model']", ".model-response-text"],
+        "busy": ["button:has-text('Stop')", "button[aria-label*='Stop' i]"],
+        "paused": [],
+        "model": {
+          "steps": [
+            { "click": ["button:has-text('Run settings')", "button[aria-label*='Run settings' i]"], "optional": true },
+            { "click": ["button:has-text('Gemini 4 Hydrogen')", "[role='combobox']:has-text('Gemini')"], "optional": true },
+            { "click": ["[role='option']:has-text('Gemini 4 Hydrogen')", "text=Gemini 4 Hydrogen"], "optional": true },
+            { "click": ["button:has-text('Thinking level')", "[role='combobox']:has-text('Thinking')"], "optional": true },
+            { "click": ["[role='option']:has-text('Extra high')", "text=Extra high"], "optional": true },
+            { "click": ["[role='option']:has-text('High')", "text=High"], "optional": true }
+          ],
+          "verify_any": ["text=Gemini 4 Hydrogen", "text=Gemini 4 Neon", "text=Thinking level", "text=Extra high"]
+        }
+      }
+    },
+    "qwen": {
+      "id": "qwen",
+      "name": "Qwen Chat",
+      "url": "https://chat.qwen.ai",
+      "login_required": false,
+      "login": "Not required to start: guests got the flagship model (Qwen3.8-Max reported on 2026-11-17). Sign in (email code to tasdit44@gmail.com, Google, GitHub or Apple) to raise limits.",
+      "automation_policy": "manual_only",
+      "policy_stance": "forbidden (explicit bot and automated-extraction clause)",
+      "policy_basis": "Qwen Service Agreement (effective 2026-09-10), II.2: you may not use the Service for 'Modifying, copying, leasing, selling, distributing, or manipulating our Service; using bots to access the Service', or 'Extracting data or outputting content through automated or programmatic means', or 'Circumvent any rate limit or access restriction, or any safeguards'. I.4: 'The Services are for private and non-commercial use only.'",
+      "policy_sources": [
+        {
+          "title": "Qwen Service Agreement (effective 2026-09-10)",
+          "url": "https://qwen.ai/termsservice?language=en-US"
+        },
+        {
+          "title": "Qwen Chat Terms of Service",
+          "url": "https://chat.qwen.ai/legal-agreement/terms-of-service"
+        },
+        {
+          "title": "Qwen Usage Policy",
+          "url": "https://qwen.ai/usagepolicy"
+        }
+      ],
+      "best_reasoning": {
+        "model": "Qwen3.8-Max (or Qwen3-Max-Thinking if it is in the picker)",
+        "effort": "Turn on the Thinking toggle under the input box",
+        "steps": [
+          "Open https://chat.qwen.ai. Sign in if limits are low.",
+          "Open the model picker at the top left and pick Qwen3.8-Max (or Qwen3-Max-Thinking).",
+          "Under the input box, turn Thinking on. Leave Search and Deep Research off unless the task needs live web sources.",
+          "Paste the prompt and send it."
+        ],
+        "note": "The model list changes. Pick the newest 'Max' model with Thinking on. Avoid very large pastes: payloads over about 128 KB triggered the WAF CAPTCHA."
+      },
+      "finish_signals": [
+        "The Stop button turns back into the Send button.",
+        "Copy and Regenerate buttons show under the answer.",
+        "The answer text does not change for about 3 seconds."
+      ],
+      "anti_automation": [
+        "Alibaba WAF CAPTCHA: 'Access Verification - complete the operation to verify that you are a real person', often a slider.",
+        "Large requests (over about 128 KB) and fast use raise the CAPTCHA risk.",
+        "Do not solve the CAPTCHA or retry around it. Stop and tell the user."
+      ],
+      "manual_guide": "manual/qwen.md",
+      "automation": {
+        "verified_against_live_ui": false,
+        "note": "Starting-point selectors only. This provider is manual_only, so they were not run against the live UI on 2026-12-16. Check them with a human at the keyboard before you change automation_policy to allowed.",
+        "input": ["textarea", "#chat-input", "[contenteditable='true']"],
+        "send": ["button#send-message-button", "button[type='submit']", "button:has-text('Send')"],
+        "answer": [".chat-assistant-message", "[data-role='assistant']", ".markdown-content"],
+        "busy": ["button:has-text('Stop')", "#stop-message-button", "button[aria-label*='Stop' i]"],
+        "paused": [],
+        "model": {
+          "steps": [
+            { "click": ["button:has-text('Qwen3.8-Max')", "button:has-text('Qwen3-Max')", "[class*='model-selector']"], "optional": true },
+            { "click": ["[role='option']:has-text('Qwen3.8-Max')", "text=Qwen3.8-Max", "text=Qwen3-Max-Thinking"], "optional": true },
+            { "click": ["button:has-text('Thinking')", "[role='switch']:has-text('Thinking')"], "optional": true }
+          ],
+          "verify_any": ["text=Qwen3.8-Max", "text=Qwen3-Max-Thinking", "button:has-text('Thinking')"]
+        }
+      }
+    },
+    "kimi": {
+      "id": "kimi",
+      "name": "Kimi",
+      "url": "https://www.kimi.ai",
+      "login_required": true,
+      "login": "Account needed in practice for the flagship K3.x models (free tier is credit-gated). Use kimi.ai outside mainland China; kimi.com needs phone sign-up. Sign in with tasdit44@gmail.com.",
+      "automation_policy": "manual_only",
+      "policy_stance": "forbidden (explicit bots and automated-workflows clause)",
+      "policy_basis": "Kimi Terms of Service (effective 2026-11-05, NOVASCENT PRIVATE LIMITED), section 2: you may not '(c) use bots, crawlers, scripts, scraping tools, automated workflows, or similar technologies to access or interact with the Services, except as expressly authorized by us in writing' or '(d) submit high-volume, duplicative, or automated requests in a manner that abuses system capacity, bypasses usage limits, or disrupts the use of the Services by others'.",
+      "policy_sources": [
+        {
+          "title": "Kimi Terms of Service (international, effective 2026-11-05)",
+          "url": "https://www.kimi.ai/user/agreement/en/modelUse?version=v2"
+        },
+        {
+          "title": "Kimi model and mode selection help",
+          "url": "https://www.kimi.ai/help/others/model-mode-selection"
+        }
+      ],
+      "best_reasoning": {
+        "model": "K3 or K3.1 Pro (fallback: K2.6)",
+        "effort": "Reasoning effort: Extreme (K2.6: Advanced)",
+        "steps": [
+          "Open https://www.kimi.ai and sign in with tasdit44@gmail.com.",
+          "Open the model switcher above the input box and pick K3 (or K3.1 Pro if it is listed; K2.6 if K3 is gated).",
+          "Set reasoning effort to Extreme (for K2.6: Advanced). Thinking is tied to the model and effort; there is no separate Thinking toggle.",
+          "Paste the prompt and send it."
+        ],
+        "note": "Model names moved during 2026 (K2.6, K3, K3.1 Pro). Use the strongest model the switcher offers. 'Too many people are chatting with Kimi' means the tier is busy: switch provider."
+      },
+      "finish_signals": [
+        "The Stop button is gone and the Send button is back.",
+        "Copy and Regenerate show under the answer.",
+        "The answer text does not change for about 3 seconds."
+      ],
+      "anti_automation": [
+        "Login gating and credit limits on flagship models.",
+        "Busy notice 'Too many people are chatting with Kimi' can make the chat fall back to a weaker model.",
+        "Risk-control prompts were not verified for kimi.ai in 2026. Treat any verification screen as a hard stop."
+      ],
+      "manual_guide": "manual/kimi.md",
+      "automation": {
+        "verified_against_live_ui": false,
+        "note": "Starting-point selectors only. This provider is manual_only, so they were not run against the live UI on 2026-12-16. Check them with a human at the keyboard before you change automation_policy to allowed.",
+        "input": ["textarea", "[contenteditable='true']"],
+        "send": ["button[type='submit']", "button[aria-label*='Send' i]", "button:has-text('Send')"],
+        "answer": [".markdown", "[class*='assistant']", "[class*='message']"],
+        "busy": ["button:has-text('Stop')", "button[aria-label*='Stop' i]"],
+        "paused": ["button:has-text('Continue')"],
+        "model": {
+          "steps": [
+            { "click": ["button:has-text('K3')", "button:has-text('K2.6')", "[class*='model-switch']"], "optional": true },
+            { "click": ["text=K3.1 Pro", "text=K3", "text=K2.6"], "optional": true },
+            { "click": ["text=Extreme", "text=Advanced"], "optional": true }
+          ],
+          "verify_any": ["text=K3", "text=K3.1 Pro", "text=K2.6", "text=Extreme"]
+        }
+      }
+    },
+    "zai": {
+      "id": "zai",
+      "name": "Z.ai (GLM)",
+      "url": "https://chat.z.ai",
+      "login_required": false,
+      "login": "Not required for GLM-5.3-Flash. Sign in (Google or email with tasdit44@gmail.com) to unlock GLM-5.4 and GLM-5.3.",
+      "automation_policy": "manual_only",
+      "policy_stance": "forbidden (automated means to access the service)",
+      "policy_basis": "Z.ai Terms of Use (updated 2026-12-05) prohibit 'the use of deep linking, page scraping, social bots, spiders, or other automated means to access this service' and 'bypass, circumvent, or disseminate methods or techniques designed to bypass ... security measures'.",
+      "policy_sources": [
+        {
+          "title": "Z.ai Terms of Use (updated 2026-12-05)",
+          "url": "https://docs.z.ai/legal-agreement/terms-of-use"
+        },
+        {
+          "title": "Z.ai thinking mode docs (reasoning effort low/high/max)",
+          "url": "https://docs.z.ai/guides/capabilities/thinking-mode"
+        }
+      ],
+      "best_reasoning": {
+        "model": "GLM-5.4 (or GLM-5.3)",
+        "effort": "Thinking-effort slider at the highest level (max); thinking is always on for GLM-5.4/5.3",
+        "steps": [
+          "Open https://chat.z.ai and sign in if you need GLM-5.4/5.3 (guests get GLM-5.3-Flash).",
+          "Open the model selector in the composer and pick GLM-5.4, or GLM-5.3.",
+          "Set the thinking-effort slider to the highest level.",
+          "Paste the prompt and send it."
+        ],
+        "note": "Slider label and exact model list are not verified against the live UI."
+      },
+      "finish_signals": [
+        "The Stop button is gone and the Send button is back.",
+        "Copy and Regenerate buttons show under the answer.",
+        "The answer text does not change for about 3 seconds."
+      ],
+      "anti_automation": [
+        "Anti-bot behaviour on chat.z.ai was not verified for 2026.",
+        "Treat any verification or CAPTCHA screen as a hard stop."
+      ],
+      "manual_guide": "manual/other-providers.md",
+      "automation": {
+        "verified_against_live_ui": false,
+        "note": "Starting-point selectors only. This provider is manual_only, so they were not run against the live UI on 2026-12-16. Check them with a human at the keyboard before you change automation_policy to allowed.",
+        "input": ["textarea", "#chat-input", "[contenteditable='true']"],
+        "send": ["button#send-message-button", "button[type='submit']", "button:has-text('Send')"],
+        "answer": [".chat-assistant", ".markdown-prose", "[class*='assistant']"],
+        "busy": ["button:has-text('Stop')", "button[aria-label*='Stop' i]"],
+        "paused": [],
+        "model": {
+          "steps": [
+            { "click": ["button:has-text('GLM-5.3-Flash')", "button:has-text('GLM-5.4')", "[class*='model']"], "optional": true },
+            { "click": ["[role='option']:has-text('GLM-5.4')", "text=GLM-5.4", "text=GLM-5.3"], "optional": true }
+          ],
+          "verify_any": ["text=GLM-5.4", "text=GLM-5.3"]
+        }
+      }
+    },
+    "deepseek": {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "url": "https://chat.deepseek.com",
+      "login_required": true,
+      "login": "Required. Register and sign in with tasdit44@gmail.com before use.",
+      "automation_policy": "manual_only",
+      "policy_stance": "forbidden (automated scraping and copying clause)",
+      "policy_basis": "DeepSeek Terms of Use, section 3.5: bans scraping or copying the Service or its content by robots, crawlers, other automated setups or mirroring. The clause was read in the Chinese original via a secondary analysis; the English page is linked below.",
+      "policy_sources": [
+        {
+          "title": "DeepSeek Terms of Use (English)",
+          "url": "https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html"
+        },
+        {
+          "title": "DeepSeek Terms of Use (Chinese original)",
+          "url": "https://cdn.deepseek.com/policies/zh-CN/deepseek-terms-of-use.html"
+        }
+      ],
+      "best_reasoning": {
+        "model": "DeepSeek V4.1-Flash (current web model)",
+        "effort": "Turn on DeepThink under the input box if the toggle is shown; otherwise thinking is automatic",
+        "steps": [
+          "Open https://chat.deepseek.com and sign in.",
+          "Look under the input box for DeepThink and turn it on. If there is no toggle, the model thinks automatically; do not turn on Search unless you need live sources.",
+          "Paste the prompt and send it."
+        ],
+        "note": "The 2026 UI changes were reported differently by different sources: DeepThink toggle vs automatic thinking. Read the live screen."
+      },
+      "finish_signals": [
+        "Stop is replaced by Send.",
+        "Copy and Regenerate buttons show in the message footer.",
+        "A long answer can pause and show Continue: click Continue.",
+        "'Server busy, please try again later.' is a busy state, not an answer."
+      ],
+      "anti_automation": [
+        "Login wall.",
+        "No CAPTCHA was reported for chat.deepseek.com in 2026. Treat any verification screen as a hard stop."
+      ],
+      "manual_guide": "manual/other-providers.md",
+      "automation": {
+        "verified_against_live_ui": false,
+        "note": "Starting-point selectors only. This provider is manual_only, so they were not run against the live UI on 2026-12-16. Check them with a human at the keyboard before you change automation_policy to allowed.",
+        "input": ["textarea", "#chat-input", "[contenteditable='true']"],
+        "send": ["button[type='submit']", "button[aria-label*='Send' i]"],
+        "answer": [".ds-markdown", ".markdown", "[class*='message']"],
+        "busy": ["button:has-text('Stop')", "[class*='stop']"],
+        "paused": ["button:has-text('Continue')"],
+        "model": { "steps": [], "verify_any": [] }
+      }
+    },
+    "grok": {
+      "id": "grok",
+      "name": "Grok",
+      "url": "https://grok.com",
+      "login_required": true,
+      "login": "Required since 2026-10-15: logged-out visitors get a sign-up wall before the first answer. Sign in with tasdit44@gmail.com or the project X account.",
+      "automation_policy": "manual_only",
+      "policy_stance": "forbidden (explicit 'using bots to access' clause)",
+      "policy_basis": "xAI Acceptable Use Policy and Terms of Service prohibit 'using bots to access' the Service, 'scraping or reselling any Input or Output', and 'bypassing our systems or protective measures'.",
+      "policy_sources": [
+        {
+          "title": "xAI Acceptable Use Policy",
+          "url": "https://x.ai/legal/acceptable-use-policy"
+        },
+        {
+          "title": "xAI Terms of Service",
+          "url": "https://x.ai/terms-of-service"
+        }
+      ],
+      "best_reasoning": {
+        "model": "Grok 4.7 (mode picker: Expert or Heavy)",
+        "effort": "Mode: Expert (Heavy only if your account offers it)",
+        "steps": [
+          "Open https://grok.com and sign in.",
+          "Open the mode picker and pick Expert. Use Heavy only if your account offers it. Auto switches between Fast and Expert.",
+          "Paste the prompt and send it."
+        ],
+        "note": "Mode list was read in Aug 2026; a later fetch showed fewer modes. Read the live picker."
+      },
+      "finish_signals": [
+        "The Stop button is gone.",
+        "Copy and Regenerate icons show under the answer.",
+        "The answer text does not change for about 3 seconds."
+      ],
+      "anti_automation": [
+        "Sign-up wall for logged-out visitors.",
+        "Anti-bot defences grew stronger during 2026.",
+        "Treat any verification or CAPTCHA screen as a hard stop."
+      ],
+      "manual_guide": "manual/other-providers.md",
+      "automation": {
+        "verified_against_live_ui": false,
+        "note": "Starting-point selectors only. This provider is manual_only, so they were not run against the live UI on 2026-12-16. Check them with a human at the keyboard before you change automation_policy to allowed.",
+        "input": ["textarea", "[contenteditable='true']"],
+        "send": ["button[type='submit']", "button[aria-label*='Submit' i]", "button[aria-label*='Send' i]"],
+        "answer": [".message-bubble", "[class*='response-content']", "[class*='message']"],
+        "busy": ["button:has-text('Stop')", "button[aria-label*='Stop' i]"],
+        "paused": [],
+        "model": {
+          "steps": [
+            { "click": ["button:has-text('Fast')", "button:has-text('Auto')", "button:has-text('Expert')"], "optional": true },
+            { "click": ["text=Expert", "text=Heavy"], "optional": true }
+          ],
+          "verify_any": ["text=Expert", "text=Heavy"]
+        }
+      }
+    },
+    "chatgpt": {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "url": "https://chatgpt.com",
+      "login_required": true,
+      "login": "Account needed for the strongest free mode. Use tasdit44@gmail.com.",
+      "automation_policy": "manual_only",
+      "policy_stance": "forbidden (explicit automated-extraction clause)",
+      "policy_basis": "OpenAI Terms of Use (effective 2026-01-01): you may not 'Automatically or programmatically extract data or Output' or circumvent rate limits or protective measures.",
+      "policy_sources": [
+        {
+          "title": "OpenAI Terms of Use (effective 2026-01-01)",
+          "url": "https://openai.com/policies/terms-of-use"
+        },
+        {
+          "title": "OpenAI Help: GPT-6 and other models",
+          "url": "https://help.openai.com/en/articles/11909943-gpt"
+        }
+      ],
+      "best_reasoning": {
+        "model": "Strongest model the picker shows on Free (GPT-5.6 Luna on Free per the help centre, Nov 2026)",
+        "effort": "Turn on Think, or pick the highest thinking level the picker shows (Medium / High / Extra High on GPT-6)",
+        "steps": [
+          "Open https://chatgpt.com and sign in.",
+          "Open the model and thinking control in the message box and pick the strongest model your plan shows.",
+          "Turn on Think or pick the highest thinking level shown.",
+          "Paste the prompt and send it."
+        ],
+        "note": "Picker labels changed several times in 2026. Read the live picker."
+      },
+      "finish_signals": [
+        "Stop button (button[data-testid='stop-button'] or Stop text) is gone.",
+        "'Answer now' can show during extended thinking; that is not finished.",
+        "Copy and Regenerate buttons show under the answer.",
+        "The answer text does not change for about 3 seconds."
+      ],
+      "anti_automation": [
+        "Cloudflare bot checks (JA4/TLS fingerprinting and Turnstile) on logged-out traffic.",
+        "Regional login walls appeared in 2026.",
+        "Treat any verification or CAPTCHA screen as a hard stop."
+      ],
+      "manual_guide": "manual/other-providers.md",
+      "automation": {
+        "verified_against_live_ui": false,
+        "note": "Starting-point selectors only. This provider is manual_only, so they were not run against the live UI on 2026-12-16. Check them with a human at the keyboard before you change automation_policy to allowed.",
+        "input": ["#prompt-textarea", "div[contenteditable='true']"],
+        "send": ["button[data-testid='send-button']", "button[aria-label*='Send' i]"],
+        "answer": ["[data-message-author-role='assistant']"],
+        "busy": ["button[data-testid='stop-button']", "button:has-text('Stop')"],
+        "paused": [],
+        "model": {
+          "steps": [
+            { "click": ["button[data-testid='model-switcher-dropdown-button']", "button:has-text('GPT-')"], "optional": true },
+            { "click": ["text=Extra High", "text=High", "text=Think"], "optional": true }
+          ],
+          "verify_any": ["button:has-text('High')", "button:has-text('Extra High')", "text=Think"]
+        }
+      }
+    },
+    "perplexity": {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "url": "https://www.perplexity.ai",
+      "login_required": true,
+      "login": "Effectively required: logged-out access was blocked and the endpoint discontinued on 2026-11-12. Sign in with tasdit44@gmail.com.",
+      "automation_policy": "manual_only",
+      "policy_stance": "forbidden (explicit bots, scripts and scrapers clause)",
+      "policy_basis": "Perplexity Terms of Service (effective 2026-01-23), 5.2(d) bars automation software (bots), scripts or hacks that modify the Services or bypass usage limits or access restrictions; 5.2(l) bars any robot, spider, crawler, scraper or other automatic process that accesses the Services.",
+      "policy_sources": [
+        {
+          "title": "Perplexity Terms of Service (effective 2026-01-23)",
+          "url": "https://www.perplexity.ai/hub/legal/terms-of-service"
+        }
+      ],
+      "best_reasoning": {
+        "model": "Best (automatic model choice in Search)",
+        "effort": "Turn on the Thinking toggle; use Deep Research only for full reports",
+        "steps": [
+          "Open https://www.perplexity.ai and sign in.",
+          "Keep the mode on Search and the model on Best.",
+          "Turn on Thinking. Use Deep Research only when you need a long sourced report.",
+          "Paste the prompt and send it."
+        ],
+        "note": "Model Council is paid Max and is not part of this bridge."
+      },
+      "finish_signals": [
+        "The Stop button is gone.",
+        "Share and Copy buttons show; the source list stops growing.",
+        "The answer text does not change for about 3 seconds."
+      ],
+      "anti_automation": [
+        "Login walls and bot fingerprinting.",
+        "Treat any verification or CAPTCHA screen as a hard stop."
+      ],
+      "manual_guide": "manual/other-providers.md",
+      "automation": {
+        "verified_against_live_ui": false,
+        "note": "Starting-point selectors only. This provider is manual_only, so they were not run against the live UI on 2026-12-16. Check them with a human at the keyboard before you change automation_policy to allowed.",
+        "input": ["textarea", "#ask-input", "[contenteditable='true']"],
+        "send": ["button[aria-label*='Submit' i]", "button[type='submit']"],
+        "answer": [".prose", "[class*='answer']"],
+        "busy": ["button:has-text('Stop')", "button[aria-label*='Stop' i]"],
+        "paused": [],
+        "model": {
+          "steps": [
+            { "click": ["button:has-text('Thinking')"], "optional": true }
+          ],
+          "verify_any": []
+        }
+      }
+    },
+    "mistral": {
+      "id": "mistral",
+      "name": "Mistral Vibe (formerly Le Chat)",
+      "url": "https://chat.mistral.ai",
+      "login_required": true,
+      "login": "Account required for the full experience. Sign in with tasdit44@gmail.com.",
+      "automation_policy": "manual_only",
+      "policy_stance": "forbidden without written authorization (no combining with other software)",
+      "policy_basis": "Mistral Terms of Use, Le Chat section: use is limited to your own personal purposes or internal business needs, and 'You may not integrate or combine Le Chat with Your Offerings or any other software, hardware, or other technology ... without our prior written authorization'. Consumer terms also bar extracting content other than as permitted.",
+      "policy_sources": [
+        {
+          "title": "Mistral Terms of use (Le Chat section)",
+          "url": "https://mistral.ai/terms-of-service/"
+        },
+        {
+          "title": "Mistral Think mode docs",
+          "url": "https://docs.mistral.ai/le-chat/conversation/think-mode"
+        }
+      ],
+      "best_reasoning": {
+        "model": "Magistral (Think mode)",
+        "effort": "Turn on Think in the composer; Pure Thinking if shown",
+        "steps": [
+          "Open https://chat.mistral.ai and sign in.",
+          "In the composer, turn on Think (Magistral). Leave Pure Thinking off only if you need tools.",
+          "Paste the prompt and send it."
+        ],
+        "note": "Le Chat was renamed Vibe in 2026. The Think control label may differ in the merged Work view."
+      },
+      "finish_signals": [
+        "The Stop button is gone.",
+        "Copy and Regenerate show under the answer.",
+        "The answer text does not change for about 3 seconds."
+      ],
+      "anti_automation": [
+        "Plan-gated features and account requirement.",
+        "Anti-bot behaviour on chat.mistral.ai was not verified for 2026.",
+        "Treat any verification or CAPTCHA screen as a hard stop."
+      ],
+      "manual_guide": "manual/other-providers.md",
+      "automation": {
+        "verified_against_live_ui": false,
+        "note": "Starting-point selectors only. This provider is manual_only, so they were not run against the live UI on 2026-12-16. Check them with a human at the keyboard before you change automation_policy to allowed.",
+        "input": ["textarea", "[contenteditable='true']"],
+        "send": ["button[type='submit']", "button[aria-label*='Send' i]"],
+        "answer": [".markdown", "[class*='assistant']"],
+        "busy": ["button:has-text('Stop')", "button[aria-label*='Stop' i]"],
+        "paused": [],
+        "model": {
+          "steps": [
+            { "click": ["button:has-text('Think')", "text=Think"], "optional": true }
+          ],
+          "verify_any": []
+        }
+      }
+    }
+  }
+}
