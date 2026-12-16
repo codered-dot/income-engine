@@ -1,0 +1,361 @@
+{
+  "schema": "income-engine/refusals-v1",
+  "generatedAt": "2026-12-16T05:36:51.339Z",
+  "date": "2026-12-16",
+  "codes": [
+    {
+      "code": "fit_reject",
+      "label": "Fit reject",
+      "count": 402
+    },
+    {
+      "code": "below_floor",
+      "label": "Below floor",
+      "count": 0
+    },
+    {
+      "code": "too_old",
+      "label": "Too old",
+      "count": 571
+    },
+    {
+      "code": "closed",
+      "label": "Closed",
+      "count": 5
+    },
+    {
+      "code": "duplicate",
+      "label": "Duplicate",
+      "count": 15
+    },
+    {
+      "code": "cap",
+      "label": "Cap",
+      "count": 1
+    },
+    {
+      "code": "other",
+      "label": "Other",
+      "count": 0
+    }
+  ],
+  "byCode": {
+    "fit_reject": 402,
+    "below_floor": 0,
+    "too_old": 571,
+    "closed": 5,
+    "duplicate": 15,
+    "cap": 1,
+    "other": 0
+  },
+  "fitRejectTotal": 402,
+  "topFitSubReasons": [
+    {
+      "reason": "outside our delivery ability: no real service match",
+      "count": 232
+    },
+    {
+      "reason": "low fit score (below 65)",
+      "count": 170
+    },
+    {
+      "reason": "employment role is outside our fixed-scope service model",
+      "count": 138
+    },
+    {
+      "reason": "AWS/Docker infrastructure work is outside our proof list",
+      "count": 23
+    },
+    {
+      "reason": "creative scripted video or motion-graphics work is outside our pipeline",
+      "count": 20
+    }
+  ],
+  "otherFitRejects": 0,
+  "duplicatesWithinSource": 165,
+  "totals": {
+    "seen": 999,
+    "eligible": 5,
+    "drafts": 5,
+    "refused": 994
+  },
+  "unusableSources": [
+    {
+      "id": "hn_who_is_hiring",
+      "name": "Hacker News Who is hiring",
+      "seen": 230,
+      "eligible": 0,
+      "drafts": 0,
+      "historyDrafts": 0,
+      "detail": "230 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+    },
+    {
+      "id": "remotive",
+      "name": "Remotive API",
+      "seen": 11,
+      "eligible": 0,
+      "drafts": 0,
+      "historyDrafts": 0,
+      "detail": "11 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+    },
+    {
+      "id": "jobicy",
+      "name": "Jobicy API",
+      "seen": 100,
+      "eligible": 0,
+      "drafts": 0,
+      "historyDrafts": 0,
+      "detail": "100 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+    },
+    {
+      "id": "remoteok",
+      "name": "Remote OK API",
+      "seen": 100,
+      "eligible": 0,
+      "drafts": 0,
+      "historyDrafts": 0,
+      "detail": "100 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+    },
+    {
+      "id": "himalayas",
+      "name": "Himalayas API",
+      "seen": 20,
+      "eligible": 0,
+      "drafts": 0,
+      "historyDrafts": 0,
+      "detail": "20 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+    },
+    {
+      "id": "workingnomads",
+      "name": "Working Nomads API",
+      "seen": 40,
+      "eligible": 0,
+      "drafts": 0,
+      "historyDrafts": 0,
+      "detail": "40 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+    },
+    {
+      "id": "weworkremotely",
+      "name": "We Work Remotely RSS",
+      "seen": 99,
+      "eligible": 0,
+      "drafts": 0,
+      "historyDrafts": 0,
+      "detail": "99 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+    },
+    {
+      "id": "berlinstartupjobs",
+      "name": "Berlin Startup Jobs RSS",
+      "seen": 12,
+      "eligible": 0,
+      "drafts": 0,
+      "historyDrafts": 0,
+      "detail": "12 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+    }
+  ],
+  "sources": [
+    {
+      "id": "freelancer_rss",
+      "name": "Freelancer.com public RSS",
+      "seen": 387,
+      "rawItems": 551,
+      "duplicatesWithinSource": 164,
+      "eligible": 5,
+      "drafts": 5,
+      "refused": 382,
+      "refusedByCode": {
+        "fit_reject": 235,
+        "below_floor": 0,
+        "too_old": 139,
+        "closed": 0,
+        "duplicate": 7,
+        "cap": 1,
+        "other": 0
+      },
+      "dedupeReasons": {
+        "content_hash_already_seen": 3,
+        "title_already_seen": 3,
+        "url_already_seen": 1
+      },
+      "errors": []
+    },
+    {
+      "id": "hn_who_is_hiring",
+      "name": "Hacker News Who is hiring",
+      "seen": 230,
+      "rawItems": 230,
+      "duplicatesWithinSource": 0,
+      "eligible": 0,
+      "drafts": 0,
+      "refused": 230,
+      "refusedByCode": {
+        "fit_reject": 9,
+        "below_floor": 0,
+        "too_old": 218,
+        "closed": 3,
+        "duplicate": 0,
+        "cap": 0,
+        "other": 0
+      },
+      "dedupeReasons": {},
+      "errors": []
+    },
+    {
+      "id": "remotive",
+      "name": "Remotive API",
+      "seen": 11,
+      "rawItems": 11,
+      "duplicatesWithinSource": 0,
+      "eligible": 0,
+      "drafts": 0,
+      "refused": 11,
+      "refusedByCode": {
+        "fit_reject": 0,
+        "below_floor": 0,
+        "too_old": 11,
+        "closed": 0,
+        "duplicate": 0,
+        "cap": 0,
+        "other": 0
+      },
+      "dedupeReasons": {},
+      "errors": []
+    },
+    {
+      "id": "jobicy",
+      "name": "Jobicy API",
+      "seen": 100,
+      "rawItems": 100,
+      "duplicatesWithinSource": 0,
+      "eligible": 0,
+      "drafts": 0,
+      "refused": 100,
+      "refusedByCode": {
+        "fit_reject": 97,
+        "below_floor": 0,
+        "too_old": 0,
+        "closed": 2,
+        "duplicate": 1,
+        "cap": 0,
+        "other": 0
+      },
+      "dedupeReasons": {
+        "title_already_seen": 1
+      },
+      "errors": []
+    },
+    {
+      "id": "remoteok",
+      "name": "Remote OK API",
+      "seen": 100,
+      "rawItems": 100,
+      "duplicatesWithinSource": 0,
+      "eligible": 0,
+      "drafts": 0,
+      "refused": 100,
+      "refusedByCode": {
+        "fit_reject": 22,
+        "below_floor": 0,
+        "too_old": 75,
+        "closed": 0,
+        "duplicate": 3,
+        "cap": 0,
+        "other": 0
+      },
+      "dedupeReasons": {
+        "title_already_seen": 2,
+        "content_hash_already_seen": 1
+      },
+      "errors": []
+    },
+    {
+      "id": "himalayas",
+      "name": "Himalayas API",
+      "seen": 20,
+      "rawItems": 20,
+      "duplicatesWithinSource": 0,
+      "eligible": 0,
+      "drafts": 0,
+      "refused": 20,
+      "refusedByCode": {
+        "fit_reject": 20,
+        "below_floor": 0,
+        "too_old": 0,
+        "closed": 0,
+        "duplicate": 0,
+        "cap": 0,
+        "other": 0
+      },
+      "dedupeReasons": {},
+      "errors": []
+    },
+    {
+      "id": "workingnomads",
+      "name": "Working Nomads API",
+      "seen": 40,
+      "rawItems": 40,
+      "duplicatesWithinSource": 0,
+      "eligible": 0,
+      "drafts": 0,
+      "refused": 40,
+      "refusedByCode": {
+        "fit_reject": 3,
+        "below_floor": 0,
+        "too_old": 35,
+        "closed": 0,
+        "duplicate": 2,
+        "cap": 0,
+        "other": 0
+      },
+      "dedupeReasons": {
+        "content_hash_already_seen": 1,
+        "title_already_seen": 1
+      },
+      "errors": []
+    },
+    {
+      "id": "weworkremotely",
+      "name": "We Work Remotely RSS",
+      "seen": 99,
+      "rawItems": 100,
+      "duplicatesWithinSource": 1,
+      "eligible": 0,
+      "drafts": 0,
+      "refused": 99,
+      "refusedByCode": {
+        "fit_reject": 15,
+        "below_floor": 0,
+        "too_old": 82,
+        "closed": 0,
+        "duplicate": 2,
+        "cap": 0,
+        "other": 0
+      },
+      "dedupeReasons": {
+        "title_already_seen": 2
+      },
+      "errors": []
+    },
+    {
+      "id": "berlinstartupjobs",
+      "name": "Berlin Startup Jobs RSS",
+      "seen": 12,
+      "rawItems": 12,
+      "duplicatesWithinSource": 0,
+      "eligible": 0,
+      "drafts": 0,
+      "refused": 12,
+      "refusedByCode": {
+        "fit_reject": 1,
+        "below_floor": 0,
+        "too_old": 11,
+        "closed": 0,
+        "duplicate": 0,
+        "cap": 0,
+        "other": 0
+      },
+      "dedupeReasons": {},
+      "errors": []
+    }
+  ]
+}

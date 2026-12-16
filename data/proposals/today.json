@@ -1,6 +1,6 @@
 {
   "schema": "income-engine/proposals-v1",
-  "generatedAt": "2026-12-16T04:54:20.161Z",
+  "generatedAt": "2026-12-16T05:36:51.339Z",
   "state": "draft_you_send",
   "headline": "Draft only. You send it.",
   "note": "No proposal was sent. Open the job link, review the draft, and send it yourself.",
@@ -11,45 +11,184 @@
       "min": 6,
       "max": 12
     },
-    "nextPassAt": "2026-12-16T05:01:48.644Z",
-    "delayMinutes": 7.47,
+    "nextPassAt": "2026-12-16T05:46:00.303Z",
+    "delayMinutes": 9.15,
     "randomized": true
   },
   "digest": {
     "date": "2026-12-16",
-    "generatedAt": "2026-12-16T04:54:20.161Z",
-    "jobsSeen": 994,
-    "freshJobs": 955,
-    "draftsReady": 1,
-    "waitingOnMe": 1,
+    "generatedAt": "2026-12-16T05:36:51.339Z",
+    "jobsSeen": 999,
+    "freshJobs": 28,
+    "draftsReady": 5,
+    "waitingOnMe": 5,
     "bestDraft": {
       "id": "D01",
-      "jobId": "job_736c859c5d5a",
-      "title": "Social Markets $$",
-      "url": "https://freelancer.com/projects/video-editing/social-markets",
+      "jobId": "job_cccace5606f2",
+      "title": "Fix Crawled Not Indexed Pages",
+      "url": "https://freelancer.com/projects/website-audit/fix-crawled-not-indexed-pages",
       "source": "freelancer_rss",
       "sourceName": "Freelancer.com public RSS",
-      "price": "$149 USD",
-      "score": 73,
-      "serviceId": "video",
-      "serviceName": "Video editing pipeline"
+      "price": "$347 USD",
+      "score": 95,
+      "serviceId": "technical_seo",
+      "serviceName": "Technical SEO fix list"
     },
-    "bestDraftReason": "Highest fit score (73/100) for Video editing pipeline at $149 USD, from Freelancer.com public RSS."
+    "bestDraftReason": "Highest fit score (95/100) for Technical SEO fix list at $347 USD, from Freelancer.com public RSS.",
+    "refusals": {
+      "codes": [
+        {
+          "code": "fit_reject",
+          "label": "Fit reject",
+          "count": 402
+        },
+        {
+          "code": "below_floor",
+          "label": "Below floor",
+          "count": 0
+        },
+        {
+          "code": "too_old",
+          "label": "Too old",
+          "count": 571
+        },
+        {
+          "code": "closed",
+          "label": "Closed",
+          "count": 5
+        },
+        {
+          "code": "duplicate",
+          "label": "Duplicate",
+          "count": 15
+        },
+        {
+          "code": "cap",
+          "label": "Cap",
+          "count": 1
+        },
+        {
+          "code": "other",
+          "label": "Other",
+          "count": 0
+        }
+      ],
+      "fitRejectTotal": 402,
+      "topFitSubReasons": [
+        {
+          "reason": "outside our delivery ability: no real service match",
+          "count": 232
+        },
+        {
+          "reason": "low fit score (below 65)",
+          "count": 170
+        },
+        {
+          "reason": "employment role is outside our fixed-scope service model",
+          "count": 138
+        },
+        {
+          "reason": "AWS/Docker infrastructure work is outside our proof list",
+          "count": 23
+        },
+        {
+          "reason": "creative scripted video or motion-graphics work is outside our pipeline",
+          "count": 20
+        }
+      ],
+      "otherFitRejects": 0,
+      "duplicatesWithinSource": 165,
+      "unusableSources": [
+        {
+          "id": "hn_who_is_hiring",
+          "name": "Hacker News Who is hiring",
+          "seen": 230,
+          "eligible": 0,
+          "drafts": 0,
+          "historyDrafts": 0,
+          "detail": "230 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+        },
+        {
+          "id": "remotive",
+          "name": "Remotive API",
+          "seen": 11,
+          "eligible": 0,
+          "drafts": 0,
+          "historyDrafts": 0,
+          "detail": "11 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+        },
+        {
+          "id": "jobicy",
+          "name": "Jobicy API",
+          "seen": 100,
+          "eligible": 0,
+          "drafts": 0,
+          "historyDrafts": 0,
+          "detail": "100 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+        },
+        {
+          "id": "remoteok",
+          "name": "Remote OK API",
+          "seen": 100,
+          "eligible": 0,
+          "drafts": 0,
+          "historyDrafts": 0,
+          "detail": "100 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+        },
+        {
+          "id": "himalayas",
+          "name": "Himalayas API",
+          "seen": 20,
+          "eligible": 0,
+          "drafts": 0,
+          "historyDrafts": 0,
+          "detail": "20 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+        },
+        {
+          "id": "workingnomads",
+          "name": "Working Nomads API",
+          "seen": 40,
+          "eligible": 0,
+          "drafts": 0,
+          "historyDrafts": 0,
+          "detail": "40 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+        },
+        {
+          "id": "weworkremotely",
+          "name": "We Work Remotely RSS",
+          "seen": 99,
+          "eligible": 0,
+          "drafts": 0,
+          "historyDrafts": 0,
+          "detail": "99 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+        },
+        {
+          "id": "berlinstartupjobs",
+          "name": "Berlin Startup Jobs RSS",
+          "seen": 12,
+          "eligible": 0,
+          "drafts": 0,
+          "historyDrafts": 0,
+          "detail": "12 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+        }
+      ]
+    }
   },
   "totals": {
     "sources": 9,
-    "seen": 994,
+    "seen": 999,
     "rawItems": 1164,
-    "duplicatesWithinSource": 170,
-    "newJobs": 955,
-    "ledgerDuplicates": 16,
+    "duplicatesWithinSource": 165,
+    "newJobs": 28,
+    "ledgerDuplicates": 15,
     "staleRefused": 23,
-    "eligible": 1,
-    "drafts": 1,
-    "refused": 977,
-    "networkRequests": 29,
+    "rechecked": 932,
+    "eligible": 5,
+    "drafts": 5,
+    "refused": 994,
+    "networkRequests": 20,
     "freshTarget": 200,
-    "freshTargetMet": true,
+    "freshTargetMet": false,
     "globalDraftCap": 5,
     "draftMaxAgeHours": 36
   },
@@ -69,19 +208,383 @@
     "records": []
   },
   "refusalReasons": {
-    "older_than_36_hours": 539,
-    "outside our delivery ability: no real service match": 236,
-    "low fit score (below 65)": 169,
-    "full-time employment role is outside our fixed-scope service model": 106,
-    "AWS/Docker/Python infrastructure work is outside our proof list": 45,
+    "older_than_36_hours": 548,
+    "outside our delivery ability: no real service match": 232,
+    "low fit score (below 65)": 170,
+    "employment role is outside our fixed-scope service model": 138,
+    "AWS/Docker infrastructure work is outside our proof list": 23,
     "older_than_30_days": 23,
-    "creative scripted video or motion-graphics work is outside our pipeline": 21,
-    "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 16,
-    "off-platform payment, fake reviews or bypass request": 13,
+    "creative scripted video or motion-graphics work is outside our pipeline": 20,
+    "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 14,
+    "title_already_seen": 9,
+    "content_hash_already_seen": 5,
     "job_closed": 5,
     "mail server or infrastructure engineering is outside our service inventory": 2,
+    "off-platform payment, fake reviews or bypass request": 2,
     "bulk email or personal-data scraping is outside our delivery rules": 1,
-    "incomplete job: title, URL or description missing": 1
+    "global_daily_cap_reached": 1,
+    "url_already_seen": 1
+  },
+  "refusals": {
+    "schema": "income-engine/refusals-v1",
+    "generatedAt": "2026-12-16T05:36:51.339Z",
+    "date": "2026-12-16",
+    "codes": [
+      {
+        "code": "fit_reject",
+        "label": "Fit reject",
+        "count": 402
+      },
+      {
+        "code": "below_floor",
+        "label": "Below floor",
+        "count": 0
+      },
+      {
+        "code": "too_old",
+        "label": "Too old",
+        "count": 571
+      },
+      {
+        "code": "closed",
+        "label": "Closed",
+        "count": 5
+      },
+      {
+        "code": "duplicate",
+        "label": "Duplicate",
+        "count": 15
+      },
+      {
+        "code": "cap",
+        "label": "Cap",
+        "count": 1
+      },
+      {
+        "code": "other",
+        "label": "Other",
+        "count": 0
+      }
+    ],
+    "byCode": {
+      "fit_reject": 402,
+      "below_floor": 0,
+      "too_old": 571,
+      "closed": 5,
+      "duplicate": 15,
+      "cap": 1,
+      "other": 0
+    },
+    "fitRejectTotal": 402,
+    "topFitSubReasons": [
+      {
+        "reason": "outside our delivery ability: no real service match",
+        "count": 232
+      },
+      {
+        "reason": "low fit score (below 65)",
+        "count": 170
+      },
+      {
+        "reason": "employment role is outside our fixed-scope service model",
+        "count": 138
+      },
+      {
+        "reason": "AWS/Docker infrastructure work is outside our proof list",
+        "count": 23
+      },
+      {
+        "reason": "creative scripted video or motion-graphics work is outside our pipeline",
+        "count": 20
+      }
+    ],
+    "otherFitRejects": 0,
+    "duplicatesWithinSource": 165,
+    "totals": {
+      "seen": 999,
+      "eligible": 5,
+      "drafts": 5,
+      "refused": 994
+    },
+    "unusableSources": [
+      {
+        "id": "hn_who_is_hiring",
+        "name": "Hacker News Who is hiring",
+        "seen": 230,
+        "eligible": 0,
+        "drafts": 0,
+        "historyDrafts": 0,
+        "detail": "230 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+      },
+      {
+        "id": "remotive",
+        "name": "Remotive API",
+        "seen": 11,
+        "eligible": 0,
+        "drafts": 0,
+        "historyDrafts": 0,
+        "detail": "11 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+      },
+      {
+        "id": "jobicy",
+        "name": "Jobicy API",
+        "seen": 100,
+        "eligible": 0,
+        "drafts": 0,
+        "historyDrafts": 0,
+        "detail": "100 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+      },
+      {
+        "id": "remoteok",
+        "name": "Remote OK API",
+        "seen": 100,
+        "eligible": 0,
+        "drafts": 0,
+        "historyDrafts": 0,
+        "detail": "100 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+      },
+      {
+        "id": "himalayas",
+        "name": "Himalayas API",
+        "seen": 20,
+        "eligible": 0,
+        "drafts": 0,
+        "historyDrafts": 0,
+        "detail": "20 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+      },
+      {
+        "id": "workingnomads",
+        "name": "Working Nomads API",
+        "seen": 40,
+        "eligible": 0,
+        "drafts": 0,
+        "historyDrafts": 0,
+        "detail": "40 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+      },
+      {
+        "id": "weworkremotely",
+        "name": "We Work Remotely RSS",
+        "seen": 99,
+        "eligible": 0,
+        "drafts": 0,
+        "historyDrafts": 0,
+        "detail": "99 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+      },
+      {
+        "id": "berlinstartupjobs",
+        "name": "Berlin Startup Jobs RSS",
+        "seen": 12,
+        "eligible": 0,
+        "drafts": 0,
+        "historyDrafts": 0,
+        "detail": "12 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+      }
+    ],
+    "sources": [
+      {
+        "id": "freelancer_rss",
+        "name": "Freelancer.com public RSS",
+        "seen": 387,
+        "rawItems": 551,
+        "duplicatesWithinSource": 164,
+        "eligible": 5,
+        "drafts": 5,
+        "refused": 382,
+        "refusedByCode": {
+          "fit_reject": 235,
+          "below_floor": 0,
+          "too_old": 139,
+          "closed": 0,
+          "duplicate": 7,
+          "cap": 1,
+          "other": 0
+        },
+        "dedupeReasons": {
+          "content_hash_already_seen": 3,
+          "title_already_seen": 3,
+          "url_already_seen": 1
+        },
+        "errors": []
+      },
+      {
+        "id": "hn_who_is_hiring",
+        "name": "Hacker News Who is hiring",
+        "seen": 230,
+        "rawItems": 230,
+        "duplicatesWithinSource": 0,
+        "eligible": 0,
+        "drafts": 0,
+        "refused": 230,
+        "refusedByCode": {
+          "fit_reject": 9,
+          "below_floor": 0,
+          "too_old": 218,
+          "closed": 3,
+          "duplicate": 0,
+          "cap": 0,
+          "other": 0
+        },
+        "dedupeReasons": {},
+        "errors": []
+      },
+      {
+        "id": "remotive",
+        "name": "Remotive API",
+        "seen": 11,
+        "rawItems": 11,
+        "duplicatesWithinSource": 0,
+        "eligible": 0,
+        "drafts": 0,
+        "refused": 11,
+        "refusedByCode": {
+          "fit_reject": 0,
+          "below_floor": 0,
+          "too_old": 11,
+          "closed": 0,
+          "duplicate": 0,
+          "cap": 0,
+          "other": 0
+        },
+        "dedupeReasons": {},
+        "errors": []
+      },
+      {
+        "id": "jobicy",
+        "name": "Jobicy API",
+        "seen": 100,
+        "rawItems": 100,
+        "duplicatesWithinSource": 0,
+        "eligible": 0,
+        "drafts": 0,
+        "refused": 100,
+        "refusedByCode": {
+          "fit_reject": 97,
+          "below_floor": 0,
+          "too_old": 0,
+          "closed": 2,
+          "duplicate": 1,
+          "cap": 0,
+          "other": 0
+        },
+        "dedupeReasons": {
+          "title_already_seen": 1
+        },
+        "errors": []
+      },
+      {
+        "id": "remoteok",
+        "name": "Remote OK API",
+        "seen": 100,
+        "rawItems": 100,
+        "duplicatesWithinSource": 0,
+        "eligible": 0,
+        "drafts": 0,
+        "refused": 100,
+        "refusedByCode": {
+          "fit_reject": 22,
+          "below_floor": 0,
+          "too_old": 75,
+          "closed": 0,
+          "duplicate": 3,
+          "cap": 0,
+          "other": 0
+        },
+        "dedupeReasons": {
+          "title_already_seen": 2,
+          "content_hash_already_seen": 1
+        },
+        "errors": []
+      },
+      {
+        "id": "himalayas",
+        "name": "Himalayas API",
+        "seen": 20,
+        "rawItems": 20,
+        "duplicatesWithinSource": 0,
+        "eligible": 0,
+        "drafts": 0,
+        "refused": 20,
+        "refusedByCode": {
+          "fit_reject": 20,
+          "below_floor": 0,
+          "too_old": 0,
+          "closed": 0,
+          "duplicate": 0,
+          "cap": 0,
+          "other": 0
+        },
+        "dedupeReasons": {},
+        "errors": []
+      },
+      {
+        "id": "workingnomads",
+        "name": "Working Nomads API",
+        "seen": 40,
+        "rawItems": 40,
+        "duplicatesWithinSource": 0,
+        "eligible": 0,
+        "drafts": 0,
+        "refused": 40,
+        "refusedByCode": {
+          "fit_reject": 3,
+          "below_floor": 0,
+          "too_old": 35,
+          "closed": 0,
+          "duplicate": 2,
+          "cap": 0,
+          "other": 0
+        },
+        "dedupeReasons": {
+          "content_hash_already_seen": 1,
+          "title_already_seen": 1
+        },
+        "errors": []
+      },
+      {
+        "id": "weworkremotely",
+        "name": "We Work Remotely RSS",
+        "seen": 99,
+        "rawItems": 100,
+        "duplicatesWithinSource": 1,
+        "eligible": 0,
+        "drafts": 0,
+        "refused": 99,
+        "refusedByCode": {
+          "fit_reject": 15,
+          "below_floor": 0,
+          "too_old": 82,
+          "closed": 0,
+          "duplicate": 2,
+          "cap": 0,
+          "other": 0
+        },
+        "dedupeReasons": {
+          "title_already_seen": 2
+        },
+        "errors": []
+      },
+      {
+        "id": "berlinstartupjobs",
+        "name": "Berlin Startup Jobs RSS",
+        "seen": 12,
+        "rawItems": 12,
+        "duplicatesWithinSource": 0,
+        "eligible": 0,
+        "drafts": 0,
+        "refused": 12,
+        "refusedByCode": {
+          "fit_reject": 1,
+          "below_floor": 0,
+          "too_old": 11,
+          "closed": 0,
+          "duplicate": 0,
+          "cap": 0,
+          "other": 0
+        },
+        "dedupeReasons": {},
+        "errors": []
+      }
+    ]
   },
   "sources": [
     {
@@ -96,36 +599,49 @@
         "cacheTtlMinutes": 30
       },
       "draftCap": {
-        "daily": 2,
-        "weekly": 8
+        "daily": 5,
+        "weekly": 25
       },
-      "seen": 382,
+      "seen": 387,
       "rawItems": 551,
-      "duplicatesWithinSource": 169,
-      "newJobs": 371,
-      "ledgerDuplicates": 8,
+      "duplicatesWithinSource": 164,
+      "newJobs": 28,
+      "ledgerDuplicates": 7,
       "dedupeReasons": {
         "content_hash_already_seen": 3,
         "title_already_seen": 3,
-        "url_already_seen": 2
+        "url_already_seen": 1
       },
       "staleRefused": 3,
-      "eligible": 1,
-      "drafts": 1,
-      "refused": 373,
+      "rechecked": 348,
+      "eligible": 5,
+      "drafts": 5,
+      "refused": 382,
       "refusalReasons": {
-        "outside our delivery ability: no real service match": 137,
-        "older_than_36_hours": 130,
-        "low fit score (below 65)": 98,
-        "creative scripted video or motion-graphics work is outside our pipeline": 21,
-        "AWS/Docker/Python infrastructure work is outside our proof list": 15,
-        "off-platform payment, fake reviews or bypass request": 12,
-        "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 9,
-        "full-time employment role is outside our fixed-scope service model": 3,
+        "outside our delivery ability: no real service match": 143,
+        "older_than_36_hours": 136,
+        "low fit score (below 65)": 92,
+        "creative scripted video or motion-graphics work is outside our pipeline": 20,
+        "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 7,
+        "AWS/Docker infrastructure work is outside our proof list": 3,
+        "content_hash_already_seen": 3,
         "older_than_30_days": 3,
+        "title_already_seen": 3,
+        "employment role is outside our fixed-scope service model": 2,
         "bulk email or personal-data scraping is outside our delivery rules": 1,
-        "incomplete job: title, URL or description missing": 1,
-        "mail server or infrastructure engineering is outside our service inventory": 1
+        "global_daily_cap_reached": 1,
+        "mail server or infrastructure engineering is outside our service inventory": 1,
+        "off-platform payment, fake reviews or bypass request": 1,
+        "url_already_seen": 1
+      },
+      "refusedByCode": {
+        "fit_reject": 235,
+        "below_floor": 0,
+        "too_old": 139,
+        "closed": 0,
+        "duplicate": 7,
+        "cap": 1,
+        "other": 0
       },
       "networkRequests": 20,
       "downloaded": 20,
@@ -150,24 +666,34 @@
       "seen": 230,
       "rawItems": 230,
       "duplicatesWithinSource": 0,
-      "newJobs": 230,
+      "newJobs": 0,
       "ledgerDuplicates": 0,
       "dedupeReasons": {},
       "staleRefused": 0,
+      "rechecked": 230,
       "eligible": 0,
       "drafts": 0,
       "refused": 230,
       "refusalReasons": {
-        "older_than_36_hours": 217,
-        "full-time employment role is outside our fixed-scope service model": 9,
-        "low fit score (below 65)": 5,
+        "older_than_36_hours": 218,
+        "employment role is outside our fixed-scope service model": 8,
         "outside our delivery ability: no real service match": 5,
-        "AWS/Docker/Python infrastructure work is outside our proof list": 4,
-        "job_closed": 3
+        "low fit score (below 65)": 4,
+        "job_closed": 3,
+        "AWS/Docker infrastructure work is outside our proof list": 2
       },
-      "networkRequests": 2,
-      "downloaded": 2,
-      "cached": 0,
+      "refusedByCode": {
+        "fit_reject": 9,
+        "below_floor": 0,
+        "too_old": 218,
+        "closed": 3,
+        "duplicate": 0,
+        "cap": 0,
+        "other": 0
+      },
+      "networkRequests": 0,
+      "downloaded": 0,
+      "cached": 2,
       "errors": []
     },
     {
@@ -188,19 +714,29 @@
       "seen": 11,
       "rawItems": 11,
       "duplicatesWithinSource": 0,
-      "newJobs": 11,
+      "newJobs": 0,
       "ledgerDuplicates": 0,
       "dedupeReasons": {},
       "staleRefused": 0,
+      "rechecked": 11,
       "eligible": 0,
       "drafts": 0,
       "refused": 11,
       "refusalReasons": {
         "older_than_36_hours": 11
       },
-      "networkRequests": 1,
-      "downloaded": 1,
-      "cached": 0,
+      "refusedByCode": {
+        "fit_reject": 0,
+        "below_floor": 0,
+        "too_old": 11,
+        "closed": 0,
+        "duplicate": 0,
+        "cap": 0,
+        "other": 0
+      },
+      "networkRequests": 0,
+      "downloaded": 0,
+      "cached": 1,
       "errors": []
     },
     {
@@ -221,27 +757,38 @@
       "seen": 100,
       "rawItems": 100,
       "duplicatesWithinSource": 0,
-      "newJobs": 99,
+      "newJobs": 0,
       "ledgerDuplicates": 1,
       "dedupeReasons": {
         "title_already_seen": 1
       },
       "staleRefused": 0,
+      "rechecked": 99,
       "eligible": 0,
       "drafts": 0,
-      "refused": 99,
+      "refused": 100,
       "refusalReasons": {
-        "full-time employment role is outside our fixed-scope service model": 88,
-        "outside our delivery ability: no real service match": 64,
-        "low fit score (below 65)": 33,
-        "AWS/Docker/Python infrastructure work is outside our proof list": 18,
+        "employment role is outside our fixed-scope service model": 93,
+        "outside our delivery ability: no real service match": 62,
+        "low fit score (below 65)": 35,
+        "AWS/Docker infrastructure work is outside our proof list": 11,
         "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 3,
         "job_closed": 2,
-        "mail server or infrastructure engineering is outside our service inventory": 1
+        "mail server or infrastructure engineering is outside our service inventory": 1,
+        "title_already_seen": 1
       },
-      "networkRequests": 1,
-      "downloaded": 1,
-      "cached": 0,
+      "refusedByCode": {
+        "fit_reject": 97,
+        "below_floor": 0,
+        "too_old": 0,
+        "closed": 2,
+        "duplicate": 1,
+        "cap": 0,
+        "other": 0
+      },
+      "networkRequests": 0,
+      "downloaded": 0,
+      "cached": 1,
       "errors": []
     },
     {
@@ -262,26 +809,38 @@
       "seen": 100,
       "rawItems": 100,
       "duplicatesWithinSource": 0,
-      "newJobs": 97,
+      "newJobs": 0,
       "ledgerDuplicates": 3,
       "dedupeReasons": {
         "title_already_seen": 2,
         "content_hash_already_seen": 1
       },
       "staleRefused": 0,
+      "rechecked": 97,
       "eligible": 0,
       "drafts": 0,
-      "refused": 97,
+      "refused": 100,
       "refusalReasons": {
-        "older_than_36_hours": 74,
-        "low fit score (below 65)": 14,
-        "outside our delivery ability: no real service match": 9,
-        "AWS/Docker/Python infrastructure work is outside our proof list": 3,
-        "full-time employment role is outside our fixed-scope service model": 1
+        "older_than_36_hours": 75,
+        "low fit score (below 65)": 15,
+        "employment role is outside our fixed-scope service model": 10,
+        "outside our delivery ability: no real service match": 7,
+        "AWS/Docker infrastructure work is outside our proof list": 3,
+        "title_already_seen": 2,
+        "content_hash_already_seen": 1
       },
-      "networkRequests": 1,
-      "downloaded": 1,
-      "cached": 0,
+      "refusedByCode": {
+        "fit_reject": 22,
+        "below_floor": 0,
+        "too_old": 75,
+        "closed": 0,
+        "duplicate": 3,
+        "cap": 0,
+        "other": 0
+      },
+      "networkRequests": 0,
+      "downloaded": 0,
+      "cached": 1,
       "errors": []
     },
     {
@@ -302,22 +861,31 @@
       "seen": 20,
       "rawItems": 20,
       "duplicatesWithinSource": 0,
-      "newJobs": 20,
+      "newJobs": 0,
       "ledgerDuplicates": 0,
       "dedupeReasons": {},
       "staleRefused": 0,
+      "rechecked": 20,
       "eligible": 0,
       "drafts": 0,
       "refused": 20,
       "refusalReasons": {
-        "outside our delivery ability: no real service match": 13,
-        "low fit score (below 65)": 7,
-        "AWS/Docker/Python infrastructure work is outside our proof list": 1,
-        "full-time employment role is outside our fixed-scope service model": 1
+        "employment role is outside our fixed-scope service model": 15,
+        "low fit score (below 65)": 10,
+        "outside our delivery ability: no real service match": 10
       },
-      "networkRequests": 1,
-      "downloaded": 1,
-      "cached": 0,
+      "refusedByCode": {
+        "fit_reject": 20,
+        "below_floor": 0,
+        "too_old": 0,
+        "closed": 0,
+        "duplicate": 0,
+        "cap": 0,
+        "other": 0
+      },
+      "networkRequests": 0,
+      "downloaded": 0,
+      "cached": 1,
       "errors": []
     },
     {
@@ -338,26 +906,38 @@
       "seen": 40,
       "rawItems": 40,
       "duplicatesWithinSource": 0,
-      "newJobs": 38,
+      "newJobs": 0,
       "ledgerDuplicates": 2,
       "dedupeReasons": {
         "content_hash_already_seen": 1,
         "title_already_seen": 1
       },
       "staleRefused": 0,
+      "rechecked": 38,
       "eligible": 0,
       "drafts": 0,
-      "refused": 38,
+      "refused": 40,
       "refusalReasons": {
         "older_than_36_hours": 35,
-        "AWS/Docker/Python infrastructure work is outside our proof list": 3,
+        "AWS/Docker infrastructure work is outside our proof list": 3,
         "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 3,
-        "outside our delivery ability: no real service match": 3,
-        "full-time employment role is outside our fixed-scope service model": 2
+        "low fit score (below 65)": 3,
+        "employment role is outside our fixed-scope service model": 2,
+        "content_hash_already_seen": 1,
+        "title_already_seen": 1
       },
-      "networkRequests": 1,
-      "downloaded": 1,
-      "cached": 0,
+      "refusedByCode": {
+        "fit_reject": 3,
+        "below_floor": 0,
+        "too_old": 35,
+        "closed": 0,
+        "duplicate": 2,
+        "cap": 0,
+        "other": 0
+      },
+      "networkRequests": 0,
+      "downloaded": 0,
+      "cached": 1,
       "errors": []
     },
     {
@@ -378,28 +958,39 @@
       "seen": 99,
       "rawItems": 100,
       "duplicatesWithinSource": 1,
-      "newJobs": 79,
+      "newJobs": 0,
       "ledgerDuplicates": 2,
       "dedupeReasons": {
         "title_already_seen": 2
       },
       "staleRefused": 18,
+      "rechecked": 79,
       "eligible": 0,
       "drafts": 0,
-      "refused": 97,
+      "refused": 99,
       "refusalReasons": {
-        "older_than_36_hours": 63,
+        "older_than_36_hours": 64,
         "older_than_30_days": 18,
-        "low fit score (below 65)": 12,
+        "low fit score (below 65)": 11,
+        "employment role is outside our fixed-scope service model": 8,
         "outside our delivery ability: no real service match": 4,
-        "full-time employment role is outside our fixed-scope service model": 2,
-        "AWS/Docker/Python infrastructure work is outside our proof list": 1,
+        "title_already_seen": 2,
+        "AWS/Docker infrastructure work is outside our proof list": 1,
         "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 1,
         "off-platform payment, fake reviews or bypass request": 1
       },
-      "networkRequests": 1,
-      "downloaded": 1,
-      "cached": 0,
+      "refusedByCode": {
+        "fit_reject": 15,
+        "below_floor": 0,
+        "too_old": 82,
+        "closed": 0,
+        "duplicate": 2,
+        "cap": 0,
+        "other": 0
+      },
+      "networkRequests": 0,
+      "downloaded": 0,
+      "cached": 1,
       "errors": []
     },
     {
@@ -420,10 +1011,11 @@
       "seen": 12,
       "rawItems": 12,
       "duplicatesWithinSource": 0,
-      "newJobs": 10,
+      "newJobs": 0,
       "ledgerDuplicates": 0,
       "dedupeReasons": {},
       "staleRefused": 2,
+      "rechecked": 10,
       "eligible": 0,
       "drafts": 0,
       "refused": 12,
@@ -432,13 +1024,138 @@
         "older_than_30_days": 2,
         "outside our delivery ability: no real service match": 1
       },
-      "networkRequests": 1,
-      "downloaded": 1,
-      "cached": 0,
+      "refusedByCode": {
+        "fit_reject": 1,
+        "below_floor": 0,
+        "too_old": 11,
+        "closed": 0,
+        "duplicate": 0,
+        "cap": 0,
+        "other": 0
+      },
+      "networkRequests": 0,
+      "downloaded": 0,
+      "cached": 1,
       "errors": []
     }
   ],
   "drafts": [
+    {
+      "jobId": "job_cccace5606f2",
+      "source": "freelancer_rss",
+      "sourceName": "Freelancer.com public RSS",
+      "sourceHomepage": "https://www.freelancer.com/",
+      "title": "Fix Crawled Not Indexed Pages",
+      "company": null,
+      "url": "https://freelancer.com/projects/website-audit/fix-crawled-not-indexed-pages",
+      "publishedAt": "2026-12-15T14:11:05.000Z",
+      "score": 95,
+      "serviceId": "technical_seo",
+      "serviceName": "Technical SEO fix list",
+      "price": "$347 USD",
+      "amountEur": 347,
+      "delivery": "3 days",
+      "wordCount": 129,
+      "proposal": "You wrote: \"I need to resolve “Crawled - Not Indexed” issues across two to five websites following a redesign or platform change\". I would check the public crawl path first: robots.txt, sitemap, canonical tags, meta robots and internal links for the affected URLs. If you can share the Google Search Console export, I would compare it with what search engines report. You get a short technical SEO fix list in priority order, the evidence for each finding, and a re-check note for every fix.\n\nMy public audit report shows the same evidence-first format: https://pomf2.lain.la/f/rl8fr74l.pdf\n\nFixed price: $347 USD, delivery in 3 days. I do not promise rankings or an indexing timeline.\n\nCan you send the affected URLs and the Search Console export for the pages that are not indexed?",
+      "quote": "I need to resolve “Crawled - Not Indexed” issues across two to five websites following a redesign or platform change",
+      "attribution": "Project from Freelancer.com public RSS. Source: Freelancer.com.",
+      "termsNote": "Official public project RSS feeds (rss.xml and per-skill job_*.xml). No login, no page scraping, no bid automation. Human sends every draft on Freelancer.com.",
+      "channel": "freelancer_rss_public_apply_draft",
+      "state": "draft_you_send",
+      "stateLabel": "DRAFT — you send it",
+      "gateReason": "public_feed_draft_only_human_applies",
+      "liveSendAllowed": false,
+      "requiresHuman": true,
+      "rank": 1,
+      "id": "D01"
+    },
+    {
+      "jobId": "job_94bc71357d34",
+      "source": "freelancer_rss",
+      "sourceName": "Freelancer.com public RSS",
+      "sourceHomepage": "https://www.freelancer.com/",
+      "title": "FlowPilot AI - SaaS Booking & Business Automation Platform",
+      "company": null,
+      "url": "https://freelancer.com/projects/api/flowpilot-saas-booking-business",
+      "publishedAt": "2026-12-16T00:40:38.000Z",
+      "score": 82,
+      "serviceId": "sheets_apps_script",
+      "serviceName": "Spreadsheet / Apps Script repair",
+      "price": "$149 USD",
+      "amountEur": 149,
+      "delivery": "3 days",
+      "wordCount": 142,
+      "proposal": "You wrote: \"I need an experienced developer to debug and fix my existing FlowPilot AI platform, built with Google Apps Script, JavaScript, HTML, Google Sheets\". I would inspect the existing Apps Script project and sheet on a test copy, reproduce the failing booking or notification step, and find the backend error before changing anything. Then I would patch the function and trigger, test one booking end to end, review the related code, and send short handover notes.\n\nI work on Sheets and Apps Script this way: check installable triggers, run the failing function by hand, read the log and write down what broke. I do not change your Google account settings or Firebase login rules.\n\nFixed price: $149 USD, delivery in 3 days, including tests and handover notes.\n\nWhich step fails now: the script trigger, the dashboard write, or the customer notification?",
+      "quote": "I need an experienced developer to debug and fix my existing FlowPilot AI platform, built with Google Apps Script, JavaScript, HTML, Google Sheets",
+      "attribution": "Project from Freelancer.com public RSS. Source: Freelancer.com.",
+      "termsNote": "Official public project RSS feeds (rss.xml and per-skill job_*.xml). No login, no page scraping, no bid automation. Human sends every draft on Freelancer.com.",
+      "channel": "freelancer_rss_public_apply_draft",
+      "state": "draft_you_send",
+      "stateLabel": "DRAFT — you send it",
+      "gateReason": "public_feed_draft_only_human_applies",
+      "liveSendAllowed": false,
+      "requiresHuman": true,
+      "rank": 2,
+      "id": "D02"
+    },
+    {
+      "jobId": "job_b6bf3ec5a3c9",
+      "source": "freelancer_rss",
+      "sourceName": "Freelancer.com public RSS",
+      "sourceHomepage": "https://www.freelancer.com/",
+      "title": "Launch Sign-Up Landing Page",
+      "company": null,
+      "url": "https://freelancer.com/projects/web-design/launch-sign-landing-page",
+      "publishedAt": "2026-12-14T19:30:32.000Z",
+      "score": 80,
+      "serviceId": "static_site",
+      "serviceName": "GitHub Pages static site",
+      "price": "€349 EUR",
+      "amountEur": 349,
+      "delivery": "4 days",
+      "wordCount": 106,
+      "proposal": "You wrote: \"I need a website or landing page for something coming soon, designed to collect contact details and sign-ups ahead of the launch\". I would build a one-page static landing page in clean HTML/CSS: headline, short explanation, sign-up form that posts to the endpoint you choose, mobile layout, and a short deploy guide. This site is built and deployed the same way: https://codered-dot.github.io/income-engine/\n\nFixed price: €349 EUR, delivery in 4 days. I do not build a login system or store data myself; the form goes to your form endpoint or email service.\n\nCan you send the sign-up destination and confirm who controls the domain DNS?",
+      "quote": "I need a website or landing page for something coming soon, designed to collect contact details and sign-ups ahead of the launch",
+      "attribution": "Project from Freelancer.com public RSS. Source: Freelancer.com.",
+      "termsNote": "Official public project RSS feeds (rss.xml and per-skill job_*.xml). No login, no page scraping, no bid automation. Human sends every draft on Freelancer.com.",
+      "channel": "freelancer_rss_public_apply_draft",
+      "state": "draft_you_send",
+      "stateLabel": "DRAFT — you send it",
+      "gateReason": "public_feed_draft_only_human_applies",
+      "liveSendAllowed": false,
+      "requiresHuman": true,
+      "rank": 3,
+      "id": "D03"
+    },
+    {
+      "jobId": "job_4528e8b59f72",
+      "source": "freelancer_rss",
+      "sourceName": "Freelancer.com public RSS",
+      "sourceHomepage": "https://www.freelancer.com/",
+      "title": "AI Training Work Landing Page",
+      "company": null,
+      "url": "https://freelancer.com/projects/content-writing/training-work-landing-page",
+      "publishedAt": "2026-12-15T16:03:43.000Z",
+      "score": 76,
+      "serviceId": "landing_page_copy",
+      "serviceName": "Landing-page copy EN/DE",
+      "price": "$149 USD",
+      "amountEur": 149,
+      "delivery": "2 days",
+      "wordCount": 106,
+      "proposal": "You wrote: \"I need a clear, persuasive landing page focused exclusively on our AI training work opportunity\". I would write one landing page in clear English or German: one main promise, three benefit blocks, proof points from your facts, a short FAQ and one call to action. You get Markdown copy plus a simple section outline for your builder. I do not invent earnings, statistics or testimonials.\n\nMy bilingual site copy and walkthroughs are public: https://codered-dot.github.io/income-engine/\n\nFixed price: $149 USD, delivery in 2 days, one revision included.\n\nCan you send the audience, the exact action you want, and three facts I may use on the page?",
+      "quote": "I need a clear, persuasive landing page focused exclusively on our AI training work opportunity",
+      "attribution": "Project from Freelancer.com public RSS. Source: Freelancer.com.",
+      "termsNote": "Official public project RSS feeds (rss.xml and per-skill job_*.xml). No login, no page scraping, no bid automation. Human sends every draft on Freelancer.com.",
+      "channel": "freelancer_rss_public_apply_draft",
+      "state": "draft_you_send",
+      "stateLabel": "DRAFT — you send it",
+      "gateReason": "public_feed_draft_only_human_applies",
+      "liveSendAllowed": false,
+      "requiresHuman": true,
+      "rank": 4,
+      "id": "D04"
+    },
     {
       "jobId": "job_736c859c5d5a",
       "source": "freelancer_rss",
@@ -465,8 +1182,8 @@
       "gateReason": "public_feed_draft_only_human_applies",
       "liveSendAllowed": false,
       "requiresHuman": true,
-      "rank": 1,
-      "id": "D01"
+      "rank": 5,
+      "id": "D05"
     }
   ]
 }
