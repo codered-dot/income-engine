@@ -1,5 +1,37 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T12:12:51.248Z",
-  "posts": []
+  "updatedAt": "2026-12-16T12:31:40.577Z",
+  "posts": [
+    {
+      "slug": "2026-12-16-ai-crawlers-40-sites",
+      "venue": "dev.to",
+      "account": "codered-engine",
+      "title": "What ChatGPT, Gemini and Perplexity crawlers are allowed to read on 40 real sites",
+      "url": "https://dev.to/codered-engine/what-chatgpt-gemini-and-perplexity-crawlers-are-allowed-to-read-on-40-real-sites-2g6d",
+      "devtoId": 5283023,
+      "publishedAt": "2026-12-16T12:31:39Z",
+      "dataSources": [
+        "traffic/studies/2026-12-16-ai-crawlers/run.json",
+        "traffic/studies/2026-12-16-ai-crawlers/sites.json",
+        "scripts/study-ai-crawlers.mjs",
+        "scripts/check.mjs"
+      ]
+    },
+    {
+      "slug": "2026-12-16-llms-robots-exact-lines",
+      "venue": "dev.to",
+      "account": "codered-engine",
+      "title": "llms.txt and robots.txt that survive AI crawlers: the exact lines",
+      "url": "https://dev.to/codered-engine/llmstxt-and-robotstxt-that-survive-ai-crawlers-the-exact-lines-jpk",
+      "devtoId": 5283024,
+      "publishedAt": "2026-12-16T12:31:40Z",
+      "dataSources": [
+        "migrate/proof/llms-robots/run.json",
+        "migrate/proof/llms-robots/robots.txt",
+        "migrate/proof/llms-robots/llms.txt",
+        "traffic/studies/2026-12-16-ai-crawlers/run.json",
+        "scripts/study-ai-crawlers.mjs"
+      ]
+    }
+  ]
 }
