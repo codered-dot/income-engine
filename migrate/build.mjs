@@ -10,6 +10,8 @@ import { writeStartSite } from "./lib/start.mjs";
 import { buildToolPages } from "./lib/tool-pages.mjs";
 import { writeInbox } from "./lib/inbox.mjs";
 import { injectHitBeacons } from "./lib/hit-beacon.mjs";
+import { applyConversion } from "./lib/conversion.mjs";
+import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "./lib/indexnow.mjs";
 
 await import("./build-base.mjs");
 
@@ -47,8 +49,8 @@ console.log(`start pages: en sitemap ${start.en ? "added" : "present"}, de sitem
 
 // The root sitemap must also list the German entry page and the hire section.
 const today = new Date().toISOString().slice(0, 10);
-async function addRootSitemap(sitePath) {
-  const file = join(ROOT, "public/sitemap.xml");
+async function addSitemapUrl(rel, sitePath) {
+  const file = join(ROOT, "public", rel);
   let xml = await readFile(file, "utf8");
   if (xml.includes(`<loc>${ORIGIN}${sitePath}</loc>`)) return false;
   if (!xml.includes("</urlset>")) return false;
@@ -57,14 +59,23 @@ async function addRootSitemap(sitePath) {
   await writeFile(file, xml);
   return true;
 }
+async function addRootSitemap(sitePath) {
+  return addSitemapUrl("sitemap.xml", sitePath);
+}
 const sitemapAdded = {
   "/start/de/": await addRootSitemap("/start/de/"),
   "/hire/": await addRootSitemap("/hire/"),
   "/proof/llms-robots/": await addRootSitemap("/proof/llms-robots/"),
+  "/tools/stats/": await addRootSitemap("/tools/stats/"),
 };
-console.log(`root sitemap: /start/de/ ${sitemapAdded["/start/de/"] ? "added" : "present"}, /hire/ ${sitemapAdded["/hire/"] ? "added" : "present"}, /proof/llms-robots/ ${sitemapAdded["/proof/llms-robots/"] ? "added" : "present"}`);
+const statsInToolsSitemap = await addSitemapUrl("tools/sitemap.xml", "/tools/stats/");
+console.log(`root sitemap: /start/de/ ${sitemapAdded["/start/de/"] ? "added" : "present"}, /hire/ ${sitemapAdded["/hire/"] ? "added" : "present"}, /proof/llms-robots/ ${sitemapAdded["/proof/llms-robots/"] ? "added" : "present"}, /tools/stats/ ${sitemapAdded["/tools/stats/"] ? "added" : "present"}${statsInToolsSitemap ? " + added to tools sitemap" : " + present in tools sitemap"}`);
 
 await buildToolPages();
+await applyConversion({ outDir: join(ROOT, "public"), origin: ORIGIN });
+console.log("conversion: /hire/ and /tools/ next step, hourly offer and JSON-LD written");
+await writeFile(join(ROOT, "public", INDEXNOW_KEY_FILE), INDEXNOW_KEY + "\n");
+console.log(`indexnow key file: /${INDEXNOW_KEY_FILE}`);
 
 const inbox = await writeInbox({ root: ROOT, outDir: join(ROOT, "public"), origin: ORIGIN });
 console.log(`inbox page: /inbox/ (${inbox.drafts} drafts)`);
