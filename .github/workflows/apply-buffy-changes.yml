@@ -23,6 +23,9 @@ jobs:
         with:
           node-version: "22"
 
+      - name: install dependencies
+        run: npm install --no-audit --no-fund
+
       - name: download and verify the change archive
         run: |
           set -euo pipefail
