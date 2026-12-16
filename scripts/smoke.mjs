@@ -55,7 +55,10 @@ const PAGE = [
   ["/inbox/", "Copy proposal"],
   ["/inbox/", "Waiting on me"],
   ["/inbox/", "Best draft:"],
+  ["/inbox/", "Refusals by code"],
+  ["/inbox/", "Top five fit-reject sub-reasons"],
   ["/data/proposals/today.json", "\"drafts\""],
+  ["/data/proposals/refusals.json", "income-engine/refusals-v1"],
 ];
 
 const STUBS = [

@@ -23,6 +23,10 @@ describe("the proposal inbox", () => {
     assert.ok(html.includes("Waiting on me"), "digest shows how many drafts wait on the person");
     assert.ok(html.includes("Best draft:"), "digest names the single best draft");
     assert.ok(html.includes("Highest fit score"), "digest gives the reason the best draft was picked");
+    assert.ok(html.includes("Refusals by code"), "digest has the refusal breakdown table");
+    assert.ok(html.includes("Top five fit-reject sub-reasons"), "digest shows top five fit-reject sub-reasons");
+    assert.ok(html.includes("Sources with nothing usable"), "digest names sources with no usable drafts");
+    assert.ok(html.includes("data/proposals/refusals.json"), "inbox links the refusal JSON");
     assert.ok(html.indexOf("Daily digest") < html.indexOf("class=\"summary\""), "digest is above the rest of the page");
     assert.doesNotMatch(html, /method="post"/i);
     assert.doesNotMatch(html, /send proposal/i);
@@ -37,6 +41,13 @@ describe("the proposal inbox", () => {
     assert.ok(data.digest, "committed JSON carries the digest");
     assert.ok(data.digest.date && data.digest.jobsSeen != null && data.digest.draftsReady != null && data.digest.waitingOnMe != null);
     assert.ok(data.digest.bestDraft && data.digest.bestDraftReason);
+    assert.ok(data.refusals && Array.isArray(data.refusals.codes), "committed JSON carries the refusal breakdown");
+    assert.deepEqual(data.refusals.codes.map((row) => row.code), ["fit_reject", "below_floor", "too_old", "closed", "duplicate", "cap", "other"]);
+    assert.ok(data.digest.refusals && Array.isArray(data.digest.refusals.topFitSubReasons));
+    const refusalFile = JSON.parse(await readFile(join(PUB, "data/proposals/refusals.json"), "utf8"));
+    assert.equal(refusalFile.schema, "income-engine/refusals-v1");
+    assert.ok(refusalFile.topFitSubReasons.length <= 5);
+    assert.ok(refusalFile.sources.every((s) => s.refusedByCode && s.seen != null && s.eligible != null && s.drafts != null));
     assert.ok(data.outcomes, "committed JSON carries an outcome summary");
     assert.ok(data.outcomes.sent != null && data.outcomes.won != null && data.outcomes.lost != null && data.outcomes.winRate != null && data.outcomes.averagePrice != null);
     assert.ok(data.drafts.length >= 1);
