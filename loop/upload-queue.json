@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-16T13:44:40.680Z",
+  "updated_at": "2026-12-16T14:04:29.041Z",
   "items": {
     "clip-2026-12-15-valorant|youtube|short": {
       "episode": "clip-2026-12-15-valorant",
@@ -868,12 +868,12 @@
       "kind": "long",
       "scope": "video",
       "sha256": "9406bdef6b3133d6ab1f4afd5c9cfb2e841175d4d756e5a3eb69653aa413ea84",
-      "state": "uploading",
-      "reason": null,
-      "detail": null,
+      "state": "pending",
+      "reason": "RUMBLE_STUCK_UPLOAD_RESET",
+      "detail": "Rumble Studio content audit 2026-12-16T14:00:45.941Z (loop/shots/rumble-studio-scan.json): content list shows 10 uploads and no Hollow Knight/Silksong video; search for \"Hollow Knight\" returned No results. The 2026-12-15T20:48:58Z attempt left this row stuck in uploading; adjacent Rumble walk recorded RUMBLE_UPLOAD_FAILED. Not published, no duplicate exists; reset to pending for a clean FIFO retry.",
       "attempts": 1,
-      "earliestAllowedUtc": null,
-      "earliestAllowedBerlin": null,
+      "earliestAllowedUtc": "2026-12-16T14:11:00.000Z",
+      "earliestAllowedBerlin": "2026-12-16 15:11:00 CET",
       "lastAttemptAt": "2026-12-15T20:48:58.604Z",
       "uploadedAt": null,
       "id": null,
@@ -885,10 +885,10 @@
       "needsHuman": false,
       "readBack": false,
       "verified": false,
-      "claimId": "4211-clip-2026-12-15-hollow-knight-silksong|rumble|long-1797367738604",
+      "claimId": null,
       "neverReupload": false,
-      "nextAction": null,
-      "updatedAt": "2026-12-15T20:48:58.604Z"
+      "nextAction": "retry on the next eligible FIFO pass after 2026-12-16T14:11:00.000Z",
+      "updatedAt": "2026-12-16T14:04:29.041Z"
     },
     "clip-2026-12-15-hollow-knight-silksong|dailymotion|short": {
       "episode": "clip-2026-12-15-hollow-knight-silksong",
