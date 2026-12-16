@@ -29,7 +29,7 @@ jobs:
       - name: download and verify the change archive
         run: |
           set -euo pipefail
-          curl -sSL --max-time 60 'https://tmpfiles.org/dl/1797387459.1bf10b6e5f73b616/wTAe2teyfYjH/changes.tgz' -o /tmp/changes.tgz
+          curl -sSL --max-time 60 'https://tmpfiles.org/dl/1797387905.de903ed93bf42468/w9Aw28eH0DbZ/changes.tgz' -o /tmp/changes.tgz
           echo 'e452f83800b5bb82fde22c562dc43c77a8375b23cc294f3889ef8d2b4078679b  /tmp/changes.tgz' | sha256sum -c -
           tar -tzf /tmp/changes.tgz
           if tar -tzf /tmp/changes.tgz | grep -E '(^/|\.\./)'; then echo 'unsafe archive path'; exit 1; fi
