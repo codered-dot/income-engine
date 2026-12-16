@@ -69,7 +69,37 @@ function deriveDigest(data) {
   const bestDraftReason = best
     ? `Highest fit score (${best.score == null ? "—" : best.score}/100) for ${best.serviceName || best.serviceId || "service"} at ${moneyText(best)}, from ${best.sourceName || best.source || "source"}.`
     : "No draft passed the quality gate on this run.";
-  return { date, jobsSeen, draftsReady: drafts.length, waitingOnMe, bestDraft: best, bestDraftReason };
+  const refusals = data?.refusals || data?.digest?.refusals || null;
+  return { date, jobsSeen, draftsReady: drafts.length, waitingOnMe, bestDraft: best, bestDraftReason, refusals };
+}
+
+function refusalRowsHtml(refusals, e = escapeHtml) {
+  if (!refusals || !Array.isArray(refusals.codes) || !refusals.codes.length) return "";
+  const codeRows = refusals.codes.map((row) =>
+    `<tr><td>${e(row.label || row.code)} <span class="code-key">${e(row.code)}</span></td><td class="num">${e(row.count)}</td></tr>`
+  ).join("");
+  const top = Array.isArray(refusals.topFitSubReasons) ? refusals.topFitSubReasons : [];
+  const topRows = top.map((row) =>
+    `<li><span>${e(row.reason)}</span> <strong>${e(row.count)}</strong></li>`
+  ).join("");
+  const other = Number(refusals.otherFitRejects || 0);
+  const unusable = Array.isArray(refusals.unusableSources) ? refusals.unusableSources : [];
+  const unusableHtml = unusable.length
+    ? `<ul class="unusable-list">${unusable.map((s) => `<li><strong>${e(s.name || s.id)}</strong>: ${e(s.detail || `${s.seen || 0} seen, 0 drafts`)}</li>`).join("")}</ul>`
+    : `<p class="muted">Every source produced at least one usable draft on this run.</p>`;
+  return `<div class="refusal-block" id="refusals">
+    <h3>Refusals by code</h3>
+    <table class="refusal-table">
+      <thead><tr><th scope="col">Refusal code</th><th scope="col" class="num">Count</th></tr></thead>
+      <tbody>${codeRows}</tbody>
+    </table>
+    <p class="refusal-note">Codes count jobs seen on this run. Raw duplicates removed before counting: ${e(refusals.duplicatesWithinSource ?? 0)}.</p>
+    <h3>Top five fit-reject sub-reasons</h3>
+    ${topRows ? `<ol class="fit-list">${topRows}</ol>` : `<p class="muted">No fit rejects on this run.</p>`}
+    ${other > 0 ? `<p class="refusal-note">Other fit-reject sub-reasons: ${e(other)}.</p>` : ""}
+    <h3>Sources with nothing usable</h3>
+    ${unusableHtml}
+  </div>`;
 }
 
 function digestSectionHtml(digest) {
@@ -87,6 +117,7 @@ function digestSectionHtml(digest) {
   </dl>
   ${bestHtml}
   <p class="reason">${escapeHtml(digest.bestDraftReason)}</p>
+  ${refusalRowsHtml(digest.refusals)}
 </section>`;
 }
 
@@ -130,6 +161,18 @@ export function renderInboxHtml(data, { origin = "https://codered-dot.github.io/
   .digest .best a { color:var(--ink); }
   .digest .label { font-weight:700; }
   .digest .reason { margin:0; color:var(--muted); font-size:.9rem; }
+  .refusal-block { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+  .refusal-block h3 { margin:12px 0 6px; font-size:.92rem; }
+  .refusal-table { border-collapse:collapse; width:100%; max-width:520px; margin:4px 0 6px; font-size:.88rem; }
+  .refusal-table th, .refusal-table td { border-bottom:1px solid #e5ece7; padding:5px 8px; text-align:left; }
+  .refusal-table th { background:#f7faf8; color:var(--muted); font-weight:600; }
+  .refusal-table .num { text-align:right; font-variant-numeric:tabular-nums; font-weight:700; }
+  .code-key { color:var(--muted); font:12px ui-monospace,SFMono-Regular,Menlo,monospace; margin-left:4px; }
+  .refusal-note { margin:4px 0 8px; color:var(--muted); font-size:.8rem; }
+  .fit-list, .unusable-list { margin:4px 0 8px; padding-left:20px; font-size:.86rem; }
+  .fit-list li, .unusable-list li { margin:3px 0; }
+  .fit-list span { margin-right:6px; }
+  .muted { color:var(--muted); font-size:.86rem; }
   .summary { background:#e9f1ec; border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:18px; font-size:.92rem; color:#284235; }
   .summary p { margin:0 0 4px; }
   .summary p:last-child { margin-bottom:0; }
@@ -179,7 +222,7 @@ ${cards}
 </main>
 <footer>
   <div class="wrap">
-    <p>This page has no send button. A proposal reaches a person only when you send it from the job link. Machine-readable file: <a href="../data/proposals/today.json">data/proposals/today.json</a>.</p>
+    <p>This page has no send button. A proposal reaches a person only when you send it from the job link. Machine-readable files: <a href="../data/proposals/today.json">data/proposals/today.json</a> and <a href="../data/proposals/refusals.json">data/proposals/refusals.json</a>.</p>
   </div>
 </footer>
 <script id="proposals-data" type="application/json">${embedded}</script>
@@ -218,8 +261,28 @@ ${cards}
       bestDraft: best,
       bestDraftReason: best
         ? 'Highest fit score (' + (best.score == null ? '—' : best.score) + '/100) for ' + (best.serviceName || best.serviceId || 'service') + ' at ' + money(best) + ', from ' + (best.sourceName || best.source || 'source') + '.'
-        : 'No draft passed the quality gate on this run.'
+        : 'No draft passed the quality gate on this run.',
+      refusals: (data && (data.refusals || (data.digest && data.digest.refusals))) || null
     };
+  }
+  function refusalRowsHtml(refusals) {
+    if (!refusals || !Array.isArray(refusals.codes) || !refusals.codes.length) return '';
+    var codeRows = refusals.codes.map(function (row) {
+      return '<tr><td>' + E(row.label || row.code) + ' <span class="code-key">' + E(row.code) + '</span></td><td class="num">' + E(row.count) + '</td></tr>';
+    }).join('');
+    var top = Array.isArray(refusals.topFitSubReasons) ? refusals.topFitSubReasons : [];
+    var topRows = top.map(function (row) { return '<li><span>' + E(row.reason) + '</span> <strong>' + E(row.count) + '</strong></li>'; }).join('');
+    var other = Number(refusals.otherFitRejects || 0);
+    var unusable = Array.isArray(refusals.unusableSources) ? refusals.unusableSources : [];
+    var unusableHtml = unusable.length
+      ? '<ul class="unusable-list">' + unusable.map(function (s) { return '<li><strong>' + E(s.name || s.id) + '</strong>: ' + E(s.detail || ((s.seen || 0) + ' seen, 0 drafts')) + '</li>'; }).join('') + '</ul>'
+      : '<p class="muted">Every source produced at least one usable draft on this run.</p>';
+    return '<div class="refusal-block" id="refusals"><h3>Refusals by code</h3>' +
+      '<table class="refusal-table"><thead><tr><th scope="col">Refusal code</th><th scope="col" class="num">Count</th></tr></thead><tbody>' + codeRows + '</tbody></table>' +
+      '<p class="refusal-note">Codes count jobs seen on this run. Raw duplicates removed before counting: ' + E(refusals.duplicatesWithinSource == null ? 0 : refusals.duplicatesWithinSource) + '.</p>' +
+      '<h3>Top five fit-reject sub-reasons</h3>' + (topRows ? '<ol class="fit-list">' + topRows + '</ol>' : '<p class="muted">No fit rejects on this run.</p>') +
+      (other > 0 ? '<p class="refusal-note">Other fit-reject sub-reasons: ' + E(other) + '.</p>' : '') +
+      '<h3>Sources with nothing usable</h3>' + unusableHtml + '</div>';
   }
   function digestSectionHtml(d) {
     var best = d.bestDraft;
@@ -228,7 +291,7 @@ ${cards}
       : '';
     return '<section class="digest" id="digest" aria-label="Daily digest"><h2>Daily digest</h2>' +
       '<dl class="digest-grid"><div><dt>Date</dt><dd>' + E(d.date) + '</dd></div><div><dt>Jobs seen</dt><dd>' + E(d.jobsSeen) + '</dd></div><div><dt>Drafts ready</dt><dd>' + E(d.draftsReady) + '</dd></div><div><dt>Waiting on me</dt><dd>' + E(d.waitingOnMe) + '</dd></div></dl>' +
-      bestHtml + '<p class="reason">' + E(d.bestDraftReason) + '</p></section>';
+      bestHtml + '<p class="reason">' + E(d.bestDraftReason) + '</p>' + refusalRowsHtml(d.refusals) + '</section>';
   }
   function render(data) {
     current = data;
@@ -288,6 +351,13 @@ export async function writeInbox({ root, outDir, origin }) {
       console.error(`inbox: could not parse data/proposals/today.json: ${error.message}`);
     }
   }
+  const refusalsCanonical = join(root, "data/proposals/refusals.json");
+  let refusals = null;
+  if (existsSync(refusalsCanonical)) {
+    try { refusals = JSON.parse(await readFile(refusalsCanonical, "utf8")); } catch (error) {
+      console.error(`inbox: could not parse data/proposals/refusals.json: ${error.message}`);
+    }
+  }
   const inboxDir = join(outDir, "inbox");
   await mkdir(inboxDir, { recursive: true });
   const dataDir = join(outDir, "data/proposals");
@@ -295,7 +365,11 @@ export async function writeInbox({ root, outDir, origin }) {
   if (data) {
     await writeFile(join(dataDir, "today.json"), JSON.stringify(data, null, 2) + "\n");
   }
-  const html = renderInboxHtml(data, { origin });
+  if (refusals) {
+    await writeFile(join(dataDir, "refusals.json"), JSON.stringify(refusals, null, 2) + "\n");
+  }
+  const effective = data && !data.refusals && refusals ? { ...data, refusals } : data;
+  const html = renderInboxHtml(effective, { origin });
   await writeFile(join(inboxDir, "index.html"), html);
-  return { page: join(inboxDir, "index.html"), drafts: Array.isArray(data?.drafts) ? data.drafts.length : 0 };
+  return { page: join(inboxDir, "index.html"), drafts: Array.isArray(data?.drafts) ? data.drafts.length : 0, refusals: Boolean(refusals) };
 }
