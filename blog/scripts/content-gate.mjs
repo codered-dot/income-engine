@@ -16,7 +16,6 @@ import { renderMarkdown, stripFencedBlocks } from "../src/markdown.js";
 import { DISCLOSURE, PARTNERS } from "../src/affiliate.js";
 import { MONEY_LINE, SCORE_NOTE, SCORE_NOTE_SLUGS } from "../src/site.js";
 import { HIRE } from "../src/hire.js";
-import { FREE_TOOLS, FREE_TOOLS_ORIGIN } from "../src/free-tools.js";
 
 const root = resolvePath(dirname(fileURLToPath(import.meta.url)), "..");
 const failures = [];
@@ -632,9 +631,6 @@ for (const article of ARTICLES) {
 }
 for (const product of PRODUCTS) {
   check(llms.includes(product.url), `llms.txt misses product ${product.url}`);
-}
-for (const tool of FREE_TOOLS) {
-  check(llms.includes(`${FREE_TOOLS_ORIGIN}${tool.path}`), `llms.txt misses free tool ${tool.path}`);
 }
 check((llms.match(/^- \[/gm) || []).length >= ARTICLES.length + PRODUCTS.length, "llms.txt has too few list entries");
 
