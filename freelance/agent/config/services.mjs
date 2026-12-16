@@ -64,7 +64,7 @@ export const SERVICES = {
     proofUrl: 'https://github.com/codered-dot/income-engine',
     strong: ['github actions', 'ci/cd', 'workflow', 'deployment pipeline'],
     normal: ['github', 'node.js', 'tests', 'deploy', 'automation'],
-    negative: ['aws', 'ecs', 'ecr', 'iam', 'docker', 'kubernetes', 'jenkins', 'several years', 'full-time', 'long-term', 'professional development experience'],
+    negative: ['aws', 'ecs', 'ecr', 'iam', 'docker', 'kubernetes', 'jenkins', 'several years', 'full-time', 'long-term', 'professional development experience', 'solutions architect', 'ai automation consultant', 'ai strategy', 'business consulting', 'meta ads', 'gohighlevel', 'follow business procedure', 'n8n', 'monday.com', 'make.com', 'zapier', 'airtable', 'hubspot', 'clickup', 'power automate'],
     addons: [{ id: 'extra_workflows', label: 'extra workflows', amount: 100, extraDays: 1, patterns: [/three workflows|3 workflows|multiple workflows/i] }]
   },
   node_script: {
@@ -74,9 +74,9 @@ export const SERVICES = {
     deliveryDays: 2,
     proof: 'Node 20 tools and `node --test` suites live in this repo: https://github.com/codered-dot/income-engine',
     proofUrl: 'https://github.com/codered-dot/income-engine',
-    strong: ['node.js', 'node script', 'cli tool', 'typescript'],
+    strong: ['node.js', 'node script', 'cli tool', 'typescript', 'mcp'],
     normal: ['javascript', 'api', 'automated testing', 'ci/cd', 'script', 'automation'],
-    negative: ['several years', 'full-time', 'long-term', 'backend applications', 'production codebase', 'senior', 'postgresql', 'drizzle', 'react', 'code review', 'security review'],
+    negative: ['several years', 'full-time', 'long-term', 'backend applications', 'production codebase', 'senior', 'postgresql', 'drizzle', 'react', 'code review', 'security review', 'meta ads', 'gohighlevel', 'full stack', 'kumomta', 'wildduck', 'proxmox', 'ansible', 'email infrastructure'],
     addons: [{ id: 'multi_step', label: 'multi-step automation', amount: 150, extraDays: 2, patterns: [/multi-step|multi step|several services|full pipeline/i] }]
   },
   sheets_apps_script: {
@@ -88,8 +88,10 @@ export const SERVICES = {
     proofUrl: null,
     strong: ['google apps script', 'apps script', 'app script', 'google sheets', 'google forms', 'form publisher', 'google calendar'],
     normal: ['spreadsheet', 'spreadsheets', 'trigger', 'formula', 'google workspace', 'google docs', 'reporting system'],
-    negative: ['zapier', 'power automate', 'excel vba', 'sap', 'salesforce'],
-    addons: [{ id: 'complex_repair', label: 'existing system audit + rebuild', amount: 150, extraDays: 1, patterns: [/existing .*(system|tracker|platform)|form publisher|multiple (forms|triggers)|patient|reporting and follow-up/i] }]
+    negative: ['zapier', 'power automate', 'excel vba', 'sap', 'salesforce', 'data entry', 'part-time assistant', 'admin tasks', 'administrative support', 'enter contact details'],
+    addons: [
+      { id: 'complex_repair', label: 'existing system audit + rebuild', amount: 150, extraDays: 1, patterns: [/existing .*(system|tracker|platform)|existing google workspace infrastructure|\bcrm\b|form publisher|multiple (forms|triggers)|patient|reporting and follow-up/i] }
+    ]
   },
   apify: {
     name: 'Apify public-data collection',
@@ -100,7 +102,7 @@ export const SERVICES = {
     proofUrl: 'https://apify.com/codered_engine',
     strong: ['apify', 'scraper', 'scraping', 'actors', 'dataset', 'public data', 'publicly available sources'],
     normal: ['data collection', 'lead generation', 'excel spreadsheet', 'api integration', 'scheduled searches', 'extraction'],
-    negative: ['login', 'captcha bypass', 'private data', 'hundreds of thousands', 'lead generation', 'email verification'],
+    negative: ['login', 'captcha bypass', 'private data', 'hundreds of thousands', 'lead generation', 'email verification', 'pdf', 'enter contact', 'contact details', 'social media and marketplace'],
     addons: [{ id: 'larger_run', label: 'larger dataset', amount: 100, extraDays: 1, patterns: [/10,000|10000|multiple countries|recurring for months/i] }]
   },
   video: {
@@ -113,7 +115,7 @@ export const SERVICES = {
     proofUrl: 'https://github.com/codered-dot/income-engine/tree/main/stream/episodes',
     strong: ['video editing', 'video editor', 'ffmpeg', 'short-form', 'tiktok video', 'long-form video'],
     normal: ['tiktok', 'captions', 'mp4', 'youtube', 'thumbnail', 'cuts'],
-    negative: ['adobe premiere', 'after effects', 'motion graphics', '3d text', 'remotion', 'funny stories', 'scripted sketch', 'talking-head', 'b-roll'],
+    negative: ['adobe premiere', 'after effects', 'motion graphics', '3d text', 'remotion', 'funny stories', 'scripted sketch', 'talking-head', 'b-roll', 'fun tiktok', 'creative tiktok', 'original vertical videos', 'script writing', 'voice over', 'social publishing', 'content creation', 'social media management'],
     addons: [{ id: 'long_plus_short', label: 'long cut + short', amount: 200, extraDays: 1, patterns: [/long-form|long form|long cut|youtube long/i] }]
   },
   writing: {
@@ -125,7 +127,7 @@ export const SERVICES = {
     proofUrl: 'https://codered-dot.github.io/income-engine/',
     strong: ['technical writer', 'technical writing', 'science writer', 'white paper', 'whitepaper', 'developer documentation'],
     normal: ['article', 'documentation', 'docs', 'blog', 'content writing', 'german and english', 'deutsch und englisch'],
-    negative: ['academic', 'legal advice', 'financial advice', 'copywriting', 'sales page'],
+    negative: ['academic', 'legal advice', 'financial advice', 'copywriting', 'sales page', 'genealogy', 'family line', 'project details needed', 'requirements to be discussed'],
     addons: [{ id: 'extra_words', label: 'extra words', amount: 120, extraDays: 1, patterns: [/2,000 words|2000 words|long-form article/i] }]
   },
   worker_api: {
@@ -137,7 +139,7 @@ export const SERVICES = {
     proofUrl: 'https://agentready.codered-engine.workers.dev/',
     strong: ['cloudflare workers', 'cloudflare worker', 'openapi', 'backend automations', 'worker api'],
     normal: ['api', 'rest api', 'worker', 'cron', 'javascript', 'github actions'],
-    negative: ['aws', 'ecs', 'ecr', 'iam', 'supabase', 'postgres', 'react', '4+ years', 'production cloudflare workers experience'],
+    negative: ['aws', 'ecs', 'ecr', 'iam', 'supabase', 'postgres', 'react', '4+ years', 'production cloudflare workers experience', 'meta ads', 'gohighlevel', 'full stack', 'kumomta', 'wildduck', 'proxmox', 'ansible', 'email infrastructure'],
     addons: [{ id: 'scheduled_jobs', label: 'scheduled jobs', amount: 100, extraDays: 1, patterns: [/cron|scheduled|recurring/i] }]
   }
 };
