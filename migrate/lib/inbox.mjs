@@ -57,6 +57,39 @@ function summaryText(data) {
   return parts.join(" · ");
 }
 
+function deriveDigest(data) {
+  const drafts = Array.isArray(data?.drafts) ? data.drafts : [];
+  const records = Array.isArray(data?.outcomes?.records) ? data.outcomes.records : [];
+  const marked = new Set(records.filter((r) => r && r.draftId && r.status).map((r) => String(r.draftId)));
+  const waitingOnMe = drafts.filter((d) => !marked.has(String(d.id ?? d.jobId))).length;
+  const best = drafts.slice().sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0))[0] || null;
+  const generated = data?.generatedAt ? String(data.generatedAt) : "";
+  const date = generated ? generated.slice(0, 10) : (data?.digest?.date || "not recorded");
+  const jobsSeen = data?.totals?.seen != null ? data.totals.seen : (data?.digest?.jobsSeen ?? 0);
+  const bestDraftReason = best
+    ? `Highest fit score (${best.score == null ? "—" : best.score}/100) for ${best.serviceName || best.serviceId || "service"} at ${moneyText(best)}, from ${best.sourceName || best.source || "source"}.`
+    : "No draft passed the quality gate on this run.";
+  return { date, jobsSeen, draftsReady: drafts.length, waitingOnMe, bestDraft: best, bestDraftReason };
+}
+
+function digestSectionHtml(digest) {
+  const best = digest.bestDraft;
+  const bestHtml = best
+    ? `<p class="best"><span class="label">Best draft:</span> <a href="${escapeHtml(best.url || "")}" target="_blank" rel="noopener noreferrer">${escapeHtml(best.title || "Untitled job")}</a> <span class="meta">${escapeHtml(moneyText(best))} · score ${escapeHtml(best.score ?? "—")}</span></p>`
+    : "";
+  return `<section class="digest" id="digest" aria-label="Daily digest">
+  <h2>Daily digest</h2>
+  <dl class="digest-grid">
+    <div><dt>Date</dt><dd>${escapeHtml(digest.date)}</dd></div>
+    <div><dt>Jobs seen</dt><dd>${escapeHtml(digest.jobsSeen)}</dd></div>
+    <div><dt>Drafts ready</dt><dd>${escapeHtml(digest.draftsReady)}</dd></div>
+    <div><dt>Waiting on me</dt><dd>${escapeHtml(digest.waitingOnMe)}</dd></div>
+  </dl>
+  ${bestHtml}
+  <p class="reason">${escapeHtml(digest.bestDraftReason)}</p>
+</section>`;
+}
+
 export function renderInboxHtml(data, { origin = "https://codered-dot.github.io/income-engine" } = {}) {
   const drafts = Array.isArray(data?.drafts) ? data.drafts : [];
   const generated = data?.generatedAt ? String(data.generatedAt) : "not recorded";
@@ -66,6 +99,8 @@ export function renderInboxHtml(data, { origin = "https://codered-dot.github.io/
     : `<div class="empty"><strong>No drafts today.</strong><p>Nothing is ready to send. The pipeline runs again on the next pass.</p></div>`;
   const embedded = JSON.stringify(data || null).replace(/</g, "\\u003c");
   const pageUrl = `${origin}/inbox/`;
+  const digest = deriveDigest(data);
+  const digestHtml = digestSectionHtml(digest);
 
   return `<!doctype html>
 <html lang="en">
@@ -85,6 +120,16 @@ export function renderInboxHtml(data, { origin = "https://codered-dot.github.io/
   header p { margin:0; color:#cfe1d7; font-size:.92rem; }
   .state { display:inline-block; margin-top:10px; padding:6px 10px; border-radius:6px; background:var(--warn-bg); color:var(--warn); font-weight:700; font-size:.86rem; letter-spacing:.02em; }
   main { padding:22px 20px 40px; }
+  .digest { background:#fff; border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:12px; padding:16px 18px; margin:0 0 18px; }
+  .digest h2 { margin:0 0 10px; font-size:1.05rem; }
+  .digest-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:0 0 12px; }
+  .digest-grid div { background:#f7faf8; border:1px solid #e5ece7; border-radius:8px; padding:8px 10px; }
+  .digest-grid dt { margin:0; color:var(--muted); font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; }
+  .digest-grid dd { margin:2px 0 0; font-weight:700; font-size:1.1rem; }
+  .digest .best { margin:0 0 4px; font-size:.95rem; }
+  .digest .best a { color:var(--ink); }
+  .digest .label { font-weight:700; }
+  .digest .reason { margin:0; color:var(--muted); font-size:.9rem; }
   .summary { background:#e9f1ec; border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:18px; font-size:.92rem; color:#284235; }
   .summary p { margin:0 0 4px; }
   .summary p:last-child { margin-bottom:0; }
@@ -110,7 +155,7 @@ export function renderInboxHtml(data, { origin = "https://codered-dot.github.io/
   .empty { background:#fff; border:1px dashed var(--line); border-radius:12px; padding:24px; text-align:center; }
   footer { border-top:1px solid var(--line); color:var(--muted); font-size:.82rem; padding:16px 20px 30px; }
   footer a { color:var(--accent); }
-  @media (max-width:560px) { .card { padding:14px; } .proposal { font-size:14px; } }
+  @media (max-width:560px) { .digest-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .card { padding:14px; } .proposal { font-size:14px; } }
 </style>
 </head>
 <body>
@@ -122,6 +167,7 @@ export function renderInboxHtml(data, { origin = "https://codered-dot.github.io/
   </div>
 </header>
 <main>
+${digestHtml}
   <div class="summary">
     <p><strong>${drafts.length === 1 ? "1 draft ready" : `${drafts.length} drafts ready`}.</strong> Open the job link, copy the proposal, paste it on the job page, check it once, then send it yourself.</p>
     <p>Generated: ${escapeHtml(generated)}${rhythm ? ` · ${escapeHtml(rhythm)}` : ""}</p>
@@ -156,8 +202,38 @@ ${cards}
       '<div class="actions"><button type="button" class="copy" data-copy="' + id + '">Copy proposal</button><a class="open" href=\'' + url + '\' target="_blank" rel="noopener noreferrer">Open job link</a><span class="copy-status" role="status" aria-live="polite"></span></div>' +
       '<p class="credit">' + E(d.attribution || '') + '</p></article>';
   }
+  function deriveDigest(data) {
+    var drafts = Array.isArray(data && data.drafts) ? data.drafts : [];
+    var records = Array.isArray(data && data.outcomes && data.outcomes.records) ? data.outcomes.records : [];
+    var marked = {};
+    records.forEach(function (r) { if (r && r.draftId && r.status) marked[String(r.draftId)] = true; });
+    var waiting = drafts.filter(function (d) { return !marked[String(d.id == null ? d.jobId : d.id)]; }).length;
+    var best = drafts.slice().sort(function (a, b) { return (Number(b.score) || 0) - (Number(a.score) || 0); })[0] || null;
+    var generated = data && data.generatedAt ? String(data.generatedAt) : '';
+    return {
+      date: generated ? generated.slice(0, 10) : 'not recorded',
+      jobsSeen: data && data.totals && data.totals.seen != null ? data.totals.seen : 0,
+      draftsReady: drafts.length,
+      waitingOnMe: waiting,
+      bestDraft: best,
+      bestDraftReason: best
+        ? 'Highest fit score (' + (best.score == null ? '—' : best.score) + '/100) for ' + (best.serviceName || best.serviceId || 'service') + ' at ' + money(best) + ', from ' + (best.sourceName || best.source || 'source') + '.'
+        : 'No draft passed the quality gate on this run.'
+    };
+  }
+  function digestSectionHtml(d) {
+    var best = d.bestDraft;
+    var bestHtml = best
+      ? '<p class="best"><span class="label">Best draft:</span> <a href=\'' + E(best.url || '') + '\' target="_blank" rel="noopener noreferrer">' + E(best.title || 'Untitled job') + '</a> <span class="meta">' + E(money(best)) + ' · score ' + E(best.score == null ? '—' : best.score) + '</span></p>'
+      : '';
+    return '<section class="digest" id="digest" aria-label="Daily digest"><h2>Daily digest</h2>' +
+      '<dl class="digest-grid"><div><dt>Date</dt><dd>' + E(d.date) + '</dd></div><div><dt>Jobs seen</dt><dd>' + E(d.jobsSeen) + '</dd></div><div><dt>Drafts ready</dt><dd>' + E(d.draftsReady) + '</dd></div><div><dt>Waiting on me</dt><dd>' + E(d.waitingOnMe) + '</dd></div></dl>' +
+      bestHtml + '<p class="reason">' + E(d.bestDraftReason) + '</p></section>';
+  }
   function render(data) {
     current = data;
+    var digestHost = document.getElementById('digest');
+    if (digestHost) digestHost.outerHTML = digestSectionHtml(deriveDigest(data));
     var host = document.getElementById('drafts');
     if (!host) return;
     var drafts = Array.isArray(data && data.drafts) ? data.drafts : [];
