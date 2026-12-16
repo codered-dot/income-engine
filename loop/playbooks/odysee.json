@@ -2,7 +2,7 @@
   "version": 1,
   "platform": "odysee",
   "algorithm": "Gamma-Poisson empirical-Bayes bandit, posterior mean (1+views)/(24+exposure_hours), age-normalised views/hour; default kept when no measured views",
-  "updated_at": "2026-12-16T04:55:00.814Z",
+  "updated_at": "2026-12-16T10:58:41.244Z",
   "seeded_from": "loop/perf.json",
   "measured": {
     "measured_items": 13,
@@ -160,6 +160,19 @@
     },
     {
       "at": "2026-12-16T04:55:00.814Z",
+      "measured_items": 13,
+      "total_views": 6,
+      "preferred": {
+        "title": "platform_hook",
+        "hashtags": "platform_default",
+        "thumbnail": "best_score",
+        "publish_hour": "18-23",
+        "publish_hour_utc": 18
+      },
+      "why": "odysee: title=platform_hook (0.241569 views/h, n=2); hashtags=platform_default (0.028083 views/h, n=13); thumbnail=best_score (0.028083 views/h, n=13); publish_hour=18-23 (0.241569 views/h, n=2); measured=13 item(s), views=6, unmeasured=1 skipped"
+    },
+    {
+      "at": "2026-12-16T10:58:41.244Z",
       "measured_items": 13,
       "total_views": 6,
       "preferred": {
