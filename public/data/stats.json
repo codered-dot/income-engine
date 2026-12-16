@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-15T06:02:20.916Z",
-  "date": "2026-12-15",
+  "generatedAt": "2026-12-16T05:00:07.905Z",
+  "date": "2026-12-16",
   "counts": {
     "articles": {
       "en": 0,
@@ -13,6 +13,7 @@
     "sections": {
       "blogEn": 0,
       "blogDe": 0,
+      "start": 0,
       "tools": 0,
       "hire": 0,
       "reports": 1
@@ -29,9 +30,17 @@
     "checks": 0,
     "clicks": 0
   },
+  "pageViews": {
+    "source": "data/counters/inbox.jsonl",
+    "note": "Visit counts for the /start/ entry pages, folded from the same inbox events as the page counters. The pages are static and load no tracking script, so a visit counts only when an event is written to the inbox.",
+    "pages": {
+      "/start/": 0,
+      "/start/de/": 0
+    }
+  },
   "checks": {
     "count": 8,
-    "generatedAt": "2026-12-15T06:02:20.916Z"
+    "generatedAt": "2026-12-16T05:00:07.905Z"
   },
   "build": {
     "site": "https://codered-dot.github.io/income-engine"
