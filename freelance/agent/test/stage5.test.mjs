@@ -77,7 +77,7 @@ test('Stage 5 scorer fixes real misfires without opening garbage', () => {
   assert.equal(fixed.serviceId, 'technical_seo');
   const fixedPrice = priceJob(fixCrawled, 'technical_seo');
   assert.equal(fixedPrice.refused, false);
-  assert.equal(fixedPrice.amountEur, 347);
+  assert.equal(fixedPrice.amountEur, 499);
   fixCrawled.quote = extractQuote(fixCrawled, SERVICES.technical_seo);
   const fixedText = generateProposal(fixCrawled, 'technical_seo', fixedPrice);
   assert.equal(checkProposal(fixedText, fixCrawled, fixedPrice).ok, true);

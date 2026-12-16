@@ -1,4 +1,5 @@
 import { SERVICES } from '../config/services.mjs';
+import { FX_TO_EUR } from '../config/platforms.mjs';
 import { detectLanguage } from './scorer.mjs';
 
 export const GENERIC_PATTERNS = [
@@ -28,6 +29,11 @@ export const GENERIC_PATTERNS = [
 export const EXAGGERATED_PATTERNS = [
   /\b100% guaranteed\b|\bguarantee[d]?\b|\brank #?1\b|\bviral\b|\binstant results\b|\bworld[- ]class\b/i,
   /\bgarantiert(?:e|en|er)?\b|\b100\s*%|\bnummer\s*1\b|\bnr\.?\s*1\b|\bsofortige ergebnisse\b/i
+];
+
+export const PRESSURE_PATTERNS = [
+  /\b(?:act now|limited time|hurry|don'?t miss|last chance|book today|only \d+ spots?|expires (?:today|soon)|now or never)\b/i,
+  /\b(?:jetzt buchen|nur noch|beeilen|letzte chance|begrenzte zeit|verpassen sie nicht)\b/i
 ];
 
 // Stage 4 quality gate: no own tooling names, internal file names or internal IDs.
@@ -135,7 +141,7 @@ const HANDLERS = {
 };
 
 function deDelivery(price) {
-  return (price.deliveryDays ?? 1) <= 1 ? '24 Stunden' : `${price.deliveryDays} Werktage`;
+  return (price.deliveryDays ?? 1) <= 1 ? '24 Stunden' : `${price.deliveryDays} Werktagen`;
 }
 
 function auditTextDe({ job, quote, price, service, text }) {
@@ -209,7 +215,21 @@ export function generateProposal(job, serviceId, price) {
   const language = job.language === 'de' ? 'de' : detectLanguage(job);
   const handler = language === 'de' ? HANDLERS_DE[serviceId] : HANDLERS[serviceId];
   if (!handler) throw new Error(`no proposal handler for ${serviceId}${language === 'de' ? ' (German)' : ''}`);
-  return handler({ job, quote, price, service, text, language }).trim();
+  let body = handler({ job, quote, price, service, text, language }).trim();
+  const tiers = Array.isArray(service.tiers) ? service.tiers : [];
+  const tierIndex = tiers.findIndex((t) => t.id === price?.tier);
+  if (tierIndex > 0) {
+    const previous = tiers.slice(1, tierIndex + 1);
+    const scopeLine = language === 'de'
+      ? `Dieses Paket ergänzt ${previous.map((t) => t.scopeAddonDe).filter(Boolean).join(' und ')}.`
+      : `This ${price.tier} package adds ${previous.map((t) => t.scopeAddonEn).filter(Boolean).join(' and ')}.`;
+    const finalQ = body.match(/\n\n([^\n]*\?)\s*$/);
+    if (finalQ) body = body.slice(0, finalQ.index) + '\n\n' + scopeLine + '\n\n' + finalQ[1];
+    else body += '\n\n' + scopeLine;
+  }
+  const upsell = language === 'de' ? (price?.upsellDe || price?.upsell) : (price?.upsellEn || price?.upsell);
+  if (upsell) body += '\n\n' + upsell;
+  return body.trim();
 }
 
 export function checkProposal(proposal, job, price) {
@@ -217,12 +237,16 @@ export function checkProposal(proposal, job, price) {
   const text = String(proposal || '');
   const words = text.trim().split(/\s+/).filter(Boolean).length;
   const quote = String(job.quote || '').trim();
-  if (words < 70 || words > 175) errors.push(`word count ${words} outside 70-175`);
+  if (words < 70 || words > 240) errors.push(`word count ${words} outside 70-240`);
   if (!quote || quote.length < 8 || !text.includes(quote)) errors.push('missing client quote');
   if (!price || price.refused) errors.push(`price not allowed: ${price?.reason || 'refused'}`);
   if (!price?.formatted || !text.includes(price.formatted)) errors.push('missing exact price');
   if ((text.match(/\?/g) || []).length !== 1) errors.push('must have exactly one clear question');
-  if (!text.trim().endsWith('?')) errors.push('must end with the question');
+  if (!/\?/.test(text)) errors.push('must have one clear question');
+  const language = job.language === 'de' ? 'de' : detectLanguage(job);
+  const expectedUpsell = language === 'de' ? (price?.upsellDe || price?.upsell) : (price?.upsellEn || price?.upsell);
+  if (!expectedUpsell) errors.push('missing next-tier upsell line');
+  else if (!text.trim().endsWith(expectedUpsell)) errors.push('must end with the next-tier upsell line');
   if (!/\b(?:I|ich)\b/i.test(text)) errors.push('must be first person');
   if (!/https?:\/\/|test copy|test set|testkopie|testlauf/i.test(text)) errors.push('missing concrete proof');
 
@@ -232,10 +256,20 @@ export function checkProposal(proposal, job, price) {
   }
   if (floor) {
     const amounts = [];
-    for (const match of text.matchAll(/(?:€|\$)\s*(\d[\d,]*(?:\.\d+)?)/g)) amounts.push(Number(match[1].replace(/,/g, '')));
-    for (const match of text.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(?:EUR|USD)\b/g)) amounts.push(Number(match[1].replace(/,/g, '')));
-    const below = amounts.filter((n) => Number.isFinite(n) && n > 0 && n < floor);
-    if (below.length) errors.push(`price below floor (${Math.min(...below)} < ${floor})`);
+    const pricingText = quote ? text.split(quote).join(' ') : text;
+    const symbols = { '€': 'EUR', '$': 'USD', '£': 'GBP' };
+    for (const match of pricingText.matchAll(/([€$£])\s*(\d[\d,]*(?:\.\d+)?)/g)) {
+      const currency = symbols[match[1]];
+      const n = Number(match[2].replace(/,/g, ''));
+      if (Number.isFinite(n) && n >= 1) amounts.push({ n, eur: n * (FX_TO_EUR[currency] || 1) });
+    }
+    for (const match of pricingText.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(EUR|USD|GBP)\b/g)) {
+      const currency = match[2];
+      const n = Number(match[1].replace(/,/g, ''));
+      if (Number.isFinite(n) && n >= 1) amounts.push({ n, eur: n * (FX_TO_EUR[currency] || 1) });
+    }
+    const below = amounts.filter((a) => a.eur < floor);
+    if (below.length) errors.push(`price below floor (${below[0].n} < ${floor})`);
   }
 
   const internal = internalToolingHits(text);
@@ -244,5 +278,7 @@ export function checkProposal(proposal, job, price) {
   if (filler.length) errors.push(`generic filler: ${filler.join(', ')}`);
   const hype = EXAGGERATED_PATTERNS.filter((re) => re.test(text)).map(String);
   if (hype.length) errors.push(`exaggerated claim: ${hype.join(', ')}`);
+  const pressure = PRESSURE_PATTERNS.filter((re) => re.test(text)).map(String);
+  if (pressure.length) errors.push(`pressure language: ${pressure.join(', ')}`);
   return { ok: errors.length === 0, errors, wordCount: words };
 }

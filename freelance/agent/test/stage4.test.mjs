@@ -52,8 +52,13 @@ test('Stage 4 kills drafts with internal names, internal files, bad quotes or be
   const noQuote = good.replace(job.quote, 'something else');
   assert.ok(checkProposal(noQuote, job, price).errors.includes('missing client quote'));
 
-  const noQuestion = good.replace(/\?$/, '.');
-  assert.ok(checkProposal(noQuestion, job, price).errors.includes('must end with the question'));
+  const noQuestion = good.replace('?', '.');
+  assert.ok(checkProposal(noQuestion, job, price).errors.some((e) => e.includes('one clear question')));
+
+  const noUpsell = good.replace(price.upsellEn, '').trim();
+  assert.ok(checkProposal(noUpsell, job, price).errors.includes('must end with the next-tier upsell line'));
+  const pressure = `${good}\n\nAct now, limited time only.`;
+  assert.ok(checkProposal(pressure, job, price).errors.some((e) => e.includes('pressure language')));
 });
 
 test('Stage 4 enforces at most 5 drafts per day across sources, best score first', () => {
@@ -166,5 +171,5 @@ test('Stage 4 workflow has a jittered schedule under 6 hours, cache, ledger comm
   assert.match(wf, /GITHUB_TOKEN:\s*\$\{\{\s*secrets\.GITHUB_TOKEN\s*\}\}/);
   const secretRefs = [...wf.matchAll(/secrets\.[A-Za-z0-9_]+/g)].map((m) => m[0]);
   assert.ok(secretRefs.length >= 1);
-  assert.deepEqual([...new Set(secretRefs)], ['secrets.GITHUB_TOKEN'], 'no new secrets are needed');
+  assert.deepEqual([...new Set(secretRefs)].sort(), ['secrets.FREELANCERMAP_COOKIE', 'secrets.GITHUB_TOKEN'], 'only the owner session secret is added');
 });

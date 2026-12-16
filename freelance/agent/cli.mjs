@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Local outcome CLI. No network, no server, no send action.
 //
-//   node freelance/agent/cli.mjs mark <draftId> sent|won|lost <note>
+//   node freelance/agent/cli.mjs mark <draftId> new|sent|replied|won|lost <note>
 //
 // Appends a timestamped outcome mark to the ledger and updates the outcome
-// summary (sent, won, lost, win rate, average price) in today.json.
+// summary (sent, replied, won, win rate, revenue won in EUR) in today.json.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,7 +35,7 @@ function parseAmount(value) {
 }
 
 function usage() {
-  console.error('Usage: node freelance/agent/cli.mjs mark <draftId> sent|won|lost <note> [--proposals <file>] [--state-dir <dir>] [--now <ISO>]');
+  console.error('Usage: node freelance/agent/cli.mjs mark <draftId> new|sent|replied|won|lost <note> [--proposals <file>] [--state-dir <dir>] [--now <ISO>]');
 }
 
 try {
@@ -93,7 +93,10 @@ try {
       generatedAt: data.generatedAt,
       totals: data.totals,
       drafts,
-      outcomeMarks: marks
+      outcomeMarks: marks,
+      refusalBreakdown: data.refusals || data.digest?.refusals || null,
+      sourceRows: data.sources || data.digest?.sourceTable || [],
+      unavailableSources: data.unavailableSources || []
     });
     fs.mkdirSync(path.dirname(proposalsFile), { recursive: true });
     fs.writeFileSync(proposalsFile, JSON.stringify(data, null, 2) + '\n');
@@ -105,12 +108,16 @@ try {
     matchedDraft: Boolean(draft),
     marked,
     outcomes: {
+      new: outcomes.new,
       sent: outcomes.sent,
+      replied: outcomes.replied,
       won: outcomes.won,
       lost: outcomes.lost,
       winRate: outcomes.winRate,
       winRatePercent: outcomes.winRatePercent,
       winRateBasis: outcomes.winRateBasis,
+      revenueWonEur: outcomes.revenueWonEur,
+      pipelineValueEur: outcomes.pipelineValueEur,
       averagePrice: outcomes.averagePrice,
       averagePriceBasis: outcomes.averagePriceBasis,
       currency: outcomes.currency,

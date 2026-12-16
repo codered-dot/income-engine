@@ -136,7 +136,7 @@ Fixed Price
   assert.equal(score.serviceId, 'node_script');
   const price = priceJob(jobs[0], 'node_script');
   assert.equal(price.refused, false);
-  assert.equal(price.formatted, '€149 EUR');
+  assert.equal(price.formatted, '£130 GBP');
   jobs[0].quote = extractQuote(jobs[0], SERVICES.node_script);
   const text = generateProposal(jobs[0], 'node_script', price);
   const check = checkProposal(text, jobs[0], price);
@@ -238,7 +238,7 @@ test('Stage 6 German jobs get native German drafts with the same quote, price an
   assert.ok(text.includes(deJob.quote));
   assert.ok(text.includes(price.formatted));
   assert.equal((text.match(/\?/g) || []).length, 1);
-  assert.ok(text.trim().endsWith('?'));
+  assert.ok(text.trim().endsWith(price.upsellDe));
 
   const enJob = {
     platform: 'freelancer_rss', title: 'Technical SEO fix list for our website', url: 'https://example.test/job-en',
@@ -273,19 +273,19 @@ test('every service has a German handler that passes the checker at or above its
     const text = generateProposal(job, id, price);
     const check = checkProposal(text, job, price);
     assert.equal(check.ok, true, `${id}: ${check.errors.join('; ')}`);
-    assert.ok(check.wordCount >= 70 && check.wordCount <= 175, `${id} words ${check.wordCount}`);
+    assert.ok(check.wordCount >= 70 && check.wordCount <= 240, `${id} words ${check.wordCount}`);
     assert.match(text, /^Sie schrieben:/, id);
     assert.ok(text.includes(job.quote), id);
     assert.ok(text.includes(price.formatted), id);
     assert.equal((text.match(/\?/g) || []).length, 1, id);
-    assert.ok(text.trim().endsWith('?'), id);
+    assert.ok(text.trim().endsWith(price.upsellDe), id);
     assert.ok(price.amountEur >= SERVICES[id].floor, id);
   }
 });
 
 test('every delivery playbook includes German floor prices that match the service config', () => {
   const playbooks = Object.entries(SERVICES).filter(([, service]) => service.playbook);
-  assert.ok(playbooks.length >= 8);
+  assert.ok(playbooks.length >= 13);
   for (const [id, service] of playbooks) {
     const file = path.join(repoRoot, service.playbook);
     assert.ok(fs.existsSync(file), `${id} playbook exists`);

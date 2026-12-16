@@ -1,6 +1,7 @@
 // Static /inbox/ page: reads the committed data/proposals/today.json and shows
 // each draft with a copy button and a send-ready pack. No server, no login.
 // Stage 6 adds the per-source yield table, dead/dropped notes and copy-pack.
+// Stage 7 adds conversion status chips and sent/replied/won/revenue stats.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -16,6 +17,45 @@ export function escapeHtml(value) {
 
 function moneyText(draft) {
   return draft.price || (draft.amountEur != null ? `€${draft.amountEur} EUR` : "Price on request");
+}
+
+function eurValueText(draft) {
+  return draft && draft.amountEur != null ? `€${draft.amountEur} EUR` : "—";
+}
+
+export const DRAFT_STATUSES = Object.freeze(["new", "sent", "replied", "won", "lost"]);
+
+function latestMarks(records) {
+  const map = new Map();
+  for (const record of Array.isArray(records) ? records : []) {
+    if (!record || !record.draftId || !DRAFT_STATUSES.includes(record.status)) continue;
+    map.set(String(record.draftId), record);
+  }
+  return map;
+}
+
+function statusForDraft(draft, marked) {
+  const key = String(draft?.id ?? draft?.jobId ?? "");
+  const mark = marked.get(key) || marked.get(String(draft?.jobId ?? ""));
+  return mark?.status || "new";
+}
+
+function outcomeStats(records) {
+  const stats = { new: 0, sent: 0, replied: 0, won: 0, lost: 0, revenueWonEur: 0, pipelineValueEur: 0 };
+  for (const record of latestMarks(records).values()) {
+    if (record.status in stats) stats[record.status] += 1;
+    const amount = Number(record.amountEur || 0);
+    if (Number.isFinite(amount) && amount > 0) {
+      if (record.status === "won") stats.revenueWonEur += amount;
+      if (record.status === "sent" || record.status === "replied") stats.pipelineValueEur += amount;
+    }
+  }
+  const decided = stats.won + stats.lost;
+  stats.winRate = decided ? Math.round((stats.won / decided) * 10000) / 10000 : 0;
+  stats.winRatePercent = decided ? Math.round((stats.won / decided) * 1000) / 10 : 0;
+  stats.revenueWonEur = Math.round(stats.revenueWonEur * 100) / 100;
+  stats.pipelineValueEur = Math.round(stats.pipelineValueEur * 100) / 100;
+  return stats;
 }
 
 function sendPackText(draft) {
@@ -37,7 +77,7 @@ function sendPackText(draft) {
   ].join("\n");
 }
 
-function draftCard(draft, escaped = true) {
+function draftCard(draft, escaped = true, status = "new") {
   const e = escaped ? escapeHtml : (v) => String(v ?? "");
   const id = e(draft.id || `draft-${draft.rank || ""}`);
   const title = e(draft.title || "Untitled job");
@@ -46,18 +86,24 @@ function draftCard(draft, escaped = true) {
   const company = draft.company ? ` · ${e(draft.company)}` : "";
   const language = draft.language === "de" ? "German (DE)" : "English (EN)";
   const pack = e(sendPackText(draft));
-  return `<article class="card" id="${id}">
+  const chip = DRAFT_STATUSES.includes(status) ? status : "new";
+  const stateText = chip === "new" ? "Not sent. Copy it and send it yourself." : `${chip[0].toUpperCase() + chip.slice(1)} — marked with the CLI.`;
+  const tierText = draft.tierName || (draft.tier ? draft.tier : "—");
+  return `<article class="card" id="${id}" data-status="${e(chip)}">
   <div class="card-top">
     <span class="badge">DRAFT — you send it</span>
+    <span class="status-chip status-${e(chip)}" data-status-chip="${e(chip)}">${e(chip)}</span>
     <span class="meta">#${e(draft.rank ?? "")} · score ${e(draft.score ?? "—")} · ${e(draft.serviceName || draft.serviceId || "service")} · ${e(language)}</span>
   </div>
   <h2><a href="${url}" target="_blank" rel="noopener noreferrer">${title}</a></h2>
   <p class="source">Source: ${source}${company}</p>
   <dl class="facts">
     <div><dt>Our price</dt><dd>${e(moneyText(draft))}</dd></div>
+    <div><dt>EUR value</dt><dd>${e(eurValueText(draft))}</dd></div>
+    <div><dt>Tier</dt><dd>${e(tierText)}</dd></div>
     <div><dt>Delivery</dt><dd>${e(draft.delivery || "—")}</dd></div>
     <div><dt>Language</dt><dd>${e(language)}</dd></div>
-    <div><dt>State</dt><dd>Not sent. Copy it and send it yourself.</dd></div>
+    <div><dt>Status</dt><dd>${e(stateText)}</dd></div>
   </dl>
   <pre class="proposal" id="text-${id}">${e(draft.proposal || "")}</pre>
   <pre class="sendpack" id="pack-${id}">${pack}</pre>
@@ -108,15 +154,18 @@ function sourceTableFrom(data) {
 function deriveDigest(data) {
   const drafts = Array.isArray(data?.drafts) ? data.drafts : [];
   const records = Array.isArray(data?.outcomes?.records) ? data.outcomes.records : [];
-  const marked = new Set(records.filter((r) => r && r.draftId && r.status).map((r) => String(r.draftId)));
-  const waitingOnMe = drafts.filter((d) => !marked.has(String(d.id ?? d.jobId))).length;
+  const marked = latestMarks(records);
+  const stats = outcomeStats(records);
+  const statuses = {};
+  for (const draft of drafts) statuses[String(draft.id ?? draft.jobId ?? "")] = statusForDraft(draft, marked);
+  const waitingOnMe = drafts.filter((d) => { const st = statusForDraft(d, marked); return st === "new" || st === "replied"; }).length;
   const best = drafts.slice().sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0))[0] || null;
   const generated = data?.generatedAt ? String(data.generatedAt) : "";
   const date = generated ? generated.slice(0, 10) : (data?.digest?.date || "not recorded");
   const jobsSeen = data?.totals?.seen != null ? data.totals.seen : (data?.digest?.jobsSeen ?? 0);
   const freshJobs = data?.totals?.newJobs != null ? data.totals.newJobs : (data?.digest?.freshJobs ?? 0);
   const bestDraftReason = best
-    ? `Highest fit score (${best.score == null ? "—" : best.score}/100) for ${best.serviceName || best.serviceId || "service"} at ${moneyText(best)}, from ${best.sourceName || best.source || "source"}.`
+    ? `Highest fit score (${best.score == null ? "—" : best.score}/100) for ${best.serviceName || best.serviceId || "service"} at ${moneyText(best)}${best.amountEur != null && best.currency !== "EUR" ? ` (${eurValueText(best)})` : ""}, from ${best.sourceName || best.source || "source"}.`
     : "No draft passed the quality gate on this run.";
   const refusals = data?.refusals || data?.digest?.refusals || null;
   const sourceTable = sourceTableFrom(data);
@@ -129,7 +178,14 @@ function deriveDigest(data) {
   const unavailableSources = Array.isArray(data?.digest?.unavailableSources)
     ? data.digest.unavailableSources
     : (Array.isArray(data?.unavailableSources) ? data.unavailableSources : (Array.isArray(data?.refusals?.unavailableSources) ? data.refusals.unavailableSources : []));
-  return { date, jobsSeen, freshJobs, draftsReady: drafts.length, waitingOnMe, bestDraft: best, bestDraftReason, refusals, sourceTable, droppedSources, deadSources, unavailableSources };
+  return {
+    date, jobsSeen, freshJobs, draftsReady: drafts.length, waitingOnMe, bestDraft: best, bestDraftReason,
+    refusals, sourceTable, droppedSources, deadSources, unavailableSources,
+    sent: stats.sent, replied: stats.replied, won: stats.won, lost: stats.lost,
+    winRate: stats.winRate, winRatePercent: stats.winRatePercent,
+    revenueWonEur: stats.revenueWonEur, pipelineValueEur: stats.pipelineValueEur,
+    draftStatuses: statuses
+  };
 }
 
 function refusalCodeText(codes) {
@@ -212,8 +268,11 @@ function refusalRowsHtml(refusals, e = escapeHtml) {
 
 function digestSectionHtml(digest) {
   const best = digest.bestDraft;
+  const bestMeta = best
+    ? `${moneyText(best)}${best.amountEur != null && best.currency !== "EUR" ? ` · ${eurValueText(best)}` : ""} · score ${best.score ?? "—"}`
+    : "";
   const bestHtml = best
-    ? `<p class="best"><span class="label">Best draft:</span> <a href="${escapeHtml(best.url || "")}" target="_blank" rel="noopener noreferrer">${escapeHtml(best.title || "Untitled job")}</a> <span class="meta">${escapeHtml(moneyText(best))} · score ${escapeHtml(best.score ?? "—")}</span></p>`
+    ? `<p class="best"><span class="label">Best draft:</span> <a href="${escapeHtml(best.url || "")}" target="_blank" rel="noopener noreferrer">${escapeHtml(best.title || "Untitled job")}</a> <span class="meta">${escapeHtml(bestMeta)}</span></p>`
     : "";
   return `<section class="digest" id="digest" aria-label="Daily digest">
   <h2>Daily digest</h2>
@@ -223,6 +282,11 @@ function digestSectionHtml(digest) {
     <div><dt>Fresh jobs</dt><dd>${escapeHtml(digest.freshJobs)}</dd></div>
     <div><dt>Drafts ready</dt><dd>${escapeHtml(digest.draftsReady)}</dd></div>
     <div><dt>Waiting on me</dt><dd>${escapeHtml(digest.waitingOnMe)}</dd></div>
+    <div><dt>Sent</dt><dd>${escapeHtml(digest.sent ?? 0)}</dd></div>
+    <div><dt>Replied</dt><dd>${escapeHtml(digest.replied ?? 0)}</dd></div>
+    <div><dt>Won</dt><dd>${escapeHtml(digest.won ?? 0)}</dd></div>
+    <div><dt>Win rate</dt><dd>${escapeHtml(digest.winRatePercent ?? 0)}%</dd></div>
+    <div><dt>Revenue won (EUR)</dt><dd>${escapeHtml(eurValueText({ amountEur: digest.revenueWonEur ?? 0 }))}</dd></div>
   </dl>
   ${bestHtml}
   <p class="reason">${escapeHtml(digest.bestDraftReason)}</p>
@@ -235,12 +299,13 @@ export function renderInboxHtml(data, { origin = "https://codered-dot.github.io/
   const drafts = Array.isArray(data?.drafts) ? data.drafts : [];
   const generated = data?.generatedAt ? String(data.generatedAt) : "not recorded";
   const rhythm = data?.rhythm?.nextPassAt ? `Next pass: ${data.rhythm.nextPassAt}` : "";
+  const digest = deriveDigest(data);
+  const marked = latestMarks(Array.isArray(data?.outcomes?.records) ? data.outcomes.records : []);
   const cards = drafts.length
-    ? drafts.map((d, index) => draftCard({ ...d, rank: d.rank ?? index + 1 })).join("\n")
+    ? drafts.map((d, index) => draftCard({ ...d, rank: d.rank ?? index + 1 }, true, statusForDraft(d, marked))).join("\n")
     : `<div class="empty"><strong>No drafts today.</strong><p>Nothing is ready to send. The pipeline runs again on the next pass.</p></div>`;
   const embedded = JSON.stringify(data || null).replace(/</g, "\\u003c");
   const pageUrl = `${origin}/inbox/`;
-  const digest = deriveDigest(data);
   const digestHtml = digestSectionHtml(digest);
 
   return `<!doctype html>
@@ -302,6 +367,12 @@ export function renderInboxHtml(data, { origin = "https://codered-dot.github.io/
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin:0 0 18px; box-shadow:0 1px 2px rgba(16,40,28,.04); }
   .card-top { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:6px; }
   .badge { display:inline-block; background:var(--warn-bg); color:var(--warn); border:1px solid #ecc88f; border-radius:999px; padding:3px 9px; font-weight:700; font-size:.78rem; letter-spacing:.02em; text-transform:uppercase; }
+  .status-chip { display:inline-block; border-radius:999px; padding:3px 9px; font-weight:700; font-size:.76rem; letter-spacing:.03em; text-transform:uppercase; border:1px solid var(--line); }
+  .status-new { background:#eef2f5; color:#2c4257; border-color:#c7d4e0; }
+  .status-sent { background:#e7f0fb; color:#1d4e89; border-color:#b9cfe8; }
+  .status-replied { background:#fff4df; color:#7a3e00; border-color:#ecc88f; }
+  .status-won { background:#e4f4e9; color:#145c36; border-color:#a9d6b8; }
+  .status-lost { background:#fbe9e9; color:#8a1f1f; border-color:#e3b3b3; }
   .meta { color:var(--muted); font-size:.82rem; }
   .card h2 { font-size:1.12rem; line-height:1.35; margin:4px 0 4px; }
   .card h2 a { color:var(--ink); text-decoration-thickness:1px; text-underline-offset:3px; }
@@ -360,6 +431,40 @@ ${cards}
   var current = fallback;
   var E = function (v) { return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); };
   function money(d) { return d.price || (d.amountEur != null ? '€' + d.amountEur + ' EUR' : 'Price on request'); }
+  function eurValue(d) { return d && d.amountEur != null ? '€' + d.amountEur + ' EUR' : '—'; }
+  var STATUSES = ['new', 'sent', 'replied', 'won', 'lost'];
+  function latestMarks(records) {
+    var map = {};
+    (Array.isArray(records) ? records : []).forEach(function (r) {
+      if (r && r.draftId && STATUSES.indexOf(r.status) >= 0) map[String(r.draftId)] = r;
+    });
+    return map;
+  }
+  function statusFor(d, marked) {
+    var key = String(d && d.id != null ? d.id : (d && d.jobId != null ? d.jobId : ''));
+    var alt = String(d && d.jobId != null ? d.jobId : '');
+    var mark = (marked || {})[key] || (marked || {})[alt];
+    return mark && mark.status ? mark.status : 'new';
+  }
+  function outcomeStats(records) {
+    var stats = { new: 0, sent: 0, replied: 0, won: 0, lost: 0, revenueWonEur: 0, pipelineValueEur: 0 };
+    var marked = latestMarks(records);
+    Object.keys(marked).forEach(function (k) {
+      var r = marked[k];
+      if (Object.prototype.hasOwnProperty.call(stats, r.status)) stats[r.status] += 1;
+      var amount = Number(r.amountEur || 0);
+      if (Number.isFinite(amount) && amount > 0) {
+        if (r.status === 'won') stats.revenueWonEur += amount;
+        if (r.status === 'sent' || r.status === 'replied') stats.pipelineValueEur += amount;
+      }
+    });
+    var decided = stats.won + stats.lost;
+    stats.winRate = decided ? Math.round((stats.won / decided) * 10000) / 10000 : 0;
+    stats.winRatePercent = decided ? Math.round((stats.won / decided) * 1000) / 10 : 0;
+    stats.revenueWonEur = Math.round(stats.revenueWonEur * 100) / 100;
+    stats.pipelineValueEur = Math.round(stats.pipelineValueEur * 100) / 100;
+    return stats;
+  }
   function sendPackText(d) {
     if (d.sendPack) return d.sendPack;
     var platform = d.sourceName || d.source || 'Public job source';
@@ -378,18 +483,21 @@ ${cards}
       'Never sent automatically. Paste the proposal on the job page and send it yourself.'
     ].join('\\n');
   }
-  function card(d, i) {
+  function card(d, i, markedMap) {
     var rank = d.rank == null ? i + 1 : d.rank;
     var id = E(d.id || 'draft-' + rank);
     var url = E(d.url || '');
     var language = d.language === 'de' ? 'German (DE)' : 'English (EN)';
-    return '<article class="card" id="' + id + '"><div class="card-top"><span class="badge">DRAFT — you send it</span><span class="meta">#' + E(rank) + ' · score ' + E(d.score == null ? '—' : d.score) + ' · ' + E(d.serviceName || d.serviceId || 'service') + ' · ' + E(language) + '</span></div>' +
-      '<h2><a href=\\'' + url + '\\' target="_blank" rel="noopener noreferrer">' + E(d.title || 'Untitled job') + '</a></h2>' +
+    var st = statusFor(d, markedMap || {});
+    var state = st === 'new' ? 'Not sent. Copy it and send it yourself.' : st.charAt(0).toUpperCase() + st.slice(1) + ' — marked with the CLI.';
+    var tier = d.tierName || (d.tier ? d.tier : '—');
+    return '<article class="card" id="' + id + '" data-status="' + E(st) + '"><div class="card-top"><span class="badge">DRAFT — you send it</span><span class="status-chip status-' + E(st) + '" data-status-chip="' + E(st) + '">' + E(st) + '</span><span class="meta">#' + E(rank) + ' · score ' + E(d.score == null ? '—' : d.score) + ' · ' + E(d.serviceName || d.serviceId || 'service') + ' · ' + E(language) + '</span></div>' +
+      '<h2><a href=\'' + url + '\' target="_blank" rel="noopener noreferrer">' + E(d.title || 'Untitled job') + '</a></h2>' +
       '<p class="source">Source: ' + E(d.sourceName || d.source || 'Public source') + (d.company ? ' · ' + E(d.company) : '') + '</p>' +
-      '<dl class="facts"><div><dt>Our price</dt><dd>' + E(money(d)) + '</dd></div><div><dt>Delivery</dt><dd>' + E(d.delivery || '—') + '</dd></div><div><dt>Language</dt><dd>' + E(language) + '</dd></div><div><dt>State</dt><dd>Not sent. Copy it and send it yourself.</dd></div></dl>' +
+      '<dl class="facts"><div><dt>Our price</dt><dd>' + E(money(d)) + '</dd></div><div><dt>EUR value</dt><dd>' + E(eurValue(d)) + '</dd></div><div><dt>Tier</dt><dd>' + E(tier) + '</dd></div><div><dt>Delivery</dt><dd>' + E(d.delivery || '—') + '</dd></div><div><dt>Language</dt><dd>' + E(language) + '</dd></div><div><dt>Status</dt><dd>' + E(state) + '</dd></div></dl>' +
       '<pre class="proposal" id="text-' + id + '">' + E(d.proposal || '') + '</pre>' +
       '<pre class="sendpack" id="pack-' + id + '">' + E(sendPackText(d)) + '</pre>' +
-      '<div class="actions"><button type="button" class="copy" data-copy="' + id + '">Copy proposal</button><button type="button" class="copy copy-pack" data-copy-pack="' + id + '">Copy send-ready pack</button><a class="open" href=\\'' + url + '\\' target="_blank" rel="noopener noreferrer">Open job link</a><span class="copy-status" role="status" aria-live="polite"></span></div>' +
+      '<div class="actions"><button type="button" class="copy" data-copy="' + id + '">Copy proposal</button><button type="button" class="copy copy-pack" data-copy-pack="' + id + '">Copy send-ready pack</button><a class="open" href=\'' + url + '\' target="_blank" rel="noopener noreferrer">Open job link</a><span class="copy-status" role="status" aria-live="polite"></span></div>' +
       '<p class="credit">' + E(d.attribution || '') + '</p></article>';
   }
   function sourceTableFrom(data) {
@@ -411,9 +519,13 @@ ${cards}
   function deriveDigest(data) {
     var drafts = Array.isArray(data && data.drafts) ? data.drafts : [];
     var records = Array.isArray(data && data.outcomes && data.outcomes.records) ? data.outcomes.records : [];
-    var marked = {};
-    records.forEach(function (r) { if (r && r.draftId && r.status) marked[String(r.draftId)] = true; });
-    var waiting = drafts.filter(function (d) { return !marked[String(d.id == null ? d.jobId : d.id)]; }).length;
+    var marked = latestMarks(records);
+    var stats = outcomeStats(records);
+    var statuses = {};
+    drafts.forEach(function (d) {
+      statuses[String(d.id == null ? d.jobId : d.id)] = statusFor(d, marked);
+    });
+    var waiting = drafts.filter(function (d) { var st = statusFor(d, marked); return st === 'new' || st === 'replied'; }).length;
     var best = drafts.slice().sort(function (a, b) { return (Number(b.score) || 0) - (Number(a.score) || 0); })[0] || null;
     var generated = data && data.generatedAt ? String(data.generatedAt) : '';
     var digest = (data && data.digest) || {};
@@ -427,9 +539,13 @@ ${cards}
       freshJobs: data && data.totals && data.totals.newJobs != null ? data.totals.newJobs : (digest.freshJobs || 0),
       draftsReady: drafts.length,
       waitingOnMe: waiting,
+      sent: stats.sent, replied: stats.replied, won: stats.won, lost: stats.lost,
+      winRate: stats.winRate, winRatePercent: stats.winRatePercent,
+      revenueWonEur: stats.revenueWonEur, pipelineValueEur: stats.pipelineValueEur,
+      draftStatuses: statuses,
       bestDraft: best,
       bestDraftReason: best
-        ? 'Highest fit score (' + (best.score == null ? '—' : best.score) + '/100) for ' + (best.serviceName || best.serviceId || 'service') + ' at ' + money(best) + ', from ' + (best.sourceName || best.source || 'source') + '.'
+        ? 'Highest fit score (' + (best.score == null ? '—' : best.score) + '/100) for ' + (best.serviceName || best.serviceId || 'service') + ' at ' + money(best) + (best.amountEur != null && best.currency !== 'EUR' ? ' (' + eurValue(best) + ')' : '') + ', from ' + (best.sourceName || best.source || 'source') + '.'
         : 'No draft passed the quality gate on this run.',
       refusals: (data && (data.refusals || (data.digest && data.digest.refusals))) || null,
       sourceTable: table, droppedSources: dropped, deadSources: dead, unavailableSources: unavailable
@@ -485,11 +601,13 @@ ${cards}
   }
   function digestSectionHtml(d) {
     var best = d.bestDraft;
+    var bestMeta = best ? (money(best) + (best.amountEur != null && best.currency !== 'EUR' ? ' · ' + eurValue(best) : '') + ' · score ' + (best.score == null ? '—' : best.score)) : '';
     var bestHtml = best
-      ? '<p class="best"><span class="label">Best draft:</span> <a href=\\'' + E(best.url || '') + '\\' target="_blank" rel="noopener noreferrer">' + E(best.title || 'Untitled job') + '</a> <span class="meta">' + E(money(best)) + ' · score ' + E(best.score == null ? '—' : best.score) + '</span></p>'
+      ? '<p class="best"><span class="label">Best draft:</span> <a href=' + JSON.stringify(String(best.url || '')) + ' target="_blank" rel="noopener noreferrer">' + E(best.title || 'Untitled job') + '</a> <span class="meta">' + E(bestMeta) + '</span></p>'
       : '';
     return '<section class="digest" id="digest" aria-label="Daily digest"><h2>Daily digest</h2>' +
-      '<dl class="digest-grid"><div><dt>Date</dt><dd>' + E(d.date) + '</dd></div><div><dt>Jobs seen</dt><dd>' + E(d.jobsSeen) + '</dd></div><div><dt>Fresh jobs</dt><dd>' + E(d.freshJobs) + '</dd></div><div><dt>Drafts ready</dt><dd>' + E(d.draftsReady) + '</dd></div><div><dt>Waiting on me</dt><dd>' + E(d.waitingOnMe) + '</dd></div></dl>' +
+      '<dl class="digest-grid"><div><dt>Date</dt><dd>' + E(d.date) + '</dd></div><div><dt>Jobs seen</dt><dd>' + E(d.jobsSeen) + '</dd></div><div><dt>Fresh jobs</dt><dd>' + E(d.freshJobs) + '</dd></div><div><dt>Drafts ready</dt><dd>' + E(d.draftsReady) + '</dd></div><div><dt>Waiting on me</dt><dd>' + E(d.waitingOnMe) + '</dd></div>' +
+      '<div><dt>Sent</dt><dd>' + E(d.sent == null ? 0 : d.sent) + '</dd></div><div><dt>Replied</dt><dd>' + E(d.replied == null ? 0 : d.replied) + '</dd></div><div><dt>Won</dt><dd>' + E(d.won == null ? 0 : d.won) + '</dd></div><div><dt>Win rate</dt><dd>' + E(d.winRatePercent == null ? 0 : d.winRatePercent) + '%</dd></div><div><dt>Revenue won (EUR)</dt><dd>' + E(eurValue({ amountEur: d.revenueWonEur == null ? 0 : d.revenueWonEur })) + '</dd></div></dl>' +
       bestHtml + '<p class="reason">' + E(d.bestDraftReason) + '</p>' + sourceYieldHtml(d) + refusalRowsHtml(d.refusals) + '</section>';
   }
   function render(data) {
@@ -499,7 +617,8 @@ ${cards}
     var host = document.getElementById('drafts');
     if (!host) return;
     var drafts = Array.isArray(data && data.drafts) ? data.drafts : [];
-    host.innerHTML = drafts.length ? drafts.map(card).join('') : '<div class="empty"><strong>No drafts today.</strong><p>Nothing is ready to send. The pipeline runs again on the next pass.</p></div>';
+    var marked = latestMarks(Array.isArray(data && data.outcomes && data.outcomes.records) ? data.outcomes.records : []);
+    host.innerHTML = drafts.length ? drafts.map(function (d, i) { return card(d, i, marked); }).join('') : '<div class="empty"><strong>No drafts today.</strong><p>Nothing is ready to send. The pipeline runs again on the next pass.</p></div>';
     wire();
   }
   function copyText(text) {

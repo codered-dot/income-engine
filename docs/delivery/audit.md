@@ -121,3 +121,39 @@ Sample input is the fictional Northwind Dental Studio (`delivery/audit/sample/`)
 - **Zusätze:** Schema/JSON-LD +149 € / 149 $; je weitere Seitenblock bis 25 Seiten +90 € / 90 $; Eilzuschlag +50 € / 50 $.
 - **Lieferung:** 24 Stunden, sobald die Seiten erreichbar sind.
 - **Nicht versprochen:** Rankings, Traffic oder KI-Zitate.
+
+## Three tiers (scope, steps, time)
+
+Prices are in EUR at list rates. Quotes use the listing currency: GBP on PeoplePerHour, EUR for freelancermap and German jobs, USD on Freelancer. The agent picks the highest tier the stated budget supports and never quotes above that budget. Euro values are stored in the digest for reporting.
+
+### Small fixed job — €149 (24 hours)
+- **Scope:** One public site, up to 10 pages: scored report, finished llms.txt, exact robots.txt lines and an ordered fix list. No wording changes, no ranking guarantee and no paid tools.
+- **Steps:**
+  1. Confirm the fixed scope, inputs and price in writing in the platform chat.
+  2. Complete the small scope using the main playbook steps in this document.
+  3. Check the result against the quality checks and send the handover with one revision offer.
+- **Time:** 24 hours after the agreed inputs are ready.
+
+### Middle package — €299 (3 days)
+- **Scope:** One public site, up to 10 pages: scored report, finished llms.txt, exact robots.txt lines and an ordered fix list. No wording changes, no ranking guarantee and no paid tools. Plus the priority fixes from the audit plus a re-check of the changed pages.
+- **Steps:**
+  1. Confirm the fixed scope, inputs, price and delivery date in writing.
+  2. Deliver the small scope plus the priority fixes from the audit plus a re-check of the changed pages.
+  3. Test each deliverable, record the evidence, and send one handover with an included revision round.
+- **Time:** 3 days after the agreed inputs are ready.
+
+### High package — €499 (5 days)
+- **Scope:** One public site, up to 10 pages: scored report, finished llms.txt, exact robots.txt lines and an ordered fix list. No wording changes, no ranking guarantee and no paid tools. Plus the priority fixes from the audit plus a re-check of the changed pages. Plus the audit, the fixes and 30 days of monitoring with a re-check of the key pages.
+- **Steps:**
+  1. Confirm the fixed scope, inputs, price and delivery date in writing.
+  2. Deliver the middle scope plus the audit, the fixes and 30 days of monitoring with a re-check of the key pages.
+  3. Run the 30-day monitoring or second-language check, record the result, and send the final handover.
+- **Time:** 5 days after the agreed inputs are ready; the 30-day monitoring or follow-up window starts at delivery.
+## Upsell line
+
+- Small: “The next tier is the Middle package: it delivers the priority fixes from the audit plus a re-check of the changed pages.”
+- Middle: “The next tier is the High package: it delivers the audit, the fixes and 30 days of monitoring with a re-check of the key pages.”
+- High: “The next tier is the Retainer package: it delivers the same scope and monitoring for one site each month.”
+
+Each draft ends with the neutral sentence that names the next tier by what it delivers. No pressure language.
+

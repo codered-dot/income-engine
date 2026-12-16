@@ -86,18 +86,22 @@ test('scorer accepts real fits and rejects garbage, off-scope, location and pers
 test('pricer keeps floors, adds scope, converts currency and refuses low budgets', () => {
   const audit = priceJob(byRef.j01, 'audit');
   assert.equal(audit.refused, false);
+  assert.equal(audit.tier, 'small');
   assert.equal(audit.amountEur, 149);
   assert.equal(audit.formatted, '$149 USD');
   assert.equal(audit.deliveryLabel, '24 hours');
 
   const combined = priceJob(byRef.j02, 'audit');
   assert.equal(combined.refused, false);
-  assert.equal(combined.amountEur, 298);
-  assert.equal(combined.deliveryDays, 2);
+  assert.equal(combined.tier, 'small');
+  assert.equal(combined.amountEur, 149);
+  assert.equal(combined.deliveryDays, 1);
   assert.ok(combined.addons.some((a) => a.id === 'schema_setup'));
 
   const sheets = priceJob(byRef.j03, 'sheets_apps_script');
-  assert.equal(sheets.amountEur, 299);
+  assert.equal(sheets.tier, 'high');
+  assert.equal(sheets.amountEur, 499);
+  assert.equal(sheets.formatted, '$499 USD');
   assert.ok(sheets.addons.some((a) => a.id === 'complex_repair'));
 
   const low = priceJob(byRef.j06, 'static_site');

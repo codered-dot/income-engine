@@ -1,9 +1,9 @@
 // Real services from plans/freelance-agent-architecture.md.
 // Floors are list prices in EUR/USD at 1:1, before platform fees.
 // Stage 5 adds scopeNote and playbook paths for the services we can really deliver.
-// Stage 6 adds German search terms and German proposal support.
+// Stage 7 adds three priced tiers per service.
 export const SCORE_THRESHOLD = 65;
-export const POLICY_VERSION = 'stage6-2026-12-16';
+export const POLICY_VERSION = 'stage7-2026-12-16';
 
 export const SERVICES = {
   audit: {
@@ -44,6 +44,7 @@ export const SERVICES = {
     estimatedHours: 3,
     deliveryDays: 1,
     scopeNote: 'One page set with agreed schema types: valid JSON-LD, placement notes and test output. Facts only from the page; no fake reviews and no rich-result promise.',
+    playbook: 'docs/delivery/schema.md',
     proof: 'My own page validates with 3 JSON-LD objects and 0 errors: https://freetools.codered-engine.workers.dev/',
     proofUrl: 'https://freetools.codered-engine.workers.dev/',
     strong: ['json-ld', 'schema markup', 'schema.org', 'structured data', 'faqpage', 'localbusiness', 'breadcrumblist', 'strukturierte daten', 'schema-daten'],
@@ -87,6 +88,7 @@ export const SERVICES = {
     estimatedHours: 8,
     deliveryDays: 2,
     scopeNote: 'One repo and up to three workflows: YAML, Node scripts, tests, secrets list and rollback notes. No AWS/ECS/Jenkins migration and no ongoing ops.',
+    playbook: 'docs/delivery/actions.md',
     proof: 'Public build, data, order and smoke workflows run in this repo: https://github.com/codered-dot/income-engine',
     proofUrl: 'https://github.com/codered-dot/income-engine',
     strong: ['github actions', 'ci/cd', 'workflow', 'deployment pipeline', 'deployment-pipeline', 'github-workflow'],
@@ -100,6 +102,7 @@ export const SERVICES = {
     estimatedHours: 6,
     deliveryDays: 2,
     scopeNote: 'One Node 20 script or CLI: one input, one output, tests, sample run and README. No trading/real-time market feeds, no desktop app and no hosted backend.',
+    playbook: 'docs/delivery/node_script.md',
     proof: 'Node 20 tools and `node --test` suites live in this repo: https://github.com/codered-dot/income-engine',
     proofUrl: 'https://github.com/codered-dot/income-engine',
     strong: ['node.js', 'node script', 'cli tool', 'cli-tool', 'typescript', 'mcp', 'rate sheet', 'rate sheets', 'call records', 'call data', 'billing script', 'billing calculator', 'abrechnungsskript', 'abrechnungstool', 'berechnungsskript', 'kalkulationstool', 'tarifberechnung'],
@@ -172,6 +175,7 @@ export const SERVICES = {
     estimatedHours: 6,
     deliveryDays: 3,
     scopeNote: 'One technical article or guide up to 1,200 words in English or German, one revision, sources checked. No academic writing, legal/financial advice or sales copy.',
+    playbook: 'docs/delivery/writing.md',
     proof: 'Bilingual blog and dev.to walkthroughs: https://codered-dot.github.io/income-engine/',
     proofUrl: 'https://codered-dot.github.io/income-engine/',
     strong: ['technical writer', 'technical writing', 'science writer', 'white paper', 'whitepaper', 'developer documentation', 'technischer redakteur', 'technische redaktion', 'technisches schreiben', 'entwicklerdokumentation', 'technische dokumentation'],
@@ -185,6 +189,7 @@ export const SERVICES = {
     estimatedHours: 12,
     deliveryDays: 4,
     scopeNote: 'One small Cloudflare Worker or API: up to four endpoints, tests, OpenAPI spec and deploy guide. Client owns the Cloudflare account. No existing platform takeover or long-lived secret storage.',
+    playbook: 'docs/delivery/worker_api.md',
     proof: 'Live audit API and OpenAPI 3.1 spec: https://agentready.codered-engine.workers.dev/',
     proofUrl: 'https://agentready.codered-engine.workers.dev/',
     strong: ['cloudflare workers', 'cloudflare worker', 'openapi', 'backend automations', 'worker api', 'backend-automatisierungen', 'worker-api'],
@@ -195,3 +200,95 @@ export const SERVICES = {
 };
 
 export const SERVICE_IDS = Object.keys(SERVICES);
+
+// Stage 7: three tiers per service. Small is the floor, middle is a package
+// around EUR 299 (except static_site and worker_api), high is around EUR 499.
+// Scope additions are kept short enough for a proposal sentence.
+const TIER_SPECS = {
+  audit: {
+    middle: { en: 'the priority fixes from the audit plus a re-check of the changed pages', de: 'die wichtigsten Korrekturen aus dem Audit und eine Nachprüfung der geänderten Seiten' },
+    high: { en: 'the audit, the fixes and 30 days of monitoring with a re-check of the key pages', de: 'das Audit, die Korrekturen und 30 Tage Monitoring mit einer Nachprüfung der wichtigsten Seiten' }
+  },
+  llms_robots: {
+    middle: { en: 'a second site or up to 80 URLs, with link checks and a re-check', de: 'eine zweite Website oder bis zu 80 URLs mit Linkprüfung und Nachkontrolle' },
+    high: { en: 'the files on two sites plus 30 days of monitoring of status codes and bot access', de: 'die Dateien auf zwei Websites und 30 Tage Monitoring von Statuscodes und Bot-Zugriff' }
+  },
+  schema: {
+    middle: { en: 'JSON-LD for up to five page types plus a validation report and fix notes', de: 'JSON-LD für bis zu fünf Seitentypen sowie einen Prüfbericht und Korrekturhinweise' },
+    high: { en: 'the schema rollout across the site plus 30 days of validation monitoring', de: 'die Schema-Einführung auf der ganzen Website und 30 Tage Validierungs-Monitoring' }
+  },
+  technical_seo: {
+    middle: { en: 'the priority fixes implemented or a second site checked, with a re-check of each fix', de: 'die wichtigsten Korrekturen oder eine zweite geprüfte Website mit Nachkontrolle jedes Fixes' },
+    high: { en: 'the fixes, a second re-check and 30 days of monitoring of index status', de: 'die Korrekturen, eine zweite Nachkontrolle und 30 Tage Monitoring des Indexstatus' }
+  },
+  static_site: {
+    middle: { en: 'up to 10 pages with a blog index or two extra page templates, sitemap and form checks', de: 'bis zu 10 Seiten mit Blog-Übersicht oder zwei zusätzlichen Seitenvorlagen, Sitemap und Formularprüfung' },
+    high: { en: 'the 10-page site plus a second language version or 30 days of post-launch checks', de: 'die 10-Seiten-Website sowie eine zweite Sprachversion oder 30 Tage Prüfung nach dem Start' }
+  },
+  actions: {
+    middle: { en: 'two workflows with tests, dry runs and rollback notes', de: 'zwei Workflows mit Tests, Probeläufen und Hinweisen zum Zurückrollen' },
+    high: { en: 'the workflow set plus 30 days of run monitoring and one tuning pass', de: 'die Workflow-Reihe und 30 Tage Laufüberwachung mit einer Anpassungsrunde' }
+  },
+  node_script: {
+    middle: { en: 'a second input/output path or a small web interface with tests and sample data', de: 'ein zweiter Eingabe-/Ausgabepfad oder eine kleine Weboberfläche mit Tests und Beispieldaten' },
+    high: { en: 'the script, a second deliverable and 30 days of run monitoring or fixes', de: 'das Skript, ein zweites Ergebnis und 30 Tage Laufüberwachung oder Korrekturen' }
+  },
+  sheets_apps_script: {
+    middle: { en: 'the repair plus two related automations or a second sheet template, tested on a copy', de: 'die Reparatur sowie zwei verwandte Automatisierungen oder eine zweite Tabellenvorlage, getestet an einer Kopie' },
+    high: { en: 'the repair, the extra automations and 30 days of trigger monitoring', de: 'die Reparatur, die zusätzlichen Automatisierungen und 30 Tage Trigger-Monitoring' }
+  },
+  apify: {
+    middle: { en: 'two Actors or up to 2,000 rows with dedupe, schedule notes and a run report', de: 'zwei Actors oder bis zu 2.000 Zeilen mit Duplikatbereinigung, Zeitplanhinweisen und Laufbericht' },
+    high: { en: 'the Actor set plus 30 days of run monitoring and one schedule check', de: 'die Actor-Reihe sowie 30 Tage Laufüberwachung und eine Prüfung des Zeitplans' }
+  },
+  landing_page_copy: {
+    middle: { en: 'the landing page plus a second page such as services or FAQ in the same language', de: 'die Landingpage sowie eine zweite Seite wie Leistungen oder FAQ in derselben Sprache' },
+    high: { en: 'the copy in a second language plus 30 days of small text fixes', de: 'die Texte in einer zweiten Sprache und 30 Tage kleine Textkorrekturen' }
+  },
+  video: {
+    middle: { en: 'two deliverables: one long cut plus one short cut', de: 'zwei Ergebnisse: ein langer Schnitt plus ein Kurzvideo' },
+    high: { en: 'the long and short cuts plus a second language subtitle version or 30 days of recut checks', de: 'der lange und der kurze Schnitt sowie eine Untertitel-Fassung in einer zweiten Sprache oder 30 Tage Nachschnitt-Prüfung' }
+  },
+  writing: {
+    middle: { en: 'two related articles or a guide plus a summary sheet, with sources checked', de: 'zwei verwandte Artikel oder ein Leitfaden plus Übersichtsblatt mit geprüften Quellen' },
+    high: { en: 'the guide in a second language plus 30 days of factual corrections', de: 'der Leitfaden in einer zweiten Sprache und 30 Tage sachliche Korrekturen' }
+  },
+  worker_api: {
+    middle: { en: 'up to four endpoints with tests, OpenAPI spec and scheduled checks', de: 'bis zu vier Endpunkte mit Tests, OpenAPI-Beschreibung und geplanten Prüfungen' },
+    high: { en: 'the API plus 30 days of monitoring and one small endpoint addition', de: 'die API sowie 30 Tage Monitoring und ein kleiner zusätzlicher Endpunkt' }
+  }
+};
+
+function buildTiers(service, id) {
+  const spec = TIER_SPECS[id];
+  if (!spec) throw new Error(`missing tier spec for ${id}`);
+  const middlePrice = id === 'static_site' ? 399 : id === 'worker_api' ? 349 : 299;
+  const highPrice = 499;
+  const smallDays = service.deliveryDays;
+  const middleDays = service.deliveryDays + 2;
+  const highDays = service.deliveryDays + 4;
+  const small = {
+    id: 'small', name: 'Small fixed job', nameDe: 'Kleines Paket', price: service.floor, deliveryDays: smallDays,
+    scope: service.scopeNote, scopeAddon: '',
+    upsellEn: `The next tier is the Middle package: it delivers ${spec.middle.en}.`,
+    upsellDe: `Die nächste Stufe ist das Mittlere Paket: Es liefert ${spec.middle.de}.`
+  };
+  const middle = {
+    id: 'middle', name: 'Middle package', nameDe: 'Mittleres Paket', price: middlePrice, deliveryDays: middleDays,
+    scope: `${service.scopeNote} Plus ${spec.middle.en}.`, scopeAddonEn: spec.middle.en, scopeAddonDe: spec.middle.de,
+    upsellEn: `The next tier is the High package: it delivers ${spec.high.en}.`,
+    upsellDe: `Die nächste Stufe ist das Große Paket: Es liefert ${spec.high.de}.`
+  };
+  const high = {
+    id: 'high', name: 'High package', nameDe: 'Großes Paket', price: highPrice, deliveryDays: highDays,
+    scope: `${service.scopeNote} Plus ${spec.middle.en}. Plus ${spec.high.en}.`, scopeAddonEn: spec.high.en, scopeAddonDe: spec.high.de,
+    upsellEn: 'The next tier is the Retainer package: it delivers the same scope and monitoring for one site each month.',
+    upsellDe: 'Die nächste Stufe ist das Betreuungspaket: Es liefert denselben Umfang mit Monitoring für eine Website pro Monat.'
+  };
+  return { tiers: [small, middle, high], addonFeatures: service.addons || [] };
+}
+
+for (const [id, service] of Object.entries(SERVICES)) {
+  Object.assign(service, buildTiers(service, id));
+}
+

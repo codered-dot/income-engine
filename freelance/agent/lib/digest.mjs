@@ -1,6 +1,7 @@
 // Person-readable digest stored in today.json and rendered at the top of /inbox/.
 // Stage 6 adds the per-source yield table, dead sources and dropped sources.
-import { latestOutcomeByDraft } from './outcomes.mjs';
+// Stage 7 adds conversion counts, win rate, revenue won in EUR and draft chips.
+import { latestOutcomeByDraft, outcomeSummary } from './outcomes.mjs';
 
 function compactRefusals(breakdown) {
   if (!breakdown) return null;
@@ -41,13 +42,27 @@ function sourceTableRow(row) {
   };
 }
 
+export function draftStatusFor(draft, marked) {
+  const key = String(draft?.id ?? draft?.jobId ?? '');
+  const mark = marked.get(key) || marked.get(String(draft?.jobId ?? ''));
+  return mark?.status || 'new';
+}
+
 export function buildDigest({
   generatedAt, totals, drafts = [], outcomeMarks = [], refusalBreakdown = null,
   sourceRows = [], unavailableSources = []
 }) {
   const list = Array.isArray(drafts) ? drafts : [];
   const marked = latestOutcomeByDraft(outcomeMarks);
-  const waiting = list.filter((draft) => !marked.has(String(draft.id ?? draft.jobId)));
+  const statuses = {};
+  for (const draft of list) {
+    statuses[String(draft.id ?? draft.jobId ?? '')] = draftStatusFor(draft, marked);
+  }
+  const waiting = list.filter((draft) => {
+    const status = draftStatusFor(draft, marked);
+    return status === 'new' || status === 'replied';
+  });
+  const outcomes = outcomeSummary(outcomeMarks);
   const best = list.slice().sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0))[0] || null;
 
   let bestDraft = null;
@@ -57,6 +72,7 @@ export function buildDigest({
     const source = best.sourceName || best.source || 'source';
     const price = best.price || 'price on request';
     const score = best.score == null ? '—' : best.score;
+    const eur = best.amountEur != null ? ` (€${best.amountEur} EUR)` : '';
     bestDraft = {
       id: best.id || null,
       jobId: best.jobId || null,
@@ -65,11 +81,14 @@ export function buildDigest({
       source: best.source || null,
       sourceName: source,
       price,
+      amountEur: best.amountEur ?? null,
+      currency: best.currency || null,
+      tier: best.tier || null,
       score: best.score ?? null,
       serviceId: best.serviceId || null,
       serviceName: service
     };
-    bestDraftReason = `Highest fit score (${score}/100) for ${service} at ${price}, from ${source}.`;
+    bestDraftReason = `Highest fit score (${score}/100) for ${service} at ${price}${eur}, from ${source}.`;
   }
 
   const sourceTable = (Array.isArray(sourceRows) ? sourceRows : []).map(sourceTableRow);
@@ -93,6 +112,16 @@ export function buildDigest({
     freshJobs: Number(totals?.newJobs ?? 0),
     draftsReady: list.length,
     waitingOnMe: waiting.length,
+    newDrafts: outcomes.new,
+    sent: outcomes.sent,
+    replied: outcomes.replied,
+    won: outcomes.won,
+    lost: outcomes.lost,
+    winRate: outcomes.winRate,
+    winRatePercent: outcomes.winRatePercent,
+    revenueWonEur: outcomes.revenueWonEur,
+    pipelineValueEur: outcomes.pipelineValueEur,
+    draftStatuses: statuses,
     bestDraft,
     bestDraftReason,
     sourceTable,

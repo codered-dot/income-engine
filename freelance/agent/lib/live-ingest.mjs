@@ -3,6 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { normalizeUrl, urlKeyFor } from './ledger.mjs';
 import { scoreJob } from './scorer.mjs';
+import { FX_TO_EUR } from '../config/platforms.mjs';
 
 const USER_AGENT = 'CodeRedIncomeEngine/1.0 (public job feeds; contact: github.com/codered-dot/income-engine)';
 
@@ -396,7 +397,22 @@ export function parseTwineJobs(raws, source) {
   return [...byId.values()].filter((job) => job.title && job.url);
 }
 
-// freelancermap.de embeds ProjectSearch JSON in the public /projekte page.
+// Stage 7: authenticated source headers. The freelancermap session cookie is
+// supplied through FREELANCERMAP_COOKIE and never stored in the repository.
+export function sourceHeaders(source, env = process.env) {
+  const headers = { ...(source?.headers || {}) };
+  if (source?.authEnv && env?.[source.authEnv]) {
+    headers.cookie = String(env[source.authEnv]);
+    headers['x-requested-with'] = 'XMLHttpRequest';
+  }
+  return headers;
+}
+
+export function hasSourceSession(source, env = process.env) {
+  return Boolean(source?.authEnv && env?.[source.authEnv]);
+}
+
+// freelancermap.de embeds ProjectSearch JSON in the public or logged-in /projekte page.
 export function parseFreelancermapJobs(raws, source) {
   const raw = raws[0];
   if (!raw) return [];
@@ -429,6 +445,35 @@ export function parseFreelancermapJobs(raws, source) {
   }).filter((job) => job && job.title && job.url && job.publishedAt);
 }
 
+// freelancermap.de project detail pages embed ProjectShow JSON with the real
+// budget (amountInCents) and expiry; search results usually carry budget: null.
+export function parseFreelancermapDetail(html, job) {
+  const m = String(html || '').match(/<script[^>]*data-component-name="ProjectShow"[^>]*>([\s\S]*?)<\/script>/);
+  if (!m) return job;
+  let data;
+  try { data = JSON.parse(m[1]); } catch { return job; }
+  const p = data?.project || {};
+  const cents = Number(p.budget?.amountInCents);
+  const code = String(p.budget?.currency?.code || '').toUpperCase();
+  if (code && FX_TO_EUR[code] && Number.isFinite(cents) && cents > 0) {
+    const amount = Math.round(cents) / 100;
+    job.budget = { currency: code, min: amount, max: amount, basis: 'fixed' };
+    job.budgetUnconfirmed = false;
+  } else if (p.budget == null) {
+    // Budget is genuinely hidden or not set; leave whatever the listing had.
+  }
+  if (p.expires) job.expiryAt = isoDate(p.expires);
+  if (p.created) job.publishedAt = isoDate(p.created) || job.publishedAt;
+  if (p.title) job.title = stripHtml(p.title).slice(0, 300) || job.title;
+  if (p.description) {
+    const desc = stripHtml(p.description).slice(0, 6000);
+    if (desc.length >= 50) job.description = desc;
+  }
+  if (p.active === false || p.isArchived === true || p.applicationsPaused === true) job.closed = true;
+  job.detailFetched = true;
+  return job;
+}
+
 export function parseArbeitnowJobs(raws, source) {
   const raw = raws[0];
   if (!raw) return [];
@@ -442,7 +487,7 @@ export function parseArbeitnowJobs(raws, source) {
       source: source.id, platform: source.id, sourceName: source.name,
       ref: j.slug || null, title: decodeEntities(j.title || '').trim().slice(0, 300),
       company: j.company_name || null, url: normalizeUrl(j.url || ''),
-      description: stripHtml(j.description || '').slice(0, 6000),
+      description: stripHtml(decodeEntities(j.description || '')).slice(0, 6000),
       skills, budget: {}, publishedAt: isoDate(j.created_at), fetchedAt: raw.fetchedAt,
       sourceHomepage: source.homepage, attribution: source.attribution
     };
@@ -620,7 +665,7 @@ export async function collectSource(source, { cacheDir, now, log, maxRequests })
   } else {
     const raw = await cachedFetch({
       cacheDir, source, url: source.url, label: source.adapter === 'peopleperhour' ? 'feed' : source.id,
-      headers: source.headers, ttlMs, now, maxRequests: limit, ctx
+      headers: sourceHeaders(source), ttlMs, now, maxRequests: limit, ctx
     });
     if (raw) raws.push(raw);
   }
@@ -659,6 +704,27 @@ export async function collectSource(source, { cacheDir, now, log, maxRequests })
       }
       // Space detail reads out so the reader proxy and PeoplePerHour do not see a burst.
       if (index < ranked.length - 1) await new Promise((resolve) => setTimeout(resolve, 400));
+    }
+  }
+  if (source.adapter === 'freelancermap' && jobs.length) {
+    const ranked = jobs.map((job, index) => {
+      let pre = { score: 0, serviceId: null, hardFlags: [] };
+      try { pre = scoreJob(job); } catch { /* pre-rank is best effort */ }
+      return { job, index, pre };
+    }).filter(({ job, pre }) => !job.budget?.currency && pre.serviceId && !(pre.hardFlags || []).length)
+      .sort((a, b) => (b.pre.score || 0) - (a.pre.score || 0) || a.index - b.index)
+      .slice(0, source.detailLimit || 6);
+    for (const { job } of ranked) {
+      if (ctx.requestsUsed >= limit) break;
+      const raw = await cachedFetch({
+        cacheDir, source, url: job.url,
+        label: `detail-${job.ref || crypto.createHash('sha256').update(job.url).digest('hex').slice(0, 10)}`,
+        headers: sourceHeaders(source), ttlMs, now, maxRequests: limit, ctx
+      });
+      if (raw) {
+        try { parseFreelancermapDetail(raw.body, job); }
+        catch (error) { ctx.errors.push(`detail parse ${job.ref}: ${String(error.message || error)}`); }
+      }
     }
   }
   const unique = new Map();

@@ -37,3 +37,39 @@
 - **Zusatz:** +99 € / 99 $ je weitere Seite bis insgesamt 10 Seiten.
 - **Lieferung:** 4 Tage, inklusive responsivem HTML/CSS, Sitemap, robots.txt und Anleitung zum Veröffentlichen.
 - **Nicht enthalten:** CMS, E-Commerce, Web-App oder Logo-Design.
+
+## Three tiers (scope, steps, time)
+
+Prices are in EUR at list rates. Quotes use the listing currency: GBP on PeoplePerHour, EUR for freelancermap and German jobs, USD on Freelancer. The agent picks the highest tier the stated budget supports and never quotes above that budget. Euro values are stored in the digest for reporting.
+
+### Small fixed job — €349 (4 days)
+- **Scope:** One to five static pages: responsive HTML/CSS, sitemap, robots.txt and deploy guide. Client owns domain and form endpoint. No CMS, e-commerce, web app or logo design.
+- **Steps:**
+  1. Confirm the fixed scope, inputs and price in writing in the platform chat.
+  2. Complete the small scope using the main playbook steps in this document.
+  3. Check the result against the quality checks and send the handover with one revision offer.
+- **Time:** 4 days after the agreed inputs are ready.
+
+### Middle package — €399 (6 days)
+- **Scope:** One to five static pages: responsive HTML/CSS, sitemap, robots.txt and deploy guide. Client owns domain and form endpoint. No CMS, e-commerce, web app or logo design. Plus up to 10 pages with a blog index or two extra page templates, sitemap and form checks.
+- **Steps:**
+  1. Confirm the fixed scope, inputs, price and delivery date in writing.
+  2. Deliver the small scope plus up to 10 pages with a blog index or two extra page templates, sitemap and form checks.
+  3. Test each deliverable, record the evidence, and send one handover with an included revision round.
+- **Time:** 6 days after the agreed inputs are ready.
+
+### High package — €499 (8 days)
+- **Scope:** One to five static pages: responsive HTML/CSS, sitemap, robots.txt and deploy guide. Client owns domain and form endpoint. No CMS, e-commerce, web app or logo design. Plus up to 10 pages with a blog index or two extra page templates, sitemap and form checks. Plus the 10-page site plus a second language version or 30 days of post-launch checks.
+- **Steps:**
+  1. Confirm the fixed scope, inputs, price and delivery date in writing.
+  2. Deliver the middle scope plus the 10-page site plus a second language version or 30 days of post-launch checks.
+  3. Run the 30-day monitoring or second-language check, record the result, and send the final handover.
+- **Time:** 8 days after the agreed inputs are ready; the 30-day monitoring or follow-up window starts at delivery.
+## Upsell line
+
+- Small: “The next tier is the Middle package: it delivers up to 10 pages with a blog index or two extra page templates, sitemap and form checks.”
+- Middle: “The next tier is the High package: it delivers the 10-page site plus a second language version or 30 days of post-launch checks.”
+- High: “The next tier is the Retainer package: it delivers the same scope and monitoring for one site each month.”
+
+Each draft ends with the neutral sentence that names the next tier by what it delivers. No pressure language.
+

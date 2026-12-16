@@ -66,11 +66,13 @@ export const LIVE_SOURCES = {
     kind: 'html',
     adapter: 'freelancermap',
     homepage: 'https://www.freelancermap.de/',
-    attribution: 'Project from freelancermap.de public project search. Source: freelancermap.de.',
-    termsNote: 'Public freelancermap.de project search page read without login. German projects are in scope and German proposals are allowed; a person reviews and sends each proposal on freelancermap.de. No proposal API and no automated application.',
-    requestBudget: { perRun: 1, perDay: 6, cacheTtlMinutes: 30 },
+    attribution: 'Project from freelancermap.de project search. Source: freelancermap.de.',
+    termsNote: 'Logged-in freelancermap.de project search used with the account owner\'s own session from the FREELANCERMAP_COOKIE secret, falling back to the public search page when no session is set. German projects are in scope and German proposals are allowed; a person reviews and sends each proposal on freelancermap.de. No proposal API and no automated application.',
+    requestBudget: { perRun: 7, perDay: 14, cacheTtlMinutes: 30 },
     maxAgeDays: 30,
     draftCap: { daily: 2, weekly: 6 },
+    authEnv: 'FREELANCERMAP_COOKIE',
+    detailLimit: 6,
     url: 'https://www.freelancermap.de/projekte'
   },
   arbeitnow: {

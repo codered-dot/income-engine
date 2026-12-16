@@ -1,25 +1,25 @@
-# Freelance agent — Stage 3 live ingestion and drafts
+# Freelance agent — Stage 7 tiers, local currency and conversion
 
-Reads public job feeds without an account, dedupes against the ledger, scores fit, prices the work, applies caps and a randomised pass rhythm, and drafts proposals for human review. It never logs in, never edits a profile and never sends a message. The human step is `/inbox/`: a static page that reads `data/proposals/today.json`; a person copies the draft and sends it from the job link.
+Reads legal job feeds, dedupes against the ledger, scores fit, prices the work in the listing currency, applies caps and drafts proposals for human review. The optional logged-in freelancermap.de project search uses the owner's own session cookie from the `FREELANCERMAP_COOKIE` secret. The agent never logs in, never bids, never sends a message. The human step is `/inbox/`: a static page that reads `data/proposals/today.json`; a person copies the draft and sends it from the job link.
 
 ## Layout
 
 - `config/platforms.mjs` — Stage 1 platform rules plus generated entries for every live source. All live sources are manual-only drafts.
-- `config/sources.mjs` — nine legal public sources, each with a request budget, cache TTL, attribution/terms note and daily/weekly draft cap.
-- `config/services.mjs` — real services, floors, scope add-ons and keyword lists.
+- `config/sources.mjs` — 14 legal sources, each with a request budget, cache TTL, attribution/terms note and daily/weekly draft cap. `freelancermap` uses the logged-in project search when `FREELANCERMAP_COOKIE` is set and falls back to the public page without it. Upwork stays out: no legal login-free route.
+- `config/services.mjs` — 13 services, each with three tiers: small at the floor, middle around €299 (two deliverables or audit plus fixes) and high around €499 (audit, fixes and 30 days of monitoring or a second language version). Tier fields carry scope, delivery days and neutral upsell sentences in English and German.
 - `lib/ledger.mjs` — JSONL ledger in `state/`: `jobs.jsonl`, `proposals.jsonl`, `actions.jsonl`, `refusals.jsonl`. Dedupe checks URL, content hash and title against the live ledger and the Stage 2 seed ledger.
-- `lib/live-ingest.mjs` — adapters + parsers for Freelancer public RSS, Hacker News Who is hiring (Algolia API), Remotive, Jobicy, Remote OK, Himalayas, Working Nomads, We Work Remotely RSS and Berlin Startup Jobs RSS. Each response is cached raw under `state/live/cache/`.
+- `lib/live-ingest.mjs` — adapters + parsers for Freelancer public RSS, freelancermap project search and detail budgets, Arbeitnow, Hacker News Who is hiring, Remotive, Jobicy, Remote OK, Himalayas, Working Nomads, We Work Remotely, Berlin Startup Jobs, PeoplePerHour public, Twine and Contra. Each response is cached raw under `state/live/cache/`.
 - `lib/caps.mjs` — daily/weekly/monthly caps, minimum spacing, platform restriction hard stop. Refusals go to `refusals.jsonl` with the reason.
 - `lib/rhythm.mjs` — randomised 5-10 minute pass spacing (6-12 passes/hour).
 - `lib/scorer.mjs` — 0-100 fit score. Rejects incomplete, out-of-scope, full-time employment, location-restricted, off-platform, personal-data and creative-video jobs before any proposal.
-- `lib/pricer.mjs` — floors from the architecture, scope add-ons, EUR/USD 1:1, conservative FX for GBP/INR/CHF/CAD/AUD, and a hard refusal below floor.
-- `lib/proposal.mjs` — natural first-person proposal generator plus checker (client quote, price, one question, concrete proof, no generic filler, no hype).
+- `lib/pricer.mjs` — picks the highest tier that fits the client's stated budget and never quotes above it. Currency follows the listing: GBP for PeoplePerHour, EUR for freelancermap and German jobs, USD for Freelancer. Amounts round to human numbers and store the euro value `amountEur`. EUR/USD 1:1; conservative FX for GBP and other currencies.
+- `lib/proposal.mjs` — natural first-person proposal generator plus checker: tier scope, one clear question, concrete proof, exact price, no generic filler, no pressure language, and a final neutral sentence naming the next tier by what it delivers.
 - `lib/compliance.mjs` — draft gate and live-send guard. Public feed drafts are manual-only and never sent by code.
-- `lib/delivery.mjs` — delivery queue with `do`, `deliver`, `revise`, `close` phases and a checklist for every service type.
-- `run-live.mjs` — Stage 3 pass plus Stage 4 autopilot: fetch, dedupe, quality gate, score, price, gate, cap, draft, archive the old `today.json`, write `data/proposals/today.json` and `data/proposals/last-run.json`.
-- `cli.mjs` — local outcome CLI: `mark <draftId> sent|won|lost <note>` appends a timestamped mark to the ledger and updates the outcome summary in `today.json`.
-- `lib/outcomes.mjs` — sent, won, lost, win rate and average price summary, overall and by source/service.
-- `lib/digest.mjs` — top-of-inbox digest: date, jobs seen, drafts ready, waiting on me, best draft and the reason it was picked.
+- `lib/delivery.mjs` — delivery queue with `do`, `deliver`, `revise`, `close` phases and a checklist for every service type. `docs/delivery/*.md` holds the real scope, delivery steps and time for all three tiers per service.
+- `run-live.mjs` — fetch, dedupe, quality gate, score, price, gate, cap, draft; reserves the best candidate per tier, prefers one German listing when a board posts the same role twice, archives the old `today.json`, writes `data/proposals/today.json` and the run summary.
+- `cli.mjs` — outcome CLI: `mark <draftId> new|sent|replied|won|lost <note>` appends a timestamped mark and rebuilds the outcome summary and digest in `today.json`.
+- `lib/outcomes.mjs` — `new`, `sent`, `replied`, `won`, `lost` counts, win rate (`won / (won + lost)`), revenue won in euro, pipeline value, average price and by-source/service breakdowns.
+- `lib/digest.mjs` — top-of-inbox digest: date, jobs seen, drafts ready, waiting on me, sent/replied/won counts, win rate, revenue won in euro, best draft with its euro equivalent and the reason it was picked.
 - `lib/archive.mjs` — keeps the previous `today.json` as `data/proposals/archive/YYYY-MM-DD.json`.
 - `lib/draft-policy.mjs` — sorts candidates best-scored first and enforces the hard cap of 5 drafts per UTC day across all sources.
 - `run-dry-run.mjs` — Stage 2 dry run on `data/dry-run-jobs.json`.
@@ -29,7 +29,7 @@ Reads public job feeds without an account, dedupes against the ledger, scores fi
 
 ```bash
 cd freelance/agent
-node run-live.mjs --now 2026-12-16T04:00:00.000Z
+node run-live.mjs --now 2026-12-16T08:16:37.000Z
 ```
 
 - Per-source request budgets are enforced before each fetch and again per day from `actions.jsonl`.
@@ -39,45 +39,37 @@ node run-live.mjs --now 2026-12-16T04:00:00.000Z
 - A draft is refused if the scorer rejects it, the budget is below the price floor, the draft gate blocks it, the source daily/weekly cap is reached, or the proposal checker fails.
 - The run exits 0 only when at least 200 fresh jobs were added and `today.json` was written.
 
-## Stage 3 live run result
+## Stage 7 live run result
 
-Run date: 2026-12-16. Sources: 9. Raw items: 1,163. Unique seen: 997. Fresh jobs added: 958. Ledger duplicates: 16. Stale refused: 23. Drafts: 3.
+Run: 2026-12-16T08:16:37.000Z. Sources: 14 active, 0 dropped, 0 dead. Seen: 1,745. Fresh jobs: 1,680. Eligible: 21. Drafts: 5.
 
-| Source | Seen | Fresh added | Drafts |
-| --- | ---: | ---: | ---: |
-| freelancer_rss | 385 | 374 | 2 |
-| hn_who_is_hiring | 230 | 230 | 0 |
-| remotive | 11 | 11 | 0 |
-| jobicy | 100 | 99 | 0 |
-| remoteok | 100 | 97 | 0 |
-| himalayas | 20 | 20 | 0 |
-| workingnomads | 40 | 38 | 0 |
-| weworkremotely | 99 | 79 | 0 |
-| berlinstartupjobs | 12 | 10 | 0 |
+| ID | Source | Language | Tier | Price | EUR value | Title |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| D01 | freelancer_rss | en | high | $499 USD | €499 | Creative Blazor Portfolio Website Design for a Software Developer |
+| D02 | freelancer_rss | en | small | $149 USD | €149 | FlowPilot AI - SaaS Booking & Business Automation Platform |
+| D03 | peopleperhour_public | en | small | £130 GBP | €149.50 | Create software to bill calls from monthly call data records |
+| D04 | arbeitnow | de | middle | €299 EUR | €299 | GEO & AI Search Consultant (f/m/d) deutschsprachig |
+| D05 | arbeitnow | en | small | €149 EUR | €149 | SEO Specialist |
 
-Outputs: `data/proposals/today.json` (drafts + counts, committed) and `data/proposals/last-run.json` (local run summary without proposal text). Runtime cache and JSONL ledgers stay in `state/live/`.
+- `freelancermap` ran with the owner's session: 21 projects fetched, 21 fresh, 0 eligible, 0 drafted, 0 errors. Detail budgets are parsed from the `ProjectShow` JSON.
+- Conversion test on a temporary copy: D01 `sent`, D02 `replied`, D03 `lost`, D04 `won`, D05 left `new`. Digest: sent 1, replied 1, won 1, lost 1, win rate 50%, revenue won €299 EUR, waiting on me 2. `/inbox/` rendered one chip per status (`new`, `sent`, `replied`, `won`, `lost`) and the revenue tile.
+- Untouched live data keeps every draft at `new`; test marks are never committed.
 
-## Stage 4 autopilot
-
-`.github/workflows/freelance-inbox.yml` runs every 4 hours with a 0-35 minute random wait (every gap stays below 6 hours). It restores `state/live/cache` with `actions/cache@v4`, runs the agent tests, runs `run-live.mjs --autopilot`, archives the previous `today.json` under `data/proposals/archive/YYYY-MM-DD.json`, commits `today.json`, the archive and `state/live/*.jsonl`, then dispatches the existing `pages.yml` workflow with the built-in `GITHUB_TOKEN`. No new secret, account or paid API is needed. The raw cache is kept between runs by the Actions cache; the ledger is committed.
-
-Quality rules in the generator: a draft is killed if the job is older than 36 hours or closed, if it mentions our tooling names or internal file names in prose, if it has no exact client quote, if it does not end with exactly one question, or if any price is below the service floor. Public proof URLs are allowed. At most 5 drafts per UTC day are kept across all sources, best-scored first; per-source caps still apply.
-
-`today.json` includes a `digest` object (date, jobs seen, drafts ready, waiting on me, best draft and reason) and an `outcomes` summary (sent, won, lost, win rate, average price, by source and by service). The `/inbox/` page reads only that committed JSON and shows the digest at the top.
-
-Local outcome CLI:
+## Outcome CLI
 
 ```bash
 node freelance/agent/cli.mjs mark D01 sent "sent from the job page"
+node freelance/agent/cli.mjs mark D01 replied "client replied"
 node freelance/agent/cli.mjs mark D01 won "paid fixed price"
+node freelance/agent/cli.mjs mark D02 lost "no answer"
+node freelance/agent/cli.mjs mark D02 new "reset to new"
 ```
 
-Use `--proposals <file> --state-dir <dir> --now <ISO>` to test on a copy without touching the committed JSON. `winRate` is `won / (won + lost)` and `averagePrice` is the average EUR price of won drafts.
+Use `--proposals <file> --state-dir <dir> --now <ISO>` to test on a copy without touching the committed JSON. The `/inbox/` page reads only committed JSON and shows each draft's status chip, the sent/replied/won counts, win rate and revenue won in euro.
 
 ## Safety rules
 
-- No browser automation, no cookies, no scrapers on platforms. Only public feeds/APIs and public pages readable without an account.
-- No spend, no paid credits/bids, no profile edits and no outbound send in this stage.
-- No Arbeitnow API (its terms require a paid arrangement for commercial use).
-- A live send can only use `assertSendAllowed` after platform approval or human confirmation. Public feed drafts never call it.
+- No new accounts, no paid APIs, no bids, no profile edits and no outbound send in this stage.
+- `FREELANCERMAP_COOKIE` carries the owner's own freelancermap session only through a GitHub secret; it is never committed. Without the secret the source falls back to the public page.
+- Other sources use public feeds/APIs and public pages readable without an account. Sources with no legal login-free route stay out with a reason (Upwork).
 - Do not commit real credentials or customer data.

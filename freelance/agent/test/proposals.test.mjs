@@ -26,7 +26,7 @@ test('three real proposals pass the human-voice and specificity checker', () => 
     const check = checkProposal(text, job, price);
     assert.equal(price.refused, false, ref);
     assert.equal(check.ok, true, `${ref}: ${check.errors.join('; ')}`);
-    assert.ok(check.wordCount >= 70 && check.wordCount <= 175, `${ref} words ${check.wordCount}`);
+    assert.ok(check.wordCount >= 70 && check.wordCount <= 240, `${ref} words ${check.wordCount}`);
     assert.ok(text.includes(job.quote), ref);
     assert.equal((text.match(/\?/g) || []).length, 1, ref);
   }
@@ -44,13 +44,13 @@ test('proposals are specific and honest', () => {
   const t2 = generateProposal(byRef.j02, 'audit', p2);
   assert.ok(t2.includes('5-page audit'));
   assert.ok(t2.includes('paid test'));
-  assert.ok(t2.includes('€298 EUR'));
+  assert.ok(t2.includes('€149 EUR'));
 
   const p3 = priceJob(byRef.j03, 'sheets_apps_script');
   const t3 = generateProposal(byRef.j03, 'sheets_apps_script', p3);
   assert.ok(t3.includes('sYlfTracker'));
   assert.ok(t3.includes('public client sheet'));
-  assert.ok(t3.includes('$299 USD'));
+  assert.ok(t3.includes('$499 USD'));
 
   const p5 = priceJob(byRef.j05, 'apify');
   const t5 = generateProposal(byRef.j05, 'apify', p5);

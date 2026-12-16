@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Stage 6 live pass: read public feeds, keep per-source health (dead after 24h,
-// dropped after two runs with nothing usable), score, price, pick at most 5
-// active drafts per day with at least three sources when available, write
-// German or English proposals, add a send-ready pack and keep the ledger.
-// No login, no outbound send, no profile edit. A person sends every draft.
+// Stage 7 live pass: read public feeds (plus the owner's logged-in freelancermap
+// session when configured), keep per-source health, score, pick the tier that
+// fits the stated budget, quote in the listing currency, write proposals with
+// a next-tier line, pick up to 5 drafts with tier and source variety, add a
+// send-ready pack and keep the ledger. No outbound send, no profile edit.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -96,7 +96,9 @@ function sendPackFor(draft) {
     `SEND-READY PACK — ${draft.id ? `${draft.id} · ` : ''}${platform}`,
     `Job: ${draft.title || ''}`,
     `URL: ${draft.url || ''}`,
-    `Price: ${draft.price || ''}`,
+    `Price: ${draft.price || ''}${draft.currency && draft.currency !== 'EUR' && draft.amountEur != null ? ` (€${draft.amountEur} EUR)` : ''}`,
+    `Tier: ${draft.tierName || draft.tier || '—'}`,
+    `Currency: ${draft.currency || '—'}`,
     `Platform: ${platform}`,
     `Delivery: ${draft.delivery || '—'}`,
     `Language: ${language}`,
@@ -358,7 +360,9 @@ function baseCandidateFromDraft(draft) {
     },
     score: { score: Number(draft.score) || 0, serviceId: draft.serviceId, serviceName: draft.serviceName || service.name },
     price: {
-      formatted: draft.price, amountEur: draft.amountEur, amountUsd: draft.amountUsd,
+      formatted: draft.price, amountEur: draft.amountEur, amountLocal: draft.amountLocal, amountUsd: draft.amountUsd,
+      currency: draft.currency, tier: draft.tier, tierName: draft.tierName, nextTierName: draft.nextTierName,
+      upsellEn: draft.upsell, upsellDe: draft.upsell,
       deliveryLabel: draft.delivery || null, deliveryDays: null
     },
     service,
@@ -369,21 +373,52 @@ function baseCandidateFromDraft(draft) {
   };
 }
 
-// Stage 6 selection: keep at most 5 active drafts, reserve the best candidate
-// from up to three distinct sources, then fill by score. This gives at least
-// three sources whenever three sources have a usable job.
+// Stage 7 selection: keep at most 5 active drafts, reserve the best candidate
+// from each tier that has supply, then the best from up to three distinct
+// sources, then fill by score. This proves small, middle and high drafts when
+// the day's supply supports all three.
 const candidateByJobId = new Map();
 for (const cand of [...sameDayBase.map(baseCandidateFromDraft), ...candidates]) {
   const existing = candidateByJobId.get(cand.jobId);
   if (!existing || (existing.alreadyDrafted && !cand.alreadyDrafted)) candidateByJobId.set(cand.jobId, cand);
 }
-const allCandidates = [...candidateByJobId.values()];
+// Localized boards sometimes post the same role twice (English and German).
+// Keep one candidate per role and prefer the German listing when both exist.
+function localizedRoleKey(cand) {
+  const job = cand.job || {};
+  const company = String(job.company || '').trim().toLowerCase();
+  const title = String(job.title || '').replace(/\s*[\(|–-].*$/, '').trim().toLowerCase();
+  const day = String(job.publishedAt || '').slice(0, 10);
+  const serviceId = cand.price?.serviceId || cand.score?.serviceId || '';
+  return company && title ? `${cand.sourceId}|${company}|${title}|${serviceId}|${day}` : null;
+}
+const localizedRoles = new Map();
+const uniqueCandidates = [];
+for (const cand of candidateByJobId.values()) {
+  const key = localizedRoleKey(cand);
+  if (!key) { uniqueCandidates.push(cand); continue; }
+  const prev = localizedRoles.get(key);
+  if (!prev) { localizedRoles.set(key, cand); continue; }
+  const scoreGap = (Number(prev.score?.score) || 0) - (Number(cand.score?.score) || 0);
+  if (cand.language === 'de' && prev.language !== 'de' && scoreGap <= 10) localizedRoles.set(key, cand);
+  else if (cand.language !== 'de' && prev.language === 'de') { /* keep German */ }
+  else if (scoreGap < 0) localizedRoles.set(key, cand);
+}
+uniqueCandidates.push(...localizedRoles.values());
+const allCandidates = uniqueCandidates;
 const sorted = sortDraftCandidates(allCandidates);
+const bestByTier = new Map();
+for (const tierId of ['small', 'middle', 'high']) {
+  const found = sorted.find((cand) => (cand.price?.tier || 'small') === tierId);
+  if (found) bestByTier.set(tierId, found);
+}
 const bestBySource = new Map();
 for (const cand of sorted) {
-  if (!bestBySource.has(cand.sourceId)) bestBySource.set(cand.sourceId, cand);
+  const current = bestBySource.get(cand.sourceId);
+  if (!current) bestBySource.set(cand.sourceId, cand);
+  else if (cand.language === 'de' && current.language !== 'de') bestBySource.set(cand.sourceId, cand);
 }
-const reserves = [...bestBySource.values()].slice(0, Math.min(3, bestBySource.size));
+const reserves = [...bestByTier.values(), ...[...bestBySource.values()].slice(0, Math.min(3, bestBySource.size))];
 const ordered = [];
 const orderedIds = new Set();
 for (const cand of [...reserves, ...sorted]) {
@@ -418,7 +453,8 @@ for (const cand of ordered) {
   const recorded = ledger.recordProposal(jobId, {
     ref: jobId, platform: sourceId, source: sourceId, sourceName: source.name,
     serviceId: score.serviceId, serviceName: service.name || score.serviceName || score.serviceId,
-    price: price.formatted, amountEur: price.amountEur, amountUsd: price.amountUsd,
+    price: price.formatted, amountLocal: price.amountLocal, amountEur: price.amountEur, amountUsd: price.amountUsd,
+    currency: price.currency, tier: price.tier, tierName: price.tierName, nextTierName: price.nextTierName,
     channel: gate.draftChannel,
     gate: { allowedDraft: true, liveSendAllowed: false, requiresHuman: true, reason: gate.reason },
     wordCount: check.wordCount, language, proposal
@@ -435,7 +471,9 @@ for (const cand of ordered) {
     publishedAt: job.publishedAt || null,
     score: score.score, serviceId: score.serviceId,
     serviceName: service.name || score.serviceName || score.serviceId,
-    price: price.formatted, amountEur: price.amountEur,
+    price: price.formatted, amountLocal: price.amountLocal, amountEur: price.amountEur,
+    currency: price.currency, tier: price.tier, tierName: price.tierName, nextTierName: price.nextTierName,
+    upsell: language === 'de' ? price.upsellDe : price.upsellEn,
     delivery: price.deliveryLabel || null, wordCount: check.wordCount,
     language,
     proposal, quote: job.quote,
@@ -561,8 +599,10 @@ const summary = {
   digest,
   totals,
   outcomes: {
-    sent: outcomes.sent, won: outcomes.won, lost: outcomes.lost,
-    winRate: outcomes.winRate, averagePrice: outcomes.averagePrice
+    new: outcomes.new, sent: outcomes.sent, replied: outcomes.replied, won: outcomes.won, lost: outcomes.lost,
+    winRate: outcomes.winRate, winRatePercent: outcomes.winRatePercent,
+    revenueWonEur: outcomes.revenueWonEur, pipelineValueEur: outcomes.pipelineValueEur,
+    averagePrice: outcomes.averagePrice
   },
   refusalReasons,
   refusals: refusalBreakdown,
@@ -581,7 +621,8 @@ const summary = {
   drafts: drafts.map((d) => ({
     id: d.id, rank: d.rank, jobId: d.jobId, source: d.source, sourceName: d.sourceName,
     title: d.title, company: d.company, url: d.url, score: d.score, serviceId: d.serviceId,
-    price: d.price, delivery: d.delivery, wordCount: d.wordCount, language: d.language,
+    price: d.price, amountEur: d.amountEur, currency: d.currency, tier: d.tier, tierName: d.tierName,
+    delivery: d.delivery, wordCount: d.wordCount, language: d.language,
     state: d.state, liveSendAllowed: false
   }))
 };
@@ -604,8 +645,8 @@ const output = {
   totals,
   digest,
   outcomes: {
-    sent: outcomes.sent, won: outcomes.won, lost: outcomes.lost,
-    winRate: outcomes.winRate, averagePrice: outcomes.averagePrice
+    new: outcomes.new, sent: outcomes.sent, replied: outcomes.replied, won: outcomes.won, lost: outcomes.lost,
+    winRate: outcomes.winRate, revenueWonEur: outcomes.revenueWonEur, averagePrice: outcomes.averagePrice
   },
   nextPassAt: rhythmInfo.nextPassAt,
   sources: sourceRows.map((st) => ({
@@ -614,7 +655,7 @@ const output = {
   })),
   drafts: drafts.map((d) => ({
     rank: d.rank, id: d.id, score: d.score, source: d.source, language: d.language,
-    service: d.serviceId, price: d.price, title: d.title
+    service: d.serviceId, price: d.price, amountEur: d.amountEur, currency: d.currency, tier: d.tier, title: d.title
   })),
   refusalReasons,
   refusals: { codes: refusalBreakdown.byCode, topFitSubReasons: refusalBreakdown.topFitSubReasons, unusableSources: refusalBreakdown.unusableSources },

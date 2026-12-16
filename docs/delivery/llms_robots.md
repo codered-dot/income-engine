@@ -118,3 +118,39 @@ Sample input is the fictional Northwind Dental Studio (`delivery/llms_robots/sam
 - **Zusatz:** +99 € / 99 $ für eine zweite Domain.
 - **Lieferung:** 24 Stunden.
 - **Nicht enthalten:** Content-Schreiben oder eine Garantie auf KI-Zitate.
+
+## Three tiers (scope, steps, time)
+
+Prices are in EUR at list rates. Quotes use the listing currency: GBP on PeoplePerHour, EUR for freelancermap and German jobs, USD on Freelancer. The agent picks the highest tier the stated budget supports and never quotes above that budget. Euro values are stored in the digest for reporting.
+
+### Small fixed job — €129 (24 hours)
+- **Scope:** One site up to 40 sitemap URLs: finished llms.txt, exact robots.txt lines for the AI bots you choose, link checks and a short note. No content writing and no ranking promise.
+- **Steps:**
+  1. Confirm the fixed scope, inputs and price in writing in the platform chat.
+  2. Complete the small scope using the main playbook steps in this document.
+  3. Check the result against the quality checks and send the handover with one revision offer.
+- **Time:** 24 hours after the agreed inputs are ready.
+
+### Middle package — €299 (3 days)
+- **Scope:** One site up to 40 sitemap URLs: finished llms.txt, exact robots.txt lines for the AI bots you choose, link checks and a short note. No content writing and no ranking promise. Plus a second site or up to 80 URLs, with link checks and a re-check.
+- **Steps:**
+  1. Confirm the fixed scope, inputs, price and delivery date in writing.
+  2. Deliver the small scope plus a second site or up to 80 URLs, with link checks and a re-check.
+  3. Test each deliverable, record the evidence, and send one handover with an included revision round.
+- **Time:** 3 days after the agreed inputs are ready.
+
+### High package — €499 (5 days)
+- **Scope:** One site up to 40 sitemap URLs: finished llms.txt, exact robots.txt lines for the AI bots you choose, link checks and a short note. No content writing and no ranking promise. Plus a second site or up to 80 URLs, with link checks and a re-check. Plus the files on two sites plus 30 days of monitoring of status codes and bot access.
+- **Steps:**
+  1. Confirm the fixed scope, inputs, price and delivery date in writing.
+  2. Deliver the middle scope plus the files on two sites plus 30 days of monitoring of status codes and bot access.
+  3. Run the 30-day monitoring or second-language check, record the result, and send the final handover.
+- **Time:** 5 days after the agreed inputs are ready; the 30-day monitoring or follow-up window starts at delivery.
+## Upsell line
+
+- Small: “The next tier is the Middle package: it delivers a second site or up to 80 URLs, with link checks and a re-check.”
+- Middle: “The next tier is the High package: it delivers the files on two sites plus 30 days of monitoring of status codes and bot access.”
+- High: “The next tier is the Retainer package: it delivers the same scope and monitoring for one site each month.”
+
+Each draft ends with the neutral sentence that names the next tier by what it delivers. No pressure language.
+

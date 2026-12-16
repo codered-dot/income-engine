@@ -30,6 +30,9 @@ describe("the proposal inbox", () => {
     assert.ok(html.includes("Best draft:"), "digest names the single best draft");
     assert.ok(html.includes("Highest fit score"), "digest gives the reason the best draft was picked");
     assert.ok(html.includes("Refusals by code"), "digest has the refusal breakdown table");
+    assert.ok(html.includes("data-status-chip=\"new\""), "each draft card has a status chip");
+    assert.ok(html.includes("Revenue won (EUR)"), "digest shows revenue won in euro");
+    assert.ok(html.includes("Win rate"), "digest shows the win rate");
     assert.ok(html.includes("Top five fit-reject sub-reasons"), "digest shows top five fit-reject sub-reasons");
     assert.ok(html.includes("Sources with nothing usable"), "digest names sources with no usable drafts");
     assert.ok(html.includes("data/proposals/refusals.json"), "inbox links the refusal JSON");
@@ -61,6 +64,8 @@ describe("the proposal inbox", () => {
     assert.ok(refusalFile.sources.every((s) => s.refusedByCode && s.seen != null && s.eligible != null && s.drafts != null));
     assert.ok(data.outcomes, "committed JSON carries an outcome summary");
     assert.ok(data.outcomes.sent != null && data.outcomes.won != null && data.outcomes.lost != null && data.outcomes.winRate != null && data.outcomes.averagePrice != null);
+    assert.ok(data.outcomes.new != null && data.outcomes.replied != null && data.outcomes.revenueWonEur != null, "outcomes cover new, replied and euro revenue");
+    assert.ok(data.digest.sent != null && data.digest.replied != null && data.digest.won != null && data.digest.winRatePercent != null && data.digest.revenueWonEur != null, "digest carries conversion stats");
     assert.ok(data.drafts.length >= 1);
     for (const d of data.drafts) {
       assert.ok(d.sourceName || d.source, "draft has a source");
