@@ -29,7 +29,7 @@ export const AI_CRAWLERS = [
 
 /**
  * The body of robots.txt for one origin: every crawler welcome, each AI agent
- * named, and the three sitemaps. No Disallow line: the site has nothing to
+ * named, and the four sitemaps. No Disallow line: the site has nothing to
  * hide from a crawler.
  */
 export function robotsTxtBody(origin) {
@@ -41,5 +41,6 @@ Allow: /
 ${groups}Sitemap: ${origin}/sitemap.xml
 Sitemap: ${origin}/sitemap-en.xml
 Sitemap: ${origin}/sitemap-de.xml
+Sitemap: ${origin}/tools/sitemap.xml
 `;
 }

@@ -2,9 +2,10 @@
 // then applies the dead-Worker table to the exported text files (llms.txt,
 // ai.txt, feeds, sitemaps), which the HTML rewriter never touches, so the text
 // files do not point at a Worker host that no longer answers.
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { FREE_TOOLS, FREE_TOOLS_ORIGIN } from "../src/free-tools.js";
 
 await import("./export-static-base.mjs");
 
@@ -92,3 +93,53 @@ for (const rel of walk(OUT)) {
   }
 }
 console.log(`export-static: rewrote dead Worker URLs in ${patched} text file(s)`);
+
+// The blog machine files must list the same 16 free tools as the main site.
+// The catalogue still names the old Worker URLs, so add the new pages here,
+// after the dead-link rewrite, and replace any old free-tool section.
+const toolLines = FREE_TOOLS.map(
+  (tool) => `- [${tool.name}](${FREE_TOOLS_ORIGIN}${tool.path}): ${tool.summary}`,
+).join("\n");
+const aiLines = FREE_TOOLS.map((tool) => `# ${FREE_TOOLS_ORIGIN}${tool.path}`).join("\n");
+
+function replaceSection(text, heading, nextPrefix, body) {
+  const start = text.indexOf(heading);
+  if (start === -1) return `${text.replace(/\s*$/, "")}\n\n${heading}\n\n${body}\n`;
+  const after = text.indexOf(nextPrefix, start + heading.length);
+  return `${text.slice(0, start)}${heading}\n\n${body}\n\n${after === -1 ? "" : text.slice(after)}`;
+}
+
+const llmsFile = join(OUT, "llms.txt");
+if (existsSync(llmsFile)) {
+  const text = readFileSync(llmsFile, "utf8");
+  writeFileSync(llmsFile, replaceSection(text, "## Free tools", "\n## ", toolLines));
+}
+
+const aiFile = join(OUT, "ai.txt");
+if (existsSync(aiFile)) {
+  const text = readFileSync(aiFile, "utf8");
+  writeFileSync(aiFile, replaceSection(text, "# Free tools", "\n# ", aiLines));
+}
+
+// The six edited articles carry a new lastmod in the blog sitemap.
+const UPDATED_SLUGS = [
+  "llms-txt-guide",
+  "can-ai-agents-read-your-site",
+  "json-ld-validation-errors",
+  "sitemap-hygiene",
+  "security-headers-explained",
+  "can-chatgpt-read-your-website",
+];
+const sitemapFile = join(OUT, "sitemap.xml");
+if (existsSync(sitemapFile)) {
+  let sitemap = readFileSync(sitemapFile, "utf8");
+  for (const slug of UPDATED_SLUGS) {
+    const loc = `${BASE}/${slug}/`.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    sitemap = sitemap.replace(
+      new RegExp(`(<loc>${loc}</loc>\\s*<lastmod>)[^<]+(</lastmod>)`),
+      "$12026-12-16$2",
+    );
+  }
+  writeFileSync(sitemapFile, sitemap);
+}
+console.log(`export-static: listed ${FREE_TOOLS.length} free tools and updated ${UPDATED_SLUGS.length} lastmod dates`);

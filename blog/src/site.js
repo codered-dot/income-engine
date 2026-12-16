@@ -1,4 +1,4 @@
-import { ARTICLES, PRODUCTS, SITE, TOPICS, articlePath, articleUrl, topicPath } from "./catalog.js";
+import { ARTICLES, PRODUCTS, SITE, TOPICS, UPDATED, articlePath, articleUrl, topicPath } from "./catalog.js";
 import { escapeHtml } from "./markdown.js";
 
 const DE_MONTHS = [
@@ -34,6 +34,13 @@ export function isoDateTime(iso) {
 
 export function readingMinutes(words) {
   return Math.max(1, Math.round(words / 220));
+}
+
+function updatedFor(canonical) {
+  const prefix = `${SITE.origin}/`;
+  if (!canonical.startsWith(prefix) || !canonical.endsWith("/")) return undefined;
+  const slug = canonical.slice(prefix.length, -1);
+  return UPDATED[slug];
 }
 
 const COPY = {
@@ -146,6 +153,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : '<meta name="robots" cont
 <meta property="og:title" content="${shareTitle}">
 <meta property="og:description" content="${shareDescription}">
 <meta property="og:url" content="${escapeHtml(canonical)}">
+${updatedFor(canonical) ? `<meta property="article:modified_time" content="${updatedFor(canonical)}">` : ""}
 <meta property="og:locale" content="${lang === "de" ? "de_DE" : "en_US"}">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="${shareTitle}">
@@ -276,6 +284,7 @@ footer.site .cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,
 </header>
 <main id="main">
   <div class="wrap">
+${updatedFor(canonical) ? `<p class="meta">Updated ${formatDate(updatedFor(canonical))}</p>` : ""}
 ${content}
   </div>
 </main>
@@ -369,7 +378,7 @@ export function articleJsonLd(article, faq) {
       name: article.title,
       description: article.description,
       datePublished: isoDateTime(article.date),
-      dateModified: isoDateTime(article.date),
+      dateModified: isoDateTime(article.updated || article.date),
       inLanguage: article.lang,
       isAccessibleForFree: true,
       mainEntityOfPage: { "@type": "WebPage", "@id": url },

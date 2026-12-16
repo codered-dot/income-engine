@@ -212,6 +212,9 @@ describe("internal links resolve", () => {
         if (!v || v.startsWith("#") || /^(mailto:|tel:|data:|javascript:)/i.test(v) || /^https?:\/\//i.test(v)) continue;
         v = v.split("#")[0].split("?")[0];
         if (!v) continue;
+        // The blog is exported after this test in the Pages workflow, so its
+        // root-relative links are checked by the blog's own link checker.
+        if (v.startsWith("/blog/")) continue;
         if (v.startsWith("/")) { broken.push(`${f}: absolute ${v}`); continue; }
         const resolved = posix.normalize(posix.join(posix.dirname(f), v));
         const candidates = [resolved, resolved + ".html", posix.join(resolved, "index.html")];
@@ -313,13 +316,66 @@ describe("the free-tools pack", () => {
     }
   });
 
+  test("every tool page has a unique title and meta description", { skip }, async () => {
+    const titles = new Set();
+    const descriptions = new Set();
+    for (const dir of tools) {
+      const html = await readFile(join(PUB, dir, "index.html"), "utf8");
+      const title = (html.match(/<title>([^<]+)<\/title>/) || [])[1];
+      const description = (html.match(/<meta name="description" content="([^"]+)"/) || [])[1];
+      assert.ok(title, `${dir} has a title`);
+      assert.ok(description, `${dir} has a meta description`);
+      assert.ok(!titles.has(title), `${dir} repeats the title ${title}`);
+      assert.ok(!descriptions.has(description), `${dir} repeats the meta description`);
+      titles.add(title);
+      descriptions.add(description);
+    }
+    assert.equal(titles.size, tools.length);
+    assert.equal(descriptions.size, tools.length);
+  });
+
+  test("the tools hub has one heading and lists all 16 tools with a purpose", { skip }, async () => {
+    const html = await readFile(join(PUB, "tools/index.html"), "utf8");
+    assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, "the hub has exactly one H1");
+    assert.match(html, /Sixteen free tools for AI readiness/);
+    assert.ok(html.includes('class="tool-list"'), "the hub has the full tool list");
+    for (const dir of tools) {
+      const href = dir.replace(/^tools\//, "");
+      assert.ok(html.includes(`href="${href}"`), `the hub links ${href}`);
+    }
+    assert.equal((html.match(/<li style="border-bottom/g) || []).length, tools.length, "the list has one row per tool");
+  });
+
+  test("every tool page links one blog guide that explains the fix", { skip }, async () => {
+    for (const dir of tools) {
+      const html = await readFile(join(PUB, dir, "index.html"), "utf8");
+      assert.equal((html.match(/class="fix-guide"/g) || []).length, 1, `${dir} has one fix guide`);
+      assert.match(html, /class="fix-guide"[\s\S]*?href="\/blog\/[^"]+"/, `${dir} links a blog guide`);
+    }
+  });
+
+  test("robots.txt names the root and tools sitemaps", { skip }, async () => {
+    const txt = await readFile(join(PUB, "robots.txt"), "utf8");
+    assert.ok(txt.includes(`Sitemap: ${ORIGIN}/sitemap.xml`), "robots.txt names the root sitemap");
+    assert.ok(txt.includes(`Sitemap: ${ORIGIN}/tools/sitemap.xml`), "robots.txt names the tools sitemap");
+  });
+
+  test("llms.txt and ai.txt list all 16 tools", { skip }, async () => {
+    const llms = await readFile(join(PUB, "llms.txt"), "utf8");
+    const ai = await readFile(join(PUB, "ai.txt"), "utf8");
+    for (const dir of tools) {
+      assert.ok(llms.includes(`/${dir}`), `llms.txt lists ${dir}`);
+      assert.ok(ai.includes(`/${dir}`), `ai.txt lists ${dir}`);
+    }
+  });
+
   test("the tools index lists every tool in its schema and links both offers", { skip }, async () => {
     const html = await readFile(join(PUB, "tools/index.html"), "utf8");
     assert.ok(html.includes(`href="${ORIGIN}/go/audit/"`));
     assert.ok(html.includes(`href="${ORIGIN}/watch/"`));
     const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     assert.equal(ld["@type"], "CollectionPage");
-    assert.ok(ld.hasPart.length >= 14);
+    assert.equal(ld.hasPart.length, 16);
     for (const part of ld.hasPart) assert.ok(part.url.endsWith("/"), `${part.url} has a trailing slash`);
   });
 

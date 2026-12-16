@@ -68,7 +68,7 @@ For per-type guidance, see [Article schema without the guesswork](/article-schem
 
 ## How to do it with the JSON-LD checker
 
-1. Open the free [JSON-LD checker](https://freetools.codered-engine.workers.dev/tools/json-ld-checker).
+1. Open the free JSON-LD checker.
 2. Enter the URL of the failing page.
 3. Note whether the report shows a syntax error, a type error or a missing property. Fix in that order.
 4. Correct the template that produced the block, then redeploy.
@@ -76,6 +76,8 @@ For per-type guidance, see [Article schema without the guesswork](/article-schem
 6. Fetch the image and logo URLs by hand and confirm they return 200.
 
 Repeat after any template change. A layout edit that moves the block into a partial can drop a property that was present before.
+
+Check it yourself: open the [JSON-LD checker](https://codered-dot.github.io/income-engine/tools/json-ld-checker/) on the failing page. It parses every block and names the missing fields.
 
 ## FAQ
 
