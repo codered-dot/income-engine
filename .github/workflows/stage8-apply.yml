@@ -1,0 +1,40 @@
+name: stage8-apply
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch and verify Stage 8 archive
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 'https://tmpfiles.org/dl/1797413002.e3e63f77f543b5ef/w2AG2aW7gLi5/stage8.tar.xz' -o /tmp/stage8.tar.xz
+          echo '2228ac5edbd7f419dd328ef16124eaa80ab70f92a4c9a4ef2e5618c7216f6c64  /tmp/stage8.tar.xz' | sha256sum -c -
+          mkdir -p /tmp/stage8
+          tar -xJf /tmp/stage8.tar.xz -C /tmp/stage8
+
+      - name: Apply and commit Stage 8 files
+        shell: bash
+        run: |
+          git config user.name "codered-engine"
+          git config user.email "codered-engine@users.noreply.github.com"
+          cp -a /tmp/stage8/. .
+          git status --short
+          git add data freelance migrate test
+          git rm .github/workflows/stage8-apply.yml
+          if git diff --staged --quiet; then
+            echo 'nothing to apply'
+            exit 1
+          fi
+          git commit -m "stage8: payable drafts, job-board and stack refusals, proof pages and EUR payment links"
+          git push origin HEAD:main
