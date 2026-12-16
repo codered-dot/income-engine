@@ -413,7 +413,7 @@ async function main() {
         return 0;
       }
       const broadcastArgs = [
-        "loop/broadcast.mjs",
+        "loop/publish-window.mjs",
         "--episode",
         `stream/episodes/${episode}`,
         "--platforms",
