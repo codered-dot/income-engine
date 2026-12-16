@@ -492,7 +492,7 @@ async function passThrough(snapFile, sitePath, host, extraTail = "") {
 }
 
 await passThrough("blog/robots.txt", "robots.txt", "blog",
-  "\n# Private buyer reports: no listing, no crawling.\nDisallow: /reports/\n\nSitemap: " + absolute("/sitemap-index.xml") + "\nSitemap: " + absolute("/blog/sitemap.xml") + "\n");
+  "\n# Private buyer reports: no listing, no crawling.\nDisallow: /reports/\n\nSitemap: " + absolute("/sitemap-index.xml") + "\nSitemap: " + absolute("/tools/sitemap.xml") + "\nSitemap: " + absolute("/blog/sitemap.xml") + "\n");
 await passThrough("freetools/robots.txt", "tools/robots.txt", "freetools");
 await passThrough("hire/robots.txt", "hire/robots.txt", "hire");
 await passThrough("blog/llms.txt", "llms.txt", "blog");
