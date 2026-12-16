@@ -15,12 +15,27 @@ const HARD_FLAGS = [
   {
     id: 'personal_data_scraping',
     reason: 'bulk email or personal-data scraping is outside our delivery rules',
-    test: (t) => /\b(scrap|scraping|data collection|company data|datenerfassung)\b/i.test(t) && /\b(email addresses|business emails|geschäftliche e-mails|e-mails|personal data|gdpr|data protection)\b/i.test(t)
+    test: (t) => /\b(scrap|scraping|data collection|company data|datenerfassung)\b/i.test(t) && /\b(email addresses|business emails|geschäftliche e-mails|e-mails|personal data|gdpr|data protection|contact details|phone numbers|business contact)\b/i.test(t)
   },
   {
     id: 'out_of_scope_creative_video',
     reason: 'creative scripted video or motion-graphics work is outside our pipeline',
-    test: (t) => /\b(adobe premiere|adobe after effects|after effects|motion graphics|3d text|remotion|funny stories|scripted sketch)\b/i.test(t)
+    test: (t) => /\b(adobe premiere|adobe after effects|after effects|motion graphics|3d text|remotion|funny stories|scripted sketch|fun or trending|photos or video clips set to music|original vertical videos|script writing|voice over|social publishing)\b/i.test(t)
+  },
+  {
+    id: 'full_time_employment',
+    reason: 'full-time employment role is outside our fixed-scope service model',
+    test: (t) => /\b(full[- ]time|fulltime|permanent role)\b/i.test(t)
+  },
+  {
+    id: 'out_of_scope_platform_build',
+    reason: 'large platform build, ad-ops migration or AI consulting role is outside our service inventory',
+    test: (t) => /\b(meta ads|gohighlevel|build a proprietary|full[- ]stack development|solutions architect|ai automation consultant|edtech|career development platform)\b/i.test(t) || /\bbuild a\b[^.]{0,80}\b(platform|saas|marketplace|web app)\b/i.test(t) || /\bproduction-ready\b[^.]{0,50}\b(platform|saas|marketplace)\b/i.test(t)
+  },
+  {
+    id: 'out_of_scope_infrastructure',
+    reason: 'mail server or infrastructure engineering is outside our service inventory',
+    test: (t) => /\b(kumomta|wildduck|proxmox|ansible|email infrastructure|multi-tenant email|multi-tenant saas)\b/i.test(t)
   },
   {
     id: 'out_of_scope_wordpress_remediation',
