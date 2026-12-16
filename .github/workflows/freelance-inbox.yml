@@ -1,12 +1,15 @@
 name: freelance-inbox
 
-# Stage 9 autopilot. Runs the free live ingest on a jittered schedule, rebuilds
+# Stage 10 autopilot. Runs the free live ingest on a jittered schedule, rebuilds
 # data/proposals/today.json, keeps the previous file in data/proposals/archive,
 # then runs the reviewed autonomous send rail (only legal logged-in paths,
-# platform-confirmed sends under freelance/sent/, failures logged), commits
-# the JSON, ledger and send records, then asks pages.yml to publish /inbox/.
-# No paid APIs, no new accounts, no cold email. The optional
-# FREELANCERMAP_COOKIE secret carries the owner's own freelancermap session.
+# platform-confirmed sends under freelance/sent/, manual-safe queue records for
+# platforms that ban automation, failures logged), commits the JSON, ledger,
+# queue and send records, then asks pages.yml to publish /inbox/.
+# No paid APIs, no new accounts, no cold email. FREELANCERMAP_COOKIE carries the
+# owner's freelancermap session; PEOPLEPERHOUR_COOKIE is reserved for the
+# guided PeoplePerHour session once the owner completes sign-in. Banned channels
+# (Freelancer.com, Twine, Upwork) never receive or use a session secret.
 #
 # Cron is every 4 hours; the 0-35 minute random wait makes the start time
 # unpredictable and still keeps every gap below 6 hours.
@@ -73,6 +76,7 @@ jobs:
       - name: Reviewed autonomous send pass
         env:
           FREELANCERMAP_COOKIE: ${{ secrets.FREELANCERMAP_COOKIE }}
+          PEOPLEPERHOUR_COOKIE: ${{ secrets.PEOPLEPERHOUR_COOKIE }}
         run: node freelance/agent/cli.mjs send --now "$(date -u +%FT%TZ)"
 
       - name: Commit inbox JSON, archive, ledger and sent records
@@ -82,7 +86,7 @@ jobs:
         run: |
           git config user.name "codered-engine"
           git config user.email "codered-engine@users.noreply.github.com"
-          git add data/proposals/today.json data/proposals/refusals.json data/proposals/archive freelance/agent/state/live/*.jsonl freelance/agent/state/live/source-health.json freelance/sent 2>/dev/null || true
+          git add data/proposals/today.json data/proposals/refusals.json data/proposals/archive freelance/agent/state/live/*.jsonl freelance/agent/state/live/source-health.json freelance/sent freelance/channels 2>/dev/null || true
           if ! git diff --staged --quiet; then
             git commit -m "inbox: autopilot $(date -u +%FT%TZ)"
           fi
