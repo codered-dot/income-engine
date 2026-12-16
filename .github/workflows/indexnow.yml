@@ -1,0 +1,65 @@
+name: indexnow
+
+# Submit every URL in the live sitemap index to IndexNow (Bing, Yandex,
+# Seznam, Naver) and store the real HTTP response for each URL under
+# traffic/indexnow/. The key file is public/<key>.txt at the site root, written
+# by migrate/build.mjs. The script waits for the Pages deploy to serve the key
+# file before it reads the sitemap and submits.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/indexnow.yml"
+      - "migrate/lib/indexnow.mjs"
+      - "scripts/indexnow-submit.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Submit every sitemap URL to IndexNow
+        env:
+          INDEXNOW_ORIGIN: https://codered-dot.github.io/income-engine
+          INDEXNOW_KEY_WAIT_MS: "1200000"
+        run: node scripts/indexnow-submit.mjs
+
+      - name: Commit the IndexNow report even when a URL was refused
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "codered-engine"
+          git config user.email "codered-engine@users.noreply.github.com"
+          git add traffic/indexnow
+          if git diff --staged --quiet; then
+            echo "no IndexNow report change"
+            exit 0
+          fi
+          git commit -m "traffic: record IndexNow submission results"
+          pushed=0
+          for attempt in 1 2 3 4 5 6 7 8; do
+            git pull --rebase origin main
+            if git push; then pushed=1; break; fi
+            sleep 5
+          done
+          if [ "$pushed" != "1" ]; then
+            echo "push failed after retries"
+            exit 1
+          fi
