@@ -1,0 +1,86 @@
+{
+  "schema": "codered/llms-robots-v1",
+  "generatedDate": "2026-12-16",
+  "business": "Northwind Dental Studio",
+  "site": "https://northwind-dental.example/",
+  "pages": 5,
+  "crawlers": [
+    "GPTBot",
+    "ClaudeBot",
+    "PerplexityBot",
+    "Google-Extended",
+    "OAI-SearchBot"
+  ],
+  "robots": {
+    "before_allowed": [
+      "ClaudeBot",
+      "PerplexityBot",
+      "OAI-SearchBot"
+    ],
+    "before_blocked": [
+      "GPTBot",
+      "Google-Extended"
+    ],
+    "after_allowed": [
+      "GPTBot",
+      "ClaudeBot",
+      "PerplexityBot",
+      "Google-Extended",
+      "OAI-SearchBot"
+    ]
+  },
+  "existing_llms_valid": false,
+  "before_after_checks": [
+    {
+      "title": "Family dental care in Leeds",
+      "url": "https://northwind-dental.example/",
+      "before": 33.0,
+      "after": 100,
+      "rules": {
+        "crawler_access": 30,
+        "llms_txt": 25,
+        "llms_full": 15,
+        "sitemap_line": 15,
+        "page_linked": 15
+      }
+    },
+    {
+      "title": "Dental check-ups and hygiene appointments",
+      "url": "https://northwind-dental.example/services/",
+      "before": 33.0,
+      "after": 100,
+      "rules": {
+        "crawler_access": 30,
+        "llms_txt": 25,
+        "llms_full": 15,
+        "sitemap_line": 15,
+        "page_linked": 15
+      }
+    },
+    {
+      "title": "Meet the dental team",
+      "url": "https://northwind-dental.example/team/",
+      "before": 33.0,
+      "after": 100,
+      "rules": {
+        "crawler_access": 30,
+        "llms_txt": 25,
+        "llms_full": 15,
+        "sitemap_line": 15,
+        "page_linked": 15
+      }
+    }
+  ],
+  "outputs": [
+    "llms.txt",
+    "llms-full.txt",
+    "robots-snippet.txt",
+    "handover.md",
+    "result.json"
+  ],
+  "limits": [
+    "llms.txt is a convention, not a standard.",
+    "No ranking, traffic or AI citation is promised.",
+    "After scores are computed from generated files; verify live after upload."
+  ]
+}

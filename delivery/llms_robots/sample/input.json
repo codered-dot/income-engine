@@ -1,0 +1,60 @@
+{
+  "generatedDate": "2026-12-16",
+  "business": {
+    "name": "Northwind Dental Studio",
+    "one_line": "Family dental practice on Alder Lane in Leeds, offering check-ups, hygiene appointments, fillings and emergency dental care.",
+    "description": "We provide routine and urgent dental care for adults and children from our practice on Alder Lane in Leeds."
+  },
+  "site": {
+    "url": "https://northwind-dental.example/",
+    "sitemap_url": "https://northwind-dental.example/sitemap.xml",
+    "existing_robots": "robots.txt",
+    "existing_llms": null
+  },
+  "crawlers": {
+    "allow": ["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended", "OAI-SearchBot"],
+    "disallow_paths": ["/admin/", "/reports/"]
+  },
+  "sections": [
+    {
+      "name": "Main pages",
+      "pages": [
+        {
+          "title": "Family dental care in Leeds",
+          "url": "https://northwind-dental.example/",
+          "summary": "Practice overview, opening hours and how to register as a new patient.",
+          "text": "Northwind Dental Studio is a family dental practice on Alder Lane in Leeds. We provide routine check-ups, hygiene appointments, fillings and emergency dental care for adults and children. New patients can book an initial examination and a full treatment plan. Urgent appointments are kept open each weekday morning for toothache, a broken tooth or a lost filling. Opening hours are Monday to Thursday 08:00 to 18:00, Friday 08:00 to 15:00, and Saturday 09:00 to 13:00."
+        },
+        {
+          "title": "Dental check-ups and hygiene appointments",
+          "url": "https://northwind-dental.example/services/",
+          "summary": "What happens at a check-up, hygiene treatment and emergency visit, with starting prices.",
+          "text": "A routine check-up takes about twenty minutes. We check your teeth and gums, review your medical history and look for early signs of decay or gum disease. Hygienists carry out scale and polish appointments and record gum measurements at each visit. Fillings, crowns and root canal treatment are carried out on site. Check-ups start at 55 pounds, and a free written estimate is given for every course of treatment."
+        }
+      ]
+    },
+    {
+      "name": "Practice information",
+      "pages": [
+        {
+          "title": "Meet the dental team",
+          "url": "https://northwind-dental.example/team/",
+          "summary": "Dentists, hygienists and reception staff at the Leeds practice.",
+          "text": "Our team includes three dentists, two hygienists and four dental nurses. Every clinician completes annual continuing professional development in infection control and patient communication. Reception can help with appointment changes, payment plans and accessibility requests."
+        },
+        {
+          "title": "Fees and payment plans",
+          "url": "https://northwind-dental.example/fees/",
+          "summary": "Starting prices for examinations, hygiene visits and common treatments.",
+          "text": "A routine examination starts at 55 pounds and a hygiene appointment starts at 70 pounds. Fillings start at 120 pounds. Every treatment plan includes a written estimate before work starts. We accept card payments and offer a monthly maintenance plan for regular patients."
+        },
+        {
+          "title": "Contact and find the practice",
+          "url": "https://northwind-dental.example/contact/",
+          "summary": "Address, telephone number, opening hours and emergency advice.",
+          "text": "Northwind Dental Studio is at 18 Alder Lane, Leeds LS1 4AB. Telephone 0113 555 0142 during opening hours. For swelling or difficulty breathing, seek urgent medical help instead of waiting for a dental appointment. The nearest bus stops are on Alder Lane and Mill Street."
+        }
+      ]
+    }
+  ]
+}
