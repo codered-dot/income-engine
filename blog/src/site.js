@@ -369,7 +369,7 @@ export function articleJsonLd(article, faq) {
       name: article.title,
       description: article.description,
       datePublished: isoDateTime(article.date),
-      dateModified: isoDateTime(article.date),
+      dateModified: isoDateTime(article.updated || article.date),
       inLanguage: article.lang,
       isAccessibleForFree: true,
       mainEntityOfPage: { "@type": "WebPage", "@id": url },
