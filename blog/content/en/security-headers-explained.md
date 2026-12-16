@@ -54,13 +54,15 @@ One subtlety: when a response carries more than one `Content-Security-Policy` he
 
 ## How to do it with the security headers grader
 
-1. Open the free [security headers grader](https://freetools.codered-engine.workers.dev/tools/security-headers-grader) and give it the public URL you want to test.
+1. Open the free security headers grader and give it the public URL you want to test.
 2. Read the report per header: present, missing, or present with a weak value.
 3. Fix the safe headers first and deploy.
 4. Re-run the check on the home page, one inner page and a 404 URL.
 5. Keep the final report as a baseline. Run it again after each infrastructure change.
 
 The grader works on the response, so it also shows what a proxy or CDN adds or removes. That is often the difference between the config you wrote and the headers a visitor receives.
+
+Check it yourself: run the [security headers grader](https://codered-dot.github.io/income-engine/tools/security-headers-grader/) on the home page, one inner page and a 404 URL. It grades each header and names the weak values.
 
 ## FAQ
 
