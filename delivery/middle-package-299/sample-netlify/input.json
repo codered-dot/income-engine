@@ -1,0 +1,35 @@
+{
+  "auditDate": "2026-12-16",
+  "business": {
+    "name": "Netlify (public site sample)",
+    "contact": "Real public site audited as a delivery-kit sample; not a paying client."
+  },
+  "site": {
+    "url": "https://www.netlify.com/",
+    "robots": "robots.txt",
+    "sitemap": "sitemap.xml",
+    "llms": "llms.txt",
+    "markdownNegotiation": true,
+    "headers": {
+      "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+      "permissions-policy": "browsing-topics=()"
+    }
+  },
+  "pages": [
+    {
+      "url": "https://www.netlify.com/",
+      "html": "pages/home.html",
+      "title": "Where apps come to life | Netlify"
+    },
+    {
+      "url": "https://www.netlify.com/about/",
+      "html": "pages/about.html",
+      "title": "About Netlify"
+    },
+    {
+      "url": "https://www.netlify.com/pricing/",
+      "html": "pages/pricing.html",
+      "title": "Pricing and Plans | Netlify"
+    }
+  ]
+}

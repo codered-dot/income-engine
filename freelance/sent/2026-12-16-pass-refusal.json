@@ -1,0 +1,122 @@
+{
+  "schema": "income-engine/refused-pass-v1",
+  "stage": "stage11",
+  "passAt": "2026-12-16T12:39:51.000Z",
+  "platform": "freelancermap",
+  "platformName": "freelancermap.de",
+  "search": {
+    "queries": 20,
+    "queryMode": "widened exact-service German search from freelance/agent/config/sources.mjs",
+    "networkRequests": 24,
+    "downloaded": 24,
+    "listingsSeen": 183,
+    "freshListings": 95,
+    "detailPagesChecked": 3,
+    "eligibleListings": 1
+  },
+  "quota": {
+    "remainingApplicationsAfterD05": 9,
+    "countMonthApplicationsAfterD05": 1,
+    "maxApplications": 10,
+    "dailyCap": 1,
+    "dailySentOnPass": 0
+  },
+  "decision": "no_send",
+  "sentThisPass": false,
+  "postRequestsThisPass": 0,
+  "reason": "No genuinely fitting fixed-scope listing for the exact services was found in the widened 20-query pass. Sending was not forced.",
+  "exactServiceCandidates": [
+    {
+      "ref": "3035967",
+      "title": "Copywriters - 100% remote, Vollzeit/Teilzeit, langfristiges Projekt",
+      "url": "https://www.freelancermap.de/projekt/copywriters-100-prozent-remote-vollzeit-teilzeit-langfristiges-projekt",
+      "serviceId": "landing_page_copy",
+      "score": 74,
+      "decision": "refused",
+      "reasons": [
+        "proposal_check_failed: false-positive 100% claim in the listing title",
+        "no fixed project budget; long-term full-time/part-time role, not a fixed-scope Middle package"
+      ]
+    },
+    {
+      "ref": "3083593",
+      "title": "Empfehlungspartner (m/w/d) für KI-Sichtbarkeits-Tool – 30 % Provision, 12 Monate, 100 % remote",
+      "url": "https://www.freelancermap.de/projekt/empfehlungspartner-m-w-d-fuer-ki-sichtbarkeits-tool-30-prozent-provision-12-monate-100-prozent-remote",
+      "serviceId": "audit",
+      "score": 80,
+      "decision": "refused",
+      "reasons": [
+        "EMPLOYMENT_OR_LEASING: employment ad (m/w/d) with commission, not a fixed-scope freelance project",
+        "sales/commission partner role is outside our fixed-scope service model"
+      ]
+    },
+    {
+      "ref": "3082955",
+      "title": "Erfahrener B2B-Vertriebler für Premium-Webseiten und SEO/GEO gesucht",
+      "url": "https://www.freelancermap.de/projekt/erfahrener-b2b-vertriebler-fuer-premium-webseiten-und-seo-geo-gesucht",
+      "serviceId": "audit",
+      "score": 80,
+      "decision": "refused",
+      "reasons": [
+        "out_of_scope_sales_role: sales/commission role is outside our fixed-scope service model"
+      ]
+    },
+    {
+      "ref": "3083761",
+      "title": "Remote/Dresden - Senior GEO / AI Search Consultant mit Projektleitungserfahrung (m/w/d)",
+      "url": "https://www.freelancermap.de/projekt/remote-dresden-senior-geo-ai-search-consultant-mit-projektleitungserfahrung-m-w-d",
+      "serviceId": "audit",
+      "score": 77,
+      "decision": "refused",
+      "reasons": [
+        "EMPLOYMENT_OR_LEASING: employment ad (m/w/d), not a fixed-scope freelance project"
+      ]
+    },
+    {
+      "ref": "3081158",
+      "title": "Spezialist für Google-Agenten und Workflow-Automatisierung (m/w/d) Branche: Chemie",
+      "url": "https://www.freelancermap.de/projekt/spezialist-fuer-google-agenten-und-workflow-automatisierung-m-w-d-branche-chemie",
+      "serviceId": "sheets_apps_script",
+      "score": 66,
+      "decision": "refused",
+      "reasons": [
+        "location_restriction",
+        "EMPLOYMENT_OR_LEASING: employment ad (m/w/d), not a fixed-scope freelance project"
+      ]
+    }
+  ],
+  "refusalCounts": {
+    "widenedPassTotalRefusals": 183,
+    "freshRefusalRowsWritten": 976,
+    "freelancermapFreshRows": 183,
+    "freelancermapReasons": {
+      "employment_or_leasing": 136,
+      "already_seen_current_policy_or_duplicate": 28,
+      "low_fit_score": 12,
+      "outside_delivery_ability_or_scope": 5,
+      "proposal_check_failed": 1,
+      "proposal_already_drafted": 1,
+      "title_already_seen": 1
+    }
+  },
+  "proof": {
+    "liveState": [
+      "freelance/agent/state/live/actions.jsonl",
+      "freelance/agent/state/live/jobs.jsonl",
+      "freelance/agent/state/live/proposals.jsonl",
+      "freelance/agent/state/live/refusals.jsonl",
+      "freelance/agent/state/live/source-health.json"
+    ],
+    "refusalsLedger": "freelance/agent/state/live/refusals.jsonl",
+    "sourceHealth": "freelance/agent/state/live/source-health.json",
+    "d05SentRecord": "freelance/sent/2026-12-16-D05.json",
+    "d05ReplyCheck": "freelance/sent/2026-12-16-D05-reply-check.json",
+    "passRecord": "This file is the committed refusal proof for the 2026-12-16T12:39:51Z pass. The live state ledgers are updated by the scheduled rail on main; this pass did not send and made no platform POST."
+  },
+  "limits": [
+    "No platform POST was made in this pass; there is no new platform confirmation or hash because nothing was sent.",
+    "D05 remains the only confirmed freelancermap send for this quota period; its sent text hash is in freelance/sent/2026-12-16-D05.json.",
+    "The remaining quota stays available for the next scheduled pass if a genuinely fitting fixed-scope listing appears.",
+    "The standalone data/proposals/refusals.json stays at the accepted Stage 10 snapshot (09:13Z) so data/proposals/today.json and the Stage 10 tests stay consistent; the new 976 refusal rows from this pass are appended in freelance/agent/state/live/refusals.jsonl and summarized in this proof file."
+  ]
+}

@@ -1,11 +1,11 @@
 {
-  "schema": "income-engine/reply-check-v1",
+  "schema": "income-engine/reply-check-v2",
   "platform": "freelancermap",
   "platformName": "freelancermap.de",
   "draftId": "D05",
   "sentRecord": "freelance/sent/2026-12-16-D05.json",
   "conversationId": 5360020,
-  "checkedAt": "2026-12-16T10:57:13.000Z",
+  "checkedAt": "2026-12-16T13:30:58.000Z",
   "source": "GET https://www.freelancermap.de/api/conversations/5360020",
   "httpStatus": 200,
   "replied": false,
@@ -17,7 +17,9 @@
   "sameDayGermanReplyDue": null,
   "quoteTier": "Middle package",
   "quotePriceEur": 299,
-  "note": "No client reply yet. The same-day German reply rule stays armed: if a reply arrives, answer in German, quote the Middle package at €299 EUR, record the reply and state change with cli.mjs mark D05 replied, and keep the sent text locked.",
-  "nextAction": "Check this conversation on every run. If replied becomes true, answer in German within the same day and record the outcome.",
+  "autoReply": null,
+  "autoReplyError": null,
+  "note": "No client reply yet. The same-day German reply rule stays armed: if a reply arrives, reply-watch.mjs sends the stored German answer quoting the €299 Middle package once, verifies it in the conversation, records the reply and marks D05 replied. Private message text is not committed.",
+  "nextAction": "Check this conversation on every run. If replied becomes true, reply-watch.mjs sends the stored German answer and records the outcome.",
   "recordedOutcome": null
 }

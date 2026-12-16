@@ -1,0 +1,164 @@
+{
+  "schema": "codered/audit-report-v1",
+  "business": {
+    "name": "Netlify (public site sample)",
+    "contact": "Real public site audited as a delivery-kit sample; not a paying client."
+  },
+  "site": {
+    "url": "https://www.netlify.com/",
+    "host": "www.netlify.com"
+  },
+  "auditDate": "2026-12-16",
+  "generatedAt": "2026-12-16T00:00:00.000Z",
+  "pagesMeasured": [
+    {
+      "url": "https://www.netlify.com/",
+      "title": "Where apps come to life | Netlify"
+    },
+    {
+      "url": "https://www.netlify.com/about/",
+      "title": "About Netlify"
+    },
+    {
+      "url": "https://www.netlify.com/pricing/",
+      "title": "Pricing and Plans | Netlify"
+    }
+  ],
+  "score": 90,
+  "grade": "A",
+  "maxScore": 100,
+  "pointsLost": 10,
+  "checks": [
+    {
+      "id": "robots-ai",
+      "part": "Crawler access",
+      "title": "AI crawlers allowed in robots.txt",
+      "maxScore": 15,
+      "score": 15,
+      "status": "pass",
+      "evidence": "Allowed: GPTBot, ClaudeBot, PerplexityBot, Google-Extended. Blocked by Disallow: /: none.",
+      "fix": "No change needed for this check."
+    },
+    {
+      "id": "llms-txt",
+      "part": "llms.txt",
+      "title": "llms.txt is published and useful",
+      "maxScore": 10,
+      "score": 10,
+      "status": "pass",
+      "evidence": "27 link(s); title present; blockquote summary present.",
+      "fix": "No change needed for this check."
+    },
+    {
+      "id": "mcp",
+      "part": "Agent interfaces",
+      "title": "MCP endpoint or manifest is linked",
+      "maxScore": 5,
+      "score": 5,
+      "status": "pass",
+      "evidence": "An MCP reference or endpoint was found in the saved HTML.",
+      "fix": "No change needed for this check."
+    },
+    {
+      "id": "markdown-negotiation",
+      "part": "Agent interfaces",
+      "title": "Markdown negotiation for agents",
+      "maxScore": 5,
+      "score": 5,
+      "status": "pass",
+      "evidence": "Input records that Accept: text/markdown returns Markdown.",
+      "fix": "No change needed for this check."
+    },
+    {
+      "id": "machine-interfaces",
+      "part": "Agent interfaces",
+      "title": "Machine interfaces are linked",
+      "maxScore": 10,
+      "score": 5,
+      "status": "partial",
+      "evidence": "OpenAPI link: not found. RSS/Atom feed: found.",
+      "fix": "Link /openapi.json and an RSS or Atom feed from the site if agents or readers should use them."
+    },
+    {
+      "id": "sitemap",
+      "part": "Sitemap",
+      "title": "Sitemap exists, is listed in robots.txt and includes the measured pages",
+      "maxScore": 10,
+      "score": 10,
+      "status": "pass",
+      "evidence": "2757 URL(s) in sitemap.xml; robots.txt Sitemap line present; 0 measured page(s) missing.",
+      "fix": "No change needed for this check."
+    },
+    {
+      "id": "structured-data",
+      "part": "Structured data",
+      "title": "Valid JSON-LD names the business and page types",
+      "maxScore": 15,
+      "score": 15,
+      "status": "pass",
+      "evidence": "3 block(s), 0 invalid; valid types: Organization, WebSite, WebPage, BreadcrumbList, SoftwareApplication.",
+      "fix": "No change needed for this check."
+    },
+    {
+      "id": "semantic-html",
+      "part": "The page and its delivery",
+      "title": "Semantic HTML landmarks are present",
+      "maxScore": 10,
+      "score": 10,
+      "status": "pass",
+      "evidence": "<main> on 3/3 page(s); exactly one <h1> on 3/3; header/nav present; footer present.",
+      "fix": "No change needed for this check."
+    },
+    {
+      "id": "extractability",
+      "part": "The page and its delivery",
+      "title": "Main content is in server-rendered text",
+      "maxScore": 10,
+      "score": 10,
+      "status": "pass",
+      "evidence": "7385 words and 291 paragraph(s) in the saved HTML across 3 page(s).",
+      "fix": "No change needed for this check."
+    },
+    {
+      "id": "answer-signals",
+      "part": "The page and its delivery",
+      "title": "Direct answers for common questions",
+      "maxScore": 5,
+      "score": 5,
+      "status": "pass",
+      "evidence": "A FAQ block, question heading or FAQPage markup was found.",
+      "fix": "No change needed for this check."
+    },
+    {
+      "id": "performance-safety",
+      "part": "The page and its delivery",
+      "title": "Basic browser security headers are present",
+      "maxScore": 5,
+      "score": 0,
+      "status": "fail",
+      "evidence": "None of the four checked headers were recorded.",
+      "fix": "Send Content-Security-Policy, X-Content-Type-Options: nosniff, Referrer-Policy and X-Frame-Options on HTML responses."
+    }
+  ],
+  "fixOrder": [
+    {
+      "id": "machine-interfaces",
+      "title": "Machine interfaces are linked",
+      "lost": 5,
+      "fix": "Link /openapi.json and an RSS or Atom feed from the site if agents or readers should use them."
+    },
+    {
+      "id": "performance-safety",
+      "title": "Basic browser security headers are present",
+      "lost": 5,
+      "fix": "Send Content-Security-Policy, X-Content-Type-Options: nosniff, Referrer-Policy and X-Frame-Options on HTML responses."
+    }
+  ],
+  "limits": [
+    "This is a snapshot audit of saved public HTML, robots.txt, sitemap.xml and recorded headers, not a live ranking test.",
+    "No ranking, traffic or AI citation is promised.",
+    "Passing a check means the saved evidence met the rule on this date; it is not a guarantee about any AI product.",
+    "Private pages and pages behind a login are out of scope."
+  ],
+  "method": "Eleven checks in six parts, weighted to 100 points. Every check prints the evidence it used."
+}

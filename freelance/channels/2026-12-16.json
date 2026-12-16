@@ -14,9 +14,12 @@
       "sentAt": "2026-12-16T09:38:53.000Z",
       "httpStatus": 201,
       "inboxConversationId": 5360020,
-      "sameDayReplyRule": "Answer any client reply in German within the day, quote the Middle package at €299 EUR, and record the reply/state change.",
+      "sameDayReplyRule": "Answer any client reply in German within the day, quote the Middle package at €299 EUR, and record the reply/state change. reply-watch.mjs sends the stored German answer once when a reply is detected and confirms it by reading the conversation again.",
       "replyCheck": "freelance/sent/2026-12-16-D05-reply-check.json",
-      "reason": "Proven legal send D05 was confirmed by the platform (HTTP 201, hasApplied true, inbox conversation 5360020). The same-day German reply rule is armed; session secret name is FREELANCERMAP_COOKIE."
+      "reason": "Proven legal send D05 was confirmed by the platform (HTTP 201, hasApplied true, inbox conversation 5360020). The same-day German reply rule is armed; session secret name is FREELANCERMAP_COOKIE.",
+      "replyTemplate": "freelance/agent/replies/2026-12-16-D05.de.txt",
+      "autoReplyStatus": "armed_not_sent_no_reply_yet",
+      "replyCheckCheckedAt": "2026-12-16T13:30:58.000Z"
     },
     "freelancer": {
       "status": "manual_queue_only",
