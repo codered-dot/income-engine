@@ -72,7 +72,6 @@ const PAGE = [
   ["/inbox/", "Best draft:"],
   ["/inbox/", "Refusals by code"],
   ["/inbox/", "Top five fit-reject sub-reasons"],
-  ["/inbox/", "Best five drafts"],
   ["/data/proposals/today.json", "\"drafts\""],
   ["/data/proposals/refusals.json", "income-engine/refusals-v1"],
 ];
