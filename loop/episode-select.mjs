@@ -179,6 +179,22 @@ function episodeDir(root, report) {
 }
 
 /**
+ * Queue order for episodes (first queued first). Existing queue insertion order
+ * is the durable FIFO: an earlier episode gets the next window before a later
+ * one is considered. Episodes with no queue rows keep the newest-name order.
+ */
+export function queueEpisodeOrder(queue) {
+  const order = new Map();
+  let index = 0;
+  for (const item of Object.values(queue?.items || {})) {
+    if (!item || item.scope !== "video" || !item.episode || order.has(item.episode)) continue;
+    order.set(item.episode, index);
+    index += 1;
+  }
+  return order;
+}
+
+/**
  * Choose the next episode: retry lane first, then newest actionable, but only
  * after every candidate passes the render gate. Refused candidates go into the
  * skip list and the scan continues.
@@ -235,6 +251,25 @@ export async function selectEpisode({
     return info;
   };
 
+  // 0. Scheduled episode-window rows that are due now, in queue order. The
+  // next planned episode gets the window before legacy retry rows from older
+  // episodes can preempt it.
+  const scheduledSeen = new Set();
+  for (const item of Object.values(uploadQueue.items || {})) {
+    if (item?.scope !== "video" || item.state !== "withheld" || item.reason !== "EPISODE_WINDOW") continue;
+    if (scheduledSeen.has(item.episode)) continue;
+    const earliest = Date.parse(item.earliestAllowedUtc || "");
+    if (!Number.isFinite(earliest) || earliest > now) continue;
+    scheduledSeen.add(item.episode);
+    const due = dueBroadcastFilter(uploadQueue, item.episode, { now, skip: skipListForEpisode(retryState, item.episode) });
+    if (!due.hasQueue || !due.due.length) continue;
+    const dir = join(root, "stream/episodes", item.episode);
+    const info = await usable(item.episode, dir);
+    if (!info) continue;
+    await save();
+    return { episode: item.episode, dir, source: "scheduled episode window", gate: info };
+  }
+
   // 1. Retry lane: only rows that are the latest for their episode/platform/kind.
   for (const report of reports) {
     const slug = report?.episode;
@@ -243,12 +278,16 @@ export async function selectEpisode({
     if (!dir) continue;
     const info = await usable(slug, dir);
     if (!info) continue;
+    const due = dueBroadcastFilter(uploadQueue, slug, { now, skip: skipListForEpisode(retryState, slug) });
     for (const row of report.rows || []) {
       if (!row || row.scope) continue; // thumbnail/limit records are never upload rows
       const key = retryKey(slug, row.platform, row.kind, row.scope);
       if (rowsByKey.get(key) !== row) continue;
       if (!info.hashes[row.kind]) continue;
       if (alreadyPublished(ledger, info.hashes[row.kind], row.platform)) continue;
+      // The queue is authoritative: a paused, future-withheld or otherwise
+      // not-due row must not pull the loop back to an old episode.
+      if (due.hasQueue && !due.due.includes(`${slug}|${row.platform}|${row.kind}`)) continue;
       const qItem = uploadQueue.items[queueKey(slug, row.platform, row.kind)];
       if (qItem) {
         if (qItem.state === "uploaded" || qItem.state === "uploading" || qItem.needsHuman) continue;
@@ -275,11 +314,16 @@ export async function selectEpisode({
   // 2. Newest episode that passes the gate and still has work it can do now.
   const episodesDir = join(root, "stream/episodes");
   if (existsSync(episodesDir)) {
+    const queueOrder = queueEpisodeOrder(uploadQueue);
     const names = (await readdir(episodesDir, { withFileTypes: true }))
       .filter((entry) => entry.isDirectory())
       .map((entry) => entry.name)
-      .sort()
-      .reverse();
+      .sort((a, b) => {
+        const ai = queueOrder.has(a) ? queueOrder.get(a) : Number.MAX_SAFE_INTEGER;
+        const bi = queueOrder.has(b) ? queueOrder.get(b) : Number.MAX_SAFE_INTEGER;
+        if (ai !== bi) return ai - bi;
+        return b.localeCompare(a);
+      });
     for (const slug of names) {
       const info = await usable(slug);
       if (!info) continue;
