@@ -1,0 +1,114 @@
+name: dailymotion valorant retry after upload window
+
+# One-shot probes for the VALORANT Dailymotion Short after the 24-hour upload
+# limit hit on 15 December (15+ upload attempts in one day; the window rolls
+# off around 06:47 UTC on 16 December). The first probe runs at 06:52 UTC,
+# makes the queue row due now and runs the normal loop for the episode. A
+# second probe at 08:05 UTC covers a midnight-Pacific reset. After one Short
+# upload the loop withholds every other Dailymotion file for 24 hours.
+
+on:
+  schedule:
+    - cron: "52 6 16 12 *"
+    - cron: "5 8 16 12 *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "plan only; upload nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-loop
+  cancel-in-progress: false
+
+jobs:
+  dailymotion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: install the browser
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: install ffmpeg for thumbnails, first-frame check and render
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: wake the Dailymotion row unless it is already uploaded
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = "loop/upload-queue.json";
+            const q = JSON.parse(fs.readFileSync(path, "utf8"));
+            const key = "clip-2026-12-15-valorant|dailymotion|short";
+            const it = q.items[key];
+            if (!it) throw new Error("missing " + key);
+            if (it.state !== "uploaded" && it.state !== "uploading") {
+              it.state = "withheld";
+              it.reason = "DAILYMOTION_DAILY_UPLOAD_LIMIT";
+              it.earliestAllowedUtc = new Date(Date.now() - 1000).toISOString();
+              it.earliestAllowedBerlin = null;
+              it.needsHuman = false;
+              it.waitingFor = null;
+              it.nextAction = "probe after the Dailymotion 24 h upload window";
+              it.updatedAt = new Date().toISOString();
+              q.updated_at = it.updatedAt;
+              fs.writeFileSync(path, JSON.stringify(q, null, 2) + "\n");
+              console.log("woke " + key);
+            } else {
+              console.log("already " + it.state + ": no wake");
+            }
+          '
+
+      - name: run the automatic loop for valorant
+        id: run
+        env:
+          RUMBLE_COOKIES: ${{ secrets.RUMBLE_COOKIES }}
+          DAILYMOTION_COOKIES: ${{ secrets.DAILYMOTION_COOKIES }}
+          TIKTOK_COOKIES: ${{ secrets.TIKTOK_COOKIES }}
+          ODYSEE_COOKIES: ${{ secrets.ODYSEE_COOKIES }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          BROADCAST_SHOTS: ${{ github.workspace }}/loop/shots
+          FFMPEG: ffmpeg
+          FFPROBE: ffprobe
+          DRY_RUN: ${{ inputs.dry_run }}
+          AUTO_JITTER_MAX_SEC: "0"
+        run: |
+          set +e
+          ARGS="--episode stream/episodes/clip-2026-12-15-valorant --no-render"
+          if [ "$DRY_RUN" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          node loop/auto.mjs $ARGS
+          CODE=$?
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "auto exit $CODE"
+          exit 0
+
+      - name: keep the ledger, the report and the queue
+        if: always()
+        continue-on-error: true
+        run: |
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/upload-queue.json loop/reports loop/shots loop/youtube-upload-limit.json loop/youtube-thumb-refusal.json loop/last-auto.json loop/retry-state.json 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "auto: dailymotion valorant $(date -u +%FT%TZ)"
+          git pull --rebase --autostash origin main || true
+          git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; } || echo "push lost twice: the rows stay in the artifact"
+
+      - name: fail when the loop itself failed
+        if: always() && steps.run.outputs.code != '0' && steps.run.outputs.code != ''
+        run: exit 1
