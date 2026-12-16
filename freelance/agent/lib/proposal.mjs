@@ -29,7 +29,7 @@ export const INTERNAL_TOOLING_PATTERNS = [
   /\b[a-z0-9_-]+\.(?:mjs|cjs|js|ts|py|json|jsonl|ya?ml|toml)\b/i,
   /(?:^|[\s(`'"])[a-z0-9_-]+\/(?:freelance|agent|data|docs|delivery|migrate|scripts|config|lib|workflows)\/[a-z0-9._/-]+/i,
   /\.github\//i,
-  /\b(?:draft_you_send|liveSendAllowed|public_feed_draft_only_human_applies|proposal_drafted|draft_outcome|outcome_marked|daily_cap_reached|global_daily_cap_reached|run_live|sheets_apps_script|llms_robots|worker_api|static_site|node_script|freelancer_rss|hn_who_is_hiring)\b/
+  /\b(?:draft_you_send|liveSendAllowed|public_feed_draft_only_human_applies|proposal_drafted|draft_outcome|outcome_marked|daily_cap_reached|global_daily_cap_reached|run_live|sheets_apps_script|llms_robots|worker_api|static_site|node_script|technical_seo|landing_page_copy|freelancer_rss|hn_who_is_hiring)\b/
 ];
 
 export function internalToolingHits(text) {
@@ -42,7 +42,8 @@ export function extractQuote(job, service) {
   const sentences = (job.description || '').split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
   const words = service.strong || [];
   const pick = sentences.find((s) => words.some((w) => s.toLowerCase().includes(w))) || sentences[0] || '';
-  const clean = pick.replace(/^["']|["']$/g, '').trim().replace(/\.+$/, '');
+  const stripped = pick.replace(/^(?:job title|project title|title)\s*:\s*/i, '');
+  const clean = (stripped.length >= 8 ? stripped : pick).replace(/^["']|["']$/g, '').trim().replace(/\.+$/, '');
   if (clean.length <= 150) return clean;
   const transition = clean.slice(0, 160).match(/\s+(?:We are|We're|I am|I'm|I need|I'm looking|Looking for|Our |The client|This is)\s+/i);
   if (transition && transition.index >= 30) return clean.slice(0, transition.index).trim();
@@ -69,6 +70,14 @@ function sheetsText({ quote, price, text }) {
   if (complex) {
     return `You wrote: "${quote}". I would treat this as a repair and completion job: read the current Apps Script and logs, test the Form Publisher flow on a copy, then fix the report generation, follow-up reminders and date triggers before writing the handover notes.\n\nI work on Google Sheets and Apps Script the same way: check installable triggers, run the failing function by hand, and write down what broke. I do not have a public client sheet to show you, so I would rather prove the first fix on a test copy before you commit to the rest.\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}, including tests and documentation. I do not change your Google account settings.\n\nIs the current tracker a copy you can share with edit access, or should I start from a duplicate?`;
   }
+  const debugFix = /\b(debug|debugging|fix|fixing|broken|bug|errors?|not working|failure)\b/i.test(text) && /apps script|google sheets|firebase|javascript|html|booking|dashboard/i.test(text);
+  if (debugFix) {
+    return `You wrote: "${quote}". I would inspect the existing Apps Script project and sheet on a test copy, reproduce the failing booking or notification step, and find the backend error before changing anything. Then I would patch the function and trigger, test one booking end to end, review the related code, and send short handover notes.\n\nI work on Sheets and Apps Script this way: check installable triggers, run the failing function by hand, read the log and write down what broke. I do not change your Google account settings or Firebase login rules.\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}, including tests and handover notes.\n\nWhich step fails now: the script trigger, the dashboard write, or the customer notification?`;
+  }
+  const excelOnly = /\bexcel\b|\bworkbook\b/i.test(text) && !/google sheets|apps script/i.test(text);
+  if (excelOnly) {
+    return `You wrote: "${quote}". I would ask for a copy of the workbook, find the formula, import or layout step that fails, and test the fix on a duplicate first. Then I would send the repaired workbook plus a short note that names the broken part and how to check it.\n\nI work from a test copy and do not touch live files until the fix is checked. I do not have a public client sheet to show you, so I would prove the first fix on a test copy before you commit to the rest.\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}, including the test copy and handover note.\n\nIs the problem a formula error, a broken import, or a macro that will not run?`;
+  }
   const crm = /\bcrm\b|workspace infrastructure|task management|business automation/i.test(text);
   if (crm) {
     return `You wrote: "${quote}". I would audit the current Apps Script and Google Workspace setup on a test copy first: triggers, sheet structure, CRM flow and failure logs. Then I would fix the broken automation, add the missing CRM and task steps, and write short handover notes.\n\nI work on Sheets and Apps Script this way: check installable triggers, run the failing function by hand, and write down what broke. I do not change your Google account settings.\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}, including tests and documentation.\n\nIs the current CRM built on Google Sheets plus Forms, or should I inspect the existing script with view access first?`;
@@ -80,7 +89,12 @@ const HANDLERS = {
   audit: auditText,
   llms_robots: ({ quote, price, service }) => `You wrote: "${quote}". I would compare the current robots.txt and sitemap with the pages you want agents to read, then write llms.txt from the sitemap and the exact robots.txt lines for the AI bots you choose.\n\nMy own llms.txt files on six domains answer HTTP 200: ${service.proofUrl}\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}. llms.txt is a convention, not a standard, so I do not promise an AI citation.\n\nCan you send the sitemap URL and say which AI crawlers you want to allow?`,
   schema: ({ quote, price, service }) => `You wrote: "${quote}". I would map the page types you have, write the JSON-LD for the ones that fit, and test it before handover. My own page validates with 3 JSON-LD objects and 0 errors: ${service.proofUrl}\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}. I keep markup limited to facts on the page, never invented reviews, and I do not promise rich results.\n\nWhich page should I use for the first schema test?`,
-  static_site: ({ quote, price, service }) => `You wrote: "${quote}". I would rebuild the page as clean static HTML/CSS, keep the URLs that matter, and add sitemap, robots.txt and a short deploy guide. This site is built and deployed the same way: ${service.proofUrl}\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}. I need access to the current page or its export.\n\nCan you send the page URL and confirm who controls the DNS?`,
+  static_site: ({ quote, price, service, text }) => {
+    if (/landing page|coming soon|sign[- ]?up|waitlist|launch/i.test(text)) {
+      return `You wrote: "${quote}". I would build a one-page static landing page in clean HTML/CSS: headline, short explanation, sign-up form that posts to the endpoint you choose, mobile layout, and a short deploy guide. This site is built and deployed the same way: ${service.proofUrl}\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}. I do not build a login system or store data myself; the form goes to your form endpoint or email service.\n\nCan you send the sign-up destination and confirm who controls the domain DNS?`;
+    }
+    return `You wrote: "${quote}". I would rebuild the page as clean static HTML/CSS, keep the URLs that matter, and add sitemap, robots.txt and a short deploy guide. This site is built and deployed the same way: ${service.proofUrl}\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}. I need access to the current page or its export.\n\nCan you send the page URL and confirm who controls the DNS?`;
+  },
   actions: ({ quote, price, service }) => `You wrote: "${quote}". I would build the workflow in a branch, test it with a dry run, then add the secrets list, rollback notes and handover. Public workflows in my repo show the pattern: ${service.proofUrl}\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}. Client keeps ownership of all secrets. If a step fails, the job stops loudly and leaves a clear log for the next run.\n\nWhich workflow should run first: tests, deploy, or scheduled checks?`,
   node_script: ({ quote, price, service, text }) => {
     if (/\bmcp\b/.test(text)) {
@@ -88,7 +102,9 @@ const HANDLERS = {
     }
     return `You wrote: "${quote}". I would write the script with a small test suite and a sample run, then hand over the README. My Node tools and tests are public: ${service.proofUrl}\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}. One bounded scope; later changes are a separate quote. The script runs on Node 20 without paid dependencies.\n\nCan you send one sample input and the exact output you expect?`;
   },
+  technical_seo: ({ quote, price, service }) => `You wrote: "${quote}". I would check the public crawl path first: robots.txt, sitemap, canonical tags, meta robots and internal links for the affected URLs. If you can share the Google Search Console export, I would compare it with what search engines report. You get a short technical SEO fix list in priority order, the evidence for each finding, and a re-check note for every fix.\n\nMy public audit report shows the same evidence-first format: ${service.proofUrl}\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}. I do not promise rankings or an indexing timeline.\n\nCan you send the affected URLs and the Search Console export for the pages that are not indexed?`,
   sheets_apps_script: sheetsText,
+  landing_page_copy: ({ quote, price, service }) => `You wrote: "${quote}". I would write one landing page in clear English or German: one main promise, three benefit blocks, proof points from your facts, a short FAQ and one call to action. You get Markdown copy plus a simple section outline for your builder. I do not invent earnings, statistics or testimonials.\n\nMy bilingual site copy and walkthroughs are public: ${service.proofUrl}\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}, one revision included.\n\nCan you send the audience, the exact action you want, and three facts I may use on the page?`,
   apify: ({ quote, price, service, text }) => {
     if (/evaluate existing|actors/i.test(text) && /dach|germany|austria|switzerland/i.test(text)) {
       return `You wrote: "${quote}". I would compare the current Actors on a small DACH test set, keep the ones that return reliable listings, and adapt only what is needed for on-demand and scheduled runs that return new listings.\n\nI have 10 public Apify Actors in my store, with 16 built in total: ${service.proofUrl}. I would keep the integration small: one reusable API call for searches, a stored schedule two or three times a week, and a dedupe rule so old listings stay out.\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}. I use public listings only and do not bypass logins or CAPTCHAs.\n\nWhich two or three job titles should I use for the first DACH test run?`;
