@@ -40,15 +40,16 @@ export class Ledger {
 
   recordJobSeen(job, extra = {}) {
     const jobId = job.jobId || jobIdFor(job);
+    const now = extra.now || new Date().toISOString();
     if (this.hasJob(jobId)) {
-      this.action({ type: 'dedupe_skip', platform: job.platform, jobId, reason: 'job_already_seen' });
+      this.action({ type: 'dedupe_skip', platform: job.platform, jobId, reason: 'job_already_seen' }, now);
       return { jobId, duplicate: true };
     }
     appendJsonl(this.files.jobs, {
       jobId, ref: job.id || null, platform: job.platform, title: job.title,
-      url: job.url, seenAt: extra.now || new Date().toISOString(), status: 'seen'
+      url: job.url, seenAt: now, status: 'seen'
     });
-    this.action({ type: 'job_seen', platform: job.platform, jobId });
+    this.action({ type: 'job_seen', platform: job.platform, jobId }, now);
     return { jobId, duplicate: false };
   }
 
@@ -66,11 +67,11 @@ export class Ledger {
 
   recordProposal(jobId, data, now = new Date().toISOString()) {
     if (this.hasProposal(jobId)) {
-      this.action({ type: 'dedupe_skip', platform: data.platform, jobId, reason: 'proposal_already_drafted' });
+      this.action({ type: 'dedupe_skip', platform: data.platform, jobId, reason: 'proposal_already_drafted' }, now);
       return { duplicate: true };
     }
     appendJsonl(this.files.proposals, { jobId, ...data, createdAt: now });
-    this.action({ type: 'proposal_drafted', platform: data.platform, jobId, price: data.price });
+    this.action({ type: 'proposal_drafted', platform: data.platform, jobId, price: data.price }, now);
     return { duplicate: false };
   }
 
