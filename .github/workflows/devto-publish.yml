@@ -1,0 +1,60 @@
+name: devto-publish
+
+# Publish the ready records listed in traffic/posts/RELEASE to dev.to through
+# the official API. The key comes from the DEVTO_API_KEY repository secret.
+# This workflow never invents an article; it sends the exactText stored in the
+# record, then writes the live URL and id back into the record and ledger.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "traffic/posts/RELEASE"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: devto-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Publish ready records to dev.to
+        env:
+          DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
+          DEV_TO_API_KEY: ${{ secrets.DEV_TO_API_KEY }}
+        run: node scripts/publish-devto.mjs
+
+      - name: Commit the publish result even when a record failed
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "codered-engine"
+          git config user.email "codered-engine@users.noreply.github.com"
+          git add traffic/posts
+          if git diff --staged --quiet; then
+            echo "no record change"
+            exit 0
+          fi
+          git commit -m "traffic: record dev.to publish result"
+          pushed=0
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main
+            if git push; then pushed=1; break; fi
+            sleep 4
+          done
+          if [ "$pushed" != "1" ]; then
+            echo "push failed after retries"
+            exit 1
+          fi
