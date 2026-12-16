@@ -65,5 +65,10 @@
     "traffic/studies/2026-12-16-ai-crawlers/run.json",
     "scripts/study-ai-crawlers.mjs"
   ],
-  "lastAttempt": null
+  "lastAttempt": {
+    "at": "2026-12-16T12:12:51.247Z",
+    "ok": false,
+    "reason": "not published: the GitHub Actions secret DEVTO_API_KEY is not set, so no request was sent to dev.to",
+    "code": "missing-secret"
+  }
 }
