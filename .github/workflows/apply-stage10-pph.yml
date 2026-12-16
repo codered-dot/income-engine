@@ -1,0 +1,33 @@
+name: apply stage10 pph
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/apply-stage10-pph.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: apply stage10 pph files and push
+        run: |
+          set -eu
+          curl -fsSL "https://tmpfiles.org/dl/1797417933.1145e337bd197bce/w5AE2ztGLC6C/stage10-pph.tar.gz" -o /tmp/stage10-pph.tgz
+          tar -xzf /tmp/stage10-pph.tgz -C .
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add freelance/channels/2026-12-16.json freelance/agent/README.md freelance/agent/SESSION_SECRETS.md freelance/agent/test/stage10.test.mjs
+          git status --short
+          if git diff --cached --quiet; then echo "no changes"; exit 1; fi
+          git commit -m "freelance: record PeoplePerHour guided sign-in declined and manual-only status"
+          git pull --rebase --autostash origin main || true
+          git push origin HEAD:main
