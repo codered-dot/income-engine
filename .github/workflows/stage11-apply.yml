@@ -38,8 +38,8 @@ jobs:
               return json.loads(raw) if raw else None
 
           parts = []
-          for i in range(8):
-              content = request("GET", f"/contents/.stage11-p{i}.b64?ref={sha}")
+          for suffix in ["0", "1", "2", "3", "4a", "4b", "5", "6", "7"]:
+              content = request("GET", f"/contents/.stage11-p{suffix}.b64?ref={sha}")
               parts.append(base64.b64decode(content["content"]))
           tgz = base64.b64decode(b"".join(parts))
           digest = hashlib.sha256(tgz).hexdigest()
@@ -65,19 +65,15 @@ jobs:
                       "type": "blob",
                       "sha": blob["sha"],
                   })
-          for i in range(8):
+          deletes = [f".stage11-p{i}.b64" for i in range(8)]
+          deletes += [".stage11-p4a.b64", ".stage11-p4b.b64", ".github/workflows/stage11-apply.yml"]
+          for path in deletes:
               tree_entries.append({
-                  "path": f".stage11-p{i}.b64",
+                  "path": path,
                   "mode": "100644",
                   "type": "blob",
                   "sha": None,
               })
-          tree_entries.append({
-              "path": ".github/workflows/stage11-apply.yml",
-              "mode": "100644",
-              "type": "blob",
-              "sha": None,
-          })
           tree = request("POST", "/git/trees", {"base_tree": base_tree, "tree": tree_entries})
           author = {
               "name": "codered-engine",
