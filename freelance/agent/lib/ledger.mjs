@@ -20,7 +20,9 @@ export function normalizeUrl(url) {
     let pathname = u.pathname.replace(/\/+$/, '');
     if (/(^|\.)freelancer\.com$/i.test(u.hostname)) pathname = pathname.toLowerCase().replace(/\.html$/i, '');
     if (/(^|\.)weworkremotely\.com$/i.test(u.hostname)) pathname = pathname.toLowerCase();
-    const host = u.hostname.toLowerCase().replace(/^www\./, '');
+    // Keep www for hosts whose public pages reject the bare domain (PeoplePerHour WAF, freelancermap links).
+    const keepWww = /(^|\.)(peopleperhour\.com|freelancermap\.de)$/i.test(u.hostname);
+    const host = keepWww ? u.hostname.toLowerCase() : u.hostname.toLowerCase().replace(/^www\./, '');
     const query = u.searchParams.toString();
     return `${u.protocol}//${host}${pathname}${query ? '?' + query : ''}`;
   } catch {

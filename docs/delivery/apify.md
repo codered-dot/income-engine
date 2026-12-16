@@ -29,3 +29,10 @@
 - No bypass of logins, paywalls, CAPTCHAs or rate limits.
 - No guarantee of continuous uptime or that a site will not change its layout.
 - Ongoing monthly refresh is a separate agreement, not part of the one-time floor.
+
+## Preisuntergrenze (Deutsch)
+
+- **Festpreis:** 199 € / 199 $ für eine öffentliche Quelle mit bis zu 500 Zeilen (EUR/USD 1:1, vor Plattformgebühren).
+- **Zusatz:** +100 € / 100 $ für einen größeren, vorher vereinbarten Datensatz.
+- **Lieferung:** 3 Tage nach Bestätigung der Beispiel-URL.
+- **Nicht enthalten:** Logins, CAPTCHA-Umgehung, private Daten oder E-Mail-Sammlung; monatliche Aktualisierung ist ein eigener Auftrag.

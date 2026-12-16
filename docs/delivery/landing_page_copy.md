@@ -30,3 +30,10 @@
 - Do not promise conversion rates or ad approval.
 - Do not add testimonials, customer logos or numbers that the client did not supply.
 - Do not publish the page or run ads from this service.
+
+## Preisuntergrenze (Deutsch)
+
+- **Festpreis:** 149 € / 149 $ für eine Landingpage mit bis zu 700 Wörtern auf Deutsch oder Englisch (EUR/USD 1:1, vor Plattformgebühren).
+- **Zusatz:** +99 € / 99 $ für eine zweite Sprache.
+- **Lieferung:** 2 Tage, eine Korrekturrunde inbegriffen.
+- **Nicht enthalten:** erfundene Umsätze, Zahlen, Testimonials oder monatliche Inhalte.

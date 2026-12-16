@@ -9,10 +9,9 @@ export const LIVE_SOURCES = {
     homepage: 'https://www.freelancer.com/',
     attribution: 'Project from Freelancer.com public RSS. Source: Freelancer.com.',
     termsNote: 'Official public project RSS feeds (rss.xml and per-skill job_*.xml). No login, no page scraping, no bid automation. Human sends every draft on Freelancer.com.',
-    requestBudget: { perRun: 20, perDay: 40, cacheTtlMinutes: 30 },
+    // Stage 6: more public categories to widen supply. One request per feed per pass.
+    requestBudget: { perRun: 44, perDay: 132, cacheTtlMinutes: 30 },
     maxAgeDays: 30,
-    // Stage 5: the global 5/day cap is the only daily draft limit. Freelancer
-    // RSS is the productive source; its own cap must not block 5 good drafts.
     draftCap: { daily: 5, weekly: 25 },
     feeds: [
       { id: 'website-design', url: 'https://www.freelancer.com/rss/job_website-design.xml' },
@@ -34,8 +33,58 @@ export const LIVE_SOURCES = {
       { id: 'workflow-automation', url: 'https://www.freelancer.com/rss/job_workflow-automation.xml' },
       { id: 'google-workspace', url: 'https://www.freelancer.com/rss/job_google-workspace.xml' },
       { id: 'api-development', url: 'https://www.freelancer.com/rss/job_api-development.xml' },
-      { id: 'scripting', url: 'https://www.freelancer.com/rss/job_scripting.xml' }
+      { id: 'scripting', url: 'https://www.freelancer.com/rss/job_scripting.xml' },
+      { id: 'excel', url: 'https://www.freelancer.com/rss/job_excel.xml' },
+      { id: 'google-docs', url: 'https://www.freelancer.com/rss/job_google-docs.xml' },
+      { id: 'wordpress', url: 'https://www.freelancer.com/rss/job_wordpress.xml' },
+      { id: 'css', url: 'https://www.freelancer.com/rss/job_css.xml' },
+      { id: 'php', url: 'https://www.freelancer.com/rss/job_php.xml' },
+      { id: 'copywriting', url: 'https://www.freelancer.com/rss/job_copywriting.xml' },
+      { id: 'article-writing', url: 'https://www.freelancer.com/rss/job_article-writing.xml' },
+      { id: 'translation', url: 'https://www.freelancer.com/rss/job_translation.xml' },
+      { id: 'video-production', url: 'https://www.freelancer.com/rss/job_video-production.xml' },
+      { id: 'data-entry', url: 'https://www.freelancer.com/rss/job_data-entry.xml' },
+      { id: 'video-services', url: 'https://www.freelancer.com/rss/job_video-services.xml' },
+      { id: 'animation', url: 'https://www.freelancer.com/rss/job_animation.xml' },
+      { id: 'motion-graphics', url: 'https://www.freelancer.com/rss/job_motion-graphics.xml' },
+      { id: 'after-effects', url: 'https://www.freelancer.com/rss/job_after-effects.xml' },
+      { id: 'email-marketing', url: 'https://www.freelancer.com/rss/job_email-marketing.xml' },
+      { id: 'landing-pages', url: 'https://www.freelancer.com/rss/job_landing-pages.xml' },
+      { id: 'mailchimp', url: 'https://www.freelancer.com/rss/job_mailchimp.xml' },
+      { id: 'klaviyo', url: 'https://www.freelancer.com/rss/job_klaviyo.xml' },
+      { id: 'search-engine-marketing', url: 'https://www.freelancer.com/rss/job_search-engine-marketing.xml' },
+      { id: 'conversion-rate-optimization', url: 'https://www.freelancer.com/rss/job_conversion-rate-optimization.xml' },
+      { id: 'business-analysis', url: 'https://www.freelancer.com/rss/job_business-analysis.xml' },
+      { id: 'market-research', url: 'https://www.freelancer.com/rss/job_market-research.xml' },
+      { id: 'google-ads', url: 'https://www.freelancer.com/rss/job_google-ads.xml' },
+      { id: 'digital-marketing', url: 'https://www.freelancer.com/rss/job_digital-marketing.xml' }
     ]
+  },
+  freelancermap: {
+    id: 'freelancermap',
+    name: 'freelancermap.de projects',
+    kind: 'html',
+    adapter: 'freelancermap',
+    homepage: 'https://www.freelancermap.de/',
+    attribution: 'Project from freelancermap.de public project search. Source: freelancermap.de.',
+    termsNote: 'Public freelancermap.de project search page read without login. German projects are in scope and German proposals are allowed; a person reviews and sends each proposal on freelancermap.de. No proposal API and no automated application.',
+    requestBudget: { perRun: 1, perDay: 6, cacheTtlMinutes: 30 },
+    maxAgeDays: 30,
+    draftCap: { daily: 2, weekly: 6 },
+    url: 'https://www.freelancermap.de/projekte'
+  },
+  arbeitnow: {
+    id: 'arbeitnow',
+    name: 'Arbeitnow API',
+    kind: 'json',
+    adapter: 'arbeitnow',
+    homepage: 'https://www.arbeitnow.com/',
+    attribution: 'Job listed on Arbeitnow. Source: Arbeitnow.',
+    termsNote: 'Free public Arbeitnow job-board API. No login, no key. Link back to the source job page; a person applies manually.',
+    requestBudget: { perRun: 1, perDay: 4, cacheTtlMinutes: 60 },
+    maxAgeDays: 30,
+    draftCap: { daily: 2, weekly: 8 },
+    url: 'https://arbeitnow.com/api/job-board-api'
   },
   hn_who_is_hiring: {
     id: 'hn_who_is_hiring',
@@ -139,14 +188,67 @@ export const LIVE_SOURCES = {
     maxAgeDays: 30,
     draftCap: { daily: 1, weekly: 4 },
     url: 'https://berlinstartupjobs.com/feed/'
+  },
+  peopleperhour_public: {
+    id: 'peopleperhour_public',
+    name: 'PeoplePerHour public feed',
+    kind: 'rss',
+    adapter: 'peopleperhour',
+    homepage: 'https://www.peopleperhour.com/freelance-jobs',
+    attribution: 'Project from PeoplePerHour public job feed. Source: PeoplePerHour.',
+    termsNote: 'Public PeoplePerHour jobs RSS read through the free Jina Reader text fetch because direct feed requests get a WAF challenge. No login and no proposal API. Detail pages of the top candidates only are read to confirm the budget. Human sends every proposal on PeoplePerHour.',
+    requestBudget: { perRun: 9, perDay: 27, cacheTtlMinutes: 30 },
+    maxAgeDays: 30,
+    draftCap: { daily: 1, weekly: 4 },
+    detailLimit: 8,
+    url: 'https://r.jina.ai/https://www.peopleperhour.com/feed/jobs',
+    headers: { 'x-return-format': 'text', accept: 'text/plain, application/xml, text/xml;q=0.9, */*;q=0.5' }
+  },
+  twine: {
+    id: 'twine',
+    name: 'Twine public listings',
+    kind: 'html',
+    adapter: 'twine',
+    homepage: 'https://www.twine.net/jobs',
+    attribution: 'Project from Twine public jobs listing. Source: Twine.',
+    termsNote: 'Public Twine jobs listing pages read without login (six pages per pass). No Twine proposal API for this feed; a person reviews and submits every proposal on Twine. No messaging or bidding automation.',
+    requestBudget: { perRun: 6, perDay: 18, cacheTtlMinutes: 30 },
+    maxAgeDays: 30,
+    draftCap: { daily: 2, weekly: 6 },
+    pages: 6,
+    url: 'https://www.twine.net/jobs'
+  },
+  contra_public: {
+    id: 'contra_public',
+    name: 'Contra public listings',
+    kind: 'html',
+    adapter: 'contra',
+    homepage: 'https://contra.com/featured-jobs/freelance-tech-jobs',
+    attribution: 'Job listed on Contra public jobs page. Source: Contra.',
+    termsNote: 'Public Contra featured-jobs page read without login. Listings may be old or closed; stale jobs are refused by code and the source is dropped after two runs with nothing usable. No Contra proposal API on this feed; a person applies on Contra.',
+    requestBudget: { perRun: 1, perDay: 4, cacheTtlMinutes: 60 },
+    maxAgeDays: 30,
+    draftCap: { daily: 1, weekly: 4 },
+    url: 'https://contra.com/featured-jobs/freelance-tech-jobs'
   }
 };
 
 export const LIVE_SOURCE_IDS = Object.keys(LIVE_SOURCES);
 
+// Sources checked and not added because no login-free public feed or page exists.
+export const UNAVAILABLE_SOURCES = Object.freeze([
+  {
+    id: 'upwork',
+    name: 'Upwork',
+    reason: 'No login-free public job feed: the RSS feed was retired in August 2024; /freelance-jobs and /nx/search/jobs return 403 Cloudflare challenges; robots.txt disallows /nx/ and /rss/. Not added.'
+  }
+]);
+
 // Stage 4: hard daily limit across every source, best-scored first.
 export const GLOBAL_DRAFT_CAP = Object.freeze({ daily: 5 });
 export const DRAFT_MAX_AGE_HOURS = 36;
+export const SOURCE_DEAD_AFTER_HOURS = 24;
+export const SOURCE_DROP_AFTER_EMPTY_RUNS = 2;
 
 export function livePlatformEntry(source) {
   return {

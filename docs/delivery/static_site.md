@@ -30,3 +30,10 @@
 - Do not promise page speed scores, search rankings or conversion rates.
 - Do not take over DNS, email or hosting billing.
 - Do not add tracking pixels or paid tools without written approval.
+
+## Preisuntergrenze (Deutsch)
+
+- **Festpreis:** 349 € / 349 $ für eine statische Website mit ein bis fünf Seiten (EUR/USD 1:1, vor Plattformgebühren).
+- **Zusatz:** +99 € / 99 $ je weitere Seite bis insgesamt 10 Seiten.
+- **Lieferung:** 4 Tage, inklusive responsivem HTML/CSS, Sitemap, robots.txt und Anleitung zum Veröffentlichen.
+- **Nicht enthalten:** CMS, E-Commerce, Web-App oder Logo-Design.

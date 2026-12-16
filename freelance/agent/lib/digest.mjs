@@ -1,5 +1,5 @@
 // Person-readable digest stored in today.json and rendered at the top of /inbox/.
-// It uses only the run totals, the drafts, the refusal table and the outcome marks.
+// Stage 6 adds the per-source yield table, dead sources and dropped sources.
 import { latestOutcomeByDraft } from './outcomes.mjs';
 
 function compactRefusals(breakdown) {
@@ -10,11 +10,41 @@ function compactRefusals(breakdown) {
     topFitSubReasons: Array.isArray(breakdown.topFitSubReasons) ? breakdown.topFitSubReasons : [],
     otherFitRejects: Number(breakdown.otherFitRejects || 0),
     duplicatesWithinSource: Number(breakdown.duplicatesWithinSource || 0),
-    unusableSources: Array.isArray(breakdown.unusableSources) ? breakdown.unusableSources : []
+    unusableSources: Array.isArray(breakdown.unusableSources) ? breakdown.unusableSources : [],
+    droppedSources: Array.isArray(breakdown.droppedSources) ? breakdown.droppedSources : [],
+    deadSources: Array.isArray(breakdown.deadSources) ? breakdown.deadSources : []
   };
 }
 
-export function buildDigest({ generatedAt, totals, drafts = [], outcomeMarks = [], refusalBreakdown = null }) {
+function sourceTableRow(row) {
+  const refusedByCode = Object.fromEntries(
+    Object.entries(row.refusedByCode || {}).filter(([, count]) => Number(count) > 0)
+  );
+  return {
+    id: row.id,
+    name: row.name || row.id,
+    status: row.status || (row.dropped ? 'dropped' : row.dead ? 'dead' : 'active'),
+    dead: Boolean(row.dead),
+    dropped: Boolean(row.dropped),
+    seen: Number(row.seen || 0),
+    fresh: Number(row.fresh ?? row.newJobs ?? 0),
+    eligible: Number(row.eligible || 0),
+    drafted: Number(row.drafts ?? row.drafted ?? 0),
+    refused: Number(row.refused || 0),
+    refusedByCode,
+    lastFetchAt: row.lastFetchAt || null,
+    lastJobAt: row.lastJobAt || null,
+    droppedAt: row.droppedAt || null,
+    dropReason: row.dropReason || null,
+    consecutiveEmptyRuns: Number(row.consecutiveEmptyRuns || 0),
+    runs: Number(row.runs || 0)
+  };
+}
+
+export function buildDigest({
+  generatedAt, totals, drafts = [], outcomeMarks = [], refusalBreakdown = null,
+  sourceRows = [], unavailableSources = []
+}) {
   const list = Array.isArray(drafts) ? drafts : [];
   const marked = latestOutcomeByDraft(outcomeMarks);
   const waiting = list.filter((draft) => !marked.has(String(draft.id ?? draft.jobId)));
@@ -42,6 +72,20 @@ export function buildDigest({ generatedAt, totals, drafts = [], outcomeMarks = [
     bestDraftReason = `Highest fit score (${score}/100) for ${service} at ${price}, from ${source}.`;
   }
 
+  const sourceTable = (Array.isArray(sourceRows) ? sourceRows : []).map(sourceTableRow);
+  const droppedSources = sourceTable
+    .filter((row) => row.dropped || row.status === 'dropped')
+    .map((row) => ({
+      id: row.id, name: row.name, droppedAt: row.droppedAt,
+      reason: row.dropReason || 'two runs with no usable job'
+    }));
+  const deadSources = sourceTable
+    .filter((row) => row.status === 'dead')
+    .map((row) => ({
+      id: row.id, name: row.name, lastJobAt: row.lastJobAt,
+      detail: row.lastJobAt ? `no job returned since ${row.lastJobAt}` : 'no job returned in the last 24 hours'
+    }));
+
   return {
     date: String(generatedAt || '').slice(0, 10) || new Date().toISOString().slice(0, 10),
     generatedAt: generatedAt || null,
@@ -51,6 +95,10 @@ export function buildDigest({ generatedAt, totals, drafts = [], outcomeMarks = [
     waitingOnMe: waiting.length,
     bestDraft,
     bestDraftReason,
+    sourceTable,
+    droppedSources,
+    deadSources,
+    unavailableSources: Array.isArray(unavailableSources) ? unavailableSources : [],
     refusals: compactRefusals(refusalBreakdown)
   };
 }

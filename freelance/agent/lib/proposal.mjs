@@ -1,4 +1,5 @@
 import { SERVICES } from '../config/services.mjs';
+import { detectLanguage } from './scorer.mjs';
 
 export const GENERIC_PATTERNS = [
   /i hope this (message|email) finds you well/i,
@@ -11,11 +12,22 @@ export const GENERIC_PATTERNS = [
   /i can help you with that/i,
   /dear hiring manager|to whom it may concern/i,
   /as an ai\b/i,
-  /\[[^\]]+\]|\{\{[^}]+\}\}|TODO|lorem ipsum/i
+  /\[[^\]]+\]|\{\{[^}]+\}\}|TODO|lorem ipsum/i,
+  /ich hoffe, (?:diese|dies|sie|ihnen)/i,
+  /ich freue mich (?:sehr|darauf|auf die zusammenarbeit)/i,
+  /ich würde mich freuen/i,
+  /\bperfekte[rn]? (?:lösung|fit|kandidat|kandidatin)\b/i,
+  /\bich bin (?:der|die) (?:perfekte|richtige)\b/i,
+  /\bmit großer freude\b/i,
+  /\bhiermit bewerbe ich mich\b/i,
+  /\bich bin überzeugt\b/i,
+  /\bsehr geehrte[rs]? (?:damen und herren|frau|herr)\b/i,
+  /\bmaßgeschneidert|\bbahnbrechend|\bnahtlos|\bweltklasse\b/i
 ];
 
 export const EXAGGERATED_PATTERNS = [
-  /\b100% guaranteed\b|\bguarantee[d]?\b|\brank #?1\b|\bviral\b|\binstant results\b|\bworld[- ]class\b/i
+  /\b100% guaranteed\b|\bguarantee[d]?\b|\brank #?1\b|\bviral\b|\binstant results\b|\bworld[- ]class\b/i,
+  /\bgarantiert(?:e|en|er)?\b|\b100\s*%|\bnummer\s*1\b|\bnr\.?\s*1\b|\bsofortige ergebnisse\b/i
 ];
 
 // Stage 4 quality gate: no own tooling names, internal file names or internal IDs.
@@ -27,9 +39,9 @@ export const INTERNAL_TOOLING_PATTERNS = [
   /\bfreebuff\b/i,
   /\b(?:run-live|run-dry-run|audit-pdf|live-ingest|build-base|daily-data)\b/i,
   /\b[a-z0-9_-]+\.(?:mjs|cjs|js|ts|py|json|jsonl|ya?ml|toml)\b/i,
-  /(?:^|[\s(`'"])[a-z0-9_-]+\/(?:freelance|agent|data|docs|delivery|migrate|scripts|config|lib|workflows)\/[a-z0-9._/-]+/i,
+  /(?:^|[\s(`'\"])[a-z0-9_-]+\/(?:freelance|agent|data|docs|delivery|migrate|scripts|config|lib|workflows)\/[a-z0-9._/-]+/i,
   /\.github\//i,
-  /\b(?:draft_you_send|liveSendAllowed|public_feed_draft_only_human_applies|proposal_drafted|draft_outcome|outcome_marked|daily_cap_reached|global_daily_cap_reached|run_live|sheets_apps_script|llms_robots|worker_api|static_site|node_script|technical_seo|landing_page_copy|freelancer_rss|hn_who_is_hiring)\b/
+  /\b(?:draft_you_send|liveSendAllowed|public_feed_draft_only_human_applies|proposal_drafted|draft_outcome|outcome_marked|daily_cap_reached|global_daily_cap_reached|run_live|sheets_apps_script|llms_robots|worker_api|static_site|node_script|technical_seo|landing_page_copy|freelancer_rss|hn_who_is_hiring|peopleperhour_public|contra_public)\b/
 ];
 
 export function internalToolingHits(text) {
@@ -41,14 +53,17 @@ export function extractQuote(job, service) {
   if (job.quote && job.description && job.description.includes(job.quote)) return job.quote.trim();
   const sentences = (job.description || '').split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter(Boolean);
   const words = service.strong || [];
-  const pick = sentences.find((s) => words.some((w) => s.toLowerCase().includes(w))) || sentences[0] || '';
+  const noQuestion = sentences.filter((s) => !s.includes('?'));
+  const pool = noQuestion.length ? noQuestion : sentences;
+  const pick = pool.find((s) => words.some((w) => s.toLowerCase().includes(w))) || pool[0] || '';
   const stripped = pick.replace(/^(?:job title|project title|title)\s*:\s*/i, '');
-  const clean = (stripped.length >= 8 ? stripped : pick).replace(/^["']|["']$/g, '').trim().replace(/\.+$/, '');
+  let clean = (stripped.length >= 8 ? stripped : pick).replace(/^["']|["']$/g, '').trim().replace(/\.+$/, '');
+  if (clean.includes('?')) clean = clean.split('?')[0].replace(/\.+$/, '').trim();
   if (clean.length <= 150) return clean;
-  const transition = clean.slice(0, 160).match(/\s+(?:We are|We're|I am|I'm|I need|I'm looking|Looking for|Our |The client|This is)\s+/i);
+  const transition = clean.slice(0, 170).match(/\s+(?:We are|We're|I am|I'm|I need|I'm looking|Looking for|Our |The client|This is|Wir sind|Wir suchen|Ich brauche|Ich suche|Ich bin|Gesucht wird|Für |Das Projekt|Die Aufgabe)\s+/i);
   if (transition && transition.index >= 30) return clean.slice(0, transition.index).trim();
   const cut = clean.slice(0, 150);
-  return cut.slice(0, cut.lastIndexOf(' ')).replace(/\s+(?:and|or|but|for|with|to|of|in|on|at|by|from|an|a|the)$/i, '').replace(/[,;:\-–—]+$/, '').trim();
+  return cut.slice(0, cut.lastIndexOf(' ')).replace(/\s+(?:and|or|but|for|with|to|of|in|on|at|by|from|an|a|the|und|oder|aber|für|mit|von|zu|im|in|am|bei|der|die|das|den|dem|ein|eine|einen)$/i, '').replace(/[,;:\-–—]+$/, '').trim();
 }
 
 function auditText({ job, quote, price, service, text }) {
@@ -97,6 +112,9 @@ const HANDLERS = {
   },
   actions: ({ quote, price, service }) => `You wrote: "${quote}". I would build the workflow in a branch, test it with a dry run, then add the secrets list, rollback notes and handover. Public workflows in my repo show the pattern: ${service.proofUrl}\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}. Client keeps ownership of all secrets. If a step fails, the job stops loudly and leaves a clear log for the next run.\n\nWhich workflow should run first: tests, deploy, or scheduled checks?`,
   node_script: ({ quote, price, service, text }) => {
+    if (/rate sheet|call records|call data|billing/.test(text)) {
+      return `You wrote: "${quote}". I would build a small Node script that reads one call-record export, applies your destination rate sheet (for example Spain dial code 349 at £0.04 per 60 seconds), rounds each call by the billing increment you choose, and writes a per-extension cost summary plus a line-by-line CSV. The rate sheet stays in an editable file outside the code.\n\nMy Node tools and tests are public: ${service.proofUrl}\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}. One bounded scope; later changes are a separate quote. The script runs on Node 20 without paid dependencies.\n\nCan you send one sample CSV with a few calls and say how you want each call rounded?`;
+    }
     if (/\bmcp\b/.test(text)) {
       return `You wrote: "${quote}". I would write a small Node client that connects to the MCP server, lists its tools and logs the handshake. Then I would configure the assistant connection, test one read-only tool call end to end, and hand over the config, README and test script.\n\nMy Node tools and tests are public: ${service.proofUrl}\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}. One bounded scope; later changes are a separate quote. I do not store your API keys.\n\nCan you share the MCP server URL and say which tool the assistant should call first?`;
     }
@@ -116,14 +134,82 @@ const HANDLERS = {
   worker_api: ({ quote, price, service }) => `You wrote: "${quote}". I would build the Worker and endpoint, add tests and an OpenAPI spec when the work is an API, and give you a deploy guide. My live audit API is an example: ${service.proofUrl}\n\nFixed price: ${price.formatted}, delivery in ${price.deliveryLabel}. Deployment uses your Cloudflare account; I do not hold long-lived secrets. I test error paths and keep secrets out of the repo.\n\nCan you send the endpoints and one sample request?`
 };
 
+function deDelivery(price) {
+  return (price.deliveryDays ?? 1) <= 1 ? '24 Stunden' : `${price.deliveryDays} Werktage`;
+}
+
+function auditTextDe({ job, quote, price, service, text }) {
+  const who = job.clientName || 'Ihre Website';
+  const pageCount = /5[- ]seiten|5[- ]page/i.test(text) ? 5 : 10;
+  if (price.addons.some((a) => a.id === 'schema_setup')) {
+    return `Sie schrieben: "${quote}". Ich beginne mit einem Audit für ${pageCount} Seiten plus Schema-Einrichtung: ein bewerteter PDF-Bericht, eine fertige llms.txt, die genauen robots.txt-Zeilen für GPTBot, ClaudeBot, PerplexityBot und Google-Extended sowie ein Schema-Plan für die genannten Typen.\n\nDen Prüfer hinter meinem öffentlichen Checker habe ich selbst geschrieben. Ein echter Lauf über zehn Seiten auf www.netlify.com ergab 91,4/100; der Bericht liegt hier: ${service.proofUrl}\n\nFestpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}. Ich verspreche keine Rankings und keine KI-Zitate. Wenn Sie zuerst testen möchten, mache ich ein bezahltes Audit auf einer einzelnen Seite.\n\nMöchten Sie zuerst den bezahlten Test auf einer Seite oder das vollständige Audit für ${pageCount} Seiten?`;
+  }
+  return `Sie schrieben: "${quote}". Ich beginne mit einem gemessenen GEO-Audit für ${who}: Was ChatGPT, Gemini, Perplexity und AI Overviews tatsächlich lesen können, welche Seiten blockiert sind und wo die technischen Lücken liegen.\n\nDen Checker und die Berichtsauswertung habe ich selbst gebaut. Ein echter Lauf über zehn Seiten auf www.netlify.com ergab 91,4/100; der PDF-Bericht ist hier: ${service.proofUrl}\n\nDas Audit umfasst ${pageCount} Seiten: einen bewerteten Bericht, eine fertige llms.txt, die genauen robots.txt-Zeilen und eine geordnete Fix-Liste. Festpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}. Ich verspreche kein Ranking und kein KI-Zitat.\n\nKönnen Sie mir die Website-URL und die drei wichtigsten Seiten nennen?`;
+}
+
+function sheetsTextDe({ quote, price, service, text }) {
+  const del = deDelivery(price);
+  if (/form publisher|patient|reporting and follow-up/i.test(text)) {
+    return `Sie schrieben: "${quote}". Ich behandle das als Reparatur und Fertigstellung: Ich lese das bestehende Apps Script und die Protokolle, teste den Form-Publisher-Ablauf an einer Kopie und repariere dann die Berichterstellung, die Erinnerungen und die Datums-Trigger, bevor ich eine kurze Übergabe schreibe.\n\nIch arbeite bei Google Sheets und Apps Script genauso: installierbare Trigger prüfen, die fehlerhafte Funktion von Hand ausführen und aufschreiben, was nicht funktioniert. Ich habe kein öffentliches Kundenblatt als Beispiel und zeige den ersten Fix deshalb lieber an einer Testkopie, bevor Sie sich zum Rest entscheiden.\n\nFestpreis: ${price.formatted}, Lieferung in ${del}, inklusive Tests und Dokumentation. Ich ändere keine Einstellungen in Ihrem Google-Konto.\n\nIst der bestehende Tracker eine Kopie, die Sie mit Bearbeitungsrechten teilen können, oder soll ich mit einer Duplikation beginnen?`;
+  }
+  const debugFix = /\b(debug|debugging|fix|fixing|broken|bug|errors?|not working|failure)\b/i.test(text) && /apps script|google sheets|firebase|javascript|html|booking|dashboard/i.test(text);
+  if (debugFix) {
+    return `Sie schrieben: "${quote}". Ich prüfe das bestehende Apps-Script-Projekt und die Tabelle an einer Testkopie, stelle den fehlerhaften Buchungs- oder Benachrichtigungsschritt nach und suche den Fehler im Backend, bevor ich etwas ändere. Danach korrigiere ich Funktion und Trigger, teste eine Buchung von Anfang bis Ende, sehe den zugehörigen Code durch und schreibe eine kurze Übergabe.\n\nIch arbeite bei Sheets und Apps Script so: installierbare Trigger prüfen, die fehlerhafte Funktion von Hand ausführen, das Protokoll lesen und aufschreiben, was nicht funktioniert. Ich ändere keine Einstellungen in Ihrem Google-Konto und keine Firebase-Anmelderegeln.\n\nFestpreis: ${price.formatted}, Lieferung in ${del}, inklusive Tests und Übergabe.\n\nWelcher Schritt scheitert jetzt: der Script-Trigger, das Schreiben ins Dashboard oder die Benachrichtigung an den Kunden?`;
+  }
+  const excelOnly = /\bexcel\b|\bworkbook\b|\barbeitsmappe\b/i.test(text) && !/google sheets|apps script|google tabellen/i.test(text);
+  if (excelOnly) {
+    return `Sie schrieben: "${quote}". Ich bitte um eine Kopie der Arbeitsmappe, suche die Formel, den Import oder das Layout, das den Fehler auslöst, und teste die Korrektur zuerst an einer Duplikation. Danach erhalten Sie die reparierte Arbeitsmappe und eine kurze Notiz, die den defekten Teil nennt und erklärt, wie Sie das Ergebnis prüfen.\n\nIch arbeite mit einer Testkopie und ändere keine live genutzten Dateien, bevor der Fix geprüft ist. Ich habe kein öffentliches Kundenblatt als Beispiel und zeige den ersten Fix deshalb lieber an einer Testkopie, bevor Sie sich zum Rest entscheiden.\n\nFestpreis: ${price.formatted}, Lieferung in ${del}, inklusive Testkopie und Übergabenotiz.\n\nIst das Problem ein Formelfehler, ein defekter Import oder ein Makro, das nicht läuft?`;
+  }
+  const crm = /\bcrm\b|workspace infrastructure|task management|business automation/i.test(text);
+  if (crm) {
+    return `Sie schrieben: "${quote}". Ich prüfe zuerst das bestehende Apps Script und die Google-Workspace-Einrichtung an einer Testkopie: Trigger, Tabellenstruktur, CRM-Ablauf und Fehlerprotokolle. Danach repariere ich die defekte Automatisierung, ergänze die fehlenden CRM- und Aufgaben-Schritte und schreibe eine kurze Übergabe.\n\nIch arbeite bei Sheets und Apps Script so: installierbare Trigger prüfen, die fehlerhafte Funktion von Hand ausführen und aufschreiben, was nicht funktioniert. Ich ändere keine Einstellungen in Ihrem Google-Konto.\n\nFestpreis: ${price.formatted}, Lieferung in ${del}, inklusive Tests und Dokumentation.\n\nIst das bestehende CRM mit Google Sheets und Formularen gebaut, oder soll ich das vorhandene Skript zuerst mit Lesezugriff ansehen?`;
+  }
+  return `Sie schrieben: "${quote}". Ich öffne das Skript an einer Kopie, prüfe die installierbaren Trigger, führe die fehlerhafte Funktion von Hand aus und lese das Protokoll. Nach zehn Minuten weiß ich, ob eine Reparatur oder ein Neubau sinnvoll ist, und sage Ihnen das, bevor ich live genutzte Daten anfasse.\n\nIch teste Sheets- und Apps-Script-Abläufe zuerst an einer Testkopie. Ich habe kein öffentliches Kundenblatt als Beispiel und zeige den ersten Fix, bevor Sie sich zum vollständigen Auftrag entscheiden. Festpreis: ${price.formatted}, Lieferung in ${del}.\n\nIst die defekte Datei eine Kopie einer Tabelle, die noch funktioniert?`;
+}
+
+const HANDLERS_DE = {
+  audit: auditTextDe,
+  llms_robots: ({ quote, price, service }) => `Sie schrieben: "${quote}". Ich vergleiche zuerst die vorhandene robots.txt und die Sitemap mit den Seiten, die KI-Agenten lesen sollen. Danach schreibe ich eine fertige llms.txt aus der Sitemap und die genauen robots.txt-Zeilen für die KI-Bots, die Sie freigeben möchten.\n\nMeine eigenen llms.txt-Dateien auf sechs Domains antworten mit HTTP 200: ${service.proofUrl}\n\nFestpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}. llms.txt ist eine Konvention und kein Standard; ich verspreche deshalb kein KI-Zitat.\n\nKönnen Sie mir die Sitemap-URL senden und sagen, welche KI-Crawler Sie zulassen möchten?`,
+  schema: ({ quote, price, service }) => `Sie schrieben: "${quote}". Ich ordne zuerst die Seitentypen, schreibe dann das JSON-LD für die passenden Typen und teste es vor der Übergabe. Meine eigene Seite besteht die Prüfung mit 3 JSON-LD-Objekten und 0 Fehlern: ${service.proofUrl}\n\nFestpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}. Ich beschränke die Auszeichnung auf Fakten der Seite, erfinde keine Bewertungen und verspreche keine Rich Results. Die Auszeichnung wird vor der Übergabe mit einem Test geprüft.\n\nWelche Seite soll ich für den ersten Schema-Test verwenden?`,
+  static_site: ({ quote, price, service, text }) => {
+    if (/landing page|coming soon|sign[- ]?up|waitlist|launch|anmeldung|warteliste|startseite|landingpage/i.test(text)) {
+      return `Sie schrieben: "${quote}". Ich baue eine einseitige statische Landingpage in sauberem HTML/CSS: Überschrift, kurze Erklärung, Anmeldeformular an den von Ihnen gewählten Endpunkt, mobile Darstellung und eine kurze Anleitung zum Veröffentlichen. Diese Website ist genauso gebaut und veröffentlicht: ${service.proofUrl}\n\nDer Quellcode bleibt bei Ihnen. Festpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}. Ich baue kein Login und speichere keine Daten selbst; das Formular sendet an Ihren Formular-Endpunkt oder E-Mail-Dienst.\n\nKönnen Sie mir das Ziel für die Anmeldungen nennen und bestätigen, wer die DNS-Verwaltung der Domain hat?`;
+    }
+    return `Sie schrieben: "${quote}". Ich baue die Seite als sauberes statisches HTML/CSS neu, behalte die wichtigen URLs bei und ergänze Sitemap, robots.txt und eine kurze Anleitung zum Veröffentlichen. Diese Website ist genauso gebaut und veröffentlicht: ${service.proofUrl}\n\nDer Quellcode bleibt bei Ihnen. Festpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}. Ich brauche Zugriff auf die heutige Seite oder deren Export.\n\nKönnen Sie mir die Seiten-URL senden und bestätigen, wer die DNS-Verwaltung hat?`;
+  },
+  actions: ({ quote, price, service }) => `Sie schrieben: "${quote}". Ich baue den Workflow in einem Branch, teste ihn mit einem Probelauf und ergänze danach die Liste der Secrets, Hinweise zum Zurückrollen und eine Übergabe. Öffentliche Workflows in meinem Repository zeigen das Muster: ${service.proofUrl}\n\nFestpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}. Die Secrets bleiben in Ihrem Besitz. Wenn ein Schritt scheitert, stoppt der Job mit klarer Fehlermeldung und einem verständlichen Protokoll für den nächsten Lauf.\n\nWelcher Workflow soll zuerst laufen: Tests, Deployment oder geplante Prüfungen?`,
+  node_script: ({ quote, price, service, text }) => {
+    if (/rate sheet|call records|call data|billing|tarifliste|abrechnung/i.test(text)) {
+      return `Sie schrieben: "${quote}". Ich baue ein kleines Node-Skript, das einen Export mit Anrufdaten einliest, Ihre Tarifliste pro Zielkennzahl anwendet, jede Verbindung auf die gewünschte Abrechnungsstufe rundet und eine Kostenübersicht pro Nebenstelle sowie eine CSV mit einer Zeile pro Anruf ausgibt. Die Tarifliste bleibt als bearbeitbare Datei außerhalb des Codes.\n\nMeine Node-Werkzeuge und Tests sind öffentlich: ${service.proofUrl}\n\nFestpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}. Ein klar begrenzter Umfang; spätere Änderungen sind ein separates Angebot. Das Skript läuft auf Node 20 ohne kostenpflichtige Abhängigkeiten.\n\nKönnen Sie ein Beispiel-CSV mit einigen Anrufen und die gewünschte Rundung senden?`;
+    }
+    if (/\bmcp\b/.test(text)) {
+      return `Sie schrieben: "${quote}". Ich schreibe einen kleinen Node-Client, der sich mit dem MCP-Server verbindet, dessen Werkzeuge auflistet und den Handshake protokolliert. Danach richte ich die Assistenten-Verbindung ein, teste einen schreibgeschützten Werkzeugaufruf von Anfang bis Ende und übergebe Konfiguration, README und Testskript.\n\nMeine Node-Werkzeuge und Tests sind öffentlich: ${service.proofUrl}\n\nFestpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}. Ein klar begrenzter Umfang; spätere Änderungen sind ein separates Angebot. Ich speichere keine API-Schlüssel von Ihnen.\n\nKönnen Sie die MCP-Server-URL senden und sagen, welches Werkzeug der Assistent zuerst aufrufen soll?`;
+    }
+    return `Sie schrieben: "${quote}". Ich schreibe das Skript mit einer kleinen Testsuite und einem Probelauf und übergebe danach die README. Eine kurze Übergabe mit den Befehlen ist enthalten. Meine Node-Werkzeuge und Tests sind öffentlich: ${service.proofUrl}\n\nFestpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}. Ein klar begrenzter Umfang; spätere Änderungen sind ein separates Angebot. Das Skript läuft auf Node 20 ohne kostenpflichtige Abhängigkeiten.\n\nKönnen Sie eine Beispieldatei als Eingabe und das genaue erwartete Ergebnis senden?`;
+  },
+  technical_seo: ({ quote, price, service }) => `Sie schrieben: "${quote}". Ich prüfe zuerst den öffentlichen Crawl-Pfad: robots.txt, Sitemap, Canonical-Tags, Meta-Robots und interne Links für die betroffenen URLs. Wenn Sie einen Export aus der Google Search Console haben, vergleiche ich ihn mit den Angaben der Suchmaschine. Sie erhalten eine technische SEO-Fixliste in Prioritätsreihenfolge, den Nachweis für jeden Befund und einen kurzen Prüfschritt nach der Umsetzung.\n\nMein öffentlicher Audit-Bericht zeigt dasselbe Format: ${service.proofUrl}\n\nFestpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}. Ich verspreche keine Rankings und keinen Zeitpunkt für die Indexierung.\n\nKönnen Sie die betroffenen URLs und den Search-Console-Export für die nicht indexierten Seiten senden?`,
+  sheets_apps_script: sheetsTextDe,
+  landing_page_copy: ({ quote, price, service }) => `Sie schrieben: "${quote}". Ich schreibe eine Landingpage in klarem Deutsch oder Englisch: ein Hauptversprechen, drei Nutzenblöcke, Belege aus Ihren Fakten, eine kurze FAQ und einen klaren Handlungsaufruf. Sie erhalten die Texte als Markdown und eine einfache Gliederung für Ihren Baukasten. Ich erfinde keine Umsätze, Zahlen oder Testimonials.\n\nMeine zweisprachigen Website-Texte und Walkthroughs sind öffentlich: ${service.proofUrl}\n\nFestpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}, eine Korrekturrunde inbegriffen.\n\nKönnen Sie Zielgruppe, die genaue gewünschte Aktion und drei Fakten nennen, die ich auf der Seite verwenden darf?`,
+  apify: ({ quote, price, service, text }) => {
+    if (/evaluate existing|actors|akteure/i.test(text) && /dach|germany|austria|switzerland|deutschland|österreich|schweiz/i.test(text)) {
+      return `Sie schrieben: "${quote}". Ich vergleiche die vorhandenen Actors an einem kleinen DACH-Testsatz, behalte die zuverlässigen Quellen und passe nur an, was für manuelle und geplante Läufe mit neuen Einträgen nötig ist.\n\nIch habe 10 öffentliche Apify-Actors in meinem Store und insgesamt 16 gebaut: ${service.proofUrl}. Ich halte die Integration klein: ein wiederverwendbarer API-Aufruf für Suchen, ein gespeicherter Zeitplan zwei- oder dreimal pro Woche und eine Regel gegen doppelte Einträge.\n\nFestpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}. Ich nutze nur öffentliche Einträge und umgehe keine Logins oder CAPTCHAs.\n\nWelche zwei oder drei Stellentitel soll ich für den ersten DACH-Testlauf verwenden?`;
+    }
+    return `Sie schrieben: "${quote}". Ich baue einen kleinen Apify-Actor für die von Ihnen genannten öffentlichen Seiten, teste ihn an einer Stichprobe, behalte nur öffentliche Einträge und liefere eine saubere Excel- oder CSV-Datei mit Duplikatbereinigung und einem kurzen Laufbericht.\n\nIch habe 10 öffentliche Apify-Actors in meinem Store und insgesamt 16 gebaut: ${service.proofUrl}. Ich nutze nur öffentliche Daten und umgehe keine Logins oder CAPTCHAs.\n\nFestpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}. Ich sammle keine privaten personenbezogenen Daten.\n\nKönnen Sie eine Beispiel-URL und die genauen gewünschten Spalten senden?`;
+  },
+  video: ({ quote, price, service }) => `Sie schrieben: "${quote}". Ich schneide das Material auf die vereinbarten 9:16- oder 16:9-Fassungen, setze echte Schnitte und eine leichte Farbkorrektur und prüfe Auflösung, Ton und Einzelbilder vor der Lieferung.\n\nDie ffmpeg-Pipeline hinter meinen geprüften Ergebnissen habe ich selbst gebaut: ${service.proofUrl}\n\nFestpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}. Sie müssen das Material besitzen oder lizenziert haben; ich halte den Schnitt sauber, ohne nicht lizenzierte Musik oder beliebige Effekte. Eine Nachbearbeitung ist inbegriffen.\n\nKönnen Sie zwei Beispielclips und die gewünschte Länge senden?`,
+  writing: ({ quote, price, service }) => `Sie schrieben: "${quote}". Ich schreibe den Beitrag in klarem Deutsch oder Englisch, prüfe jede technische Aussage an einer Primärquelle und liefere sauberes Markdown oder HTML. Ich prüfe Fakten, statt Behauptungen zu übernehmen. Meine eigenen zweisprachigen Blog- und dev.to-Beiträge sind öffentlich: ${service.proofUrl}\n\nFestpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}, eine Korrekturrunde inbegriffen. KI-Unterstützung weise ich aus, wenn ein Kunde oder eine Plattform das verlangt.\n\nKönnen Sie das Briefing, die gewünschte Länge und eine Quellenliste senden?`,
+  worker_api: ({ quote, price, service }) => `Sie schrieben: "${quote}". Ich baue den Worker und die Endpunkte, ergänze Tests und eine OpenAPI-Beschreibung, wenn die Aufgabe eine API ist, und liefere eine Anleitung zum Veröffentlichen. Meine öffentliche Audit-API ist ein Beispiel: ${service.proofUrl}\n\nFestpreis: ${price.formatted}, Lieferung in ${deDelivery(price)}. Die Veröffentlichung läuft über Ihr Cloudflare-Konto; ich speichere keine langlebigen Secrets. Ich teste auch Fehlerfälle und halte Secrets aus dem Repository.\n\nKönnen Sie die Endpunkte und eine Beispielanfrage senden?`
+};
+
 export function generateProposal(job, serviceId, price) {
   const service = SERVICES[serviceId];
   if (!service || price?.refused) throw new Error('proposal needs an allowed service and price');
   const text = `${job.title || ''} ${job.description || ''} ${(job.skills || []).join(' ')}`.toLowerCase();
   const quote = extractQuote(job, service);
-  const handler = HANDLERS[serviceId];
-  if (!handler) throw new Error(`no proposal handler for ${serviceId}`);
-  return handler({ job, quote, price, service, text }).trim();
+  const language = job.language === 'de' ? 'de' : detectLanguage(job);
+  const handler = language === 'de' ? HANDLERS_DE[serviceId] : HANDLERS[serviceId];
+  if (!handler) throw new Error(`no proposal handler for ${serviceId}${language === 'de' ? ' (German)' : ''}`);
+  return handler({ job, quote, price, service, text, language }).trim();
 }
 
 export function checkProposal(proposal, job, price) {
@@ -137,8 +223,8 @@ export function checkProposal(proposal, job, price) {
   if (!price?.formatted || !text.includes(price.formatted)) errors.push('missing exact price');
   if ((text.match(/\?/g) || []).length !== 1) errors.push('must have exactly one clear question');
   if (!text.trim().endsWith('?')) errors.push('must end with the question');
-  if (!/\bI\b/.test(text)) errors.push('must be first person');
-  if (!/https?:\/\/|test copy|test set/i.test(text)) errors.push('missing concrete proof');
+  if (!/\b(?:I|ich)\b/i.test(text)) errors.push('must be first person');
+  if (!/https?:\/\/|test copy|test set|testkopie|testlauf/i.test(text)) errors.push('missing concrete proof');
 
   const floor = Number(price?.floor ?? SERVICES[job.serviceId]?.floor ?? 0);
   if (price?.amountEur != null && floor && Number(price.amountEur) < floor) {

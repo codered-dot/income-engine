@@ -5,7 +5,7 @@ const HARD_FLAGS = [
   {
     id: 'location_restriction',
     reason: 'role has a location or residency restriction we do not meet',
-    test: (t) => /\b(uk[- ]based freelancer|must be based in (north or south america|the us|usa|uk)|applicant location requirement[^.\n]*india|only applicants from|must reside in|us[- ]based freelancer required)\b/i.test(t)
+    test: (t) => /\b(uk[- ]based freelancer|must be based in (north or south america|the us|usa|uk)|applicant location requirement[^.\n]*india|only applicants from|must reside in|us[- ]based freelancer required|nur bewerber aus|muss in deutschland wohnen|vor ort in)\b/i.test(t)
   },
   {
     id: 'off_platform_or_fraud',
@@ -15,17 +15,17 @@ const HARD_FLAGS = [
   {
     id: 'personal_data_scraping',
     reason: 'bulk email or personal-data scraping is outside our delivery rules',
-    test: (t) => /\b(scrap|scraping|data collection|company data|datenerfassung)\b/i.test(t) && /\b(email addresses|business emails|geschäftliche e-mails|e-mails|personal data|gdpr|data protection|contact details|phone numbers|business contact)\b/i.test(t)
+    test: (t) => /\b(scrap|scraping|data collection|company data|datenerfassung)\b/i.test(t) && /\b(email addresses|business emails|geschäftliche e-mails|e-mails|personal data|gdpr|data protection|contact details|phone numbers|business contact|kontaktdaten|telefonnummern)\b/i.test(t)
   },
   {
     id: 'out_of_scope_creative_video',
     reason: 'creative scripted video or motion-graphics work is outside our pipeline',
-    test: (t) => /\b(adobe premiere|after effects|motion graphics|3d text|remotion|funny stories|scripted sketch|fun or trending|photos or video clips set to music|original vertical videos|script writing|voice over|social publishing)\b/i.test(t)
+    test: (t) => /\b(motion graphics|motion-graphics|3d text|3d animation|remotion|funny stories|scripted sketch|fun or trending|photos or video clips set to music|original vertical videos|script writing|voice over|voice-over|social publishing|documentary filmmaker|creative storyteller|vfx|visual effects)\b/i.test(t)
   },
   {
     id: 'full_time_employment',
     reason: 'employment role is outside our fixed-scope service model',
-    test: (t) => /\b(full[- ]time|fulltime|permanent role|position responsibilities|key responsibilities|reporting to|reports to|employment type|salary range|annual salary|salary of|paid time off|health insurance|401\(k\)|visa sponsorship|equal opportunity employer)\b/i.test(t)
+    test: (t) => /\b(full[- ]time|fulltime|part[- ]time|parttime|permanent role|position responsibilities|key responsibilities|reporting to|reports to|employment type|salary range|annual salary|salary of|paid time off|health insurance|401\(k\)|visa sponsorship|equal opportunity employer|working student|werkstudent|student assistant|studentische hilfskraft|internship|praktikum|praktikant|fest angestellt|festanstellung|arbeitnehmerüberlassung|sozialversicherungspflichtig|unbefristet|vollzeit|teilzeit|arbeitsvertrag|zeitarbeit)\b/i.test(t) || /(?:^|\s)anü(?=\s|$|[.,;:])/i.test(t)
   },
   {
     id: 'out_of_scope_platform_build',
@@ -45,11 +45,37 @@ const HARD_FLAGS = [
   {
     id: 'out_of_scope_infra',
     reason: 'AWS/Docker infrastructure work is outside our proof list',
-    // Stage 5: Python is a real skill; a skill tag or "Python or Node.js" must
-    // not kill a job. Only real cloud/container infrastructure terms count.
     test: (t) => /\b(aws|amazon web services|ecs|ecr|kubernetes|k8s|terraform|dockerized|devops|sre)\b/i.test(t) || /\b(docker (?:builds?|deploy|image|compose)|deploy (?:on|to) docker)\b/i.test(t)
   }
 ];
+
+const DE_WORDS = ['ich', 'wir', 'sie', 'und', 'der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'für', 'mit', 'von', 'auf', 'ist', 'sind', 'wird', 'werden', 'nicht', 'bitte', 'projekt', 'aufgaben', 'gesucht', 'benötigen', 'benötige', 'brauche', 'ihre', 'ihr', 'unser', 'unsere', 'bei', 'als', 'zu', 'im', 'zum', 'zur', 'über', 'nach', 'aus', 'oder', 'aber', 'auch', 'noch', 'sehr', 'kann', 'muss', 'sollen', 'haben', 'hat', 'wurde', 'würde', 'möchte', 'gerne', 'gern', 'sowie', 'deutsch', 'deutschsprachig', 'webseite', 'seite', 'inhalte', 'texte', 'jetzt'];
+const EN_WORDS = ['the', 'and', 'for', 'with', 'you', 'we', 'your', 'our', 'is', 'are', 'to', 'of', 'in', 'on', 'that', 'this', 'need', 'looking', 'project', 'please', 'want', 'from', 'will', 'have', 'has', 'can', 'would', 'should', 'about', 'who', 'what', 'how', 'website', 'pages'];
+
+export function detectLanguage(jobOrText) {
+  const text = typeof jobOrText === 'string'
+    ? jobOrText
+    : `${jobOrText?.title || ''} ${jobOrText?.description || ''} ${(jobOrText?.skills || []).join(' ')}`;
+  if (!String(text || '').trim()) return 'en';
+  const lower = ` ${String(text).toLowerCase()} `;
+  let de = 0;
+  let en = 0;
+  for (const word of DE_WORDS) {
+    const m = lower.match(new RegExp(`\\b${word}\\b`, 'g'));
+    if (m) de += m.length;
+  }
+  for (const word of EN_WORDS) {
+    const m = lower.match(new RegExp(`\\b${word}\\b`, 'g'));
+    if (m) en += m.length;
+  }
+  // Umlauts and ß are a strong extra signal when the word lists are close.
+  const umlauts = (lower.match(/[äöüß]/g) || []).length;
+  if (umlauts >= 2) de += 2;
+  if (de >= 3 && de >= en * 1.15) return 'de';
+  if (umlauts >= 2 && de >= en) return 'de';
+  if (de >= 2 && de > en * 2) return 'de';
+  return 'en';
+}
 
 function hits(text, list) {
   return list.filter((word) => text.includes(word.toLowerCase()));
@@ -69,18 +95,20 @@ function budgetFit(job, service) {
 
 function scopeFit(text) {
   let scope = text.length >= 120 ? 7 : 4;
-  if (/\b(deliver|deliverables|report|build|fix|audit|setup|migrate|integration|script|pdf|debug|analysis|recommendation)\b/i.test(text)) scope += 3;
-  if (/\b(5-page|10 pages|up to 10 pages|fixed price|delivery|handover|export|clean)\b/i.test(text)) scope += 2;
+  if (/\b(deliver|deliverables|report|build|fix|audit|setup|migrate|integration|script|pdf|debug|analysis|recommendation|liefern|erstellen|bericht|reparieren|beheben|prüfung|analyse|empfehlung|einrichten|konfiguration|migration|skript)\b/i.test(text)) scope += 3;
+  if (/\b(5-page|10 pages|up to 10 pages|fixed price|delivery|handover|export|clean|festpreis|lieferung|übergabe|bereinigen)\b/i.test(text)) scope += 2;
   return Math.min(12, scope);
 }
 
 export function scoreJob(job) {
+  const language = detectLanguage(job);
   const base = {
     jobId: job.jobId || null,
     ref: job.id || null,
     platform: job.platform,
     title: job.title,
     url: job.url,
+    language,
     score: 0,
     serviceId: null,
     serviceName: null,
@@ -103,8 +131,6 @@ export function scoreJob(job) {
   const flags = HARD_FLAGS.filter((flag) => flag.test(text)).map((flag) => ({ id: flag.id, reason: flag.reason }));
   let best = null;
   for (const [serviceId, service] of Object.entries(SERVICES)) {
-    // Stage 5: strong terms must appear in the title or description. Skill tags
-    // still count as normal and negative signals, but cannot pick the service.
     const strong = hits(mainText, service.strong);
     const normalMain = hits(mainText, service.normal);
     const normalSkills = hits(skillText, service.normal).filter((word) => !normalMain.includes(word));
@@ -120,6 +146,7 @@ export function scoreJob(job) {
 
   const reasons = [];
   if (flags.length) reasons.push(...flags.map((f) => f.reason));
+  if (job.budgetUnconfirmed) reasons.push('budget not confirmed on detail page');
   if (!best || best.serviceMatch < 8) reasons.push('outside our delivery ability: no real service match');
   else if (best.score < SCORE_THRESHOLD) reasons.push(`low fit score (${best.score} < ${SCORE_THRESHOLD})`);
 

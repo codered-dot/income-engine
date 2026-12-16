@@ -28,6 +28,7 @@ export function applyDiscount(amount, pct, floor) {
 export function priceJob(job, serviceId) {
   const service = typeof serviceId === 'string' ? SERVICES[serviceId] : serviceId;
   if (!service) return { refused: true, reason: 'unknown_service', display: '—' };
+  if (job.budgetUnconfirmed) return { refused: true, reason: 'budget_not_confirmed', floor: service.floor, deliveryDays: service.deliveryDays, display: '—' };
   const text = `${job.title || ''} ${job.description || ''} ${(job.skills || []).join(' ')}`;
   const addons = (service.addons || []).filter((a) => a.patterns.some((p) => p.test(text)));
   const extraDays = addons.reduce((sum, a) => sum + (a.extraDays || 0), 0);

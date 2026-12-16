@@ -114,3 +114,10 @@ Sample input is the fictional Northwind Dental Studio (`delivery/audit/sample/`)
 - "I cannot promise a ranking or an AI citation. I can measure what the site exposes and give you the exact fixes."
 - "That request is outside the audit scope. I can quote it separately or stop here."
 - "This covers one site of up to 10 pages; the extra-page add-on is [price]."
+
+## Preisuntergrenze (Deutsch)
+
+- **Festpreis:** 149 € / 149 $ für ein öffentliches Website-Audit mit bis zu 10 Seiten (EUR/USD 1:1, vor Plattformgebühren).
+- **Zusätze:** Schema/JSON-LD +149 € / 149 $; je weitere Seitenblock bis 25 Seiten +90 € / 90 $; Eilzuschlag +50 € / 50 $.
+- **Lieferung:** 24 Stunden, sobald die Seiten erreichbar sind.
+- **Nicht versprochen:** Rankings, Traffic oder KI-Zitate.

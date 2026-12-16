@@ -1,8 +1,9 @@
 // Real services from plans/freelance-agent-architecture.md.
 // Floors are list prices in EUR/USD at 1:1, before platform fees.
 // Stage 5 adds scopeNote and playbook paths for the services we can really deliver.
+// Stage 6 adds German search terms and German proposal support.
 export const SCORE_THRESHOLD = 65;
-export const POLICY_VERSION = 'stage5-2026-12-16';
+export const POLICY_VERSION = 'stage6-2026-12-16';
 
 export const SERVICES = {
   audit: {
@@ -14,13 +15,13 @@ export const SERVICES = {
     playbook: 'docs/delivery/audit.md',
     proof: 'A real ten-page run on www.netlify.com scored 91.4/100: https://pomf2.lain.la/f/rl8fr74l.pdf',
     proofUrl: 'https://pomf2.lain.la/f/rl8fr74l.pdf',
-    strong: ['ai readiness', 'geo/aeo', 'geo audit', 'generative engine', 'ai search', 'ai visibility', 'ai overviews', 'chatgpt', 'perplexity', 'ai crawlers', 'llms.txt', 'technical seo'],
-    normal: ['seo', 'schema', 'structured data', 'audit', 'aeo', 'robots.txt', 'sitemap', 'website'],
-    negative: ['google business profile', 'local citations', 'local seo', 'link building', 'theme migration', 'monthly content', 'white-label', 'paid ads', 'wordpress remediation', 'wcag', 'core web vitals'],
+    strong: ['ai readiness', 'geo/aeo', 'geo audit', 'generative engine', 'ai search', 'ai visibility', 'ai overviews', 'chatgpt', 'perplexity', 'ai crawlers', 'llms.txt', 'technical seo', 'ki-readiness', 'ki audit', 'ki-audit', 'geo-audit', 'ki-suche', 'ki-sichtbarkeit', 'ki crawler', 'ki-crawler'],
+    normal: ['seo', 'schema', 'structured data', 'audit', 'aeo', 'robots.txt', 'sitemap', 'website', 'webseite', 'strukturierte daten', 'ki-systeme'],
+    negative: ['google business profile', 'local citations', 'local seo', 'link building', 'theme migration', 'monthly content', 'white-label', 'paid ads', 'wordpress remediation', 'wcag', 'core web vitals', 'linkaufbau', 'monatliche inhalte', 'bezahlte anzeigen', 'google business profil', 'lokale seo', 'lokales seo'],
     addons: [
-      { id: 'schema_setup', label: 'schema/JSON-LD setup', amount: 149, extraDays: 1, patterns: [/schema (markup|setup)|json-ld|structured data/i] },
-      { id: 'extra_pages', label: 'extra pages', amount: 90, extraDays: 1, patterns: [/up to 25 pages|25 pages|more than 10 pages/i] },
-      { id: 'rush', label: 'rush delivery', amount: 50, extraDays: 0, patterns: [/\brush\b|\burgent\b/i] }
+      { id: 'schema_setup', label: 'schema/JSON-LD setup', amount: 149, extraDays: 1, patterns: [/schema (markup|setup)|json-ld|structured data|strukturierte daten/i] },
+      { id: 'extra_pages', label: 'extra pages', amount: 90, extraDays: 1, patterns: [/up to 25 pages|25 pages|more than 10 pages|bis zu 25 seiten|mehr als 10 seiten/i] },
+      { id: 'rush', label: 'rush delivery', amount: 50, extraDays: 0, patterns: [/\brush\b|\burgent\b|\beilig\b|\bexpress\b/i] }
     ]
   },
   llms_robots: {
@@ -33,9 +34,9 @@ export const SERVICES = {
     proof: 'Six llms.txt files on my own domains answer HTTP 200: https://freetools.codered-engine.workers.dev/llms.txt',
     proofUrl: 'https://freetools.codered-engine.workers.dev/llms.txt',
     strong: ['llms.txt', 'llms-full.txt', 'llms txt'],
-    normal: ['robots.txt', 'ai crawlers', 'sitemap', 'gptbot', 'claudebot', 'perplexitybot'],
-    negative: ['ranking guarantee', 'monthly content', 'link building'],
-    addons: [{ id: 'extra_site', label: 'second site', amount: 99, extraDays: 1, patterns: [/two sites|second domain|multiple sites/i] }]
+    normal: ['robots.txt', 'ai crawlers', 'sitemap', 'gptbot', 'claudebot', 'perplexitybot', 'ki-crawler', 'ki crawler'],
+    negative: ['ranking guarantee', 'monthly content', 'link building', 'ranking-garantie', 'monatliche inhalte', 'linkaufbau'],
+    addons: [{ id: 'extra_site', label: 'second site', amount: 99, extraDays: 1, patterns: [/two sites|second domain|multiple sites|zwei websites|zweite domain/i] }]
   },
   schema: {
     name: 'Schema / JSON-LD',
@@ -45,10 +46,10 @@ export const SERVICES = {
     scopeNote: 'One page set with agreed schema types: valid JSON-LD, placement notes and test output. Facts only from the page; no fake reviews and no rich-result promise.',
     proof: 'My own page validates with 3 JSON-LD objects and 0 errors: https://freetools.codered-engine.workers.dev/',
     proofUrl: 'https://freetools.codered-engine.workers.dev/',
-    strong: ['json-ld', 'schema markup', 'schema.org', 'structured data', 'faqpage', 'localbusiness', 'breadcrumblist'],
-    normal: ['schema', 'microdata', 'rich results', 'search console'],
-    negative: ['review markup', 'fake reviews', 'guaranteed rich results', 'local seo', 'google business profile', 'link building', 'monthly content', 'white-label', 'local citations'],
-    addons: [{ id: 'schema_types', label: 'extra schema types', amount: 75, extraDays: 0, patterns: [/full schema|all schema|multiple schema|schema types/i] }]
+    strong: ['json-ld', 'schema markup', 'schema.org', 'structured data', 'faqpage', 'localbusiness', 'breadcrumblist', 'strukturierte daten', 'schema-daten'],
+    normal: ['schema', 'microdata', 'rich results', 'search console', 'suchmaschinenkonsole'],
+    negative: ['review markup', 'fake reviews', 'guaranteed rich results', 'local seo', 'google business profile', 'link building', 'monthly content', 'white-label', 'local citations', 'gefälschte bewertungen', 'lokales seo', 'linkaufbau'],
+    addons: [{ id: 'schema_types', label: 'extra schema types', amount: 75, extraDays: 0, patterns: [/full schema|all schema|multiple schema|schema types|weitere schema-typen|alle schema-typen/i] }]
   },
   technical_seo: {
     name: 'Technical SEO fix list',
@@ -59,11 +60,11 @@ export const SERVICES = {
     playbook: 'docs/delivery/technical_seo.md',
     proof: 'My public audit report shows the same evidence-first format: https://pomf2.lain.la/f/rl8fr74l.pdf',
     proofUrl: 'https://pomf2.lain.la/f/rl8fr74l.pdf',
-    strong: ['crawled - not indexed', 'crawled not indexed', 'not indexed', 'indexation', 'indexing issues', 'seo fix list', 'technical fix list', 'search console', 'google search console', 'canonical tags', 'meta robots', 'title tags', 'redirect chain', 'crawl budget', 'technical seo'],
-    normal: ['seo', 'robots.txt', 'sitemap', 'website audit', 'crawl', 'audit', 'html', 'wordpress', 'shopify'],
-    negative: ['backlinks', 'link building', 'monthly content', 'content strategy', 'rank guarantee', 'ranking guarantee', 'local seo', 'google business profile', 'paid ads', 'social media', 'theme migration', 'wordpress remediation', 'wcag'],
+    strong: ['crawled - not indexed', 'crawled not indexed', 'not indexed', 'indexation', 'indexing issues', 'seo fix list', 'technical fix list', 'search console', 'google search console', 'canonical tags', 'meta robots', 'title tags', 'redirect chain', 'crawl budget', 'technical seo', 'technische seo', 'technisches seo', 'nicht indexiert', 'indexierungsprobleme', 'crawl-fehler', 'crawlfehler', 'canonical-tags', 'redirect-ketten', 'weiterleitungsketten', 'seo-fixliste', 'technische fehlerliste'],
+    normal: ['seo', 'robots.txt', 'sitemap', 'website audit', 'crawl', 'audit', 'html', 'wordpress', 'shopify', 'webseite', 'suchmaschinenkonsole', 'indexierung'],
+    negative: ['backlinks', 'link building', 'monthly content', 'content strategy', 'rank guarantee', 'ranking guarantee', 'local seo', 'google business profile', 'paid ads', 'social media', 'theme migration', 'wordpress remediation', 'wcag', 'linkaufbau', 'monatliche inhalte', 'content-strategie', 'ranking-garantie', 'lokales seo', 'bezahlte anzeigen', 'social-media', 'theme-migration', 'wordpress-sanierung'],
     addons: [
-      { id: 'extra_sites', label: 'up to four extra sites', amount: 198, extraDays: 1, patterns: [/two to five websites|2[- ]?5 websites|two[- ]five websites|multiple websites|three websites|four websites|five websites/i] }
+      { id: 'extra_sites', label: 'up to four extra sites', amount: 198, extraDays: 1, patterns: [/two to five websites|2[- ]?5 websites|two[- ]five websites|multiple websites|three websites|four websites|five websites|zwei bis fünf websites|mehrere websites|drei websites|vier websites|fünf websites/i] }
     ]
   },
   static_site: {
@@ -75,10 +76,10 @@ export const SERVICES = {
     playbook: 'docs/delivery/static_site.md',
     proof: 'This static site is built, tested and deployed on GitHub Pages: https://codered-dot.github.io/income-engine/',
     proofUrl: 'https://codered-dot.github.io/income-engine/',
-    strong: ['github pages', 'cloudflare pages', 'static html', 'static site', 'wordpress to static', 'static html/css', 'single-page rebuild', 'landing page', 'landing pages', 'web design', 'website design'],
-    normal: ['html', 'css', 'website', 'deployment guide', 'migration', 'responsive', 'coming soon', 'sign-up'],
-    negative: ['e-commerce', 'woocommerce', 'shopify', 'theme migration', 'wordpress theme', 'web app', 'saas', 'marketplace', 'content management system', 'cms', 'branding', 'logo design', 'canva', 'elementor'],
-    addons: [{ id: 'extra_pages', label: 'extra pages', amount: 99, extraDays: 1, patterns: [/up to 10 pages|10 pages|more than 5 pages/i] }]
+    strong: ['github pages', 'cloudflare pages', 'static html', 'static site', 'wordpress to static', 'static html/css', 'single-page rebuild', 'landing page', 'landing pages', 'web design', 'website design', 'landingpage', 'statische website', 'statische seite', 'statische webseite', 'website erstellen', 'webseite erstellen', 'website design', 'webseite design', 'webdesign', 'webseiten design', 'one-pager', 'single-page', 'statisches html'],
+    normal: ['html', 'css', 'website', 'webseite', 'deployment guide', 'migration', 'responsive', 'coming soon', 'sign-up', 'anmeldung', 'warteliste', 'umzug'],
+    negative: ['e-commerce', 'woocommerce', 'shopify', 'theme migration', 'wordpress theme', 'web app', 'saas', 'marketplace', 'content management system', 'cms', 'branding', 'logo design', 'canva', 'elementor', 'onlineshop', 'online-shop', 'wordpress-theme', 'theme-migration', 'webapp', 'marktplatz', 'logo-design', 'content-management-system'],
+    addons: [{ id: 'extra_pages', label: 'extra pages', amount: 99, extraDays: 1, patterns: [/up to 10 pages|10 pages|more than 5 pages|bis zu 10 seiten|mehr als 5 seiten/i] }]
   },
   actions: {
     name: 'GitHub Actions automation',
@@ -88,10 +89,10 @@ export const SERVICES = {
     scopeNote: 'One repo and up to three workflows: YAML, Node scripts, tests, secrets list and rollback notes. No AWS/ECS/Jenkins migration and no ongoing ops.',
     proof: 'Public build, data, order and smoke workflows run in this repo: https://github.com/codered-dot/income-engine',
     proofUrl: 'https://github.com/codered-dot/income-engine',
-    strong: ['github actions', 'ci/cd', 'workflow', 'deployment pipeline'],
-    normal: ['github', 'node.js', 'tests', 'deploy', 'automation'],
-    negative: ['aws', 'ecs', 'ecr', 'iam', 'docker', 'kubernetes', 'jenkins', 'several years', 'full-time', 'long-term', 'professional development experience', 'solutions architect', 'ai automation consultant', 'ai strategy', 'business consulting', 'meta ads', 'gohighlevel', 'follow business procedure', 'n8n', 'monday.com', 'make.com', 'zapier', 'airtable', 'hubspot', 'clickup', 'power automate', 'ai chatbot', 'chatbot development', 'mobile app', 'full-featured apps', 'whatsapp and instagram'],
-    addons: [{ id: 'extra_workflows', label: 'extra workflows', amount: 100, extraDays: 1, patterns: [/three workflows|3 workflows|multiple workflows/i] }]
+    strong: ['github actions', 'ci/cd', 'workflow', 'deployment pipeline', 'deployment-pipeline', 'github-workflow'],
+    normal: ['github', 'node.js', 'tests', 'deploy', 'automation', 'automatisierung', 'testautomatisierung'],
+    negative: ['aws', 'ecs', 'ecr', 'iam', 'docker', 'kubernetes', 'jenkins', 'several years', 'full-time', 'long-term', 'professional development experience', 'solutions architect', 'ai automation consultant', 'ai strategy', 'business consulting', 'meta ads', 'gohighlevel', 'follow business procedure', 'n8n', 'monday.com', 'make.com', 'zapier', 'airtable', 'hubspot', 'clickup', 'power automate', 'ai chatbot', 'chatbot development', 'mobile app', 'full-featured apps', 'whatsapp and instagram', 'mehrere jahre', 'vollzeit', 'langfristig', 'festanstellung', 'arbeitnehmerüberlassung'],
+    addons: [{ id: 'extra_workflows', label: 'extra workflows', amount: 100, extraDays: 1, patterns: [/three workflows|3 workflows|multiple workflows|drei workflows|mehrere workflows/i] }]
   },
   node_script: {
     name: 'Node.js script / CLI',
@@ -101,10 +102,10 @@ export const SERVICES = {
     scopeNote: 'One Node 20 script or CLI: one input, one output, tests, sample run and README. No trading/real-time market feeds, no desktop app and no hosted backend.',
     proof: 'Node 20 tools and `node --test` suites live in this repo: https://github.com/codered-dot/income-engine',
     proofUrl: 'https://github.com/codered-dot/income-engine',
-    strong: ['node.js', 'node script', 'cli tool', 'typescript', 'mcp'],
-    normal: ['javascript', 'api', 'automated testing', 'ci/cd', 'script', 'automation'],
-    negative: ['several years', 'full-time', 'long-term', 'backend applications', 'production codebase', 'senior', 'postgresql', 'drizzle', 'react', 'code review', 'security review', 'meta ads', 'gohighlevel', 'full stack', 'kumomta', 'wildduck', 'proxmox', 'ansible', 'email infrastructure', 'real-time data pipeline', 'commodity market', 'live market prices', 'excel workbook'],
-    addons: [{ id: 'multi_step', label: 'multi-step automation', amount: 150, extraDays: 2, patterns: [/multi-step|multi step|several services|full pipeline/i] }]
+    strong: ['node.js', 'node script', 'cli tool', 'cli-tool', 'typescript', 'mcp', 'rate sheet', 'rate sheets', 'call records', 'call data', 'billing script', 'billing calculator', 'abrechnungsskript', 'abrechnungstool', 'berechnungsskript', 'kalkulationstool', 'tarifberechnung'],
+    normal: ['javascript', 'api', 'automated testing', 'ci/cd', 'script', 'automation', 'skript', 'automatisierung', 'billing', 'abrechnung', 'berechnen', 'berechnung', 'kalkulieren', 'tarif', 'preisliste', 'tarifliste', 'csv', 'rechner', 'cli'],
+    negative: ['several years', 'full-time', 'long-term', 'backend applications', 'production codebase', 'senior', 'sênior', 'postgresql', 'drizzle', 'react', 'vue.js', 'angular', 'front-end', 'frontend', 'front end', 'code review', 'security review', 'meta ads', 'gohighlevel', 'full stack', 'kumomta', 'wildduck', 'proxmox', 'ansible', 'email infrastructure', 'real-time data pipeline', 'commodity market', 'live market prices', 'excel workbook', 'mehrere jahre', 'vollzeit', 'langfristig', 'backend-anwendungen', 'produktionscode', 'code-review', 'sicherheitsprüfung', 'festanstellung', 'arbeitnehmerüberlassung', 'excel-arbeitsmappe'],
+    addons: [{ id: 'multi_step', label: 'multi-step automation', amount: 150, extraDays: 2, patterns: [/multi-step|multi step|several services|full pipeline|mehrstufig|mehrere dienste/i] }]
   },
   sheets_apps_script: {
     name: 'Spreadsheet / Apps Script repair',
@@ -115,11 +116,11 @@ export const SERVICES = {
     playbook: 'docs/delivery/sheets_apps_script.md',
     proof: 'I test trigger and log flows on a copy before touching live data; no public client sheet sample yet.',
     proofUrl: null,
-    strong: ['google apps script', 'apps script', 'app script', 'google sheets', 'google forms', 'form publisher', 'google calendar', 'excel repair', 'excel formula', 'spreadsheet repair'],
-    normal: ['spreadsheet', 'spreadsheets', 'excel', 'workbook', 'trigger', 'formula', 'google workspace', 'google docs', 'reporting system'],
-    negative: ['zapier', 'power automate', 'excel vba', 'sap', 'salesforce', 'data entry', 'part-time assistant', 'admin tasks', 'administrative support', 'enter contact details', 'real-time data pipeline', 'commodity market', 'live market prices', 'excel workbook'],
+    strong: ['google apps script', 'apps script', 'app script', 'google sheets', 'google forms', 'form publisher', 'google calendar', 'excel repair', 'excel formula', 'spreadsheet repair', 'google tabellen', 'google-tabellen', 'excel reparieren', 'excel formel', 'tabelle reparieren', 'tabellenreparatur'],
+    normal: ['spreadsheet', 'spreadsheets', 'excel', 'workbook', 'trigger', 'formula', 'google workspace', 'google docs', 'reporting system', 'tabelle', 'tabellen', 'arbeitsmappe', 'formel', 'formeln', 'berichtssystem'],
+    negative: ['zapier', 'power automate', 'excel vba', 'sap', 'salesforce', 'data entry', 'part-time assistant', 'admin tasks', 'administrative support', 'enter contact details', 'real-time data pipeline', 'commodity market', 'live market prices', 'excel workbook', 'dateneingabe', 'teilzeit-assistenz', 'administrative unterstützung', 'excel-arbeitsmappe', 'excel vba', 'real-time datenpipeline'],
     addons: [
-      { id: 'complex_repair', label: 'existing system audit + rebuild', amount: 150, extraDays: 1, patterns: [/existing .*(system|tracker|platform)|existing google workspace infrastructure|\bcrm\b|form publisher|multiple (forms|triggers)|patient|reporting and follow-up/i] }
+      { id: 'complex_repair', label: 'existing system audit + rebuild', amount: 150, extraDays: 1, patterns: [/existing .*(system|tracker|platform)|existing google workspace infrastructure|\bcrm\b|form publisher|multiple (forms|triggers)|patient|reporting and follow-up|bestehendes system|bestehenden tracker|bestehende plattform|mehrere formulare|mehrere trigger/i] }
     ]
   },
   apify: {
@@ -131,10 +132,10 @@ export const SERVICES = {
     playbook: 'docs/delivery/apify.md',
     proof: '10 public Apify Actors live, 16 built: https://apify.com/codered_engine',
     proofUrl: 'https://apify.com/codered_engine',
-    strong: ['apify', 'scraper', 'scraping', 'actors', 'dataset', 'public data', 'publicly available sources', 'product research', 'data extraction', 'extract data', 'public listings', 'shopping data'],
-    normal: ['data collection', 'excel spreadsheet', 'api integration', 'scheduled searches', 'extraction', 'csv'],
-    negative: ['login', 'captcha bypass', 'private data', 'hundreds of thousands', 'thousands of records', 'lead generation', 'email verification', 'pdf', 'enter contact', 'contact details', 'social media and marketplace', 'entire united states', 'all 50 states', 'nationwide', 'complete database'],
-    addons: [{ id: 'larger_run', label: 'larger dataset', amount: 100, extraDays: 1, patterns: [/10,000|10000|multiple countries|recurring for months/i] }]
+    strong: ['apify', 'scraper', 'scraping', 'actors', 'dataset', 'public data', 'publicly available sources', 'product research', 'data extraction', 'extract data', 'public listings', 'shopping data', 'öffentliche daten', 'öffentlich zugängliche quellen', 'produktrecherche', 'datenextraktion', 'daten extrahieren', 'öffentliche listings'],
+    normal: ['data collection', 'excel spreadsheet', 'api integration', 'scheduled searches', 'extraction', 'csv', 'datenerhebung', 'datensammlung', 'api-integration', 'geplante suchen', 'extraktion'],
+    negative: ['login', 'captcha bypass', 'private data', 'hundreds of thousands', 'thousands of records', 'lead generation', 'email verification', 'pdf', 'enter contact', 'contact details', 'social media and marketplace', 'entire united states', 'all 50 states', 'nationwide', 'complete database', 'login', 'captcha', 'private daten', 'geschäftliche e-mails', 'e-mail-adressen', 'kontaktdaten', 'telefonnummern', 'leadgenerierung'],
+    addons: [{ id: 'larger_run', label: 'larger dataset', amount: 100, extraDays: 1, patterns: [/10,000|10000|multiple countries|recurring for months|mehrere länder|über 10.000/i] }]
   },
   landing_page_copy: {
     name: 'Landing-page copy EN/DE',
@@ -145,10 +146,10 @@ export const SERVICES = {
     playbook: 'docs/delivery/landing_page_copy.md',
     proof: 'Bilingual English/German site copy and walkthroughs: https://codered-dot.github.io/income-engine/',
     proofUrl: 'https://codered-dot.github.io/income-engine/',
-    strong: ['landing page copy', 'landing-page copy', 'landing page', 'sales page', 'website copy', 'web copy', 'homepage copy', 'page copy', 'copywriting', 'copy writer', 'landing page text', 'website text', 'persuasive landing page', 'clear landing page'],
-    normal: ['copy', 'content writing', 'website content', 'translation', 'german', 'deutsch', 'english', 'homepage', 'about page', 'services page'],
-    negative: ['backlinks', 'seo article', 'academic', 'legal advice', 'financial advice', 'ghostwriting full book', 'screenplay', 'picture book', 'novel', 'thesis', 'dissertation', 'social media management', 'monthly content', 'blog posts'],
-    addons: [{ id: 'second_language', label: 'second language', amount: 99, extraDays: 1, patterns: [/english and german|german and english|both languages|bilingual|zweisprachig/i] }]
+    strong: ['landing page copy', 'landing-page copy', 'landing page', 'sales page', 'website copy', 'web copy', 'homepage copy', 'page copy', 'copywriting', 'copy writer', 'landing page text', 'website text', 'persuasive landing page', 'clear landing page', 'landingpage-text', 'landingpage text', 'landing-page-text', 'website-text', 'website text', 'webtexte', 'werbetexte', 'startseitentext', 'startseiten-text', 'verkaufsseite', 'verkaufstext'],
+    normal: ['copy', 'content writing', 'website content', 'translation', 'german', 'deutsch', 'english', 'homepage', 'about page', 'services page', 'texte', 'inhalt', 'inhalte', 'übersetzung', 'startseite', 'leistungen'],
+    negative: ['backlinks', 'seo article', 'academic', 'legal advice', 'financial advice', 'ghostwriting full book', 'screenplay', 'picture book', 'novel', 'thesis', 'dissertation', 'social media management', 'monthly content', 'blog posts', 'seo-artikel', 'akademisch', 'rechtliche beratung', 'finanzberatung', 'drehbuch', 'bilderbuch', 'roman', 'dissertation', 'social-media-management', 'monatliche inhalte', 'blogbeiträge'],
+    addons: [{ id: 'second_language', label: 'second language', amount: 99, extraDays: 1, patterns: [/english and german|german and english|both languages|bilingual|zweisprachig|deutsch und englisch|englisch und deutsch/i] }]
   },
   video: {
     name: 'Video editing pipeline',
@@ -160,10 +161,10 @@ export const SERVICES = {
     playbook: 'docs/delivery/video.md',
     proof: 'Checked 1080p long and 9:16 short outputs are in the repo stream pipeline.',
     proofUrl: 'https://github.com/codered-dot/income-engine/tree/main/stream/episodes',
-    strong: ['video editing', 'video editor', 'ffmpeg', 'short-form', 'tiktok video', 'long-form video'],
-    normal: ['tiktok', 'captions', 'mp4', 'youtube', 'thumbnail', 'cuts'],
-    negative: ['adobe premiere', 'after effects', 'motion graphics', '3d text', 'remotion', 'funny stories', 'scripted sketch', 'talking-head', 'b-roll', 'fun tiktok', 'creative tiktok', 'original vertical videos', 'script writing', 'voice over', 'social publishing', 'content creation', 'social media management'],
-    addons: [{ id: 'long_plus_short', label: 'long cut + short', amount: 200, extraDays: 1, patterns: [/long-form|long form|long cut|youtube long/i] }]
+    strong: ['video editing', 'video editor', 'ffmpeg', 'short-form', 'tiktok video', 'long-form video', 'videoschnitt', 'video-schnitt', 'videobearbeitung', 'video bearbeiten', 'videos bearbeiten', 'videoeditor', 'video-editor'],
+    normal: ['tiktok', 'captions', 'mp4', 'youtube', 'thumbnail', 'cuts', 'edit', 'footage', 'videos', 'remote', 'remotely', 'minute', 'color grading', 'colour grading', 'subtitles', 'untertitel', 'schnitt', 'material', 'aufnahme', 'vorschau'],
+    negative: ['motion graphics', '3d text', 'remotion', 'funny stories', 'scripted sketch', 'talking-head', 'b-roll', 'fun tiktok', 'creative tiktok', 'original vertical videos', 'script writing', 'voice over', 'social publishing', 'content creation', 'content creator', 'social media management', 'final cut pro', 'videographer', 'on-site', 'onsite', 'filming on location', 'on-site filming', 'vor ort filmen', 'dreharbeiten', 'videograf', 'motion-graphics', 'voice-over', 'drehbuch', 'ai video', 'ai tools', 'ai-generated'],
+    addons: [{ id: 'long_plus_short', label: 'long cut + short', amount: 200, extraDays: 1, patterns: [/long-form|long form|long cut|youtube long|langfassung|langvideo|langvideo plus kurzvideo/i] }]
   },
   writing: {
     name: 'Technical writing EN/DE',
@@ -173,10 +174,10 @@ export const SERVICES = {
     scopeNote: 'One technical article or guide up to 1,200 words in English or German, one revision, sources checked. No academic writing, legal/financial advice or sales copy.',
     proof: 'Bilingual blog and dev.to walkthroughs: https://codered-dot.github.io/income-engine/',
     proofUrl: 'https://codered-dot.github.io/income-engine/',
-    strong: ['technical writer', 'technical writing', 'science writer', 'white paper', 'whitepaper', 'developer documentation'],
-    normal: ['article', 'documentation', 'docs', 'blog', 'content writing', 'german and english', 'deutsch und englisch'],
-    negative: ['academic', 'legal advice', 'financial advice', 'copywriting', 'sales page', 'genealogy', 'family line', 'project details needed', 'requirements to be discussed'],
-    addons: [{ id: 'extra_words', label: 'extra words', amount: 120, extraDays: 1, patterns: [/2,000 words|2000 words|long-form article/i] }]
+    strong: ['technical writer', 'technical writing', 'science writer', 'white paper', 'whitepaper', 'developer documentation', 'technischer redakteur', 'technische redaktion', 'technisches schreiben', 'entwicklerdokumentation', 'technische dokumentation'],
+    normal: ['article', 'documentation', 'docs', 'blog', 'content writing', 'german and english', 'deutsch und englisch', 'artikel', 'dokumentation', 'fachartikel', 'deutsch', 'englisch'],
+    negative: ['academic', 'legal advice', 'financial advice', 'copywriting', 'sales page', 'genealogy', 'family line', 'project details needed', 'requirements to be discussed', 'akademisch', 'rechtliche beratung', 'finanzberatung', 'verkaufsseite', 'werbetexte'],
+    addons: [{ id: 'extra_words', label: 'extra words', amount: 120, extraDays: 1, patterns: [/2,000 words|2000 words|long-form article|über 2.000 wörter|2000 wörter/i] }]
   },
   worker_api: {
     name: 'Cloudflare Worker / API',
@@ -186,10 +187,10 @@ export const SERVICES = {
     scopeNote: 'One small Cloudflare Worker or API: up to four endpoints, tests, OpenAPI spec and deploy guide. Client owns the Cloudflare account. No existing platform takeover or long-lived secret storage.',
     proof: 'Live audit API and OpenAPI 3.1 spec: https://agentready.codered-engine.workers.dev/',
     proofUrl: 'https://agentready.codered-engine.workers.dev/',
-    strong: ['cloudflare workers', 'cloudflare worker', 'openapi', 'backend automations', 'worker api'],
-    normal: ['api', 'rest api', 'worker', 'cron', 'javascript', 'github actions'],
-    negative: ['aws', 'ecs', 'ecr', 'iam', 'supabase', 'postgres', 'react', '4+ years', 'production cloudflare workers experience', 'meta ads', 'gohighlevel', 'full stack', 'kumomta', 'wildduck', 'proxmox', 'ansible', 'email infrastructure'],
-    addons: [{ id: 'scheduled_jobs', label: 'scheduled jobs', amount: 100, extraDays: 1, patterns: [/cron|scheduled|recurring/i] }]
+    strong: ['cloudflare workers', 'cloudflare worker', 'openapi', 'backend automations', 'worker api', 'backend-automatisierungen', 'worker-api'],
+    normal: ['api', 'rest api', 'worker', 'cron', 'javascript', 'github actions', 'rest-api'],
+    negative: ['aws', 'ecs', 'ecr', 'iam', 'supabase', 'postgres', 'react', '4+ years', 'production cloudflare workers experience', 'meta ads', 'gohighlevel', 'full stack', 'kumomta', 'wildduck', 'proxmox', 'ansible', 'email infrastructure', 'mehrere jahre', 'vollzeit', 'festanstellung', 'arbeitnehmerüberlassung'],
+    addons: [{ id: 'scheduled_jobs', label: 'scheduled jobs', amount: 100, extraDays: 1, patterns: [/cron|scheduled|recurring|geplant|wiederkehrend/i] }]
   }
 };
 

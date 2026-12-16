@@ -1,6 +1,7 @@
 // Stage 5 refusal breakdown. Seven public codes, plus the five largest
 // sub-reasons inside fit_reject. The codes must add up to the jobs we saw
 // minus the drafts we kept, with raw within-source duplicates reported apart.
+// Stage 6 adds source health fields and dropped/dead source notes.
 
 export const REFUSAL_CODES = [
   { code: 'fit_reject', label: 'Fit reject' },
@@ -41,7 +42,10 @@ export function topFitSubReasons(subReasons = {}, limit = 5) {
     .slice(0, limit);
 }
 
-export function buildRefusalBreakdown({ generatedAt, date, totals, sourceRows = [], fitSubReasons = {}, historyProposalsBySource = {} }) {
+export function buildRefusalBreakdown({
+  generatedAt, date, totals, sourceRows = [], fitSubReasons = {},
+  historyProposalsBySource = {}, unavailableSources = []
+}) {
   const codes = REFUSAL_CODES.map(({ code, label }) => {
     const count = sourceRows.reduce((sum, row) => sum + Number(row.refusedByCode?.[code] || 0), 0);
     return { code, label, count };
@@ -52,30 +56,59 @@ export function buildRefusalBreakdown({ generatedAt, date, totals, sourceRows = 
   const topSum = top.reduce((sum, row) => sum + row.count, 0);
   const otherFitRejects = Math.max(0, fitRejectTotal - topSum);
 
-  const sources = sourceRows.map((row) => ({
-    id: row.id,
-    name: row.name,
-    seen: Number(row.seen || 0),
-    rawItems: Number(row.rawItems || 0),
-    duplicatesWithinSource: Number(row.duplicatesWithinSource || 0),
-    eligible: Number(row.eligible || 0),
-    drafts: Number(row.drafts || 0),
-    refused: Number(row.refused || 0),
-    refusedByCode: Object.fromEntries(REFUSAL_CODES.map(({ code }) => [code, Number(row.refusedByCode?.[code] || 0)])),
-    dedupeReasons: row.dedupeReasons || {},
-    errors: row.errors || []
-  }));
+  const sources = sourceRows.map((row) => {
+    const status = row.status || (row.dropped ? 'dropped' : row.dead ? 'dead' : 'active');
+    return {
+      id: row.id,
+      name: row.name,
+      status,
+      dead: status === 'dead',
+      dropped: status === 'dropped',
+      seen: Number(row.seen || 0),
+      fresh: Number(row.fresh ?? row.newJobs ?? 0),
+      rawItems: Number(row.rawItems || 0),
+      duplicatesWithinSource: Number(row.duplicatesWithinSource || 0),
+      eligible: Number(row.eligible || 0),
+      drafts: Number(row.drafts || 0),
+      drafted: Number(row.drafts || 0),
+      refused: Number(row.refused || 0),
+      refusedByCode: Object.fromEntries(REFUSAL_CODES.map(({ code }) => [code, Number(row.refusedByCode?.[code] || 0)])),
+      dedupeReasons: row.dedupeReasons || {},
+      lastFetchAt: row.lastFetchAt || null,
+      lastJobAt: row.lastJobAt || null,
+      dropReason: row.dropReason || null,
+      droppedAt: row.droppedAt || null,
+      consecutiveEmptyRuns: Number(row.consecutiveEmptyRuns || 0),
+      runs: Number(row.runs || 0),
+      errors: row.errors || []
+    };
+  });
 
   const unusableSources = sources
     .filter((row) => row.drafts === 0)
     .map((row) => {
       const history = Number(historyProposalsBySource?.[row.id] || 0);
       let detail;
-      if (row.seen === 0) detail = 'feed returned no jobs this run';
+      if (row.dropped) detail = `dropped after two runs with nothing usable (${row.dropReason || 'two empty runs'})`;
+      else if (row.seen === 0) detail = 'feed returned no jobs this run';
       else if (row.eligible === 0) detail = `${row.seen} seen, 0 eligible, 0 drafts — keeps producing nothing usable`;
       else detail = `${row.seen} seen, ${row.eligible} eligible, 0 drafts — no draft passed price, gate or cap`;
-      return { id: row.id, name: row.name, seen: row.seen, eligible: row.eligible, drafts: 0, historyDrafts: history, detail };
+      return {
+        id: row.id, name: row.name, seen: row.seen, eligible: row.eligible, drafts: 0,
+        historyDrafts: history, status: row.status, dropped: row.dropped, dead: row.dead,
+        dropReason: row.dropReason, detail
+      };
     });
+
+  const droppedSources = sources
+    .filter((row) => row.dropped)
+    .map((row) => ({ id: row.id, name: row.name, droppedAt: row.droppedAt, reason: row.dropReason || 'two runs with no usable job' }));
+  const deadSources = sources
+    .filter((row) => row.dead)
+    .map((row) => ({
+      id: row.id, name: row.name, lastJobAt: row.lastJobAt,
+      detail: row.lastJobAt ? `no job returned since ${row.lastJobAt}` : 'no job returned in the last 24 hours'
+    }));
 
   return {
     schema: 'income-engine/refusals-v1',
@@ -94,6 +127,9 @@ export function buildRefusalBreakdown({ generatedAt, date, totals, sourceRows = 
       refused: codes.reduce((sum, row) => sum + row.count, 0)
     },
     unusableSources,
+    droppedSources,
+    deadSources,
+    unavailableSources: Array.isArray(unavailableSources) ? unavailableSources : [],
     sources
   };
 }

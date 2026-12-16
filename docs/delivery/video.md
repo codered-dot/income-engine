@@ -29,3 +29,10 @@
 - Client must own or license all footage, music and logos.
 - Do not promise views, reach or platform approval.
 - Do not upload or publish to social accounts from this service.
+
+## Preisuntergrenze (Deutsch)
+
+- **Festpreis:** 149 € / 149 $ für einen Schnittauftrag mit kundeneigenem Material (EUR/USD 1:1, vor Plattformgebühren).
+- **Zusatz:** +200 € / 200 $ für eine Langfassung plus Kurzfassung (langer Schnitt ab 349 € / 349 $).
+- **Lieferung:** 2 Tage nach Erhalt des Materials, eine Nachbearbeitung inbegriffen.
+- **Nicht enthalten:** neue Dreharbeiten, Drehbuch, Motion Graphics oder lizenzierte Musik.

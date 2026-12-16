@@ -111,6 +111,12 @@ test('committed today.json has drafts, per-source counts and no send allowed', (
   assert.equal(data.drafts.length, data.totals.drafts);
   assert.ok(data.drafts.length >= 0);
   assert.ok(data.refusalReasons && Object.keys(data.refusalReasons).length > 0);
+  assert.ok(data.digest && Array.isArray(data.digest.sourceTable), 'digest carries the per-source yield table');
+  assert.equal(data.digest.sourceTable.length, LIVE_SOURCE_IDS.length);
+  for (const row of data.sources) {
+    assert.ok(['active', 'dead', 'dropped'].includes(row.status), `${row.id} health status`);
+    assert.ok('lastFetchAt' in row && 'runs' in row && 'consecutiveEmptyRuns' in row, `${row.id} health fields`);
+  }
   // Older committed files may predate the refusal breakdown; the next live run writes it.
   if (data.refusals) {
     assert.ok(Array.isArray(data.refusals.codes), 'refusal breakdown is in today.json');
@@ -128,6 +134,8 @@ test('committed today.json has drafts, per-source counts and no send allowed', (
     assert.equal(draft.liveSendAllowed, false);
     assert.equal(draft.requiresHuman, true);
     assert.ok(draft.proposal.includes(draft.price));
+    assert.ok(draft.language === 'en' || draft.language === 'de', `${draft.title} has a language`);
+    assert.ok(draft.sendPack && draft.sendPack.includes(draft.proposal) && draft.sendPack.includes(draft.url) && draft.sendPack.includes(draft.price), `${draft.title} has a send-ready pack`);
     assert.equal((draft.proposal.match(/\?/g) || []).length, 1, `${draft.title} asks one question`);
     assert.ok(draft.proposal.includes(draft.quote), `${draft.title} quotes the client`);
   }

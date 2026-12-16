@@ -30,3 +30,10 @@
 - Do not promise that a third-party add-on or API will stay free.
 - Do not promise recovery of deleted data unless the client has version history.
 - Do not mix extra feature work into the agreed repair; quote it separately.
+
+## Preisuntergrenze (Deutsch)
+
+- **Festpreis:** 149 € / 149 $ für ein bestehendes Tabellen- oder Apps-Script-Projekt (EUR/USD 1:1, vor Plattformgebühren).
+- **Zusatz:** +150 € / 150 $ für ein Prüf- und Reparaturpaket mit bestehendem System, CRM oder mehreren Formularen.
+- **Lieferung:** 2 Tage, inklusive Testkopie, Tests und Übergabenotiz.
+- **Nicht enthalten:** Neubau, Dateneingabe oder Änderungen an Google-Kontoeinstellungen.

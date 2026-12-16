@@ -30,3 +30,10 @@
 - Do not promise indexing dates, rankings or traffic.
 - Do not include backlink buying, guest-post outreach or content rewrites inside this floor.
 - Do not touch live DNS, CMS settings or Search Console ownership without a separate agreement.
+
+## Preisuntergrenze (Deutsch)
+
+- **Festpreis:** 149 € / 149 $ für eine öffentliche Website mit bis zu 20 URLs (EUR/USD 1:1, vor Plattformgebühren).
+- **Zusatz:** +198 € / 198 $ für bis zu vier weitere Websites (insgesamt fünf).
+- **Lieferung:** 2 Tage (3 Tage mit Zusatz).
+- **Nicht enthalten:** Backlinks, Content-Schreiben oder eine Ranking-Garantie.

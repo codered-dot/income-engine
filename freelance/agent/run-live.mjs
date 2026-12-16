@@ -1,27 +1,31 @@
 #!/usr/bin/env node
-// Stage 3 live pass plus Stage 4 autopilot: read public feeds, dedupe against
-// the ledger, apply the quality gate (36 hours, not closed, quote, one question,
-// no internal names, price floor), score, price, pick at most 5 drafts per day
-// across all sources best-scored first, write data/proposals/today.json and keep
-// the previous file in data/proposals/archive/YYYY-MM-DD.json.
+// Stage 6 live pass: read public feeds, keep per-source health (dead after 24h,
+// dropped after two runs with nothing usable), score, price, pick at most 5
+// active drafts per day with at least three sources when available, write
+// German or English proposals, add a send-ready pack and keep the ledger.
 // No login, no outbound send, no profile edit. A person sends every draft.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LIVE_SOURCES, LIVE_SOURCE_IDS, GLOBAL_DRAFT_CAP, DRAFT_MAX_AGE_HOURS } from './config/sources.mjs';
+import {
+  LIVE_SOURCES, LIVE_SOURCE_IDS, GLOBAL_DRAFT_CAP, DRAFT_MAX_AGE_HOURS, UNAVAILABLE_SOURCES
+} from './config/sources.mjs';
 import { SERVICES, POLICY_VERSION } from './config/services.mjs';
-import { scoreJob } from './lib/scorer.mjs';
+import { scoreJob, detectLanguage } from './lib/scorer.mjs';
 import { priceJob } from './lib/pricer.mjs';
 import { generateProposal, checkProposal, extractQuote } from './lib/proposal.mjs';
 import { evaluateDraftGate } from './lib/compliance.mjs';
-import { checkCaps, capWindows } from './lib/caps.mjs';
+import { checkCaps } from './lib/caps.mjs';
 import { Ledger, jobIdFor } from './lib/ledger.mjs';
 import { collectSource, freshnessRefusal, draftFreshnessRefusal } from './lib/live-ingest.mjs';
+import {
+  loadSourceHealth, saveSourceHealth, ensureSourceHealthEntry, recordSourceRun, refreshDeadFlags, isSourceDead
+} from './lib/source-health.mjs';
 import { RHYTHM, nextPassDelayMs, passesPerHourRange } from './lib/rhythm.mjs';
 import { archiveExistingToday } from './lib/archive.mjs';
 import { outcomeSummary } from './lib/outcomes.mjs';
 import { buildDigest } from './lib/digest.mjs';
-import { remainingGlobalDrafts, sortDraftCandidates } from './lib/draft-policy.mjs';
+import { sortDraftCandidates } from './lib/draft-policy.mjs';
 import { classifyRefusal, emptyCodeCounts, buildRefusalBreakdown } from './lib/refusals.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -60,12 +64,47 @@ function sourceTemplate(source) {
     termsNote: source.termsNote, requestBudget: source.requestBudget, draftCap: source.draftCap,
     seen: 0, rawItems: 0, duplicatesWithinSource: 0, newJobs: 0, ledgerDuplicates: 0,
     dedupeReasons: {}, staleRefused: 0, rechecked: 0, eligible: 0, drafts: 0, refused: 0,
-    refusalReasons: {}, refusedByCode: emptyCodeCounts(), networkRequests: 0, downloaded: 0, cached: 0, errors: []
+    refusalReasons: {}, refusedByCode: emptyCodeCounts(), networkRequests: 0, downloaded: 0, cached: 0, errors: [],
+    priorDraftedDuplicates: 0,
+    status: 'active', dead: false, dropped: false, droppedAt: null, dropReason: null,
+    lastFetchAt: null, lastJobAt: null, runs: 0, consecutiveEmptyRuns: 0, lastError: null
   };
+}
+
+function applyHealth(st, h) {
+  if (!h) return;
+  st.status = h.dropped ? 'dropped' : (h.dead || isSourceDead(h, nowIso) ? 'dead' : 'active');
+  st.dead = Boolean(!h.dropped && (h.dead || isSourceDead(h, nowIso)));
+  st.dropped = Boolean(h.dropped);
+  st.droppedAt = h.droppedAt || null;
+  st.dropReason = h.dropReason || null;
+  st.lastFetchAt = h.lastFetchAt || null;
+  st.lastJobAt = h.lastJobAt || null;
+  st.runs = Number(h.runs || 0);
+  st.consecutiveEmptyRuns = Number(h.consecutiveEmptyRuns || 0);
+  st.lastError = h.lastError || null;
 }
 
 function sortedObject(obj) {
   return Object.fromEntries(Object.entries(obj).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])));
+}
+
+function sendPackFor(draft) {
+  const platform = draft.sourceName || draft.source || 'Public job source';
+  const language = draft.language === 'de' ? 'German' : 'English';
+  return [
+    `SEND-READY PACK — ${draft.id ? `${draft.id} · ` : ''}${platform}`,
+    `Job: ${draft.title || ''}`,
+    `URL: ${draft.url || ''}`,
+    `Price: ${draft.price || ''}`,
+    `Platform: ${platform}`,
+    `Delivery: ${draft.delivery || '—'}`,
+    `Language: ${language}`,
+    '--- PROPOSAL (copy everything below this line) ---',
+    draft.proposal || '',
+    '--- END PROPOSAL ---',
+    'Never sent automatically. Paste the proposal on the job page and send it yourself.'
+  ].join('\n');
 }
 
 // Randomised rhythm gate: one pass is one batch, next pass is 5-10 minutes later.
@@ -91,11 +130,15 @@ ledger.action({
 }, nowIso);
 
 const stats = Object.fromEntries(LIVE_SOURCE_IDS.map((id) => [id, sourceTemplate(LIVE_SOURCES[id])]));
+const sourceHealth = loadSourceHealth(stateDir, nowIso);
+for (const id of LIVE_SOURCE_IDS) ensureSourceHealthEntry(sourceHealth, id, nowIso);
+refreshDeadFlags(sourceHealth, nowIso);
 const candidates = [];
 const fitSubReasons = {};
 
-// Keep today's already-drafted jobs while the UTC day is the same, so the daily
-// digest stays at the cap instead of shrinking on a second run.
+// Keep today's already-drafted jobs as candidates while the UTC day is the same.
+// Stage 6 re-selects the active set for source diversity instead of freezing
+// five drafts from one source for the whole day.
 let existingToday = null;
 try {
   if (fs.existsSync(proposalsFile)) existingToday = JSON.parse(fs.readFileSync(proposalsFile, 'utf8'));
@@ -104,7 +147,6 @@ const sameDayBase = existingToday && String(existingToday.generatedAt || '').sli
   ? (Array.isArray(existingToday.drafts) ? existingToday.drafts : [])
   : [];
 const baseDraftJobIds = new Set(sameDayBase.map((draft) => draft.jobId).filter(Boolean));
-const drafts = [...sameDayBase];
 
 function refusalAggregate() {
   const all = {};
@@ -140,11 +182,17 @@ function refuseJob(sourceId, job, jobId, stage, reason, extra = {}) {
 for (const sourceId of LIVE_SOURCE_IDS) {
   const source = LIVE_SOURCES[sourceId];
   const st = stats[sourceId];
+  const healthEntry = ensureSourceHealthEntry(sourceHealth, sourceId, nowIso);
+  if (healthEntry.dropped) {
+    applyHealth(st, healthEntry);
+    continue;
+  }
   const sinceDay = new Date(nowDate.getTime() - 86400000).toISOString();
   const usedToday = ledger.countActions({ platform: sourceId, type: 'source_fetch', since: sinceDay });
   if (usedToday >= source.requestBudget.perDay) {
     markRefused(st, 'ingest', 'source_daily_request_budget_exhausted');
     ledger.refuse({ stage: 'ingest', platform: sourceId, source: sourceId, reason: 'source_daily_request_budget_exhausted', usedToday, perDay: source.requestBudget.perDay }, nowIso);
+    applyHealth(st, healthEntry);
     continue;
   }
   const allowance = Math.min(source.requestBudget.perRun, source.requestBudget.perDay - usedToday);
@@ -163,6 +211,7 @@ for (const sourceId of LIVE_SOURCE_IDS) {
   if (collected.errors.length) st.errors.push(...collected.errors);
 
   const gate = evaluateDraftGate(sourceId);
+  let usableCandidates = 0;
 
   for (const job of collected.jobs) {
     const stale = freshnessRefusal(job, source, nowIso);
@@ -176,15 +225,16 @@ for (const sourceId of LIVE_SOURCE_IDS) {
       continue;
     }
 
-    // Stage 5: re-check a previously refused live job once when the scorer or
-    // service policy changed. Drafted jobs and current-policy refusals stay
-    // deduped, so the ledger is kept and no old job is drafted twice.
     let jobId = null;
     const prior = ledger.findExactLiveJob(job);
     if (prior && prior.platform === sourceId) {
       if (prior.status === 'proposal_drafted' || ledger.hasProposal(prior.jobId)) {
-        if (baseDraftJobIds.has(prior.jobId)) continue;
+        if (baseDraftJobIds.has(prior.jobId)) {
+          st.priorDraftedDuplicates += 1;
+          continue;
+        }
         st.ledgerDuplicates += 1;
+        st.priorDraftedDuplicates += 1;
         st.dedupeReasons.proposal_already_drafted = (st.dedupeReasons.proposal_already_drafted || 0) + 1;
         markRefused(st, 'duplicate', 'proposal_already_drafted');
         ledger.refuse({ stage: 'duplicate', platform: sourceId, source: sourceId, jobId: prior.jobId, title: job.title, url: job.url, reason: 'proposal_already_drafted' }, nowIso);
@@ -203,8 +253,6 @@ for (const sourceId of LIVE_SOURCE_IDS) {
         continue;
       }
     } else {
-      // A dry-run seed that was refused (not drafted) must not block the same
-      // real live job. Seed rows that already have a proposal still dedupe.
       const seedPrior = ledger.findExactSeedJob(job);
       const ignoreSeed = Boolean(seedPrior && seedPrior.status !== 'proposal_drafted' && !ledger.hasSeedProposal(seedPrior.jobId));
       const seen = ledger.recordJobSeen(job, { now: nowIso, source: sourceId, ignoreSeed });
@@ -219,7 +267,6 @@ for (const sourceId of LIVE_SOURCE_IDS) {
       jobId = seen.jobId;
     }
 
-    // Stage 4: kill drafts for jobs older than 36 hours or already closed.
     const tooOldOrClosed = draftFreshnessRefusal(job, nowIso, DRAFT_MAX_AGE_HOURS);
     if (tooOldOrClosed) {
       refuseJob(sourceId, job, jobId, 'quality', tooOldOrClosed);
@@ -265,6 +312,8 @@ for (const sourceId of LIVE_SOURCE_IDS) {
       continue;
     }
 
+    const language = job.language || score.language || detectLanguage(job);
+    job.language = language;
     job.quote = extractQuote(job, service);
     const proposal = generateProposal(job, score.serviceId, price);
     const check = checkProposal(proposal, job, price);
@@ -275,26 +324,84 @@ for (const sourceId of LIVE_SOURCE_IDS) {
       continue;
     }
 
+    usableCandidates += 1;
     candidates.push({
-      jobId, sourceId, source, job, score, price, gate, service, proposal, check
+      alreadyDrafted: false,
+      jobId, sourceId, source, job, score, price, gate, service, proposal, check, language
     });
   }
+
+  const updatedHealth = recordSourceRun({
+    health: sourceHealth, sourceId, nowIso,
+    rawItems: st.rawItems, jobsSeen: st.seen,
+    usable: usableCandidates + st.priorDraftedDuplicates,
+    errors: st.errors
+  });
+  applyHealth(st, updatedHealth);
 }
 
-// Stage 4: at most 5 drafts per UTC day across all sources, best-scored first.
-const dayStart = capWindows(nowIso).dayStart;
-let draftedToday = ledger.countActions({ type: 'proposal_drafted', since: dayStart });
+function baseCandidateFromDraft(draft) {
+  const source = LIVE_SOURCES[draft.source] || {
+    id: draft.source, name: draft.sourceName || draft.source || 'Public job source',
+    homepage: draft.sourceHomepage || null,
+    attribution: draft.attribution || '', termsNote: draft.termsNote || ''
+  };
+  const service = SERVICES[draft.serviceId] || { name: draft.serviceName || draft.serviceId || 'service' };
+  return {
+    alreadyDrafted: true,
+    jobId: draft.jobId,
+    sourceId: draft.source,
+    source,
+    job: {
+      title: draft.title, company: draft.company || null, url: draft.url,
+      publishedAt: draft.publishedAt || null
+    },
+    score: { score: Number(draft.score) || 0, serviceId: draft.serviceId, serviceName: draft.serviceName || service.name },
+    price: {
+      formatted: draft.price, amountEur: draft.amountEur, amountUsd: draft.amountUsd,
+      deliveryLabel: draft.delivery || null, deliveryDays: null
+    },
+    service,
+    proposal: draft.proposal,
+    check: { wordCount: draft.wordCount || String(draft.proposal || '').trim().split(/\s+/).filter(Boolean).length },
+    language: draft.language || 'en',
+    draft
+  };
+}
 
-for (const cand of sortDraftCandidates(candidates)) {
-  const { jobId, sourceId, source, job, score, price, gate, service, proposal, check } = cand;
+// Stage 6 selection: keep at most 5 active drafts, reserve the best candidate
+// from up to three distinct sources, then fill by score. This gives at least
+// three sources whenever three sources have a usable job.
+const candidateByJobId = new Map();
+for (const cand of [...sameDayBase.map(baseCandidateFromDraft), ...candidates]) {
+  const existing = candidateByJobId.get(cand.jobId);
+  if (!existing || (existing.alreadyDrafted && !cand.alreadyDrafted)) candidateByJobId.set(cand.jobId, cand);
+}
+const allCandidates = [...candidateByJobId.values()];
+const sorted = sortDraftCandidates(allCandidates);
+const bestBySource = new Map();
+for (const cand of sorted) {
+  if (!bestBySource.has(cand.sourceId)) bestBySource.set(cand.sourceId, cand);
+}
+const reserves = [...bestBySource.values()].slice(0, Math.min(3, bestBySource.size));
+const ordered = [];
+const orderedIds = new Set();
+for (const cand of [...reserves, ...sorted]) {
+  if (orderedIds.has(cand.jobId)) continue;
+  orderedIds.add(cand.jobId);
+  ordered.push(cand);
+}
+
+const handled = new Set();
+const drafts = [];
+for (const cand of ordered) {
+  if (drafts.length >= GLOBAL_DRAFT_CAP.daily) break;
+  if (handled.has(cand.jobId)) continue;
+  handled.add(cand.jobId);
+  const { jobId, sourceId, source, job, score, price, gate, service, proposal, check, language } = cand;
   const st = stats[sourceId];
-
-  if (remainingGlobalDrafts({ draftedToday }) <= 0) {
-    refuseJob(sourceId, job, jobId, 'cap', 'global_daily_cap_reached', {
-      detail: `global daily limit ${GLOBAL_DRAFT_CAP.daily} already drafted (${draftedToday})`,
-      counts: { draftedToday, remaining: 0 }, caps: { daily: GLOBAL_DRAFT_CAP.daily },
-      score: score.score, serviceId: score.serviceId, price: price.formatted
-    });
+  if (cand.alreadyDrafted) {
+    drafts.push(cand.draft);
     continue;
   }
 
@@ -314,12 +421,10 @@ for (const cand of sortDraftCandidates(candidates)) {
     price: price.formatted, amountEur: price.amountEur, amountUsd: price.amountUsd,
     channel: gate.draftChannel,
     gate: { allowedDraft: true, liveSendAllowed: false, requiresHuman: true, reason: gate.reason },
-    wordCount: check.wordCount, proposal
+    wordCount: check.wordCount, language, proposal
   }, nowIso);
   if (recorded.duplicate) continue;
 
-  st.drafts += 1;
-  draftedToday += 1;
   ledger.updateJob(jobId, {
     status: 'proposal_drafted', score: score.score, serviceId: score.serviceId,
     price: price.formatted, channel: gate.draftChannel, reasons: [], policyVersion: POLICY_VERSION
@@ -332,30 +437,67 @@ for (const cand of sortDraftCandidates(candidates)) {
     serviceName: service.name || score.serviceName || score.serviceId,
     price: price.formatted, amountEur: price.amountEur,
     delivery: price.deliveryLabel || null, wordCount: check.wordCount,
+    language,
     proposal, quote: job.quote,
     attribution: source.attribution, termsNote: source.termsNote,
     channel: gate.draftChannel, state: 'draft_you_send',
     stateLabel: 'DRAFT — you send it',
     gateReason: gate.reason, liveSendAllowed: false, requiresHuman: true
   });
+  st.drafts += 1;
+}
+
+for (const cand of ordered) {
+  if (handled.has(cand.jobId)) continue;
+  if (cand.alreadyDrafted) {
+    ledger.action({
+      type: 'draft_superseded', jobId: cand.jobId, platform: cand.sourceId, source: cand.sourceId,
+      reason: 'replaced_by_higher_fit_or_source_diversity'
+    }, nowIso);
+    continue;
+  }
+  handled.add(cand.jobId);
+  refuseJob(cand.sourceId, cand.job, cand.jobId, 'cap', 'global_daily_cap_reached', {
+    detail: `active daily limit ${GLOBAL_DRAFT_CAP.daily} reached by diversity selection`,
+    counts: { activeDrafts: drafts.length, limit: GLOBAL_DRAFT_CAP.daily },
+    caps: { daily: GLOBAL_DRAFT_CAP.daily },
+    score: cand.score.score, serviceId: cand.score.serviceId, price: cand.price.formatted
+  });
 }
 
 drafts.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title));
-drafts.forEach((draft, index) => { draft.rank = index + 1; draft.id = `D${String(index + 1).padStart(2, '0')}`; });
+drafts.forEach((draft, index) => {
+  draft.rank = index + 1;
+  draft.id = `D${String(index + 1).padStart(2, '0')}`;
+  draft.language = draft.language || 'en';
+  draft.sendPack = sendPackFor(draft);
+});
 for (const st of Object.values(stats)) {
   st.drafts = drafts.filter((draft) => draft.source === st.id).length;
   if (st.drafts > st.eligible) st.eligible = st.drafts;
 }
+refreshDeadFlags(sourceHealth, nowIso);
+for (const id of LIVE_SOURCE_IDS) applyHealth(stats[id], sourceHealth.sources[id]);
+saveSourceHealth(stateDir, sourceHealth, nowIso);
 
 const outcomeMarks = ledger.outcomeMarks();
 const outcomes = outcomeSummary(outcomeMarks);
 
 const sourceRows = LIVE_SOURCE_IDS.map((id) => {
   const st = stats[id];
-  return { ...st, refusalReasons: sortedObject(st.refusalReasons), dedupeReasons: sortedObject(st.dedupeReasons), refusedByCode: { ...st.refusedByCode } };
+  return {
+    ...st,
+    fresh: st.newJobs,
+    refusedByCode: { ...st.refusedByCode },
+    refusalReasons: sortedObject(st.refusalReasons),
+    dedupeReasons: sortedObject(st.dedupeReasons)
+  };
 });
 const totals = {
   sources: LIVE_SOURCE_IDS.length,
+  activeSources: sourceRows.filter((st) => st.status === 'active').length,
+  deadSources: sourceRows.filter((st) => st.status === 'dead').length,
+  droppedSources: sourceRows.filter((st) => st.status === 'dropped').length,
   seen: sourceRows.reduce((sum, st) => sum + st.seen, 0),
   rawItems: sourceRows.reduce((sum, st) => sum + st.rawItems, 0),
   duplicatesWithinSource: sourceRows.reduce((sum, st) => sum + st.duplicatesWithinSource, 0),
@@ -381,14 +523,17 @@ for (const proposalRow of ledger.proposals()) {
 }
 const refusalBreakdown = buildRefusalBreakdown({
   generatedAt: nowIso, date: nowIso.slice(0, 10), totals, sourceRows,
-  fitSubReasons, historyProposalsBySource
+  fitSubReasons, historyProposalsBySource, unavailableSources: UNAVAILABLE_SOURCES
 });
 const rhythmInfo = {
   minMinutes: RHYTHM.minMinutes, maxMinutes: RHYTHM.maxMinutes,
   targetPassesPerHour: passesPerHourRange(), nextPassAt: nextRunAt,
   delayMinutes, randomized: true
 };
-const digest = buildDigest({ generatedAt: nowIso, totals, drafts, outcomeMarks, refusalBreakdown });
+const digest = buildDigest({
+  generatedAt: nowIso, totals, drafts, outcomeMarks, refusalBreakdown,
+  sourceRows, unavailableSources: UNAVAILABLE_SOURCES
+});
 
 const today = {
   schema: 'income-engine/proposals-v1',
@@ -402,6 +547,8 @@ const today = {
   outcomes,
   refusalReasons,
   refusals: refusalBreakdown,
+  unavailableSources: UNAVAILABLE_SOURCES,
+  sourceHealth: { schema: sourceHealth.schema, generatedAt: sourceHealth.generatedAt, sources: sourceHealth.sources },
   sources: sourceRows,
   drafts
 };
@@ -419,19 +566,22 @@ const summary = {
   },
   refusalReasons,
   refusals: refusalBreakdown,
+  unavailableSources: UNAVAILABLE_SOURCES,
   sources: sourceRows.map((st) => ({
-    id: st.id, name: st.name, seen: st.seen, rawItems: st.rawItems,
-    duplicatesWithinSource: st.duplicatesWithinSource, newJobs: st.newJobs,
-    ledgerDuplicates: st.ledgerDuplicates, dedupeReasons: st.dedupeReasons,
-    staleRefused: st.staleRefused, rechecked: st.rechecked, eligible: st.eligible, drafts: st.drafts,
-    refused: st.refused, refusedByCode: st.refusedByCode, refusalReasons: st.refusalReasons,
-    networkRequests: st.networkRequests, downloaded: st.downloaded, cached: st.cached,
+    id: st.id, name: st.name, status: st.status, dead: st.dead, dropped: st.dropped,
+    seen: st.seen, fresh: st.fresh, newJobs: st.newJobs, rawItems: st.rawItems,
+    duplicatesWithinSource: st.duplicatesWithinSource, ledgerDuplicates: st.ledgerDuplicates,
+    dedupeReasons: st.dedupeReasons, staleRefused: st.staleRefused, rechecked: st.rechecked,
+    eligible: st.eligible, drafts: st.drafts, refused: st.refused, refusedByCode: st.refusedByCode,
+    refusalReasons: st.refusalReasons, lastFetchAt: st.lastFetchAt, lastJobAt: st.lastJobAt,
+    dropReason: st.dropReason, droppedAt: st.droppedAt, consecutiveEmptyRuns: st.consecutiveEmptyRuns,
+    runs: st.runs, networkRequests: st.networkRequests, downloaded: st.downloaded, cached: st.cached,
     errors: st.errors
   })),
   drafts: drafts.map((d) => ({
     id: d.id, rank: d.rank, jobId: d.jobId, source: d.source, sourceName: d.sourceName,
     title: d.title, company: d.company, url: d.url, score: d.score, serviceId: d.serviceId,
-    price: d.price, delivery: d.delivery, wordCount: d.wordCount,
+    price: d.price, delivery: d.delivery, wordCount: d.wordCount, language: d.language,
     state: d.state, liveSendAllowed: false
   }))
 };
@@ -441,7 +591,6 @@ function writeJson(file, data) {
   fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 }
 
-// Preserve the previous today.json under data/proposals/archive/YYYY-MM-DD.json.
 const archived = archiveExistingToday({ proposalsFile, now: nowIso });
 writeJson(proposalsFile, today);
 writeJson(refusalsFile, refusalBreakdown);
@@ -459,11 +608,22 @@ const output = {
     winRate: outcomes.winRate, averagePrice: outcomes.averagePrice
   },
   nextPassAt: rhythmInfo.nextPassAt,
-  sources: sourceRows.map((st) => ({ id: st.id, seen: st.seen, newJobs: st.newJobs, drafts: st.drafts, refused: st.refused, errors: st.errors.length })),
-  drafts: drafts.map((d) => ({ rank: d.rank, id: d.id, score: d.score, source: d.source, service: d.serviceId, price: d.price, title: d.title })),
+  sources: sourceRows.map((st) => ({
+    id: st.id, status: st.status, seen: st.seen, fresh: st.newJobs, eligible: st.eligible,
+    drafted: st.drafts, refused: st.refused, lastFetchAt: st.lastFetchAt, errors: st.errors.length
+  })),
+  drafts: drafts.map((d) => ({
+    rank: d.rank, id: d.id, score: d.score, source: d.source, language: d.language,
+    service: d.serviceId, price: d.price, title: d.title
+  })),
   refusalReasons,
   refusals: { codes: refusalBreakdown.byCode, topFitSubReasons: refusalBreakdown.topFitSubReasons, unusableSources: refusalBreakdown.unusableSources },
-  files: { proposals: path.relative(repoRoot, proposalsFile), refusals: path.relative(repoRoot, refusalsFile), summary: path.relative(repoRoot, summaryFile) }
+  files: {
+    proposals: path.relative(repoRoot, proposalsFile),
+    refusals: path.relative(repoRoot, refusalsFile),
+    summary: path.relative(repoRoot, summaryFile),
+    sourceHealth: path.relative(repoRoot, path.join(stateDir, 'source-health.json'))
+  }
 };
 console.log(JSON.stringify(output, null, 2));
 if (totals.newJobs < totals.freshTarget) {

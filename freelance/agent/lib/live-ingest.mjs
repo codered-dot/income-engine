@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { normalizeUrl, urlKeyFor } from './ledger.mjs';
+import { scoreJob } from './scorer.mjs';
 
 const USER_AGENT = 'CodeRedIncomeEngine/1.0 (public job feeds; contact: github.com/codered-dot/income-engine)';
 
@@ -78,6 +79,7 @@ export function draftFreshnessRefusal(job, now, maxAgeHours = 36) {
 }
 
 export function freshnessRefusal(job, source, now) {
+  if (job.closed === true || /^(closed|filled)$/i.test(String(job.status || ''))) return 'job_closed';
   if (job.expiryAt && new Date(job.expiryAt).getTime() < new Date(now).getTime()) return 'expired';
   if (!job.publishedAt) return 'missing_published_at';
   const ageDays = (new Date(now).getTime() - new Date(job.publishedAt).getTime()) / 86400000;
@@ -110,21 +112,47 @@ function writeCache(cacheDir, sourceId, label, entry) {
   return file;
 }
 
-async function fetchRaw(url) {
-  const response = await fetch(url, {
-    headers: { 'user-agent': USER_AGENT, accept: 'application/json, application/rss+xml, application/xml, text/xml, text/html;q=0.8, */*;q=0.5' },
-    signal: AbortSignal.timeout(25000)
-  });
-  const body = await response.text();
-  if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
-  const fetchedAt = new Date().toISOString();
-  return {
-    url, status: response.status, contentType: response.headers.get('content-type') || '',
-    body, fetchedAt, sha256: crypto.createHash('sha256').update(body).digest('hex'), bytes: Buffer.byteLength(body)
-  };
+async function fetchRaw(url, extraHeaders = {}) {
+  let lastError = null;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      const response = await fetch(url, {
+        headers: {
+          'user-agent': USER_AGENT,
+          accept: 'application/json, application/rss+xml, application/xml, text/xml, text/html;q=0.8, */*;q=0.5',
+          ...extraHeaders
+        },
+        signal: AbortSignal.timeout(30000)
+      });
+      const body = await response.text();
+      if (!response.ok) {
+        const error = new Error(`HTTP ${response.status} for ${url}`);
+        if ((response.status === 429 || response.status >= 500) && attempt < 3) {
+          lastError = error;
+          await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
+          continue;
+        }
+        throw error;
+      }
+      const fetchedAt = new Date().toISOString();
+      return {
+        url, status: response.status, contentType: response.headers.get('content-type') || '',
+        body, fetchedAt, sha256: crypto.createHash('sha256').update(body).digest('hex'), bytes: Buffer.byteLength(body)
+      };
+    } catch (error) {
+      const retryable = error?.name === 'TimeoutError' || /fetch failed|network|ECONNRESET|ETIMEDOUT/i.test(String(error?.message || ''));
+      if (retryable && attempt < 3) {
+        lastError = error;
+        await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
+        continue;
+      }
+      throw error;
+    }
+  }
+  throw lastError || new Error(`fetch failed for ${url}`);
 }
 
-async function cachedFetch({ cacheDir, source, url, label, ttlMs, now, maxRequests, ctx }) {
+async function cachedFetch({ cacheDir, source, url, label, ttlMs, now, maxRequests, ctx, headers }) {
   const hit = readCache(cacheDir, source.id, label, ttlMs, now);
   if (hit) {
     ctx.log('source_cache_hit', { source: source.id, label, url, bytes: hit.bytes || Buffer.byteLength(hit.body), sha256: hit.sha256 || null, fetchedAt: hit.fetchedAt });
@@ -136,7 +164,7 @@ async function cachedFetch({ cacheDir, source, url, label, ttlMs, now, maxReques
   }
   ctx.requestsUsed += 1;
   try {
-    const raw = await fetchRaw(url);
+    const raw = await fetchRaw(url, headers);
     writeCache(cacheDir, source.id, label, raw);
     ctx.log('source_fetch', { source: source.id, label, url, status: raw.status, bytes: raw.bytes, sha256: raw.sha256, cached: false, fetchedAt: raw.fetchedAt });
     return { ...raw, label, fromCache: false };
@@ -318,7 +346,222 @@ function jobsFromHn(raws, source) {
   return jobs;
 }
 
-const PARSERS = {
+function walkJson(value, visit) {
+  if (Array.isArray(value)) {
+    for (const item of value) walkJson(item, visit);
+  } else if (value && typeof value === 'object') {
+    visit(value);
+    for (const item of Object.values(value)) walkJson(item, visit);
+  }
+}
+
+// Twine public jobs pages embed the listing JSON in window.__data.
+export function parseTwineJobs(raws, source) {
+  const byId = new Map();
+  for (const raw of raws) {
+    const m = String(raw.body || '').match(/window\.__data\s*=\s*(\{[\s\S]*?\})\s*;?\s*<\/script>/);
+    if (!m) continue;
+    let data;
+    try { data = JSON.parse(m[1]); } catch { continue; }
+    walkJson(data, (node) => {
+      if (!node || node.id == null || !node.text || node.budget == null) return;
+      const id = String(node.id);
+      const link = node.links?.main || (node.slug ? `https://www.twine.net/projects/${node.slug}` : '');
+      if (!/^https?:\/\//i.test(link)) return;
+      const publishedAt = isoDate(node.timestamp || node.approved_at || node.created_at);
+      if (!publishedAt) return;
+      const budgetCents = Number(node.budget);
+      let budget = {};
+      if (Number.isFinite(budgetCents) && budgetCents > 0) {
+        const amount = budgetCents / 100;
+        budget = { currency: 'USD', min: amount, max: amount, basis: 'fixed' };
+      }
+      const roleSkills = [];
+      if (node.role) roleSkills.push(String(node.role));
+      if (Array.isArray(node.roles)) for (const role of node.roles) roleSkills.push(String(role?.name || role?.title || role));
+      if (Array.isArray(node.skills)) roleSkills.push(...node.skills.map(String));
+      if (node.remote === true) roleSkills.push('remote');
+      const job = {
+        source: source.id, platform: source.id, sourceName: source.name,
+        ref: id, title: stripHtml(node.text).slice(0, 300), company: node.company?.name || node.company_name || null,
+        url: normalizeUrl(link), description: stripHtml(node.spec || '').slice(0, 6000),
+        skills: roleSkills, budget,
+        publishedAt, expiryAt: isoDate(node.expires_at || node.expiry_at),
+        fetchedAt: raw.fetchedAt, sourceHomepage: source.homepage, attribution: source.attribution
+      };
+      const existing = byId.get(id);
+      if (!existing || job.description.length > existing.description.length) byId.set(id, job);
+    });
+  }
+  return [...byId.values()].filter((job) => job.title && job.url);
+}
+
+// freelancermap.de embeds ProjectSearch JSON in the public /projekte page.
+export function parseFreelancermapJobs(raws, source) {
+  const raw = raws[0];
+  if (!raw) return [];
+  const m = String(raw.body || '').match(/<script[^>]*data-component-name="ProjectSearch"[^>]*>([\s\S]*?)<\/script>/);
+  if (!m) return [];
+  let data;
+  try { data = JSON.parse(m[1]); } catch { return []; }
+  const results = Array.isArray(data.initialResults) ? data.initialResults : [];
+  return results.map((r) => {
+    const slug = String(r.slug || '').trim();
+    const title = stripHtml(r.title || '').slice(0, 300);
+    if (!slug || !title) return null;
+    const type = r.projectContractType?.type || '';
+    const skills = [];
+    for (const sub of r.subCategories || []) skills.push(String(sub?.name || sub?.nameDe || sub?.title || sub));
+    if (type === 'employee_leasing') skills.push('Arbeitnehmerüberlassung');
+    else if (type) skills.push(type);
+    let budget = {};
+    if (typeof r.budget === 'string') budget = parseBudget(r.budget);
+    else if (r.budget && typeof r.budget === 'object' && (r.budget.currency || r.budget.min || r.budget.max)) budget = r.budget;
+    return {
+      source: source.id, platform: source.id, sourceName: source.name,
+      ref: r.id == null ? null : String(r.id),
+      title, company: r.company || r.poster?.company || null,
+      url: normalizeUrl(`https://www.freelancermap.de/projekt/${slug}`),
+      description: stripHtml(r.description || '').slice(0, 6000),
+      skills, budget, publishedAt: isoDate(r.created), fetchedAt: raw.fetchedAt,
+      sourceHomepage: source.homepage, attribution: source.attribution
+    };
+  }).filter((job) => job && job.title && job.url && job.publishedAt);
+}
+
+export function parseArbeitnowJobs(raws, source) {
+  const raw = raws[0];
+  if (!raw) return [];
+  const data = JSON.parse(raw.body);
+  const rows = Array.isArray(data.data) ? data.data : Array.isArray(data) ? data : [];
+  return rows.map((j) => {
+    const skills = [...(Array.isArray(j.tags) ? j.tags : []), ...(Array.isArray(j.job_types) ? j.job_types : [])];
+    if (j.location) skills.push(String(j.location));
+    if (j.remote === true) skills.push('remote');
+    return {
+      source: source.id, platform: source.id, sourceName: source.name,
+      ref: j.slug || null, title: decodeEntities(j.title || '').trim().slice(0, 300),
+      company: j.company_name || null, url: normalizeUrl(j.url || ''),
+      description: stripHtml(j.description || '').slice(0, 6000),
+      skills, budget: {}, publishedAt: isoDate(j.created_at), fetchedAt: raw.fetchedAt,
+      sourceHomepage: source.homepage, attribution: source.attribution
+    };
+  }).filter((j) => j.title && j.url);
+}
+
+export function parsePeoplePerHourFeedJobs(raws, source) {
+  const raw = raws.find((r) => r.label === 'feed') || raws[0];
+  if (!raw) return [];
+  return parseRssBlocks(raw.body).map((block) => {
+    const title = decodeEntities(rssTag(block, 'title')).trim();
+    const link = normalizeUrl(decodeEntities(rssTag(block, 'link')));
+    if (!title || !link) return null;
+    const id = (link.match(/-(\d+)$/) || [])[1] || null;
+    return {
+      source: source.id, platform: source.id, sourceName: source.name,
+      ref: id, title, company: null, url: link,
+      description: stripHtml(rssTag(block, 'description') || '').slice(0, 6000),
+      skills: [], budget: {}, budgetUnconfirmed: true,
+      publishedAt: isoDate(rssTag(block, 'pubDate') || rssTag(block, 'dc:date')),
+      fetchedAt: raw.fetchedAt, sourceHomepage: source.homepage, attribution: source.attribution
+    };
+  }).filter((job) => job && job.title && job.url && job.publishedAt);
+}
+
+function parsePphPriceLine(line, basis = 'fixed') {
+  const raw = String(line || '');
+  if (!raw) return {};
+  const symbol = raw.match(/[£$€₹]/);
+  let currency = null;
+  if (symbol) currency = symbol[0] === '£' ? 'GBP' : symbol[0] === '$' ? 'USD' : symbol[0] === '€' ? 'EUR' : 'INR';
+  let main = raw.split(/\(approx/i)[0];
+  if (!currency) {
+    const code = raw.match(/\b(USD|EUR|GBP|INR)\b/i);
+    if (!code) return {};
+    currency = code[1].toUpperCase();
+  }
+  const re = currency === 'USD' ? /\$\s*([\d,]+(?:\.\d+)?)\s*(k)?/gi
+    : currency === 'GBP' ? /£\s*([\d,]+(?:\.\d+)?)\s*(k)?/gi
+      : currency === 'EUR' ? /€\s*([\d,]+(?:\.\d+)?)\s*(k)?/gi
+        : /₹\s*([\d,]+(?:\.\d+)?)\s*(k)?/gi;
+  const amounts = [];
+  for (const m of main.matchAll(re)) {
+    const n = Number(m[1].replace(/,/g, '')) * (m[2] ? 1000 : 1);
+    if (Number.isFinite(n) && n > 0) amounts.push(n);
+  }
+  if (!amounts.length) return {};
+  return { currency, min: Math.min(...amounts), max: Math.max(...amounts), basis };
+}
+
+export function parsePeoplePerHourDetail(markdown, job) {
+  const md = String(markdown || '');
+  const finalUrl = (md.match(/^Final URL:\s*(https?:\/\/\S+)/mi) || [])[1] || null;
+  const afterDesc = md.split(/###\s*Description/i)[1] || '';
+  const descSlice = afterDesc.split(/\n(?:###|#####|!\[Image)/i)[0] || '';
+  const cleaned = descSlice
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[*_>#`]/g, '')
+    .replace(/^\s*Experience Level:\s*\S+\s*/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const price = {};
+  let basis = 'fixed';
+  for (const [label, thisBasis] of [['Fixed Price', 'fixed'], ['Hourly', 'hourly']]) {
+    const idx = md.search(new RegExp(label, 'i'));
+    if (idx < 0) continue;
+    const chunk = md.slice(idx, idx + 260);
+    const line = (chunk.match(/(?:[£$€₹]|USD|EUR|GBP)\s*\d[\d,.]*\s*k?[^\n]*/i) || [])[0];
+    if (line) {
+      const parsed = parsePphPriceLine(line, thisBasis);
+      if (parsed.currency) { Object.assign(price, parsed); basis = thisBasis; break; }
+    }
+  }
+  job.description = (cleaned.length >= 50 ? cleaned : job.description).slice(0, 6000);
+  if (finalUrl && /^https:\/\/www\.peopleperhour\.com\/freelance-jobs\//.test(finalUrl)) job.url = normalizeUrl(finalUrl);
+  if (price.currency) {
+    job.budget = { ...price, basis };
+    job.budgetUnconfirmed = false;
+  } else {
+    job.budgetUnconfirmed = true;
+  }
+  job.detailFetched = true;
+  return job;
+}
+
+export function parseContraJobs(raws, source) {
+  const raw = raws[0];
+  if (!raw) return [];
+  const m = String(raw.body || '').match(/<script id="vike_pageContext" type="application\/json">([\s\S]*?)<\/script>/);
+  if (!m) return [];
+  let data;
+  try { data = JSON.parse(m[1]); } catch { return []; }
+  const records = data?.publicAppConfiguration?.relayRecordMap || {};
+  const jobs = [];
+  const seen = new Set();
+  walkJson(data, (node) => {
+    if (node.__typename !== 'JobPosting' || !node.slug || !node.title) return;
+    const slug = String(node.slug);
+    if (seen.has(slug)) return;
+    seen.add(slug);
+    const jobRef = node.job?.__ref;
+    const jobRecord = jobRef ? records[jobRef] : null;
+    const status = jobRecord?.status || null;
+    const title = stripHtml(node.title).slice(0, 300);
+    jobs.push({
+      source: source.id, platform: source.id, sourceName: source.name,
+      ref: node.analyticsId == null ? node.id : String(node.analyticsId),
+      title, company: null, url: normalizeUrl(`https://contra.com/jobs/${slug}`),
+      description: `Contra public listing (${status || 'unknown'}). ${title}`,
+      skills: [], budget: {}, closed: Boolean(status && status !== 'OPEN'), status,
+      publishedAt: isoDate(node.approvedAt), fetchedAt: raw.fetchedAt,
+      sourceHomepage: source.homepage, attribution: source.attribution
+    });
+  });
+  return jobs.filter((job) => job.title && job.url && job.publishedAt);
+}
+
+export const PARSERS = {
   freelancer_rss: jobsFromFreelancer,
   rss_generic: jobsFromGenericRss,
   remotive: jobsFromRemotive,
@@ -326,7 +569,12 @@ const PARSERS = {
   remoteok: jobsFromRemoteOk,
   himalayas: jobsFromHimalayas,
   workingnomads: jobsFromWorkingNomads,
-  hn: jobsFromHn
+  hn: jobsFromHn,
+  twine: parseTwineJobs,
+  freelancermap: parseFreelancermapJobs,
+  arbeitnow: parseArbeitnowJobs,
+  peopleperhour: parsePeoplePerHourFeedJobs,
+  contra: parseContraJobs
 };
 
 export async function collectSource(source, { cacheDir, now, log, maxRequests }) {
@@ -336,9 +584,9 @@ export async function collectSource(source, { cacheDir, now, log, maxRequests })
   const raws = [];
   if (source.adapter === 'freelancer_rss') {
     for (const feed of source.feeds || []) {
+      if (ctx.requestsUsed >= limit) break;
       const raw = await cachedFetch({ cacheDir, source, url: feed.url, label: feed.id, ttlMs, now, maxRequests: limit, ctx });
       if (raw) raws.push(raw);
-      if (ctx.requestsUsed >= limit && !raws.length) break;
     }
   } else if (source.adapter === 'hn') {
     const search = await cachedFetch({
@@ -361,8 +609,19 @@ export async function collectSource(source, { cacheDir, now, log, maxRequests })
         if (thread) raws.push(thread);
       }
     }
+  } else if (source.adapter === 'twine') {
+    const pages = Math.max(1, source.pages || 1);
+    for (let page = 1; page <= pages; page += 1) {
+      if (ctx.requestsUsed >= limit) break;
+      const url = page === 1 ? source.url : `${source.url}?page=${page}`;
+      const raw = await cachedFetch({ cacheDir, source, url, label: `jobs-page-${page}`, ttlMs, now, maxRequests: limit, ctx });
+      if (raw) raws.push(raw);
+    }
   } else {
-    const raw = await cachedFetch({ cacheDir, source, url: source.url, label: source.id, ttlMs, now, maxRequests: limit, ctx });
+    const raw = await cachedFetch({
+      cacheDir, source, url: source.url, label: source.adapter === 'peopleperhour' ? 'feed' : source.id,
+      headers: source.headers, ttlMs, now, maxRequests: limit, ctx
+    });
     if (raw) raws.push(raw);
   }
   let jobs = [];
@@ -372,6 +631,34 @@ export async function collectSource(source, { cacheDir, now, log, maxRequests })
     else {
       try { jobs = parser(raws, source) || []; }
       catch (error) { ctx.errors.push(`parse error: ${String(error.message || error)}`); }
+    }
+  }
+  if (source.adapter === 'peopleperhour' && jobs.length) {
+    const ranked = jobs.map((job, index) => {
+      let pre = { score: 0, serviceId: null, hardFlags: [] };
+      try { pre = scoreJob(job); } catch { /* pre-rank is best effort */ }
+      return { job, index, pre };
+    }).filter(({ pre }) => pre.serviceId && !(pre.hardFlags || []).length && pre.score >= 38)
+      .sort((a, b) => (b.pre.score || 0) - (a.pre.score || 0) || a.index - b.index)
+      .slice(0, source.detailLimit || 8);
+    for (let index = 0; index < ranked.length; index += 1) {
+      const { job } = ranked[index];
+      if (ctx.requestsUsed >= limit) break;
+      const raw = await cachedFetch({
+        cacheDir, source, url: `https://r.jina.ai/${job.url}`,
+        label: `detail-${job.ref || crypto.createHash('sha256').update(job.url).digest('hex').slice(0, 10)}`,
+        ttlMs, now, maxRequests: limit, ctx
+      });
+      if (raw) {
+        if (/Max challenge attempts exceeded/i.test(raw.body) || raw.body.length < 1000) {
+          ctx.errors.push(`detail ${job.ref}: reader got a WAF challenge instead of the job page`);
+          continue;
+        }
+        try { parsePeoplePerHourDetail(raw.body, job); }
+        catch (error) { ctx.errors.push(`detail parse ${job.ref}: ${String(error.message || error)}`); }
+      }
+      // Space detail reads out so the reader proxy and PeoplePerHour do not see a burst.
+      if (index < ranked.length - 1) await new Promise((resolve) => setTimeout(resolve, 400));
     }
   }
   const unique = new Map();

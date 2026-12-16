@@ -111,3 +111,10 @@ Sample input is the fictional Northwind Dental Studio (`delivery/llms_robots/sam
 - "I cannot promise rankings or AI citations; I can deliver the files and a clear before/after check."
 - "A second domain is a separate add-on at [price]."
 - "I do not need hosting passwords; send me the files to upload or put them in place yourself."
+
+## Preisuntergrenze (Deutsch)
+
+- **Festpreis:** 129 € / 129 $ für eine Website mit bis zu 40 Sitemap-URLs (EUR/USD 1:1, vor Plattformgebühren).
+- **Zusatz:** +99 € / 99 $ für eine zweite Domain.
+- **Lieferung:** 24 Stunden.
+- **Nicht enthalten:** Content-Schreiben oder eine Garantie auf KI-Zitate.

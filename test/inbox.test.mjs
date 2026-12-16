@@ -16,6 +16,12 @@ describe("the proposal inbox", () => {
     assert.match(html, /noindex/);
     assert.match(html, /DRAFT — YOU SEND IT/);
     assert.ok(html.includes("Copy proposal"), "inbox has a copy button");
+    assert.ok(html.includes("Copy send-ready pack"), "inbox has a copy button for the send-ready pack");
+    assert.ok(html.includes("SEND-READY PACK"), "inbox shows a plain-text send-ready pack per draft");
+    assert.ok(html.includes("Source yield"), "inbox has the per-source yield table");
+    assert.ok(html.includes("Dropped sources"), "inbox names dropped sources");
+    assert.ok(html.includes("Dead sources"), "inbox names dead sources");
+    assert.ok(html.includes("Last successful fetch"), "yield table shows last successful fetch time");
     assert.ok(html.includes("Open job link"), "inbox links the job");
     assert.ok(html.includes("Daily digest"), "inbox has the daily digest at the top");
     assert.ok(html.includes("Jobs seen"), "digest shows jobs seen");
@@ -44,6 +50,11 @@ describe("the proposal inbox", () => {
     assert.ok(data.refusals && Array.isArray(data.refusals.codes), "committed JSON carries the refusal breakdown");
     assert.deepEqual(data.refusals.codes.map((row) => row.code), ["fit_reject", "below_floor", "too_old", "closed", "duplicate", "cap", "other"]);
     assert.ok(data.digest.refusals && Array.isArray(data.digest.refusals.topFitSubReasons));
+    assert.ok(Array.isArray(data.digest.sourceTable) && data.digest.sourceTable.length === data.sources.length, "digest carries the per-source yield table");
+    assert.ok(data.digest.sourceTable.every((row) => row.seen != null && row.fresh != null && row.eligible != null && row.drafted != null && row.refusedByCode != null && "lastFetchAt" in row && row.status));
+    assert.ok(Array.isArray(data.digest.droppedSources), "digest lists dropped sources");
+    assert.ok(Array.isArray(data.digest.deadSources), "digest lists dead sources");
+    assert.ok(Array.isArray(data.digest.unavailableSources), "digest lists sources not added");
     const refusalFile = JSON.parse(await readFile(join(PUB, "data/proposals/refusals.json"), "utf8"));
     assert.equal(refusalFile.schema, "income-engine/refusals-v1");
     assert.ok(refusalFile.topFitSubReasons.length <= 5);
@@ -57,6 +68,8 @@ describe("the proposal inbox", () => {
       assert.ok(/^https?:\/\//.test(d.url), "draft has a job link");
       assert.ok(d.price, "draft has a price");
       assert.ok(d.proposal && d.proposal.length > 70, "draft has full proposal text");
+      assert.ok(d.sendPack && d.sendPack.includes(d.proposal) && d.sendPack.includes(d.url) && d.sendPack.includes(d.price), "draft has a send-ready pack with proposal, URL and price");
+      assert.ok(d.language === "en" || d.language === "de", "draft records its language");
       assert.equal(d.state, "draft_you_send");
       assert.equal(d.liveSendAllowed, false);
       assert.equal(d.requiresHuman, true);
