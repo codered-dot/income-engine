@@ -102,6 +102,10 @@ jobs:
           echo "auto exit $CODE"
           exit 0
 
+      - name: read back the window public links
+        if: always()
+        run: node loop/window-readback.mjs
+
       - name: measure published items
         if: always()
         continue-on-error: true
@@ -165,7 +169,7 @@ jobs:
             loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/upload-queue.json loop/reports \
             loop/shots loop/youtube-upload-limit.json loop/youtube-thumb-refusal.json loop/perf.json \
             loop/playbooks loop/published-meta.json loop/refusal-log.jsonl loop/episode-window.json \
-            loop/window-record.json loop/last-auto.json loop/retry-state.json loop/render-state.json \
+            loop/window-record.json loop/window-readback.json loop/last-auto.json loop/retry-state.json loop/render-state.json \
             footage stream/episodes stream/pools stream/trends stream/subjects.json; do
             if [ -e "$path" ]; then git add "$path" 2>/dev/null || true; fi
           done
@@ -184,6 +188,7 @@ jobs:
             loop/youtube-upload-limit.json
             loop/upload-queue.json
             loop/window-record.json
+            loop/window-readback.json
           if-no-files-found: warn
           retention-days: 30
 
