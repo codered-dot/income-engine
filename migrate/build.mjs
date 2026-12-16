@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { writeStartSite } from "./lib/start.mjs";
 import { buildToolPages } from "./lib/tool-pages.mjs";
 import { writeInbox } from "./lib/inbox.mjs";
+import { injectHitBeacons } from "./lib/hit-beacon.mjs";
 
 await import("./build-base.mjs");
 
@@ -67,3 +68,6 @@ await buildToolPages();
 
 const inbox = await writeInbox({ root: ROOT, outDir: join(ROOT, "public"), origin: ORIGIN });
 console.log(`inbox page: /inbox/ (${inbox.drafts} drafts)`);
+
+const hits = await injectHitBeacons({ outDir: join(ROOT, "public") });
+console.log(`hit beacons: ${hits.added.length} added${hits.missing.length ? `, missing: ${hits.missing.join(", ")}` : ""}`);
