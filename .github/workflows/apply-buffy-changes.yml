@@ -39,15 +39,13 @@ jobs:
         run: |
           node --test test/episode-window.test.mjs test/playbook.test.mjs test/perf.test.mjs test/platform-meta.test.mjs test/auto-policy.test.mjs test/upload-queue.test.mjs test/episode-select.test.mjs
 
-      - name: commit and push to main
+      - name: commit and push source and tests to main
         run: |
           set -euo pipefail
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add loop/episode-window.mjs loop/playbook.mjs loop/perf.mjs loop/platform-meta.mjs loop/thumbnails.mjs loop/broadcast.mjs loop/auto.mjs .github/workflows/auto.yml .github/workflows/perf.yml test/episode-window.test.mjs test/playbook.test.mjs
-          git rm .github/workflows/apply-buffy-changes.yml
+          git add loop/episode-window.mjs loop/playbook.mjs loop/perf.mjs loop/platform-meta.mjs loop/thumbnails.mjs loop/broadcast.mjs loop/auto.mjs test/episode-window.test.mjs test/playbook.test.mjs
           git diff --cached --quiet && { echo 'no changes'; exit 1; }
           git commit -m "loop: hard one episode per 24h, real perf for five platforms, playbook learning"
-          git pull --rebase --autostash origin main || true
-          git push || { sleep 10; git pull --rebase --autostash origin main || true; git push; }
+          git push origin HEAD:main || { sleep 10; git fetch origin main; git rebase origin/main; git push origin HEAD:main; }
           git log -1 --format='%H %s'
