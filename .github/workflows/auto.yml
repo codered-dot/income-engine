@@ -15,6 +15,11 @@ name: auto publish loop
 # wait in the same queue for the 403 window and are verified by API read-back.
 # A real failure is retried once on the next run; two runs is the cap.
 #
+# HARD RULE: one episode per rolling 24 hours (1 Short + 1 Long per platform =
+# 10 links/day). A second episode is refused before any upload and the refusal
+# is appended to loop/refusal-log.jsonl. The 30-minute (and old 20-minute)
+# schedule is only catch-up/retry for the day's one episode, never more volume.
+#
 # The loop runs every 30 minutes (minutes 11 and 41 UTC), so a due item publishes
 # on time and a missed run is caught up by the next one. Scheduled runs wait a
 # random 0-240 s before doing work (randomised rhythm). The loop itself skips
@@ -105,6 +110,9 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           ODYSEE_AUTH_TOKEN: ${{ secrets.ODYSEE_AUTH_TOKEN }}
+          RUMBLE_COOKIES: ${{ secrets.RUMBLE_COOKIES }}
+          TIKTOK_COOKIES: ${{ secrets.TIKTOK_COOKIES }}
+          ODYSEE_COOKIES: ${{ secrets.ODYSEE_COOKIES }}
         run: node loop/perf.mjs --due
 
       - name: put the result on the run page
@@ -154,7 +162,8 @@ jobs:
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
           git add loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/upload-queue.json loop/reports \
-            loop/shots loop/youtube-upload-limit.json loop/youtube-thumb-refusal.json loop/perf.json 2>/dev/null || true
+            loop/shots loop/youtube-upload-limit.json loop/youtube-thumb-refusal.json loop/perf.json \
+            loop/playbooks loop/published-meta.json loop/refusal-log.jsonl loop/episode-window.json 2>/dev/null || true
           git add footage stream/episodes stream/pools stream/trends stream/subjects.json 2>/dev/null || true
           git add loop/last-auto.json loop/retry-state.json loop/render-state.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "auto: $(date -u +%FT%TZ)"
