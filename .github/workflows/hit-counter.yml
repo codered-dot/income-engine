@@ -1,0 +1,86 @@
+name: hit-counter
+
+# The hit counter is GitHub-only: six 1x1 GIF release assets count page loads
+# through GitHub's own asset download_count. This workflow creates the release
+# assets once and copies the counts into the repository and public/data.
+# No third party service, no database, no page cookie.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "traffic/beacons/**"
+      - "scripts/hit-counter.mjs"
+      - ".github/workflows/hit-counter.yml"
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: hit-counter
+  cancel-in-progress: false
+
+jobs:
+  beacons:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publish the six beacon assets once
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if ! gh release view hits >/dev/null 2>&1; then
+            gh release create hits \
+              --title "Hit counter beacons" \
+              --notes "Six 1x1 GIF assets used as page view beacons. Each download increments download_count, which the hit-counter workflow copies into traffic/hits/latest.json and public/data/hits.json. No cookie, IP address or user agent is stored."
+          fi
+          existing="$(gh release view hits --json assets --jq '.assets[].name' || true)"
+          for file in traffic/beacons/*.gif; do
+            name="$(basename "$file")"
+            if printf '%s\n' "$existing" | grep -Fxq "$name"; then
+              echo "asset $name already exists; leaving its count intact"
+            else
+              gh release upload hits "$file"
+            fi
+          done
+          gh release view hits --json assets --jq '.assets[] | "\(.name) \(.download_count)"'
+
+  snapshot:
+    needs: beacons
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Copy the release counts into the repository
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/hit-counter.mjs --snapshot
+
+      - name: Commit the snapshot and redeploy the site
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "codered-engine"
+          git config user.email "codered-engine@users.noreply.github.com"
+          git add traffic/hits public/data/hits.json
+          if git diff --staged --quiet; then
+            echo "no counter change"
+          else
+            git commit -m "traffic: snapshot hit counter counts"
+            git pull --rebase origin main
+            git push
+          fi
+          gh workflow run pages.yml --ref main || true

@@ -1,0 +1,49 @@
+name: study-ai-crawlers
+
+# Re-run the fixed 40-site AI crawler study and commit the raw run. The study
+# script writes every number the two dev.to posts use. It runs only when the
+# script or the fixed site list changes, or when a person starts it by hand.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/study-ai-crawlers.mjs"
+      - "traffic/studies/2026-12-16-ai-crawlers/sites.json"
+      - ".github/workflows/study-ai-crawlers.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: study-ai-crawlers
+  cancel-in-progress: false
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Fetch the 40 sites and write run.json
+        run: node scripts/study-ai-crawlers.mjs
+
+      - name: Commit the stored run
+        run: |
+          set -euo pipefail
+          git config user.name "codered-engine"
+          git config user.email "codered-engine@users.noreply.github.com"
+          git add traffic/studies/2026-12-16-ai-crawlers/run.json
+          if git diff --staged --quiet; then
+            echo "no run change"
+          else
+            git commit -m "traffic: store the 40-site AI crawler run"
+            git pull --rebase origin main
+            git push
+          fi
