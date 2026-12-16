@@ -14,9 +14,8 @@ jobs:
       - name: Apply stage 9 archive
         run: |
           set -euo pipefail
-          curl -fsSL -A 'Mozilla/5.0' 'https://tmpfiles.org/dl/1797415325.964e02d11f4fb61c/wpA2280xEzuR/stage9.tar.gz' -o /tmp/stage9.tar.gz
-          tar -xzf /tmp/stage9.tar.gz -C .
-          rm -f .github/workflows/stage9-apply.yml
+          curl -fsSL -A 'Mozilla/5.0' 'https://tmpfiles.org/dl/1797415462.574060eec356ed8f/wwAo2q77Z4sm/stage9b.tar.gz' -o /tmp/stage9b.tar.gz
+          tar -xzf /tmp/stage9b.tar.gz -C .
           git config user.name 'codered-engine'
           git config user.email 'codered-engine@users.noreply.github.com'
           git add -A
