@@ -632,6 +632,19 @@ async function main() {
         });
         continue;
       }
+      // A re-render changes the sha256, so the hash cannot be the only guard:
+      // one episode and kind goes to a platform exactly once, whatever the file hash.
+      const itemKey = `${episodeId}-${video.kind}`;
+      const priorItem = (ledger.records || []).find(
+        (row) => row.platform === platform && row.ok !== false && String(row.item || "").trim() === itemKey && (row.id || row.url),
+      );
+      if (priorItem) {
+        rows.push({
+          platform, kind: video.kind, ok: true, skipped: "ALREADY_PUBLISHED", url: priorItem.url || null, id: priorItem.id || null,
+          detail: `ledger already holds ${priorItem.id || priorItem.url} for ${itemKey}; no second upload`,
+        });
+        continue;
+      }
       // Every publish attempt reads the durable queue first.
       const qKey = queueKey(episodeId, platform, video.kind);
       const q = args.dryRun ? uploadQueue.items[qKey] : await getQueueItem(ROOT, qKey);
@@ -846,10 +859,14 @@ async function main() {
           if (problem) throw new Stop("CLAIM_NAME_MISMATCH", `odysee: ${problem}; nothing was written to the ledger`);
         }
         // An id the ledger already holds is NEVER a new link.
-        const returnedId = bare(out.id);
-        const returnedUrl = bare(out.url);
+        // Ids are exact and case sensitive. A URL is only compared whole: a YouTube id
+        // lives in the query string, so stripping the query made every upload look like
+        // the first video the ledger held.
+        const returnedId = String(out.id || "").trim();
+        const returnedUrl = String(out.url || "").trim().replace(/#.*$/, "");
         const priorSame = ledger.records.find((row) => row.platform === platform && row.ok && (
-          (returnedId && bare(row.id) === returnedId) || (returnedUrl && bare(row.url) === returnedUrl)
+          (returnedId && String(row.id || "").trim() === returnedId) ||
+          (returnedUrl && String(row.url || "").trim().replace(/#.*$/, "") === returnedUrl)
         ));
         if (priorSame) {
           await finishQueueItem(ROOT, qKey, {
