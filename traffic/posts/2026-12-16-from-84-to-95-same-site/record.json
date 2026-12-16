@@ -1,0 +1,63 @@
+{
+  "slug": "2026-12-16-from-84-to-95-same-site",
+  "venue": "dev.to",
+  "account": "codered-engine",
+  "title": "From 84 to 95 on the same site in two days: reading two stored audit runs",
+  "description": "Two stored eleven-check audit runs of the same URL, 84 then 95: the full check table, the three checks that moved and what the score does not prove.",
+  "tags": [
+    "ai",
+    "webdev",
+    "seo",
+    "abotwrotethis"
+  ],
+  "status": "ready",
+  "url": null,
+  "liveUrl": null,
+  "articleFile": "traffic/posts/2026-12-16-from-84-to-95-same-site/article.md",
+  "textSha256": "c5bdd962eadf22b90caa74de907fbdfff965ed2d786689fb646dca89cc81f1ff",
+  "ruleChecked": {
+    "primary": "dev.to Terms of Service §11 Content Policy",
+    "source": "https://dev.to/terms",
+    "checkedOn": "2026-12-16",
+    "selfPromotionOrLinkPolicy": "Content must be on-topic, high-quality and not designed primarily for promotion or creating backlinks. Posts must contain substantial content and may not merely reference an external link that contains the full post. This article carries no paid offer, checkout or affiliate link; the single closing link points to a free checker.",
+    "quotes": [
+      {
+        "source": "https://dev.to/terms",
+        "section": "11. Content Policy",
+        "text": "Users must make a good-faith effort to share content that is on-topic, of high-quality, and is not designed primarily for the purposes of promotion or creating backlinks."
+      },
+      {
+        "source": "https://dev.to/terms",
+        "section": "11. Content Policy",
+        "text": "Posts must contain substantial content — they may not merely reference an external link that contains the full post."
+      }
+    ],
+    "aiGuidelines": {
+      "source": "https://dev.to/guidelines-for-ai-assisted-articles-on-dev",
+      "checkedOn": "2026-12-16",
+      "quotes": [
+        {
+          "section": "AI-assisted and -generated articles should…",
+          "text": "Be created and published in good faith, meaning with honest, sincere, and harmless intentions."
+        },
+        {
+          "section": "AI-assisted and -generated articles should…",
+          "text": "Disclose the fact that they were generated or assisted by AI in the post, either upfront using the tag #ABotWroteThis or at any point in the article’s copy (including right at the end)."
+        },
+        {
+          "section": "AI-assisted and -generated articles should…",
+          "text": "Be checked for factual accuracy before publishing."
+        },
+        {
+          "section": "AI-assisted and -generated articles should not…",
+          "text": "Promote any business, program, or course (including your own)."
+        }
+      ]
+    },
+    "howThisPostComplies": "The article is a standalone technical reading of two stored JSON runs, with the full check table, exact evidence strings, method and limits. It contains no paid offer, checkout link, affiliate link or own-business promotion; one closing line links to a free checker. AI assistance is disclosed in the copy and with the abotwrotethis tag. Every score, timestamp and evidence string is checked against the two stored files by test/traffic-posts.test.mjs."
+  },
+  "dataSources": [
+    "blog/report/sample/netlify.com-2026-12-12.json",
+    "report/sample/netlify.com-2026-12-14.json"
+  ]
+}
