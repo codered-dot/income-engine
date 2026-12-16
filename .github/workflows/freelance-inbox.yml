@@ -3,7 +3,8 @@ name: freelance-inbox
 # Stage 4 autopilot. Runs the free live ingest on a jittered schedule, rebuilds
 # data/proposals/today.json, keeps the previous file in data/proposals/archive,
 # commits today.json plus the JSONL ledger, then asks the existing pages
-# workflow to publish /inbox/. No paid APIs, no new accounts and no new secrets.
+# workflow to publish /inbox/. No paid APIs and no new accounts. The optional
+# FREELANCERMAP_COOKIE secret carries the owner's own freelancermap session.
 #
 # Cron is every 4 hours; the 0-35 minute random wait makes the start time
 # unpredictable and still keeps every gap below 6 hours.
@@ -64,6 +65,7 @@ jobs:
       - name: Live ingest, score and draft (autopilot)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FREELANCERMAP_COOKIE: ${{ secrets.FREELANCERMAP_COOKIE }}
         run: node freelance/agent/run-live.mjs --autopilot
 
       - name: Commit inbox JSON, archive and ledger
