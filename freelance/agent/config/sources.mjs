@@ -8,7 +8,7 @@ export const LIVE_SOURCES = {
     adapter: 'freelancer_rss',
     homepage: 'https://www.freelancer.com/',
     attribution: 'Project from Freelancer.com public RSS. Source: Freelancer.com.',
-    termsNote: 'Official public project RSS feeds (rss.xml and per-skill job_*.xml). No login, no page scraping, no bid automation. Human sends every draft on Freelancer.com.',
+    termsNote: 'Official public project RSS feeds (rss.xml and per-skill job_*.xml). No login, no page scraping. Freelancer bid-form automation needs express written permission, so the rail sends only where a legal logged-in send path exists and never bids without a session.',
     // Stage 6: more public categories to widen supply. One request per feed per pass.
     requestBudget: { perRun: 44, perDay: 132, cacheTtlMinutes: 30 },
     maxAgeDays: 30,
@@ -67,16 +67,18 @@ export const LIVE_SOURCES = {
     adapter: 'freelancermap',
     homepage: 'https://www.freelancermap.de/',
     attribution: 'Project from freelancermap.de project search. Source: freelancermap.de.',
-    termsNote: 'Logged-in freelancermap.de project search used with the account owner\'s own session from the FREELANCERMAP_COOKIE secret, falling back to the public search page when no session is set. German projects are in scope and German proposals are allowed; a person reviews and sends each proposal on freelancermap.de. No proposal API and no automated application.',
+    termsNote: 'Logged-in freelancermap.de project search and application form used with the account owner\'s own session from the FREELANCERMAP_COOKIE secret, falling back to the public search page when no session is set. German projects are in scope and German proposals are allowed; Stage 9 sends a reviewed single application through the logged-in form, respecting the account\'s 10 applications/month and the rail\'s 1/day, 3/week limits. No mass messages and no spam.',
     requestBudget: { perRun: 20, perDay: 60, cacheTtlMinutes: 30 },
     maxAgeDays: 30,
     draftCap: { daily: 2, weekly: 6 },
     authEnv: 'FREELANCERMAP_COOKIE',
-    detailLimit: 8,
+    detailLimit: 10,
     // Stage 8: logged-in project search beyond the top-21 IT feed. Active
-    // project listings stay open until their own expiry date.
+    // project listings stay open until their own expiry date. Stage 9 adds
+    // two high-fit German queries to lift honest eligible supply within the
+    // same 20-request per-run budget.
     activeUntilExpiry: true,
-    queries: ['Webseite', 'SEO', 'GEO', 'Google Sheets', 'Apps Script', 'Content', 'Automatisierung', 'Landingpage'],
+    queries: ['Webseite', 'SEO', 'GEO', 'Google Sheets', 'Apps Script', 'Content', 'Automatisierung', 'Landingpage', 'Technische Redaktion', 'Copywriting'],
     url: 'https://www.freelancermap.de/projekte'
   },
   hn_who_is_hiring: {
@@ -189,7 +191,7 @@ export const LIVE_SOURCES = {
     adapter: 'peopleperhour',
     homepage: 'https://www.peopleperhour.com/freelance-jobs',
     attribution: 'Project from PeoplePerHour public job feed. Source: PeoplePerHour.',
-    termsNote: 'Public PeoplePerHour jobs RSS read through the free Jina Reader text fetch because direct feed requests get a WAF challenge. No login and no proposal API. Detail pages of the top candidates only are read to confirm the budget. Human sends every proposal on PeoplePerHour.',
+    termsNote: 'Public PeoplePerHour jobs RSS read through the free Jina Reader text fetch because direct feed requests get a WAF challenge. No login and no proposal API. Detail pages of the top candidates only are read to confirm the budget. Manual submission in the logged-in form only; no logged-in session is present in this run.',
     requestBudget: { perRun: 9, perDay: 27, cacheTtlMinutes: 30 },
     maxAgeDays: 30,
     draftCap: { daily: 1, weekly: 4 },
@@ -204,7 +206,7 @@ export const LIVE_SOURCES = {
     adapter: 'twine',
     homepage: 'https://www.twine.net/jobs',
     attribution: 'Project from Twine public jobs listing. Source: Twine.',
-    termsNote: 'Public Twine jobs listing pages read without login (six pages per pass). No Twine proposal API for this feed; a person reviews and submits every proposal on Twine. No messaging or bidding automation.',
+    termsNote: 'Public Twine jobs listing pages read without login (six pages per pass). No Twine proposal API for this feed; manual submission in the logged-in form only. No messaging or bidding automation.',
     requestBudget: { perRun: 6, perDay: 18, cacheTtlMinutes: 30 },
     maxAgeDays: 30,
     draftCap: { daily: 2, weekly: 6 },
@@ -248,16 +250,17 @@ export const SOURCE_DEAD_AFTER_HOURS = 24;
 export const SOURCE_DROP_AFTER_EMPTY_RUNS = 2;
 
 export function livePlatformEntry(source) {
+  const railSend = source.id === 'freelancermap';
   return {
     name: source.name,
     verdict: 'open',
-    manualOnly: true,
+    manualOnly: !railSend,
     sourceType: 'public_job_feed',
     draftChannel: `${source.id}_public_apply_draft`,
-    liveChannel: null,
-    requiresHumanConfirmation: true,
+    liveChannel: railSend ? 'freelancermap_logged_in_application_form' : null,
+    requiresHumanConfirmation: !railSend,
     approvalRequired: false,
     caps: { daily: source.draftCap.daily, weekly: source.draftCap.weekly },
-    notes: `${source.termsNote} Pipeline drafts only; a person sends from the job link.`
+    notes: `${source.termsNote} ${railSend ? 'Reviewed single applications go through the legal logged-in form with daily/weekly/monthly caps.' : 'No permitted automated send path and no logged-in session in this run; the rail records the failure and never impersonates a human.'}`
   };
 }

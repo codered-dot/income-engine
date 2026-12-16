@@ -1,7 +1,6 @@
 // Static /inbox/ page: reads the committed data/proposals/today.json and shows
-// each draft with a copy button and a send-ready pack. No server, no login.
-// Stage 6 adds the per-source yield table, dead/dropped notes and copy-pack.
-// Stage 7 adds conversion status chips and sent/replied/won/revenue stats.
+// each draft with its send status and a send-ready pack. Stage 9 shows the
+// autonomous rail: platform-confirmed sends are locked and never resent.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -59,7 +58,7 @@ function outcomeStats(records) {
 }
 
 function sendPackText(draft) {
-  if (draft.sendPack) return draft.sendPack;
+  if (draft.sendPack) return draft.sendPack.replace(/Never sent automatically\.[^\n]*/, "The autonomous rail sends only through a legal logged-in path after fit, quality, dedupe and cap checks. Sent proposals are locked and never resent.");
   const platform = draft.sourceName || draft.source || "Public job source";
   const language = draft.language === "de" ? "German" : "English";
   return [
@@ -73,7 +72,7 @@ function sendPackText(draft) {
     "--- PROPOSAL (copy everything below this line) ---",
     draft.proposal || "",
     "--- END PROPOSAL ---",
-    "Never sent automatically. Paste the proposal on the job page and send it yourself."
+    "The autonomous rail sends only through a legal logged-in path after fit, quality, dedupe and cap checks. Sent proposals are locked and never resent."
   ].join("\n");
 }
 
@@ -87,11 +86,21 @@ function draftCard(draft, escaped = true, status = "new") {
   const language = draft.language === "de" ? "German (DE)" : "English (EN)";
   const pack = e(sendPackText(draft));
   const chip = DRAFT_STATUSES.includes(status) ? status : "new";
-  const stateText = chip === "new" ? "Not sent. Copy it and send it yourself." : `${chip[0].toUpperCase() + chip.slice(1)} — marked with the CLI.`;
+  const refused = draft.sendDisposition === "refused_before_send" && draft.sendReview && draft.sendReview.ok === false;
+  const stateText = refused
+    ? `Refused before send (${draft.sendReview.code}): ${draft.sendReview.reason}`
+    : chip === "new"
+      ? "Not sent yet. The rail sends it only after fit, quality, dedupe, cap and session checks."
+      : chip === "sent"
+        ? "Sent and confirmed by the platform. Locked: never edit or resend."
+        : `${chip[0].toUpperCase() + chip.slice(1)} — marked with the CLI.`;
+  const badgeText = refused
+    ? "REFUSED — NOT SENT"
+    : chip === "new" ? "READY — AUTONOMOUS SEND" : chip === "sent" ? "SENT — PLATFORM CONFIRMED" : `${chip.toUpperCase()} — CLIENT OUTCOME`;
   const tierText = draft.tierName || (draft.tier ? draft.tier : "—");
   return `<article class="card" id="${id}" data-status="${e(chip)}">
   <div class="card-top">
-    <span class="badge">DRAFT — you send it</span>
+    <span class="badge">${e(badgeText)}</span>
     <span class="status-chip status-${e(chip)}" data-status-chip="${e(chip)}">${e(chip)}</span>
     <span class="meta">#${e(draft.rank ?? "")} · score ${e(draft.score ?? "—")} · ${e(draft.serviceName || draft.serviceId || "service")} · ${e(language)}</span>
   </div>
@@ -187,6 +196,7 @@ function deriveDigest(data) {
     sent: stats.sent, replied: stats.replied, won: stats.won, lost: stats.lost,
     winRate: stats.winRate, winRatePercent: stats.winRatePercent,
     revenueWonEur: stats.revenueWonEur, pipelineValueEur: stats.pipelineValueEur,
+    sendFunnel: data?.sendFunnel || data?.digest?.sendFunnel || null,
     draftStatuses: statuses
   };
 }
@@ -296,6 +306,7 @@ function digestSectionHtml(digest) {
     <div><dt>Win rate</dt><dd>${escapeHtml(digest.winRatePercent ?? 0)}%</dd></div>
     <div><dt>Revenue won (EUR)</dt><dd>${escapeHtml(eurValueText({ amountEur: digest.revenueWonEur ?? 0 }))}</dd></div>
   </dl>
+  ${digest.sendFunnel ? `<p class="reason"><span class="label">Send funnel:</span> ${escapeHtml(digest.sendFunnel.draftsReady ?? 0)} drafts ready · ${escapeHtml(digest.sendFunnel.alreadySentInToday ?? 0)} already sent in today.json · ${escapeHtml(digest.sendFunnel.awaitingSendRail ?? 0)} awaiting rail · target ${escapeHtml(digest.sendFunnel.targetPerRun ?? 5)} sends/run · ${escapeHtml(digest.sendFunnel.confirmedSentRecords ?? 0)} platform-confirmed send records.</p>` : ""}
   ${bestHtml}
   <p class="reason">${escapeHtml(digest.bestDraftReason)}</p>
   ${sourceYieldHtml(digest)}
@@ -322,8 +333,8 @@ export function renderInboxHtml(data, { origin = "https://codered-dot.github.io/
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Proposal drafts — you send it</title>
-<meta name="description" content="Private proposal inbox. Every item is a draft; a person sends it.">
+<title>Proposal inbox — autonomous send rail</title>
+<meta name="description" content="Private proposal inbox. Only platform-confirmed sends are marked sent; sent proposals are locked.">
 <style>
   :root { color-scheme: light; --ink:#17211c; --muted:#56645c; --line:#d8e2db; --bg:#f5f7f4; --card:#ffffff; --accent:#1f6f54; --warn:#7a3e00; --warn-bg:#fff4df; }
   * { box-sizing: border-box; }
@@ -412,13 +423,13 @@ export function renderInboxHtml(data, { origin = "https://codered-dot.github.io/
   <div class="wrap">
     <h1>Proposal inbox</h1>
     <p>Static page. No server, no login. It reads <code>data/proposals/today.json</code>.</p>
-    <div class="state">DRAFT — YOU SEND IT. Nothing on this page is sent automatically.</div>
+    <div class="state">AUTONOMOUS SEND RAIL. Only platform-confirmed sends are marked sent. No message goes twice.</div>
   </div>
 </header>
 <main>
 ${digestHtml}
   <div class="summary">
-    <p><strong>${drafts.length === 1 ? "1 draft ready" : `${drafts.length} drafts ready`}.</strong> Open the job link, copy the send-ready pack or proposal, paste the proposal on the job page, check it once, then send it yourself.</p>
+    <p><strong>${drafts.length === 1 ? "1 draft in the rail" : `${drafts.length} drafts in the rail`}.</strong> The rail sends each draft only through a legal logged-in path, after fit, quality, dedupe, cap and session checks. A sent proposal is locked and is never edited or resent; client replies are answered the same day.</p>
     <p>Generated: ${escapeHtml(generated)}${rhythm ? ` · ${escapeHtml(rhythm)}` : ""}</p>
     <p>${escapeHtml(summaryText(data))}</p>
   </div>
@@ -428,7 +439,7 @@ ${cards}
 </main>
 <footer>
   <div class="wrap">
-    <p>This page has no send button. A proposal reaches a person only when you send it from the job link. Machine-readable files: <a href="../data/proposals/today.json">data/proposals/today.json</a> and <a href="../data/proposals/refusals.json">data/proposals/refusals.json</a>.</p>
+    <p>This page has no send button. The autonomous rail sends only from a legal logged-in session and records every confirmed send under <code>freelance/sent/</code>. Machine-readable files: <a href="../data/proposals/today.json">data/proposals/today.json</a> and <a href="../data/proposals/refusals.json">data/proposals/refusals.json</a>.</p>
   </div>
 </footer>
 <script id="proposals-data" type="application/json">${embedded}</script>
@@ -474,7 +485,7 @@ ${cards}
     return stats;
   }
   function sendPackText(d) {
-    if (d.sendPack) return d.sendPack;
+    if (d.sendPack) return d.sendPack.replace(/Never sent automatically\.[^\n]*/, 'The autonomous rail sends only through a legal logged-in path after fit, quality, dedupe and cap checks. Sent proposals are locked and never resent.');
     var platform = d.sourceName || d.source || 'Public job source';
     var language = d.language === 'de' ? 'German' : 'English';
     return [
@@ -488,7 +499,7 @@ ${cards}
       '--- PROPOSAL (copy everything below this line) ---',
       d.proposal || '',
       '--- END PROPOSAL ---',
-      'Never sent automatically. Paste the proposal on the job page and send it yourself.'
+      'The autonomous rail sends only through a legal logged-in path after fit, quality, dedupe and cap checks. Sent proposals are locked and never resent.'
     ].join('\\n');
   }
   function card(d, i, markedMap) {
@@ -497,9 +508,11 @@ ${cards}
     var url = E(d.url || '');
     var language = d.language === 'de' ? 'German (DE)' : 'English (EN)';
     var st = statusFor(d, markedMap || {});
-    var state = st === 'new' ? 'Not sent. Copy it and send it yourself.' : st.charAt(0).toUpperCase() + st.slice(1) + ' — marked with the CLI.';
+    var refused = d.sendDisposition === 'refused_before_send' && d.sendReview && d.sendReview.ok === false;
+    var state = refused ? 'Refused before send (' + d.sendReview.code + '): ' + d.sendReview.reason : st === 'new' ? 'Not sent yet. The rail sends it only after fit, quality, dedupe, cap and session checks.' : st === 'sent' ? 'Sent and confirmed by the platform. Locked: never edit or resend.' : st.charAt(0).toUpperCase() + st.slice(1) + ' — marked with the CLI.';
+    var badgeText = refused ? 'REFUSED — NOT SENT' : st === 'new' ? 'READY — AUTONOMOUS SEND' : st === 'sent' ? 'SENT — PLATFORM CONFIRMED' : st.toUpperCase() + ' — CLIENT OUTCOME';
     var tier = d.tierName || (d.tier ? d.tier : '—');
-    return '<article class="card" id="' + id + '" data-status="' + E(st) + '"><div class="card-top"><span class="badge">DRAFT — you send it</span><span class="status-chip status-' + E(st) + '" data-status-chip="' + E(st) + '">' + E(st) + '</span><span class="meta">#' + E(rank) + ' · score ' + E(d.score == null ? '—' : d.score) + ' · ' + E(d.serviceName || d.serviceId || 'service') + ' · ' + E(language) + '</span></div>' +
+    return '<article class="card" id="' + id + '" data-status="' + E(st) + '"><div class="card-top"><span class="badge">' + E(badgeText) + '</span><span class="status-chip status-' + E(st) + '" data-status-chip="' + E(st) + '">' + E(st) + '</span><span class="meta">#' + E(rank) + ' · score ' + E(d.score == null ? '—' : d.score) + ' · ' + E(d.serviceName || d.serviceId || 'service') + ' · ' + E(language) + '</span></div>' +
       '<h2><a href=\'' + url + '\' target="_blank" rel="noopener noreferrer">' + E(d.title || 'Untitled job') + '</a></h2>' +
       '<p class="source">Source: ' + E(d.sourceName || d.source || 'Public source') + (d.company ? ' · ' + E(d.company) : '') + '</p>' +
       '<dl class="facts"><div><dt>Our price</dt><dd>' + E(money(d)) + '</dd></div><div><dt>EUR value</dt><dd>' + E(eurValue(d)) + '</dd></div><div><dt>Tier</dt><dd>' + E(tier) + '</dd></div><div><dt>Delivery</dt><dd>' + E(d.delivery || '—') + '</dd></div><div><dt>Language</dt><dd>' + E(language) + '</dd></div><div><dt>Status</dt><dd>' + E(state) + '</dd></div></dl>' +
@@ -654,8 +667,8 @@ ${cards}
         var status = btn.parentElement ? btn.parentElement.querySelector('.copy-status') : null;
         copyText(text).then(function () {
           if (status) status.textContent = pack
-            ? 'Copied send-ready pack. Paste it on the job page and send it yourself.'
-            : 'Copied. Paste it on the job page and send it yourself.';
+            ? 'Copied send-ready pack for review.'
+            : 'Copied proposal for review.';
         }).catch(function () {
           if (status) status.textContent = 'Copy failed. Select the text above and copy it.';
         });

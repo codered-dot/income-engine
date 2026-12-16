@@ -1,0 +1,81 @@
+{
+  "schema": "income-engine/sent-proposal-v1",
+  "status": "confirmed",
+  "platform": "freelancermap",
+  "platformName": "freelancermap.de",
+  "channel": "freelancermap_logged_in_application_form",
+  "listingUrl": "https://www.freelancermap.de/projekt/seo-und-geo-content-freelancer-fuer-b2b-industrie-metall-kunststoff-maschinenbau-im-dach-raum",
+  "draftId": "D05",
+  "jobId": "job_50088380ce2c",
+  "title": "SEO und GEO Content Freelancer für B2B Industrie (Metall, Kunststoff, Maschinenbau) im DACH Raum",
+  "price": "€299 EUR",
+  "amountEur": 299,
+  "currency": "EUR",
+  "language": "de",
+  "tier": "middle",
+  "serviceId": "landing_page_copy",
+  "sentAt": "2026-12-16T09:38:53.000Z",
+  "sentAtPlatform": "2026-12-16T10:38:53+01:00",
+  "timezone": "CET (+01:00)",
+  "exactTextFile": "freelance/sent/2026-12-16-D05.txt",
+  "exactTextSha256": "48a6c32f04655fd8f572edb5f5d94a33124a1602993efab8902ec3349611f33b",
+  "exactTextBytes": 1570,
+  "exactTextChars": 1549,
+  "exactText": "Sie schrieben: \"Über uns Wir sind eine B2B Agentur und unterstützen mittelständische Industrieunternehmen aus Metallbearbeitung, Kunststofffertigung und Maschinenbau\". Ich schreibe für Ihre B2B-Kunden einen technisch fundierten SEO-/GEO-Text für eine Leistungs- oder Branchenseite: klare Überschriften, relevante Suchbegriffe, konkrete Angaben zu Fertigungsverfahren, Maschinen, Materialien und Zertifizierungen statt austauschbarer Texte sowie eine kurze FAQ für klassische Suchmaschinen und KI-gestützte Suche. Sie erhalten den Text als Markdown mit Meta Title, Meta Description und einer kurzen Einpflege-Anleitung für OnePage.io. Ich erfinde keine technischen Daten oder Referenzen; fehlende Angaben frage ich vor dem Schreiben ab.\n\nMeine zweisprachigen Website-Texte und der öffentliche GEO-Audit-Bericht (91,4/100) sind hier prüfbar: https://codered-dot.github.io/income-engine/ und https://pomf2.lain.la/f/rl8fr74l.pdf\n\nFestpreis: €299 EUR, Lieferzeit: 4 Werktage nach Freigabe des Briefings, eine Korrekturrunde inbegriffen.\n\nDieses Paket ergänzt eine zweite Leistungs- oder Branchenseite in derselben Sprache.\n\nKönnen Sie mir das Kundenbriefing und die vorhandenen Maschinen- und Zertifizierungsdaten für eine erste Leistungsseite senden?\n\nDie nächste Stufe ist das Große Paket: Es liefert die Texte in einer zweiten Sprache und 30 Tage kleine Textkorrekturen.\n\nWenn Sie direkt mit einem bezahlten Schritt starten möchten, buchen Sie hier das kleine GEO-Audit (149 €, Lieferung in 24 Stunden): https://buy.stripe.com/7sY5kGdaigUM4iBcGc4ko1l",
+  "platformResponse": {
+    "method": "POST",
+    "url": "https://www.freelancermap.de/api/projects/apply",
+    "httpStatus": 201,
+    "statusLine": "HTTP/2 201",
+    "responseBody": "null",
+    "responseHeaders": {
+      "date": "Wed, 16 Dec 2026 09:38:53 GMT",
+      "content-type": "application/json; charset=utf-8",
+      "link": "<https://www.freelancermap.de/api/docs.jsonld>; rel=\"http://www.w3.org/ns/hydra/core#apiDocumentation\"",
+      "cache-control": "no-store, no-cache, must-revalidate, max-age=0, must-revalidate, private"
+    },
+    "confirmation": {
+      "projectPageHttpStatus": 200,
+      "projectPageUrl": "https://www.freelancermap.de/projekt/seo-und-geo-content-freelancer-fuer-b2b-industrie-metall-kunststoff-maschinenbau-im-dach-raum",
+      "hasApplied": true,
+      "dateApplied": "2026-12-16T10:38:53+01:00",
+      "profilesThatApplied": [
+        {
+          "profile": "/api/profiles/380560",
+          "applicationDate": "2026-12-16T10:38:53+01:00"
+        }
+      ],
+      "remainingApplications": 9,
+      "countMonthApplications": 1,
+      "maxApplications": 10,
+      "inboxConversationId": 5360020,
+      "inboxIoType": "sent_application",
+      "inboxConversationType": "application",
+      "inboxStatus": "waiting_for_answer",
+      "inboxMessageMatchesExactText": true
+    }
+  },
+  "beforeSendCheck": {
+    "projectPageHttpStatus": 200,
+    "hasApplied": false,
+    "dateApplied": null,
+    "remainingApplications": 10,
+    "countMonthApplications": 0,
+    "maxApplications": 10,
+    "applicationsPaused": false,
+    "profileId": 380560,
+    "profileActive": true
+  },
+  "humanReview": {
+    "passed": true,
+    "method": "Full ProjectShow description read; exact existing German draft used; quote names their words; answers their question; fixed price EUR 299 within middle tier; one clear next step; one question; payment link present in the existing draft.",
+    "draftChangedAfterSend": false
+  },
+  "platformRules": {
+    "agbUrl": "https://www.freelancermap.de/allgemeine-geschaeftsbedingungen.html",
+    "checkedAt": "2026-12-16T09:36:00.000Z",
+    "notes": "AGB §4 requires proper use, no abuse, no spam/mass messages; application is a single personalised project application. Logged-in page showed 10 of 10 monthly applications remaining before send, 9 of 10 after. One application sent; daily self-cap 1, weekly 3, monthly 10 respected."
+  },
+  "operator": "Buffy autonomous freelance send rail (Stage 9)",
+  "notes": "D05 was sent first in this run. The platform confirmed the application in the project page and in the sent inbox (conversation 5360020). Exact text is locked; do not edit or resend."
+}

@@ -7,13 +7,16 @@ export function evaluateDraftGate(platform) {
   if (cfg.caps.daily === 0 || cfg.caps.weekly === 0) {
     return { allowedDraft: false, liveSendAllowed: false, reason: 'platform_skipped_no_free_proposals', platform };
   }
-  const reason = cfg.sourceType === 'public_job_feed'
-    ? 'public_feed_draft_only_human_applies'
-    : cfg.manualOnly ? 'manual_only_draft_for_logged_in_session' : 'official_channel_draft_requires_human_confirmation';
+  const railSend = platform === 'freelancermap' && cfg.liveChannel === 'freelancermap_logged_in_application_form';
+  const reason = railSend
+    ? 'legal_logged_in_send_rail'
+    : cfg.sourceType === 'public_job_feed'
+      ? 'public_feed_draft_only_human_applies'
+      : cfg.manualOnly ? 'manual_only_draft_for_logged_in_session' : 'official_channel_draft_requires_human_confirmation';
   return {
     allowedDraft: true,
-    liveSendAllowed: false,
-    requiresHuman: true,
+    liveSendAllowed: railSend,
+    requiresHuman: !railSend,
     draftChannel: cfg.draftChannel,
     liveChannel: cfg.liveChannel || null,
     verdict: cfg.verdict,
@@ -27,6 +30,11 @@ export function assertSendAllowed({ platform, channel, approvals = {} }) {
   const cfg = PLATFORMS[platform];
   if (!cfg) return { allowed: false, reason: 'platform_not_supported' };
   if (platform === 'fiverr') return { allowed: false, reason: 'fiverr_has_no_seller_proposal_api; custom offer is manual' };
+
+  if (platform === 'freelancermap') {
+    if (channel !== 'freelancermap_logged_in_application_form') return { allowed: false, reason: 'unapproved_channel' };
+    return { allowed: true, reason: 'legal_logged_in_application_form' };
+  }
 
   if (platform === 'contra') {
     if (channel !== 'contra_mcp_confirmed') return { allowed: false, reason: 'unapproved_channel' };

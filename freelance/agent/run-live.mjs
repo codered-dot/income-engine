@@ -29,6 +29,7 @@ import { outcomeSummary } from './lib/outcomes.mjs';
 import { buildDigest } from './lib/digest.mjs';
 import { sortDraftCandidates } from './lib/draft-policy.mjs';
 import { classifyRefusal, emptyCodeCounts, buildRefusalBreakdown } from './lib/refusals.mjs';
+import { loadSentRecords, findSentRecord, sendPolicyFor, SEND_TARGET_DAILY } from './lib/send.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '../..');
@@ -107,7 +108,7 @@ function sendPackFor(draft) {
     '--- PROPOSAL (copy everything below this line) ---',
     draft.proposal || '',
     '--- END PROPOSAL ---',
-    'Never sent automatically. Paste the proposal on the job page and send it yourself.'
+    'The autonomous rail sends only through a legal logged-in path after fit, quality, dedupe and cap checks. Sent proposals are locked and never resent.'
   ].join('\n');
 }
 
@@ -150,7 +151,12 @@ try {
 // Stage 8: carry only drafts that still pass today's source/policy rules. A
 // draft from a dropped source (arbeitnow) or an older draft without the
 // payment-line ending is not carried forward; it gets re-evaluated or logged.
+const confirmedSentRecords = loadSentRecords(path.join(repoRoot, 'freelance', 'sent'));
 function normalizeTodayDraft(draft) {
+  // A proposal already sent and confirmed by the platform is locked: never edit,
+  // rewrite or remove it on a later pass. The send record under freelance/sent/
+  // is the authority.
+  if (draft && findSentRecord(draft, confirmedSentRecords)) return draft;
   if (!draft || !draft.jobId || !LIVE_SOURCE_IDS.includes(draft.source)) return null;
   if (!SERVICES[draft.serviceId]) return null;
   const expectedPayment = draft.language === 'de' ? PAYMENT_LINE_DE : PAYMENT_LINE_EN;
@@ -237,6 +243,7 @@ for (const sourceId of LIVE_SOURCE_IDS) {
   if (collected.errors.length) st.errors.push(...collected.errors);
 
   const gate = evaluateDraftGate(sourceId);
+  const sendPolicy = sendPolicyFor(sourceId);
   let usableCandidates = 0;
 
   for (const job of collected.jobs) {
@@ -508,7 +515,8 @@ for (const cand of ordered) {
     price: price.formatted, amountLocal: price.amountLocal, amountEur: price.amountEur, amountUsd: price.amountUsd,
     currency: price.currency, tier: price.tier, tierName: price.tierName, nextTierName: price.nextTierName,
     channel: gate.draftChannel,
-    gate: { allowedDraft: true, liveSendAllowed: false, requiresHuman: true, reason: gate.reason },
+    gate: { allowedDraft: true, liveSendAllowed: gate.liveSendAllowed, requiresHuman: gate.requiresHuman, reason: gate.reason },
+    sendChannel: gate.liveSendAllowed ? sendPolicy.channel : null,
     wordCount: check.wordCount, language, proposal
   }, nowIso);
   if (recorded.duplicate) continue;
@@ -530,9 +538,11 @@ for (const cand of ordered) {
     language,
     proposal, quote: job.quote,
     attribution: source.attribution, termsNote: source.termsNote,
-    channel: gate.draftChannel, state: 'draft_you_send',
-    stateLabel: 'DRAFT — you send it',
-    gateReason: gate.reason, liveSendAllowed: false, requiresHuman: true
+    channel: gate.draftChannel,
+    state: gate.liveSendAllowed ? 'ready_for_autonomous_send' : 'manual_send_required',
+    stateLabel: gate.liveSendAllowed ? 'READY — send rail' : 'MANUAL — platform/session blocker',
+    gateReason: gate.reason, liveSendAllowed: gate.liveSendAllowed, requiresHuman: gate.requiresHuman,
+    sendChannel: gate.liveSendAllowed ? sendPolicy.channel : null
   });
   st.drafts += 1;
 }
@@ -625,14 +635,28 @@ const digest = buildDigest({
   generatedAt: nowIso, totals, drafts, outcomeMarks, refusalBreakdown,
   sourceRows, unavailableSources: UNAVAILABLE_SOURCES, refusedSources: REFUSED_SOURCES
 });
+const sentDraftCount = drafts.filter((draft) => findSentRecord(draft, confirmedSentRecords)).length;
+const sendFunnel = {
+  targetPerRun: SEND_TARGET_DAILY,
+  draftsReady: drafts.length,
+  alreadySentInToday: sentDraftCount,
+  awaitingSendRail: drafts.length - sentDraftCount,
+  confirmedSentRecords: confirmedSentRecords.length,
+  confirmedByPlatform: Object.fromEntries(Object.entries(confirmedSentRecords.reduce((acc, rec) => {
+    acc[rec.platform] = (acc[rec.platform] || 0) + 1;
+    return acc;
+  }, {})).sort((a, b) => a[0].localeCompare(b[0]))),
+  sendablePlatforms: [...new Set(drafts.map((draft) => draft.source).filter((id) => sendPolicyFor(id).autoSendSupported))]
+};
 
 const today = {
   schema: 'income-engine/proposals-v1',
   generatedAt: nowIso,
-  state: 'draft_you_send',
-  headline: 'Draft only. You send it.',
-  note: 'No proposal was sent. Open the job link, review the draft, and send it yourself.',
+  state: 'autonomous_send_rail',
+  headline: 'Autonomous send rail. Platform-confirmed sends only.',
+  note: 'The rail sends a draft only through a legal logged-in path, after fit, quality, dedupe and cap checks. A draft is marked sent only when the platform confirms it. Sent proposals are locked: never edit or resend; corrections go in the next message.',
   rhythm: rhythmInfo,
+  sendFunnel,
   digest,
   totals,
   outcomes,
@@ -648,7 +672,8 @@ const today = {
 const summary = {
   schema: 'income-engine/live-run-v1',
   generatedAt: nowIso,
-  state: 'draft_you_send',
+  state: 'autonomous_send_rail',
+  sendFunnel,
   rhythm: rhythmInfo,
   digest,
   totals,
@@ -678,7 +703,7 @@ const summary = {
     title: d.title, company: d.company, url: d.url, score: d.score, serviceId: d.serviceId,
     price: d.price, amountEur: d.amountEur, currency: d.currency, tier: d.tier, tierName: d.tierName,
     delivery: d.delivery, wordCount: d.wordCount, language: d.language,
-    state: d.state, liveSendAllowed: false
+    state: d.state, liveSendAllowed: d.liveSendAllowed, requiresHuman: d.requiresHuman
   }))
 };
 

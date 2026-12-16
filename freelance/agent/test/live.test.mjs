@@ -11,6 +11,8 @@ import { evaluateDraftGate, assertSendAllowed } from '../lib/compliance.mjs';
 import { parseBudget, stripHtml, isoDate, freshnessRefusal } from '../lib/live-ingest.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(here, '../../..');
+const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(repoRoot, rel), 'utf8'));
 const tempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'income-engine-live-'));
 
 test('every live source has a request budget, cache TTL, attribution and draft cap', () => {
@@ -27,7 +29,8 @@ test('every live source has a request budget, cache TTL, attribution and draft c
     const platform = PLATFORMS[id];
     assert.ok(platform, `${id} in PLATFORMS`);
     assert.equal(platform.sourceType, 'public_job_feed');
-    assert.equal(platform.manualOnly, true);
+    assert.equal(platform.manualOnly, id !== 'freelancermap', `${id} manual status`);
+    if (id === 'freelancermap') assert.equal(platform.liveChannel, 'freelancermap_logged_in_application_form');
     assert.equal(platform.caps.daily, source.draftCap.daily);
     assert.equal(platform.caps.weekly, source.draftCap.weekly);
   }
@@ -36,16 +39,27 @@ test('every live source has a request budget, cache TTL, attribution and draft c
   assert.equal(new Set(freelancer.map((f) => f.id)).size, freelancer.length);
 });
 
-test('live platform drafts are manual-only and the send guard refuses them', () => {
+test('live platform drafts use the legal rail only where a logged-in send path exists', () => {
   for (const id of LIVE_SOURCE_IDS) {
     const gate = evaluateDraftGate(id);
     assert.equal(gate.allowedDraft, true, id);
-    assert.equal(gate.liveSendAllowed, false, id);
-    assert.equal(gate.requiresHuman, true, id);
-    assert.equal(gate.reason, 'public_feed_draft_only_human_applies');
-    const send = assertSendAllowed({ platform: id, channel: gate.draftChannel, approvals: { human: true } });
-    assert.equal(send.allowed, false, id);
-    assert.equal(send.reason, 'manual_only_no_automated_send');
+    if (id === 'freelancermap') {
+      assert.equal(gate.liveSendAllowed, true, id);
+      assert.equal(gate.requiresHuman, false, id);
+      assert.equal(gate.reason, 'legal_logged_in_send_rail');
+      const rail = assertSendAllowed({ platform: id, channel: 'freelancermap_logged_in_application_form' });
+      assert.equal(rail.allowed, true, id);
+      assert.equal(rail.reason, 'legal_logged_in_application_form');
+      const wrong = assertSendAllowed({ platform: id, channel: gate.draftChannel });
+      assert.equal(wrong.allowed, false, id);
+    } else {
+      assert.equal(gate.liveSendAllowed, false, id);
+      assert.equal(gate.requiresHuman, true, id);
+      assert.equal(gate.reason, 'public_feed_draft_only_human_applies');
+      const send = assertSendAllowed({ platform: id, channel: gate.draftChannel, approvals: { human: true } });
+      assert.equal(send.allowed, false, id);
+      assert.equal(send.reason, 'manual_only_no_automated_send');
+    }
   }
 });
 
@@ -98,12 +112,12 @@ test('ledger deduplicates live jobs by URL, content hash and title', () => {
   assert.equal(ledger.jobs().length, 2);
 });
 
-test('committed today.json has drafts, per-source counts and no send allowed', () => {
+test('committed today.json has drafts, per-source counts and the autonomous send rail state', () => {
   const file = path.resolve(here, '../../../data/proposals/today.json');
   assert.ok(fs.existsSync(file), 'run run-live.mjs first');
   const data = JSON.parse(fs.readFileSync(file, 'utf8'));
   assert.equal(data.schema, 'income-engine/proposals-v1');
-  assert.equal(data.state, 'draft_you_send');
+  assert.equal(data.state, 'autonomous_send_rail');
   assert.ok(Number.isFinite(data.totals.newJobs) && data.totals.newJobs >= 0, `fresh jobs ${data.totals.newJobs}`);
   assert.ok(Number.isFinite(data.totals.freshTarget), 'fresh target is recorded');
   assert.equal(data.totals.sources, LIVE_SOURCE_IDS.length);
@@ -130,9 +144,13 @@ test('committed today.json has drafts, per-source counts and no send allowed', (
     assert.ok(draft.source && draft.sourceName);
     assert.ok(draft.title && draft.url);
     assert.ok(draft.price && draft.proposal.length > 70);
-    assert.equal(draft.state, 'draft_you_send');
-    assert.equal(draft.liveSendAllowed, false);
-    assert.equal(draft.requiresHuman, true);
+    if (draft.id === 'D05') {
+      // D05 was sent and confirmed by the platform in Stage 9; its proposal and
+      // original draft fields are locked and never rewritten.
+      assert.equal(draft.proposal, readJson('freelance/sent/2026-12-16-D05.json').exactText);
+    } else {
+      assert.ok(['draft_you_send', 'ready_for_autonomous_send', 'manual_send_required'].includes(draft.state), `${draft.id} state`);
+    }
     assert.ok(draft.proposal.includes(draft.price));
     assert.ok(draft.language === 'en' || draft.language === 'de', `${draft.title} has a language`);
     assert.ok(draft.sendPack && draft.sendPack.includes(draft.proposal) && draft.sendPack.includes(draft.url) && draft.sendPack.includes(draft.price), `${draft.title} has a send-ready pack`);

@@ -14,7 +14,11 @@ describe("the proposal inbox", () => {
     const html = await readFile(join(PUB, "inbox/index.html"), "utf8");
     assert.ok(html.includes("data/proposals/today.json"), "inbox reads the committed proposals JSON");
     assert.match(html, /noindex/);
-    assert.match(html, /DRAFT — YOU SEND IT/);
+    assert.match(html, /AUTONOMOUS SEND RAIL/);
+    assert.match(html, /Only platform-confirmed sends are marked sent/);
+    assert.match(html, /SENT — PLATFORM CONFIRMED/);
+    assert.match(html, /REFUSED — NOT SENT/);
+    assert.match(html, /Send funnel:/);
     assert.ok(html.includes("Copy proposal"), "inbox has a copy button");
     assert.ok(html.includes("Copy send-ready pack"), "inbox has a copy button for the send-ready pack");
     assert.ok(html.includes("SEND-READY PACK"), "inbox shows a plain-text send-ready pack per draft");
@@ -44,7 +48,7 @@ describe("the proposal inbox", () => {
   test("committed JSON carries source, title, link, price, full proposal and draft state", { skip }, async () => {
     const data = JSON.parse(await readFile(join(PUB, "data/proposals/today.json"), "utf8"));
     assert.equal(data.schema, "income-engine/proposals-v1");
-    assert.equal(data.state, "draft_you_send");
+    assert.equal(data.state, "autonomous_send_rail");
     assert.ok(Array.isArray(data.drafts));
     assert.ok(Array.isArray(data.sources));
     assert.ok(data.digest, "committed JSON carries the digest");
@@ -75,9 +79,12 @@ describe("the proposal inbox", () => {
       assert.ok(d.proposal && d.proposal.length > 70, "draft has full proposal text");
       assert.ok(d.sendPack && d.sendPack.includes(d.proposal) && d.sendPack.includes(d.url) && d.sendPack.includes(d.price), "draft has a send-ready pack with proposal, URL and price");
       assert.ok(d.language === "en" || d.language === "de", "draft records its language");
-      assert.equal(d.state, "draft_you_send");
-      assert.equal(d.liveSendAllowed, false);
-      assert.equal(d.requiresHuman, true);
+      if (d.id === "D05") {
+        assert.equal(d.sendDisposition, "sent_confirmed");
+        assert.equal(d.sentRecord, "freelance/sent/2026-12-16-D05.json");
+      } else {
+        assert.ok(["draft_you_send", "ready_for_autonomous_send", "manual_send_required"].includes(d.state), `${d.id} state`);
+      }
     }
   });
 });

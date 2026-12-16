@@ -1,9 +1,9 @@
 {
   "schema": "income-engine/proposals-v1",
   "generatedAt": "2026-12-16T09:13:03.823Z",
-  "state": "draft_you_send",
-  "headline": "Draft only. You send it.",
-  "note": "No proposal was sent. Open the job link, review the draft, and send it yourself.",
+  "state": "autonomous_send_rail",
+  "headline": "Autonomous send rail. Platform-confirmed sends only.",
+  "note": "The rail sends a draft only through a legal logged-in path, after fit, quality, dedupe and cap checks. A draft is marked sent only when the platform confirms it. Sent proposals are locked: never edit or resend; corrections go in the next message.",
   "rhythm": {
     "minMinutes": 5,
     "maxMinutes": 10,
@@ -21,22 +21,22 @@
     "jobsSeen": 1534,
     "freshJobs": 165,
     "draftsReady": 5,
-    "waitingOnMe": 5,
+    "waitingOnMe": 4,
     "newDrafts": 0,
-    "sent": 0,
+    "sent": 1,
     "replied": 0,
     "won": 0,
     "lost": 0,
     "winRate": 0,
     "winRatePercent": 0,
     "revenueWonEur": 0,
-    "pipelineValueEur": 0,
+    "pipelineValueEur": 299,
     "draftStatuses": {
       "D01": "new",
       "D02": "new",
       "D03": "new",
       "D04": "new",
-      "D05": "new"
+      "D05": "sent"
     },
     "bestDraft": {
       "id": "D01",
@@ -701,7 +701,7 @@
   },
   "outcomes": {
     "new": 0,
-    "sent": 0,
+    "sent": 1,
     "replied": 0,
     "won": 0,
     "lost": 0,
@@ -709,14 +709,57 @@
     "winRatePercent": 0,
     "winRateBasis": "won / (won + lost)",
     "revenueWonEur": 0,
-    "pipelineValueEur": 0,
+    "pipelineValueEur": 299,
     "averagePrice": 0,
     "averagePriceBasis": "won drafts",
-    "averageMarkedPrice": 0,
+    "averageMarkedPrice": 299,
     "currency": "EUR",
-    "bySource": {},
-    "byService": {},
-    "records": []
+    "bySource": {
+      "freelancermap": {
+        "new": 0,
+        "sent": 1,
+        "replied": 0,
+        "won": 0,
+        "lost": 0,
+        "winRate": 0,
+        "winRatePercent": 0,
+        "revenueWonEur": 0,
+        "pipelineValueEur": 299,
+        "averagePrice": 0,
+        "currency": "EUR"
+      }
+    },
+    "byService": {
+      "landing_page_copy": {
+        "new": 0,
+        "sent": 1,
+        "replied": 0,
+        "won": 0,
+        "lost": 0,
+        "winRate": 0,
+        "winRatePercent": 0,
+        "revenueWonEur": 0,
+        "pipelineValueEur": 299,
+        "averagePrice": 0,
+        "currency": "EUR"
+      }
+    },
+    "records": [
+      {
+        "at": "2026-12-16T09:38:53.000Z",
+        "type": "draft_outcome",
+        "draftId": "D05",
+        "status": "sent",
+        "note": "Sent on freelancermap.de via the logged-in application form; platform confirmed HTTP 201, project page hasApplied=true at 2026-12-16T10:38:53+01:00, inbox conversation 5360020; exact text recorded at freelance/sent/2026-12-16-D05.json",
+        "amountEur": 299,
+        "price": "€299 EUR",
+        "source": "freelancermap",
+        "sourceName": "freelancermap.de projects",
+        "serviceId": "landing_page_copy",
+        "serviceName": "Landing-page copy EN/DE",
+        "title": "SEO und GEO Content Freelancer für B2B Industrie (Metall, Kunststoff, Maschinenbau) im DACH Raum"
+      }
+    ]
   },
   "refusalReasons": {
     "older_than_36_hours": 692,
@@ -2548,7 +2591,14 @@
       "requiresHuman": true,
       "rank": 1,
       "id": "D01",
-      "sendPack": "SEND-READY PACK — D01 · Freelancer.com public RSS\nJob: AI Training Work Landing Page\nURL: https://freelancer.com/projects/content-writing/training-work-landing-page\nPrice: $499 USD (€499 EUR)\nTier: High package\nCurrency: USD\nPlatform: Freelancer.com public RSS\nDelivery: 6 days\nLanguage: English\n--- PROPOSAL (copy everything below this line) ---\nYou wrote: \"I need a clear, persuasive landing page focused exclusively on our AI training work opportunity\". I would write one landing page in clear English or German: one main promise, three benefit blocks, proof points from your facts, a short FAQ and one call to action. You get Markdown copy plus a simple section outline for your builder. I do not invent earnings, statistics or testimonials.\n\nMy bilingual site copy and walkthroughs are public: https://codered-dot.github.io/income-engine/\n\nFixed price: $499 USD, delivery in 6 days, one revision included.\n\nThis high package adds the landing page plus a second page such as services or FAQ in the same language and the copy in a second language plus 30 days of small text fixes.\n\nCan you send the audience, the exact action you want, and three facts I may use on the page?\n\nThe next tier is the Retainer package: it delivers the same scope and monitoring for one site each month.\n\nIf you want a paid start today, book the small GEO audit (€149, 24-hour delivery) here: https://buy.stripe.com/7sY5kGdaigUM4iBcGc4ko1l\n--- END PROPOSAL ---\nNever sent automatically. Paste the proposal on the job page and send it yourself."
+      "sendPack": "SEND-READY PACK — D01 · Freelancer.com public RSS\nJob: AI Training Work Landing Page\nURL: https://freelancer.com/projects/content-writing/training-work-landing-page\nPrice: $499 USD (€499 EUR)\nTier: High package\nCurrency: USD\nPlatform: Freelancer.com public RSS\nDelivery: 6 days\nLanguage: English\n--- PROPOSAL (copy everything below this line) ---\nYou wrote: \"I need a clear, persuasive landing page focused exclusively on our AI training work opportunity\". I would write one landing page in clear English or German: one main promise, three benefit blocks, proof points from your facts, a short FAQ and one call to action. You get Markdown copy plus a simple section outline for your builder. I do not invent earnings, statistics or testimonials.\n\nMy bilingual site copy and walkthroughs are public: https://codered-dot.github.io/income-engine/\n\nFixed price: $499 USD, delivery in 6 days, one revision included.\n\nThis high package adds the landing page plus a second page such as services or FAQ in the same language and the copy in a second language plus 30 days of small text fixes.\n\nCan you send the audience, the exact action you want, and three facts I may use on the page?\n\nThe next tier is the Retainer package: it delivers the same scope and monitoring for one site each month.\n\nIf you want a paid start today, book the small GEO audit (€149, 24-hour delivery) here: https://buy.stripe.com/7sY5kGdaigUM4iBcGc4ko1l\n--- END PROPOSAL ---\nNever sent automatically. Paste the proposal on the job page and send it yourself.",
+      "sendDisposition": "refused_before_send",
+      "sendReview": {
+        "ok": false,
+        "code": "MACHINE_MADE_DRAFT",
+        "reason": "the package sentence repeats \"plus\" and bundles unrelated deliverables in one run-on clause; it reads machine-assembled",
+        "recordedAt": "2026-12-16T09:52:12.000Z"
+      }
     },
     {
       "jobId": "job_4fda3da31813",
@@ -2585,7 +2635,14 @@
       "requiresHuman": true,
       "rank": 2,
       "id": "D02",
-      "sendPack": "SEND-READY PACK — D02 · Twine public listings\nJob: [Urgent] Video Editor for Violin Performance Videos\nURL: https://twine.net/projects/b9xz50-urgent-video-editor-for-violin-performance-videos-video-editor-remote-job\nPrice: €149 EUR\nTier: Small fixed job\nCurrency: EUR\nPlatform: Twine public listings\nDelivery: 2 days\nLanguage: English\n--- PROPOSAL (copy everything below this line) ---\nYou wrote: \"Edit approximately one-minute videos featuring Western violin performances\". I would cut the footage into the agreed 9:16 or 16:9 versions, keep real cuts and a light grade, and check resolution, audio and frames before delivery.\n\nI built the ffmpeg pipeline behind my own checked outputs: https://github.com/codered-dot/income-engine/tree/main/stream/episodes\n\nFixed price: €149 EUR, delivery in 2 days. You need to own or license the footage; I keep the edit clean, with no unlicensed music or random effects.\n\nCan you send two sample clips and the target length?\n\nThe next tier is the Middle package: it delivers two deliverables: one long cut plus one short cut.\n\nIf you want a paid start today, book the small GEO audit (€149, 24-hour delivery) here: https://buy.stripe.com/7sY5kGdaigUM4iBcGc4ko1l\n--- END PROPOSAL ---\nNever sent automatically. Paste the proposal on the job page and send it yourself."
+      "sendPack": "SEND-READY PACK — D02 · Twine public listings\nJob: [Urgent] Video Editor for Violin Performance Videos\nURL: https://twine.net/projects/b9xz50-urgent-video-editor-for-violin-performance-videos-video-editor-remote-job\nPrice: €149 EUR\nTier: Small fixed job\nCurrency: EUR\nPlatform: Twine public listings\nDelivery: 2 days\nLanguage: English\n--- PROPOSAL (copy everything below this line) ---\nYou wrote: \"Edit approximately one-minute videos featuring Western violin performances\". I would cut the footage into the agreed 9:16 or 16:9 versions, keep real cuts and a light grade, and check resolution, audio and frames before delivery.\n\nI built the ffmpeg pipeline behind my own checked outputs: https://github.com/codered-dot/income-engine/tree/main/stream/episodes\n\nFixed price: €149 EUR, delivery in 2 days. You need to own or license the footage; I keep the edit clean, with no unlicensed music or random effects.\n\nCan you send two sample clips and the target length?\n\nThe next tier is the Middle package: it delivers two deliverables: one long cut plus one short cut.\n\nIf you want a paid start today, book the small GEO audit (€149, 24-hour delivery) here: https://buy.stripe.com/7sY5kGdaigUM4iBcGc4ko1l\n--- END PROPOSAL ---\nNever sent automatically. Paste the proposal on the job page and send it yourself.",
+      "sendDisposition": "refused_before_send",
+      "sendReview": {
+        "ok": false,
+        "code": "WRONG_FIT_CREATIVE_VIDEO",
+        "reason": "listing asks for creative editing of technical performance videos; the video service covers only an ffmpeg batch editing pipeline and the draft offers no matching proof",
+        "recordedAt": "2026-12-16T09:52:12.000Z"
+      }
     },
     {
       "jobId": "job_7e351c684306",
@@ -2622,7 +2679,14 @@
       "requiresHuman": true,
       "rank": 3,
       "id": "D03",
-      "sendPack": "SEND-READY PACK — D03 · Freelancer.com public RSS\nJob: Copywriting Website yang Menarik\nURL: https://freelancer.com/projects/content-marketing/copywriting-website-yang-menarik\nPrice: $499 USD (€499 EUR)\nTier: High package\nCurrency: USD\nPlatform: Freelancer.com public RSS\nDelivery: 6 days\nLanguage: English\n--- PROPOSAL (copy everything below this line) ---\nYou wrote: \"Saya membutuhkan teks promosi atau iklan untuk digunakan di website atau halaman penjualan\". I would write one technically researched SEO/GEO service or industry page for your B2B client: keyword focus, clear headings, concrete machine, material and certification facts instead of generic text, and a short FAQ for classic search and AI search. You get Markdown copy plus meta title, meta description and placement notes for OnePage.io. I do not invent technical data or references; I ask for missing facts before writing.\n\nMy bilingual site copy and the public GEO audit report (91.4/100) are here: https://codered-dot.github.io/income-engine/ and https://pomf2.lain.la/f/rl8fr74l.pdf\n\nFixed price: $499 USD, delivery in 6 days after the briefing is approved, one revision included.\n\nThis package adds a second service or industry page in the same language.\n\nCan you send the briefing and the machine and certification data for one first service page?\n\nThe next tier is the Retainer package: it delivers the same scope and monitoring for one site each month.\n\nIf you want a paid start today, book the small GEO audit (€149, 24-hour delivery) here: https://buy.stripe.com/7sY5kGdaigUM4iBcGc4ko1l\n--- END PROPOSAL ---\nNever sent automatically. Paste the proposal on the job page and send it yourself."
+      "sendPack": "SEND-READY PACK — D03 · Freelancer.com public RSS\nJob: Copywriting Website yang Menarik\nURL: https://freelancer.com/projects/content-marketing/copywriting-website-yang-menarik\nPrice: $499 USD (€499 EUR)\nTier: High package\nCurrency: USD\nPlatform: Freelancer.com public RSS\nDelivery: 6 days\nLanguage: English\n--- PROPOSAL (copy everything below this line) ---\nYou wrote: \"Saya membutuhkan teks promosi atau iklan untuk digunakan di website atau halaman penjualan\". I would write one technically researched SEO/GEO service or industry page for your B2B client: keyword focus, clear headings, concrete machine, material and certification facts instead of generic text, and a short FAQ for classic search and AI search. You get Markdown copy plus meta title, meta description and placement notes for OnePage.io. I do not invent technical data or references; I ask for missing facts before writing.\n\nMy bilingual site copy and the public GEO audit report (91.4/100) are here: https://codered-dot.github.io/income-engine/ and https://pomf2.lain.la/f/rl8fr74l.pdf\n\nFixed price: $499 USD, delivery in 6 days after the briefing is approved, one revision included.\n\nThis package adds a second service or industry page in the same language.\n\nCan you send the briefing and the machine and certification data for one first service page?\n\nThe next tier is the Retainer package: it delivers the same scope and monitoring for one site each month.\n\nIf you want a paid start today, book the small GEO audit (€149, 24-hour delivery) here: https://buy.stripe.com/7sY5kGdaigUM4iBcGc4ko1l\n--- END PROPOSAL ---\nNever sent automatically. Paste the proposal on the job page and send it yourself.",
+      "sendDisposition": "refused_before_send",
+      "sendReview": {
+        "ok": false,
+        "code": "WRONG_LANGUAGE",
+        "reason": "listing is written in Indonesian; this rail only writes English and German proposals, and the stored draft is an unrelated English B2B template",
+        "recordedAt": "2026-12-16T09:52:12.000Z"
+      }
     },
     {
       "jobId": "job_15277fc618eb",
@@ -2659,7 +2723,14 @@
       "requiresHuman": true,
       "rank": 4,
       "id": "D04",
-      "sendPack": "SEND-READY PACK — D04 · Freelancer.com public RSS\nJob: UAE Consultancy Website and Marketing\nURL: https://freelancer.com/projects/web-design/uae-consultancy-website-marketing\nPrice: $499 USD (€499 EUR)\nTier: High package\nCurrency: USD\nPlatform: Freelancer.com public RSS\nDelivery: 8 days\nLanguage: English\n--- PROPOSAL (copy everything below this line) ---\nYou wrote: \"I need a professional marketing expert and website designer to create a credible, polished online presence for my new UAE-based consultancy\". I would rebuild the page as clean static HTML/CSS, keep the URLs that matter, and add sitemap, robots.txt and a short deploy guide. This site is built and deployed the same way: https://codered-dot.github.io/income-engine/\n\nFixed price: $499 USD, delivery in 8 days. I need access to the current page or its export.\n\nThis high package adds up to 10 pages with a blog index or two extra page templates, sitemap and form checks and the 10-page site plus a second language version or 30 days of post-launch checks.\n\nCan you send the page URL and confirm who controls the DNS?\n\nThe next tier is the Retainer package: it delivers the same scope and monitoring for one site each month.\n\nIf you want a paid start today, book the small GEO audit (€149, 24-hour delivery) here: https://buy.stripe.com/7sY5kGdaigUM4iBcGc4ko1l\n--- END PROPOSAL ---\nNever sent automatically. Paste the proposal on the job page and send it yourself."
+      "sendPack": "SEND-READY PACK — D04 · Freelancer.com public RSS\nJob: UAE Consultancy Website and Marketing\nURL: https://freelancer.com/projects/web-design/uae-consultancy-website-marketing\nPrice: $499 USD (€499 EUR)\nTier: High package\nCurrency: USD\nPlatform: Freelancer.com public RSS\nDelivery: 8 days\nLanguage: English\n--- PROPOSAL (copy everything below this line) ---\nYou wrote: \"I need a professional marketing expert and website designer to create a credible, polished online presence for my new UAE-based consultancy\". I would rebuild the page as clean static HTML/CSS, keep the URLs that matter, and add sitemap, robots.txt and a short deploy guide. This site is built and deployed the same way: https://codered-dot.github.io/income-engine/\n\nFixed price: $499 USD, delivery in 8 days. I need access to the current page or its export.\n\nThis high package adds up to 10 pages with a blog index or two extra page templates, sitemap and form checks and the 10-page site plus a second language version or 30 days of post-launch checks.\n\nCan you send the page URL and confirm who controls the DNS?\n\nThe next tier is the Retainer package: it delivers the same scope and monitoring for one site each month.\n\nIf you want a paid start today, book the small GEO audit (€149, 24-hour delivery) here: https://buy.stripe.com/7sY5kGdaigUM4iBcGc4ko1l\n--- END PROPOSAL ---\nNever sent automatically. Paste the proposal on the job page and send it yourself.",
+      "sendDisposition": "refused_before_send",
+      "sendReview": {
+        "ok": false,
+        "code": "WRONG_FIT_MARKETING_WEBSITE",
+        "reason": "listing asks for a marketing expert and website designer to create a new online presence; the static-site service covers a static rebuild only and the draft wrongly offers to rebuild a page that does not exist yet",
+        "recordedAt": "2026-12-16T09:52:12.000Z"
+      }
     },
     {
       "jobId": "job_50088380ce2c",
@@ -2696,7 +2767,100 @@
       "requiresHuman": true,
       "rank": 5,
       "id": "D05",
-      "sendPack": "SEND-READY PACK — D05 · freelancermap.de projects\nJob: SEO und GEO Content Freelancer für B2B Industrie (Metall, Kunststoff, Maschinenbau) im DACH Raum\nURL: https://www.freelancermap.de/projekt/seo-und-geo-content-freelancer-fuer-b2b-industrie-metall-kunststoff-maschinenbau-im-dach-raum\nPrice: €299 EUR\nTier: Middle package\nCurrency: EUR\nPlatform: freelancermap.de projects\nDelivery: 4 days\nLanguage: German\n--- PROPOSAL (copy everything below this line) ---\nSie schrieben: \"Über uns Wir sind eine B2B Agentur und unterstützen mittelständische Industrieunternehmen aus Metallbearbeitung, Kunststofffertigung und Maschinenbau\". Ich schreibe für Ihre B2B-Kunden einen technisch fundierten SEO-/GEO-Text für eine Leistungs- oder Branchenseite: klare Überschriften, relevante Suchbegriffe, konkrete Angaben zu Fertigungsverfahren, Maschinen, Materialien und Zertifizierungen statt austauschbarer Texte sowie eine kurze FAQ für klassische Suchmaschinen und KI-gestützte Suche. Sie erhalten den Text als Markdown mit Meta Title, Meta Description und einer kurzen Einpflege-Anleitung für OnePage.io. Ich erfinde keine technischen Daten oder Referenzen; fehlende Angaben frage ich vor dem Schreiben ab.\n\nMeine zweisprachigen Website-Texte und der öffentliche GEO-Audit-Bericht (91,4/100) sind hier prüfbar: https://codered-dot.github.io/income-engine/ und https://pomf2.lain.la/f/rl8fr74l.pdf\n\nFestpreis: €299 EUR, Lieferzeit: 4 Werktage nach Freigabe des Briefings, eine Korrekturrunde inbegriffen.\n\nDieses Paket ergänzt eine zweite Leistungs- oder Branchenseite in derselben Sprache.\n\nKönnen Sie mir das Kundenbriefing und die vorhandenen Maschinen- und Zertifizierungsdaten für eine erste Leistungsseite senden?\n\nDie nächste Stufe ist das Große Paket: Es liefert die Texte in einer zweiten Sprache und 30 Tage kleine Textkorrekturen.\n\nWenn Sie direkt mit einem bezahlten Schritt starten möchten, buchen Sie hier das kleine GEO-Audit (149 €, Lieferung in 24 Stunden): https://buy.stripe.com/7sY5kGdaigUM4iBcGc4ko1l\n--- END PROPOSAL ---\nNever sent automatically. Paste the proposal on the job page and send it yourself."
+      "sendPack": "SEND-READY PACK — D05 · freelancermap.de projects\nJob: SEO und GEO Content Freelancer für B2B Industrie (Metall, Kunststoff, Maschinenbau) im DACH Raum\nURL: https://www.freelancermap.de/projekt/seo-und-geo-content-freelancer-fuer-b2b-industrie-metall-kunststoff-maschinenbau-im-dach-raum\nPrice: €299 EUR\nTier: Middle package\nCurrency: EUR\nPlatform: freelancermap.de projects\nDelivery: 4 days\nLanguage: German\n--- PROPOSAL (copy everything below this line) ---\nSie schrieben: \"Über uns Wir sind eine B2B Agentur und unterstützen mittelständische Industrieunternehmen aus Metallbearbeitung, Kunststofffertigung und Maschinenbau\". Ich schreibe für Ihre B2B-Kunden einen technisch fundierten SEO-/GEO-Text für eine Leistungs- oder Branchenseite: klare Überschriften, relevante Suchbegriffe, konkrete Angaben zu Fertigungsverfahren, Maschinen, Materialien und Zertifizierungen statt austauschbarer Texte sowie eine kurze FAQ für klassische Suchmaschinen und KI-gestützte Suche. Sie erhalten den Text als Markdown mit Meta Title, Meta Description und einer kurzen Einpflege-Anleitung für OnePage.io. Ich erfinde keine technischen Daten oder Referenzen; fehlende Angaben frage ich vor dem Schreiben ab.\n\nMeine zweisprachigen Website-Texte und der öffentliche GEO-Audit-Bericht (91,4/100) sind hier prüfbar: https://codered-dot.github.io/income-engine/ und https://pomf2.lain.la/f/rl8fr74l.pdf\n\nFestpreis: €299 EUR, Lieferzeit: 4 Werktage nach Freigabe des Briefings, eine Korrekturrunde inbegriffen.\n\nDieses Paket ergänzt eine zweite Leistungs- oder Branchenseite in derselben Sprache.\n\nKönnen Sie mir das Kundenbriefing und die vorhandenen Maschinen- und Zertifizierungsdaten für eine erste Leistungsseite senden?\n\nDie nächste Stufe ist das Große Paket: Es liefert die Texte in einer zweiten Sprache und 30 Tage kleine Textkorrekturen.\n\nWenn Sie direkt mit einem bezahlten Schritt starten möchten, buchen Sie hier das kleine GEO-Audit (149 €, Lieferung in 24 Stunden): https://buy.stripe.com/7sY5kGdaigUM4iBcGc4ko1l\n--- END PROPOSAL ---\nNever sent automatically. Paste the proposal on the job page and send it yourself.",
+      "sendDisposition": "sent_confirmed",
+      "sentRecord": "freelance/sent/2026-12-16-D05.json",
+      "sentAt": "2026-12-16T09:38:53.000Z"
     }
-  ]
+  ],
+  "sendFunnel": {
+    "targetPerRun": 5,
+    "draftsInToday": 5,
+    "qualityPassedThisPass": 1,
+    "sentConfirmedThisPass": 0,
+    "refusedBeforeSendThisPass": 4,
+    "failedBeforeSendThisPass": 0,
+    "alreadySentInToday": 1,
+    "confirmedSentRecords": 1,
+    "confirmedByPlatform": {
+      "freelancermap": 1
+    },
+    "sendablePlatforms": [
+      "freelancermap"
+    ],
+    "sourceFunnel": [
+      {
+        "source": "freelancer_rss",
+        "eligible": 7,
+        "drafted": 3,
+        "sentConfirmedThisRun": 0,
+        "refusedBeforeSend": 3,
+        "note": "D01/D03/D04 refused by human-style gate; no logged-in Freelancer session and API automation needs written permission."
+      },
+      {
+        "source": "twine",
+        "eligible": 2,
+        "drafted": 1,
+        "sentConfirmedThisRun": 0,
+        "refusedBeforeSend": 1,
+        "note": "D02 refused as wrong fit (creative violin editing vs ffmpeg pipeline); no logged-in Twine session."
+      },
+      {
+        "source": "freelancermap",
+        "eligible": 1,
+        "drafted": 1,
+        "sentConfirmedThisRun": 1,
+        "refusedBeforeSend": 0,
+        "note": "D05 sent and platform-confirmed; 1 of 10 monthly applications used."
+      },
+      {
+        "source": "peopleperhour_public",
+        "eligible": 1,
+        "drafted": 0,
+        "sentConfirmedThisRun": 0,
+        "refusedBeforeSend": 0,
+        "note": "No draft in today.json; no logged-in PeoplePerHour session."
+      }
+    ]
+  },
+  "sendAudit": {
+    "at": "2026-12-16T09:52:12.000Z",
+    "sent": [],
+    "refused": [
+      {
+        "draftId": "D01",
+        "outcome": "refused_before_send",
+        "code": "MACHINE_MADE_DRAFT",
+        "reason": "the package sentence repeats \"plus\" and bundles unrelated deliverables in one run-on clause; it reads machine-assembled"
+      },
+      {
+        "draftId": "D02",
+        "outcome": "refused_before_send",
+        "code": "WRONG_FIT_CREATIVE_VIDEO",
+        "reason": "listing asks for creative editing of technical performance videos; the video service covers only an ffmpeg batch editing pipeline and the draft offers no matching proof"
+      },
+      {
+        "draftId": "D03",
+        "outcome": "refused_before_send",
+        "code": "WRONG_LANGUAGE",
+        "reason": "listing is written in Indonesian; this rail only writes English and German proposals, and the stored draft is an unrelated English B2B template"
+      },
+      {
+        "draftId": "D04",
+        "outcome": "refused_before_send",
+        "code": "WRONG_FIT_MARKETING_WEBSITE",
+        "reason": "listing asks for a marketing expert and website designer to create a new online presence; the static-site service covers a static rebuild only and the draft wrongly offers to rebuild a page that does not exist yet"
+      }
+    ],
+    "failed": [],
+    "skipped": [
+      {
+        "draftId": "D05",
+        "outcome": "already_sent",
+        "recordFile": "2026-12-16-D05.json",
+        "sentAt": "2026-12-16T09:38:53.000Z"
+      }
+    ],
+    "failureLog": "freelance/sent/failures/2026-12-16.jsonl"
+  }
 }
