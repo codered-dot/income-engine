@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "platform": "rumble",
+  "algorithm": "Gamma-Poisson empirical-Bayes bandit, posterior mean (1+views)/(24+exposure_hours), age-normalised views/hour; default kept when no measured views",
+  "updated_at": "2026-12-16T02:24:00.034Z",
+  "seeded_from": "loop/perf.json",
+  "measured": {
+    "measured_items": 0,
+    "unmeasured_items": 10,
+    "total_views": 0,
+    "status_counts": {
+      "unknown": 10
+    }
+  },
+  "candidates": {
+    "title": [
+      "platform_hook",
+      "count_watched",
+      "highlights_today",
+      "quick_highlights"
+    ],
+    "hashtags": [
+      "platform_default"
+    ],
+    "thumbnail": [
+      "best_score",
+      "first_bright",
+      "mid_action"
+    ],
+    "publish_hour": [
+      "00-05",
+      "06-11",
+      "12-17",
+      "18-23"
+    ]
+  },
+  "stats": {
+    "title": {
+      "platform_hook": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      },
+      "count_watched": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      },
+      "highlights_today": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      },
+      "quick_highlights": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      },
+      "other": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      }
+    },
+    "hashtags": {
+      "platform_default": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      }
+    },
+    "thumbnail": {
+      "best_score": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      },
+      "first_bright": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      },
+      "mid_action": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      }
+    },
+    "publish_hour": {
+      "00-05": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      },
+      "06-11": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      },
+      "12-17": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      },
+      "18-23": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      }
+    }
+  },
+  "preferred": {
+    "title": "platform_hook",
+    "hashtags": "platform_default",
+    "thumbnail": "best_score",
+    "publish_hour": null,
+    "publish_hour_utc": null
+  },
+  "why": "rumble: title=platform_hook (default; no measured views); hashtags=platform_default (default; no measured views); thumbnail=best_score (default; no measured views); publish_hour=none (no measured views); measured=0 item(s), views=0, unmeasured=10 skipped",
+  "history": [
+    {
+      "at": "2026-12-16T02:24:00.034Z",
+      "measured_items": 0,
+      "total_views": 0,
+      "preferred": {
+        "title": "platform_hook",
+        "hashtags": "platform_default",
+        "thumbnail": "best_score",
+        "publish_hour": null,
+        "publish_hour_utc": null
+      },
+      "why": "rumble: title=platform_hook (default; no measured views); hashtags=platform_default (default; no measured views); thumbnail=best_score (default; no measured views); publish_hour=none (no measured views); measured=0 item(s), views=0, unmeasured=10 skipped"
+    }
+  ]
+}

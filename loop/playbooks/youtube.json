@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "platform": "youtube",
+  "algorithm": "Gamma-Poisson empirical-Bayes bandit, posterior mean (1+views)/(24+exposure_hours), age-normalised views/hour; default kept when no measured views",
+  "updated_at": "2026-12-16T02:24:00.034Z",
+  "seeded_from": "loop/perf.json",
+  "measured": {
+    "measured_items": 15,
+    "unmeasured_items": 3,
+    "total_views": 896,
+    "status_counts": {
+      "ok": 15,
+      "unknown": 3
+    }
+  },
+  "candidates": {
+    "title": [
+      "platform_hook",
+      "count_watched",
+      "highlights_today",
+      "quick_highlights"
+    ],
+    "hashtags": [
+      "platform_default",
+      "keyword_legacy"
+    ],
+    "thumbnail": [
+      "best_score",
+      "first_bright",
+      "mid_action"
+    ],
+    "publish_hour": [
+      "00-05",
+      "06-11",
+      "12-17",
+      "18-23"
+    ]
+  },
+  "stats": {
+    "title": {
+      "platform_hook": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      },
+      "count_watched": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      },
+      "highlights_today": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      },
+      "quick_highlights": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      },
+      "other": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      }
+    },
+    "hashtags": {
+      "platform_default": {
+        "n": 15,
+        "views": 896,
+        "hours": 616.3864,
+        "views_per_hour": 1.453634,
+        "posterior_mean": 1.400717
+      },
+      "keyword_legacy": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      }
+    },
+    "thumbnail": {
+      "best_score": {
+        "n": 15,
+        "views": 896,
+        "hours": 616.3864,
+        "views_per_hour": 1.453634,
+        "posterior_mean": 1.400717
+      },
+      "first_bright": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      },
+      "mid_action": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      }
+    },
+    "publish_hour": {
+      "00-05": {
+        "n": 9,
+        "views": 872,
+        "hours": 390.0726,
+        "views_per_hour": 2.235481,
+        "posterior_mean": 2.108326
+      },
+      "06-11": {
+        "n": 2,
+        "views": 5,
+        "hours": 80.9811,
+        "views_per_hour": 0.061743,
+        "posterior_mean": 0.057153
+      },
+      "12-17": {
+        "n": 4,
+        "views": 19,
+        "hours": 145.3327,
+        "views_per_hour": 0.130735,
+        "posterior_mean": 0.118111
+      },
+      "18-23": {
+        "n": 0,
+        "views": 0,
+        "hours": 0,
+        "views_per_hour": null,
+        "posterior_mean": null
+      }
+    }
+  },
+  "preferred": {
+    "title": "platform_hook",
+    "hashtags": "platform_default",
+    "thumbnail": "best_score",
+    "publish_hour": "00-05",
+    "publish_hour_utc": 0
+  },
+  "why": "youtube: title=platform_hook (default; no measured views); hashtags=platform_default (1.453634 views/h, n=15); thumbnail=best_score (1.453634 views/h, n=15); publish_hour=00-05 (2.235481 views/h, n=9); measured=15 item(s), views=896, unmeasured=3 skipped",
+  "history": [
+    {
+      "at": "2026-12-16T02:24:00.034Z",
+      "measured_items": 15,
+      "total_views": 896,
+      "preferred": {
+        "title": "platform_hook",
+        "hashtags": "platform_default",
+        "thumbnail": "best_score",
+        "publish_hour": "00-05",
+        "publish_hour_utc": 0
+      },
+      "why": "youtube: title=platform_hook (default; no measured views); hashtags=platform_default (1.453634 views/h, n=15); thumbnail=best_score (1.453634 views/h, n=15); publish_hour=00-05 (2.235481 views/h, n=9); measured=15 item(s), views=896, unmeasured=3 skipped"
+    }
+  ]
+}
