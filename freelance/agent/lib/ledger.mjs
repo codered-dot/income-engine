@@ -68,6 +68,8 @@ export class Ledger {
 
   jobs() { return readJsonl(this.files.jobs); }
   seedJobs() { return this.seedDir ? readJsonl(path.join(this.seedDir, 'jobs.jsonl')) : []; }
+  seedProposals() { return this.seedDir ? readJsonl(path.join(this.seedDir, 'proposals.jsonl')) : []; }
+  hasSeedProposal(jobId) { return this.seedProposals().some((row) => row.jobId === jobId); }
   allKnownJobs() { return [...this.jobs(), ...this.seedJobs()]; }
   proposals() { return readJsonl(this.files.proposals); }
   actions() { return readJsonl(this.files.actions); }
@@ -77,11 +79,32 @@ export class Ledger {
     return this.allKnownJobs().some((row) => row.jobId === jobId);
   }
 
-  findDuplicate(job, jobId) {
+  // Stage 5: a job already in the live ledger can be re-checked once when the
+  // scorer/services policy changes. Exact job id or URL only, never a fuzzy match.
+  findExactLiveJob(job) {
+    const jobId = job.jobId || jobIdFor(job);
+    const urlKey = job.urlKey || urlKeyFor(job.url);
+    return this.jobs().find((row) =>
+      row.jobId === jobId || (urlKey && (row.urlKey || urlKeyFor(row.url)) === urlKey)
+    ) || null;
+  }
+
+  // Seed rows are dry-run examples. A seed row that was refused (not drafted)
+  // must not block the real live job with the same URL.
+  findExactSeedJob(job) {
+    const jobId = job.jobId || jobIdFor(job);
+    const urlKey = job.urlKey || urlKeyFor(job.url);
+    return this.seedJobs().find((row) =>
+      row.jobId === jobId || (urlKey && (row.urlKey || urlKeyFor(row.url)) === urlKey)
+    ) || null;
+  }
+
+  findDuplicate(job, jobId, options = {}) {
     const urlKey = job.urlKey || urlKeyFor(job.url);
     const contentHash = contentHashFor(job);
     const titleKey = job.titleKey || titleKeyFor(job.title, job.company);
-    for (const row of this.allKnownJobs()) {
+    const rows = options.ignoreSeed ? this.jobs() : this.allKnownJobs();
+    for (const row of rows) {
       const rowUrlKey = row.urlKey || urlKeyFor(row.url);
       if (row.jobId === jobId || (urlKey && rowUrlKey === urlKey)) return { jobId: row.jobId, reason: 'url_already_seen' };
       if (contentHash && (row.contentHash === contentHash || (!row.contentHash && contentHashFor(row) === contentHash))) {
@@ -97,7 +120,7 @@ export class Ledger {
   recordJobSeen(job, extra = {}) {
     const jobId = job.jobId || jobIdFor(job);
     const now = extra.now || new Date().toISOString();
-    const duplicate = this.findDuplicate(job, jobId);
+    const duplicate = this.findDuplicate(job, jobId, { ignoreSeed: Boolean(extra.ignoreSeed) });
     if (duplicate) {
       this.action({ type: 'dedupe_skip', platform: job.platform, jobId: duplicate.jobId, reason: duplicate.reason }, now);
       return { jobId: duplicate.jobId, duplicate: true, reason: duplicate.reason };

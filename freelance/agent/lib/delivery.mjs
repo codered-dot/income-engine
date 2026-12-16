@@ -40,6 +40,20 @@ export const DELIVERY_CHECKLISTS = {
     'Run tests and a sample input; check errors and edge cases',
     'Deliver code, tests, sample run and usage note'
   ],
+  technical_seo: [
+    'Confirm one site, up to 20 URLs, affected pages and Search Console access',
+    'Check robots.txt, sitemap, canonical tags, meta robots, status codes and internal links',
+    'Reproduce each crawl/index symptom with URL and raw value; separate observed facts from guesses',
+    'Write five priority fixes with evidence, owner and a re-check step for each',
+    'Deliver the fix list and verification note; never promise rankings or an indexing date'
+  ],
+  landing_page_copy: [
+    'Confirm audience, one action, language (EN or DE), word cap and facts allowed',
+    'Check claims; mark anything unverified and refuse invented earnings, stats or testimonials',
+    'Draft headline, three benefit blocks, proof points, short FAQ and one call to action',
+    'Read aloud, trim to the agreed word cap and check tone in the target language',
+    'Deliver Markdown copy with section outline and one revision note'
+  ],
   sheets_apps_script: [
     'Get a copy or test sheet; confirm triggers, timezone and account limits',
     'Read execution log before code; reproduce the failing function by hand',
