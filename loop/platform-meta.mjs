@@ -400,7 +400,7 @@ export function buildOne({ platform, kind, game, clipCount, viewers, steam, chec
     hashtag_variant: hashtagVariant,
     thumbnail_variant: pref.thumbnail || "best_score",
     publish_hour: pref.publish_hour || null,
-    publish_hour_utc: Number.isFinite(Number(pref.publish_hour_utc)) ? Number(pref.publish_hour_utc) : null,
+    publish_hour_utc: pref.publish_hour_utc === null || pref.publish_hour_utc === undefined || pref.publish_hour_utc === "" || !Number.isFinite(Number(pref.publish_hour_utc)) ? null : Number(pref.publish_hour_utc),
     limits: {
       title: platform === "youtube" || platform === "rumble" || platform === "odysee" ? 100 : platform === "dailymotion" ? 255 : null,
       description: platform === "youtube" || platform === "rumble" || platform === "odysee" ? 5000 : platform === "dailymotion" ? 3000 : 2200,
