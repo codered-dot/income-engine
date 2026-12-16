@@ -23,7 +23,7 @@ import { dirname, isAbsolute, resolve } from "node:path";
 
 const ALLOWED_GENERATED = (path) => {
   const clean = String(path || "").replace(/\\/g, "/").replace(/^\.\//, "");
-  return clean === "loop/last-auto.json" || (clean.startsWith("loop/reports/") && clean.length > "loop/reports/".length);
+  return clean === "loop/last-auto.json" || clean === "loop/window-record.json" || (clean.startsWith("loop/reports/") && clean.length > "loop/reports/".length);
 };
 
 function runGit(cwd, args, { env = {}, allowFail = true } = {}) {
