@@ -1,0 +1,97 @@
+name: freelance-inbox
+
+# Stage 4 autopilot. Runs the free live ingest on a jittered schedule, rebuilds
+# data/proposals/today.json, keeps the previous file in data/proposals/archive,
+# commits today.json plus the JSONL ledger, then asks the existing pages
+# workflow to publish /inbox/. No paid APIs, no new accounts and no new secrets.
+#
+# Cron is every 4 hours; the 0-35 minute random wait makes the start time
+# unpredictable and still keeps every gap below 6 hours.
+
+on:
+  schedule:
+    - cron: "23 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      skip_jitter:
+        description: "Skip the random wait (manual runs)"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: freelance-inbox
+  cancel-in-progress: false
+
+jobs:
+  inbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Random offset
+        if: github.event_name == 'schedule'
+        shell: bash
+        run: |
+          # 0-35 minutes. Four-hour cron plus this wait keeps the gap under 6 hours.
+          delay=$(( (RANDOM % 36) * 60 + RANDOM % 60 ))
+          echo "Random offset: ${delay}s"
+          sleep "$delay"
+
+      - name: Restore raw response cache
+        uses: actions/cache@v4
+        with:
+          path: freelance/agent/state/live/cache
+          key: freelance-live-cache-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            freelance-live-cache-
+
+      - name: Run freelance agent tests
+        working-directory: freelance/agent
+        run: node --test test/*.test.mjs
+
+      - name: Live ingest, score and draft (autopilot)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node freelance/agent/run-live.mjs --autopilot
+
+      - name: Commit inbox JSON, archive and ledger
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "codered-engine"
+          git config user.email "codered-engine@users.noreply.github.com"
+          git add data/proposals/today.json data/proposals/archive freelance/agent/state/live/*.jsonl 2>/dev/null || true
+          if ! git diff --staged --quiet; then
+            git commit -m "inbox: autopilot $(date -u +%FT%TZ)"
+          fi
+          pushed=0
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              pushed=1
+              break
+            fi
+            echo "push failed, rebasing on origin/main (attempt $attempt)"
+            git pull --rebase --autostash origin main || true
+          done
+          if [ "$pushed" != "1" ]; then
+            echo "could not push inbox update"
+            exit 1
+          fi
+
+      - name: Publish with the existing pages workflow
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --ref main

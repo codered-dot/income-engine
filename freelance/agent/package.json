@@ -7,6 +7,8 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "dry-run": "node run-dry-run.mjs",
-    "live": "node run-live.mjs"
+    "live": "node run-live.mjs",
+    "live:autopilot": "node run-live.mjs --autopilot",
+    "mark": "node cli.mjs mark"
   }
 }
