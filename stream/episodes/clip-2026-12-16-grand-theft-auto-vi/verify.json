@@ -1,0 +1,204 @@
+{
+  "slug": "clip-2026-12-16-grand-theft-auto-vi",
+  "law": "raw gameplay only; the game's own audio; no narration, no captions, no music, no on-screen text",
+  "short": {
+    "file": "/workspace/chats/d3171896ec8366e58322295d/.work-main/stream/episodes/clip-2026-12-16-grand-theft-auto-vi/clip-2026-12-16-grand-theft-auto-vi-short.mp4",
+    "bytes": 37041602,
+    "sha256": "8c4f7b6c3196ff98a831aa42aa2ef28cab2dcb40f795326d73657a9f660cf760",
+    "seconds": 39.6,
+    "probe": {
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "codec": "h264",
+      "profile": "High",
+      "seconds": 39.6,
+      "vBitRate": 7278958,
+      "audioCodec": "aac"
+    },
+    "streams": [
+      {
+        "type": "video",
+        "codec": "h264",
+        "duration": "39.600000"
+      },
+      {
+        "type": "audio",
+        "codec": "aac",
+        "duration": "39.600000"
+      }
+    ],
+    "audio": {
+      "source": "clip",
+      "generated": [],
+      "fingerprint": "8b7b938db7c2bde83e356df65731395ca513d035d377c2435121384a2b412021"
+    },
+    "text": {
+      "burned_in": [],
+      "captionFiles": [],
+      "subtitleStreams": 0
+    }
+  },
+  "long": {
+    "file": "/workspace/chats/d3171896ec8366e58322295d/.work-main/stream/episodes/clip-2026-12-16-grand-theft-auto-vi/clip-2026-12-16-grand-theft-auto-vi-long.mp4",
+    "bytes": 51914208,
+    "sha256": "aefa3617180188b703be1bf858217060da0180fc8bc6c10012cb4fae78d68dde",
+    "seconds": 556.167,
+    "probe": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "codec": "h264",
+      "profile": "High",
+      "seconds": 556.166667,
+      "vBitRate": 640162,
+      "audioCodec": "aac"
+    },
+    "streams": [
+      {
+        "type": "video",
+        "codec": "h264",
+        "duration": "556.166667"
+      },
+      {
+        "type": "audio",
+        "codec": "aac",
+        "duration": "556.140000"
+      }
+    ],
+    "audio": {
+      "source": "clip",
+      "generated": [],
+      "fingerprint": "ec2dbe9520467ff6ae56c8f0552128be2e8da12b97d0b24a96e98a0f2479617d"
+    },
+    "text": {
+      "burned_in": [],
+      "captionFiles": [],
+      "subtitleStreams": 0
+    }
+  },
+  "rules": [
+    {
+      "id": "S1",
+      "name": "short is 1080x1920, h264, aac",
+      "ok": true,
+      "detail": "1080x1920 30fps h264/High audio aac, 0 subtitle stream(s)"
+    },
+    {
+      "id": "S2",
+      "name": "short is 36 to 45 s",
+      "ok": true,
+      "detail": "39.60 s"
+    },
+    {
+      "id": "S3",
+      "name": "short sound is the clip's own track, nothing generated",
+      "ok": true,
+      "detail": "clip track, 0 generated source(s), mixed over: false; audio stream 8b7b938db7c2… matches the cut"
+    },
+    {
+      "id": "S4",
+      "name": "short has no caption file, no subtitle track and no burned text",
+      "ok": true,
+      "detail": "0 burned-in element(s) declared, 0 caption file(s) in the folder, captions/subtitles none, 0 subtitle stream(s)"
+    },
+    {
+      "id": "S5",
+      "name": "short is a split screen of two clips",
+      "ok": true,
+      "detail": "12 segments, 4 distinct clips, 0 without two different panels"
+    },
+    {
+      "id": "S6",
+      "name": "short was changed: 1.02x, grade, own hash",
+      "ok": true,
+      "detail": "speed 1.02x, grade \"eq=saturation=1.10:contrast=1.05:brightness=0.01\", on-disk sha256 8c4f7b6c3196… matches the cut, short and long differ"
+    },
+    {
+      "id": "S7",
+      "name": "short audio runs the length of the picture",
+      "ok": true,
+      "detail": "video 39.60 s, audio 39.60 s, difference 0.00 s"
+    },
+    {
+      "id": "S8",
+      "name": "credits name every clip page and creator",
+      "ok": true,
+      "detail": "30 clips, 0 page(s) missing, 0 creator(s) missing"
+    },
+    {
+      "id": "S9",
+      "name": "two or more clips, each from the last 26 h, none reused",
+      "ok": true,
+      "detail": "30 clips, 0 older than 26 h, 0 ledger duplicates"
+    },
+    {
+      "id": "S10",
+      "name": "seo title, description and tags are clean: plain ASCII, no handle, no CHAPTERS, no view count, no audio-text words",
+      "ok": true,
+      "detail": "title 57 chars, ASCII, no handle, no pipe; description 703 chars, no CHAPTERS, no view count, no clip URLs; 6 ASCII tags, no handle"
+    },
+    {
+      "id": "L1",
+      "name": "long is 1920x1080, h264, aac",
+      "ok": true,
+      "detail": "1920x1080 30fps h264/High audio aac, 0 subtitle stream(s)"
+    },
+    {
+      "id": "L2",
+      "name": "long is 9 minutes or more",
+      "ok": true,
+      "detail": "556.17 s (9.27 min)"
+    },
+    {
+      "id": "L3",
+      "name": "long sound is the clip's own track, nothing generated",
+      "ok": true,
+      "detail": "clip track, 0 generated source(s), mixed over: false; audio stream ec2dbe952046… matches the cut"
+    },
+    {
+      "id": "L4",
+      "name": "long uses three or more clips",
+      "ok": true,
+      "detail": "30 distinct clips, 0 not in the record"
+    },
+    {
+      "id": "L5",
+      "name": "the long is chaptered in the cut, and no chapter text is in the metadata",
+      "ok": true,
+      "detail": "30 chaptered segments, 0 with a missing or wrong start"
+    },
+    {
+      "id": "L6",
+      "name": "long has its own hash on disk",
+      "ok": true,
+      "detail": "on-disk sha256 aefa36171801… matches the cut, short and long differ"
+    },
+    {
+      "id": "L7",
+      "name": "credits cover every creator in the long",
+      "ok": true,
+      "detail": "19 creators, 0 missing from credits.txt"
+    },
+    {
+      "id": "G1",
+      "name": "verify.json shows no generated speech or audio on a track",
+      "ok": true,
+      "detail": "no generated speech or generated audio reported on either track"
+    },
+    {
+      "id": "G2",
+      "name": "title is plain ASCII",
+      "ok": true,
+      "detail": "seo title is plain ASCII"
+    },
+    {
+      "id": "G3",
+      "name": "no burned caption or text layer",
+      "ok": true,
+      "detail": "no burned text, caption file or subtitle track"
+    }
+  ],
+  "ok": true,
+  "at": "2026-12-16T13:18:20.627Z"
+}

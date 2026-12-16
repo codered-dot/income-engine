@@ -300,10 +300,11 @@ const longJoined = join(work, "long-joined.mp4");
 run(["-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", longList, "-c", "copy", longJoined]);
 
 const longFile = join(outDir, `${plan.slug}-long.mp4`);
-// 100 MB is GitHub's hard ceiling for one file, so the Long is capped below it
-// and the cap is lowered if an encode lands over the line.
+// 100 MB is GitHub's hard ceiling for one file. The Long is also kept near
+// 50 MB, GitHub's recommended size, with a 640k video cap and 96k audio at
+// 1080p; the cap is lowered if an encode lands over the hard ceiling.
 const CAP_BYTES = 99 * 1024 * 1024;
-let capKbps = 1200;
+let capKbps = 640;
 let longOut = finish({
   joined: longJoined,
   total: longTotal,
@@ -312,7 +313,7 @@ let longOut = finish({
   height: 1080,
   preset: "fast",
   crf: 24,
-  bitrate: "128k",
+  bitrate: "96k",
   maxRate: `${capKbps}k`,
 });
 for (let guard = 0; guard < 2 && longOut.bytes > CAP_BYTES; guard += 1) {
@@ -326,7 +327,7 @@ for (let guard = 0; guard < 2 && longOut.bytes > CAP_BYTES; guard += 1) {
     height: 1080,
     preset: "fast",
     crf: 26,
-    bitrate: "112k",
+    bitrate: "96k",
     maxRate: `${capKbps}k`,
   });
 }

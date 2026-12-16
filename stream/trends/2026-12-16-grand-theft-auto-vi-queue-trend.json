@@ -1,0 +1,220 @@
+{
+  "day": "2026-12-16",
+  "checked_at": "2026-12-16T12:51:45.416Z",
+  "source": "stream/trends/queue.json",
+  "queue_position": 1,
+  "readers": {
+    "twitch": {
+      "url": "https://www.twitch.tv/directory",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "how": "public web client id, no key, no login"
+    },
+    "youtube": {
+      "url": "https://www.youtube.com/results?search_query=Grand%20Theft%20Auto%20VI%20clips&hl=en&gl=US",
+      "how": "public results page, ytInitialData, no key",
+      "ok": true
+    },
+    "hackernews": {
+      "url": "https://hn.algolia.com/api/v1/search?query=Grand%20Theft%20Auto%20VI&tags=story&numericFilters=created_at_i%3E1797339105",
+      "how": "public Algolia search API, no key",
+      "ok": true
+    },
+    "steam": {
+      "url": "https://store.steampowered.com/charts/mostplayed",
+      "endpoint": "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/"
+    },
+    "tiktok": {
+      "url": "https://www.tiktok.com/search?q=PUBG%3A%20BATTLEGROUNDS",
+      "ok": false,
+      "note": "login wall: the page asks for a login and carries no item list"
+    },
+    "instagram": {
+      "url": "https://www.instagram.com/explore/tags/pubgbattlegrounds/",
+      "ok": false,
+      "note": "login wall: the page asks for a login and carries no media"
+    }
+  },
+  "top": [
+    {
+      "id": "1867279146",
+      "name": "Grand Theft Auto VI",
+      "viewers": 30933,
+      "steam": null,
+      "score": 0.5753,
+      "why": [
+        "30,933 viewers on Twitch now (read 2026-12-16T12:51:45.416Z)",
+        "90 downloadable 1080p Twitch clips in the last 24 h, 573.2 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 20 results, 42,186,915 views in total, 1 posted in the last 24 h",
+        "Hacker News: 1 matching stories in the last 24 h, 4 points",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "493057",
+      "name": "PUBG: BATTLEGROUNDS",
+      "viewers": 31206,
+      "steam": {
+        "rank": 3,
+        "last_week_rank": 3,
+        "peak": 838100,
+        "jump": 0,
+        "appid": 578080
+      },
+      "score": 0.6369,
+      "why": [
+        "31,206 viewers on Twitch now (read 2026-12-16T12:51:45.416Z)",
+        "91 downloadable 1080p Twitch clips in the last 24 h, 566.8 s of Long footage",
+        "Steam rank 3 this week (3 last week), peak 838,100",
+        "YouTube: 18 results, 26,045,240 views in total, 1 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "18122",
+      "name": "World of Warcraft",
+      "viewers": 55075,
+      "steam": null,
+      "score": 0.5661,
+      "why": [
+        "55,075 viewers on Twitch now (read 2026-12-16T12:51:45.416Z)",
+        "92 downloadable 1080p Twitch clips in the last 24 h, 574.8 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 18 results, 131,251,616 views in total, 3 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "1753787976",
+      "name": "ROB RUN",
+      "viewers": 19469,
+      "steam": {
+        "rank": 6,
+        "last_week_rank": 5,
+        "peak": 395980,
+        "jump": -1,
+        "appid": 4262460
+      },
+      "score": 0.5591,
+      "why": [
+        "19,469 viewers on Twitch now (read 2026-12-16T12:51:45.416Z)",
+        "93 downloadable 1080p Twitch clips in the last 24 h, 574.2 s of Long footage",
+        "Steam rank 6 this week (5 last week), peak 395,980",
+        "YouTube: 16 results, 3,104,721 views in total, 0 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "499973",
+      "name": "Always On",
+      "viewers": 28919,
+      "steam": null,
+      "score": 0.5474,
+      "why": [
+        "28,919 viewers on Twitch now (read 2026-12-16T12:51:45.416Z)",
+        "92 downloadable 1080p Twitch clips in the last 24 h, 562.2 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 19 results, 3,603,293,965 views in total, 0 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    }
+  ],
+  "pick": {
+    "id": "1867279146",
+    "name": "Grand Theft Auto VI",
+    "viewers": 30933,
+    "steam": null,
+    "score": 0.5753,
+    "why": [
+      "30,933 viewers on Twitch now (read 2026-12-16T12:51:45.416Z)",
+      "90 downloadable 1080p Twitch clips in the last 24 h, 573.2 s of Long footage",
+      "no Steam chart match",
+      "YouTube: 20 results, 42,186,915 views in total, 1 posted in the last 24 h",
+      "Hacker News: 1 matching stories in the last 24 h, 4 points",
+      "TikTok blocked: login wall: the page asks for a login and carries no item list",
+      "Instagram blocked: login wall: the page asks for a login and carries no media"
+    ],
+    "evidence": [
+      {
+        "source": "twitch",
+        "number": "30,933 viewers now",
+        "url": "https://www.twitch.tv/directory",
+        "endpoint": "https://gql.twitch.tv/gql",
+        "checked_at": "2026-12-16T12:51:45.416Z"
+      },
+      {
+        "source": "twitch_clips",
+        "number": "90 downloadable 1080p clips in the last 24 h; top clips carry 573.2 s",
+        "url": "https://www.twitch.tv/directory/category/grand-theft-auto-vi",
+        "endpoint": "https://gql.twitch.tv/gql",
+        "checked_at": "2026-12-16T12:51:45.416Z"
+      },
+      {
+        "source": "youtube",
+        "number": "20 results, 42186915 total views, 1 posted in the last 24 h",
+        "url": "https://www.youtube.com/results?search_query=Grand%20Theft%20Auto%20VI%20clips&hl=en&gl=US",
+        "checked_at": "2026-12-16T12:51:45.416Z"
+      },
+      {
+        "source": "hackernews",
+        "number": "1 matching stories in the 24 h, 4 points",
+        "url": "https://hn.algolia.com/api/v1/search?query=Grand%20Theft%20Auto%20VI&tags=story&numericFilters=created_at_i%3E1797339105",
+        "checked_at": "2026-12-16T12:51:45.416Z"
+      }
+    ],
+    "source_mix": [
+      "hackernews",
+      "twitch",
+      "youtube"
+    ]
+  },
+  "evidence": [
+    {
+      "source": "twitch",
+      "number": "30,933 viewers now",
+      "url": "https://www.twitch.tv/directory",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "checked_at": "2026-12-16T12:51:45.416Z"
+    },
+    {
+      "source": "twitch_clips",
+      "number": "90 downloadable 1080p clips in the last 24 h; top clips carry 573.2 s",
+      "url": "https://www.twitch.tv/directory/category/grand-theft-auto-vi",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "checked_at": "2026-12-16T12:51:45.416Z"
+    },
+    {
+      "source": "youtube",
+      "number": "20 results, 42186915 total views, 1 posted in the last 24 h",
+      "url": "https://www.youtube.com/results?search_query=Grand%20Theft%20Auto%20VI%20clips&hl=en&gl=US",
+      "checked_at": "2026-12-16T12:51:45.416Z"
+    },
+    {
+      "source": "hackernews",
+      "number": "1 matching stories in the 24 h, 4 points",
+      "url": "https://hn.algolia.com/api/v1/search?query=Grand%20Theft%20Auto%20VI&tags=story&numericFilters=created_at_i%3E1797339105",
+      "checked_at": "2026-12-16T12:51:45.416Z"
+    }
+  ],
+  "blocked_sources": [
+    {
+      "source": "tiktok",
+      "url": "https://www.tiktok.com/search?q=PUBG%3A%20BATTLEGROUNDS",
+      "reason": "login wall: the page asks for a login and carries no item list"
+    },
+    {
+      "source": "instagram",
+      "url": "https://www.instagram.com/explore/tags/pubgbattlegrounds/",
+      "reason": "login wall: the page asks for a login and carries no media"
+    }
+  ]
+}
