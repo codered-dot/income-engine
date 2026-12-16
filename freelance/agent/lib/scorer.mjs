@@ -10,7 +10,7 @@ const HARD_FLAGS = [
   {
     id: 'off_platform_or_fraud',
     reason: 'off-platform payment, fake reviews or bypass request',
-    test: (t) => /\b(whatsapp|telegram|gift card|bypass captcha|captcha bypass|fake reviews?|buy reviews?|scrape behind a login|off[- ]platform payment)\b/i.test(t)
+    test: (t) => /\b(whatsapp me|contact me on whatsapp|message me on whatsapp|whatsapp for payment|pay (?:me )?(?:on|via) whatsapp|telegram|gift card|bypass captcha|captcha bypass|fake reviews?|buy reviews?|scrape behind a login|off[- ]platform payment)\b/i.test(t)
   },
   {
     id: 'personal_data_scraping',
@@ -20,12 +20,12 @@ const HARD_FLAGS = [
   {
     id: 'out_of_scope_creative_video',
     reason: 'creative scripted video or motion-graphics work is outside our pipeline',
-    test: (t) => /\b(adobe premiere|adobe after effects|after effects|motion graphics|3d text|remotion|funny stories|scripted sketch|fun or trending|photos or video clips set to music|original vertical videos|script writing|voice over|social publishing)\b/i.test(t)
+    test: (t) => /\b(adobe premiere|after effects|motion graphics|3d text|remotion|funny stories|scripted sketch|fun or trending|photos or video clips set to music|original vertical videos|script writing|voice over|social publishing)\b/i.test(t)
   },
   {
     id: 'full_time_employment',
-    reason: 'full-time employment role is outside our fixed-scope service model',
-    test: (t) => /\b(full[- ]time|fulltime|permanent role)\b/i.test(t)
+    reason: 'employment role is outside our fixed-scope service model',
+    test: (t) => /\b(full[- ]time|fulltime|permanent role|position responsibilities|key responsibilities|reporting to|reports to|employment type|salary range|annual salary|salary of|paid time off|health insurance|401\(k\)|visa sponsorship|equal opportunity employer)\b/i.test(t)
   },
   {
     id: 'out_of_scope_platform_build',
@@ -44,8 +44,10 @@ const HARD_FLAGS = [
   },
   {
     id: 'out_of_scope_infra',
-    reason: 'AWS/Docker/Python infrastructure work is outside our proof list',
-    test: (t) => /\b(aws|ecs|ecr|kubernetes|dockerized|python)\b/i.test(t)
+    reason: 'AWS/Docker infrastructure work is outside our proof list',
+    // Stage 5: Python is a real skill; a skill tag or "Python or Node.js" must
+    // not kill a job. Only real cloud/container infrastructure terms count.
+    test: (t) => /\b(aws|amazon web services|ecs|ecr|kubernetes|k8s|terraform|dockerized|devops|sre)\b/i.test(t) || /\b(docker (?:builds?|deploy|image|compose)|deploy (?:on|to) docker)\b/i.test(t)
   }
 ];
 
@@ -87,7 +89,9 @@ export function scoreJob(job) {
     matchedKeywords: [],
     budgetNote: null
   };
-  const text = `${job.title || ''} ${job.description || ''} ${(job.skills || []).join(' ')}`.toLowerCase();
+  const mainText = `${job.title || ''} ${job.description || ''}`.toLowerCase();
+  const skillText = (job.skills || []).join(' ').toLowerCase();
+  const text = `${mainText} ${skillText}`;
 
   if (!job.platform || !PLATFORMS[job.platform]) {
     return { ...base, reasons: ['platform not in policy config'] };
@@ -99,8 +103,12 @@ export function scoreJob(job) {
   const flags = HARD_FLAGS.filter((flag) => flag.test(text)).map((flag) => ({ id: flag.id, reason: flag.reason }));
   let best = null;
   for (const [serviceId, service] of Object.entries(SERVICES)) {
-    const strong = hits(text, service.strong);
-    const normal = hits(text, service.normal);
+    // Stage 5: strong terms must appear in the title or description. Skill tags
+    // still count as normal and negative signals, but cannot pick the service.
+    const strong = hits(mainText, service.strong);
+    const normalMain = hits(mainText, service.normal);
+    const normalSkills = hits(skillText, service.normal).filter((word) => !normalMain.includes(word));
+    const normal = [...normalMain, ...normalSkills];
     const negative = hits(text, service.negative);
     const raw = strong.length * 14 + normal.length * 6 - negative.length * 12;
     const serviceMatch = Math.max(0, Math.min(50, raw));

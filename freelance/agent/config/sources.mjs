@@ -11,7 +11,9 @@ export const LIVE_SOURCES = {
     termsNote: 'Official public project RSS feeds (rss.xml and per-skill job_*.xml). No login, no page scraping, no bid automation. Human sends every draft on Freelancer.com.',
     requestBudget: { perRun: 20, perDay: 40, cacheTtlMinutes: 30 },
     maxAgeDays: 30,
-    draftCap: { daily: 2, weekly: 8 },
+    // Stage 5: the global 5/day cap is the only daily draft limit. Freelancer
+    // RSS is the productive source; its own cap must not block 5 good drafts.
+    draftCap: { daily: 5, weekly: 25 },
     feeds: [
       { id: 'website-design', url: 'https://www.freelancer.com/rss/job_website-design.xml' },
       { id: 'nodejs', url: 'https://www.freelancer.com/rss/job_nodejs.xml' },
