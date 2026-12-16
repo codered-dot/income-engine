@@ -16,6 +16,7 @@ import { renderMarkdown, stripFencedBlocks } from "../src/markdown.js";
 import { DISCLOSURE, PARTNERS } from "../src/affiliate.js";
 import { MONEY_LINE, SCORE_NOTE, SCORE_NOTE_SLUGS } from "../src/site.js";
 import { HIRE } from "../src/hire.js";
+import { FREE_TOOLS, FREE_TOOLS_ORIGIN } from "../src/free-tools.js";
 
 const root = resolvePath(dirname(fileURLToPath(import.meta.url)), "..");
 const failures = [];
@@ -37,6 +38,17 @@ const articlePaths = new Map(
   ARTICLES.map((article) => [articlePath(article).replace(/\/$/, "").toLowerCase(), article]),
 );
 const coveredProducts = new Set();
+
+// The six distribution articles link the new GitHub Pages tool pages. The
+// catalogue still names the old Worker URLs, so both count as the product.
+const TOOL_PRODUCT_ALIASES = {
+  "tools-llms-txt-generator": ["https://codered-dot.github.io/income-engine/tools/llms-txt-generator/"],
+  "freetools-json-ld-checker": ["https://codered-dot.github.io/income-engine/tools/json-ld-checker/"],
+  "freetools-security-headers-grader": ["https://codered-dot.github.io/income-engine/tools/security-headers-grader/"],
+  "freetools-sitemap-checker": ["https://codered-dot.github.io/income-engine/tools/sitemap-checker/"],
+  "tools-sitemap-checker": ["https://codered-dot.github.io/income-engine/tools/sitemap-checker/"],
+  "freetools-chatgpt-visibility-checker": ["https://codered-dot.github.io/income-engine/tools/chatgpt-visibility-checker/"],
+};
 
 // --- Article checks -------------------------------------------------------
 for (const article of ARTICLES) {
@@ -101,7 +113,8 @@ for (const article of ARTICLES) {
   // Links: internal links must resolve, two other articles plus one product.
   const hrefs = [...markdown.matchAll(/\[[^\]]+\]\(([^)\s]+)\)/g)].map((match) => match[1]);
   for (const product of PRODUCTS) {
-    if ([product.url, product.urlDe].filter(Boolean).some((url) => hrefs.includes(url))) coveredProducts.add(product.key);
+    const urls = [product.url, product.urlDe, ...(TOOL_PRODUCT_ALIASES[product.key] || [])].filter(Boolean);
+    if (urls.some((url) => hrefs.includes(url))) coveredProducts.add(product.key);
   }
   const internal = hrefs.filter((href) => href.startsWith("/"));
   for (const href of internal) {
@@ -129,7 +142,7 @@ for (const article of ARTICLES) {
     // The old tool hosts are gone. The static page that replaced the tool counts
     // as its product page, so the check follows the live destination.
     const staticPaths = { "freetools-llms-txt-checker": ["/llms-txt-checker/"] }[article.product] || [];
-    const urls = [product.url, product.urlDe, ...staticPaths].filter(Boolean);
+    const urls = [product.url, product.urlDe, ...staticPaths, ...(TOOL_PRODUCT_ALIASES[article.product] || [])].filter(Boolean);
     check(
       hrefs.some((href) => urls.includes(href.split("#")[0])),
       `${label}: does not link the product page for ${product.name}`,
@@ -476,7 +489,7 @@ const GUIDE_CONTRACT = [
   {
     lang: "en",
     slug: "can-chatgpt-read-your-website",
-    checker: "https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker",
+    checker: "https://codered-dot.github.io/income-engine/tools/chatgpt-visibility-checker/",
     report: STATE_REPORT_PATHS[0],
     peers: ["sitemap-schema-ai-agents", "can-an-agent-complete-a-task"],
   },
@@ -558,12 +571,70 @@ for (const slug of SCORE_FOLLOWUPS) {
   check(scoreLlms.includes(articleUrl(article)), `en/${slug}: llms.txt misses ${articleUrl(article)}`);
 }
 
+// --- The six articles that link a free tool in context -------------------
+// Each one names the tool that matches its subject, adds a short "check it
+// yourself" line, drops the old Worker link, and carries an honest update date.
+const TOOL_LINK_CONTRACT = [
+  {
+    slug: "llms-txt-guide",
+    path: "/tools/llms-txt-checker/",
+    old: ["https://freetools.codered-engine.workers.dev/tools/llms-txt-checker"],
+  },
+  {
+    slug: "can-ai-agents-read-your-site",
+    path: "/tools/ai-readiness-check/",
+    old: ["https://tools.codered-engine.workers.dev/scan"],
+  },
+  {
+    slug: "json-ld-validation-errors",
+    path: "/tools/json-ld-checker/",
+    old: ["https://freetools.codered-engine.workers.dev/tools/json-ld-checker"],
+  },
+  {
+    slug: "sitemap-hygiene",
+    path: "/tools/sitemap-checker/",
+    old: ["https://freetools.codered-engine.workers.dev/tools/sitemap-checker", "https://tools.codered-engine.workers.dev/sitemap-checker"],
+  },
+  {
+    slug: "security-headers-explained",
+    path: "/tools/security-headers-grader/",
+    old: ["https://freetools.codered-engine.workers.dev/tools/security-headers-grader"],
+  },
+  {
+    slug: "can-chatgpt-read-your-website",
+    path: "/tools/chatgpt-visibility-checker/",
+    old: ["https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker", "https://freetools.codered-engine.workers.dev/tools/ai-readability-checker"],
+  },
+];
+for (const item of TOOL_LINK_CONTRACT) {
+  const label = `en/${item.slug}`;
+  const article = ARTICLES.find((candidate) => candidate.lang === "en" && candidate.slug === item.slug);
+  check(Boolean(article), `${label}: the article is missing from the catalogue`);
+  if (!article) continue;
+  check(article.updated === "2026-12-16", `${label}: updated date is not 2026-12-16`);
+  const markdown = readFileSync(resolvePath(root, "content", "en", `${item.slug}.md`), "utf8");
+  check(markdown.includes(`https://codered-dot.github.io/income-engine${item.path}`), `${label}: does not link ${item.path}`);
+  check(markdown.includes("Check it yourself:"), `${label}: misses the check-it-yourself line`);
+  for (const old of item.old) check(!markdown.includes(old), `${label}: still links the old Worker tool ${old}`);
+  const html = resolve(articlePath(article)).body;
+  check(html.includes(`href="https://codered-dot.github.io/income-engine${item.path}"`), `${label}: the rendered page misses ${item.path}`);
+  check(html.includes('article:modified_time" content="2026-12-16"'), `${label}: the rendered page misses the modified date`);
+  check(html.includes("Updated"), `${label}: the rendered page does not show the update date`);
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  const parsed = blocks.length ? JSON.parse(blocks[0][1]) : {};
+  const articleNode = (parsed["@graph"] || [parsed]).find((node) => node["@type"] === "Article");
+  check(articleNode?.dateModified?.startsWith("2026-12-16"), `${label}: JSON-LD dateModified is not 2026-12-16`);
+}
+
 const llms = resolve("/llms.txt").body;
 for (const article of ARTICLES) {
   check(llms.includes(articleUrl(article)), `llms.txt misses ${articleUrl(article)}`);
 }
 for (const product of PRODUCTS) {
   check(llms.includes(product.url), `llms.txt misses product ${product.url}`);
+}
+for (const tool of FREE_TOOLS) {
+  check(llms.includes(`${FREE_TOOLS_ORIGIN}${tool.path}`), `llms.txt misses free tool ${tool.path}`);
 }
 check((llms.match(/^- \[/gm) || []).length >= ARTICLES.length + PRODUCTS.length, "llms.txt has too few list entries");
 
