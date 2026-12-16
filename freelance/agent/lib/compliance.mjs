@@ -7,6 +7,9 @@ export function evaluateDraftGate(platform) {
   if (cfg.caps.daily === 0 || cfg.caps.weekly === 0) {
     return { allowedDraft: false, liveSendAllowed: false, reason: 'platform_skipped_no_free_proposals', platform };
   }
+  const reason = cfg.sourceType === 'public_job_feed'
+    ? 'public_feed_draft_only_human_applies'
+    : cfg.manualOnly ? 'manual_only_draft_for_logged_in_session' : 'official_channel_draft_requires_human_confirmation';
   return {
     allowedDraft: true,
     liveSendAllowed: false,
@@ -14,7 +17,7 @@ export function evaluateDraftGate(platform) {
     draftChannel: cfg.draftChannel,
     liveChannel: cfg.liveChannel || null,
     verdict: cfg.verdict,
-    reason: cfg.manualOnly ? 'manual_only_draft_for_logged_in_session' : 'official_channel_draft_requires_human_confirmation',
+    reason,
     note: cfg.notes
   };
 }

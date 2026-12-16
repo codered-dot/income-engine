@@ -1,7 +1,9 @@
 // Caps and channels from plans/freelance-agent-architecture.md (checked 2026-12-16).
 // Caps count proposal drafts in this offline stage. No live send is implemented.
-export const FX_TO_EUR = Object.freeze({ EUR: 1, USD: 1, GBP: 1.15, INR: 0.011, CHF: 1.05 });
-export const FX_NOTE = 'EUR/USD at 1:1. GBP/INR/CHF rates are conservative working rates; recheck before quoting.';
+import { LIVE_SOURCES, livePlatformEntry } from './sources.mjs';
+
+export const FX_TO_EUR = Object.freeze({ EUR: 1, USD: 1, GBP: 1.15, INR: 0.011, CHF: 1.05, CAD: 0.68, AUD: 0.6 });
+export const FX_NOTE = 'EUR/USD at 1:1. GBP/INR/CHF/CAD/AUD rates are conservative working rates; recheck before quoting.';
 
 export const PLATFORMS = {
   contra: {
@@ -108,7 +110,8 @@ export const PLATFORMS = {
     requiresHumanConfirmation: true, approvalRequired: false,
     caps: { daily: 0, weekly: 0 },
     notes: 'Proposals cost paid credits; no free allocation. Skip.'
-  }
+  },
+  ...Object.fromEntries(Object.values(LIVE_SOURCES).map((source) => [source.id, livePlatformEntry(source)]))
 };
 
 export const PLATFORM_IDS = Object.keys(PLATFORMS);

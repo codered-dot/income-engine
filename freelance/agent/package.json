@@ -3,9 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Offline Stage 2 freelance pipeline: ledger, caps, fit scorer, pricer, proposal writer, compliance gate and delivery queue.",
+  "description": "Stage 3 freelance pipeline: public feed ingestion, ledger, caps, rhythm, fit scorer, pricer, proposal writer, compliance gate and delivery queue.",
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "dry-run": "node run-dry-run.mjs"
+    "dry-run": "node run-dry-run.mjs",
+    "live": "node run-live.mjs"
   }
 }
