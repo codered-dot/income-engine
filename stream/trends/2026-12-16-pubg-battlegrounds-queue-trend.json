@@ -1,0 +1,231 @@
+{
+  "day": "2026-12-16",
+  "checked_at": "2026-12-16T13:25:47.768Z",
+  "source": "stream/trends/queue.json",
+  "queue_position": 1,
+  "readers": {
+    "twitch": {
+      "url": "https://www.twitch.tv/directory",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "how": "public web client id, no key, no login"
+    },
+    "steam": {
+      "url": "https://store.steampowered.com/charts/mostplayed",
+      "endpoint": "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/",
+      "how": "keyless chart endpoint"
+    },
+    "youtube": {
+      "url": "https://www.youtube.com/results?search_query=PUBG%3A%20BATTLEGROUNDS%20clips&hl=en&gl=US",
+      "how": "public results page, ytInitialData, no key",
+      "ok": true
+    },
+    "tiktok": {
+      "url": "https://www.tiktok.com/search?q=PUBG%3A%20BATTLEGROUNDS",
+      "ok": false,
+      "note": "login wall: the page asks for a login and carries no item list"
+    },
+    "instagram": {
+      "url": "https://www.instagram.com/explore/tags/pubgbattlegrounds/",
+      "ok": false,
+      "note": "login wall: the page asks for a login and carries no media"
+    }
+  },
+  "top": [
+    {
+      "id": "493057",
+      "name": "PUBG: BATTLEGROUNDS",
+      "viewers": 32183,
+      "steam": {
+        "rank": 3,
+        "last_week_rank": 3,
+        "peak": 838100,
+        "jump": 0,
+        "appid": 578080
+      },
+      "score": 0.6378,
+      "why": [
+        "32,183 viewers on Twitch now (read 2026-12-16T13:25:47.768Z)",
+        "84 downloadable 1080p Twitch clips in the last 24 h, 563.8 s of Long footage",
+        "Steam rank 3 this week (3 last week), peak 838,100",
+        "YouTube: 18 results, 21,472,821 views in total, 1 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "18122",
+      "name": "World of Warcraft",
+      "viewers": 58151,
+      "steam": null,
+      "score": 0.5676,
+      "why": [
+        "58,151 viewers on Twitch now (read 2026-12-16T13:25:47.768Z)",
+        "92 downloadable 1080p Twitch clips in the last 24 h, 569.6 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 19 results, 168,410,408 views in total, 0 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "1753787976",
+      "name": "ROB RUN",
+      "viewers": 24029,
+      "steam": {
+        "rank": 6,
+        "last_week_rank": 5,
+        "peak": 395980,
+        "jump": -1,
+        "appid": 4262460
+      },
+      "score": 0.5695,
+      "why": [
+        "24,029 viewers on Twitch now (read 2026-12-16T13:25:47.768Z)",
+        "93 downloadable 1080p Twitch clips in the last 24 h, 574.2 s of Long footage",
+        "Steam rank 6 this week (5 last week), peak 395,980",
+        "YouTube: 17 results, 4,099,467 views in total, 1 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "513143",
+      "name": "Teamfight Tactics",
+      "viewers": 15045,
+      "steam": null,
+      "score": 0.5585,
+      "why": [
+        "15,045 viewers on Twitch now (read 2026-12-16T13:25:47.768Z)",
+        "90 downloadable 1080p Twitch clips in the last 24 h, 558.4 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 14 results, 33,005,573 views in total, 1 posted in the last 24 h",
+        "Riot: live patch 16.24.1",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "511224",
+      "name": "Apex Legends",
+      "viewers": 18295,
+      "steam": {
+        "rank": 8,
+        "last_week_rank": 7,
+        "peak": 190236,
+        "jump": -1,
+        "appid": 1172470
+      },
+      "score": 0.5487,
+      "why": [
+        "18,295 viewers on Twitch now (read 2026-12-16T13:25:47.768Z)",
+        "94 downloadable 1080p Twitch clips in the last 24 h, 559.6 s of Long footage",
+        "Steam rank 8 this week (7 last week), peak 190,236",
+        "YouTube: 20 results, 7,116,090 views in total, 0 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    }
+  ],
+  "pick": {
+    "id": "493057",
+    "name": "PUBG: BATTLEGROUNDS",
+    "viewers": 32183,
+    "steam": {
+      "rank": 3,
+      "last_week_rank": 3,
+      "peak": 838100,
+      "jump": 0,
+      "appid": 578080
+    },
+    "score": 0.6378,
+    "why": [
+      "32,183 viewers on Twitch now (read 2026-12-16T13:25:47.768Z)",
+      "84 downloadable 1080p Twitch clips in the last 24 h, 563.8 s of Long footage",
+      "Steam rank 3 this week (3 last week), peak 838,100",
+      "YouTube: 18 results, 21,472,821 views in total, 1 posted in the last 24 h",
+      "Hacker News: no matching story in the last 24 h",
+      "TikTok blocked: login wall: the page asks for a login and carries no item list",
+      "Instagram blocked: login wall: the page asks for a login and carries no media"
+    ],
+    "evidence": [
+      {
+        "source": "twitch",
+        "number": "32,183 viewers now",
+        "url": "https://www.twitch.tv/directory",
+        "endpoint": "https://gql.twitch.tv/gql",
+        "checked_at": "2026-12-16T13:25:47.768Z"
+      },
+      {
+        "source": "twitch_clips",
+        "number": "84 downloadable 1080p clips in the last 24 h; top clips carry 563.8 s",
+        "url": "https://www.twitch.tv/directory/category/pubg-battlegrounds",
+        "endpoint": "https://gql.twitch.tv/gql",
+        "checked_at": "2026-12-16T13:25:47.768Z"
+      },
+      {
+        "source": "steam",
+        "number": "rank 3 this week (3 last week), peak 838100",
+        "url": "https://store.steampowered.com/charts/mostplayed",
+        "endpoint": "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/",
+        "checked_at": "2026-12-16T13:25:47.768Z"
+      },
+      {
+        "source": "youtube",
+        "number": "18 results, 21472821 total views, 1 posted in the last 24 h",
+        "url": "https://www.youtube.com/results?search_query=PUBG%3A%20BATTLEGROUNDS%20clips&hl=en&gl=US",
+        "checked_at": "2026-12-16T13:25:47.768Z"
+      }
+    ],
+    "source_mix": [
+      "steam",
+      "twitch",
+      "youtube"
+    ]
+  },
+  "evidence": [
+    {
+      "source": "twitch",
+      "number": "32,183 viewers now",
+      "url": "https://www.twitch.tv/directory",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "checked_at": "2026-12-16T13:25:47.768Z"
+    },
+    {
+      "source": "twitch_clips",
+      "number": "84 downloadable 1080p clips in the last 24 h; top clips carry 563.8 s",
+      "url": "https://www.twitch.tv/directory/category/pubg-battlegrounds",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "checked_at": "2026-12-16T13:25:47.768Z"
+    },
+    {
+      "source": "steam",
+      "number": "rank 3 this week (3 last week), peak 838100",
+      "url": "https://store.steampowered.com/charts/mostplayed",
+      "endpoint": "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/",
+      "checked_at": "2026-12-16T13:25:47.768Z"
+    },
+    {
+      "source": "youtube",
+      "number": "18 results, 21472821 total views, 1 posted in the last 24 h",
+      "url": "https://www.youtube.com/results?search_query=PUBG%3A%20BATTLEGROUNDS%20clips&hl=en&gl=US",
+      "checked_at": "2026-12-16T13:25:47.768Z"
+    }
+  ],
+  "blocked_sources": [
+    {
+      "source": "tiktok",
+      "url": "https://www.tiktok.com/search?q=PUBG%3A%20BATTLEGROUNDS",
+      "reason": "login wall: the page asks for a login and carries no item list"
+    },
+    {
+      "source": "instagram",
+      "url": "https://www.instagram.com/explore/tags/pubgbattlegrounds/",
+      "reason": "login wall: the page asks for a login and carries no media"
+    }
+  ]
+}
