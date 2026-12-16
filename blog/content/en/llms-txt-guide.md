@@ -70,18 +70,20 @@ A stale `llms.txt` is worse than none, because it sends clients to pages that mo
 3. **Check every link on each deploy.** A short script that fetches each URL and fails on a non-200 catches the real errors.
 4. **Keep it short.** A file that lists fifty pages is a sitemap in disguise. Ten to twenty lines is enough for most sites.
 
-Test the result as a client would: fetch the root URL with no cookies, read the content type, and parse the links. If a link is relative, resolve it and check the target. The [llms.txt checker](https://freetools.codered-engine.workers.dev/tools/llms-txt-checker) does this from the browser for one URL. If you do not want to write the file yourself, [the audit](/audit) includes a finished `llms.txt` for the site, next to the other checks. What a checker can and cannot prove, and the three requests that test the file by hand, are in [what an llms.txt checker tests](/llms-txt-checker/).
+Test the result as a client would: fetch the root URL with no cookies, read the content type, and parse the links. If a link is relative, resolve it and check the target. A browser checker does this for one URL. If you do not want to write the file yourself, [the audit](/audit) includes a finished `llms.txt` for the site, next to the other checks. What a checker can and cannot prove, and the three requests that test the file by hand, are in [what an llms.txt checker tests](/llms-txt-checker/).
+
+Check it yourself: open the [llms.txt checker](https://codered-dot.github.io/income-engine/tools/llms-txt-checker/) on the live URL. It reads the file in your browser and names each missing part.
 
 If the file is part of a larger agent-readiness pass, compare it with the crawler rules and the structured data at the same time. Those three together decide whether an AI client can find a page, read it, and trust what it says. A related read is [llms.txt vs robots.txt: different jobs](/llms-txt-vs-robots-txt/), which covers the boundary in more detail.
 
 ## How to do it with the llms.txt generator
 
-1. Open the [llms.txt generator](https://tools.codered-engine.workers.dev/llms-txt-generator).
+1. Open the [llms.txt generator](https://codered-dot.github.io/income-engine/tools/llms-txt-generator/).
 2. Enter the project name, the one-line summary, and the pages you want grouped under each section.
 3. Use absolute URLs. Copy them from the live site, not from a local build.
 4. Generate the file, save it as `llms.txt`, and deploy it at the site root.
 5. Fetch `https://your-site/llms.txt` and confirm the content type and the first line.
-6. Run the [llms.txt checker](https://freetools.codered-engine.workers.dev/tools/llms-txt-checker) on the live URL and fix every broken link.
+6. Run the checker from the line above on the live URL and fix every broken link.
 
 For a site with many pages, the generator is the quick path to a correct first version. The build step is the long-term fix: generate the file on deploy so it can never drift from the site it describes. More complete examples, including a documentation site and a product site, are in [llms.txt examples that follow the format](/llms-txt-examples/).
 

@@ -42,7 +42,9 @@ Three routes exist, and none of them needs a signup form.
 
 The index site at [aiindex.codered-engine.workers.dev](https://aiindex.codered-engine.workers.dev/) shows the ranking and the evidence behind each score. If your domain is in the index, the page is already written.
 
-The free scan at [tools.codered-engine.workers.dev/scan](https://tools.codered-engine.workers.dev/scan) checks a domain you type in, with no key and no account. It is the fastest way to see whether the basics hold.
+A free scan checks a domain you type in, with no key and no account. It is the fastest way to see whether the basics hold.
+
+Check it yourself: run the [AI readiness check](https://codered-dot.github.io/income-engine/tools/ai-readiness-check/) on your home page. It gives a plain verdict and the three biggest fixes.
 
 The JSON API at [data.codered-engine.workers.dev](https://data.codered-engine.workers.dev/) has a preview endpoint with no key, and a free key with 100 calls a day for the rest. The next page in this series walks through one call and one real record, field by field: [How to check if a page is readable by AI in 60 seconds](/check-page-ai-readability-60-seconds/).
 
