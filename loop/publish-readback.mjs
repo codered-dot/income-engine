@@ -329,9 +329,10 @@ export async function readBackYoutube(id, { fetchImpl = fetch, watchBase = null,
       }
       watchNote = `watch page said ${hit.status || "no playabilityStatus"} (${String(hit.reason || "").slice(0, 160)})`;
       // A watch page that explicitly says the video is unavailable is a
-      // disagreement with a claimed successful upload. Do not hide it behind
-      // a different endpoint.
-      if (hit.status) {
+      // disagreement with a claimed successful upload. LOGIN_REQUIRED is
+      // YouTube's datacenter bot wall, not proof that the video is private,
+      // so it falls through to the public oEmbed view below.
+      if (hit.status && hit.status !== "LOGIN_REQUIRED") {
         throw new Stop("READBACK_NOT_PUBLIC", `youtube: public watch page for ${videoId} is not playable: ${watchNote}`);
       }
     } else {

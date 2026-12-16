@@ -170,6 +170,27 @@ test("YouTube read-back fails an unavailable watch page and accepts an OK playab
   });
   assert.equal(fallback.ok, true);
   assert.equal(fallback.source, "youtube public oEmbed");
+
+  const loginHtml = '<html><script>{"playabilityStatus":{"status":"LOGIN_REQUIRED"},"videoDetails":{"videoId":"dQw4w9WgXcQ"}}</script></html>';
+  const loginFallback = await readBackYoutube("dQw4w9WgXcQ", {
+    fetchImpl: async (url) => {
+      if (url.includes("/watch")) return response(200, loginHtml);
+      return response(200, { title: "Test video", author_name: "Channel", type: "video" });
+    },
+  });
+  assert.equal(loginFallback.ok, true);
+  assert.equal(loginFallback.source, "youtube public oEmbed");
+  assert.match(loginFallback.note, /LOGIN_REQUIRED/);
+
+  await assert.rejects(
+    () => readBackYoutube("dQw4w9WgXcQ", {
+      fetchImpl: async (url) => {
+        if (url.includes("/watch")) return response(200, badHtml);
+        return response(200, { title: "Test video", author_name: "Channel" });
+      },
+    }),
+    stopReason("READBACK_NOT_PUBLIC"),
+  );
 });
 
 test("TikTok read-back requires the public oEmbed to confirm the same video id", async () => {

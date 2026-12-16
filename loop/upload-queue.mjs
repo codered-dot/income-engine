@@ -34,6 +34,8 @@ export const FAILED_QUEUE_REASONS = new Set([
   "READBACK_FAILED",
   "READBACK_MISMATCH",
   "READBACK_NOT_PUBLIC",
+  "DUPLICATE_UPLOAD_ID",
+  "DEAD_LINK",
 ]);
 export const DAILYMOTION_PAUSE_FILE = "loop/dailymotion-pause.json";
 export const DAY_MS = 24 * 60 * 60 * 1000;
@@ -82,6 +84,7 @@ function normalizeItem(item) {
     verified: Boolean(item.verified),
     claimId: item.claimId || null,
     neverReupload: Boolean(item.neverReupload),
+    ...(item.linkHealth && typeof item.linkHealth === "object" ? { linkHealth: item.linkHealth } : {}),
     nextAction: item.nextAction || null,
     updatedAt: item.updatedAt || null,
   };

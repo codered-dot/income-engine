@@ -933,19 +933,10 @@ async function main() {
           (returnedUrl && String(row.url || "").trim().replace(/#.*$/, "") === returnedUrl)
         ));
         if (priorSame) {
-          await finishQueueItem(ROOT, qKey, {
-            now: Date.now(), id: priorSame.id, url: priorSame.url,
-            uploadedAt: priorSame.at || new Date().toISOString(), readBack: true, verified: true,
-            detail: `upload returned an id the ledger already holds (${priorSame.id || priorSame.url}); no new link`,
-          });
-          rows.push({
-            platform, kind: video.kind, ok: true, skipped: "ALREADY_PUBLISHED",
-            url: priorSame.url, id: priorSame.id,
-            detail: `upload returned an id the ledger already holds (${priorSame.id || priorSame.url}); not recorded as a new link`,
-            seconds: Math.round((Date.now() - started) / 1000), evidence: out.evidence || null,
-            readBack: true,
-          });
-          continue;
+          throw new Stop(
+            "DUPLICATE_UPLOAD_ID",
+            `${platform}: upload returned id ${returnedId}, which the ledger already holds as ${priorSame.id || priorSame.url} for ${priorSame.item || "another item"}; no second link was recorded`,
+          );
         }
         let thumbForRow = out.thumb || null;
         let thumbnailLimitForRow = null;
