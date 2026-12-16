@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-16T02:38:31.341Z",
+  "episode": "clip-2026-12-15-league-of-legends",
+  "source": "argument",
+  "render": null,
+  "window": {
+    "owner": "clip-2026-12-15-valorant",
+    "windowStartedAt": "2026-12-15T22:14:48.022Z",
+    "nextAllowedUtc": "2026-12-16T22:14:48.022Z"
+  },
+  "refusal": {
+    "at": "2026-12-16T02:38:31.341Z",
+    "code": "ONE_EPISODE_PER_24H",
+    "episode": "clip-2026-12-15-league-of-legends",
+    "requested": "clip-2026-12-15-league-of-legends",
+    "platform": "all",
+    "reason": "ONE_EPISODE_PER_24H: episode clip-2026-12-15-valorant opened the current 24-hour window at 2026-12-15T22:14:48.022Z; a second episode (clip-2026-12-15-league-of-legends) is refused until 2026-12-16T22:14:48.022Z",
+    "blocker": {
+      "episode": "clip-2026-12-15-valorant",
+      "windowStartedAt": "2026-12-15T22:14:48.022Z",
+      "source": "ledger"
+    },
+    "nextAllowedUtc": "2026-12-16T22:14:48.022Z"
+  },
+  "rows": [
+    {
+      "platform": "all",
+      "kind": "all",
+      "ok": false,
+      "skipped": "PLATFORM_LIMIT",
+      "state": "PLATFORM_LIMIT",
+      "reason": "ONE_EPISODE_PER_24H",
+      "detail": "ONE_EPISODE_PER_24H: episode clip-2026-12-15-valorant opened the current 24-hour window at 2026-12-15T22:14:48.022Z; a second episode (clip-2026-12-15-league-of-legends) is refused until 2026-12-16T22:14:48.022Z",
+      "nextAction": "wait until 2026-12-16T22:14:48.022Z before starting another episode"
+    }
+  ],
+  "links": []
+}
