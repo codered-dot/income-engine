@@ -73,7 +73,7 @@ A check that fetches one URL has limits, and they are worth stating before you t
 
 ## How to do it with the ChatGPT visibility checker
 
-The [ChatGPT visibility checker](https://freetools.codered-engine.workers.dev/tools/chatgpt-visibility-checker) runs the fetch-and-read part in one request. Paste a domain, then read the result in this order:
+The ChatGPT visibility checker runs the fetch-and-read part in one request. Paste a domain, then read the result in this order:
 
 1. **The three agents.** Each line names the rule that applies and the exact `Disallow` line when one blocks it.
 2. **The noindex tag.** A tag on the home page affects the home page. Check other templates separately.
@@ -81,7 +81,9 @@ The [ChatGPT visibility checker](https://freetools.codered-engine.workers.dev/to
 4. **Visible words.** A low count usually means the text is built in the browser. Compare it with what you see with JavaScript on.
 5. **Fix one item and run it again.** One change is easier to confirm than five.
 
-For the text side, the [AI readability checker](https://freetools.codered-engine.workers.dev/tools/ai-readability-checker) shows what a fetch returns from a single page: words, headings, alt text and meta. Run it after the access check, not instead of it.
+Check it yourself: run the [ChatGPT visibility checker](https://codered-dot.github.io/income-engine/tools/chatgpt-visibility-checker/) on the page that should answer a customer question. It shows which of the three OpenAI agents can fetch it.
+
+For the text side, the [AI readability checker](https://codered-dot.github.io/income-engine/tools/ai-readability-checker/) shows what a fetch returns from a single page: words, headings, alt text and meta. Run it after the access check, not instead of it.
 
 The [December 2026 report](https://blog.codered-engine.workers.dev/state-of-ai-readiness-december-2026) prints the numbers above with their snapshot date and the limits of each check. Read [why your sitemap and schema mean nothing to an agent](/sitemap-schema-ai-agents/) if the fetch works and the page still is not used, and [test whether an agent can complete a task](/can-an-agent-complete-a-task/) when the question moves from reading to doing. The mechanism in full, from the fetch to the extraction, is in [why ChatGPT cannot read your website](/why-cant-chatgpt-read-my-website/).
 
