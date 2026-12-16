@@ -16,6 +16,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { START_LINE, ascii } from "../stream/seo.mjs";
+import { preferredForPlatform, titleTemplateFor, DEFAULT_PREFERENCES } from "./playbook.mjs";
 
 export const RULES_PATH = fileURLToPath(new URL("./platform-rules-2026.json", import.meta.url));
 export const START_COMPACT = "Start here: https://codered-dot.github.io/income-engine/start/";
@@ -194,7 +195,7 @@ export function collectTrendTerms(root, day, game, rules = loadPlatformRules()) 
 }
 
 /** Choose the platform hashtag set from fresh terms + game tags. */
-export function hashtagsFor({ platform, kind, game, terms, rules = loadPlatformRules() }) {
+export function hashtagsFor({ platform, kind, game, terms, rules = loadPlatformRules(), variant = "platform_default" }) {
   const gameTags = terms?.game?.length ? terms.game : gameHashtags(game);
   const general = terms?.general?.length ? terms.general : rules?.trends?.base_sets?.youtube_long || [];
   const tiktok = terms?.tiktok?.length ? terms.tiktok : rules?.trends?.base_sets?.tiktok || [];
@@ -204,6 +205,32 @@ export function hashtagsFor({ platform, kind, game, terms, rules = loadPlatformR
   const take = (list, n) => list.slice(0, n);
   const titleTag = (list) => list.map((t) => `#${t}`);
 
+  if (platform === "rumble" || platform === "odysee") {
+    // Platform rule: hashtags do not belong in the description; tags carry the keywords.
+    return { tokens: [], hashtags: [] };
+  }
+  if (variant === "keyword_legacy") {
+    const legacy = dedupe([...gameTags, "gaming", "gamingclips", "twitch", "gameplay", "highlights", "gamer", "codered"]);
+    if (platform === "youtube" && kind === "short") {
+      const picked = dedupe(["Shorts", ...gameTags, "gaming"]).slice(0, 3);
+      while (picked.length < 3) picked.push(["gaming", "gamingclips", "gamer"][picked.length]);
+      return { tokens: picked, hashtags: titleTag(picked) };
+    }
+    if (platform === "tiktok") {
+      const picked = legacy.slice(0, Math.min(5, Number(limit.tiktok?.hashtags_max ?? 5)));
+      while (picked.length < 3) picked.push(["gaming", "gamingclips", "gamer"][picked.length]);
+      return { tokens: picked, hashtags: titleTag(picked) };
+    }
+    if (platform === "youtube" && kind === "long") {
+      const picked = legacy.slice(0, 5);
+      while (picked.length < 3) picked.push(["gaming", "gamingclips", "gamer"][picked.length]);
+      return { tokens: picked, hashtags: titleTag(picked) };
+    }
+    if (platform === "dailymotion") {
+      const picked = dedupe([...gameTags.slice(0, 1), "gaming", "gameplay"]).slice(0, Number(limit.dailymotion?.hashtags_max ?? 3));
+      return { tokens: picked, hashtags: titleTag(picked) };
+    }
+  }
   if (platform === "youtube" && kind === "short") {
     // Exactly 3 on Shorts: #Shorts plus two game-specific tags.
     const picked = dedupe(["Shorts", ...gameTags]).slice(0, 3);
@@ -271,8 +298,8 @@ export function fitTitle(text, max) {
   return (at > Math.max(8, max * 0.5) ? cut.slice(0, at) : cut).replace(/[-:;,\s]+$/, "").trim();
 }
 
-export function titleFor({ platform, kind, game, clipCount, rules = loadPlatformRules(), hashtags = [] }) {
-  const template = rules?.trends?.title_hooks?.[KIND_PLATFORM_KEY(platform, kind)] || "{game} Clips: {count} Twitch Highlights Today";
+export function titleFor({ platform, kind, game, clipCount, rules = loadPlatformRules(), hashtags = [], formula = null }) {
+  const template = formula || rules?.trends?.title_hooks?.[KIND_PLATFORM_KEY(platform, kind)] || "{game} Clips: {count} Twitch Highlights Today";
   const raw = template
     .replace("{game}", safeName(game))
     .replace("{count}", String(Number(clipCount) || 0))
@@ -349,10 +376,13 @@ export function descriptionFor({ platform, kind, game, clipCount, viewers, steam
 }
 
 /** Build one platform/kind entry. */
-export function buildOne({ platform, kind, game, clipCount, viewers, steam, checkedAt, creators, terms, rules = loadPlatformRules() }) {
-  const { tokens, hashtags } = hashtagsFor({ platform, kind, game, terms, rules });
+export function buildOne({ platform, kind, game, clipCount, viewers, steam, checkedAt, creators, terms, rules = loadPlatformRules(), playbook = null }) {
+  const pref = { ...DEFAULT_PREFERENCES, ...(playbook?.preferred || playbook || {}) };
+  const hashtagVariant = pref.hashtags || "platform_default";
+  const { tokens, hashtags } = hashtagsFor({ platform, kind, game, terms, rules, variant: hashtagVariant });
   const tags = keywordTagsFor({ platform, kind, game });
-  const title = titleFor({ platform, kind, game, clipCount, rules, hashtags });
+  const formula = pref.title && pref.title !== "platform_hook" ? titleTemplateFor(platform, kind, pref.title, rules) : null;
+  const title = titleFor({ platform, kind, game, clipCount, rules, hashtags, formula });
   const description = descriptionFor({
     platform, kind, game, clipCount, viewers, steam, checkedAt, creators, hashtags, rules,
   });
@@ -366,6 +396,11 @@ export function buildOne({ platform, kind, game, clipCount, viewers, steam, chec
     hashtags,
     tags,
     hashtag_tokens: tokens,
+    title_formula: pref.title || "platform_hook",
+    hashtag_variant: hashtagVariant,
+    thumbnail_variant: pref.thumbnail || "best_score",
+    publish_hour: pref.publish_hour || null,
+    publish_hour_utc: Number.isFinite(Number(pref.publish_hour_utc)) ? Number(pref.publish_hour_utc) : null,
     limits: {
       title: platform === "youtube" || platform === "rumble" || platform === "odysee" ? 100 : platform === "dailymotion" ? 255 : null,
       description: platform === "youtube" || platform === "rumble" || platform === "odysee" ? 5000 : platform === "dailymotion" ? 3000 : 2200,
@@ -388,21 +423,32 @@ export function buildPlatformMetadata({
   creators = [],
   rules = null,
   terms = null,
+  playbooks = null,
 }) {
   const loadedRules = rules || loadPlatformRules();
   const trendTerms = terms || collectTrendTerms(root, day, game, loadedRules);
+  const books = playbooks || Object.fromEntries(PLATFORM_KEYS.map((platform) => [platform, root ? preferredForPlatform(root, platform) : null]));
+  // preferredForPlatform returns the flat preference object; wrapper synthesis keeps buildOne simple.
   const platforms = {};
   for (const platform of PLATFORM_KEYS) {
     platforms[platform] = {};
     for (const kind of KIND_KEYS) {
       platforms[platform][kind] = buildOne({
         platform, kind, game, clipCount, viewers, steam, checkedAt, creators, terms: trendTerms, rules: loadedRules,
+        playbook: books?.[platform] || null,
       });
     }
   }
   return {
     version: 1,
     generated_at: new Date().toISOString(),
+    playbooks: Object.fromEntries(PLATFORM_KEYS.map((platform) => {
+      const b = books?.[platform];
+      return [platform, {
+        preferred: { ...DEFAULT_PREFERENCES, ...(b?.preferred || b || {}) },
+        source: b?.source || (b ? "playbook" : "default"),
+      }];
+    })),
     day: day || String(checkedAt || "").slice(0, 10),
     game: safeName(game),
     query: safeName(game),

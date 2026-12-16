@@ -273,16 +273,48 @@ export function makeThumbnail({ videoPath, kind, outDir, prefix = "" }) {
   if (!check.ok) {
     throw new Error(`BLACK_THUMBNAIL ${kind}: ${check.failures.join("; ")} (frame at ${best.at}s, source luma ${best.stats.yAvg})`);
   }
+  // Measure the first bright frame from the delivered file for TikTok's
+  // video_cover_timestamp_ms. No hardcoded timestamp: if t=0 is already bright
+  // this is 0; if the file has a dark opening, the scan finds the real time.
+  const firstBright = firstBrightFrameMs(videoPath);
+  const variants = {
+    best_score: { path: `thumbs/${stem}.jpg`, frame_at: best.at, stats: check.measured, ok: true, platforms: {} },
+  };
+  const makeVariant = (variantId, at) => {
+    if (!Number.isFinite(Number(at))) return null;
+    const rel = `thumbs/${stem}-${variantId}.jpg`;
+    const full = join(outDir, rel);
+    try {
+      run(FFMPEG(), [
+        "-y", "-hide_banner", "-loglevel", "error", "-ss", String(at), "-i", videoPath,
+        "-frames:v", "1", "-vf", filter, "-q:v", "2", full,
+      ]);
+      const vStats = frameStatsAt(full, null);
+      const vCheck = validateThumbStats(vStats);
+      if (!vCheck.ok) return null;
+      return { path: rel, frame_at: Number(at), stats: vCheck.measured, ok: true };
+    } catch {
+      return null;
+    }
+  };
+  const distinctSamples = samples.filter((s) => Math.abs(s.at - best.at) > 0.05);
+  const early = distinctSamples.filter((s) => s.at <= Math.max(2, firstBright.at + 0.6));
+  const earlyPick = chooseBestFrame(early) || (distinctSamples.length ? [...distinctSamples].sort((a, b) => a.at - b.at)[0] : null);
+  const earlyAt = earlyPick ? earlyPick.at : firstBright.at;
+  const mid = distinctSamples.filter((s) => s.at >= seconds * 0.35 && s.at <= seconds * 0.7);
+  const midPick = chooseBestFrame(mid) || (distinctSamples.length ? chooseBestFrame(distinctSamples) : null);
+  const midAt = midPick ? midPick.at : Math.min(Math.max(0.7, seconds * 0.5), Math.max(0.7, seconds - 0.8));
+  const firstBrightVariant = makeVariant("first_bright", earlyAt);
+  if (firstBrightVariant) variants.first_bright = firstBrightVariant;
+  const midActionVariant = makeVariant("mid_action", midAt);
+  if (midActionVariant) variants.mid_action = midActionVariant;
   const platformPaths = {};
   for (const platform of PLATFORMS) {
     const copy = join(dir, `${platform}-${kind}.jpg`);
     copyFileSync(outPath, copy);
     platformPaths[platform] = `thumbs/${platform}-${kind}.jpg`;
   }
-  // Measure the first bright frame from the delivered file for TikTok's
-  // video_cover_timestamp_ms. No hardcoded timestamp: if t=0 is already bright
-  // this is 0; if the file has a dark opening, the scan finds the real time.
-  const firstBright = firstBrightFrameMs(videoPath);
+  variants.best_score.platforms = platformPaths;
   return {
     kind,
     path: `thumbs/${stem}.jpg`,
@@ -299,6 +331,7 @@ export function makeThumbnail({ videoPath, kind, outDir, prefix = "" }) {
     sharpness: best.stats.sharpness ?? 0,
     stats: check.measured,
     ok: true,
+    variants,
     platforms: platformPaths,
   };
 }
@@ -331,9 +364,17 @@ export function generateThumbnails({ episodeDir, shortFile, longFile, prefix = "
 }
 
 /** Resolve a thumbnail block from seo.json to an absolute path. */
-export function resolveThumbnail(episodeDir, thumbnails, platform, kind) {
+export function resolveThumbnail(episodeDir, thumbnails, platform, kind, variant = null) {
   const entry = thumbnails?.[kind];
   if (!entry) return null;
+  if (variant && entry.variants?.[variant]?.path) {
+    const fullVariant = join(episodeDir, entry.variants[variant].path);
+    if (existsSync(fullVariant)) return fullVariant;
+  }
+  if (variant && entry.variants?.[variant]?.platforms?.[platform]) {
+    const fullVariant = join(episodeDir, entry.variants[variant].platforms[platform]);
+    if (existsSync(fullVariant)) return fullVariant;
+  }
   const rel = entry.platforms?.[platform] || entry.path || (typeof entry === "string" ? entry : null);
   if (!rel) return null;
   const full = join(episodeDir, rel);
@@ -364,6 +405,6 @@ export function thumbnailSummary(thumbnails) {
   if (!thumbnails) return "none";
   return Object.entries(thumbnails)
     .filter(([, v]) => v && typeof v === "object")
-    .map(([kind, v]) => `${kind}: ${v.path} ${v.width}x${v.height} meanLuma=${v.stats?.meanLuma} yHigh=${v.stats?.yHigh} frameAt=${v.frame_at}s`)
+    .map(([kind, v]) => `${kind}: ${v.path} ${v.width}x${v.height} meanLuma=${v.stats?.meanLuma} yHigh=${v.stats?.yHigh} frameAt=${v.frame_at}s${v.variants ? ` variants=${Object.keys(v.variants).join(",")}` : ""}`)
     .join("; ");
 }

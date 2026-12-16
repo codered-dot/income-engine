@@ -25,6 +25,7 @@ import { pickVideos, walk } from "./episode.mjs";
 import { recordRefused, selectEpisode } from "./episode-select.mjs";
 import { buildPoolFromQueue } from "./pool.mjs";
 import { processDueThumbnails, readUploadQueue } from "./upload-queue.mjs";
+import { checkEpisodeGate, logEpisodeRefusal, resolveEpisodeWindow, ONE_EPISODE_PER_24H } from "./episode-window.mjs";
 import {
   acquireLock,
   dueBroadcastFilter,
@@ -255,9 +256,37 @@ async function main() {
     const ledger = await readJson(LEDGER, { records: [] });
     const retryState = await readJson(RETRY, { version: 1, rows: {} });
     const now = Date.now();
+    const windowInfo = resolveEpisodeWindow({ root: ROOT, ledger, now });
     let episode = args.episode ? basename(args.episode) : "";
     let source = episode ? "argument" : "";
     let render = null;
+
+    // Refuse an explicit second episode before any render, selection or upload.
+    if (windowInfo.active && episode && episode !== windowInfo.owner) {
+      const gate = checkEpisodeGate({ root: ROOT, ledger, episode, now });
+      if (!gate.allowed) {
+        const refusal = logEpisodeRefusal({
+          root: ROOT, episode, requested: episode, platform: "all", code: ONE_EPISODE_PER_24H,
+          reason: gate.reason, blocker: { episode: gate.owner, windowStartedAt: gate.windowStartedAt, source: gate.source },
+          nextAllowedUtc: gate.nextAllowedUtc, now,
+        });
+        const report = {
+          at: new Date(now).toISOString(), episode, source, render,
+          window: { owner: gate.owner, windowStartedAt: gate.windowStartedAt, nextAllowedUtc: gate.nextAllowedUtc },
+          refusal,
+          rows: [{
+            platform: "all", kind: "all", ok: false, skipped: "PLATFORM_LIMIT", state: "PLATFORM_LIMIT",
+            reason: ONE_EPISODE_PER_24H, detail: gate.reason,
+            nextAction: `wait until ${gate.nextAllowedUtc} before starting another episode`,
+          }],
+          links: [],
+        };
+        const path = await writeAutoReport(report);
+        console.log(`AUTO_REFUSED ${ONE_EPISODE_PER_24H}: ${gate.reason}`);
+        console.log(`report: ${path}`);
+        return 0;
+      }
+    }
 
     const reports = await listReports();
     const latestRows = latestReportRows(reports);
@@ -277,7 +306,15 @@ async function main() {
       console.error(`THUMBNAIL_QUEUE_FAILED ${String(err?.message || err).slice(0, 400)}`);
     }
 
-    if (!episode) {
+    // The 30-minute/20-minute schedule is catch-up and retry for the day's
+    // ONE episode only. If a 24-hour window owner exists, work on that episode
+    // and never select or render a different episode for volume.
+    if (windowInfo.active && windowInfo.owner) {
+      if (!episode) {
+        episode = windowInfo.owner;
+        source = "window-owner";
+      }
+    } else if (!episode) {
       const picked = await selectEpisode({
         root: ROOT,
         ledger,
@@ -294,7 +331,7 @@ async function main() {
       }
     }
 
-    if (!episode && !args.noRender) {
+    if (!episode && !windowInfo.active && !args.noRender) {
       render = await renderNext();
       if (render.ok) {
         episode = render.episode;
@@ -338,6 +375,15 @@ async function main() {
       // item is really due now are passed to the publisher.
       const due = dueBroadcastFilter(await readUploadQueue(ROOT), episode, { now: Date.now(), skip });
       if (due.hasQueue && !due.due.length) {
+        let refusal = null;
+        if (windowInfo.active && windowInfo.owner === episode) {
+          refusal = logEpisodeRefusal({
+            root: ROOT, episode: null, requested: "new-episode", platform: "all", code: ONE_EPISODE_PER_24H,
+            reason: `ONE_EPISODE_PER_24H: window owner ${episode} has no due work now; starting a second episode is refused until ${windowInfo.nextAllowedUtc}`,
+            blocker: { episode, windowStartedAt: windowInfo.windowStartedAt, source: windowInfo.source },
+            nextAllowedUtc: windowInfo.nextAllowedUtc,
+          });
+        }
         const skippedReport = {
           at: new Date().toISOString(),
           episode,
@@ -346,6 +392,8 @@ async function main() {
           skip,
           tried,
           thumbnailRetries,
+          window: windowInfo.active ? { owner: windowInfo.owner, windowStartedAt: windowInfo.windowStartedAt, nextAllowedUtc: windowInfo.nextAllowedUtc } : null,
+          refusal,
           broadcastExit: 0,
           skipped: "NO_DUE_WORK",
           broadcast: null,
@@ -403,6 +451,15 @@ async function main() {
         log: (line) => console.log(line),
       });
       if (!next) break;
+      const nextGate = checkEpisodeGate({ root: ROOT, ledger, episode: next.episode, now: Date.now() });
+      if (!nextGate.allowed) {
+        logEpisodeRefusal({
+          root: ROOT, episode: next.episode, requested: next.episode, platform: "all", code: ONE_EPISODE_PER_24H,
+          reason: nextGate.reason, blocker: { episode: nextGate.owner, windowStartedAt: nextGate.windowStartedAt, source: nextGate.source },
+          nextAllowedUtc: nextGate.nextAllowedUtc,
+        });
+        break;
+      }
       episode = next.episode;
       source = `${next.source} (after ${tried[tried.length - 1]} was refused)`;
       broadcast = null;

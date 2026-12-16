@@ -33,6 +33,8 @@ import { alreadyPublished, appendCreatedRecord, sanitizeLedger } from "./ledger-
 import { berlinTime, chooseDailymotionVideo, dailymotionUploadState } from "./auto-policy.mjs";
 import { buildPlatformMetadata, validateAllPlatformMeta } from "./platform-meta.mjs";
 import { checkThumbnailFile, firstBrightFrameMs, generateThumbnails, resolveThumbnail, thumbnailSummary } from "./thumbnails.mjs";
+import { checkEpisodeGate, logEpisodeRefusal, markEpisodeStart, platformBlocker, resolveEpisodeWindow, ONE_EPISODE_PER_24H } from "./episode-window.mjs";
+import { publishSlotFor } from "./playbook.mjs";
 import {
   applyPlatformLimit,
   claimQueueItem,
@@ -56,6 +58,7 @@ const PUBLISH_LOG = join(ROOT, "loop/publish-log.jsonl");
 const REPORTS = join(ROOT, "loop/reports");
 const THUMB_LOG = join(ROOT, "loop/youtube-thumb-refusal.json");
 const YOUTUBE_LIMIT = join(ROOT, "loop/youtube-upload-limit.json");
+const PUBLISHED_META = join(ROOT, "loop/published-meta.json");
 
 const YOUTUBE_LIMIT_WINDOW_MS = 24 * 60 * 60 * 1000;
 const YOUTUBE_THUMBNAIL_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -307,6 +310,49 @@ async function main() {
 
   const warnings = [...ledgerNotes];
 
+  // HARD VOLUME RULE: one episode per rolling 24 hours. A second episode is
+  // refused here before any platform is touched, and the refusal is logged.
+  const windowGate = checkEpisodeGate({ root: ROOT, ledger, episode: episodeId, now: Date.now() });
+  if (!windowGate.allowed) {
+    const refusal = logEpisodeRefusal({
+      root: ROOT, episode: episodeId, requested: episodeId, platform: "all", code: ONE_EPISODE_PER_24H,
+      reason: windowGate.reason, blocker: { episode: windowGate.owner, windowStartedAt: windowGate.windowStartedAt, source: windowGate.source },
+      nextAllowedUtc: windowGate.nextAllowedUtc,
+    });
+    const rows = [];
+    for (const platform of platforms) {
+      for (const video of videos) {
+        rows.push({
+          platform, kind: video.kind, ok: false, skipped: "PLATFORM_LIMIT", state: "PLATFORM_LIMIT",
+          reason: ONE_EPISODE_PER_24H, detail: windowGate.reason,
+          platformLimit: {
+            code: ONE_EPISODE_PER_24H, text: windowGate.reason, at: refusal.at, source: "loop/episode-window.mjs",
+            blocker: { episode: windowGate.owner, windowStartedAt: windowGate.windowStartedAt },
+            nextAllowedUtc: windowGate.nextAllowedUtc,
+          },
+          nextAction: `wait until ${windowGate.nextAllowedUtc} before starting another episode`,
+        });
+      }
+    }
+    const refusedReport = {
+      episode: episodeId, at: new Date().toISOString(), dir, dryRun: args.dryRun,
+      files: videos.map((video) => ({ kind: video.kind, name: video.name, sha256: video.sha256, seconds: Number(video.seconds.toFixed(2)), bytes: video.bytes })),
+      thumbnail: null, thumbnails: seo.thumbnails || null,
+      titled: { short: seo.short.title, long: seo.long.title },
+      platform_metadata: null,
+      gate: { ok: true, problems: [], notes: [], rules: null },
+      warnings: [...warnings, `ONE_EPISODE_PER_24H: ${windowGate.reason}`],
+      refusal,
+      links: [],
+      rows,
+    };
+    const jsonPath = await writeReport({ reportsDir: REPORTS, root: ROOT, report: refusedReport });
+    console.log(`REFUSED ${ONE_EPISODE_PER_24H}: ${windowGate.reason}`);
+    printReport(refusedReport, rows, jsonPath);
+    if (args.json) console.log(JSON.stringify(refusedReport, null, 2));
+    process.exit(0);
+  }
+
   // The render gate. It runs before any platform is touched, and one problem
   // refuses the whole episode everywhere.
   const verify = await readJson(join(dir, "verify.json"), null);
@@ -359,7 +405,8 @@ async function main() {
   if (thumbs) {
     for (const kind of ["short", "long"]) {
       if (!thumbs[kind]) continue;
-      const filesForKind = Object.values(thumbs[kind].platforms || {}).concat(thumbs[kind].path ? [thumbs[kind].path] : []);
+      const variantFiles = Object.values(thumbs[kind].variants || {}).map((variant) => variant?.path).filter(Boolean);
+      const filesForKind = [...new Set([...Object.values(thumbs[kind].platforms || {}), ...variantFiles, ...(thumbs[kind].path ? [thumbs[kind].path] : [])])];
       for (const rel of [...new Set(filesForKind)]) {
         const full = join(dir, rel);
         const check = checkThumbnailFile(full);
@@ -473,6 +520,35 @@ async function main() {
   if (args.dryRun) planDailymotionOrder(uploadQueue, [episodeId]);
   else await writeUploadQueue(ROOT, uploadQueue);
 
+  // Playbook publish hour: only when a NEW 24-hour window is about to open.
+  // Retries and catch-up of the current window owner are never delayed by it.
+  const windowNow = resolveEpisodeWindow({ root: ROOT, ledger, now: queueNow });
+  if (!args.dryRun && !windowNow.active) {
+    let changed = false;
+    for (const [key, item] of Object.entries(uploadQueue.items || {})) {
+      if (item.episode !== episodeId || item.scope !== "video" || item.state !== "pending") continue;
+      const pref = platformMeta?.platforms?.[item.platform]?.[item.kind]?.publish_hour || null;
+      if (!pref) continue;
+      const slot = publishSlotFor({ episode: episodeId, platform: item.platform, kind: item.kind, bandId: pref, now: queueNow });
+      if (!slot || slot <= queueNow + 60_000) continue;
+      item.state = "withheld";
+      item.reason = "PLAYBOOK_PUBLISH_HOUR";
+      item.detail = `playbook prefers UTC band ${pref}; randomised slot ${new Date(slot).toISOString()}`;
+      item.earliestAllowedUtc = new Date(slot).toISOString();
+      item.earliestAllowedBerlin = berlinTime(slot);
+      item.nextAction = `wait for playbook slot ${new Date(slot).toISOString()}`;
+      item.updatedAt = new Date(queueNow).toISOString();
+      changed = true;
+    }
+    if (changed) {
+      uploadQueue.updated_at = new Date(queueNow).toISOString();
+      await writeUploadQueue(ROOT, uploadQueue);
+    }
+  }
+  const publishedMeta = await readJson(PUBLISHED_META, { version: 1, items: {} });
+  publishedMeta.items = publishedMeta.items && typeof publishedMeta.items === "object" ? publishedMeta.items : {};
+  let publishedMetaWrite = Promise.resolve();
+
   const results = [];
   const saveLedger = async () => {
     ledger.updatedAt = new Date().toISOString();
@@ -512,6 +588,15 @@ async function main() {
     let dmState = null;
     let dmChoice = null;
     let dmChosen = null;
+    const platformWindow = resolveEpisodeWindow({ root: ROOT, ledger, now: Date.now() });
+    const pblock = platformBlocker({ platform, episode: episodeId, ledger, state: platformWindow.state, now: Date.now() });
+    if (pblock) {
+      logEpisodeRefusal({
+        root: ROOT, episode: episodeId, platform, code: ONE_EPISODE_PER_24H,
+        reason: `ONE_EPISODE_PER_24H: ${platform} already took episode ${pblock.episode} at ${pblock.at}; ${episodeId} is refused on ${platform} until ${pblock.nextAllowedUtc}`,
+        blocker: pblock, nextAllowedUtc: pblock.nextAllowedUtc,
+      });
+    }
     let ytLimit = platform === "youtube" ? youtubeLimitActive(ytState, Date.now()) : null;
     let ytThumbLimit = platform === "youtube" ? youtubeThumbnailLimitActive(ytThumbState, Date.now()) : null;
     const thumbnailLimitRow = (video, limit) => ({
@@ -596,6 +681,17 @@ async function main() {
             continue;
           }
         }
+      }
+      if (pblock) {
+        rows.push({
+          ...limitRow(video, {
+            code: ONE_EPISODE_PER_24H, text: `platform already took episode ${pblock.episode} at ${pblock.at}`, at: pblock.at,
+            source: `loop/episode-window.mjs (${pblock.source})`, nextAllowedUtc: pblock.nextAllowedUtc,
+          }, `ONE_EPISODE_PER_24H: ${platform} already took episode ${pblock.episode} within the last 24 hours; this episode waits until ${pblock.nextAllowedUtc}. No upload was attempted.`),
+          pending: true,
+          nextAction: `wait until ${pblock.nextAllowedUtc} before uploading ${episodeId} to ${platform}`,
+        });
+        continue;
       }
       if (skip.has(`${platform}:${video.kind}`)) {
         rows.push({
@@ -698,8 +794,25 @@ async function main() {
         }
         continue;
       }
+      const windowStart = markEpisodeStart({ root: ROOT, episode: episodeId, now: Date.now(), platform });
+      if (!windowStart.ok) {
+        const refusal = logEpisodeRefusal({
+          root: ROOT, episode: episodeId, platform, code: ONE_EPISODE_PER_24H,
+          reason: `ONE_EPISODE_PER_24H: another episode (${windowStart.owner}) opened the window; ${episodeId} refused until ${windowStart.nextAllowedUtc}`,
+          blocker: { episode: windowStart.owner }, nextAllowedUtc: windowStart.nextAllowedUtc,
+        });
+        await failQueueItem(ROOT, qKey, {
+          now: Date.now(), limit: { code: ONE_EPISODE_PER_24H, nextAllowedUtc: windowStart.nextAllowedUtc },
+          reason: ONE_EPISODE_PER_24H, detail: refusal.reason, nextAction: `wait until ${windowStart.nextAllowedUtc}`,
+        });
+        rows.push({
+          ...limitRow(video, { code: ONE_EPISODE_PER_24H, text: refusal.reason, at: refusal.at, nextAllowedUtc: windowStart.nextAllowedUtc }, refusal.reason),
+          pending: true,
+        });
+        continue;
+      }
       const pmeta = platformMeta?.platforms?.[platform]?.[video.kind] || null;
-      const platformThumb = thumbs ? resolveThumbnail(dir, thumbs, platform, video.kind) : null;
+      const platformThumb = thumbs ? resolveThumbnail(dir, thumbs, platform, video.kind, pmeta?.thumbnail_variant || null) : null;
       const fallbackThumb = video.meta.thumbnail ? join(dir, video.meta.thumbnail) : null;
       const thumbPath = platformThumb || (fallbackThumb && existsSync(fallbackThumb) ? fallbackThumb : null);
       const thumbRel = thumbPath ? (thumbPath === dir || thumbPath.startsWith(`${dir}/`) ? relative(dir, thumbPath) : thumbPath) : null;
@@ -814,6 +927,17 @@ async function main() {
           warnings.push(`LEDGER_REFUSED_AFTER_UPLOAD ${String(err?.message || err).slice(0, 300)}; the queue marks this item uploaded to prevent a duplicate, a person must repair the ledger`);
         }
         if (ledgerSaved) await saveLedger();
+        publishedMeta.items[`${episodeId}|${platform}|${video.kind}`] = {
+          episode: episodeId, platform, kind: video.kind, at, id: out.id, url: out.url,
+          title: meta.title || null, title_formula: pmeta?.title_formula || null,
+          hashtags: Array.isArray(meta.hashtags) ? meta.hashtags : [], hashtag_variant: pmeta?.hashtag_variant || null,
+          thumbnail_variant: pmeta?.thumbnail_variant || null, thumbnail_path: thumbRel || null,
+          publish_hour: pmeta?.publish_hour || null, publish_hour_utc: pmeta?.publish_hour_utc ?? null,
+        };
+        publishedMeta.updated_at = at;
+        const metaSnapshot = `${JSON.stringify(publishedMeta, null, 2)}\n`;
+        publishedMetaWrite = publishedMetaWrite.then(() => writeFile(PUBLISHED_META, metaSnapshot)).catch(() => {});
+        await publishedMetaWrite;
         const uploadedAtMs = Date.parse(at);
         await finishQueueItem(ROOT, qKey, {
           now: uploadedAtMs, id: out.id, url: out.url, uploadedAt: at, readBack: true, verified: ledgerSaved,
@@ -1009,8 +1133,8 @@ async function main() {
     thumbnail: thumbnail || null,
     thumbnails: thumbs || null,
     titled: { short: seo.short.title, long: seo.long.title },
-    platform_metadata: platformMeta ? { generated_at: platformMeta.generated_at, trends: platformMeta.trends, platforms: platformMeta.platforms } : null,
-    gate: { ok: true, problems: [], notes: gate.notes, rules: gate.rules },
+          platform_metadata: platformMeta ? { generated_at: platformMeta.generated_at, trends: platformMeta.trends, platforms: platformMeta.platforms, playbooks: platformMeta.playbooks } : null,
+      gate: { ok: true, problems: [], notes: gate.notes, rules: gate.rules },
     warnings,
     upload_queue: args.dryRun ? {
       path: "loop/upload-queue.json",
