@@ -8,6 +8,8 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join, posix } from "node:path";
+import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "../migrate/lib/indexnow.mjs";
+import { OFFERS, STRIPE_URLS } from "../migrate/lib/conversion.mjs";
 
 const ROOT = new URL("../", import.meta.url).pathname.replace(/\/$/, "");
 const PUB = join(ROOT, "public");
@@ -120,6 +122,98 @@ describe("sitemaps and robots", () => {
     const txt = await readFile(join(PUB, "robots.txt"), "utf8");
     assert.match(txt, /Disallow:\s*\/reports\//);
     assert.match(txt, /Sitemap:/);
+  });
+
+  test("every indexable local page is listed in a sitemap", { skip }, async () => {
+    const locs = new Set();
+    for (const file of ["sitemap.xml", "sitemap-de.xml", "tools/sitemap.xml", "hire/sitemap.xml"]) {
+      const xml = await readFile(join(PUB, file), "utf8");
+      for (const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+        if (m[1].startsWith(ORIGIN)) locs.add(m[1].slice(ORIGIN.length) || "/");
+      }
+    }
+    const files = await walk(PUB);
+    const missing = [];
+    for (const file of files) {
+      if (!(file === "/index.html" || file.endsWith("/index.html"))) continue;
+      const html = await readFile(join(PUB, file.slice(1)), "utf8");
+      if (/<meta name="robots" content="[^"]*noindex/i.test(html)) continue;
+      const sitePath = file === "/index.html" ? "/" : file.replace(/index\.html$/, "");
+      if (!locs.has(sitePath)) missing.push(sitePath);
+    }
+    assert.deepEqual(missing, [], "indexable pages missing from sitemaps");
+    const root = await readFile(join(PUB, "sitemap.xml"), "utf8");
+    const tools = await readFile(join(PUB, "tools/sitemap.xml"), "utf8");
+    for (const [name, xml] of [["root", root], ["tools", tools]]) {
+      assert.ok(xml.includes(`<loc>${ORIGIN}/tools/stats/</loc>`), `${name} sitemap lists /tools/stats/`);
+    }
+    for (const sitePath of ["/tools/", "/hire/", "/tools/stats/"]) {
+      assert.ok(locs.has(sitePath), `sitemaps list ${sitePath}`);
+    }
+  });
+});
+
+describe("IndexNow and the conversion pass", () => {
+  test("the IndexNow key file is written at the site root", { skip }, async () => {
+    const key = await readFile(join(PUB, INDEXNOW_KEY_FILE), "utf8");
+    assert.equal(key.trim(), INDEXNOW_KEY);
+    assert.match(INDEXNOW_KEY, /^[a-f0-9]{32}$/);
+  });
+
+  test("/hire/ has one next step, the hourly offer and Service/Offer JSON-LD", { skip }, async () => {
+    const html = await readFile(join(PUB, "hire/index.html"), "utf8");
+    assert.ok(html.includes(`<link rel="canonical" href="${ORIGIN}/hire/">`));
+    assert.ok(html.includes(`<meta property="og:url" content="${ORIGIN}/hire/">`));
+    assert.ok(html.includes("data-conversion-next-step"), "above-fold next step exists");
+    assert.ok(html.includes('id="tiers"'), "tier section anchor exists");
+    assert.ok(html.includes('id="hourly"'), "hourly card exists");
+    assert.ok(html.includes("€95/hour"), "hourly price is visible");
+    for (const tier of [OFFERS.small, OFFERS.middle, OFFERS.high]) {
+      assert.ok(html.includes(tier.url), `hire page links ${tier.key} Stripe URL`);
+      assert.ok(html.includes(tier.priceText), `hire page shows ${tier.priceText}`);
+    }
+    assert.ok(html.includes(OFFERS.hourly.url.replace(/&/g, "&amp;")), "hourly email link is present");
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)];
+    assert.equal(blocks.length, 1, "hire page has one JSON-LD block");
+    const ld = JSON.parse(blocks[0][1]);
+    const graph = ld["@graph"];
+    assert.ok(Array.isArray(graph), "JSON-LD uses @graph");
+    const services = graph.filter((n) => n["@type"] === "Service");
+    assert.ok(services.length >= 1, "has a Service");
+    const audit = services.find((s) => s["@id"] === `${ORIGIN}/hire/#ai-readiness-audit`);
+    assert.ok(audit, "has the audit Service");
+    assert.equal(audit.provider["@id"], `${ORIGIN}/hire/#org`);
+    assert.ok(Array.isArray(audit.offers), "Service has an offers array");
+    const offers = audit.offers;
+    assert.equal(offers.length, 4, "three audit tiers and hourly");
+    for (const price of ["149", "299", "499", "95"]) {
+      assert.ok(offers.some((o) => o["@type"] === "Offer" && o.price === price && o.priceCurrency === "EUR"), `Offer ${price} EUR is present`);
+    }
+    for (const url of STRIPE_URLS) assert.ok(offers.some((o) => o.url === url), `Offer URL ${url} is in JSON-LD`);
+    const hourly = offers.find((o) => o.price === "95");
+    assert.equal(hourly.priceSpecification.unitCode, "HUR");
+    assert.equal(hourly.url, `${ORIGIN}/hire/#hourly`);
+    assert.ok(graph.some((n) => n["@type"] === "FAQPage"), "FAQPage is present");
+    const crumbs = graph.find((n) => n["@type"] === "BreadcrumbList");
+    assert.equal(crumbs.itemListElement[1].item, `${ORIGIN}/hire/`);
+  });
+
+  test("/tools/ has an above-fold next step and shows the €299 and €95/hour offers", { skip }, async () => {
+    const html = await readFile(join(PUB, "tools/index.html"), "utf8");
+    assert.ok(html.includes("data-conversion-next-step"), "above-fold next step exists");
+    assert.ok(html.includes('href="#quick-check"'), "next step links the free check");
+    assert.ok(html.includes('id="quick-check"'), "free check anchor exists");
+    assert.ok(html.includes('id="offers"'), "paid offers section exists");
+    assert.ok(html.includes('id="hourly"'), "hourly offer exists");
+    assert.ok(html.includes("€95/hour"), "hourly price is visible");
+    assert.ok(html.includes("GEO Audit Middle — €299"), "€299 offer with name is visible");
+    assert.ok(html.includes("priority fixes from the report"), "€299 buyer outcome is stated");
+    for (const url of STRIPE_URLS) assert.ok(html.includes(`href="${url}"`), `tools page links ${url}`);
+    assert.ok(html.includes(OFFERS.hourly.url.replace(/&/g, "&amp;")), "hourly email link is present");
+    assert.doesNotMatch(html, /class="paid-audit-note"/, "old single-sentence paid note was replaced");
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    assert.equal(blocks.length, 1, "tools page keeps one JSON-LD block");
+    assert.equal(JSON.parse(blocks[0][1])["@type"], "CollectionPage");
   });
 });
 
@@ -328,7 +422,7 @@ describe("the free-tools pack", () => {
       assert.ok(title, `${dir} has a title`);
       assert.ok(description, `${dir} has a meta description`);
       assert.ok(!titles.has(title), `${dir} repeats the title ${title}`);
-      assert.ok(!descriptions.has(description), `${dir} repeats the meta description`);
+      assert.ok(!descriptions.has(description), `${dir} repeats the meta description ${description}`);
       titles.add(title);
       descriptions.add(description);
     }
