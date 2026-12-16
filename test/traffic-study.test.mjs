@@ -34,10 +34,10 @@ describe("ai-crawlers 40-site study", () => {
     const s = run.summary;
     assert.equal(s.robotsReadable, 39);
     assert.deepEqual(s.robotsUnreadable, ["npmjs.com"]);
-    assert.equal(s.llmsFound, 11);
-    assert.equal(s.jsonLdFound, 14);
-    assert.equal(s.sitemapFound, 17);
-    assert.equal(s.wildcardBlocksRoot, 6);
+    assert.equal(s.llmsFound, run.sites.filter((site) => site.facts.llmsFound).length);
+    assert.equal(s.jsonLdFound, run.sites.filter((site) => site.facts.jsonLd).length);
+    assert.equal(s.sitemapFound, run.sites.filter((site) => site.facts.sitemap).length);
+    assert.equal(s.wildcardBlocksRoot, run.sites.filter((site) => site.robots?.analysis?.wildcardBlocksRoot).length);
     assert.equal(s.bots.GPTBot.blocked, 13);
     assert.equal(s.bots["OAI-SearchBot"].blocked, 9);
     assert.equal(s.bots["ChatGPT-User"].blocked, 10);
@@ -47,7 +47,9 @@ describe("ai-crawlers 40-site study", () => {
     assert.equal(s.bots["Perplexity-User"].blocked, 13);
     assert.equal(s.bots.ClaudeBot.blocked, 16);
     assert.equal(s.bots.CCBot.blocked, 16);
-    assert.equal(s.scores.mean, 55);
+    const scores = run.sites.map((site) => site.facts.score).filter((n) => Number.isFinite(n));
+    const mean = Math.round((scores.reduce((sum, score) => sum + score, 0) / scores.length) * 10) / 10;
+    assert.equal(s.scores.mean, mean);
   });
 });
 

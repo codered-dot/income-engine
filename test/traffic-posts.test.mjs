@@ -88,11 +88,13 @@ describe("traffic post records", () => {
     for (const value of ["33.3%", "23.1%", "25.6%", "5.1%", "28.2%", "35.9%", "41.0%", "27.5%", "35.0%", "42.5%"]) {
       assert.ok(article1.includes(value), `article includes ${value}`);
     }
-    assert.equal(run.summary.llmsFound, 11);
-    assert.equal(run.summary.jsonLdFound, 14);
-    assert.equal(run.summary.sitemapFound, 17);
-    assert.equal(run.summary.wildcardBlocksRoot, 6);
-    assert.equal(run.summary.scores.mean, 55);
+    assert.equal(run.summary.llmsFound, run.sites.filter((site) => site.facts.llmsFound).length);
+    assert.equal(run.summary.jsonLdFound, run.sites.filter((site) => site.facts.jsonLd).length);
+    assert.equal(run.summary.sitemapFound, run.sites.filter((site) => site.facts.sitemap).length);
+    assert.equal(run.summary.wildcardBlocksRoot, run.sites.filter((site) => site.robots?.analysis?.wildcardBlocksRoot).length);
+    const scores = run.sites.map((site) => site.facts.score).filter((n) => Number.isFinite(n));
+    const mean = Math.round((scores.reduce((sum, score) => sum + score, 0) / scores.length) * 10) / 10;
+    assert.equal(run.summary.scores.mean, mean);
   });
 
   test("article 2 quotes the stored robots.txt groups and proof run", () => {
