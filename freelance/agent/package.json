@@ -1,0 +1,11 @@
+{
+  "name": "freelance-agent-offline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline Stage 2 freelance pipeline: ledger, caps, fit scorer, pricer, proposal writer, compliance gate and delivery queue.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "dry-run": "node run-dry-run.mjs"
+  }
+}
