@@ -72,7 +72,9 @@ function sendPackText(draft) {
     "--- PROPOSAL (copy everything below this line) ---",
     draft.proposal || "",
     "--- END PROPOSAL ---",
-    "The autonomous rail sends only through a legal logged-in path after fit, quality, dedupe and cap checks. Sent proposals are locked and never resent."
+    draft.sendDisposition === "awaiting_human_hand"
+      ? `AWAITING HUMAN HAND — do not automate this send. Rule: ${draft.queueRule?.name || "platform rules block automated sending"}. ${draft.queueRule?.quote || ""} ${draft.queueRule?.url || ""} Queue record: ${draft.queueRecord || ""}`
+      : "The autonomous rail sends only through a legal logged-in path after fit, quality, dedupe and cap checks. Sent proposals are locked and never resent."
   ].join("\n");
 }
 
@@ -87,16 +89,21 @@ function draftCard(draft, escaped = true, status = "new") {
   const pack = e(sendPackText(draft));
   const chip = DRAFT_STATUSES.includes(status) ? status : "new";
   const refused = draft.sendDisposition === "refused_before_send" && draft.sendReview && draft.sendReview.ok === false;
+  const queued = draft.sendDisposition === "awaiting_human_hand";
   const stateText = refused
     ? `Refused before send (${draft.sendReview.code}): ${draft.sendReview.reason}`
-    : chip === "new"
-      ? "Not sent yet. The rail sends it only after fit, quality, dedupe, cap and session checks."
-      : chip === "sent"
-        ? "Sent and confirmed by the platform. Locked: never edit or resend."
-        : `${chip[0].toUpperCase() + chip.slice(1)} — marked with the CLI.`;
+    : queued
+      ? `Awaiting a human hand (${draft.queueRule?.name || "platform rule blocks automation"}): ${draft.queueRule?.quote || ""} Exact send queued in ${draft.queueRecord || "freelance/sent/queue/"}.`
+      : chip === "new"
+        ? "Not sent yet. The rail sends it only after fit, quality, dedupe, cap and session checks."
+        : chip === "sent"
+          ? "Sent and confirmed by the platform. Locked: never edit or resend."
+          : `${chip[0].toUpperCase() + chip.slice(1)} — marked with the CLI.`;
   const badgeText = refused
     ? "REFUSED — NOT SENT"
-    : chip === "new" ? "READY — AUTONOMOUS SEND" : chip === "sent" ? "SENT — PLATFORM CONFIRMED" : `${chip.toUpperCase()} — CLIENT OUTCOME`;
+    : queued
+      ? "AWAITING HUMAN HAND — RULES BLOCK AUTOMATION"
+      : chip === "new" ? "READY — AUTONOMOUS SEND" : chip === "sent" ? "SENT — PLATFORM CONFIRMED" : `${chip.toUpperCase()} — CLIENT OUTCOME`;
   const tierText = draft.tierName || (draft.tier ? draft.tier : "—");
   return `<article class="card" id="${id}" data-status="${e(chip)}">
   <div class="card-top">
@@ -306,7 +313,7 @@ function digestSectionHtml(digest) {
     <div><dt>Win rate</dt><dd>${escapeHtml(digest.winRatePercent ?? 0)}%</dd></div>
     <div><dt>Revenue won (EUR)</dt><dd>${escapeHtml(eurValueText({ amountEur: digest.revenueWonEur ?? 0 }))}</dd></div>
   </dl>
-  ${digest.sendFunnel ? `<p class="reason"><span class="label">Send funnel:</span> ${escapeHtml(digest.sendFunnel.draftsReady ?? 0)} drafts ready · ${escapeHtml(digest.sendFunnel.alreadySentInToday ?? 0)} already sent in today.json · ${escapeHtml(digest.sendFunnel.awaitingSendRail ?? 0)} awaiting rail · target ${escapeHtml(digest.sendFunnel.targetPerRun ?? 5)} sends/run · ${escapeHtml(digest.sendFunnel.confirmedSentRecords ?? 0)} platform-confirmed send records.</p>` : ""}
+  ${digest.sendFunnel ? `<p class="reason"><span class="label">Send funnel:</span> ${escapeHtml(digest.sendFunnel.draftsReady ?? 0)} drafts ready · ${escapeHtml(digest.sendFunnel.alreadySentInToday ?? 0)} already sent in today.json · ${escapeHtml(digest.sendFunnel.awaitingHumanHand ?? 0)} awaiting human hand · ${escapeHtml(digest.sendFunnel.awaitingSendRail ?? 0)} awaiting rail · target ${escapeHtml(digest.sendFunnel.targetPerRun ?? 5)} sends/run · ${escapeHtml(digest.sendFunnel.confirmedSentRecords ?? 0)} platform-confirmed send records · sent per platform: ${escapeHtml(Object.entries(digest.sendFunnel.sentByPlatform || digest.sendFunnel.confirmedByPlatform || {}).map(([k, v]) => `${k} ${v}`).join(", ") || "none")} · awaiting human hand per platform: ${escapeHtml(Object.entries(digest.sendFunnel.queuedByPlatform || {}).map(([k, v]) => `${k} ${v}`).join(", ") || "none")}.</p>` : ""}
   ${bestHtml}
   <p class="reason">${escapeHtml(digest.bestDraftReason)}</p>
   ${sourceYieldHtml(digest)}
@@ -316,12 +323,14 @@ function digestSectionHtml(digest) {
 
 export function renderInboxHtml(data, { origin = "https://codered-dot.github.io/income-engine" } = {}) {
   const drafts = Array.isArray(data?.drafts) ? data.drafts : [];
+  const manualQueue = Array.isArray(data?.manualQueue) ? data.manualQueue : [];
+  const allDrafts = [...drafts, ...manualQueue];
   const generated = data?.generatedAt ? String(data.generatedAt) : "not recorded";
   const rhythm = data?.rhythm?.nextPassAt ? `Next pass: ${data.rhythm.nextPassAt}` : "";
   const digest = deriveDigest(data);
   const marked = latestMarks(Array.isArray(data?.outcomes?.records) ? data.outcomes.records : []);
-  const cards = drafts.length
-    ? drafts.map((d, index) => draftCard({ ...d, rank: d.rank ?? index + 1 }, true, statusForDraft(d, marked))).join("\n")
+  const cards = allDrafts.length
+    ? allDrafts.map((d, index) => draftCard({ ...d, rank: d.rank ?? index + 1 }, true, statusForDraft(d, marked))).join("\n")
     : `<div class="empty"><strong>No drafts today.</strong><p>Nothing is ready to send. The pipeline runs again on the next pass.</p></div>`;
   const embedded = JSON.stringify(data || null).replace(/</g, "\\u003c");
   const pageUrl = `${origin}/inbox/`;
@@ -485,7 +494,10 @@ ${cards}
     return stats;
   }
   function sendPackText(d) {
-    if (d.sendPack) return d.sendPack.replace(/Never sent automatically\.[^\n]*/, 'The autonomous rail sends only through a legal logged-in path after fit, quality, dedupe and cap checks. Sent proposals are locked and never resent.');
+    var queueFooter = d.sendDisposition === 'awaiting_human_hand'
+      ? 'AWAITING HUMAN HAND — do not automate this send. Rule: ' + ((d.queueRule && d.queueRule.name) || 'platform rules block automated sending') + '. ' + ((d.queueRule && d.queueRule.quote) || '') + ' ' + ((d.queueRule && d.queueRule.url) || '') + ' Queue record: ' + (d.queueRecord || '')
+      : 'The autonomous rail sends only through a legal logged-in path after fit, quality, dedupe and cap checks. Sent proposals are locked and never resent.';
+    if (d.sendPack && d.sendDisposition !== 'awaiting_human_hand') return d.sendPack.replace(/Never sent automatically\.[^\n]*/, queueFooter);
     var platform = d.sourceName || d.source || 'Public job source';
     var language = d.language === 'de' ? 'German' : 'English';
     return [
@@ -499,7 +511,7 @@ ${cards}
       '--- PROPOSAL (copy everything below this line) ---',
       d.proposal || '',
       '--- END PROPOSAL ---',
-      'The autonomous rail sends only through a legal logged-in path after fit, quality, dedupe and cap checks. Sent proposals are locked and never resent.'
+      queueFooter
     ].join('\\n');
   }
   function card(d, i, markedMap) {
@@ -509,8 +521,9 @@ ${cards}
     var language = d.language === 'de' ? 'German (DE)' : 'English (EN)';
     var st = statusFor(d, markedMap || {});
     var refused = d.sendDisposition === 'refused_before_send' && d.sendReview && d.sendReview.ok === false;
-    var state = refused ? 'Refused before send (' + d.sendReview.code + '): ' + d.sendReview.reason : st === 'new' ? 'Not sent yet. The rail sends it only after fit, quality, dedupe, cap and session checks.' : st === 'sent' ? 'Sent and confirmed by the platform. Locked: never edit or resend.' : st.charAt(0).toUpperCase() + st.slice(1) + ' — marked with the CLI.';
-    var badgeText = refused ? 'REFUSED — NOT SENT' : st === 'new' ? 'READY — AUTONOMOUS SEND' : st === 'sent' ? 'SENT — PLATFORM CONFIRMED' : st.toUpperCase() + ' — CLIENT OUTCOME';
+    var queued = d.sendDisposition === 'awaiting_human_hand';
+    var state = refused ? 'Refused before send (' + d.sendReview.code + '): ' + d.sendReview.reason : queued ? 'Awaiting a human hand (' + ((d.queueRule && d.queueRule.name) || 'platform rule blocks automation') + '): ' + ((d.queueRule && d.queueRule.quote) || '') + ' Exact send queued in ' + (d.queueRecord || 'freelance/sent/queue/') + '.' : st === 'new' ? 'Not sent yet. The rail sends it only after fit, quality, dedupe, cap and session checks.' : st === 'sent' ? 'Sent and confirmed by the platform. Locked: never edit or resend.' : st.charAt(0).toUpperCase() + st.slice(1) + ' — marked with the CLI.';
+    var badgeText = refused ? 'REFUSED — NOT SENT' : queued ? 'AWAITING HUMAN HAND — RULES BLOCK AUTOMATION' : st === 'new' ? 'READY — AUTONOMOUS SEND' : st === 'sent' ? 'SENT — PLATFORM CONFIRMED' : st.toUpperCase() + ' — CLIENT OUTCOME';
     var tier = d.tierName || (d.tier ? d.tier : '—');
     return '<article class="card" id="' + id + '" data-status="' + E(st) + '"><div class="card-top"><span class="badge">' + E(badgeText) + '</span><span class="status-chip status-' + E(st) + '" data-status-chip="' + E(st) + '">' + E(st) + '</span><span class="meta">#' + E(rank) + ' · score ' + E(d.score == null ? '—' : d.score) + ' · ' + E(d.serviceName || d.serviceId || 'service') + ' · ' + E(language) + '</span></div>' +
       '<h2><a href=\'' + url + '\' target="_blank" rel="noopener noreferrer">' + E(d.title || 'Untitled job') + '</a></h2>' +
@@ -568,6 +581,7 @@ ${cards}
       bestDraftReason: best
         ? 'Highest fit score (' + (best.score == null ? '—' : best.score) + '/100) for ' + (best.serviceName || best.serviceId || 'service') + ' at ' + money(best) + (best.amountEur != null && best.currency !== 'EUR' ? ' (' + eurValue(best) + ')' : '') + ', from ' + (best.sourceName || best.source || 'source') + '.'
         : 'No draft passed the quality gate on this run.',
+      sendFunnel: (data && data.sendFunnel) || (digest && digest.sendFunnel) || null,
       refusals: (data && (data.refusals || (data.digest && data.digest.refusals))) || null,
       sourceTable: table, droppedSources: dropped, deadSources: dead, unavailableSources: unavailable
     };
@@ -629,6 +643,7 @@ ${cards}
     return '<section class="digest" id="digest" aria-label="Daily digest"><h2>Daily digest</h2>' +
       '<dl class="digest-grid"><div><dt>Date</dt><dd>' + E(d.date) + '</dd></div><div><dt>Jobs seen</dt><dd>' + E(d.jobsSeen) + '</dd></div><div><dt>Fresh jobs</dt><dd>' + E(d.freshJobs) + '</dd></div><div><dt>Drafts ready</dt><dd>' + E(d.draftsReady) + '</dd></div><div><dt>Waiting on me</dt><dd>' + E(d.waitingOnMe) + '</dd></div>' +
       '<div><dt>Sent</dt><dd>' + E(d.sent == null ? 0 : d.sent) + '</dd></div><div><dt>Replied</dt><dd>' + E(d.replied == null ? 0 : d.replied) + '</dd></div><div><dt>Won</dt><dd>' + E(d.won == null ? 0 : d.won) + '</dd></div><div><dt>Win rate</dt><dd>' + E(d.winRatePercent == null ? 0 : d.winRatePercent) + '%</dd></div><div><dt>Revenue won (EUR)</dt><dd>' + E(eurValue({ amountEur: d.revenueWonEur == null ? 0 : d.revenueWonEur })) + '</dd></div></dl>' +
+      (d.sendFunnel ? '<p class="reason"><span class="label">Send funnel:</span> ' + E(d.sendFunnel.draftsReady == null ? 0 : d.sendFunnel.draftsReady) + ' drafts ready · ' + E(d.sendFunnel.alreadySentInToday == null ? 0 : d.sendFunnel.alreadySentInToday) + ' already sent in today.json · ' + E(d.sendFunnel.awaitingHumanHand == null ? 0 : d.sendFunnel.awaitingHumanHand) + ' awaiting human hand · ' + E(d.sendFunnel.awaitingSendRail == null ? 0 : d.sendFunnel.awaitingSendRail) + ' awaiting rail · target ' + E(d.sendFunnel.targetPerRun == null ? 5 : d.sendFunnel.targetPerRun) + ' sends/run · ' + E(d.sendFunnel.confirmedSentRecords == null ? 0 : d.sendFunnel.confirmedSentRecords) + ' platform-confirmed send records · sent per platform: ' + E(Object.keys(d.sendFunnel.sentByPlatform || d.sendFunnel.confirmedByPlatform || {}).map(function (k) { return k + ' ' + (d.sendFunnel.sentByPlatform || d.sendFunnel.confirmedByPlatform)[k]; }).join(', ') || 'none') + ' · awaiting human hand per platform: ' + E(Object.keys(d.sendFunnel.queuedByPlatform || {}).map(function (k) { return k + ' ' + d.sendFunnel.queuedByPlatform[k]; }).join(', ') || 'none') + '.</p>' : '') +
       bestHtml + '<p class="reason">' + E(d.bestDraftReason) + '</p>' + sourceYieldHtml(d) + refusalRowsHtml(d.refusals) + '</section>';
   }
   function render(data) {
@@ -638,8 +653,10 @@ ${cards}
     var host = document.getElementById('drafts');
     if (!host) return;
     var drafts = Array.isArray(data && data.drafts) ? data.drafts : [];
+    var manualQueue = Array.isArray(data && data.manualQueue) ? data.manualQueue : [];
+    var allDrafts = drafts.concat(manualQueue);
     var marked = latestMarks(Array.isArray(data && data.outcomes && data.outcomes.records) ? data.outcomes.records : []);
-    host.innerHTML = drafts.length ? drafts.map(function (d, i) { return card(d, i, marked); }).join('') : '<div class="empty"><strong>No drafts today.</strong><p>Nothing is ready to send. The pipeline runs again on the next pass.</p></div>';
+    host.innerHTML = allDrafts.length ? allDrafts.map(function (d, i) { return card(d, i, marked); }).join('') : '<div class="empty"><strong>No drafts today.</strong><p>Nothing is ready to send. The pipeline runs again on the next pass.</p></div>';
     wire();
   }
   function copyText(text) {
@@ -659,7 +676,7 @@ ${cards}
       btn.addEventListener('click', function () {
         var pack = btn.hasAttribute('data-copy-pack');
         var id = btn.getAttribute(pack ? 'data-copy-pack' : 'data-copy');
-        var drafts = Array.isArray(current && current.drafts) ? current.drafts : [];
+        var drafts = (Array.isArray(current && current.drafts) ? current.drafts : []).concat(Array.isArray(current && current.manualQueue) ? current.manualQueue : []);
         var draft = drafts.find(function (d, i) { return String(d.id || ('draft-' + (d.rank == null ? i + 1 : d.rank))) === id; });
         var text = pack
           ? (draft ? sendPackText(draft) : ((document.getElementById('pack-' + id) || {}).textContent || ''))
