@@ -250,3 +250,144 @@ describe("the new pages", () => {
     }
   });
 });
+
+describe("the free-tools pack", () => {
+  const tools = [
+    "tools/llms-txt-checker/",
+    "tools/robots-ai-checker/",
+    "tools/security-headers-grader/",
+    "tools/json-ld-checker/",
+    "tools/sitemap-checker/",
+    "tools/ai-readiness-check/",
+    "tools/ai-readability-checker/",
+    "tools/chatgpt-visibility-checker/",
+    "tools/ai-sitemap-schema-checker/",
+    "tools/ai-agent-task-checker/",
+    "tools/competitor-ai-compare/",
+    "tools/ai-crawler-policy-generator/",
+    "tools/llms-txt-generator/",
+    "tools/de/llms-txt-generator/",
+    "tools/score/",
+    "tools/check/",
+  ];
+
+  test("every tool page has indexable metadata, schema, a runtime and both paid links", { skip }, async () => {
+    for (const dir of tools) {
+      const file = join(PUB, dir, "index.html");
+      assert.ok(existsSync(file), `${dir} exists`);
+      const html = await readFile(file, "utf8");
+      const url = `${ORIGIN}/${dir}`;
+      assert.ok(existsSync(join(PUB, "tools/tool-runtime.js")), "shared runtime exists");
+      assert.match(html, /<h1[\s>]/, `${dir} has an h1`);
+      assert.ok(html.includes(`<link rel="canonical" href="${url}">`), `${dir} canonical has trailing slash`);
+      assert.ok(html.includes(`<meta property="og:url" content="${url}">`), `${dir} og:url has trailing slash`);
+      assert.match(html, /<meta name="description" content="[^"]{40,}"/, `${dir} has a meta description`);
+      assert.match(html, /<title>[^<]{10,}<\/title>/, `${dir} has a title`);
+      assert.ok(html.includes("Who it is for:"), `${dir} says who it is for`);
+      assert.ok(html.includes(`href="${ORIGIN}/go/audit/"`), `${dir} links the audit offer`);
+      assert.ok(html.includes(`href="${ORIGIN}/watch/"`), `${dir} links Watch Pro`);
+      assert.ok(html.includes('id="next-step"'), `${dir} has a next step`);
+      assert.doesNotMatch(html, /cached for 24 hours/, `${dir} does not claim server caching`);
+      assert.doesNotMatch(html, /This Worker fetches/, `${dir} does not claim a Worker fetch`);
+      if (dir !== "tools/check/") {
+        assert.match(html, /import \{ wireTool \} from "[./]*tool-runtime\.js"; wireTool\("[a-z-]+"/, `${dir} loads the browser runtime`);
+        if (dir !== "tools/ai-crawler-policy-generator/") assert.ok(html.includes('id="tool-result"'), `${dir} has a result container`);
+      }
+      const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+      assert.equal(blocks.length, 1, `${dir} has one JSON-LD block`);
+      const ld = JSON.parse(blocks[0]);
+      const graph = ld["@graph"] || [ld];
+      const app = graph.find((n) => n["@type"] === "WebApplication");
+      assert.ok(app, `${dir} schema has WebApplication`);
+      assert.equal(app.url, url);
+      assert.equal(app.offers["@type"], "Offer");
+      assert.equal(String(app.offers.price), "0");
+      assert.ok(graph.some((n) => n["@type"] === "BreadcrumbList"), `${dir} schema has breadcrumbs`);
+    }
+  });
+
+  test("both sitemaps list every tool URL", { skip }, async () => {
+    for (const file of ["tools/sitemap.xml", "sitemap.xml"]) {
+      const xml = await readFile(join(PUB, file), "utf8");
+      for (const dir of tools) assert.ok(xml.includes(`<loc>${ORIGIN}/${dir}</loc>`), `${file} lists ${dir}`);
+    }
+  });
+
+  test("the tools index lists every tool in its schema and links both offers", { skip }, async () => {
+    const html = await readFile(join(PUB, "tools/index.html"), "utf8");
+    assert.ok(html.includes(`href="${ORIGIN}/go/audit/"`));
+    assert.ok(html.includes(`href="${ORIGIN}/watch/"`));
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.equal(ld["@type"], "CollectionPage");
+    assert.ok(ld.hasPart.length >= 14);
+    for (const part of ld.hasPart) assert.ok(part.url.endsWith("/"), `${part.url} has a trailing slash`);
+  });
+
+  test("the browser check functions give real answers", async () => {
+    const rt = await import("../migrate/lib/tool-runtime.js");
+    const sample = "# Acme\n\n> Acme makes widgets for teams.\n\n## Pages\n\n- [Home](https://acme.example/): What Acme does.\n";
+    const good = rt.validateLlms(sample, 200, { llmsFullStatus: 200 });
+    assert.equal(good.served, true);
+    assert.deepEqual(good.problems, []);
+    const missing = rt.validateLlms("", 404);
+    assert.equal(missing.served, false);
+    assert.ok(missing.problems.length > 0);
+
+    const robots = rt.parseRobots("User-agent: GPTBot\nDisallow: /\n\nUser-agent: *\nAllow: /\n");
+    assert.equal(rt.botAccess(robots, "GPTBot", "/").allowed, false);
+    assert.equal(rt.botAccess(robots, "ClaudeBot", "/").allowed, true);
+
+    const graded = rt.gradeHeaders({
+      "strict-transport-security": "max-age=31536000",
+      "content-security-policy": "default-src 'self'",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "strict-origin-when-cross-origin",
+      "permissions-policy": "geolocation=()",
+      "x-frame-options": "DENY",
+    });
+    assert.ok(graded.score >= 80, `headers score ${graded.score}`);
+    assert.ok(graded.findings.length >= 6);
+
+    const ld = rt.checkJsonLd('<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Acme","url":"https://acme.example/"}</script>');
+    assert.ok(ld.score > 0);
+    assert.ok(ld.types.includes("Organization"));
+
+    const sm = rt.checkSitemap(
+      { status: 200, text: '<?xml version="1.0"?><urlset><url><loc>https://acme.example/</loc><lastmod>2026-01-01</lastmod></url></urlset>' },
+      "Sitemap: https://acme.example/sitemap.xml",
+    );
+    assert.ok(sm.score >= 80, `sitemap score ${sm.score}`);
+
+    const result = rt.runChecks({
+      domain: "acme.example",
+      home: { status: 200, headers: { "content-type": "text/html" }, text: "<html lang=en><head><title>Acme widgets for busy teams</title><meta name=description content='Acme makes widgets that help small teams track orders and invoices every day without spreadsheets.'></head><body><main><h1>Acme</h1><p>" + "Acme widgets help teams track orders and invoices. ".repeat(40) + '</p></main></body></html>' },
+      robots: { status: 200, text: "User-agent: GPTBot\nAllow: /\nSitemap: https://acme.example/sitemap.xml\n" },
+      llms: { status: 200, text: sample },
+      llmsFull: { status: 200, text: sample },
+      sitemap: { status: 200, text: '<urlset><url><loc>https://acme.example/</loc><lastmod>2026-01-01</lastmod></url></urlset>' },
+    });
+    assert.ok(result.score >= 0 && result.score <= 100);
+    assert.equal(result.checks.length, 5);
+    assert.equal(rt.elevenRows(result).length, 11);
+    assert.ok(rt.plainVerdict(result).includes("acme.example"));
+
+    const policy = rt.policyOutput({ agents: ["GPTBot"], keepSearch: true, sitemap: "https://acme.example/sitemap.xml", name: "Acme" }, "https://acme.example");
+    assert.match(policy.robots, /User-agent: GPTBot/);
+    assert.ok(policy.llms.includes("Acme"));
+
+    const built = await rt.buildFromSite({
+      url: "https://acme.example/",
+      origin: "https://codered-dot.github.io/income-engine",
+      now: new Date("2026-01-01T00:00:00Z"),
+      fetchPage: async (url) => {
+        if (url === "https://acme.example" || url === "https://acme.example/") return { status: 200, headers: { "content-type": "text/html" }, finalUrl: url, text: '<html><head><title>Acme widgets</title><meta name="description" content="Acme makes widgets for small teams that track orders and invoices."></head><body><a href="/pricing">Pricing</a></body></html>' };
+        if (url === "https://acme.example/sitemap.xml") return { status: 200, headers: { "content-type": "application/xml" }, finalUrl: url, text: "<urlset><url><loc>https://acme.example/pricing</loc></url></urlset>" };
+        if (url === "https://acme.example/pricing") return { status: 200, headers: { "content-type": "text/html" }, finalUrl: url, text: "<html><head><title>Pricing</title></head><body>Prices</body></html>" };
+        return { status: 404, headers: {}, finalUrl: url, text: "" };
+      },
+    });
+    assert.equal(built.ok, true);
+    assert.match(built.file, /# Acme widgets/);
+    assert.match(built.file, /\(https:\/\/acme\.example\/pricing\)/);
+  });
+});

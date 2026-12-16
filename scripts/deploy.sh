@@ -34,8 +34,11 @@ node migrate/build.mjs
 echo "== 3/5 precompute the data"
 node scripts/daily.mjs
 
-echo "== 4/5 tests and smoke test"
-node --test test/*.test.mjs
+echo "== 4/5 site tests and smoke test"
+# Only the site test belongs here, like the pages workflow. The video, loop and
+# publisher tests need their own packages and secrets and must not block a
+# clean deploy.
+node --test test/site.test.mjs
 node scripts/serve.mjs --port "$PORT" &
 SERVER_PID=$!
 trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT

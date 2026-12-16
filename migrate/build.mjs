@@ -7,6 +7,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeStartSite } from "./lib/start.mjs";
+import { buildToolPages } from "./lib/tool-pages.mjs";
 
 await import("./build-base.mjs");
 
@@ -59,3 +60,5 @@ const sitemapAdded = {
   "/hire/": await addRootSitemap("/hire/"),
 };
 console.log(`root sitemap: /start/de/ ${sitemapAdded["/start/de/"] ? "added" : "present"}, /hire/ ${sitemapAdded["/hire/"] ? "added" : "present"}`);
+
+await buildToolPages();
