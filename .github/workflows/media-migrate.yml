@@ -1,0 +1,69 @@
+name: media-migrate
+
+# Temporary helper for the one-time move of stream/episodes/**/*.mp4 into
+# GitHub Releases. phase=upload stores every mp4 as a release asset under
+# tag media/<episode-id>, verifies size through the API, and commits the
+# manifest. phase=remove runs git rm --cached on the mp4 files and pushes.
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: "upload or remove"
+        required: true
+        default: "upload"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: media-migrate
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: upload mp4s to GitHub Releases and write manifest
+        id: upload
+        if: inputs.phase == 'upload'
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node stream/release-media.mjs --all
+
+      - name: commit manifest
+        if: always() && inputs.phase == 'upload'
+        run: |
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add stream/episodes/manifest.json
+          git diff --cached --quiet || git commit -m "media: publish episode mp4s to GitHub Releases and add manifest"
+          git pull --rebase --autostash origin main || true
+          git push
+
+      - name: fail when upload or verify failed
+        if: always() && inputs.phase == 'upload' && steps.upload.outcome != 'success'
+        run: |
+          echo "upload step outcome: ${{ steps.upload.outcome }}"
+          exit 1
+
+      - name: remove mp4s from git tracking
+        if: inputs.phase == 'remove'
+        run: |
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          find stream/episodes -name '*.mp4' -type f -print0 | xargs -0 -r git rm --cached
+          git add .gitignore
+          git diff --cached --quiet && { echo "nothing to remove"; exit 0; }
+          git commit -m "media: stop tracking episode mp4s (stored in GitHub Releases)"
+          git pull --rebase --autostash origin main || true
+          git push
