@@ -197,8 +197,15 @@ test('Stage 10: channel status and D05 reply check are written honestly', () => 
   assert.equal(check.replied, false);
   assert.equal(check.hasRejected, false);
   assert.equal(check.stateChange, false);
+  assert.equal(check.quoteTier, 'Middle package');
+  assert.equal(check.quotePriceEur, 299);
   assert.match(check.note, /German/i);
   assert.match(check.note, /€299/);
+  const watch = fs.readFileSync(path.join(repoRoot, 'freelance/agent/reply-watch.mjs'), 'utf8');
+  assert.match(watch, /conversations\/\$\{conversationId\}/);
+  assert.match(watch, /cli\.mjs'\)?, 'mark', 'D05', 'replied'/);
+  const workflow = fs.readFileSync(path.join(repoRoot, '.github/workflows/freelance-inbox.yml'), 'utf8');
+  assert.match(workflow, /reply-watch\.mjs/);
 });
 
 test('Stage 10: secret note lists names only and workflow passes the PeoplePerHour session secret', () => {
