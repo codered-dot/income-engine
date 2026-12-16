@@ -24,7 +24,7 @@ jobs:
         run: |
           set -euo pipefail
           cat .github/media-bundle/part1.b64 .github/media-bundle/part2.b64 .github/media-bundle/part3.b64 | base64 -d > /tmp/media-bundle.tgz
-          echo "e8a66af3298f558dda90e45469512864424db15cce0409ed19383fd3cb919179  /tmp/media-bundle.tgz" | sha256sum -c -
+          echo "4a3053ca5bcfd5035c339c65385d91f2aa3f8ec02c93eb87894d22e8cb2c1987  /tmp/media-bundle.tgz" | sha256sum -c -
           tar xzf /tmp/media-bundle.tgz -C "$GITHUB_WORKSPACE"
           git apply --whitespace=nowarn changes.patch
           rm changes.patch
