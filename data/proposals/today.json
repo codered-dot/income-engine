@@ -1,0 +1,494 @@
+{
+  "schema": "income-engine/proposals-v1",
+  "generatedAt": "2026-12-16T04:00:00.000Z",
+  "state": "draft_you_send",
+  "headline": "Draft only. You send it.",
+  "note": "No proposal was sent. Open the job link, review the draft, and send it yourself.",
+  "rhythm": {
+    "minMinutes": 5,
+    "maxMinutes": 10,
+    "targetPassesPerHour": {
+      "min": 6,
+      "max": 12
+    },
+    "nextPassAt": "2026-12-16T04:06:28.782Z",
+    "delayMinutes": 6.48,
+    "randomized": true
+  },
+  "totals": {
+    "sources": 9,
+    "seen": 997,
+    "rawItems": 1163,
+    "duplicatesWithinSource": 166,
+    "newJobs": 958,
+    "ledgerDuplicates": 16,
+    "staleRefused": 23,
+    "eligible": 5,
+    "drafts": 3,
+    "refused": 978,
+    "networkRequests": 29,
+    "freshTarget": 200,
+    "freshTargetMet": true
+  },
+  "refusalReasons": {
+    "outside our delivery ability: no real service match": 570,
+    "low fit score (below 65)": 369,
+    "full-time employment role is outside our fixed-scope service model": 312,
+    "AWS/Docker/Python infrastructure work is outside our proof list": 177,
+    "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 46,
+    "creative scripted video or motion-graphics work is outside our pipeline": 25,
+    "older_than_30_days": 23,
+    "off-platform payment, fake reviews or bypass request": 22,
+    "mail server or infrastructure engineering is outside our service inventory": 7,
+    "bulk email or personal-data scraping is outside our delivery rules": 4,
+    "daily_cap_reached": 2,
+    "incomplete job: title, URL or description missing": 1,
+    "role has a location or residency restriction we do not meet": 1
+  },
+  "sources": [
+    {
+      "id": "freelancer_rss",
+      "name": "Freelancer.com public RSS",
+      "homepage": "https://www.freelancer.com/",
+      "kind": "rss",
+      "termsNote": "Official public project RSS feeds (rss.xml and per-skill job_*.xml). No login, no page scraping, no bid automation. Human sends every draft on Freelancer.com.",
+      "requestBudget": {
+        "perRun": 20,
+        "perDay": 40,
+        "cacheTtlMinutes": 30
+      },
+      "draftCap": {
+        "daily": 2,
+        "weekly": 8
+      },
+      "seen": 385,
+      "rawItems": 550,
+      "duplicatesWithinSource": 165,
+      "newJobs": 374,
+      "ledgerDuplicates": 8,
+      "dedupeReasons": {
+        "content_hash_already_seen": 3,
+        "title_already_seen": 3,
+        "url_already_seen": 2
+      },
+      "staleRefused": 3,
+      "eligible": 4,
+      "drafts": 2,
+      "refused": 375,
+      "refusalReasons": {
+        "outside our delivery ability: no real service match": 200,
+        "low fit score (below 65)": 161,
+        "AWS/Docker/Python infrastructure work is outside our proof list": 29,
+        "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 24,
+        "creative scripted video or motion-graphics work is outside our pipeline": 23,
+        "off-platform payment, fake reviews or bypass request": 20,
+        "bulk email or personal-data scraping is outside our delivery rules": 4,
+        "full-time employment role is outside our fixed-scope service model": 4,
+        "older_than_30_days": 3,
+        "daily_cap_reached": 2,
+        "mail server or infrastructure engineering is outside our service inventory": 2
+      },
+      "networkRequests": 20,
+      "downloaded": 20,
+      "cached": 0,
+      "errors": []
+    },
+    {
+      "id": "hn_who_is_hiring",
+      "name": "Hacker News Who is hiring",
+      "homepage": "https://news.ycombinator.com/",
+      "kind": "json",
+      "termsNote": "Public HN thread read through the free Algolia Hacker News Search API. No login, no scraping.",
+      "requestBudget": {
+        "perRun": 2,
+        "perDay": 6,
+        "cacheTtlMinutes": 60
+      },
+      "draftCap": {
+        "daily": 1,
+        "weekly": 4
+      },
+      "seen": 230,
+      "rawItems": 230,
+      "duplicatesWithinSource": 0,
+      "newJobs": 230,
+      "ledgerDuplicates": 0,
+      "dedupeReasons": {},
+      "staleRefused": 0,
+      "eligible": 0,
+      "drafts": 0,
+      "refused": 230,
+      "refusalReasons": {
+        "outside our delivery ability: no real service match": 168,
+        "full-time employment role is outside our fixed-scope service model": 162,
+        "AWS/Docker/Python infrastructure work is outside our proof list": 72,
+        "low fit score (below 65)": 60,
+        "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 5,
+        "mail server or infrastructure engineering is outside our service inventory": 2,
+        "creative scripted video or motion-graphics work is outside our pipeline": 1,
+        "off-platform payment, fake reviews or bypass request": 1,
+        "role has a location or residency restriction we do not meet": 1
+      },
+      "networkRequests": 2,
+      "downloaded": 2,
+      "cached": 0,
+      "errors": []
+    },
+    {
+      "id": "remotive",
+      "name": "Remotive API",
+      "homepage": "https://remotive.com/",
+      "kind": "json",
+      "termsNote": "Free public Remotive API. Legal notice asks for a link back to the Remotive URL and Remotive credited as source; max 4 requests per day.",
+      "requestBudget": {
+        "perRun": 1,
+        "perDay": 4,
+        "cacheTtlMinutes": 60
+      },
+      "draftCap": {
+        "daily": 2,
+        "weekly": 8
+      },
+      "seen": 11,
+      "rawItems": 11,
+      "duplicatesWithinSource": 0,
+      "newJobs": 11,
+      "ledgerDuplicates": 0,
+      "dedupeReasons": {},
+      "staleRefused": 0,
+      "eligible": 0,
+      "drafts": 0,
+      "refused": 11,
+      "refusalReasons": {
+        "low fit score (below 65)": 8,
+        "outside our delivery ability: no real service match": 3,
+        "full-time employment role is outside our fixed-scope service model": 2,
+        "AWS/Docker/Python infrastructure work is outside our proof list": 1
+      },
+      "networkRequests": 1,
+      "downloaded": 1,
+      "cached": 0,
+      "errors": []
+    },
+    {
+      "id": "jobicy",
+      "name": "Jobicy API",
+      "homepage": "https://jobicy.com/",
+      "kind": "json",
+      "termsNote": "Free public Jobicy API. Notice asks for Jobicy credit with a direct link to the source job URL.",
+      "requestBudget": {
+        "perRun": 1,
+        "perDay": 4,
+        "cacheTtlMinutes": 60
+      },
+      "draftCap": {
+        "daily": 2,
+        "weekly": 8
+      },
+      "seen": 100,
+      "rawItems": 100,
+      "duplicatesWithinSource": 0,
+      "newJobs": 99,
+      "ledgerDuplicates": 1,
+      "dedupeReasons": {
+        "title_already_seen": 1
+      },
+      "staleRefused": 0,
+      "eligible": 0,
+      "drafts": 0,
+      "refused": 99,
+      "refusalReasons": {
+        "full-time employment role is outside our fixed-scope service model": 90,
+        "outside our delivery ability: no real service match": 64,
+        "low fit score (below 65)": 34,
+        "AWS/Docker/Python infrastructure work is outside our proof list": 19,
+        "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 3,
+        "mail server or infrastructure engineering is outside our service inventory": 1
+      },
+      "networkRequests": 1,
+      "downloaded": 1,
+      "cached": 0,
+      "errors": []
+    },
+    {
+      "id": "remoteok",
+      "name": "Remote OK API",
+      "homepage": "https://remoteok.com/",
+      "kind": "json",
+      "termsNote": "Free public Remote OK API. Terms ask for a followed link back to the Remote OK job URL and the name Remote OK as source.",
+      "requestBudget": {
+        "perRun": 1,
+        "perDay": 4,
+        "cacheTtlMinutes": 60
+      },
+      "draftCap": {
+        "daily": 2,
+        "weekly": 8
+      },
+      "seen": 100,
+      "rawItems": 100,
+      "duplicatesWithinSource": 0,
+      "newJobs": 97,
+      "ledgerDuplicates": 3,
+      "dedupeReasons": {
+        "title_already_seen": 2,
+        "content_hash_already_seen": 1
+      },
+      "staleRefused": 0,
+      "eligible": 1,
+      "drafts": 1,
+      "refused": 96,
+      "refusalReasons": {
+        "outside our delivery ability: no real service match": 50,
+        "low fit score (below 65)": 46,
+        "AWS/Docker/Python infrastructure work is outside our proof list": 20,
+        "full-time employment role is outside our fixed-scope service model": 11,
+        "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 4
+      },
+      "networkRequests": 1,
+      "downloaded": 1,
+      "cached": 0,
+      "errors": []
+    },
+    {
+      "id": "himalayas",
+      "name": "Himalayas API",
+      "homepage": "https://himalayas.app/",
+      "kind": "json",
+      "termsNote": "Free public Himalayas jobs API. No login; link back to the source listing.",
+      "requestBudget": {
+        "perRun": 1,
+        "perDay": 4,
+        "cacheTtlMinutes": 60
+      },
+      "draftCap": {
+        "daily": 2,
+        "weekly": 8
+      },
+      "seen": 20,
+      "rawItems": 20,
+      "duplicatesWithinSource": 0,
+      "newJobs": 20,
+      "ledgerDuplicates": 0,
+      "dedupeReasons": {},
+      "staleRefused": 0,
+      "eligible": 0,
+      "drafts": 0,
+      "refused": 20,
+      "refusalReasons": {
+        "outside our delivery ability: no real service match": 13,
+        "low fit score (below 65)": 7,
+        "AWS/Docker/Python infrastructure work is outside our proof list": 1,
+        "full-time employment role is outside our fixed-scope service model": 1
+      },
+      "networkRequests": 1,
+      "downloaded": 1,
+      "cached": 0,
+      "errors": []
+    },
+    {
+      "id": "workingnomads",
+      "name": "Working Nomads API",
+      "homepage": "https://www.workingnomads.com/",
+      "kind": "json",
+      "termsNote": "Free public JSON feed; robots.txt allows reading. No login.",
+      "requestBudget": {
+        "perRun": 1,
+        "perDay": 4,
+        "cacheTtlMinutes": 60
+      },
+      "draftCap": {
+        "daily": 2,
+        "weekly": 8
+      },
+      "seen": 40,
+      "rawItems": 40,
+      "duplicatesWithinSource": 0,
+      "newJobs": 38,
+      "ledgerDuplicates": 2,
+      "dedupeReasons": {
+        "content_hash_already_seen": 1,
+        "title_already_seen": 1
+      },
+      "staleRefused": 0,
+      "eligible": 0,
+      "drafts": 0,
+      "refused": 38,
+      "refusalReasons": {
+        "outside our delivery ability: no real service match": 33,
+        "full-time employment role is outside our fixed-scope service model": 27,
+        "AWS/Docker/Python infrastructure work is outside our proof list": 20,
+        "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 8,
+        "low fit score (below 65)": 5,
+        "mail server or infrastructure engineering is outside our service inventory": 2
+      },
+      "networkRequests": 1,
+      "downloaded": 1,
+      "cached": 0,
+      "errors": []
+    },
+    {
+      "id": "weworkremotely",
+      "name": "We Work Remotely RSS",
+      "homepage": "https://weworkremotely.com/",
+      "kind": "rss",
+      "termsNote": "Public RSS feed; robots.txt allows reading. No login.",
+      "requestBudget": {
+        "perRun": 1,
+        "perDay": 4,
+        "cacheTtlMinutes": 60
+      },
+      "draftCap": {
+        "daily": 1,
+        "weekly": 4
+      },
+      "seen": 99,
+      "rawItems": 100,
+      "duplicatesWithinSource": 1,
+      "newJobs": 79,
+      "ledgerDuplicates": 2,
+      "dedupeReasons": {
+        "title_already_seen": 2
+      },
+      "staleRefused": 18,
+      "eligible": 0,
+      "drafts": 0,
+      "refused": 97,
+      "refusalReasons": {
+        "low fit score (below 65)": 48,
+        "outside our delivery ability: no real service match": 30,
+        "older_than_30_days": 18,
+        "AWS/Docker/Python infrastructure work is outside our proof list": 15,
+        "full-time employment role is outside our fixed-scope service model": 15,
+        "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 2,
+        "creative scripted video or motion-graphics work is outside our pipeline": 1,
+        "off-platform payment, fake reviews or bypass request": 1
+      },
+      "networkRequests": 1,
+      "downloaded": 1,
+      "cached": 0,
+      "errors": []
+    },
+    {
+      "id": "berlinstartupjobs",
+      "name": "Berlin Startup Jobs RSS",
+      "homepage": "https://berlinstartupjobs.com/",
+      "kind": "rss",
+      "termsNote": "Public WordPress RSS feed; robots.txt allows reading. No login.",
+      "requestBudget": {
+        "perRun": 1,
+        "perDay": 4,
+        "cacheTtlMinutes": 60
+      },
+      "draftCap": {
+        "daily": 1,
+        "weekly": 4
+      },
+      "seen": 12,
+      "rawItems": 12,
+      "duplicatesWithinSource": 0,
+      "newJobs": 10,
+      "ledgerDuplicates": 0,
+      "dedupeReasons": {},
+      "staleRefused": 2,
+      "eligible": 0,
+      "drafts": 0,
+      "refused": 12,
+      "refusalReasons": {
+        "outside our delivery ability: no real service match": 9,
+        "older_than_30_days": 2,
+        "incomplete job: title, URL or description missing": 1
+      },
+      "networkRequests": 1,
+      "downloaded": 1,
+      "cached": 0,
+      "errors": []
+    }
+  ],
+  "drafts": [
+    {
+      "jobId": "job_343f135fa5d3",
+      "source": "freelancer_rss",
+      "sourceName": "Freelancer.com public RSS",
+      "sourceHomepage": "https://www.freelancer.com/",
+      "title": "Google app script worker Workspace CRM Automation System",
+      "company": null,
+      "url": "https://freelancer.com/projects/google-sheets/google-app-script-worker-workspace",
+      "score": 95,
+      "serviceId": "sheets_apps_script",
+      "serviceName": "Sheets / Apps Script repair",
+      "price": "€299 EUR",
+      "amountEur": 299,
+      "delivery": "3 days",
+      "wordCount": 121,
+      "proposal": "You wrote: \"Google Apps Script Developer Required – CRM, Task Management & Business Automation\". I would audit the current Apps Script and Google Workspace setup on a test copy first: triggers, sheet structure, CRM flow and failure logs. Then I would fix the broken automation, add the missing CRM and task steps, and write short handover notes.\n\nI work on Sheets and Apps Script this way: check installable triggers, run the failing function by hand, and write down what broke. I do not change your Google account settings.\n\nFixed price: €299 EUR, delivery in 3 days, including tests and documentation.\n\nIs the current CRM built on Google Sheets plus Forms, or should I inspect the existing script with view access first?",
+      "quote": "Google Apps Script Developer Required – CRM, Task Management & Business Automation",
+      "attribution": "Project from Freelancer.com public RSS. Source: Freelancer.com.",
+      "termsNote": "Official public project RSS feeds (rss.xml and per-skill job_*.xml). No login, no page scraping, no bid automation. Human sends every draft on Freelancer.com.",
+      "channel": "freelancer_rss_public_apply_draft",
+      "state": "draft_you_send",
+      "stateLabel": "DRAFT — you send it",
+      "gateReason": "public_feed_draft_only_human_applies",
+      "liveSendAllowed": false,
+      "requiresHuman": true,
+      "rank": 1,
+      "id": "D01"
+    },
+    {
+      "jobId": "job_1fe274938091",
+      "source": "remoteok",
+      "sourceName": "Remote OK API",
+      "sourceHomepage": "https://remoteok.com/",
+      "title": "SEO Content Manager (Contract)",
+      "company": "Healthy Gamer",
+      "url": "https://remoteok.com/remote-jobs/remote-seo-content-manager-contract-healthy-gamer-1138818",
+      "score": 80,
+      "serviceId": "audit",
+      "serviceName": "AI-readiness / GEO audit",
+      "price": "€149 EUR",
+      "amountEur": 149,
+      "delivery": "24 hours",
+      "wordCount": 128,
+      "proposal": "You wrote: \"That means articles that rank on Google (SEO), answer questions directly in search results (AEO), and get cited by AI assistants like ChatGPT\". I would start with a measured GEO audit of your site: what ChatGPT, Gemini, Perplexity and AI Overviews can actually read, which pages are blocked, and where the technical gaps are.\n\nI wrote the checker and report pipeline. A real ten-page run on www.netlify.com scored 91.4/100; the PDF is here: https://pomf2.lain.la/f/rl8fr74l.pdf\n\nThe audit covers 10 pages: a scored report, a finished llms.txt, the exact robots.txt lines and a fix list in order. Fixed price: €149 EUR, delivery in 24 hours. I do not promise a ranking or an AI citation.\n\nCan you send the site URL and the three pages that matter most?",
+      "quote": "That means articles that rank on Google (SEO), answer questions directly in search results (AEO), and get cited by AI assistants like ChatGPT",
+      "attribution": "Job listed on Remote OK. Source: Remote OK.",
+      "termsNote": "Free public Remote OK API. Terms ask for a followed link back to the Remote OK job URL and the name Remote OK as source.",
+      "channel": "remoteok_public_apply_draft",
+      "state": "draft_you_send",
+      "stateLabel": "DRAFT — you send it",
+      "gateReason": "public_feed_draft_only_human_applies",
+      "liveSendAllowed": false,
+      "requiresHuman": true,
+      "rank": 2,
+      "id": "D02"
+    },
+    {
+      "jobId": "job_277c8e18e6f4",
+      "source": "freelancer_rss",
+      "sourceName": "Freelancer.com public RSS",
+      "sourceHomepage": "https://www.freelancer.com/",
+      "title": "Extract Government Public Records",
+      "company": null,
+      "url": "https://freelancer.com/projects/data-extraction/extract-government-public-records",
+      "score": 67,
+      "serviceId": "apify",
+      "serviceName": "Apify public-data collection",
+      "price": "€199 EUR",
+      "amountEur": 199,
+      "delivery": "3 days",
+      "wordCount": 114,
+      "proposal": "You wrote: \"I need a one-time full download of public records and listings from a government website, delivered in a clean Excel or CSV spreadsheet\". I would build a small Apify Actor for the public pages you name, test it on a sample, keep only public listings, and deliver a clean Excel/CSV with dedupe and a short run report.\n\nI have 10 public Apify Actors in my store, with 16 built in total: https://apify.com/codered_engine. I use public data only and do not bypass logins or CAPTCHAs.\n\nFixed price: €199 EUR, delivery in 3 days. I do not collect private personal data.\n\nCan you send one sample page URL and the exact columns you need?",
+      "quote": "I need a one-time full download of public records and listings from a government website, delivered in a clean Excel or CSV spreadsheet",
+      "attribution": "Project from Freelancer.com public RSS. Source: Freelancer.com.",
+      "termsNote": "Official public project RSS feeds (rss.xml and per-skill job_*.xml). No login, no page scraping, no bid automation. Human sends every draft on Freelancer.com.",
+      "channel": "freelancer_rss_public_apply_draft",
+      "state": "draft_you_send",
+      "stateLabel": "DRAFT — you send it",
+      "gateReason": "public_feed_draft_only_human_applies",
+      "liveSendAllowed": false,
+      "requiresHuman": true,
+      "rank": 3,
+      "id": "D03"
+    }
+  ]
+}
