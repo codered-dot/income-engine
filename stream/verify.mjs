@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
 import { probe } from "../video/pipeline/lib/audio.mjs";
 import { checkSeoMeta } from "./seo.mjs";
 import { checkOutputGuard } from "./guard.mjs";
+import { ensureEpisodeMedia } from "./fetch-media.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -36,6 +37,13 @@ if (!flag("episode")) {
   process.exit(1);
 }
 const episode = resolve(ROOT, flag("episode"));
+// mp4 files live in GitHub Releases; fetch any that are not in this checkout
+// before the gate measures the cut files.
+const media = await ensureEpisodeMedia(episode, { root: ROOT, log: (line) => console.error(line) });
+if (!media.ok) {
+  console.error(`EPISODE_MEDIA_MISSING ${episode}: ${media.failed.map((f) => `${f.path} (${f.error})`).join("; ")}. Nothing was verified.`);
+  process.exit(2);
+}
 const FFMPEG = process.env.FFMPEG ?? "/tmp/bin/ffmpeg";
 const FFPROBE = process.env.FFPROBE ?? "/tmp/bin/ffprobe";
 

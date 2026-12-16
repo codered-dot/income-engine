@@ -19,6 +19,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ensureEpisodeMedia } from "./fetch-media.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -35,6 +36,12 @@ if (!flag("episode")) {
   process.exit(1);
 }
 const episode = resolve(ROOT, flag("episode"));
+// Make sure the masters are in the checkout before the cut files are read.
+const media = await ensureEpisodeMedia(episode, { root: ROOT, log: (line) => console.error(line) });
+if (!media.ok) {
+  console.error(`EPISODE_MEDIA_MISSING ${episode}: ${media.failed.map((f) => `${f.path} (${f.error})`).join("; ")}`);
+  process.exit(2);
+}
 const SHORT_LIMIT = 20_000_000; // "under 20 MB"
 const PART_LIMIT = 24_000_000; // "under 24 MB"
 const PART_SECONDS = 60;

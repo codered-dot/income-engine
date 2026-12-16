@@ -21,6 +21,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { ensureEpisodeMedia } from "../stream/fetch-media.mjs";
 
 const ROOT = resolve(new URL("..", import.meta.url).pathname);
 const OUT = join(ROOT, "loop/shots/session-probe.json");
@@ -56,7 +57,7 @@ function responseErrorBody(text, parsed) {
 }
 
 /** Read the ARK YouTube Short metadata the real upload would use. */
-export function loadArkShortProbeMeta(root = ROOT) {
+export async function loadArkShortProbeMeta(root = ROOT) {
   const fallback = {
     title: "ARK: Survival Ascended Clips: 29 Quick Twitch Highlights #Shorts",
     description: "ARK: Survival Ascended clips: 29 fresh Twitch highlights. #Shorts #ark #arkclips",
@@ -68,8 +69,10 @@ export function loadArkShortProbeMeta(root = ROOT) {
     const queue = JSON.parse(readFileSync(join(root, "loop/upload-queue.json"), "utf8"));
     const item = queue?.items?.[`${ARK}|youtube|short`];
     const meta = item?.metadata || {};
-    const path = join(root, "stream/episodes", ARK, `${ARK}-short.mp4`);
-    const bytes = existsSync(path) ? statSync(path).size : fallback.bytes;
+    const folder = join(root, "stream/episodes", ARK);
+    const media = await ensureEpisodeMedia(folder, { root });
+    const path = join(folder, `${ARK}-short.mp4`);
+    const bytes = media.ok && existsSync(path) ? statSync(path).size : fallback.bytes;
     return {
       title: clean(meta.title || fallback.title, 100),
       description: clean(meta.description || fallback.description, 5000),
@@ -112,9 +115,10 @@ function youtubeSnippet(meta) {
 export async function probeYoutube({
   env = process.env,
   fetchImpl = fetch,
-  meta = loadArkShortProbeMeta(),
+  meta = null,
   now = Date.now(),
 } = {}) {
+  if (!meta) meta = await loadArkShortProbeMeta();
   const at = new Date(now).toISOString();
   const missing = ["YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN"].filter(
     (name) => !env[name],
@@ -708,7 +712,7 @@ function summarize(report) {
 
 async function main() {
   const now = Date.now();
-  const youtube = await probeYoutube({ meta: loadArkShortProbeMeta() });
+  const youtube = await probeYoutube({ meta: await loadArkShortProbeMeta() });
   const browser = await probeBrowserSessions({});
   const report = {
     at: new Date(now).toISOString(),

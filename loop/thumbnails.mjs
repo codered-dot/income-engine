@@ -12,8 +12,8 @@
  *   3. YouTube custom thumbnails were refused until the channel was verified.
  *
  * This module picks a bright, high-contrast, high-saturation frame from each
- * delivered video, writes the right shape per kind (1080x1920 Short, 1280x720
- * Long), copies a platform asset for every platform, and refuses a thumbnail
+ * delivered video, writes the right shape per kind (1080x1920 Short, 1920x1080
+ * Long, 1080x1920 TikTok Long), copies a platform asset for every platform, and refuses a thumbnail
  * that is near-uniform black by mean luma proof.
  */
 import { execFileSync } from "node:child_process";
@@ -231,8 +231,11 @@ export function firstBrightFrameMs(file, { maxSeconds = 10, step = 0.1 } = {}) {
   throw err;
 }
 
-export function dimensionsFor(kind) {
-  return kind === "short" ? { width: 1080, height: 1920 } : { width: 1280, height: 720 };
+export function dimensionsFor(kind, platform = null) {
+  if (kind === "short") return { width: 1080, height: 1920 };
+  // TikTok covers are vertical; every other Long cover is 1920x1080 (1080p+).
+  if (platform === "tiktok") return { width: 1080, height: 1920 };
+  return { width: 1920, height: 1080 };
 }
 
 const PLATFORMS = ["tiktok", "youtube", "rumble", "dailymotion", "odysee"];
@@ -310,6 +313,21 @@ export function makeThumbnail({ videoPath, kind, outDir, prefix = "" }) {
   if (midActionVariant) variants.mid_action = midActionVariant;
   const platformPaths = {};
   for (const platform of PLATFORMS) {
+    if (platform === "tiktok" && kind === "long") {
+      // TikTok Long cover is vertical 1080x1920, cut from the same action frame.
+      const dims = dimensionsFor(kind, platform);
+      const rel = `thumbs/tiktok-${kind}.jpg`;
+      const full = join(outDir, rel);
+      const verticalFilter = `scale=${dims.width}:${dims.height}:force_original_aspect_ratio=increase,crop=${dims.width}:${dims.height},eq=contrast=1.22:saturation=1.35:brightness=0.03,unsharp=5:5:0.6:5:5:0.0`;
+      run(FFMPEG(), [
+        "-y", "-hide_banner", "-loglevel", "error", "-ss", String(best.at), "-i", videoPath,
+        "-frames:v", "1", "-vf", verticalFilter, "-q:v", "2", full,
+      ]);
+      const vCheck = checkThumbnailFile(full);
+      if (!vCheck.ok) throw new Error(`BLACK_THUMBNAIL ${platform} ${kind}: ${vCheck.failures.join("; ")}`);
+      platformPaths[platform] = rel;
+      continue;
+    }
     const copy = join(dir, `${platform}-${kind}.jpg`);
     copyFileSync(outPath, copy);
     platformPaths[platform] = `thumbs/${platform}-${kind}.jpg`;
@@ -363,16 +381,38 @@ export function generateThumbnails({ episodeDir, shortFile, longFile, prefix = "
   return out;
 }
 
+/** Pixel width and height from a JPEG header; null when it cannot be read. */
+export function jpegDimensions(file) {
+  try {
+    const buf = readFileSync(file);
+    if (buf.length < 4 || buf[0] !== 0xff || buf[1] !== 0xd8) return null;
+    let i = 2;
+    while (i + 9 < buf.length) {
+      if (buf[i] !== 0xff) { i += 1; continue; }
+      const marker = buf[i + 1];
+      if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+        return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+      }
+      const len = buf.readUInt16BE(i + 2);
+      i += 2 + len;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 /** Resolve a thumbnail block from seo.json to an absolute path. */
 export function resolveThumbnail(episodeDir, thumbnails, platform, kind, variant = null) {
   const entry = thumbnails?.[kind];
   if (!entry) return null;
-  if (variant && entry.variants?.[variant]?.path) {
-    const fullVariant = join(episodeDir, entry.variants[variant].path);
-    if (existsSync(fullVariant)) return fullVariant;
-  }
+  // The per-platform copy wins: TikTok Long is vertical, the others are 1920x1080.
   if (variant && entry.variants?.[variant]?.platforms?.[platform]) {
     const fullVariant = join(episodeDir, entry.variants[variant].platforms[platform]);
+    if (existsSync(fullVariant)) return fullVariant;
+  }
+  if (variant && entry.variants?.[variant]?.path) {
+    const fullVariant = join(episodeDir, entry.variants[variant].path);
     if (existsSync(fullVariant)) return fullVariant;
   }
   const rel = entry.platforms?.[platform] || entry.path || (typeof entry === "string" ? entry : null);

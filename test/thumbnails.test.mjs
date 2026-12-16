@@ -16,7 +16,9 @@ import {
   firstBrightFrameMs,
   frameStatsAt,
   generateThumbnails,
+  jpegDimensions,
   measureFrameVariance,
+  resolveThumbnail,
   MIN_FIRST_FRAME_VARIANCE,
   parseSignalStats,
   sampleTimes,
@@ -64,7 +66,8 @@ test("frame chooser prefers bright, high-contrast, saturated frames and avoids t
 
 test("thumbnail dimensions and sample times are per kind", () => {
   assert.deepEqual(dimensionsFor("short"), { width: 1080, height: 1920 });
-  assert.deepEqual(dimensionsFor("long"), { width: 1280, height: 720 });
+  assert.deepEqual(dimensionsFor("long"), { width: 1920, height: 1080 });
+  assert.deepEqual(dimensionsFor("long", "tiktok"), { width: 1080, height: 1920 });
   const shortTimes = sampleTimes("short", 39.6);
   assert.ok(shortTimes.every((t) => t >= 0.7 && t < 39.6));
   const longTimes = sampleTimes("long", 555);
@@ -130,8 +133,8 @@ test("end-to-end: a fade-from-black first frame is refused, and generated thumbn
   const thumbs = generateThumbnails({ episodeDir: dir, shortFile: short, longFile: long, prefix: "t" });
   assert.equal(thumbs.short.width, 1080);
   assert.equal(thumbs.short.height, 1920);
-  assert.equal(thumbs.long.width, 1280);
-  assert.equal(thumbs.long.height, 720);
+  assert.equal(thumbs.long.width, 1920);
+  assert.equal(thumbs.long.height, 1080);
   for (const kind of ["short", "long"]) {
     assert.ok(thumbs[kind].stats.meanLuma >= 45, `${kind} mean luma ${thumbs[kind].stats.meanLuma}`);
     assert.ok(thumbs[kind].stats.yHigh >= 70);
@@ -141,4 +144,8 @@ test("end-to-end: a fade-from-black first frame is refused, and generated thumbn
       assert.ok(existsSync(join(dir, thumbs[kind].platforms[platform])), `${kind} ${platform} copy exists`);
     }
   }
+  assert.deepEqual(jpegDimensions(join(dir, thumbs.long.platforms.tiktok)), { width: 1080, height: 1920 });
+  assert.deepEqual(jpegDimensions(join(dir, thumbs.long.platforms.youtube)), { width: 1920, height: 1080 });
+  assert.equal(resolveThumbnail(dir, thumbs, "tiktok", "long", "best_score"), join(dir, thumbs.long.platforms.tiktok));
+  assert.equal(resolveThumbnail(dir, thumbs, "youtube", "long", "best_score"), join(dir, thumbs.long.platforms.youtube));
 });

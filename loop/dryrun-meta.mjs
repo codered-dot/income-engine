@@ -15,6 +15,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { buildPlatformMetadata, validateAllPlatformMeta } from "./platform-meta.mjs";
 import { assertFirstFrameBright, checkThumbnailFile, generateThumbnails, measureFrame, thumbnailSummary } from "./thumbnails.mjs";
+import { ensureEpisodeMedia } from "../stream/fetch-media.mjs";
 
 const argv = process.argv.slice(2);
 const flag = (name, fallback = null) => {
@@ -31,6 +32,11 @@ if (!existsSync(seoPath)) {
   process.exit(2);
 }
 const seo = JSON.parse(readFileSync(seoPath, "utf8"));
+const media = await ensureEpisodeMedia(episodeDir, { root: process.cwd(), log: (line) => console.error(line) });
+if (!media.ok) {
+  console.error(`EPISODE_MEDIA_MISSING ${episodeDir}: ${media.failed.map((f) => `${f.path} (${f.error})`).join("; ")}`);
+  process.exit(2);
+}
 const shortFile = resolve(flag("short", join(episodeDir, `${seo.slug}-short.mp4`)));
 const longFile = resolve(flag("long", join(episodeDir, `${seo.slug}-long.mp4`)));
 const legacyThumb = flag("legacy-thumb", "");
