@@ -16,7 +16,12 @@ Reads public job feeds without an account, dedupes against the ledger, scores fi
 - `lib/proposal.mjs` — natural first-person proposal generator plus checker (client quote, price, one question, concrete proof, no generic filler, no hype).
 - `lib/compliance.mjs` — draft gate and live-send guard. Public feed drafts are manual-only and never sent by code.
 - `lib/delivery.mjs` — delivery queue with `do`, `deliver`, `revise`, `close` phases and a checklist for every service type.
-- `run-live.mjs` — Stage 3 pass: fetch, dedupe, score, price, gate, cap, draft, write `data/proposals/today.json` and `data/proposals/last-run.json`.
+- `run-live.mjs` — Stage 3 pass plus Stage 4 autopilot: fetch, dedupe, quality gate, score, price, gate, cap, draft, archive the old `today.json`, write `data/proposals/today.json` and `data/proposals/last-run.json`.
+- `cli.mjs` — local outcome CLI: `mark <draftId> sent|won|lost <note>` appends a timestamped mark to the ledger and updates the outcome summary in `today.json`.
+- `lib/outcomes.mjs` — sent, won, lost, win rate and average price summary, overall and by source/service.
+- `lib/digest.mjs` — top-of-inbox digest: date, jobs seen, drafts ready, waiting on me, best draft and the reason it was picked.
+- `lib/archive.mjs` — keeps the previous `today.json` as `data/proposals/archive/YYYY-MM-DD.json`.
+- `lib/draft-policy.mjs` — sorts candidates best-scored first and enforces the hard cap of 5 drafts per UTC day across all sources.
 - `run-dry-run.mjs` — Stage 2 dry run on `data/dry-run-jobs.json`.
 - `data/dry-run-jobs.json` — 20 real public jobs collected 2026-12-16.
 
@@ -44,13 +49,30 @@ Run date: 2026-12-16. Sources: 9. Raw items: 1,163. Unique seen: 997. Fresh jobs
 | hn_who_is_hiring | 230 | 230 | 0 |
 | remotive | 11 | 11 | 0 |
 | jobicy | 100 | 99 | 0 |
-| remoteok | 100 | 97 | 1 |
+| remoteok | 100 | 97 | 0 |
 | himalayas | 20 | 20 | 0 |
 | workingnomads | 40 | 38 | 0 |
 | weworkremotely | 99 | 79 | 0 |
 | berlinstartupjobs | 12 | 10 | 0 |
 
-Outputs: `data/proposals/today.json` (drafts + counts, committed) and `data/proposals/last-run.json` (local run summary without proposal text). Runtime cache and JSONL ledgers stay in `state/live/` and are not committed.
+Outputs: `data/proposals/today.json` (drafts + counts, committed) and `data/proposals/last-run.json` (local run summary without proposal text). Runtime cache and JSONL ledgers stay in `state/live/`.
+
+## Stage 4 autopilot
+
+`.github/workflows/freelance-inbox.yml` runs every 4 hours with a 0-35 minute random wait (every gap stays below 6 hours). It restores `state/live/cache` with `actions/cache@v4`, runs the agent tests, runs `run-live.mjs --autopilot`, archives the previous `today.json` under `data/proposals/archive/YYYY-MM-DD.json`, commits `today.json`, the archive and `state/live/*.jsonl`, then dispatches the existing `pages.yml` workflow with the built-in `GITHUB_TOKEN`. No new secret, account or paid API is needed. The raw cache is kept between runs by the Actions cache; the ledger is committed.
+
+Quality rules in the generator: a draft is killed if the job is older than 36 hours or closed, if it mentions our tooling names or internal file names in prose, if it has no exact client quote, if it does not end with exactly one question, or if any price is below the service floor. Public proof URLs are allowed. At most 5 drafts per UTC day are kept across all sources, best-scored first; per-source caps still apply.
+
+`today.json` includes a `digest` object (date, jobs seen, drafts ready, waiting on me, best draft and reason) and an `outcomes` summary (sent, won, lost, win rate, average price, by source and by service). The `/inbox/` page reads only that committed JSON and shows the digest at the top.
+
+Local outcome CLI:
+
+```bash
+node freelance/agent/cli.mjs mark D01 sent "sent from the job page"
+node freelance/agent/cli.mjs mark D01 won "paid fixed price"
+```
+
+Use `--proposals <file> --state-dir <dir> --now <ISO>` to test on a copy without touching the committed JSON. `winRate` is `won / (won + lost)` and `averagePrice` is the average EUR price of won drafts.
 
 ## Safety rules
 

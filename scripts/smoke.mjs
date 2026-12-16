@@ -53,6 +53,8 @@ const PAGE = [
   ["/data/check/index.json", "\"results\""],
   ["/inbox/", "DRAFT — YOU SEND IT"],
   ["/inbox/", "Copy proposal"],
+  ["/inbox/", "Waiting on me"],
+  ["/inbox/", "Best draft:"],
   ["/data/proposals/today.json", "\"drafts\""],
 ];
 
