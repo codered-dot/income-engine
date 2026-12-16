@@ -134,6 +134,92 @@ const TOOLS = [
   },
 ];
 
+// One plain purpose for the hub list, and one blog guide that explains the fix
+// for the problem this tool finds. Keyed by directory because the English and
+// German llms.txt generators share an id.
+const TOOL_EXTRA = {
+  "tools/llms-txt-checker": {
+    purpose: "Checks /llms.txt for the title, summary, sections and links a client needs.",
+    fixPath: "/blog/llms-txt-guide/",
+    fixTitle: "llms.txt: a practical guide for site owners",
+  },
+  "tools/robots-ai-checker": {
+    purpose: "Shows which AI crawlers robots.txt allows, and the exact rule that blocks each one.",
+    fixPath: "/blog/how-to-check-ai-crawler-access/",
+    fixTitle: "How to check AI crawler access",
+  },
+  "tools/security-headers-grader": {
+    purpose: "Grades seven response headers from A to F and names each missing or weak value.",
+    fixPath: "/blog/security-headers-explained/",
+    fixTitle: "Security headers explained without the noise",
+  },
+  "tools/json-ld-checker": {
+    purpose: "Parses every JSON-LD block and names the missing Organization, WebSite, Article or FAQ fields.",
+    fixPath: "/blog/json-ld-validation-errors/",
+    fixTitle: "JSON-LD validation errors and what they mean",
+  },
+  "tools/sitemap-checker": {
+    purpose: "Checks a sitemap for a valid root, URL count, lastmod dates and the robots.txt line.",
+    fixPath: "/blog/sitemap-hygiene/",
+    fixTitle: "Sitemap hygiene for sites that change",
+  },
+  "tools/ai-readiness-check": {
+    purpose: "Gives a plain verdict and the three biggest fixes for one domain.",
+    fixPath: "/blog/can-ai-agents-read-your-site/",
+    fixTitle: "Can AI agents read your site? The 11 checks",
+  },
+  "tools/ai-readability-checker": {
+    purpose: "Shows the text, headings, alt text and meta an AI reads on one page.",
+    fixPath: "/blog/how-to-check-ai-readability/",
+    fixTitle: "How to check AI readability",
+  },
+  "tools/chatgpt-visibility-checker": {
+    purpose: "Tests the three OpenAI crawlers, the noindex tag, llms.txt and the visible text.",
+    fixPath: "/blog/can-chatgpt-read-your-website/",
+    fixTitle: "Can ChatGPT read your website? What actually stops it",
+  },
+  "tools/ai-sitemap-schema-checker": {
+    purpose: "Checks sitemap URLs and the JSON-LD an agent needs to understand a site.",
+    fixPath: "/blog/sitemap-schema-ai-agents/",
+    fixTitle: "Why your sitemap and schema mean nothing to an agent",
+  },
+  "tools/ai-agent-task-checker": {
+    purpose: "Checks whether an agent can find and finish a task on the home page.",
+    fixPath: "/blog/can-an-agent-complete-a-task/",
+    fixTitle: "Can an agent complete a task on your site?",
+  },
+  "tools/competitor-ai-compare": {
+    purpose: "Runs the same five checks on two domains and shows where one is ahead.",
+    fixPath: "/blog/website-audit-tools/",
+    fixTitle: "Free website audit tools, and where they stop",
+  },
+  "tools/ai-crawler-policy-generator": {
+    purpose: "Writes robots.txt groups for the AI crawlers you allow, plus the start of an llms.txt.",
+    fixPath: "/blog/block-gptbot-keep-googlebot/",
+    fixTitle: "Block GPTBot and keep Googlebot",
+  },
+  "tools/llms-txt-generator": {
+    purpose: "Builds an llms.txt draft from a site's own titles and descriptions.",
+    fixPath: "/blog/llms-txt-guide/",
+    fixTitle: "llms.txt: a practical guide for site owners",
+  },
+  "tools/de/llms-txt-generator": {
+    purpose: "Builds the same llms.txt draft in German.",
+    fixPath: "/blog/de/llms-txt-erstellen/",
+    fixTitle: "llms.txt erstellen: Format, Inhalt und Pflege",
+  },
+  "tools/score": {
+    purpose: "Scores one domain out of 100 with the eleven rows behind it.",
+    fixPath: "/blog/check-page-ai-readability-60-seconds/",
+    fixTitle: "How to check if a page is readable by AI in 60 seconds",
+  },
+  "tools/check": {
+    purpose: "Runs the five file checks on one domain and gives one score.",
+    fixPath: "/blog/site-health-audit-guide/",
+    fixTitle: "Site health audit guide",
+  },
+};
+
 const NEXT_COPY = {
   en: {
     heading: "Next step",
@@ -163,6 +249,15 @@ function nextStep(d) {
 <p style="margin:0 0 12px;max-width:68ch">${t.watch}</p>
 <p style="margin:14px 0 4px"><a class="btn small" href="${AUDIT}">${t.auditBtn}</a> <a class="btn secondary small" href="${WATCH}">${t.watchBtn}</a></p>
 </section>`;
+}
+
+function fixLine(d) {
+  const x = TOOL_EXTRA[d.dir];
+  if (!x) return "";
+  const copy = d.lang === "de"
+    ? { label: "So beheben Sie das Problem", lead: "Wenn die Prüfung ein Problem findet", tail: "erklärt die Schritte." }
+    : { label: "How to fix it", lead: "If the check finds a problem", tail: "explains the fix step by step." };
+  return `<p class="fix-guide"><strong>${copy.label}:</strong> ${copy.lead}, <a href="${x.fixPath}">${x.fixTitle}</a> ${copy.tail}</p>`;
 }
 
 const COPY_REPLACEMENTS = [
@@ -212,6 +307,8 @@ details.tr-fallback textarea{margin-top:6px}
 pre{background:#0a1120;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font-size:13px;line-height:1.5}
 .btn.small{padding:8px 14px;font-size:14px}
 .btn.secondary{background:transparent;border:1px solid var(--line);color:var(--text)}
+.fix-guide{margin:14px 0 0;max-width:72ch;color:var(--muted);font-size:15px}
+.fix-guide strong{color:var(--text)}
 </style>`;
 
 function extractDescription(html) {
@@ -272,13 +369,14 @@ async function patchTool(d) {
     html = html.split(from).join(to);
   }
 
-  // "Who it is for" plus the result containers, right after the form.
+  // "Who it is for", the fix guide and the result containers, right after the form.
   const who = `<p class="who"><strong>Who it is for:</strong> ${d.who}</p>`;
+  const fix = fixLine(d);
   const containers = d.noContainers || d.selfWired ? "" : `\n<div id="tool-result" aria-live="polite"></div>\n<div id="tool-extra"></div>`;
   if (html.includes("</form>")) {
-    html = html.replace("</form>", `</form>\n${who}${containers}`);
+    html = html.replace("</form>", `</form>\n${who}${fix}${containers}`);
   } else if (html.includes("</h1>")) {
-    html = html.replace("</h1>", `</h1>\n${who}${containers}`);
+    html = html.replace("</h1>", `</h1>\n${who}${fix}${containers}`);
   }
 
   // Replace any old next-step or paid section with the single clear next step.
@@ -320,6 +418,34 @@ async function patchToolsIndex() {
   const file = join(PUB, "tools/index.html");
   if (!existsSync(file)) return;
   let html = await readFile(file, "utf8");
+
+  // The hub is the landing page for the whole set, not only the first ten.
+  const oldDesc = "Five free checkers: llms.txt, robots.txt for AI crawlers, security headers, JSON-LD and sitemaps. No account needed.";
+  const newDesc = "Sixteen free browser tools for AI readiness: file checkers, page and agent tests, generators, a score page and a combined check. No account needed.";
+  html = html.split(oldDesc).join(newDesc);
+  html = html.split("Free AI readiness tools | Free AI checks").join("16 free AI readiness tools | Free AI checks");
+  html = html.split("Ten free checks for AI readiness").join("Sixteen free tools for AI readiness");
+  html = html.replace(
+    /<p class="lead">[\s\S]*?<\/p>/,
+    `<p class="lead">Sixteen free tools answer the questions a site owner asks about AI: can a crawler reach the page, can it read the page, can it trust the facts, and can an agent finish a task. Five read one file, five test a page or an agent task, and six write a fix, score a domain or run several checks at once. All run in your browser, so there is no queue and no account.</p>`,
+  );
+  html = html.split("Five checks that run here, free, in about two seconds. Deep audits are on Apify.").join("Sixteen free tools that run here in your browser. Deep audits are on Apify.");
+
+  const list = `<h2>All 16 free tools</h2>
+<p>Every tool below runs in your browser. The first five read one file; the next five test a page or an agent task; the last six write a fix, score a domain or run several checks at once.</p>
+<ul class="tool-list" style="list-style:none;padding:0;margin:18px 0;display:grid;gap:10px">
+${TOOLS.map((d) => {
+    const x = TOOL_EXTRA[d.dir] || {};
+    const href = d.dir.replace(/^tools\//, "") + "/";
+    return `<li style="border-bottom:1px solid var(--line);padding:10px 0"><a href="${href}" style="font-weight:600">${d.name}</a><p style="margin:4px 0 0;color:var(--muted);font-size:14px">${x.purpose || d.who}</p></li>`;
+  }).join("\n")}
+</ul>`;
+  const start = html.indexOf("<h2>File checks</h2>");
+  const end = html.indexOf("<h2>One check for all five</h2>");
+  if (start !== -1 && end !== -1 && end > start) {
+    html = `${html.slice(0, start)}${list}\n${html.slice(end)}`;
+  }
+
   html = html.split("All run in this Worker, so there is no queue and no account.").join("All run in your browser, so there is no queue and no account.");
   html = html.split("Five checks, about two seconds. No account. The result page is cached for 24 hours and can be shared.").join("Five checks, about two seconds. No account. Runs in your browser.");
   html = html.split("One page, no script, about two seconds.").join("One page, in your browser, about two seconds.");
@@ -337,7 +463,7 @@ async function patchToolsIndex() {
   }
 
   // JSON-LD collection with every tool, trailing-slash URLs.
-  const parts = TOOLS.filter((d) => (d.lang || "en") === "en").map((d) => ({
+  const parts = TOOLS.map((d) => ({
     "@type": "WebApplication",
     name: d.name,
     url: `${ORIGIN}/${d.dir}/`,
@@ -377,6 +503,65 @@ async function ensureSitemap(file, paths) {
   return added;
 }
 
+async function ensureMachineLists() {
+  const toolLines = TOOLS.map((d) => {
+    const x = TOOL_EXTRA[d.dir] || {};
+    return `- [${d.name}](${ORIGIN}/${d.dir}/): ${x.purpose || d.who}`;
+  });
+
+  // Root llms.txt: remove the old free-tool lines, then add one clean section
+  // with all 16. The old tools.codered-engine.workers.dev links are dead.
+  const llmsFile = join(PUB, "llms.txt");
+  if (existsSync(llmsFile)) {
+    let txt = await readFile(llmsFile, "utf8");
+    const toolPaths = new Set(TOOLS.map((d) => `/${d.dir}/`));
+    txt = txt
+      .split("\n")
+      .filter((line) => {
+        if (line.includes("tools.codered-engine.workers.dev")) return false;
+        const match = line.match(/\]\((https:\/\/[^)]+)\)/);
+        if (!match) return true;
+        try {
+          const path = new URL(match[1]).pathname.replace(/\/$/, "") + "/";
+          return !toolPaths.has(path);
+        } catch {
+          return true;
+        }
+      })
+      .join("\n");
+    if (!txt.includes("## Free tools")) {
+      const section = `## Free tools\n\n${toolLines.join("\n")}\n\n`;
+      const marker = "\n## Reports";
+      txt = txt.includes(marker) ? txt.replace(marker, `\n${section}${marker}`) : `${txt}\n${section}`;
+    }
+    await writeFile(llmsFile, txt);
+  }
+
+  // ai.txt: the other machine file. Keep the crawler rules and add the list.
+  const aiFile = join(PUB, "ai.txt");
+  if (existsSync(aiFile)) {
+    let txt = await readFile(aiFile, "utf8");
+    if (!txt.includes("# Free tools")) {
+      txt += `\n# Free tools\n${TOOLS.map((d) => `# ${ORIGIN}/${d.dir}/`).join("\n")}\n`;
+      await writeFile(aiFile, txt);
+    }
+  }
+
+  // tools/llms.txt: replace the old ten-tool header with the full set. The
+  // guides below it stay as they are.
+  const toolsLlms = join(PUB, "tools/llms.txt");
+  if (existsSync(toolsLlms)) {
+    let txt = await readFile(toolsLlms, "utf8");
+    const marker = "## Core guides";
+    const idx = txt.indexOf(marker);
+    if (idx !== -1) {
+      const header = `# Free AI checks by CodeRed Engine\n\n> Sixteen free tools for AI-agent readiness: five file checks, five page and agent tests, two generators, a score page, a combined check and a German generator. All run in your browser.\n\n## All 16 free tools\n\n${toolLines.join("\n")}\n\n`;
+      txt = header + txt.slice(idx);
+      await writeFile(toolsLlms, txt);
+    }
+  }
+}
+
 export async function buildToolPages() {
   // 1. Shared runtime next to the tool pages.
   const runtimeSrc = join(ROOT, "migrate/lib/tool-runtime.js");
@@ -392,7 +577,11 @@ export async function buildToolPages() {
   const paths = TOOLS.map((d) => `/${d.dir}/`);
   const addedTools = await ensureSitemap(join(PUB, "tools/sitemap.xml"), paths);
   const addedRoot = await ensureSitemap(join(PUB, "sitemap.xml"), paths);
+
+  // 4. Put the same 16 URLs in the machine files AI clients read.
+  await ensureMachineLists();
+
   console.log(
-    `tool pages: ${TOOLS.length} patched; runtime copied; sitemap tools +${addedTools.length}, root +${addedRoot.length}`,
+    `tool pages: ${TOOLS.length} patched; runtime copied; sitemap tools +${addedTools.length}, root +${addedRoot.length}; machine lists updated`,
   );
 }
