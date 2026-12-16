@@ -142,6 +142,10 @@ export const LIVE_SOURCES = {
 
 export const LIVE_SOURCE_IDS = Object.keys(LIVE_SOURCES);
 
+// Stage 4: hard daily limit across every source, best-scored first.
+export const GLOBAL_DRAFT_CAP = Object.freeze({ daily: 5 });
+export const DRAFT_MAX_AGE_HOURS = 36;
+
 export function livePlatformEntry(source) {
   return {
     name: source.name,

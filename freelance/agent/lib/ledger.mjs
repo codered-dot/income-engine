@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { OUTCOME_STATUSES } from './outcomes.mjs';
 
 export function jobIdFor(job) {
   const key = `${job.platform || ''}|${(job.url || '').trim().toLowerCase()}`;
@@ -138,6 +139,23 @@ export class Ledger {
     appendJsonl(this.files.actions, { at: now, ...entry });
   }
 
+  outcomeMarks() {
+    return this.actions().filter((row) => row.type === 'draft_outcome');
+  }
+
+  recordOutcome({ draftId, status, note = '', amountEur = null, price = null, source = null, sourceName = null, serviceId = null, serviceName = null, title = null }, now = new Date().toISOString()) {
+    if (!draftId) throw new Error('draftId is required');
+    if (!OUTCOME_STATUSES.includes(status)) throw new Error(`invalid outcome status: ${status}`);
+    const entry = {
+      at: now, type: 'draft_outcome', draftId: String(draftId), status, note: String(note || ''),
+      amountEur: amountEur == null ? null : Number(amountEur), price: price || null,
+      source: source || null, sourceName: sourceName || null,
+      serviceId: serviceId || null, serviceName: serviceName || null, title: title || null
+    };
+    appendJsonl(this.files.actions, entry);
+    return entry;
+  }
+
   refuse(entry, now = new Date().toISOString()) {
     const record = { at: now, ...entry };
     appendJsonl(this.files.refusals, record);
@@ -148,7 +166,7 @@ export class Ledger {
   countActions({ platform, type = 'proposal_drafted', since }) {
     const sinceMs = new Date(since).getTime();
     return this.actions().filter((row) =>
-      row.platform === platform && row.type === type && new Date(row.at).getTime() >= sinceMs
+      (platform == null || row.platform === platform) && row.type === type && new Date(row.at).getTime() >= sinceMs
     ).length;
   }
 
