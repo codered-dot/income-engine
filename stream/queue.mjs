@@ -142,7 +142,7 @@ function longSecondsFor(clips) {
   return Number(total.toFixed(2));
 }
 
-async function enrich(row, checkedAt) {
+export async function enrich(row, checkedAt) {
   const slug = slugOf(row.name);
   const [clips, yt, tt, ig, hn, riot] = await Promise.all([
     twitchClips(row.id, { first: 100 }).catch((error) => ({ __error: String(error.message ?? error) })),

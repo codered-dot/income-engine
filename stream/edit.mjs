@@ -554,8 +554,23 @@ if (noLedger) {
 // no-repeat rule can be checked without reading every episode folder.
 const subjectsPath = join(HERE, "subjects.json");
 const subjects = existsSync(subjectsPath) ? JSON.parse(readFileSync(subjectsPath, "utf8")) : [];
+const evidenceRows = Array.isArray(trend.evidence) ? trend.evidence : Array.isArray(trend.pick?.evidence) ? trend.pick.evidence : [];
+const primaryEvidence = evidenceRows.find((e) => e?.source === "twitch") ?? evidenceRows[0] ?? null;
+const trendEvidenceUrl = primaryEvidence?.url ?? trend.readers?.twitch?.url ?? null;
+const trendCheckedAt = trend.checked_at ?? primaryEvidence?.checked_at ?? null;
 if (!subjects.some((s) => s.slug === plan.slug)) {
-  subjects.push({ day, game: plan.record.game.name, gameId: plan.record.game.id, slug: plan.slug, at: new Date().toISOString() });
+  subjects.push({
+    day,
+    game: plan.record.game.name,
+    gameId: plan.record.game.id,
+    slug: plan.slug,
+    trend_evidence_url: trendEvidenceUrl,
+    trend_checked_at: trendCheckedAt,
+    evidence_url: trendEvidenceUrl,
+    checked_at: trendCheckedAt,
+    trend_evidence: primaryEvidence,
+    at: new Date().toISOString(),
+  });
   writeFileSync(subjectsPath, `${JSON.stringify(subjects, null, 2)}\n`);
 }
 

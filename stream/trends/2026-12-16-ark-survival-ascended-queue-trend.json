@@ -1,0 +1,211 @@
+{
+  "day": "2026-12-16",
+  "checked_at": "2026-12-16T10:38:10.890Z",
+  "source": "stream/trends/queue.json",
+  "queue_position": 1,
+  "readers": {
+    "twitch": {
+      "url": "https://www.twitch.tv/directory",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "how": "public web client id, no key, no login",
+      "ok": true
+    },
+    "youtube": {
+      "url": "https://www.youtube.com/results?search_query=ARK%3A%20Survival%20Ascended%20clips&hl=en&gl=US",
+      "how": "public results page, ytInitialData, no key",
+      "ok": true
+    },
+    "steam": {
+      "url": "https://store.steampowered.com/charts/mostplayed",
+      "endpoint": "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/",
+      "ok": false,
+      "note": "no Steam chart match for ARK: Survival Ascended in the checked top 40"
+    },
+    "hackernews": {
+      "url": "https://hn.algolia.com/api/v1/search?query=ARK%3A%20Survival%20Ascended&tags=story&numericFilters=created_at_i%3E1797331091",
+      "how": "public Algolia search API, no key",
+      "ok": true,
+      "note": "no story that names the game in the last 24 h"
+    },
+    "tiktok": {
+      "url": "https://www.tiktok.com/search?q=ARK%3A%20Survival%20Ascended",
+      "ok": false,
+      "note": "login wall: the page asks for a login and carries no item list"
+    },
+    "instagram": {
+      "url": "https://www.instagram.com/explore/tags/arksurvivalascended/",
+      "ok": false,
+      "note": "login wall: the page asks for a login and carries no media"
+    }
+  },
+  "top": [
+    {
+      "id": "735904419",
+      "name": "ARK: Survival Ascended",
+      "viewers": 13272,
+      "steam": null,
+      "score": 0.5249,
+      "why": [
+        "13,272 viewers on Twitch now (read 2026-12-16T10:38:10.890Z)",
+        "87 downloadable 1080p Twitch clips in the last 24 h, 560.8 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 15 results, 26,318,757 views in total, 0 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "1867279146",
+      "name": "Grand Theft Auto VI",
+      "viewers": 38156,
+      "steam": null,
+      "score": 0.5814,
+      "why": [
+        "38,156 viewers on Twitch now (read 2026-12-16T10:35:42.756Z)",
+        "91 downloadable 1080p Twitch clips in the last 24 h, 561.4 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 20 results, 71,942,274 views in total, 1 posted in the last 24 h",
+        "Hacker News: 1 matching stories in the last 24 h, 4 points",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "32982",
+      "name": "Grand Theft Auto V",
+      "viewers": 20969,
+      "steam": {
+        "rank": 20,
+        "last_week_rank": 12,
+        "peak": 92435,
+        "jump": -8,
+        "appid": 3240220
+      },
+      "score": 0.5737,
+      "why": [
+        "20,969 viewers on Twitch now (read 2026-12-16T10:35:42.756Z)",
+        "94 downloadable 1080p Twitch clips in the last 24 h, 564.2 s of Long footage",
+        "Steam rank 20 this week (12 last week), peak 92,435",
+        "YouTube: 20 results, 142,137,962 views in total, 0 posted in the last 24 h",
+        "Hacker News: 1 matching stories in the last 24 h, 4 points",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "1753787976",
+      "name": "ROB RUN",
+      "viewers": 25168,
+      "steam": {
+        "rank": 6,
+        "last_week_rank": 5,
+        "peak": 395980,
+        "jump": -1,
+        "appid": 4262460
+      },
+      "score": 0.5711,
+      "why": [
+        "25,168 viewers on Twitch now (read 2026-12-16T10:35:42.756Z)",
+        "94 downloadable 1080p Twitch clips in the last 24 h, 562.4 s of Long footage",
+        "Steam rank 6 this week (5 last week), peak 395,980",
+        "YouTube: 15 results, 4,177,258 views in total, 0 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "18122",
+      "name": "World of Warcraft",
+      "viewers": 49284,
+      "steam": null,
+      "score": 0.5628,
+      "why": [
+        "49,284 viewers on Twitch now (read 2026-12-16T10:35:42.756Z)",
+        "92 downloadable 1080p Twitch clips in the last 24 h, 557.6 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 19 results, 122,546,586 views in total, 0 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    }
+  ],
+  "pick": {
+    "id": "735904419",
+    "name": "ARK: Survival Ascended",
+    "viewers": 13272,
+    "steam": null,
+    "score": 0.5249,
+    "why": [
+      "13,272 viewers on Twitch now (read 2026-12-16T10:38:10.890Z)",
+      "87 downloadable 1080p Twitch clips in the last 24 h, 560.8 s of Long footage",
+      "no Steam chart match",
+      "YouTube: 15 results, 26,318,757 views in total, 0 posted in the last 24 h",
+      "Hacker News: no matching story in the last 24 h",
+      "TikTok blocked: login wall: the page asks for a login and carries no item list",
+      "Instagram blocked: login wall: the page asks for a login and carries no media"
+    ],
+    "evidence": [
+      {
+        "source": "twitch",
+        "number": "13,272 viewers now",
+        "url": "https://www.twitch.tv/directory",
+        "endpoint": "https://gql.twitch.tv/gql",
+        "checked_at": "2026-12-16T10:38:10.890Z"
+      },
+      {
+        "source": "twitch_clips",
+        "number": "87 downloadable 1080p clips in the last 24 h; top clips carry 560.8 s",
+        "url": "https://www.twitch.tv/directory/category/ark-survival-ascended",
+        "endpoint": "https://gql.twitch.tv/gql",
+        "checked_at": "2026-12-16T10:38:10.890Z"
+      },
+      {
+        "source": "youtube",
+        "number": "15 results, 26318757 total views, 0 posted in the last 24 h",
+        "url": "https://www.youtube.com/results?search_query=ARK%3A%20Survival%20Ascended%20clips&hl=en&gl=US",
+        "checked_at": "2026-12-16T10:38:10.890Z"
+      }
+    ],
+    "source_mix": [
+      "twitch",
+      "youtube"
+    ]
+  },
+  "evidence": [
+    {
+      "source": "twitch",
+      "number": "13,272 viewers now",
+      "url": "https://www.twitch.tv/directory",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "checked_at": "2026-12-16T10:38:10.890Z"
+    },
+    {
+      "source": "twitch_clips",
+      "number": "87 downloadable 1080p clips in the last 24 h; top clips carry 560.8 s",
+      "url": "https://www.twitch.tv/directory/category/ark-survival-ascended",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "checked_at": "2026-12-16T10:38:10.890Z"
+    },
+    {
+      "source": "youtube",
+      "number": "15 results, 26318757 total views, 0 posted in the last 24 h",
+      "url": "https://www.youtube.com/results?search_query=ARK%3A%20Survival%20Ascended%20clips&hl=en&gl=US",
+      "checked_at": "2026-12-16T10:38:10.890Z"
+    }
+  ],
+  "blocked_sources": [
+    {
+      "source": "tiktok",
+      "url": "https://www.tiktok.com/search?q=ARK%3A%20Survival%20Ascended",
+      "reason": "login wall: the page asks for a login and carries no item list"
+    },
+    {
+      "source": "instagram",
+      "url": "https://www.instagram.com/explore/tags/arksurvivalascended/",
+      "reason": "login wall: the page asks for a login and carries no media"
+    }
+  ]
+}

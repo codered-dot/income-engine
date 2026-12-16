@@ -87,6 +87,13 @@ function normalizeItem(item) {
     ...(item.linkHealth && typeof item.linkHealth === "object" ? { linkHealth: item.linkHealth } : {}),
     nextAction: item.nextAction || null,
     updatedAt: item.updatedAt || null,
+    ...(item.episodeDir ? { episodeDir: String(item.episodeDir) } : {}),
+    ...(item.filePath ? { filePath: String(item.filePath) } : {}),
+    ...(item.webPath ? { webPath: String(item.webPath) } : {}),
+    ...(item.manifestPath ? { manifestPath: String(item.manifestPath) } : {}),
+    ...(Array.isArray(item.webParts) ? { webParts: item.webParts } : {}),
+    ...(item.metadata && typeof item.metadata === "object" && !Array.isArray(item.metadata) ? { metadata: item.metadata } : {}),
+    ...(item.trendEvidenceUrl ? { trendEvidenceUrl: String(item.trendEvidenceUrl) } : {}),
   };
 }
 
