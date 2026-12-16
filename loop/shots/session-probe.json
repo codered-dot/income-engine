@@ -1,0 +1,179 @@
+{
+  "at": "2026-12-16T15:04:53.863Z",
+  "mode": "read-only session readiness probe; no upload bytes, no submit or publish control, no Dailymotion",
+  "youtube": {
+    "checkedAt": "2026-12-16T15:04:53.866Z",
+    "ok": true,
+    "token": {
+      "attempted": true,
+      "method": "POST",
+      "url": "https://oauth2.googleapis.com/token",
+      "status": 200,
+      "statusText": "OK",
+      "ok": true,
+      "hasAccessToken": true,
+      "tokenType": "Bearer",
+      "expiresIn": 3599,
+      "scope": "https://www.googleapis.com/auth/youtube.upload",
+      "errorBody": null,
+      "error": null,
+      "errorDescription": null
+    },
+    "channels": {
+      "attempted": true,
+      "method": "GET",
+      "url": "https://www.googleapis.com/youtube/v3/channels?part=snippet,contentDetails,status&mine=true",
+      "status": 403,
+      "statusText": "Forbidden",
+      "ok": false,
+      "errorBody": "{\n \"error\": {\n \"code\": 403,\n \"message\": \"Request had insufficient authentication scopes.\",\n \"errors\": [\n {\n \"message\": \"Insufficient Permission\",\n \"domain\": \"global\",\n \"reason\": \"insufficientPermissions\"\n }\n ],\n \"status\": \"PERMISSION_DENIED\",\n \"details\": [\n {\n \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n \"reason\": \"ACCESS_TOKEN_SCOPE_INSUFFICIENT\",\n \"domain\": \"googleapis.com\",\n \"metadata\": {\n \"service\": \"youtube.googleapis.com\",\n \"method\": \"youtube.api.v3.V3DataChannelService.List\"\n }\n }\n ]\n }\n}",
+      "errorReason": "insufficientPermissions",
+      "errorMessage": "Request had insufficient authentication scopes.",
+      "itemCount": null,
+      "channel": null
+    },
+    "resumableInit": {
+      "attempted": true,
+      "method": "POST",
+      "url": "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+      "status": 200,
+      "statusText": "OK",
+      "ok": true,
+      "httpOk": true,
+      "locationHeaderPresent": true,
+      "bytesSent": 0,
+      "declaredContentLength": 47239907,
+      "title": "ARK: Survival Ascended Clips: 29 Quick Twitch Highlights #Shorts",
+      "errorBody": null,
+      "errorReason": null,
+      "errorMessage": null,
+      "limitExceeded": false
+    }
+  },
+  "browser": {
+    "rumble": {
+      "platform": "rumble",
+      "checkedAt": "2026-12-16T15:05:16.423Z",
+      "secretName": "RUMBLE_COOKIES",
+      "cookieCount": 25,
+      "cookieDomains": [
+        ".rumble.com",
+        "auth.rumble.com",
+        "rumble.com",
+        "studio.rumble.com"
+      ],
+      "cookiesPresent": true,
+      "valid": true,
+      "signedInAs": "coderedengine",
+      "expectedAccount": "coderedengine",
+      "home": {
+        "requestedUrl": "https://studio.rumble.com/home",
+        "finalUrl": "https://studio.rumble.com/home",
+        "title": "Rumble Studio",
+        "httpStatus": 200,
+        "httpStatusText": "",
+        "navigationError": null,
+        "bodyExcerpt": "Create Dashboard Content Earnings Campaigns Boost Campaigns Library Settings Help Center Dashboard Go live Upload video Premiere Active Rooms Ready to create? Go live for real-time streaming, or upload a video to start building your audience on Rumble. Go live Upload video Performance Overview Current Followers 3 +3 in last 30 days Summary Last 30 days Views 99 Watch time (hours) 0.1 Hourly rate (est) $0.00/hr Top Videos Last 48 hours • Views Dota 2 - the 31 clips everyone watche",
+        "accountControlPresent": true,
+        "accountLabel": "Open account menu, signed in as @coderedengine",
+        "signedInAs": "coderedengine",
+        "createButtonPresent": true,
+        "statusLines": [],
+        "restrictionSnippets": [],
+        "explicitRestriction": false
+      },
+      "uploadPage": {
+        "requestedUrl": "https://studio.rumble.com/home/upload?ref=rumble",
+        "finalUrl": "https://studio.rumble.com/home/upload?ref=rumble",
+        "title": "Rumble Studio",
+        "httpStatus": 200,
+        "httpStatusText": "",
+        "navigationError": null,
+        "bodyExcerpt": "Create Dashboard Content Earnings Campaigns Boost Campaigns Library Settings Help Center Dashboard Go live Upload video Premiere Active Rooms Ready to create? Go live for real-time streaming, or upload a video to start building your audience on Rumble. Go live Upload video Performance Overview Current Followers 3 +3 in last 30 days Summary Last 30 days Views 99 Watch time (hours) 0.1 Hourly rate (est) $0.00/hr Top Videos Last 48 hours • Views Dota 2 - the 31 clips everyone watche",
+        "accountControlPresent": true,
+        "accountLabel": "Open account menu, signed in as @coderedengine",
+        "signedInAs": "coderedengine",
+        "createButtonPresent": true,
+        "fileInputCount": 2,
+        "statusLines": [],
+        "restrictionSnippets": [],
+        "explicitRestriction": false
+      },
+      "restrictionFound": false,
+      "note": "Read-only navigation of Studio home and the upload address; no Create click, no file chooser, no publish."
+    },
+    "tiktok": {
+      "platform": "tiktok",
+      "checkedAt": "2026-12-16T15:05:33.651Z",
+      "secretName": "TIKTOK_COOKIES",
+      "cookieCount": 34,
+      "cookieDomains": [
+        ".tiktok.com",
+        ".www.tiktok.com",
+        "www.tiktok.com"
+      ],
+      "cookiesPresent": true,
+      "valid": true,
+      "expectedAccount": "coderedengine",
+      "requestedUrl": "https://www.tiktok.com/tiktokstudio/upload?from=upload",
+      "finalUrl": "https://www.tiktok.com/tiktokstudio/upload?from=upload",
+      "title": "TikTok Studio",
+      "httpStatus": 200,
+      "httpStatusText": "",
+      "navigationError": null,
+      "loginUrl": false,
+      "loginWallText": false,
+      "uploadScreenFound": true,
+      "selectVideoMarkers": true,
+      "fileInputCount": 1,
+      "bodyExcerpt": "Upload MANAGE Home Posts Analytics Comments TOOLS Inspiration Monetization Creator Academy Royalty-free sounds OTHERS Feedback Back to TikTok Videos Photos Select video to upload Or drag and drop it here Select video Size and duration Maximum size: 30 GB, video duration: 60 minutes. File formats Recommended: “.mp4”. Other major formats are supported. Video resolutions High-resolution recommended: 1080p, 1440p, 4K. Aspect ratios Recommended: 16:9 for landscape, 9:16 for vertical. Create ",
+      "statusLines": [],
+      "restrictionSnippets": [],
+      "explicitRestriction": false,
+      "note": "Read-only load of the exact Studio upload page; no draft cleared, no file chosen, no Post click."
+    },
+    "odysee": {
+      "platform": "odysee",
+      "checkedAt": "2026-12-16T15:05:40.440Z",
+      "secretName": "ODYSEE_COOKIES",
+      "cookieCount": 6,
+      "cookieDomains": [
+        ".odysee.com"
+      ],
+      "cookiesPresent": true,
+      "valid": true,
+      "expectedAccount": "coderedengine",
+      "requestedUrl": "https://odysee.com/$/upload",
+      "finalUrl": "https://odysee.com/$/upload",
+      "title": "Upload a File to Odysee",
+      "httpStatus": 200,
+      "httpStatusText": "",
+      "navigationError": null,
+      "loginUrl": false,
+      "signInWall": false,
+      "fileInputFound": true,
+      "inputFrames": [
+        {
+          "frameUrl": "https://odysee.com/$/upload",
+          "count": 1
+        }
+      ],
+      "bodyExcerpt": "Skip Navigation 0.19 0 Home Following Watch Later Playlists Premium Discover Featured Tech Pop Culture Gaming Comedy Artists Education Lifestyle Spooky Music Sports Spirituality Universe Finance 2.0 News & Politics Wild West Upload a file Prefill 1 File 2 Details 3 Visibility 4 Publish Drag and drop a file to upload Or click to browse. Videos, audio, and images accepted. Select File Max file size: 16 GB Next Drop here to publish!",
+      "statusLines": [],
+      "restrictionSnippets": [],
+      "explicitRestriction": false,
+      "note": "Read-only load of $/upload; no file chosen, no Publish click."
+    }
+  },
+  "summary": {
+    "youtubeTokenOk": true,
+    "youtubeChannelsStatus": 403,
+    "youtubeResumableInitStatus": 200,
+    "youtubeResumableLimitExceeded": false,
+    "youtubeReady": true,
+    "rumbleReady": true,
+    "rumbleRestricted": false,
+    "tiktokReady": true,
+    "odyseeReady": true
+  }
+}
