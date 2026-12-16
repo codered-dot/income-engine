@@ -88,12 +88,17 @@ const dedupe = (list) => {
 
 /** Game-specific tags, e.g. Dota 2 -> dota2, dota2clips. */
 export function gameHashtags(game) {
-  const tokens = plainAscii(game).split(/\s+/).filter(Boolean);
+  const plain = plainAscii(game);
+  const tokens = plain.split(/\s+/).filter(Boolean);
   const compact = tokens.join("").toLowerCase().replace(/[^a-z0-9]/g, "");
   const first = (tokens[0] || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   // Prefer the short, searchable name. Long titles like PUBG: BATTLEGROUNDS use
   // their first word (pubg) instead of a 17-character merged tag.
-  const base = compact && compact.length <= 14 ? compact : first;
+  const known = {
+    "grand theft auto v": "gtav",
+    "grand theft auto vi": "gta6",
+  };
+  const base = known[plain.toLowerCase()] || (compact && compact.length <= 14 ? compact : first);
   const out = [];
   if (base) out.push(base, `${base}clips`);
   return dedupe(out);

@@ -89,9 +89,11 @@ function normalizeItem(item) {
     updatedAt: item.updatedAt || null,
     ...(item.episodeDir ? { episodeDir: String(item.episodeDir) } : {}),
     ...(item.filePath ? { filePath: String(item.filePath) } : {}),
+    ...(Number.isFinite(Number(item.fileBytes)) && Number(item.fileBytes) > 0 ? { fileBytes: Number(item.fileBytes) } : {}),
     ...(item.webPath ? { webPath: String(item.webPath) } : {}),
     ...(item.manifestPath ? { manifestPath: String(item.manifestPath) } : {}),
     ...(Array.isArray(item.webParts) ? { webParts: item.webParts } : {}),
+    ...(Array.isArray(item.webFiles) ? { webFiles: item.webFiles } : {}),
     ...(item.metadata && typeof item.metadata === "object" && !Array.isArray(item.metadata) ? { metadata: item.metadata } : {}),
     ...(item.trendEvidenceUrl ? { trendEvidenceUrl: String(item.trendEvidenceUrl) } : {}),
   };
