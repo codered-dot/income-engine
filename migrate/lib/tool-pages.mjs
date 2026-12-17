@@ -224,19 +224,19 @@ const NEXT_COPY = {
   en: {
     heading: "Next step",
     audit:
-      `<a href="${AUDIT}">The $149 AI-readiness audit</a> is for owners who want a person to run all eleven checks on one site of up to ten pages, write the <code>llms.txt</code> and the exact <code>robots.txt</code> lines, and email a scored PDF report with the raw values and the fixes in order within 24 hours of the site being reachable.`,
+      `<a href="${AUDIT}">The €149 AI-readiness audit</a> is for owners who want a person to run all eleven checks on one site of up to ten pages, write the <code>llms.txt</code> and the exact <code>robots.txt</code> lines, and email a scored PDF report with the raw values and the fixes in order within 24 hours of the site being reachable.`,
     watch:
       `<a href="${WATCH}">Codered Watch Pro</a> is $9 per month: 50 monitors checked every 5 minutes, one year of history, and a comment on your GitHub issue when a site goes down or comes back.`,
-    auditBtn: "See the $149 audit",
+    auditBtn: "See the €149 audit",
     watchBtn: "See Watch Pro — $9 per month",
   },
   de: {
     heading: "Nächster Schritt",
     audit:
-      `<a href="${AUDIT}">Das AI-Readiness-Audit für 149 $</a> ist für Betreiber, die alle elf Prüfungen für eine Website mit bis zu zehn Seiten von einem Menschen machen lassen wollen: <code>llms.txt</code> und die genauen <code>robots.txt</code>-Zeilen schreiben lassen und einen bewerteten PDF-Bericht mit den Rohwerten und den Korrekturen in Reihenfolge innerhalb von 24 Stunden erhalten, sobald die Website erreichbar ist.`,
+      `<a href="${AUDIT}">Das AI-Readiness-Audit für 149 €</a> ist für Betreiber, die alle elf Prüfungen für eine Website mit bis zu zehn Seiten von einem Menschen machen lassen wollen: <code>llms.txt</code> und die genauen <code>robots.txt</code>-Zeilen schreiben lassen und einen bewerteten PDF-Bericht mit den Rohwerten und den Korrekturen in Reihenfolge innerhalb von 24 Stunden erhalten, sobald die Website erreichbar ist.`,
     watch:
       `<a href="${WATCH}">Codered Watch Pro</a> kostet 9 $ pro Monat: 50 Monitore alle 5 Minuten, ein Jahr Verlauf und ein Kommentar in Ihrem GitHub-Issue, wenn eine Website ausfällt oder wieder erreichbar ist.`,
-    auditBtn: "Das 149-$-Audit ansehen",
+    auditBtn: "Das 149-€-Audit ansehen",
     watchBtn: "Watch Pro ansehen — 9 $ pro Monat",
   },
 };

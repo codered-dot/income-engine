@@ -24,7 +24,7 @@ const COPY = {
     brandHref: "../",
     title: "Start here: check your site free — CodeRed Engine",
     description:
-      "Run five free checks on your site with no signup. Paid options: the $149 AI-readiness audit and Codered Watch at $9 per month.",
+      "Run five free checks on your site with no signup. Paid options: the €149 AI-readiness audit and Codered Watch at $9 per month.",
     kicker: "Start here",
     h1: "Find out what AI crawlers see on your site.",
     lead:
@@ -39,11 +39,11 @@ const COPY = {
     paidTitle: "Paid options",
     paidNote: "Both are optional. The free check stays free.",
     auditName: "AI-readiness audit of one site",
-    auditPrice: "$149",
-    auditPer: "one-time, USD",
+    auditPrice: "€149",
+    auditPer: "one-time, EUR",
     auditText:
       "Eleven checks on one site of up to ten pages, a score out of 100, and a PDF report with the raw values and fixes in order. A written <code>llms.txt</code>, the exact <code>robots.txt</code> lines and the report are emailed within 24 hours of the site being reachable. The re-check within 7 days is free.",
-    auditCta: "See the audit order page — $149",
+    auditCta: "See the audit order page — €149",
     auditHref: "/go/audit/",
     watchName: "Codered Watch",
     watchPrice: "$9",
@@ -65,7 +65,7 @@ const COPY = {
     brandHref: "../../",
     title: "Startseite: Website kostenlos prüfen — CodeRed Engine",
     description:
-      "Fünf kostenlose Prüfungen für Ihre Website, ohne Anmeldung. Bezahlt: das Audit zur KI-Lesbarkeit für 149 US-Dollar und Codered Watch für 9 US-Dollar pro Monat.",
+      "Fünf kostenlose Prüfungen für Ihre Website, ohne Anmeldung. Bezahlt: das Audit zur KI-Lesbarkeit für 149 € und Codered Watch für 9 US-Dollar pro Monat.",
     kicker: "Startseite",
     h1: "Finden Sie heraus, was KI-Crawler auf Ihrer Website sehen.",
     lead:
@@ -80,11 +80,11 @@ const COPY = {
     paidTitle: "Bezahlte Angebote",
     paidNote: "Beides ist optional. Die kostenlose Prüfung bleibt kostenlos.",
     auditName: "Audit zur KI-Lesbarkeit einer Website",
-    auditPrice: "149 US-Dollar",
-    auditPer: "einmalig, USD",
+    auditPrice: "149 €",
+    auditPer: "einmalig, EUR",
     auditText:
       "Elf Prüfungen an einer Website mit bis zu zehn Seiten, eine Punktzahl von 100 und ein PDF-Bericht mit den Rohwerten und den Korrekturen in der Reihenfolge der Arbeit. Eine geschriebene <code>llms.txt</code>, die genauen <code>robots.txt</code>-Zeilen und der Bericht kommen per E-Mail innerhalb von 24 Stunden, sobald die Website erreichbar ist. Die Nachprüfung innerhalb von 7 Tagen ist kostenlos.",
-    auditCta: "Zur Bestellseite des Audits — 149 US-Dollar",
+    auditCta: "Zur Bestellseite des Audits — 149 €",
     auditHref: "/go/audit/",
     watchName: "Codered Watch",
     watchPrice: "9 US-Dollar",

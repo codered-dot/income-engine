@@ -313,6 +313,15 @@ describe("the move kept the old URLs", () => {
     }
   });
 
+  test("the audit CTAs route to the new /hire/ page", { skip }, async () => {
+    for (const file of ["/go/audit/index.html", "/tools/go/audit/index.html"]) {
+      const html = await readFile(join(PUB, file), "utf8");
+      assert.ok(html.includes(`content="0; url=${ORIGIN}/hire/"`), `${file} refreshes to /hire/`);
+      assert.ok(html.includes(`href="${ORIGIN}/hire/"`), `${file} links /hire/`);
+      assert.ok(!html.includes("hire.codered-engine.workers.dev"), `${file} does not point at the old offer host`);
+    }
+  });
+
   test("no page still points at an old worker host", { skip }, async () => {
     const files = (await walk(PUB)).filter((f) => f.endsWith(".html") || f.endsWith(".xml") || f.endsWith(".txt"));
     for (const f of files) {
@@ -323,8 +332,6 @@ describe("the move kept the old URLs", () => {
         "hire.codered-engine.workers.dev",
         "audit-delivery.codered-engine.workers.dev",
       ]) {
-        // The tracked audit redirect intentionally sends readers to the live offer.
-        if (host === "hire.codered-engine.workers.dev" && (f === "/go/audit/index.html" || f === "/tools/go/audit/index.html")) continue;
         // The proof page records the exact host that was fetched in the real run.
         if (host === "hire.codered-engine.workers.dev" && f.startsWith("/proof/llms-robots/")) continue;
         assert.ok(!text.includes(host), `${f} still mentions ${host}`);
