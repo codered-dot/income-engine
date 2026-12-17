@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fetchInboxHeaders, imapDate, parseHeaderBlock, parseAddressList, extractEmail } from '../lib/imap.mjs';
-import { evaluateInboxReplies, classifyFreelancermap, buildReplyCheck, runReplyCheck, REPLY_CHECK_SCHEMA } from '../reply-check.mjs';
+import { evaluateInboxReplies, classifyFreelancermap, buildReplyCheck, runReplyCheck, checkGmail, evaluateGmailAttestation, REPLY_CHECK_SCHEMA, GMAIL_ATTESTATION_SCHEMA } from '../reply-check.mjs';
 
 const SENT = [
   {
@@ -146,6 +146,52 @@ test('a Gmail failure does fail the reply check, and a freelancermap reply still
   assert.equal(fmReplied.status, 'replied');
   assert.equal(fmReplied.replied, true);
   assert.equal(fmReplied.needsHuman, false);
+});
+
+test('missing GMAIL_APP_PASSWORD uses a fresh connected-Gmail attestation; stale attestation is independent and never blocks dev.to', async () => {
+  const att = {
+    schema: GMAIL_ATTESTATION_SCHEMA, checkedAt: '2026-12-17T03:00:00Z', maxAgeHours: 24,
+    results: [{ draftId: 'E01', replied: false }, { draftId: 'E02', replied: false }]
+  };
+  const now = new Date('2026-12-17T03:20:00Z');
+  const fresh = await checkGmail({ sentRecords: SENT, env: {}, nowDate: now, checkedAt: now.toISOString(), attestation: att });
+  assert.equal(fresh.status, 'ok');
+  assert.equal(fresh.method, 'connected_gmail_attestation');
+  assert.equal(fresh.sentChecked, 2);
+  assert.equal(fresh.replied, 0);
+  assert.equal(fresh.attestationAgeHours, 0.3);
+  assert.equal(evaluateGmailAttestation({ ...att, results: [{ draftId: 'E01', replied: false }] }, SENT, now).ok, false);
+
+  const later = new Date('2026-12-18T12:00:00Z');
+  const stale = await checkGmail({ sentRecords: SENT, env: {}, nowDate: later, checkedAt: later.toISOString(), attestation: att });
+  assert.equal(stale.status, 'not_configured');
+  assert.equal(stale.independent, true);
+  assert.equal(stale.blocksRun, false);
+  assert.equal(stale.ok, false);
+  assert.match(stale.error, /stale/i);
+  assert.match(stale.masterAction, /GMAIL_APP_PASSWORD/);
+
+  const report = buildReplyCheck({
+    sentRecords: SENT, gmail: stale,
+    devto: { channel: 'devto', status: 'ok', ok: true, comments: 0, reactions: 4 },
+    freelancermap: classifyFreelancermap({ replied: null, needsHuman: true }, later.toISOString()),
+    checkedAt: later.toISOString()
+  });
+  assert.equal(report.overall.ok, true, 'independent not_configured Gmail does not fail the dev.to check');
+  assert.deepEqual(report.overall.failedChannels, []);
+  assert.ok(report.overall.unknownChannels.includes('gmail'));
+  assert.ok(report.overall.unknownChannels.includes('freelancermap'));
+  assert.equal(report.overall.needsHuman, true);
+
+  const freshReport = buildReplyCheck({
+    sentRecords: SENT, gmail: fresh,
+    devto: { channel: 'devto', status: 'ok', ok: true, comments: 0, reactions: 4 },
+    freelancermap: classifyFreelancermap({ replied: null, needsHuman: true }, now.toISOString()),
+    checkedAt: now.toISOString()
+  });
+  assert.equal(freshReport.overall.ok, true);
+  assert.match(freshReport.overall.summary, /connected_gmail_attestation/);
+  assert.deepEqual(freshReport.overall.unknownChannels, ['freelancermap']);
 });
 
 test('runReplyCheck writes the report and keeps an unknown freelancermap out of the exit status', async () => {

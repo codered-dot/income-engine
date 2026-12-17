@@ -1,0 +1,35 @@
+{
+  "schema": "income-engine/gmail-reply-attestation-v1",
+  "checkedAt": "2026-12-17T02:55:09.925Z",
+  "maxAgeHours": 24,
+  "account": "tasdit44@gmail.com",
+  "method": "GMAIL_FETCH_EMAILS connected Gmail integration (RAIL-Q2); verbose=true include_payload=false",
+  "query": "(to:peria@eventai.fun OR from:eventai.fun OR to:info@speedtoleadsites.com OR from:speedtoleadsites.com) newer_than:1d",
+  "resultSizeEstimate": 2,
+  "sentChecked": 2,
+  "replies": 0,
+  "results": [
+    {
+      "draftId": "E01",
+      "recipient": "info@speedtoleadsites.com",
+      "messageId": "1a2819cf7a67ccfb",
+      "sentAt": "2026-12-17T01:27:57Z",
+      "replied": false,
+      "matchedAt": null,
+      "matchedMessageIdHeader": null,
+      "matchReason": null
+    },
+    {
+      "draftId": "E02",
+      "recipient": "peria@eventai.fun",
+      "messageId": "1a281c2db378bc05",
+      "sentAt": "2026-12-17T02:09:20Z",
+      "replied": false,
+      "matchedAt": null,
+      "matchedMessageIdHeader": null,
+      "matchReason": null
+    }
+  ],
+  "evidence": "Gmail query returned only the two SENT messages (messageIds 1a2819cf7a67ccfb and 1a281c2db378bc05); no message from either recipient or referencing either thread. GMAIL_APP_PASSWORD is not set in GitHub Actions, so the workflow reads this attestation until Master adds the secret.",
+  "masterAction": "Add GMAIL_APP_PASSWORD (Google app password for GMAIL_USER) to repo Actions secrets so reply-check.mjs uses live IMAP instead of this attestation."
+}

@@ -17,8 +17,10 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '../..');
 
 export const REPLY_CHECK_SCHEMA = 'income-engine/reply-check-v1';
+export const GMAIL_ATTESTATION_SCHEMA = 'income-engine/gmail-reply-attestation-v1';
 export const DEVTO_ARTICLE_ID = 5288042;
 const DEFAULT_D05_CHECK = 'freelance/sent/2026-12-16-D05-reply-check.json';
+const DEFAULT_GMAIL_ATTESTATION = 'freelance/sent/gmail-reply-attestation.json';
 
 export function loadSentRecords(sentDir) {
   const records = [];
@@ -97,17 +99,46 @@ export function classifyFreelancermap(d05Record, checkedAt, sourcePath = DEFAULT
   };
 }
 
+// When GMAIL_APP_PASSWORD is not set in GitHub Actions, the workflow uses a
+// fresh attestation written after RAIL-Q2 checked Gmail through the connected
+// Gmail account. A stale or missing attestation is reported as an independent
+// not_configured status (never blocks dev.to, needs a human to refresh it or
+// add the secret). Real IMAP stays the first choice whenever creds exist.
+export function evaluateGmailAttestation(attestation, sentRecords, nowDate) {
+  const direct = (sentRecords || []).filter((r) => r.platform === 'direct_email' || r.channel === 'gmail');
+  if (!attestation || typeof attestation !== 'object') return { ok: false, reason: 'no Gmail attestation file' };
+  if (attestation.schema !== GMAIL_ATTESTATION_SCHEMA) return { ok: false, reason: 'attestation schema mismatch' };
+  const parsed = Date.parse(attestation.checkedAt || '');
+  if (!Number.isFinite(parsed)) return { ok: false, reason: 'attestation has no valid checkedAt' };
+  const ageHours = (nowDate.getTime() - parsed) / 3600000;
+  const maxAgeHours = Number(attestation.maxAgeHours || 24);
+  if (ageHours > maxAgeHours) return { ok: false, reason: `Gmail attestation is stale (${ageHours.toFixed(1)} h old, max ${maxAgeHours} h)` };
+  if (ageHours < -0.25) return { ok: false, reason: 'Gmail attestation checkedAt is in the future' };
+  const results = Array.isArray(attestation.results) ? attestation.results : [];
+  const missing = direct.filter((r) => !results.some((x) => x.draftId === r.draftId));
+  if (missing.length) return { ok: false, reason: `Gmail attestation misses sent records: ${missing.map((r) => r.draftId).join(', ')}` };
+  return { ok: true, checkedAt: new Date(parsed).toISOString(), ageHours: Math.round(ageHours * 10) / 10, maxAgeHours, results };
+}
+
 export function buildReplyCheck({ sentRecords, gmail, devto, freelancermap, checkedAt }) {
   const gmailOk = gmail && gmail.status === 'ok';
+  const gmailIndependent = gmail && gmail.independent === true && gmail.blocksRun === false;
   const devtoOk = devto && devto.status === 'ok';
-  const ok = Boolean(gmailOk && devtoOk);
   const sentReplies = [];
   for (const row of (gmail && Array.isArray(gmail.results) ? gmail.results : [])) {
     sentReplies.push({ draftId: row.draftId, recipient: row.recipient, channel: 'gmail', replied: row.replied, matchedAt: row.matchedAt, checkedAt: row.checkedAt });
   }
   sentReplies.push({ draftId: 'D05', channel: 'freelancermap', replied: freelancermap?.replied ?? null, status: freelancermap?.status || 'unknown', checkedAt: freelancermap?.lastCheckAt || checkedAt });
-  const unknownChannels = [gmail, devto, freelancermap].filter((c) => c && ['unknown_session_dead', 'no_record', 'unknown'].includes(c.status)).map((c) => c.channel);
-  const failedChannels = [gmail, devto].filter((c) => !c || c.status !== 'ok').map((c) => c.channel);
+  const unknownChannels = [gmail, devto, freelancermap]
+    .filter((c) => c && (['unknown_session_dead', 'no_record', 'unknown'].includes(c.status) || (c.status === 'not_configured' && c.independent === true)))
+    .map((c) => c.channel);
+  // dev.to is always required. Gmail is required when live IMAP works or fails;
+  // an independent not_configured Gmail status does not fail the run.
+  const required = [devto, ...(gmailIndependent ? [] : [gmail])];
+  const failedChannels = required.filter((c) => !c || c.status !== 'ok').map((c) => (c === gmail ? 'gmail' : 'devto'));
+  const ok = Boolean(devtoOk && (gmailOk || gmailIndependent));
+  const gmailReplied = sentReplies.filter((r) => r.channel === 'gmail' && r.replied === true).length;
+  const gmailCount = sentReplies.filter((r) => r.channel === 'gmail').length;
   return {
     schema: REPLY_CHECK_SCHEMA,
     checkedAt,
@@ -120,7 +151,7 @@ export function buildReplyCheck({ sentRecords, gmail, devto, freelancermap, chec
       unknownChannels,
       needsHuman: unknownChannels.length > 0 || sentReplies.some((r) => r.replied === true),
       summary: ok
-        ? `Gmail and dev.to checked. Gmail replies: ${sentReplies.filter((r) => r.channel === 'gmail' && r.replied === true).length} of ${sentReplies.filter((r) => r.channel === 'gmail').length} sent emails. dev.to comments: ${devto.comments}. freelancermap: ${freelancermap?.status || 'unknown'} (independent, does not block).`
+        ? `Reply check passed. Gmail: ${gmail.status}${gmail.method ? ` (${gmail.method})` : ''}, ${gmailReplied} of ${gmailCount} sent emails replied. dev.to: ${devto.comments} comments. freelancermap: ${freelancermap?.status || 'unknown'} (independent, does not block).${unknownChannels.length ? ` Independent/unknown: ${unknownChannels.join(', ')}.` : ''}`
         : `Reply check failed on: ${failedChannels.join(', ') || 'unknown'}.`
     },
     channels: {
@@ -168,7 +199,7 @@ export async function checkDevto({ fetchImpl = fetch, articleId = DEVTO_ARTICLE_
   }
 }
 
-export async function checkGmail({ sentRecords, env = process.env, nowDate, fetchHeaders = fetchInboxHeaders, checkedAt }) {
+export async function checkGmail({ sentRecords, env = process.env, nowDate, fetchHeaders = fetchInboxHeaders, checkedAt, attestation = null, attestationPath = DEFAULT_GMAIL_ATTESTATION }) {
   const direct = sentRecords.filter((r) => r.platform === 'direct_email' || r.channel === 'gmail');
   if (!direct.length) {
     return { channel: 'gmail', status: 'ok', ok: true, sentChecked: 0, replied: 0, messagesInWindow: 0, results: [], checkedAt, note: 'No direct-email sends recorded yet.' };
@@ -176,7 +207,43 @@ export async function checkGmail({ sentRecords, env = process.env, nowDate, fetc
   const user = env.GMAIL_USER;
   const pass = env.GMAIL_APP_PASSWORD;
   if (!user || !pass) {
-    return { channel: 'gmail', status: 'not_configured', ok: false, error: 'GMAIL_USER or GMAIL_APP_PASSWORD is not set', checkedAt };
+    const evaluated = evaluateGmailAttestation(attestation, direct, nowDate);
+    if (evaluated.ok) {
+      return {
+        channel: 'gmail',
+        status: 'ok',
+        ok: true,
+        method: 'connected_gmail_attestation',
+        attestationFile: attestationPath,
+        attestationCheckedAt: evaluated.checkedAt,
+        attestationAgeHours: evaluated.ageHours,
+        attestationMaxAgeHours: evaluated.maxAgeHours,
+        note: 'GMAIL_APP_PASSWORD is not set in GitHub Actions. Gmail was checked through the connected Gmail account and attested in this file; add GMAIL_APP_PASSWORD to switch to live IMAP automatically.',
+        messagesInWindow: null,
+        sentChecked: direct.length,
+        replied: evaluated.results.filter((r) => r.replied).length,
+        results: direct.map((r) => {
+          const m = evaluated.results.find((x) => x.draftId === r.draftId);
+          return {
+            draftId: r.draftId, recipient: r.recipient, channel: 'gmail', replied: Boolean(m?.replied),
+            matchedAt: m?.matchedAt || null, matchedMessageIdHeader: m?.matchedMessageIdHeader || null,
+            matchReason: m?.matchReason || (m?.replied ? 'attested' : null), checkedAt: evaluated.checkedAt
+          };
+        }),
+        checkedAt
+      };
+    }
+    return {
+      channel: 'gmail',
+      status: 'not_configured',
+      independent: true,
+      blocksRun: false,
+      ok: false,
+      needsHuman: true,
+      error: `GMAIL_USER or GMAIL_APP_PASSWORD is not set in GitHub Actions; ${evaluated.reason}.`,
+      masterAction: 'Add GMAIL_APP_PASSWORD (a Google app password for GMAIL_USER) to the repo Actions secrets to enable live IMAP; until then RAIL-Q2 checks Gmail with the connected Gmail account and refreshes freelance/sent/gmail-reply-attestation.json.',
+      checkedAt
+    };
   }
   const sentTimes = direct.map((r) => Date.parse(r.sentAt)).filter((n) => Number.isFinite(n));
   const earliest = sentTimes.length ? Math.min(...sentTimes) : nowDate.getTime();
@@ -221,10 +288,14 @@ export async function runReplyCheck(options = {}) {
   const sentDir = path.resolve(options.sentDir || path.join(repoRoot, 'freelance', 'sent'));
   const outFile = path.resolve(options.outFile || path.join(sentDir, 'reply-check.json'));
   const d05File = path.resolve(options.d05CheckFile || path.join(repoRoot, DEFAULT_D05_CHECK));
+  const attestationFile = path.resolve(options.attestationFile || path.join(repoRoot, DEFAULT_GMAIL_ATTESTATION));
   const sentRecords = options.sentRecords || loadSentRecords(sentDir);
-
+  let attestation = null;
+  try { attestation = JSON.parse(fs.readFileSync(attestationFile, 'utf8')); } catch { attestation = null; }
   const gmail = options.gmail || await checkGmail({
-    sentRecords, env: options.env || process.env, nowDate, fetchHeaders: options.fetchHeaders || fetchInboxHeaders, checkedAt: nowIso
+    sentRecords, env: options.env || process.env, nowDate, fetchHeaders: options.fetchHeaders || fetchInboxHeaders, checkedAt: nowIso,
+    attestation,
+    attestationPath: path.relative(repoRoot, attestationFile).replace(/\\/g, '/')
   });
   const devto = options.devto || await checkDevto({ fetchImpl: options.fetchImpl || fetch, checkedAt: nowIso });
 
@@ -265,7 +336,7 @@ async function main() {
     status: report.overall.status,
     checkedAt: report.checkedAt,
     channels: {
-      gmail: { status: report.channels.gmail.status, sentChecked: report.channels.gmail.sentChecked ?? null, replied: report.channels.gmail.replied ?? null, messagesInWindow: report.channels.gmail.messagesInWindow ?? null, error: report.channels.gmail.error || null },
+      gmail: { status: report.channels.gmail.status, method: report.channels.gmail.method || null, independent: Boolean(report.channels.gmail.independent), blocksRun: report.channels.gmail.blocksRun === false ? false : true, sentChecked: report.channels.gmail.sentChecked ?? null, replied: report.channels.gmail.replied ?? null, messagesInWindow: report.channels.gmail.messagesInWindow ?? null, error: report.channels.gmail.error || null },
       devto: { status: report.channels.devto.status, articleId: report.channels.devto.articleId || articleId, comments: report.channels.devto.comments ?? null, reactions: report.channels.devto.reactions ?? null, error: report.channels.devto.error || null },
       freelancermap: { status: report.channels.freelancermap.status, independent: true, blocksRun: false, replied: report.channels.freelancermap.replied ?? null, needsHuman: Boolean(report.channels.freelancermap.needsHuman) }
     },
