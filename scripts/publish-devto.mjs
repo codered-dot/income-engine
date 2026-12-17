@@ -6,6 +6,10 @@
  * written to a record or printed. Each record names the exact Markdown file
  * and its SHA-256; the rule checked; and the live URL returned by dev.to.
  *
+ * Every run also refreshes the owner-only stats snapshot in
+ * traffic/posts/stats/ (views, reactions, comments) through the same key, so
+ * a run with nothing left to publish still leaves dated numbers.
+ *
  *   node scripts/publish-devto.mjs
  */
 import { createHash } from "node:crypto";
@@ -13,6 +17,7 @@ import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { snapshotDevtoStats } from "./devto-stats.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const API = "https://dev.to/api/articles";
@@ -201,7 +206,8 @@ export async function publishReady({
   }
 
   await writeLedger(root, touched);
-  return { published, skipped, failed };
+  const stats = await snapshotDevtoStats({ root, token, fetchImpl, log });
+  return { published, skipped, failed, stats };
 }
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
@@ -211,5 +217,5 @@ if (isMain) {
     for (const f of result.failed) console.error(`FAILED ${f.slug}: ${f.reason}`);
     process.exit(1);
   }
-  console.log(JSON.stringify({ published: result.published.length, skipped: result.skipped.length }));
+  console.log(JSON.stringify({ published: result.published.length, skipped: result.skipped.length, statsRows: result.stats ? result.stats.rows.length : 0 }));
 }

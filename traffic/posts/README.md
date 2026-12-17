@@ -7,6 +7,10 @@ Each published or ready post has one folder under `traffic/posts/` with:
 
 `record.json` names `articleFile` (`article.md` in the same folder) and stores `textSha256` of that exact text. The publisher sends the bytes of `article.md` after checking the hash; it refuses to send if the hash does not match.
 
+## Stats snapshot
+
+Each publisher run also refreshes `traffic/posts/stats/<YYYY-MM-DD>.json` and `latest.json` for every tracked post in `published.json`, using the owner-only `GET /api/articles/me/published` endpoint (views, reactions, comments). Public dev.to reads do not include `page_views_count`. Counts lag, so a post published in the last hours can still show zero. To refresh the snapshot without a publish run, use `node scripts/devto-stats.mjs` with `DEVTO_API_KEY` set. The token is never printed or written to a file.
+
 ## Publishing
 
 `traffic/posts/RELEASE` lists one slug per line. A push that changes that file runs `.github/workflows/devto-publish.yml`, which calls `scripts/publish-devto.mjs`. The script publishes only records with `status: "ready"`, using `secrets.DEVTO_API_KEY` in GitHub Actions. On success it writes the live dev.to URL, id and time into the record and updates `traffic/posts/published.json`. On a refusal it writes `lastAttempt` with the reason and exits non-zero so the workflow log shows it; the workflow still commits the result.
