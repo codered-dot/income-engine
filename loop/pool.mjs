@@ -23,10 +23,13 @@ import { buildCommonsPool } from "../stream/commons.mjs";
 const GQL = "https://gql.twitch.tv/gql";
 const TWITCH_CLIENT_ID = "kimne78kx3ncx6brgo4mv6wki5h1ko";
 const UA = "Mozilla/5.0 (X11; Linux x86_64) codered-clipper/1.0";
-const MIN_CLIPS = 19;
+// Disjoint allocation (plans/AI-STUDIO-ANTIDUPE-2026-12-17.md) needs 40 clean
+// clips (12 Short + 28 Long). Pull more raw clips so history/dedup attrition
+// still leaves at least 40 for stream/plan.mjs.
+const MIN_CLIPS = 40;
 const LONG_SECONDS = 600;
 const TARGET_SECONDS = 640;
-const MAX_CLIPS = 40;
+const MAX_CLIPS = 55;
 
 export const slugify = (value) =>
   String(value ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -149,7 +152,7 @@ export async function twitchClipsForGame(gameName, { first = 40, fetchImpl = fet
   const candidates = nodes
     .filter((node) => node.slug && Number(node.duration) >= 5 && Number(node.duration) <= 90)
     .sort((a, b) => Number(b.viewCount) - Number(a.viewCount))
-    .slice(0, Math.min(45, Number(first) || 40));
+    .slice(0, Math.min(55, Number(first) || 55));
   const out = [];
   for (let i = 0; i < candidates.length; i += 4) {
     const batch = candidates.slice(i, i + 4);
@@ -340,7 +343,7 @@ export async function buildPoolFromQueue({
     let longSeconds = 0;
     const clipDir = join(root, "stream/clips", dayOfEntry);
     for (const clip of candidates) {
-      if (fresh.length >= Math.min(maxClips, MAX_CLIPS) || (fresh.length >= MIN_CLIPS && longSeconds >= TARGET_SECONDS)) break;
+      if (fresh.length >= Math.min(maxClips, MAX_CLIPS)) break;
       const safeKey = String(clip.key || `twitch-${clip.file_id}`).replace(/[^a-zA-Z0-9._-]+/g, "-").slice(0, 80);
       const dest = join(clipDir, `${safeKey}.mp4`);
       try {

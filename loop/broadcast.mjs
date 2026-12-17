@@ -28,6 +28,7 @@ import { withPlatform, Stop } from "./browser/session.mjs";
 import { appendReceipt, titleProblem } from "./receipt.mjs";
 import { printReport, writeReport } from "./report.mjs";
 import { checkEpisode, gateLine } from "./rules.mjs";
+import { assertValidEpisode } from "../stream/guard.mjs";
 import { IMAGE_EXT, latestEpisode, mp4Duration, pickVideos, readSeo, sha256, walk } from "./episode.mjs";
 import { ensureEpisodeMedia } from "../stream/fetch-media.mjs";
 import { alreadyPublished, appendCreatedRecord, sanitizeLedger } from "./ledger-guard.mjs";
@@ -351,6 +352,23 @@ async function main() {
   if (!media.ok) {
     console.error(`EPISODE_MEDIA_MISSING ${episodeId}: ${media.failed.map((f) => `${f.path} (${f.error})`).join("; ")}. Nothing was uploaded.`);
     process.exit(2);
+  }
+
+  // Last-line anti-duplication gate: refuse before any platform is touched.
+  // Exit 2 = cut invariant violation, exit 3 = bad input/schema, exit 4 = stale
+  // or missing render manifest. Fail closed; nothing is uploaded.
+  try {
+    assertValidEpisode({ episode: episodeId, mode: "publish" });
+  } catch (err) {
+    const report = err.report || null;
+    console.error(`EPISODE_DUPLICATE_GATE_REFUSED ${episodeId}: ${report ? `${report.status} (${report.violations.length} violation(s))` : err.message}`);
+    if (report?.violations?.length) {
+      for (const v of report.violations.slice(0, 12)) console.error(`  ${v.code}: ${v.message}`);
+    } else {
+      console.error(`  ${err.message}`);
+    }
+    console.error(`  Nothing was uploaded. Re-plan with stream/plan.mjs, re-render, then retry.`);
+    process.exit(report?.exitCode || err.exitCode || 2);
   }
   const files = await walk(dir);
   const { short, long } = await pickVideos(files);

@@ -1,21 +1,41 @@
 /**
- * Own caption engine: beat grid, hook words, sanitising, ASS output, no claim
- * words, no sidecar files.
+ * Burned beat-timed captions for the disjoint-pool cut schema.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildCaptionCues, cuesOnBeat, captionStats, buildAss, hookWordsFor, sanitizeCaptionText, splitCaptionChunks, CAPTION_BPM } from "../stream/captions.mjs";
-import { buildPlan } from "../stream/plan.mjs";
+import {
+  buildAss, buildSpecCaptionCues, cuesOnBeat, captionStats, hookWordsFor, sanitizeCaptionText, splitCaptionChunks, CAPTION_BPM,
+} from "../stream/captions.mjs";
+import { allocateAndBuildEpisode } from "../stream/lib/allocate.mjs";
 
-function pool() {
+function pool(count = 40) {
   return {
-    subject: { name: "Synthetic Test Game", id: "1" },
-    category: "gaming",
-    gate: { ok: true, duplicates: [] },
-    clips: Array.from({ length: 24 }, (_, i) => ({
-      key: `twitch-${1000 + i}`, title: `clip ${i} — crazy moment`, creator: `creator${i}`, page: `https://clips.twitch.tv/synth-${i}`, views: 1000 - i, posted_at: "2026-12-17T09:00:00Z", seconds: 50, width: 1920, height: 1080,
+    clips: Array.from({ length: count }, (_, i) => ({
+      key: `twitch-${1000 + i}`,
+      title: `clip ${i} — crazy moment`,
+      creator: `creator${i}`,
+      page: `https://clips.twitch.tv/synth-${i}`,
+      views: 1000 - i,
+      posted_at: "2026-12-17T09:00:00Z",
+      seconds: 50,
+      width: 1920,
+      height: 1080,
     })),
   };
+}
+
+function withBeats(segments, totalSeconds) {
+  const beat = 60 / CAPTION_BPM;
+  let acc = 0;
+  let prev = 0;
+  return segments.map((seg, i) => {
+    acc += Number(seg.durationSec ?? 0);
+    let end = i === segments.length - 1 ? Math.round(totalSeconds / beat) : Math.round(acc / beat);
+    if (end <= prev) end = prev + 1;
+    const row = { ...seg, clip: seg.left?.clipKey ?? seg.clip, beat_start: prev, beat_end: end };
+    prev = end;
+    return row;
+  });
 }
 
 test("caption text is printable single-line uppercase ASCII and drops claim words", () => {
@@ -27,25 +47,33 @@ test("caption text is printable single-line uppercase ASCII and drops claim word
   }
 });
 
-test("Short captions: 3 one-word hook cues at 0-3 s and body cues split on whole beats", () => {
-  const plan = buildPlan({ pool: pool(), trend: {}, day: "2026-12-17" });
-  const cues = buildCaptionCues({ kind: "short", hookSegments: plan.short.hook, segments: plan.short.body, clips: plan.record.clips, name: "Synthetic", category: "gaming" });
+test("Short captions: 3 one-word hook cues at 0-3 s, one card per body segment, progress per cut", () => {
+  const rawPool = pool(40);
+  const plan = allocateAndBuildEpisode({ episodeId: "cap", rawPool, historyIndex: { byClipKey: new Map(), byHash: new Map(), byVod: new Map() } });
+  const total = Number(plan.cutShort.segments.reduce((s, x) => s + x.durationSec, 0).toFixed(3));
+  const segments = withBeats(plan.cutShort.segments, total);
+  const cues = buildSpecCaptionCues({ kind: "short", segments, clips: rawPool.clips, name: "Synthetic", category: "gaming" });
   assert.equal(cuesOnBeat(cues, CAPTION_BPM), true);
   const stats = captionStats(cues, CAPTION_BPM);
   assert.equal(stats.hook_cues, 3);
+  assert.equal(stats.progress_cues, 12);
   assert.equal(stats.all_on_beat, true);
   assert.deepEqual(cues.slice(0, 3).map((c) => [c.start, c.end, c.text]), [[0, 1, "WAIT"], [1, 2, "FOR"], [2, 3, "IT"]]);
   assert.equal(cues[cues.length - 1].end, 39);
   assert.ok(cues.every((c) => c.end > c.start));
 });
 
-test("Long captions: 3 hook cues plus a chapter caption at each chapter cut", () => {
-  const plan = buildPlan({ pool: pool(), trend: {}, day: "2026-12-17" });
-  const cues = buildCaptionCues({ kind: "long", hookSegments: plan.long.hook, segments: plan.long.segments, clips: plan.record.clips, name: "Synthetic", category: "gaming" });
+test("Long captions: 3 hook cues, one chapter caption per dual-pane cut, progress per cut", () => {
+  const rawPool = pool(40);
+  const plan = allocateAndBuildEpisode({ episodeId: "cap-long", rawPool, historyIndex: { byClipKey: new Map(), byHash: new Map(), byVod: new Map() } });
+  const total = Number(plan.cutLong.segments.reduce((s, x) => s + x.durationSec, 0).toFixed(3));
+  const segments = withBeats(plan.cutLong.segments, total);
+  const cues = buildSpecCaptionCues({ kind: "long", segments, clips: rawPool.clips, name: "Synthetic", category: "gaming" });
   assert.equal(cuesOnBeat(cues, CAPTION_BPM), true);
   const stats = captionStats(cues, CAPTION_BPM);
   assert.equal(stats.hook_cues, 3);
-  assert.equal(stats.chapter_cues, plan.long.segments.length);
+  assert.equal(stats.chapter_cues, 14);
+  assert.equal(stats.progress_cues, 14);
   assert.equal(cuesOnBeat([{ start: 0, end: 0.7 }]), false);
 });
 

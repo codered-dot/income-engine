@@ -33,6 +33,8 @@ import { planDuePlatformWork } from "./platform-trend.mjs";
 import { allPlatformCapacity, CADENCE_CHECKED_AT, PLATFORM_CADENCE } from "./cadence.mjs";
 import { readSchedule, scheduleSummary } from "./cadence-schedule.mjs";
 import { recordEpisodeFingerprints } from "./fingerprints.mjs";
+import { verifyEpisode as guardVerifyEpisode } from "../stream/guard.mjs";
+import { appendEpisodeHistory } from "../stream/history.mjs";
 import {
   acquireLock,
   dueBroadcastFilter,
@@ -245,6 +247,21 @@ async function renderNext() {
       pool: pool.poolPath,
       trend: pool.trendPath,
       nextAction: "read the render log and loop/render-state.json; do not publish this folder",
+    };
+  }
+  // Publish-mode anti-duplication guard: cuts must be valid and the rendered
+  // files must match the current cut-file hashes before media can be released.
+  const pubGuard = guardVerifyEpisode({ episode: pool.slug, mode: "publish" });
+  if (!pubGuard.ok) {
+    const detail = `guard publish ${pubGuard.status}: ${pubGuard.violations.slice(0, 3).map((v) => `${v.code}: ${v.message}`).join(" | ")}`;
+    await writeRenderState({ ok: false, reason: "GUARD_FAILED", detail, pool: pool.poolPath, trend: pool.trendPath, episode: pool.slug });
+    return {
+      ok: false,
+      reason: "GUARD_FAILED",
+      detail,
+      pool: pool.poolPath,
+      trend: pool.trendPath,
+      nextAction: "read the guard report; re-plan and re-render before publishing",
     };
   }
   // New masters go to GitHub Releases, never git history. The manifest is
@@ -655,6 +672,15 @@ async function main() {
         console.log(`fingerprints: +${fp.added} for ${episode} (${fp.total} total)`);
       } catch (err) {
         console.error(`fingerprint record failed: ${String(err?.message || err).slice(0, 200)}`);
+      }
+      try {
+        const hist = appendEpisodeHistory(episode, {
+          episodesDir: join(ROOT, "stream/episodes"),
+          historyPath: join(ROOT, "stream/history/used-clips.json"),
+        });
+        console.log(`history: +${hist.added} clip-moment records for ${episode} (${hist.total} total)`);
+      } catch (err) {
+        console.error(`history append failed: ${String(err?.message || err).slice(0, 200)}`);
       }
     }
 

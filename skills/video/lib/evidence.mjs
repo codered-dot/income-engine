@@ -78,7 +78,9 @@ export function clipKeysOf(seg) {
   const keys = [];
   if (seg?.clip) keys.push(seg.clip);
   if (Array.isArray(seg?.clipsUsed)) keys.push(...seg.clipsUsed);
+  if (seg?.left?.clipKey) keys.push(seg.left.clipKey);
   if (seg?.left?.key) keys.push(seg.left.key);
+  if (seg?.right?.clipKey) keys.push(seg.right.clipKey);
   if (seg?.right?.key) keys.push(seg.right.key);
   return [...new Set(keys.filter(Boolean))];
 }

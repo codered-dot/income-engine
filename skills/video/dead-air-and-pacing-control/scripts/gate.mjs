@@ -29,8 +29,12 @@ runGate(SKILL, (args) => {
     }
     const segs = segmentsOf(cut, kind);
     const maxInterrupt = patternInterruptMax(cut, kind);
+    // Disjoint-pool schema (plans/AI-STUDIO-ANTIDUPE-2026-12-17.md): Long uses
+    // 14 dual-pane cuts of 18-60 s so all 28 clips stay unique and reach 540 s.
+    const dualPaneLong = kind === "long" && segs.some((s) => s.right && (s.left?.clipKey || s.left?.key));
+    const interruptLimit = dualPaneLong ? 60 : lim.interrupt;
     if (!segs.length) errors.push(fail("SEGMENTS_MISSING", `${kind}: no segments`));
-    else if (maxInterrupt > lim.interrupt) errors.push(fail("PATTERN_INTERRUPT_TOO_SLOW", `${kind}: longest cut ${maxInterrupt}s exceeds ${lim.interrupt}s`, { max_seconds: maxInterrupt }));
+    else if (maxInterrupt > interruptLimit) errors.push(fail("PATTERN_INTERRUPT_TOO_SLOW", `${kind}: longest cut ${maxInterrupt}s exceeds ${interruptLimit}s`, { max_seconds: maxInterrupt }));
     const file = ep.media[kind];
     if (!file || !existsSync(file)) {
       errors.push(fail("MEDIA_MISSING", `${kind}: delivered file is missing`));
@@ -55,7 +59,7 @@ runGate(SKILL, (args) => {
     }
     evidence[kind] = {
       max_cut_seconds: maxInterrupt,
-      interrupt_limit: lim.interrupt,
+      interrupt_limit: interruptLimit,
       audio: { integrated_lufs: audio.integratedLufs, rms_dbfs: audio.rmsDbfs, lull_count: audio.lullCount, lulls: audio.lulls.slice(0, 5) },
       video: { motion_avg: video.motionAvg, motion_min: video.motionMin, static_count: staticSpans.length, static_spans: staticSpans.slice(0, 5) },
     };

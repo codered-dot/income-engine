@@ -80,7 +80,7 @@ test("blocked source is recorded and the next queued subject is built with a val
     fetchClips: async (game) => {
       calls.push(game);
       if (game === "Blocked Game") throw new Error("twitch clips HTTP 403 (login wall)");
-      return fakeClips(30);
+      return fakeClips(40);
     },
     writeClip: async (clip, dest) => writeFileSync(dest, `fake-${clip.key}`),
     probe: () => ({ width: 1920, height: 1080, seconds: 30 }),
@@ -93,7 +93,7 @@ test("blocked source is recorded and the next queued subject is built with a val
   assert.ok(result.blocked.some((b) => b.source === "tiktok" && b.stage === "queue"));
   assert.equal(result.pool.ok, true);
   assert.equal(result.pool.game.name, "Good Game");
-  assert.equal(result.pool.clips.length, 30);
+  assert.equal(result.pool.clips.length, 40);
   assert.ok(longSecondsFor(result.pool.clips) >= 555);
   assert.deepEqual(result.pool.gate.duplicates, []);
   assert.ok(result.pool.clips.every((c) => c.creator && c.page && c.licence.includes("credited highlight")));

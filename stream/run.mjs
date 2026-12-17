@@ -18,6 +18,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { appendEpisodeHistory } from "./history.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -57,12 +58,27 @@ if (!existsSync(pool)) {
   process.exit(1);
 }
 
+const slug = `clip-${day}-${gameSlug}`;
+code = step("plan", "stream/plan.mjs", ["--episode", slug, "--pool", pool]);
+if (code) process.exit(code);
+
 code = step("edit", "stream/edit.mjs", ["--pool", pool]);
 if (code) process.exit(code);
 
-const slug = `clip-${day}-${gameSlug}`;
 code = step("verify", "stream/verify.mjs", ["--episode", join("stream", "episodes", slug)]);
 if (code === 4) {
   console.error("\nrun stopped at verify: a rule failed. Do not publish these files.");
+}
+if (code === 0) {
+  try {
+    const hist = appendEpisodeHistory(slug, {
+      episodesDir: join(ROOT, "stream/episodes"),
+      historyPath: join(ROOT, "stream/history/used-clips.json"),
+    });
+    console.log(`history: +${hist.added} clip-moment records for ${slug} (${hist.total} total)`);
+  } catch (err) {
+    console.error(`history append failed: ${String(err?.message || err).slice(0, 200)}`);
+    process.exit(1);
+  }
 }
 process.exit(code);

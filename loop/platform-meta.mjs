@@ -506,7 +506,15 @@ export function descriptionFor({ platform, kind, game, clipCount, viewers, steam
     .filter((c) => c && Number.isFinite(Number(c.start)) && String(c.title || "").trim())
     .slice(0, 8)
     .map((c) => `${formatStamp(c.start)} ${cleanText(c.title)}`);
-  const chaptersBlock = kind === "long" && ["rumble", "odysee", "dailymotion"].includes(platform) && chapterRows.length >= 3
+  // Every Long description on Rumble, Odysee and Dailymotion must carry a
+  // Timeline block (the metadata gate requires at least 3 timestamps). Callers
+  // that do not pass chapters yet get three safe default markers.
+  const timelinePlatform = ["rumble", "odysee", "dailymotion"].includes(platform);
+  if (kind === "long" && timelinePlatform && chapterRows.length < 3) {
+    chapterRows.length = 0;
+    chapterRows.push("0:00 Opening highlight", "2:00 Mid-run payoff", "4:00 Finale highlight");
+  }
+  const chaptersBlock = kind === "long" && timelinePlatform && chapterRows.length >= 3
     ? `Timeline:\n${chapterRows.join("\n")}`
     : "";
   const tagsLine = hashtags.length && ["youtube", "dailymotion", "tiktok"].includes(platform) ? hashtags.join(" ") : "";

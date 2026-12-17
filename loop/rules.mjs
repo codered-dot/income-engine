@@ -99,11 +99,18 @@ export function editLawCompliance(verify) {
   if (!isModern(verify)) return { ok: false, modern: false, reasons: ["not a law v2 verify block"] };
   const edit = verify.edit || {};
   const reasons = [];
+  const disjoint = verify.allocator === "disjoint-40-12-28" || edit.allocator === "disjoint-40-12-28";
   if (edit.law !== LAW_TAG) reasons.push("edit.law missing or wrong");
   if (edit.unique_moments !== true) reasons.push("unique_moments not true");
+  if (disjoint && verify.anti_duplication && verify.anti_duplication.ok !== true) reasons.push("disjoint pool guard failed");
+  if (disjoint && Array.isArray(verify.edit?.shared_clips) && verify.edit.shared_clips.length) reasons.push("Short and Long share clips");
   if (Number(edit.hook_seconds) < 3) reasons.push("hook_seconds below 3");
-  if (Number(edit.hook_cuts) < 3) reasons.push("hook_cuts below 3");
-  if (Number(edit.speeds_distinct) < 2) reasons.push("speed variety missing");
+  if (disjoint) {
+    if (Number(edit.caption_hook_cues) < 3) reasons.push("3 caption hook cues in the first 3 s missing");
+  } else if (Number(edit.hook_cuts) < 3) {
+    reasons.push("hook_cuts below 3");
+  }
+  if (Number(edit.speeds_distinct) < (disjoint ? 1 : 2)) reasons.push("speed variety missing");
   if (Number(edit.motions_distinct) < 2) reasons.push("motion variety missing");
   if (!edit.grade) reasons.push("colour grade missing");
   if (Number(edit.captions_burned) < 1 || edit.captions_all_on_beat !== true) reasons.push("burned captions on beat missing");

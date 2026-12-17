@@ -37,8 +37,10 @@ function check(ep) {
         continue;
       }
       const lead = Number(action.lead_seconds);
-      if (!Number.isFinite(lead) || lead < 0 || lead > MAX_LEAD_SECONDS) {
-        errors.push(fail("ACTION_LEAD_TOO_LONG", `${kind} cut ${seg.index ?? seg.id}: lead ${action.lead_seconds}s is outside 0..${MAX_LEAD_SECONDS}s`, { clip: seg.clip, source_start: seg.source_start }));
+      const inWindow = action.anchor_in_window === true;
+      const leadLimit = inWindow ? Math.max(MAX_LEAD_SECONDS, Number(seg.seconds || 0)) : MAX_LEAD_SECONDS;
+      if (!Number.isFinite(lead) || lead < 0 || lead > leadLimit) {
+        errors.push(fail("ACTION_LEAD_TOO_LONG", `${kind} cut ${seg.index ?? seg.id}: lead ${action.lead_seconds}s is outside 0..${leadLimit.toFixed(2)}s`, { clip: seg.clip, source_start: seg.source_start }));
       } else {
         maxLead = Math.max(maxLead, lead);
       }
@@ -47,10 +49,10 @@ function check(ep) {
     }
     if (missingAction) errors.push(fail("ACTION_EVIDENCE_MISSING", `${kind}: ${missingAction} cut(s) have no action evidence block`));
     if (missingState) errors.push(fail("STATE_CHANGE_MISSING", `${kind}: ${missingState} cut(s) have no visible state change`));
-    const hook = kind === "short" ? segs.slice(0, 3) : cut.hook || [];
+    const hook = kind === "short" ? segs.slice(0, 3) : (cut.hook?.length ? cut.hook : segs.slice(0, 1));
     const first = hook[0];
     if (!first?.action) errors.push(fail("HOOK_ACTION_EVIDENCE_MISSING", `${kind}: first hook cut has no action evidence`));
-    else if (Number(first.action.lead_seconds) > MAX_LEAD_SECONDS) errors.push(fail("HOOK_DEAD_OPENING", `${kind}: first hook cut starts ${first.action.lead_seconds}s before the event`));
+    else if (Number(first.action.lead_seconds) > (first.action.anchor_in_window === true ? Math.max(MAX_LEAD_SECONDS, Number(first.seconds || 0)) : MAX_LEAD_SECONDS)) errors.push(fail("HOOK_DEAD_OPENING", `${kind}: first hook cut starts ${first.action.lead_seconds}s before the event`));
     if (new Set(hook.map((s) => s.clip)).size !== hook.length) errors.push(fail("HOOK_REPEATS_CLIP", `${kind}: hook cuts repeat a source clip`));
     evidence[kind] = { cuts: segs.length, max_lead_seconds: Number(maxLead.toFixed(3)), missing_action: missingAction, missing_state_change: missingState, hook_clips: hook.length };
   }

@@ -18,9 +18,25 @@ const MIN_UNIQUE = 0.4;
 
 function windowsOf(cut, kind) {
   const segs = kind === "short" ? cut?.segments || [] : [...(cut?.hook || []), ...(cut?.segments || [])];
-  return segs
-    .filter((s) => clipKeysOf(s).length && Number.isFinite(Number(s.source_start)) && Number.isFinite(Number(s.source_end)))
-    .flatMap((s) => clipKeysOf(s).map((clip) => ({ clip, start: Number(s.source_start), end: Number(s.source_end) })));
+  const out = [];
+  for (const s of segs) {
+    for (const side of ["left", "right"]) {
+      const slot = s?.[side];
+      const clip = slot?.clipKey || slot?.key;
+      if (!clip) continue;
+      const start = Number(slot.start ?? s.source_start);
+      const end = Number(slot.end ?? s.source_end);
+      if (Number.isFinite(start) && Number.isFinite(end)) out.push({ clip, start, end });
+    }
+    if (!s.left && !s.right) {
+      for (const clip of clipKeysOf(s)) {
+        if (Number.isFinite(Number(s.source_start)) && Number.isFinite(Number(s.source_end))) {
+          out.push({ clip, start: Number(s.source_start), end: Number(s.source_end) });
+        }
+      }
+    }
+  }
+  return out;
 }
 
 function overlapSeconds(a, b) {

@@ -210,6 +210,92 @@ export function buildCaptionCues({ kind = "short", segments = [], hookSegments =
   return cues;
 }
 
+/**
+ * Captions for the disjoint-pool cut schema (12 single-pane Short segments,
+ * 14 dual-pane Long segments). Segments carry integer beat_start / beat_end on
+ * the 120 BPM grid. The first 3 seconds always carry three one-word hook cues,
+ * followed by beat-aligned body (Short) or chapter (Long) cards and one
+ * progress cue per actual segment.
+ */
+export function buildSpecCaptionCues({ kind = "short", segments = [], clips = [], name = "", category = "gaming", bpm = CAPTION_BPM }) {
+  const beat = 60 / Number(bpm);
+  const titles = new Map((clips || []).map((c) => [c.key, c.title]));
+  const cues = [];
+  const hookWords = hookWordsFor(category);
+  for (let i = 0; i < 3; i += 1) {
+    cues.push({
+      kind: "hook",
+      index: cues.length + 1,
+      start: Number((i * 2 * beat).toFixed(3)),
+      end: Number(((i + 1) * 2 * beat).toFixed(3)),
+      beat_start: i * 2,
+      beat_end: (i + 1) * 2,
+      text: sanitizeCaptionText(hookWords[i % hookWords.length], "WATCH"),
+      style: "Hook",
+    });
+  }
+  for (let i = 0; i < segments.length; i += 1) {
+    const seg = segments[i];
+    const startBeat = Number(seg.beat_start ?? 0);
+    let endBeat = Number(seg.beat_end ?? startBeat + 2);
+    if (kind === "long") {
+      const cueStart = i === 0 ? 6 : startBeat;
+      const cueEnd = Math.min(endBeat, cueStart + 6);
+      const text = sanitizeCaptionText(titles.get(seg.clip) || seg.caption || "", `${name || "TODAY"} HIGHLIGHT`);
+      cues.push({
+        kind: "chapter",
+        index: cues.length + 1,
+        start: Number((cueStart * beat).toFixed(3)),
+        end: Number((cueEnd * beat).toFixed(3)),
+        beat_start: cueStart,
+        beat_end: cueEnd,
+        text: truncateWords(text, 4),
+        style: "Chapter",
+      });
+      continue;
+    }
+    if (i === 0) continue; // 3 s hook is covered by the three Hook cues
+    const totalBeats = Math.max(1, Math.round(endBeat - startBeat));
+    const text = sanitizeCaptionText(titles.get(seg.clip) || seg.caption || "", `${name || "TODAY"} CLIP`);
+    const chunks = splitCaptionChunks(text, 3);
+    const usable = chunks.length <= totalBeats ? chunks : [truncateWords(chunks.slice(0, totalBeats).join(" "), 4)];
+    let cursorBeat = startBeat;
+    usable.forEach((chunk, j) => {
+      const remainingChunks = usable.length - j;
+      const beatsLeft = endBeat - cursorBeat;
+      const allotted = j === usable.length - 1 ? beatsLeft : Math.max(1, Math.floor(beatsLeft / remainingChunks));
+      const next = cursorBeat + allotted;
+      cues.push({
+        kind: "body",
+        index: cues.length + 1,
+        start: Number((cursorBeat * beat).toFixed(3)),
+        end: Number((next * beat).toFixed(3)),
+        beat_start: cursorBeat,
+        beat_end: next,
+        text: chunk,
+        style: "Body",
+      });
+      cursorBeat = next;
+    });
+  }
+  const total = segments.length;
+  segments.forEach((seg, i) => {
+    const startBeat = Number(seg.beat_start ?? 0);
+    const endBeat = Number(seg.beat_end ?? startBeat + 2);
+    cues.push({
+      kind: "progress",
+      index: cues.length + 1,
+      start: Number((startBeat * beat).toFixed(3)),
+      end: Number((endBeat * beat).toFixed(3)),
+      beat_start: startBeat,
+      beat_end: endBeat,
+      text: `${String(i + 1).padStart(2, "0")}/${String(total).padStart(2, "0")}`,
+      style: "Progress",
+    });
+  });
+  return cues;
+}
+
 /** True when every cue starts and ends on a whole beat of the grid. */
 export function cuesOnBeat(cues, bpm = CAPTION_BPM, tolerance = 0.002) {
   if (!Array.isArray(cues) || cues.length === 0) return false;

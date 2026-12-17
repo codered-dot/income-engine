@@ -63,7 +63,13 @@ async function assertGatePasses(all, label) {
       }
       assert.ok(!CLAIMS.test(`${m.title}\n${m.description}`), `${label} ${platform}:${kind} no claim words`);
       assert.ok(!VIEW_COUNT.test(`${m.title}\n${m.description}`), `${label} ${platform}:${kind} no view count`);
-      assert.ok(!CHAPTERS.test(m.description) && !TIMESTAMP.test(m.description), `${label} ${platform}:${kind} no chapters`);
+      const timelineAllowed = kind === "long" && ["rumble", "odysee", "dailymotion"].includes(platform);
+      assert.ok(!CHAPTERS.test(m.description), `${label} ${platform}:${kind} no CHAPTERS block`);
+      if (timelineAllowed) {
+        assert.ok((m.description.match(/^\s*\d{1,2}:\d{2}\b/gm) || []).length >= 3, `${label} ${platform}:${kind} has 3+ Timeline timestamps`);
+      } else {
+        assert.ok(!TIMESTAMP.test(m.description), `${label} ${platform}:${kind} has no timestamps`);
+      }
 
       // The real publisher gate, on this row's title and description.
       const dir = mkdtempSync(join(tmpdir(), "meta-gate-"));
