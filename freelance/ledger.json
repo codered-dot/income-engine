@@ -1,7 +1,7 @@
 {
   "schema": "income-engine/freelance-ledger-v1",
   "date": "2026-12-16",
-  "generatedAt": "2026-12-17T03:17:21Z",
+  "generatedAt": "2026-12-17T03:44:00Z",
   "operator": "RAIL-Q2 (takeover after RAIL-Q; campaign day 2026-12-16; runs after 2026-12-17T00:00Z UTC)",
   "ruleBasis": {
     "masterRules": "Send proposals, offers and applications autonomously with no approval; never spend money from any account; never cold email; never sell products; no Persian/Iranian market; English-speaking and European markets; codered usernames on public profiles (LinkedIn only real-name exception); nothing trivial or generic; read each platform's ToS and never risk a ban or spam.",
@@ -23,7 +23,8 @@
     "devtoArticlesPublished": 1,
     "indexNowUrlsAccepted": 452,
     "offerPagesLive": 2,
-    "caseStudiesLive": 1
+    "caseStudiesLive": 1,
+    "followUpsSent": 2
   },
   "sent": [
     {
@@ -80,11 +81,22 @@
       "solicitationBasis": "STL Sites posted a public freelance ad on 2026-12-14 asking for an n8n + AI voice developer and inviting contact. The ad mirror on agentopsboard.com was read; the original n8n, Make and Retell forum posts were not accessed by automation. The company website lists info@speedtoleadsites.com as its contact email (checked 2026-12-17T01:20Z). The email states plainly that I do not build voice agents and offers only the Sheet guard piece.",
       "replyState": {
         "status": "no_reply_yet",
-        "checkedAt": "2026-12-17T03:17:21Z",
-        "method": "freelance-inbox run 49965656833 reply-check at 2026-12-17T03:13:59Z (Gmail attestation checkedAt 2026-12-17T02:55:09.925Z) plus connected Gmail query to:info@speedtoleadsites.com OR from:speedtoleadsites.com at 2026-12-17T03:17:21Z: only the sent message 1a2819cf7a67ccfb",
+        "checkedAt": "2026-12-17T03:41:00Z",
+        "method": "GMAIL_FETCH_EMAILS query to:info@speedtoleadsites.com OR from:speedtoleadsites.com returned 4 SENT messages (E01 1a2819cf7a67ccfb, E02 1a281c2db378bc05, E01-FU1 1a2821473d8e2f9e, E02-FU1 1a2821473c164b57) and 0 replies; follow-up E01-FU1 sent 2026-12-17T03:38:27Z",
         "replied": false,
         "report": "freelance/sent/reply-check.json"
-      }
+      },
+      "followUps": [
+        {
+          "draftId": "E01-FU1",
+          "sentAt": "2026-12-17T03:38:27Z",
+          "gmailMessageId": "1a2821473d8e2f9e",
+          "subject": "Free call-log guard checklist for STL Sites (no reply needed)",
+          "record": "freelance/sent/2026-12-17-E01-followup.json",
+          "exactTextFile": "freelance/sent/2026-12-17-E01-followup.txt",
+          "exactTextSha256": "9c2013e1c565d2d416654acf6f5cce06ea3f7e8655653210136423ff9763b8bd"
+        }
+      ]
     },
     {
       "draftId": "E02",
@@ -110,11 +122,22 @@
       "solicitationBasis": "Perunium.AI (EventAI sp. z o.o. sp. k.) posted a public job ad in the n8n Community Jobs category on 2026-12-11 (topic 335386) and asked applicants to email peria@eventai.fun. The ad is for a Polish-speaking AI Implementation Specialist configuring mailboxes, calendars, documents, spreadsheets and AI workers at client sites. The email states plainly that I do not speak Polish and am not applying for that role; it offers only the Sheet guard piece next to their client rollouts.",
       "replyState": {
         "status": "no_reply_yet",
-        "checkedAt": "2026-12-17T03:17:21Z",
-        "method": "freelance-inbox run 49965656833 reply-check at 2026-12-17T03:13:59Z (Gmail attestation checkedAt 2026-12-17T02:55:09.925Z) plus connected Gmail query to:peria@eventai.fun OR from:eventai.fun at 2026-12-17T03:17:21Z: only the sent message 1a281c2db378bc05",
+        "checkedAt": "2026-12-17T03:41:00Z",
+        "method": "GMAIL_FETCH_EMAILS query to:peria@eventai.fun OR from:eventai.fun returned 4 SENT messages (E01 1a2819cf7a67ccfb, E02 1a281c2db378bc05, E01-FU1 1a2821473d8e2f9e, E02-FU1 1a2821473c164b57) and 0 replies; follow-up E02-FU1 sent 2026-12-17T03:38:27Z",
         "replied": false,
         "report": "freelance/sent/reply-check.json"
-      }
+      },
+      "followUps": [
+        {
+          "draftId": "E02-FU1",
+          "sentAt": "2026-12-17T03:38:27Z",
+          "gmailMessageId": "1a2821473c164b57",
+          "subject": "Free 14-case invoice-row test sheet for EventAI / Perunium",
+          "record": "freelance/sent/2026-12-17-E02-followup.json",
+          "exactTextFile": "freelance/sent/2026-12-17-E02-followup.txt",
+          "exactTextSha256": "ce211de3eb0744a59268ab40eb2408efa17065813c9cd967942cedfd09ba4a75"
+        }
+      ]
     }
   ],
   "queuedManual": [
@@ -522,17 +545,17 @@
       "severity": "info",
       "platform": "direct_email",
       "type": "awaiting_reply",
-      "observed": "E01 sent 2026-12-17T01:27:57Z to info@speedtoleadsites.com (STL Sites); E02 sent 2026-12-17T02:09:20Z to peria@eventai.fun (Perunium.AI). Green run 49965656833 reply-check at 2026-12-17T03:13:59Z: Gmail ok (connected_gmail_attestation), 0 of 2 sent emails replied. Connected Gmail query at 2026-12-17T03:17:21Z returned only the two SENT messages 1a2819cf7a67ccfb and 1a281c2db378bc05.",
-      "actionTaken": "No reply exists to answer. dev.to article 5288042 has 0 comments and 0 reactions at 2026-12-17T03:15Z. Next scheduled run repeats the live check.",
+      "observed": "E01 sent 2026-12-17T01:27:57Z to info@speedtoleadsites.com (STL Sites); E02 sent 2026-12-17T02:09:20Z to peria@eventai.fun (Perunium.AI). One-time follow-ups E01-FU1 and E02-FU1 sent 2026-12-17T03:38:27Z (Gmail IDs 1a2821473d8e2f9e and 1a2821473c164b57). Connected Gmail query at 2026-12-17T03:41Z returned 4 SENT messages and 0 replies. Run 49969466473 reply-check at 2026-12-17T03:41:44Z: Gmail ok (connected_gmail_attestation), 0 of 2 sent emails replied; dev.to 0 comments.",
+      "actionTaken": "No reply exists to answer. Follow-ups delivered a free call-log guard checklist (E01) and a free 14-case invoice-row test sheet (E02). Attestation refreshed at 2026-12-17T03:41:00Z to cover 4 sent records; next run checks all 4.",
       "masterAction": "None; reply handling stays with RAIL-Q2."
     },
     {
       "severity": "medium",
       "platform": "gmail",
       "type": "gmail_live_imap_not_configured",
-      "observed": "GMAIL_APP_PASSWORD is not set in repository Actions secrets (GMAIL_USER appears set from fulfil runs). Run 49965656833 reply-check used connected_gmail_attestation from freelance/sent/gmail-reply-attestation.json, checkedAt 2026-12-17T02:55:09.925Z, age 0.3h, max age 24h (valid until 2026-12-18T02:55Z). Live Gmail IMAP code is tested against a mock IMAP server only.",
-      "actionTaken": "Fallback implemented and unit-tested; connected Gmail was checked directly at 2026-12-17T02:55Z and 2026-12-17T03:17:21Z: only SENT E01/E02 messages, 0 replies. Reply-check passes via the attestation; after it expires Gmail is reported as independent not_configured/needsHuman while dev.to keeps the run green.",
-      "masterAction": "Add GMAIL_APP_PASSWORD (Google app password for tasdit44@gmail.com with IMAP enabled) in repo Settings -> Secrets and variables -> Actions so the reply check uses live Gmail IMAP automatically."
+      "observed": "GMAIL_APP_PASSWORD is not set in repository Actions secrets (GMAIL_USER appears set from fulfil runs). Run 49969466473 reply-check used connected_gmail_attestation from freelance/sent/gmail-reply-attestation.json, checkedAt 2026-12-17T02:55:09.925Z, max age 24h. Attestation refreshed at 2026-12-17T03:41:00Z for 4 sent records (E01, E02, E01-FU1, E02-FU1), valid until 2026-12-18T03:41Z. Live Gmail IMAP code is tested against a mock IMAP server only.",
+      "actionTaken": "Fallback implemented and unit-tested; connected Gmail was checked directly at 2026-12-17T03:41Z: 4 SENT messages, 0 replies. Reply-check passes via the attestation; after it expires Gmail is reported as independent not_configured/needsHuman while dev.to keeps the run green.",
+      "masterAction": "Add GMAIL_APP_PASSWORD (Google app password for tasdit44@gmail.com with IMAP enabled) in repo Settings -> Secrets and variables -> Actions before 2026-12-18T03:41Z so the reply check uses live Gmail IMAP automatically."
     }
   ],
   "masterOnly": [
@@ -543,7 +566,7 @@
     "freelancermap: refresh FREELANCERMAP_COOKIE with a live session; answer any client reply (auto-reply template is armed once the cookie works). The reply check now reports freelancermap as an independent status and stays green without it.",
     "Malt / PeoplePerHour: confirm whether a Malt account exists and complete PeoplePerHour sign-in if those channels should be used; never automate Twine.",
     "Payment and legal: decide the payment route for Agent-Proof Sheet scope requests (email/Contra now; platform order later) and confirm the €290 / €690 / €1,290 prices and 'copy only, no passwords' scope.",
-    "Gmail live reply check: add GMAIL_APP_PASSWORD (Google app password for tasdit44@gmail.com, IMAP enabled) in repo Settings -> Secrets and variables -> Actions. GMAIL_USER is present from fulfil runs. Without the secret the reply check uses the connected-Gmail attestation valid until 2026-12-18T02:55Z; the live IMAP path is coded and mock-tested but unverified against real Gmail."
+    "Gmail live reply check: add GMAIL_APP_PASSWORD (Google app password for tasdit44@gmail.com, IMAP enabled) in repo Settings -> Secrets and variables -> Actions before 2026-12-18T03:41Z. GMAIL_USER is present from fulfil runs. Without the secret the reply check uses the connected-Gmail attestation refreshed at 2026-12-17T03:41:00Z for 4 sent records (E01, E02, E01-FU1, E02-FU1), valid until 2026-12-18T03:41Z; the live IMAP path is coded and mock-tested but unverified against real Gmail."
   ],
   "sources": [
     "README.md, PROTOCOL.md, STATE.json, plans/product-law.md, plans/freelance-agent-architecture.md",
@@ -579,12 +602,16 @@
     "Reply-loop commits: 0573400c (reply-check.mjs + IMAP client + tests), 030d8abc (workflow stages 4/9 tests), 31b19473 (always() on sweep/send/commit), 983ea932 (Gmail attestation fallback + freelance/sent/gmail-reply-attestation.json). Gmail attestation file checkedAt 2026-12-17T02:55:09.925Z, maxAgeHours 24, sentChecked 2, replies 0.",
     "Connected Gmail check 2026-12-17T02:55Z (attestation) and 2026-12-17T03:17:21Z GMAIL_FETCH_EMAILS to/from E01/E02: only SENT messages 1a2819cf7a67ccfb (E01) and 1a281c2db378bc05 (E02), 0 replies. dev.to public API 2026-12-17T03:15Z article 5288042: 0 comments, 0 reactions, 0 positive reactions.",
     "Last-7-day non-employment listed ads: n8n #336010 Docker+Self-Hosted n8n+Playwright/Lighthouse VPS $200-$300 forum_dm score 51 (not our stack; needs n8n account/DM); HN 50861456 China freight audit $20k email score 32 (guidance/audit, low fit); HN 50840520 Brazil stealth AI technical co-founder equity + R$30k (~$5,280 contest) email score 32 (equity co-founder, not service); Himalayas Terac STEM PhD experts $100 apply_link score 31 (not our service). No sendable honest-fit email ad beyond E01/E02.",
-    "Pages workflow run 49965893395 triggered by the green inbox commit e58394a7680d failed at 2026-12-17T03:14:22Z in Build the site: parallel MandateScope files threw \"MandateScope page still contains a placeholder.\" (migrate/lib/mandatescope-page.mjs:30). Not caused by freelance files; build failed before the inbox publish. Earlier pages runs 49965697597 and 49965566872 also failed on the same parallel MandateScope work."
+    "Pages workflow run 49965893395 triggered by the green inbox commit e58394a7680d failed at 2026-12-17T03:14:22Z in Build the site: parallel MandateScope files threw \"MandateScope page still contains a placeholder.\" (migrate/lib/mandatescope-page.mjs:30). Not caused by freelance files; build failed before the inbox publish. Earlier pages runs 49965697597 and 49965566872 also failed on the same parallel MandateScope work.",
+    "Round 4 code commit 414335191ed22e7c1a5b8a97ad9841ada945b10b: sweep-ads.mjs contactBucket + provider/contract label fixes; tests 94/94.",
+    "Round 4 follow-up commit 918368707373e83a7b7c6cee655336631506309d: E01/E02 follow-up records and exact text; Gmail message IDs 1a2821473d8e2f9e and 1a2821473c164b57 sent 2026-12-17T03:38:27Z.",
+    "freelance-inbox run 49969466473 success 2026-12-17T03:42:03Z head 414335191ed2; autopilot commit 8c828617adb5; pages run 49969759658 success; reply-check ok true 0 of 2 replied; ads/latest.json 152 listed, buckets applyLink 145 / platformReply 1 / invitedEmail 6 / coldEmail 0.",
+    "Gmail connected query at 2026-12-17T03:41Z returned 4 SENT messages (E01, E02, E01-FU1, E02-FU1), 0 replies; attestation refreshed to checkedAt 2026-12-17T03:41:00Z valid until 2026-12-18T03:41Z."
   ],
   "adSweep": {
     "report": "freelance/ads/latest.json",
-    "generatedAt": "2026-12-17T03:13:59.000Z",
-    "commit": "e58394a7680d1f775bd54ab583cf9fb9959e07ef",
+    "generatedAt": "2026-12-17T03:41:44.000Z",
+    "commit": "8c828617adb5047c25efc5f668e97d310697af46",
     "schema": "income-engine/ad-sweep-v1",
     "windowDays": 7,
     "sourcesChecked": 14,
@@ -667,11 +694,25 @@
       "sourcesChecked": 14,
       "sourcesOk": 11,
       "sourcesBlockedOrEmpty": 3,
+      "sourcesError": 0,
       "recentAds": 382,
-      "recentClientAds": 274,
+      "recentClientAds": 273,
       "listedAds": 152,
-      "nonEmploymentListed": 4,
-      "emailApplyCandidates": 0
+      "nonEmploymentListed": 7,
+      "contactBuckets": {
+        "applyLink": 145,
+        "platformReply": 1,
+        "invitedEmail": 6,
+        "coldEmail": 0
+      },
+      "emailApplyCandidates": 0,
+      "excluded": {
+        "providerSelfPromo": 107,
+        "jobSeeker": 2,
+        "missingStatedBudget": 114,
+        "missingInvitedContact": 15,
+        "fullTimeOrSalary": 145
+      }
     },
     "before": {
       "sourcesChecked": 9,
@@ -681,21 +722,26 @@
       "nonEmploymentListed": 3
     },
     "listedBySource": {
-      "jobicy": 65,
-      "remoteok": 40,
-      "weworkremotely": 20,
-      "himalayas": 18,
-      "hn_who_is_hiring": 7,
       "n8n_jobs": 1,
+      "jobicy": 65,
+      "remoteok": 41,
+      "hn_who_is_hiring": 6,
+      "himalayas": 18,
+      "weworkremotely": 20,
       "workingnomads": 1
     },
-    "note": "No cold email. No posting where rules forbid it. Blocked sources (AgentOpsBoard 403 Cloudflare, Reddit HTML wall) and empty dev.to listings are reported, not bypassed."
+    "note": "No cold email. No posting where rules forbid it. Blocked sources (AgentOpsBoard 403 Cloudflare, Reddit HTML wall) and empty dev.to listings are reported, not bypassed. 152 listed = 145 apply_link + 1 platform_reply + 6 invited_email + 0 cold_email.",
+    "fixes": [
+      "contactBucket added: apply_link (apply link/form), platform_reply (reply/comment/DM), invited_email (published invited email, not cold), cold_email (no invited contact, never touched)",
+      "provider self-promo detector now catches one-person practices and I reconcile/audit/review posts; HN 50861456 freight-invoice provider ad removed",
+      "explicit contract/part-time source types now override salary words in the body; 7 non-employment listed ads remain, none an honest service fit"
+    ]
   },
   "replyCheck": {
     "report": "freelance/sent/reply-check.json",
-    "run": "https://github.com/codered-dot/income-engine/actions/runs/49965656833",
-    "runHead": "645e600eacb21439cff59b70b744bde911d26616",
-    "checkedAt": "2026-12-17T03:13:59.000Z",
+    "run": "https://github.com/codered-dot/income-engine/actions/runs/49969466473",
+    "runHead": "414335191ed22e7c1a5b8a97ad9841ada945b10b",
+    "checkedAt": "2026-12-17T03:41:44.000Z",
     "overallOk": true,
     "channelsOk": 2,
     "channelsRequired": 2,
@@ -723,6 +769,31 @@
       "blocksRun": false,
       "replied": null
     },
+    "postRunAttestation": {
+      "checkedAt": "2026-12-17T03:41:00.000Z",
+      "sentChecked": 4,
+      "replies": 0,
+      "note": "Refreshed after E01/E02 follow-ups; next run checks 4 sent records."
+    },
     "summary": "Reply check passed. Gmail: ok (connected_gmail_attestation), 0 of 2 sent emails replied. dev.to: 0 comments. freelancermap: unknown_session_dead (independent, does not block). Independent/unknown: freelancermap."
+  },
+  "round4": {
+    "completedAt": "2026-12-17T03:44:00Z",
+    "listedAds": 152,
+    "buckets": {
+      "applyLink": 145,
+      "platformReply": 1,
+      "invitedEmail": 6,
+      "coldEmail": 0
+    },
+    "applicationsSent": 0,
+    "followUpsSent": 2,
+    "replies": 0,
+    "codeCommit": "414335191ed22e7c1a5b8a97ad9841ada945b10b",
+    "followUpCommit": "918368707373e83a7b7c6cee655336631506309d",
+    "run": "https://github.com/codered-dot/income-engine/actions/runs/49969466473",
+    "runHead": "414335191ed22e7c1a5b8a97ad9841ada945b10b",
+    "pagesRun": "https://github.com/codered-dot/income-engine/actions/runs/49969759658",
+    "note": "0 new applications after honest filter; top-10 blockers in actions log. E01/E02 one-time follow-ups sent 2026-12-17T03:38:27Z; Gmail query shows 4 SENT, 0 replies."
   }
 }
