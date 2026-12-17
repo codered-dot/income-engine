@@ -52,7 +52,7 @@ export function evaluatePurchase({
   now = new Date().toISOString(),
   clockSkewSeconds = DEFAULT_CLOCK_SKEW_SECONDS,
 } = {}) {
-  if (Number.isNaN(Date.parse(now))) throw new Error('now must be an ISO date string.');
+  if (typeof now !== 'string' || Number.isNaN(Date.parse(now))) throw new Error('now must be an ISO date string.');
   const nowMs = Date.parse(now);
   const findings = [];
   const checks = [];
@@ -65,12 +65,17 @@ export function evaluatePurchase({
     checks.push(entry);
   };
 
+  const priorIsArray = priorAuthorized === undefined || Array.isArray(priorAuthorized);
   const prior = Array.isArray(priorAuthorized) ? priorAuthorized : [];
   const M = verifyMandateToken(mandateJws, { now, clockSkewSeconds });
   const mValid = M.valid;
   const claims = M.claims;
   for (const error of M.errors) add(error.code, 'hard', error.message);
   mark('mandate.valid', mValid, mValid ? `signed by ${M.kid}` : M.errors.map((error) => error.code).join(', '));
+  if (!priorIsArray) {
+    add('PRIOR_AUTHORIZED_MALFORMED', 'integrity', 'prior_authorized must be an array of charges.');
+    mark('prior.structure', false, 'prior_authorized must be an array');
+  }
 
   const P = validatePurchase(purchase);
   for (const error of P.errors) add(error.code, 'integrity', error.message);
@@ -102,7 +107,9 @@ export function evaluatePurchase({
         const env = verifyEnvelope(agentReceiptJws, { expectedTyp: RECEIPT_TYP });
         if (!env.valid) {
           problem = `Agent receipt rejected (${env.error}).`;
-        } else if (purchaseOk) {
+        } else if (!purchaseOk) {
+          problem = 'Purchase is not valid; receipt binding was not checked.';
+        } else {
           const r = env.payload;
           if (r.v !== 'ms/1' || r.typ !== 'receipt') problem = 'Receipt payload must have v "ms/1" and typ "receipt".';
           else if (r.mandate_id !== claims.id || r.mandate_hash !== M.mandate_hash) problem = 'Receipt does not bind this mandate.';
@@ -222,7 +229,8 @@ export function evaluatePurchase({
     mark('scope.items', itemsOk, itemAllow.length ? 'allow list applied' : 'no item list');
 
     // Prior spend and duplicate protection.
-    let priorOk = true;
+    let priorOk = priorIsArray;
+    let priorSum = 0;
     for (let index = 0; index < prior.length; index += 1) {
       const entry = prior[index];
       const good = entry
@@ -235,14 +243,21 @@ export function evaluatePurchase({
         add('PRIOR_AUTHORIZED_MALFORMED', 'integrity', `prior_authorized[${index}] is not a valid charge in ${claims.currency}.`);
         break;
       }
+      priorSum += entry.amount;
+      if (!Number.isSafeInteger(priorSum)) {
+        priorOk = false;
+        add('PRIOR_AUTHORIZED_MALFORMED', 'integrity', 'The prior_authorized total is outside the safe integer range.');
+        break;
+      }
     }
     if (priorOk) {
       const duplicate = prior.some((entry) => typeof entry.purchase_id === 'string' && entry.purchase_id === purchase.purchase_id);
       if (duplicate) add('DUPLICATE_PURCHASE', 'hard', `Purchase ${purchase.purchase_id} is already in the prior authorized ledger.`);
       mark('prior.duplicate', !duplicate);
-      spentBefore = prior.reduce((sum, entry) => sum + entry.amount, 0);
-      if (claims.max_transactions !== undefined && txnBefore + 1 > claims.max_transactions) {
-        add('TXN_COUNT_EXCEEDED', 'hard', `This would be transaction ${txnBefore + 1}, above max_transactions ${claims.max_transactions}.`);
+      spentBefore = priorSum;
+      const maxTxns = claims.one_time === true ? 1 : claims.max_transactions;
+      if (maxTxns !== undefined && txnBefore + 1 > maxTxns) {
+        add('TXN_COUNT_EXCEEDED', 'hard', `This would be transaction ${txnBefore + 1}, above max_transactions ${maxTxns}.`);
       }
       const perTxn = claims.max_amount_per_txn;
       const remaining = claims.max_amount_total !== undefined
@@ -352,9 +367,9 @@ export function evaluatePurchase({
     approval: approvalState,
     usage: {
       spent_before: spentBefore,
-      spent_after: spentBefore === null || amount === null ? null : spentBefore + amount,
+      spent_after: spentBefore === null || amount === null || !Number.isSafeInteger(spentBefore + amount) ? null : spentBefore + amount,
       txn_count_before: txnBefore,
-      max_transactions: claims?.max_transactions ?? null,
+      max_transactions: claims?.one_time === true ? 1 : (claims?.max_transactions ?? null),
       max_amount_per_txn: claims?.max_amount_per_txn ?? null,
       max_amount_total: claims?.max_amount_total ?? null,
     },
