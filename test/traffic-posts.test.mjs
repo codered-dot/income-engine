@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { sha256, slugsFromRelease } from "../scripts/publish-devto.mjs";
+import { HEADER_CHECKS } from "../migrate/lib/tool-runtime.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const POSTS = join(ROOT, "traffic/posts");
@@ -14,6 +15,7 @@ const POSTS_READY = [
   "2026-12-16-from-84-to-95-same-site",
   "2026-12-16-github-release-hit-counter",
   "2026-12-17-free-five-checks-56-sites",
+  "2026-12-17-security-headers-56-sites",
 ];
 
 function readRecord(slug) {
@@ -200,6 +202,48 @@ describe("traffic post records", () => {
     }
   });
 
+  test("article 6 numbers match the stored security-headers results and the checker weights", () => {
+    const board = JSON.parse(readFileSync(join(ROOT, "migrate/snapshot/freetools/ai-readiness-leaderboard.json"), "utf8"));
+    const article = readFileSync(join(POSTS, "2026-12-17-security-headers-56-sites/article.md"), "utf8");
+    const rows = board.rows;
+    const check = (row, id) => row.checks.find((c) => c.id === id);
+    const headers = rows.map((row) => check(row, "headers"));
+    const counts = { pass: 0, warn: 0, fail: 0 };
+    for (const c of headers) counts[c.status] += 1;
+    assert.deepEqual(counts, { pass: 1, warn: 16, fail: 39 });
+    const mean = (list) => Math.round((list.reduce((sum, n) => sum + n, 0) / list.length) * 10) / 10;
+    assert.equal(mean(headers.map((c) => c.points)), 36.6);
+    assert.equal(mean(rows.map((row) => check(row, "jsonld").points)), 31.8);
+    assert.equal(mean(rows.map((row) => check(row, "sitemap").points)), 65.5);
+    assert.equal(rows.length, 56);
+    assert.equal(board.notMeasured.length, 4);
+    const histogram = {};
+    for (const c of headers) histogram[c.points] = (histogram[c.points] || 0) + 1;
+    assert.equal(Object.values(histogram).reduce((sum, n) => sum + n, 0), 56);
+    for (const [points, n] of Object.entries(histogram)) {
+      assert.ok(article.includes(`| ${points} | ${n} |`), `article has the ${points}-point row`);
+    }
+    assert.equal(rows.filter((row) => check(row, "headers").status === "pass").map((row) => row.domain).join(","), "pypi.org");
+    assert.equal(rows.filter((row) => check(row, "jsonld").status === "pass").map((row) => row.domain).join(","), "digitalocean.com");
+    const F = rows.filter((row) => row.grade === "F");
+    assert.equal(F.length, 30);
+    assert.equal(F.filter((row) => check(row, "headers").status === "fail").length, 24);
+    assert.equal(F.filter((row) => check(row, "headers").status === "fail" && check(row, "jsonld").status === "fail").length, 21);
+    const nonFail = rows.filter((row) => check(row, "headers").status !== "fail");
+    assert.equal(nonFail.length, 17);
+    assert.equal(mean(nonFail.map((row) => row.score)), 67.6);
+    assert.equal(mean(rows.map((row) => row.score)), 53.9);
+    assert.equal(rows.filter((row) => row.crawlers.every((c) => c.ok)).length, 56);
+    assert.equal(HEADER_CHECKS.reduce((sum, c) => sum + c.weight, 0), 100);
+    for (const c of HEADER_CHECKS) {
+      const name = c.header.split("-").map((part) => part[0].toUpperCase() + part.slice(1)).join("-");
+      assert.ok(article.includes(`| \`${name}\` | ${c.weight} |`), `article has the ${name} row with ${c.weight} points`);
+    }
+    for (const value of ["15552000", "180 days", "85 or more", "55 to 84", "unsafe-inline", "unsafe-eval", "frame-ancestors", "Cross-Origin-Opener-Policy", "same-origin", "pypi.org", "digitalocean.com", "36.6", "31.8", "65.5", "67.6", "53.9", "2026-12-13T02:36:02.180Z", "2026-12-13T02:37:29.663Z"]) {
+      assert.ok(article.includes(value), `article 6 includes ${value}`);
+    }
+  });
+
   test("drafts exist and name a stored data source", () => {
     const drafts = [
       "2026-12-16-from-84-to-95-same-site.md",
@@ -215,7 +259,7 @@ describe("traffic post records", () => {
     }
   });
 
-  test("RELEASE slugs parse, do not repeat and include all five posts", () => {
+  test("RELEASE slugs parse, do not repeat and include all six posts", () => {
     assert.deepEqual(slugsFromRelease("# comment\nfoo\nfoo\n\nbar\n"), ["foo", "bar"]);
     const release = readFileSync(join(POSTS, "RELEASE"), "utf8");
     assert.deepEqual(slugsFromRelease(release), POSTS_READY);
