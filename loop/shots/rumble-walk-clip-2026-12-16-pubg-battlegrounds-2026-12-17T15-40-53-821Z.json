@@ -1,0 +1,140 @@
+{
+  "platform": "rumble",
+  "at": "2026-12-17T15:40:41.642Z",
+  "episode": "clip-2026-12-16-pubg-battlegrounds",
+  "studioHome": "https://studio.rumble.com/home",
+  "video": {
+    "file": "clip-2026-12-16-pubg-battlegrounds-short.mp4",
+    "kind": "short",
+    "bytes": 45500100,
+    "seconds": 39.6
+  },
+  "expected": {
+    "title": "PUBG: BATTLEGROUNDS Top 30 Clips: Fast Highlights Today",
+    "descriptionChars": 735,
+    "tags": [
+      "pubgbattlegrounds",
+      "pubg",
+      "pubgclips",
+      "battlegrounds",
+      "gaming",
+      "gamingclips",
+      "gamer",
+      "gameplay",
+      "twitch",
+      "highlights"
+    ],
+    "category": "Gaming",
+    "visibility": "Public",
+    "licence": "Rumble Only (monetized, non-exclusive)"
+  },
+  "steps": [
+    {
+      "at": "2026-12-17T15:40:41.642Z",
+      "step": "start",
+      "url": "about:blank",
+      "detail": "Rumble Studio path starts at https://studio.rumble.com/home (Create -> Upload Video -> Select File); file clip-2026-12-16-pubg-battlegrounds-short.mp4, kind short"
+    },
+    {
+      "at": "2026-12-17T15:40:45.184Z",
+      "step": "studio-signed-in",
+      "url": "https://studio.rumble.com/home",
+      "detail": "opened https://studio.rumble.com/home signed in as @coderedengine (account control \"Open account menu, signed in as @coderedengine\")"
+    },
+    {
+      "at": "2026-12-17T15:40:45.253Z",
+      "step": "create-menu",
+      "url": "https://studio.rumble.com/home",
+      "detail": "clicked button \"Create\"; menu items [Upload Video Upload your video directly to Rumble | Canvas Stream New Go live directly from your browser with an improved streaming experience. | Direct RTMP Go live directly from OBS and other streaming software | Premiere Video Upload a video and schedule it as a live stream | Canvas Stream Legacy Access your existing templates and media files. This version will be phased out soon. | Scheduled Canvas Stream Legacy Schedule a Canvas stream for a later date (not Direct RTMP)]"
+    },
+    {
+      "at": "2026-12-17T15:40:45.343Z",
+      "step": "uploader-ready",
+      "url": "https://studio.rumble.com/home",
+      "detail": "modal heading \"Upload Video\"; button \"Select File\" enabled; video file input accept=\"video/*\" id=\"ci-rumble-video-upload-_r_7_\" aria=\"Choose video file to upload\" connected=true disabled=false"
+    },
+    {
+      "at": "2026-12-17T15:40:45.410Z",
+      "step": "select-file",
+      "url": "https://studio.rumble.com/home",
+      "detail": "pressed \"Select File\"; set clip-2026-12-16-pubg-battlegrounds-short.mp4 via Select File filechooser -> clip-2026-12-16-pubg-battlegrounds-short.mp4; details form appeared with field \"Title (required)\" and \"Description (required)\""
+    },
+    {
+      "at": "2026-12-17T15:40:47.308Z",
+      "step": "category",
+      "url": "https://studio.rumble.com/home",
+      "detail": "Primary category \"Gaming\" selected (from meta category \"Gaming\"); dropdown now \"Gaming\"; secondary category left blank (optional)"
+    },
+    {
+      "at": "2026-12-17T15:40:47.309Z",
+      "step": "details-filled",
+      "url": "https://studio.rumble.com/home",
+      "detail": "title \"PUBG: BATTLEGROUNDS Top 30 Clips: Fast Highlights Today\" (55 chars, plain ASCII, no CHAPTERS, no view count); description 735 chars; tags \"pubgbattlegrounds, pubg, pubgclips, battlegrounds, gaming, gamingclips, gamer, gameplay, twitch, highlights\"; Video Author option matching \"codered\" selected (channel radio); Gaming; thumbnail left at Rumble default"
+    },
+    {
+      "at": "2026-12-17T15:40:47.317Z",
+      "step": "upload-done",
+      "url": "https://studio.rumble.com/home",
+      "detail": "upload finished: \"Checks complete. No issues found.\"; alerts [\"For best results use a thumbnail that is at least 1280×720 pixels with a 16:9 aspect ratio for landscape videos and at least 720×1280 pixels with a 9:16 aspect ratio for Shorts.\"]"
+    },
+    {
+      "at": "2026-12-17T15:40:47.362Z",
+      "step": "next-to-settings",
+      "url": "https://studio.rumble.com/home",
+      "detail": "pressed Next (\"Go to next step\") once; moved to Visibility / Terms & Conditions step"
+    },
+    {
+      "at": "2026-12-17T15:40:49.610Z",
+      "step": "settings",
+      "url": "https://studio.rumble.com/home",
+      "detail": "Monetization/licence=\"Rumble Only. Monetized, non-exclusive, similar to YouTube.\" (non-exclusive wording seen: \"Rumble Only (monetized, non-exclusive, similar to YouTube) Personal Use (not monetized, not searchable, available to all your subscribers)\"); Content Availability section not shown (default free); Visibility=\"Public\" [Public [checked], Scheduled, Unlisted, Private]; Rumble Short toggle not shown; terms checkboxes ticked with labels \"You have not signed an exclusive agreement with any other parties.\" and \"You have read and agree to the Rumble terms of service.\""
+    },
+    {
+      "at": "2026-12-17T15:40:49.659Z",
+      "step": "finish-clicked",
+      "url": "https://studio.rumble.com/home",
+      "detail": "pressed \"Finish\" once; waiting for the upload.php?form=1 finalization response"
+    },
+    {
+      "at": "2026-12-17T15:40:50.461Z",
+      "step": "finalize-accepted",
+      "url": "https://studio.rumble.com/home",
+      "detail": "POST https://web26.rumble.com/upload.php?form=1&api=1.3 -> 200 ; setSuccess url \"https://rumble.com/v7k2xba-pubg-battlegrounds-top-30-clips-fast-highlights-today.html\" title \"PUBG: BATTLEGROUNDS Top 30 Clips: Fast Highlights Today\""
+    },
+    {
+      "at": "2026-12-17T15:40:50.469Z",
+      "step": "published-toast",
+      "url": "https://studio.rumble.com/home",
+      "detail": "toast \"Upload finished successfully. + button \"View video\"\" visible"
+    },
+    {
+      "at": "2026-12-17T15:40:53.665Z",
+      "step": "readback",
+      "url": "https://rumble.com/v7k2xba-pubg-battlegrounds-top-30-clips-fast-highlights-today.html",
+      "detail": "public page https://rumble.com/v7k2xba-pubg-battlegrounds-top-30-clips-fast-highlights-today.html shows title \"PUBG: BATTLEGROUNDS Top 30 Clips: Fast Highlights Today\" (title tag \"PUBG: BATTLEGROUNDS Top 30 Clips: Fast Highlights Today\", og:title \"PUBG: BATTLEGROUNDS Top 30 Clips: Fast Highlights Today\", channel coderedengine seen=true, attempt 1)"
+    },
+    {
+      "at": "2026-12-17T15:40:53.821Z",
+      "step": "published-scene",
+      "url": "https://rumble.com/v7k2xba-pubg-battlegrounds-top-30-clips-fast-highlights-today.html",
+      "detail": "saved published page evidence loop/shots/rumble-published-1797522053821.json shot loop/shots/rumble-published-2026-12-17T15-40-53-665Z.png"
+    }
+  ],
+  "result": {
+    "verified": {
+      "url": "https://rumble.com/v7k2xba-pubg-battlegrounds-top-30-clips-fast-highlights-today.html",
+      "title": "PUBG: BATTLEGROUNDS Top 30 Clips: Fast Highlights Today",
+      "finalUrl": "https://rumble.com/v7k2xba-pubg-battlegrounds-top-30-clips-fast-highlights-today.html",
+      "titleTag": "PUBG: BATTLEGROUNDS Top 30 Clips: Fast Highlights Today",
+      "ogTitle": "PUBG: BATTLEGROUNDS Top 30 Clips: Fast Highlights Today",
+      "channelSeen": true,
+      "attempts": 1,
+      "bodySnippet": "Please wait till your video finishes processing: 0% PUBG: BATTLEGROUNDS Top 30 Clips: Fast Highlights Today Codered 2 followers Boost Video 0 0 Repost Comments Share just now pubgbattlegrounds pubg pubgclips battlegrounds gaming gamingclips gamer gameplay twitch highlights PUBG: BATTLEGROUNDS: 30 fast highlights from today's real trend, cut on the beat. Show more 0 Comments Sort by likes Sort by n"
+    },
+    "finalization": {
+      "url": "https://rumble.com/v7k2xba-pubg-battlegrounds-top-30-clips-fast-highlights-today.html",
+      "title": "PUBG: BATTLEGROUNDS Top 30 Clips: Fast Highlights Today",
+      "fid": "453336112"
+    }
+  }
+}
