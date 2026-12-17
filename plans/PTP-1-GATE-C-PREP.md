@@ -5,6 +5,7 @@
 - Gate C spec: `plans/PTP-1-VALIDATION-KIT.md` §B and §D (10 interviews; PASS = ≥3 of 10 with B2, including ≥1 agent platform; FAIL = <2 B2 overall, or 0 agent platforms with B2)
 - Status of this file: **Gate C preparation only. Gate C is OPEN.** No interview was held. No email, message or post was sent. No account was created. Nothing was paid for. No product was built, published or sold.
 - Related gates today: A **OPEN** (preliminary desk screen only), B **PENDING** (G3 re-fetch on/after 2026-12-18T09:07:16Z), C **OPEN**, D **OPEN**, E **OPEN**, F **PASS** (dated 2026-12-17; re-check by 2027-01-16).
+- Gate C status (one line, updated 2026-12-17 Round 14): **OPEN** — public brief live at https://codered-dot.github.io/income-engine/research/gpsr-field-check/; three forwardable notes ready in §6.1; no interview held; still blocked on Master's 10 warm intros or an approved contact route.
 - Raw evidence: `research/ptp-gate-c/2026-12-17/sources.json` (35 sources) and `research/ptp-gate-c/2026-12-17/channels.json` (18 channels).
 
 ## 0. Bottom line
@@ -243,6 +244,62 @@ Both need an account and payment. **€0 was spent.** Paid panels also skew towa
 
 **Gate C: OPEN.** No interview is scheduled or done. `research/ptp-interviews/` does not exist yet.
 
+### 6.1 What Master sends (the link + three notes)
+
+**The link:** https://codered-dot.github.io/income-engine/research/gpsr-field-check/
+
+Send one note to one contact, from Master's own email or LinkedIn. Fill `[Name]` and `[company]`; one ask per contact; one polite follow-up at most. The notes ask for a warm intro, not a sale. They name no product, quote no price, and point to the public brief, which names no brand or shop from the sample.
+
+**Note A — ask for an intro to an agent platform (copy and send)**
+
+> Hi [Name],
+>
+> A quick ask: a field check of 50 public product pages from 10 brand webshops is live — 49 of 49 loaded pages missed at least one GPSR safety field, and none carried a signed record of who issued the data.
+>
+> Method, limits and sources: https://codered-dot.github.io/income-engine/research/gpsr-field-check/
+>
+> I am doing 10 short research chats (about 20 minutes, no pitch, nothing sold) on how agent platforms check product identity and seller authority before an agent buys or lists an item.
+>
+> Could you introduce me to one person on the product, partnerships or compliance side at [company]?
+>
+> I will keep it short and share the anonymised findings with them.
+>
+> Thanks, [Master's name]
+
+**Note B — ask for an intro to an EU merchant or marketplace (copy and send)**
+
+> Hi [Name],
+>
+> A short data note is live this week: on 50 public product pages from 10 EU-facing brand webshops, 49 of 49 loaded pages were missing at least one GPSR Article 19 field (safety information, manufacturer address or manufacturer name).
+>
+> Method, limits and sources: https://codered-dot.github.io/income-engine/research/gpsr-field-check/
+>
+> I am doing 10 short research chats (about 20 minutes, no pitch, nothing sold) with EU merchants and marketplaces about how they check GPSR listing information and seller authority today.
+>
+> Could you introduce me to one person at [company] who handles product data, compliance or marketplace seller checks?
+>
+> Their answers stay anonymous unless they agree otherwise.
+>
+> Thanks, [Master's name]
+
+**Note C — ask for an intro to a brand or licensee (copy and send)**
+
+> Hi [Name],
+>
+> A short field check is live this week: 50 public product pages from 10 brand webshops, 49 of 49 loaded pages missing at least one GPSR safety field, and 0 of 25 battery pages linking to a battery passport.
+>
+> Method, limits and sources: https://codered-dot.github.io/income-engine/research/gpsr-field-check/
+>
+> I am doing 10 short research chats (about 20 minutes, no pitch, nothing sold) with brands and licensees on how they check who may sell or represent a brand, and how product and safety data reach marketplaces and AI agents.
+>
+> Could you introduce me to one person at [company] in brand protection, compliance or e-commerce?
+>
+> The 18 February 2027 battery passport deadline is one of the topics.
+>
+> Thanks, [Master's name]
+
+### 6.2 What Master must still supply or decide
+
 | # | What Master must supply or decide | Why it blocks |
 | --- | --- | --- |
 | 1 | **10 warm intros or contact approval**: 3 agent platforms, 3 EU merchants/marketplaces, 4 brands/licensees (ideally 2 footwear/apparel and 2 batteries/LMT). A name plus one line of context is enough; Master can also send the drafts himself from his own email/LinkedIn. | Kit §B bans cold email and agent-sent messages; without names the interviews cannot start. |
@@ -256,7 +313,8 @@ Both need an account and payment. **€0 was spent.** Paid panels also skew towa
 
 ## 7. Limits and non-actions
 
-- **Non-actions this round:** no cold email, no message, no post, no comment, no account creation or signup, no payment, no purchase, no product/spec/code/domain/landing page, no change to `/hire/`, dev.to posts, MandateScope or Gate B data. Stripe remains 0 / €0.
+- **Non-actions this round (Round 13):** no cold email, no message, no post, no comment, no account creation or signup, no payment, no purchase, no product/spec/code/domain/landing page, no change to `/hire/`, dev.to posts, MandateScope or Gate B data. Stripe remains 0 / €0.
+- **Round 14 (2026-12-17):** the one new public item is the static research brief at `/research/gpsr-field-check/` (generator `migrate/lib/gpsr-field-check.mjs`, wired into `migrate/build.mjs`, tested in `test/site.test.mjs`, smoke-checked in `scripts/smoke.mjs`). No cold email, message, post, account, signup, spend or product page; no change to `/hire/`, dev.to posts, MandateScope or Gate B data. The brief names no shop or brand from the sample, carries no product name, no price and no pitch; it links only to the dated public sources and to the Gate B evidence at pinned commits.
 - **Evidence limits:** point-in-time reads on 2026-12-17; PDFs read through indexed text and summaries, not a local parser; some secondary figures flagged; KPMG and DG GROW samples self-selected; EUReady is a vendor study; Swedish sample is risk-selected and not representative; comparison-site prices are secondary; r/AmazonSeller rule came from a search excerpt because the JSON fetch failed.
 - **Channel limits:** rules can change after 2026-12-17; subreddit rules were read as JSON where possible; HN and Indie Hackers allow judgment calls and can remove a post that reads as promotion; LinkedIn was not re-read this round; joining W3C/CIRPASS-2 requires accepting their terms and is Master's decision.
 - **Interpretation limits:** vendor prices show supply, not demand. Enforcement and fines show regulatory pressure, not willingness to pay for a receipt. Readiness surveys show intent, not budget. None of this replaces the 10 interviews.
@@ -274,5 +332,17 @@ Reproduce the JSON hashes from the repository root:
 ```sh
 sha256sum research/ptp-gate-c/2026-12-17/sources.json research/ptp-gate-c/2026-12-17/channels.json
 ```
+
+Round 14 additions (2026-12-17):
+
+- Live brief: https://codered-dot.github.io/income-engine/research/gpsr-field-check/ (built by the `pages` workflow from the files below).
+
+| File | Bytes | SHA-256 | What it does |
+| --- | --- | --- | --- |
+| `migrate/lib/gpsr-field-check.mjs` | 42,911 | `4f3f046bab632ab869f7023e86e731fa2f57d3c8735f43f2cb2095de85169fd0` | Builds the brief from `research/ptp-field/2026-12-17/{run,score,sample,review-packet}.json` and `research/ptp-gate-c/2026-12-17/sources.json`; recomputes the counts, checks them against `score.json`, and checks every cited public figure against the recorded source facts at build time. |
+| `migrate/build.mjs` | 10,058 | `4917730ca8c9b47eb613ff91c5b934aecff38c3ce8c21f1983d8508e6219c728` | Calls `writeGpsrFieldCheck`; adds `/research/gpsr-field-check/` to the root sitemap, inventory and build report. |
+| `test/site.test.mjs` | 41,700 | `c28fbdead5ce8b795448ad7bf551a4a07e8503ced818e269b839a14c4b94e308` | 5 tests for the brief: static/indexable/no executable script, recomputed Gate B counts, source URLs and dates, no shop or internal name or price, generator integrity. |
+| `scripts/smoke.mjs` | 5,733 | `af339d4b4e5aba34a0aa66e678ad0ecb8a1e9880c2f5f8746e080665ba0aef8e` | Adds the brief and its sitemap entry to the static and live smoke checks. |
+| `plans/PTP-1-GATE-C-PREP.md` (this file) | see commit | reported in the Round 14 report | Gate C section updated with the link, the three notes and the one-line status. |
 
 Prior-round files referenced, not modified: `plans/PTP-1-VALIDATION-KIT.md` (kit), `plans/PTP-1-GATE-A-F-G.md` (Round 12), `plans/PTP-1-GATE-B-RESULT.md` (Gate B first fetch), `research/ptp-gate-a/2026-12-17/` (Round 12 evidence), `research/ptp-field/2026-12-17/` (Gate B data).

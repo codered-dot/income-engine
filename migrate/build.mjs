@@ -13,6 +13,7 @@ import { writeAgentProofSheet } from "./lib/agent-proof-sheet.mjs";
 import { writeAgentProofLeadSheet } from "./lib/agent-proof-lead-sheet.mjs";
 import { writeAgentProofCaseStudy } from "./lib/agent-proof-case-study.mjs";
 import { writeMandatescopePage } from "./lib/mandatescope-page.mjs";
+import { writeGpsrFieldCheck } from "./lib/gpsr-field-check.mjs";
 import { injectHitBeacons } from "./lib/hit-beacon.mjs";
 import { applyConversion } from "./lib/conversion.mjs";
 import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "./lib/indexnow.mjs";
@@ -120,6 +121,13 @@ const mandatescopePage = await writeMandatescopePage({
   rootDir: ROOT,
 });
 console.log(`mandatescope page: /mandatescope/ (sitemap ${mandatescopePage.sitemapAdded ? "added" : "present"})`);
+
+const researchBrief = await writeGpsrFieldCheck({
+  outDir: join(ROOT, "public"),
+  origin: ORIGIN,
+  rootDir: ROOT,
+});
+console.log(`research brief: /research/gpsr-field-check/ (sitemap ${researchBrief.sitemapAdded ? "added" : "present"}, ${researchBrief.counts.total} pages, ${researchBrief.counts.gapRows}/${researchBrief.counts.assessable} gap)`);
 
 // The root sitemap must also list the German entry page and the hire section.
 const today = new Date().toISOString().slice(0, 10);

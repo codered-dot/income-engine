@@ -626,3 +626,122 @@ describe("the free-tools pack", () => {
     assert.match(built.file, /\(https:\/\/acme\.example\/pricing\)/);
   });
 });
+
+describe("the GPSR field-check research brief", () => {
+  const file = "research/gpsr-field-check/index.html";
+  const briefPath = "/research/gpsr-field-check/";
+  const briefUrl = `${ORIGIN}${briefPath}`;
+
+  test("is static, indexable, in the sitemap and has no executable script", { skip }, async () => {
+    assert.ok(existsSync(join(PUB, file)), `${file} exists`);
+    const html = await readFile(join(PUB, file), "utf8");
+    assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, "one h1");
+    assert.ok(html.includes(`<link rel="canonical" href="${briefUrl}">`), "canonical URL");
+    assert.ok(html.includes(`<meta property="og:url" content="${briefUrl}">`), "og:url");
+    assert.match(html, /<meta name="description" content="[^"]{40,}"/, "meta description");
+    assert.match(html, /<title>[^<]{10,}<\/title>/, "title");
+    assert.ok(!/<meta name="robots" content="[^"]*noindex/i.test(html), "indexable");
+    const sitemap = await readFile(join(PUB, "sitemap.xml"), "utf8");
+    assert.ok(sitemap.includes(`<loc>${briefUrl}</loc>`), "sitemap lists the brief");
+    const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+    assert.equal(scripts.length, 1, "only the JSON-LD script block");
+    assert.match(scripts[0][1], /type="application\/ld\+json"/, "the block is JSON-LD");
+    const ld = JSON.parse(scripts[0][2]);
+    assert.ok(Array.isArray(ld["@graph"]), "JSON-LD uses @graph");
+    const article = ld["@graph"].find((n) => n["@type"] === "Article");
+    assert.ok(article, "JSON-LD has an Article");
+    assert.equal(article.datePublished, "2026-12-17");
+    assert.doesNotMatch(html, /<script[^>]+src=/i, "no external script");
+    assert.doesNotMatch(html, /<link[^>]+rel="stylesheet"/i, "no external stylesheet");
+    assert.doesNotMatch(html, /<img\b/i, "no images");
+    assert.doesNotMatch(html, /\son[a-z]+\s*=/i, "no inline event handlers");
+    assert.doesNotMatch(html, /<form\b/i, "no form");
+    assert.doesNotMatch(html, /https:\/\/[^"]*fonts\./i, "no web fonts");
+  });
+
+  test("carries the Gate B counts and the dated enforcement figures", { skip }, async () => {
+    const html = await readFile(join(PUB, file), "utf8");
+    const score = JSON.parse(await readFile(join(ROOT, "research/ptp-field/2026-12-17/score.json"), "utf8"));
+    assert.ok(html.includes(`${score.G1.measured} of ${score.total}`), "G1 count");
+    assert.ok(html.includes(`${score.G2.measured} of ${score.assessable}`), "G2 count");
+    assert.ok(html.includes(`${score.G5.verifiedCount} of ${score.total}`), "signed authority count");
+    assert.ok(html.includes(`${score.dpp.batteryPresent} of ${score.categories.battery}`), "DPP link count");
+    for (const s of [
+      "49 of 49 loaded pages",
+      "34 of 50",
+      "0 of 50",
+      "0 of 25",
+      "1,681 offers on 35 online marketplaces",
+      "Only 58%",
+      "297 (41%)",
+      "727",
+      "560 orders",
+      "4,671 alerts",
+      "5,794 follow-up actions",
+      "1.6 million websites",
+      "20,800 products",
+      "265 products",
+      "7 of 10 checks",
+      "42 offers (48.3%)",
+      "87 offers",
+      "18 February 2027",
+      "13 December 2024",
+    ]) {
+      assert.ok(html.includes(s), `brief states ${s}`);
+    }
+  });
+
+  test("lists every cited public source with its recorded URL and date", { skip }, async () => {
+    const html = await readFile(join(PUB, file), "utf8");
+    const sources = JSON.parse(await readFile(join(ROOT, "research/ptp-gate-c/2026-12-17/sources.json"), "utf8")).sources;
+    const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    for (const id of ["R1", "R2", "R3", "E1", "E2", "E4", "E5"]) {
+      const s = sources.find((x) => x.id === id);
+      assert.ok(s, `source ${id} exists`);
+      assert.ok(html.includes(`href="${esc(s.url)}"`), `${id} URL is linked`);
+      assert.ok(html.includes(esc(s.published)), `${id} date is shown`);
+      assert.ok(html.includes(esc(s.title)), `${id} title is shown`);
+    }
+    for (const s of [
+      "https://agenceurope.eu/en/bulletin/article/13932/20/2026-product-safety-sweep-shows-improving-compliance-with-product-safety-rules-while-some-gaps-remain",
+      "https://github.com/codered-dot/income-engine/blob/0d38b385b536405fa1754d3bb7407dc69b3ddec3/plans/PTP-1-GATE-B-RESULT.md",
+      "https://github.com/codered-dot/income-engine/tree/e6e18fdbb6dae675e95c12cd61b3984463523d3a/research/ptp-field/2026-12-17",
+      "https://github.com/codered-dot/income-engine/blob/cbfeac4c4b9b3437aa97b351a29cc071676f29bf/research/ptp-gate-c/2026-12-17/sources.json",
+    ]) {
+      assert.ok(html.includes(s), `evidence link present: ${s}`);
+    }
+  });
+
+  test("names no shop, no internal candidate name and no price", { skip }, async () => {
+    const html = await readFile(join(PUB, file), "utf8");
+    const sample = JSON.parse(await readFile(join(ROOT, "research/ptp-field/2026-12-17/sample.json"), "utf8"));
+    const hosts = [...new Set(sample.records.map((r) => new URL(r.url).hostname.replace(/^www\./, "")))];
+    assert.equal(hosts.length, 10);
+    for (const host of hosts) {
+      for (const part of [host, host.split(".")[0]].filter((p) => p.length > 3)) {
+        assert.ok(!html.toLowerCase().includes(part.toLowerCase()), `brief must not name shop host ${host}`);
+      }
+    }
+    for (const token of ["PTP/1", "PTPFieldTestBot", "Product Truth", "Markattest", "Attestigo", "Markvoice", "MandateScope", "Stripe", "€", "$", "price", "pricing", "pilot", "receipt"]) {
+      assert.ok(!html.includes(token), `brief must not contain "${token}"`);
+    }
+  });
+
+  test("the generator recomputes the counts from run.json", async () => {
+    const mod = await import("../migrate/lib/gpsr-field-check.mjs");
+    const data = await mod.loadGpsrBriefData(ROOT);
+    assert.equal(data.computed.total, 50);
+    assert.equal(data.computed.shops, 10);
+    assert.equal(data.computed.gtinValid, 34);
+    assert.equal(data.computed.gapRows, 49);
+    assert.equal(data.computed.assessable, 49);
+    assert.equal(data.computed.signed, 0);
+    assert.equal(data.computed.dppPresent, 0);
+    assert.equal(data.computed.battery, 25);
+    assert.equal(data.computed.reviewedMatched, 10);
+    assert.equal(data.publicSources.length, 7);
+    const html = mod.renderGpsrFieldCheck({ origin: ORIGIN, data });
+    assert.ok(html.includes(`<link rel="canonical" href="${briefUrl}">`));
+    assert.equal((html.match(/<h1[\s>]/g) || []).length, 1);
+  });
+});
