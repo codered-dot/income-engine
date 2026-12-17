@@ -39,15 +39,8 @@ export class Retry extends Error {
   }
 }
 
-export class Stop extends Error {
-  constructor(reason, detail = "", extra = {}) {
-    super(`${reason}${detail ? `: ${detail}` : ""}`);
-    this.name = "Stop";
-    this.reason = reason;
-    this.detail = detail;
-    if (extra && typeof extra === "object") Object.assign(this, extra);
-  }
-}
+import { Stop } from "../stop.mjs";
+export { Stop };
 
 const SAME_SITE = { no_restriction: "None", unspecified: "Lax", lax: "Lax", strict: "Strict", none: "None", "": "Lax" };
 
