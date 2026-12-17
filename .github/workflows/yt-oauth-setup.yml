@@ -9,12 +9,12 @@ on:
         type: choice
         options: [probe, device, exchange]
       redirect_uri:
-        description: "OAuth redirect URI (exchange mode)"
+        description: "OAuth redirect URI (probe/exchange)"
         required: false
         default: "http://localhost:8765/"
         type: string
       code:
-        description: "Authorization code or full redirect URL (exchange mode)"
+        description: "Authorization code or redirect URL (exchange)"
         required: false
         default: ""
         type: string
@@ -34,20 +34,20 @@ on:
         default: ""
         type: string
       wait_seconds:
-        description: "Device flow polling limit in seconds (device mode)"
+        description: "Device flow polling limit in seconds"
         required: false
         default: "1500"
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   setup:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - name: Probe, device flow or exchange (no token values printed)
+      - name: OAuth helper (no token values printed)
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -58,11 +58,67 @@ jobs:
           REPO_PUBLIC_KEY: ${{ inputs.public_key }}
           REPO_KEY_ID: ${{ inputs.key_id }}
           WAIT_SECONDS: ${{ inputs.wait_seconds }}
+          REPO: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
         run: |
           npm install --no-save --package-lock=false --no-audit --no-fund libsodium-wrappers >/dev/null 2>&1
           node <<'NODE'
           const sodium = require("libsodium-wrappers");
           const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+          const PENDING = "loop/youtube-oauth-pending.json";
+          const apiUrl = () => `https://api.github.com/repos/${process.env.REPO}/contents/${PENDING}`;
+          const ghHeaders = () => ({
+            authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+            accept: "application/vnd.github+json",
+            "content-type": "application/json",
+            "user-agent": "yt-oauth-helper",
+          });
+          async function pendingSha() {
+            try {
+              const res = await fetch(apiUrl() + "?ref=main", { headers: ghHeaders() });
+              if (!res.ok) return null;
+              const j = await res.json().catch(() => ({}));
+              return j.sha || null;
+            } catch { return null; }
+          }
+          async function writePending(obj) {
+            for (let i = 0; i < 8; i += 1) {
+              const sha = await pendingSha();
+              const body = {
+                message: "ops: youtube oauth device code (temporary)",
+                content: Buffer.from(JSON.stringify(obj, null, 2) + "\n").toString("base64"),
+                branch: "main",
+              };
+              if (sha) body.sha = sha;
+              const res = await fetch(apiUrl(), { method: "PUT", headers: ghHeaders(), body: JSON.stringify(body) });
+              if (res.ok) return true;
+              await sleep(1500);
+            }
+            return false;
+          }
+          async function removePending() {
+            for (let i = 0; i < 8; i += 1) {
+              const sha = await pendingSha();
+              if (!sha) return true;
+              const res = await fetch(apiUrl(), {
+                method: "DELETE",
+                headers: ghHeaders(),
+                body: JSON.stringify({ message: "ops: remove youtube oauth device code (temporary)", sha, branch: "main" }),
+              });
+              if (res.ok || res.status === 404) return true;
+              await sleep(1500);
+            }
+            return false;
+          }
+          async function sealRefresh(refresh) {
+            const pub = (process.env.REPO_PUBLIC_KEY || "").trim();
+            const keyId = (process.env.REPO_KEY_ID || "").trim();
+            if (!pub || !keyId) throw new Error("NO_REPO_PUBLIC_KEY_INPUT");
+            await sodium.ready;
+            const sealed = sodium.crypto_box_seal(new Uint8Array(Buffer.from(String(refresh), "utf8")), sodium.from_base64(pub));
+            return { key_id: keyId, encrypted_value: sodium.to_base64(sealed, sodium.base64_variants.ORIGINAL) };
+          }
 
           async function main() {
             await sodium.ready;
@@ -72,10 +128,9 @@ jobs:
             const redirectUri = process.env.REDIRECT_URI || "http://localhost:8765/";
             const scopes = (process.env.SCOPES || "").split(/\s+/).filter(Boolean);
             if (!clientId || !clientSecret) {
-              console.log(JSON.stringify({ ok: false, error: "MISSING_CLIENT_SECRETS", hasClientId: Boolean(clientId), hasClientSecret: Boolean(clientSecret) }));
+              console.log(JSON.stringify({ ok: false, error: "MISSING_CLIENT_SECRETS" }));
               return;
             }
-
             if (mode === "probe") {
               const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
               url.searchParams.set("client_id", clientId);
@@ -85,19 +140,11 @@ jobs:
               url.searchParams.set("access_type", "offline");
               url.searchParams.set("prompt", "consent");
               url.searchParams.set("include_granted_scopes", "true");
-              let result = { status: null, locationHost: null, mismatch: null };
-              try {
-                const res = await fetch(url, { redirect: "manual", headers: { "user-agent": "Mozilla/5.0" } });
-                const loc = res.headers.get("location") || "";
-                const text = await res.text().catch(() => "");
-                result = { status: res.status, locationHost: loc ? new URL(loc).host : null, mismatch: /redirect_uri_mismatch/i.test(text) };
-              } catch (err) {
-                result = { status: null, error: String(err && err.message || err) };
-              }
-              console.log(JSON.stringify({ ok: true, mode, scopes, redirectUri, result }, null, 2));
+              const res = await fetch(url, { redirect: "manual", headers: { "user-agent": "Mozilla/5.0" } });
+              const loc = res.headers.get("location") || "";
+              console.log(JSON.stringify({ ok: true, mode, scopes, redirectUri, status: res.status, locationHost: loc ? new URL(loc).host : null }, null, 2));
               return;
             }
-
             if (mode === "device") {
               const startRes = await fetch("https://oauth2.googleapis.com/device/code", {
                 method: "POST",
@@ -106,10 +153,21 @@ jobs:
               });
               const start = await startRes.json().catch(() => ({}));
               if (!startRes.ok || !start.device_code || !start.user_code) {
-                console.log(JSON.stringify({ ok: false, error: start.error || "DEVICE_CODE_FAILED", errorDescription: start.error_description || null, status: startRes.status }));
+                console.log("DEVICE_DONE_JSON=" + JSON.stringify({ ok: false, error: start.error || "DEVICE_CODE_FAILED", errorDescription: start.error_description || null }));
                 return;
               }
-              console.log("DEVICE_READY_JSON=" + JSON.stringify({ user_code: start.user_code, verification_url: start.verification_url || start.verification_uri || "https://www.google.com/device", expires_in: Number(start.expires_in) || null, interval: Number(start.interval) || 5 }));
+              const publicInfo = {
+                at: new Date().toISOString(),
+                status: "waiting_for_user",
+                user_code: start.user_code,
+                verification_url: start.verification_url || start.verification_uri || "https://www.google.com/device",
+                expires_in: Number(start.expires_in) || null,
+                run_id: process.env.RUN_ID || null,
+                scopes,
+              };
+              console.log("DEVICE_READY_JSON=" + JSON.stringify({ user_code: publicInfo.user_code, verification_url: publicInfo.verification_url, expires_in: publicInfo.expires_in }));
+              const wrote = await writePending(publicInfo);
+              console.log("DEVICE_PENDING_WRITTEN=" + wrote);
               const deadline = Date.now() + (Number(process.env.WAIT_SECONDS) || 1500) * 1000;
               let interval = Number(start.interval) || 5;
               let attempt = 0;
@@ -117,7 +175,7 @@ jobs:
               while (Date.now() < deadline) {
                 await sleep(interval * 1000);
                 attempt += 1;
-                let res = null;
+                let res;
                 let j = {};
                 try {
                   res = await fetch("https://oauth2.googleapis.com/token", {
@@ -142,17 +200,13 @@ jobs:
                   const granted = String(j.scope || "").split(/\s+/).filter(Boolean);
                   const missing = scopes.filter((s) => !granted.includes(s) && !granted.includes("https://www.googleapis.com/auth/youtube.force-ssl"));
                   if (missing.length) {
+                    await removePending();
                     console.log("DEVICE_DONE_JSON=" + JSON.stringify({ ok: false, error: "SCOPE_MISSING", scope: granted, missing }));
                     return;
                   }
-                  const pub = (process.env.REPO_PUBLIC_KEY || "").trim();
-                  const keyId = (process.env.REPO_KEY_ID || "").trim();
-                  if (!pub || !keyId) {
-                    console.log("DEVICE_DONE_JSON=" + JSON.stringify({ ok: false, error: "NO_REPO_PUBLIC_KEY_INPUT", scope: granted }));
-                    return;
-                  }
-                  const sealed = sodium.crypto_box_seal(new Uint8Array(Buffer.from(String(j.refresh_token), "utf8")), sodium.from_base64(pub));
-                  console.log("DEVICE_DONE_JSON=" + JSON.stringify({ ok: true, scope: granted, key_id: keyId, encrypted_value: sodium.to_base64(sealed, sodium.base64_variants.ORIGINAL) }));
+                  const sealed = await sealRefresh(j.refresh_token);
+                  const removed = await removePending();
+                  console.log("DEVICE_DONE_JSON=" + JSON.stringify({ ok: true, scope: granted, pending_removed: removed, ...sealed }));
                   return;
                 }
                 const err = j.error || "";
@@ -168,14 +222,15 @@ jobs:
                   continue;
                 }
                 if (err) {
+                  await removePending();
                   console.log("DEVICE_DONE_JSON=" + JSON.stringify({ ok: false, error: err, errorDescription: j.error_description || null, attempt }));
                   return;
                 }
               }
+              await removePending();
               console.log("DEVICE_DONE_JSON=" + JSON.stringify({ ok: false, error: "WAIT_TIMEOUT", attempt }));
               return;
             }
-
             if (mode === "exchange") {
               let raw = (process.env.CODE_INPUT || "").trim();
               let code = raw;
@@ -214,14 +269,8 @@ jobs:
                 console.log(JSON.stringify({ ok: false, error: "SCOPE_MISSING", scope: granted, missing }));
                 return;
               }
-              const pub = (process.env.REPO_PUBLIC_KEY || "").trim();
-              const keyId = (process.env.REPO_KEY_ID || "").trim();
-              if (!pub || !keyId) {
-                console.log(JSON.stringify({ ok: false, error: "NO_REPO_PUBLIC_KEY_INPUT", scope: granted }));
-                return;
-              }
-              const sealed = sodium.crypto_box_seal(new Uint8Array(Buffer.from(String(j.refresh_token), "utf8")), sodium.from_base64(pub));
-              console.log(JSON.stringify({ ok: true, mode, scope: granted, key_id: keyId, encrypted_value: sodium.to_base64(sealed, sodium.base64_variants.ORIGINAL) }, null, 2));
+              const sealed = await sealRefresh(j.refresh_token);
+              console.log(JSON.stringify({ ok: true, mode, scope: granted, ...sealed }, null, 2));
               return;
             }
             console.log(JSON.stringify({ ok: false, error: "UNKNOWN_MODE" }));
