@@ -64,6 +64,12 @@ Fixed values for every listing: **name** `AgentReady MCP` (directory listings) o
   `sitemap-index.xml` lists `sitemap.xml`, `sitemap-de.xml`, `tools/sitemap.xml`, `hire/sitemap.xml`
   and `blog/sitemap.xml`; `robots.txt` allows every AI crawler, names the sitemaps and blocks
   `/reports/`. `/tools/llms.txt` and `/ai.txt` answer 200.
+- [x] IndexNow: dispatched the `indexnow` workflow on `main` (run
+  [49939047310](https://github.com/codered-dot/income-engine/actions/runs/49939047310), event
+  `workflow_dispatch`, head `4e99c8e6`). It finished `success` at 00:15:49 UTC. The report in
+  `traffic/indexnow/latest.json` and `traffic/indexnow/2026-12-17.json` records 449 sitemap
+  URLs, 449 accepted with HTTP 200 and 0 failed (generated 00:12:30 UTC, committed as
+  `175e2c72c2192964fd7d3a496f7e3589f231acb1`).
 
 ### 2.3 Directory listings sent without an account
 
@@ -93,7 +99,7 @@ Fixed values for every listing: **name** `AgentReady MCP` (directory listings) o
 
 ### 2.6 Commit and deploy proof
 
-Filled in after the push; see the last section of this file.
+Filled in; see section 6.
 
 ## 3. Free directories and channels: full audit
 
@@ -107,7 +113,7 @@ Status values: **LIVE** (our listing is public), **PENDING** (submitted, in revi
 | --- | --- | --- | --- | --- | --- |
 | MCP Collection | https://mcpcollection.com/submit | Yes | No | Name, tagline, description, endpoint, category, contact email | **LIVE** — https://mcpcollection.com/server/agentready-mcp |
 | mcpservers.org | https://mcpservers.org/submit | Yes (free plan) | No | Name, category, description, site URL, remote URL, auth = none, email | **LIVE** — /servers/agentready-codered-engine-workers-dev (bot check blocks curl) |
-| MCPALL | https://mcpall.com/submit | Yes (Community Listing $0; optional Featured promo also $0) | No | Repo URL, website, category, description (max 500), email, time on page | **PENDING** — submit returned 409 "already listed or awaiting review" |
+| MCPALL | https://mcpall.com/submit | Yes (Community Listing $0; optional Featured promo also $0) | No | Repo URL, website, category, description (max 500), email, time on page | **PENDING** — submit returned 409 "already listed or awaiting review"; not in the site's 1221-URL sitemap at 00:13 UTC |
 | Agents Index | https://agentsindex.org/submit/ | Yes (free plan) | No | Name, website, MCP URL, repo, description (max 500), category, email | **PENDING** — id `smxqso7oq1c6i15` |
 | mcp.site | https://mcp.site/submit | Yes | No, but Cloudflare Turnstile | Name, category, GitHub URL, hosted URL, description (max 200), email; repo needs README, licence, working HTTPS endpoint and stated auth | **OWNER** — captcha blocks a script; submit Copy A in a browser |
 | The Clean Site / Brandlisted | https://thecleansite.com/submit/ (redirects to https://brandlisted.com/submit/) | Yes | Yes — sign in or create account | Sign in, then product facts and source links | **OWNER** — account |
@@ -155,7 +161,7 @@ Open awesome-list pull requests opened on 12–13 December (all still open on 16
 
 - https://github.com/tentenco/awesome-geo/pull/38
 - https://github.com/RankSpotAI/awesome-geo-tools/pull/56
-- https://github.com/Altyzo/awesome-geo-tools/pull/31
+- https://github.com/Altyzo/awesome-aeo-geo/pull/31
 - https://github.com/arenza-ai/awesome-geo/pull/5
 - https://github.com/BrethofAI/awesome-llms-txt/pull/56
 - https://github.com/NwabKhan/awesome-web-tools/pull/260
@@ -259,11 +265,28 @@ Add this line in the right category (replace the Glama URL with our listing URL)
 19. **Claude Connectors Directory:** skip unless you already pay for a Claude plan; it needs a paid plan (no spend otherwise).
 20. **OpenAI plugins directory:** apply at https://platform.openai.com/plugins only if you can complete business verification, OAuth and the test video (no fee stated).
 21. **PulseMCP:** do nothing; it paused submissions and reads the official registry when it reopens.
-22. **IndexNow:** after the Pages deploy, run the `indexnow` workflow from the Actions tab once so Bing, Yandex, Seznam and Naver get the new URLs (free; GitHub login).
-23. **Product Hunt / Show HN / AlternativeTo (optional):** launch AgentReady with Copy B from your own accounts; follow each site's rules and never ask for votes.
-24. **npm:** no action now; when a new CLI version is ready, run `npm publish` in `agentready/core` and then `agentready/cli` (account `codered-engine`).
+22. **Product Hunt / Show HN / AlternativeTo (optional):** launch AgentReady with Copy B from your own accounts; follow each site's rules and never ask for votes.
+23. **npm:** no action now; when a new CLI version is ready, run `npm publish` in `agentready/core` and then `agentready/cli` (account `codered-engine`).
 
 ## 6. Commit and deploy proof
 
-This section is updated after the push to `main` with the commit SHA, the Pages workflow run and
-the live check results.
+Proven on 17 December 2026 (UTC).
+
+- `main` commits:
+  - `630107d64f90b6a2a727771aa2daa583510e49ff`: `README.md`, `migrate/build.mjs`, `migrate/lib/agent-files.mjs`, `migrate/lib/agentready-mcp-card.json`
+  - `4e99c8e6a29f8f17e1fe77d4a4eec3e47a3a0771`: `apify/DISTRIBUTION.md`, `apify/distribution/audit-2026-12-17.json`, `apify/distribution/agentready-mcp/server.json`
+  - the commit that last changed this file: this proof section, the IndexNow result and the corrected link for the Altyzo pull request
+- GitHub Actions `pages` push run [49938631900](https://github.com/codered-dot/income-engine/actions/runs/49938631900) on head `630107d6` completed `success` (created 00:09:50 UTC, updated 00:10:57 UTC).
+- Live checks after the deploy (user agent `codered-dist-check/1.0`):
+  - `GET /llms-full.txt`: 200, 49242 bytes, `text/plain; charset=utf-8`; holds the 4 MCP tool names and all 18 public Actors with prices.
+  - `GET /.well-known/mcp/server-card.json`: 200, 3033 bytes, `application/json; charset=utf-8`; name `agentready`, 4 tools, endpoint `https://agentready-mcp.codered-engine.workers.dev/mcp`, auth `none`, pricing `free`.
+  - `GET /llms.txt`: 200, 43366 bytes, `text/plain; charset=utf-8`; 18 Actor lines, 11 direct Store Actor links (3 old + 8 new), the Store line, one `## Machine files` block and one `AgentReady Audit API` line.
+  - `GET /sitemap-index.xml` 200; `/sitemap.xml` 200; `/robots.txt` 200; `/ai.txt` 200; `/tools/llms.txt` 200.
+- GitHub API readback:
+  - `GET https://api.github.com/repos/codered-dot/income-engine`: description `Free tools that check whether AI agents can read a website: llms.txt, AI crawler rules, JSON-LD, sitemaps, MCP and Markdown. AgentReady MCP, CLI and 18 Apify Actors.`; homepage `https://codered-dot.github.io/income-engine/`; topics `ai-agents`, `ai-readiness`, `apify`, `apify-actors`, `llms-txt`, `mcp`, `seo`, `web-audit`.
+  - `GET /contents/README.md?ref=main`: blob `0e6f8d5a`, size 7348, contains the section "Tools for agents and developers".
+  - `GET /contents/migrate/build.mjs?ref=main`: blob `8f68a713`, size 4908.
+  - `GET /contents/migrate/lib/agent-files.mjs?ref=main`: blob `dfde16ac`, size 11230.
+  - `GET /contents/migrate/lib/agentready-mcp-card.json?ref=main`: blob `d45672f3`, size 2731.
+  - `GET /contents/apify/distribution/agentready-mcp/server.json?ref=main`: blob `d6b87fb6`, size 2115.
+- IndexNow: run [49939047310](https://github.com/codered-dot/income-engine/actions/runs/49939047310) (`workflow_dispatch` on `main`, head `4e99c8e6`) completed `success` at 00:15:49 UTC. Commit `175e2c72c2192964fd7d3a496f7e3589f231acb1` adds `traffic/indexnow/latest.json` and `traffic/indexnow/2026-12-17.json`: 449 URLs submitted, 449 accepted (HTTP 200), 0 failed, generated at 00:12:30 UTC.

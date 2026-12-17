@@ -2,7 +2,7 @@
   "schema": "codered.distribution-audit.v1",
   "checked": {
     "start": "2026-12-16T23:40:00Z",
-    "end": "2026-12-17T00:10:00Z",
+    "end": "2026-12-17T00:16:00Z",
     "by": "RAIL-A"
   },
   "rules": {
@@ -92,7 +92,7 @@
       "submit_url": "https://mcpall.com/submit",
       "copy": "A",
       "response": "first POST HTTP 400 form timing message; second POST HTTP 409 {\"error\":\"This repository is already listed or awaiting review.\"}",
-      "proof": "mcpall-submit.js and mcpall-fresh.html saved in local work dir; category developer-tools",
+      "proof": "category developer-tools; not present in the 1221-URL sitemap at https://mcpall.com/sitemap.xml on 2026-12-17T00:13Z, so it is awaiting review or already queued",
       "status": "pending_or_already_listed"
     }
   ],
@@ -116,9 +116,30 @@
       "public/llms-full.txt",
       "public/llms.txt (8 missing Actors, Store link and Machine files block injected by the build)"
     ],
-    "commit": null,
-    "deploy_run": null,
-    "live_checks": null
+    "commit": "630107d64f90b6a2a727771aa2daa583510e49ff",
+    "kit_commit": "4e99c8e6a29f8f17e1fe77d4a4eec3e47a3a0771",
+    "deploy_run": {
+      "id": 49938631900,
+      "workflow": "pages",
+      "event": "push",
+      "head_sha": "630107d64f90b6a2a727771aa2daa583510e49ff",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-17T00:09:50Z",
+      "updated_at": "2026-12-17T00:10:57Z",
+      "url": "https://github.com/codered-dot/income-engine/actions/runs/49938631900"
+    },
+    "live_checks": {
+      "checked_at": "2026-12-17T00:11:30Z",
+      "user_agent": "codered-dist-check/1.0 (+https://codered-dot.github.io/income-engine/)",
+      "llms_txt": {"status": 200, "bytes": 43366, "content_type": "text/plain; charset=utf-8", "actor_lines": 18, "direct_actor_links": 11, "store_link": true, "machine_files_block": true},
+      "llms_full_txt": {"status": 200, "bytes": 49242, "content_type": "text/plain; charset=utf-8", "priced_actor_lines": 18},
+      "server_card": {"status": 200, "bytes": 3033, "content_type": "application/json; charset=utf-8", "name": "agentready", "tools": 4, "endpoint": "https://agentready-mcp.codered-engine.workers.dev/mcp", "auth": "none", "pricing": "free"},
+      "other": {"sitemap-index.xml": 200, "sitemap.xml": 200, "robots.txt": 200, "ai.txt": 200, "tools/llms.txt": 200},
+      "repo": {"description": true, "homepage": true, "topics": ["ai-agents", "ai-readiness", "apify", "apify-actors", "llms-txt", "mcp", "seo", "web-audit"]},
+      "blobs": {"README.md": "0e6f8d5aa3ff106f8a2a41a4b78f49dc3f425d99", "migrate/build.mjs": "8f68a713dc202d437d641f7bbc5eb54d99c14ce0", "migrate/lib/agent-files.mjs": "dfde16ac2b0f601b463f1d514617ad68e29ef067", "migrate/lib/agentready-mcp-card.json": "d45672f372d2d6fc5728fc9ad37a02700deac9e6", "apify/distribution/agentready-mcp/server.json": "d6b87fb692a3edc759c21b5defbeac76e137c095"}
+    },
+    "indexnow": {"run_id": 49939047310, "event": "workflow_dispatch", "ref": "main", "head_sha": "4e99c8e6a29f8f17e1fe77d4a4eec3e47a3a0771", "dispatched_at": "2026-12-17T00:12:22Z", "status": "completed", "conclusion": "success", "updated_at": "2026-12-17T00:15:49Z", "report_commit": "175e2c72c2192964fd7d3a496f7e3589f231acb1", "report_generated_at": "2026-12-17T00:12:30.636Z", "urls": 449, "accepted": 449, "failed": 0, "by_status": {"200": 449}, "report_paths": ["traffic/indexnow/latest.json", "traffic/indexnow/2026-12-17.json"], "url": "https://github.com/codered-dot/income-engine/actions/runs/49939047310"}
   },
   "owner_steps": [
     {"id": "mcp-registry", "channel": "Official MCP Registry", "action": "cd apify/distribution/agentready-mcp && mcp-publisher login github && mcp-publisher publish server.json"},
@@ -142,7 +163,6 @@
     {"id": "claude-directory", "channel": "Claude Connectors Directory", "action": "skip unless a paid Claude plan exists"},
     {"id": "openai-directory", "channel": "OpenAI plugins directory", "action": "apply only with business verification, OAuth and test video"},
     {"id": "pulsemcp", "channel": "PulseMCP", "action": "wait for submissions to reopen"},
-    {"id": "indexnow", "channel": "IndexNow workflow", "action": "run the indexnow workflow from the Actions tab after deploy"},
     {"id": "launch-posts", "channel": "Product Hunt / Show HN / AlternativeTo", "action": "optional launch from owner accounts"},
     {"id": "npm-next", "channel": "npm", "action": "publish next version when ready"}
   ],
