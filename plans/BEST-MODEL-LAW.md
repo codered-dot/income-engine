@@ -16,3 +16,7 @@ The best chatbot model knows nothing about our project. Every prompt to it must 
 ## Rule 6 — OUTPUT LENGTH 1,000,000 AND CONTINUE THE SAME CHAT (Master, 2026-12-17)
 
 All code must be written by the best model of the best chatbot (currently Google AI Studio, Gemini 4 Hydrogen) and given to Buffy and the sub-agents to execute, forever. Before every prompt in AI Studio, set Output length (Maximum output tokens) to 1000000, so even the longest and hardest code or configuration fits in one answer. Never open a new chat while the topic is the same: continue the existing chat on that topic (the video sub-agent work has its own ongoing chat).
+
+## Rule 7 — HOURS OUT: BEST UNLIMITED MODEL, EXECUTORS ONLY (Master, 2026-12-17)
+
+When Freebuff daily hours run out, every chat switches to the best unlimited Freebuff preset ("powerful"). Freebuff models must do no planning, designing or coding of their own; they only carry out, copy-paste, the code and instructions given by the best model of the best chatbot (currently Google AI Studio, Gemini 4 Hydrogen, Output length 1000000, same ongoing chat for the same topic). At 00:00 Berlin they go back to the best model at MAX.
