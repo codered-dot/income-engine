@@ -1,0 +1,29 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:02.907
+Running the real CLI. Four signed demo cases. No mocks.
+
+2
+00:00:02.907 --> 00:00:03.308
+Real keys, signed mandate, sealed bundles. CLI exit code 0.
+
+3
+00:00:03.308 --> 00:00:07.908
+within_mandate · PRINCIPAL_BEARS · principal 7400 · merchant 0 · no findings
+
+4
+00:00:07.908 --> 00:00:12.508
+approved_purchase · PRINCIPAL_BEARS · principal 9400 · merchant 0 · no findings
+
+5
+00:00:12.508 --> 00:00:17.108
+split_at_total_cap · SPLIT · principal 3200 · merchant 2800 · AMOUNT_EXCEEDS_TOTAL
+
+6
+00:00:17.108 --> 00:00:21.709
+merchant_not_allowed · MERCHANT_BEARS · principal 0 · merchant 2500 · MERCHANT_NOT_ALLOWED
+
+7
+00:00:21.709 --> 00:00:23.209
+Four deterministic allocations from the real CLI. No model in the decision path.

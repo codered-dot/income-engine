@@ -20,6 +20,9 @@ const POSTS_READY = [
   "2026-12-17-same-three-passes-92-vs-56",
 ];
 
+const MANDATESCOPE_SLUG = "2026-12-17-mandatescope-agent-purchase-evidence";
+const POSTS_RELEASE = [...POSTS_READY, MANDATESCOPE_SLUG];
+
 function readRecord(slug) {
   return JSON.parse(readFileSync(join(POSTS, slug, "record.json"), "utf8"));
 }
@@ -395,9 +398,80 @@ describe("traffic post records", () => {
     }
   });
 
-  test("RELEASE slugs parse, do not repeat and include all seven posts", () => {
+  test("RELEASE slugs parse, do not repeat and include every ready post", () => {
     assert.deepEqual(slugsFromRelease("# comment\nfoo\nfoo\n\nbar\n"), ["foo", "bar"]);
     const release = readFileSync(join(POSTS, "RELEASE"), "utf8");
-    assert.deepEqual(slugsFromRelease(release), POSTS_READY);
+    assert.deepEqual(slugsFromRelease(release), POSTS_RELEASE);
+  });
+});
+
+describe("MandateScope launch post", () => {
+  const slug = MANDATESCOPE_SLUG;
+  const record = readRecord(slug);
+  const article = readFileSync(join(POSTS, slug, "article.md"), "utf8");
+
+  test("record is complete, hashed and points at the live page as canonical", () => {
+    assert.equal(record.slug, slug);
+    assert.equal(record.venue, "dev.to");
+    assert.equal(record.account, "codered-engine");
+    assert.equal(record.canonicalUrl, "https://codered-dot.github.io/income-engine/mandatescope/");
+    assert.ok(["ready", "published"].includes(record.status));
+    assert.ok(record.tags.length <= 4 && record.tags.includes("abotwrotethis"));
+    assert.equal(record.textSha256, sha256(article));
+    assert.equal(record.articleFile, `traffic/posts/${slug}/article.md`);
+    assert.ok(record.ruleChecked && record.ruleChecked.source.startsWith("https://dev.to/terms"));
+    for (const source of record.dataSources) assert.ok(existsSync(join(ROOT, source)), `data source exists: ${source}`);
+    if (record.status === "published") assert.match(record.liveUrl, /^https:\/\/dev\.to\//);
+    else assert.equal(record.liveUrl, null);
+  });
+
+  test("article stands alone: disclosure, Rule 5, quickstart, method, limits and table", () => {
+    assert.match(article, /^# /m);
+    assert.match(article, /AI assistant/i);
+    assert.match(article, /## Method and sources/);
+    assert.match(article, /## Limits/);
+    assert.ok(/\|.*\|/.test(article), "has a Markdown table");
+    assert.ok(article.includes("MS-RULE-5 Human approval threshold"));
+    assert.ok(article.includes("Without a valid approval bound to the mandate and the purchase, the merchant bears the amount"));
+    assert.ok(article.includes("node mandatescope/src/cli.js demo"));
+    assert.ok(article.includes("--branch v1.0.0"));
+    assert.ok(!article.includes("npx -y mandatescope"), "npm is not published; no unavailable npx command");
+    assert.match(article, /not legal advice/i);
+  });
+
+  test("article links only to the free MandateScope release, spec, source and page", () => {
+    const urls = [...article.matchAll(/https?:\/\/[^\s)>\]"]+/g)].map((m) => m[0].replace(/[.,;:]+$/, ""));
+    const links = [...article.matchAll(/\]\((https?:\/\/[^)]+)\)/g)].map((m) => m[1]);
+    const allowed = new Set([
+      "https://codered-dot.github.io/income-engine/mandatescope/",
+      "https://github.com/codered-dot/income-engine.git",
+      "https://github.com/codered-dot/income-engine/releases/tag/v1.0.0",
+      "https://github.com/codered-dot/income-engine/blob/main/mandatescope/spec/mandate-scope-1.md",
+      "https://github.com/codered-dot/income-engine/tree/main/mandatescope",
+    ]);
+    for (const url of new Set([...urls, ...links])) assert.ok(allowed.has(url), `unexpected URL in article: ${url}`);
+    assert.ok(article.includes("https://github.com/codered-dot/income-engine/releases/tag/v1.0.0"));
+    assert.ok(article.includes("https://codered-dot.github.io/income-engine/mandatescope/"));
+    assert.ok(!/\$149|€149|buy\.stripe\.com|hire\.codered-engine\.workers\.dev/i.test(article), "no paid offer or checkout link");
+  });
+
+  test("vector table and Rule 5 example match the stored conformance vectors", () => {
+    const vectors = JSON.parse(readFileSync(join(ROOT, "mandatescope/conformance/vectors.json"), "utf8")).vectors;
+    assert.equal(vectors.length, 9);
+    for (const vector of vectors) {
+      assert.ok(article.includes(`\`${vector.id}\``), `article names vector ${vector.id}`);
+      assert.ok(article.includes(`\`${vector.expected.decision}\``), `${vector.id} decision`);
+      assert.ok(article.includes(`\`${vector.expected.outcome}\``), `${vector.id} outcome`);
+    }
+    const missing = vectors.find((v) => v.id === "approval_required_missing");
+    assert.equal(missing.expected.decision, "HUMAN_APPROVAL_REQUIRED");
+    assert.equal(missing.expected.outcome, "MERCHANT_BEARS");
+    assert.equal(missing.expected.principal_amount, 0);
+    assert.equal(missing.expected.merchant_amount, 9400);
+    const valid = vectors.find((v) => v.id === "approval_valid");
+    assert.equal(valid.expected.principal_amount, 9400);
+    assert.equal(valid.expected.merchant_amount, 0);
+    assert.ok(article.includes("principal 0, merchant 9400"));
+    assert.ok(article.includes("principal 9400, merchant 0"));
   });
 });

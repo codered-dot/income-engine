@@ -16,6 +16,14 @@ Every sub-agent must check the skills it needs from GitHub and elsewhere and rev
 - Reply checking used only the rail's own code in this repo: `freelance/agent/reply-check.mjs`, `freelance/agent/lib/imap.mjs` and the public dev.to API. Gmail was read through the connected Gmail integration and recorded in `freelance/sent/gmail-reply-attestation.json`.
 - All repeatable checks and helpers stay self-built in the repo. No downloaded skill is imported.
 
+### How this round follows the law (Round 16, 2026-12-17)
+
+- No ready-made skill, scraper, library or tool was downloaded. No sub-agents were spawned.
+- MandateScope discovery used only self-built repo tools: `scripts/publish-devto.mjs` (dev.to API, exact-text SHA-256 check, canonical URL), `scripts/indexnow-submit.mjs` (one real POST per sitemap URL), `migrate/build.mjs` for the `/mandatescope/` page, and the repo's own `mandatescope` tests and CLI.
+- The dev.to publisher was extended in-repo to send an optional `canonical_url`; no library was added.
+- The launch README, launch copy, page and waiting list were written from the repo's own spec (`mandatescope/spec/mandate-scope-1.md`), conformance vectors, CLI demo output and tests.
+- x402 stayed closed: no payment, no wallet, no spend.
+
 ## Round 5 facts (2026-12-17T15:06:10Z)
 
 - `freelance-inbox` run 50063290644 (head `97fd642510b208b16f2ebc0ee1bd7c63830ad98a`) failed at step 6 on the stale stage8 assertion; steps 7-9 (ingest, D05 reply watch, reply check) were skipped.

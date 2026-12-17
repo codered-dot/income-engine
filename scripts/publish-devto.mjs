@@ -141,6 +141,12 @@ export async function publishReady({
       failed.push({ slug, reason });
       continue;
     }
+    if (record.canonicalUrl && !/^https:\/\//.test(record.canonicalUrl)) {
+      const reason = "canonicalUrl must be an https URL";
+      await recordFailure(root, slug, record, { reason });
+      failed.push({ slug, reason });
+      continue;
+    }
     if (!token) {
       const reason =
         "not published: the GitHub Actions secret DEVTO_API_KEY is not set, so no request was sent to dev.to";
@@ -167,6 +173,7 @@ export async function publishReady({
             published: true,
             description: record.description || "",
             tags: record.tags,
+            ...(record.canonicalUrl ? { canonical_url: record.canonicalUrl } : {}),
           },
         }),
       });

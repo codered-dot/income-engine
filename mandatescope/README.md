@@ -26,9 +26,15 @@ What is still absent from adopted standards, network rules and public tools is t
 
 ## Quick start
 
+Live page: https://codered-dot.github.io/income-engine/mandatescope/ · Release: https://github.com/codered-dot/income-engine/releases/tag/v1.0.0
+
 ```bash
 # In this folder (no install, zero dependencies)
 node src/cli.js demo
+
+# Or straight from the v1.0.0 release tag
+git clone --depth 1 --branch v1.0.0 https://github.com/codered-dot/income-engine.git mandatescope-v1
+node mandatescope-v1/mandatescope/src/cli.js demo
 
 # After npm publish
 npx -y mandatescope demo
@@ -107,7 +113,7 @@ Five tools: `verify_mandate`, `evaluate_purchase`, `seal_evidence`, `review_disp
 
 Read the full normative text in [spec/mandate-scope-1.md](spec/mandate-scope-1.md) and `GET /v1/policy`. This is an evidence-allocation policy for private dispute resolution. **It is not legal advice, not a card-network rule and not a binding arbitration decision.**
 
-The static page is wired into the income-engine GitHub Pages build at `/mandatescope/` (https://codered-dot.github.io/income-engine/mandatescope/ once deployed). It is not deployed by the build itself.
+The static page is live at https://codered-dot.github.io/income-engine/mandatescope/ and wired into the income-engine GitHub Pages build at `/mandatescope/`.
 
 ## HTTP API and the pay door
 
