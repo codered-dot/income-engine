@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T11:16:03.696Z",
+  "updatedAt": "2026-12-17T13:36:09.782Z",
   "rows": {
     "clip-2026-12-15-valorant|dailymotion|short": {
       "attempts": 1,
@@ -8,6 +8,22 @@
       "lastReason": "SESSION_EXPIRED",
       "nextAction": "retry once on the next run",
       "updatedAt": "2026-12-16T08:59:08.539Z"
+    },
+    "clip-2026-12-15-league-of-legends|youtube|short|thumbnail": {
+      "attempts": 0,
+      "status": "unavailable",
+      "lastReason": "THUMBNAIL_PERMISSION_DENIED",
+      "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
+      "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
+      "updatedAt": "2026-12-17T13:36:09.782Z"
+    },
+    "clip-2026-12-15-league-of-legends|youtube|long|thumbnail": {
+      "attempts": 0,
+      "status": "unavailable",
+      "lastReason": "THUMBNAIL_PERMISSION_DENIED",
+      "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
+      "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
+      "updatedAt": "2026-12-17T13:36:09.782Z"
     }
   }
 }

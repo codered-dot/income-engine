@@ -1,13 +1,13 @@
 {
-  "episode": "clip-2026-12-16-grand-theft-auto-v",
-  "at": "2026-12-17T11:07:38.865Z",
+  "episode": "clip-2026-12-15-league-of-legends",
+  "at": "2026-12-17T13:36:09.768Z",
   "dryRun": false,
   "gate": {
     "ok": true,
     "problems": [],
     "notes": [
-      "clip-2026-12-16-grand-theft-auto-v-short.mp4 1080x1920 39.6 s, 36.98 MB",
-      "clip-2026-12-16-grand-theft-auto-v-long.mp4 1920x1080 574.8 s"
+      "clip-2026-12-15-league-of-legends-short.mp4 1080x1920 39.6 s, 24.55 MB",
+      "clip-2026-12-15-league-of-legends-long.mp4 1920x1080 572.0 s"
     ],
     "rules": [
       "no generated audio: no TTS, no narration, no music, no sound effects",
@@ -21,34 +21,145 @@
       "verify.json says what the renderer did"
     ]
   },
-  "warnings": [],
-  "links": [],
+  "warnings": [
+    "THUMBNAILS_GENERATED short: thumbs/auto-short-1080x1920.jpg 1080x1920 meanLuma=51.0605 yHigh=207 frameAt=37.22s variants=best_score,first_bright,mid_action; long: thumbs/auto-long-1920x1080.jpg 1920x1080 meanLuma=117.62 yHigh=166 frameAt=171.61s variants=best_score,first_bright,mid_action",
+    "YOUTUBE_THUMBNAIL_UNAVAILABLE: Request had insufficient authentication scopes.. Required scope: https://www.googleapis.com/auth/youtube.readonly. Recorded unavailable, not verified, no retry loop. The video is public; the bright first frame covers it meanwhile.",
+    "YOUTUBE_THUMBNAIL_UNAVAILABLE: Request had insufficient authentication scopes.. Required scope: https://www.googleapis.com/auth/youtube.readonly. Recorded unavailable, not verified, no retry loop. The video is public; the bright first frame covers it meanwhile."
+  ],
+  "links": [
+    {
+      "platform": "youtube",
+      "kind": "short",
+      "url": "https://www.youtube.com/watch?v=gzGmUUZgvR4",
+      "state": "public"
+    },
+    {
+      "platform": "youtube",
+      "kind": "long",
+      "url": "https://www.youtube.com/watch?v=N9X5YPVkoPc",
+      "state": "public"
+    }
+  ],
   "rows": [
     {
-      "platform": "odysee",
-      "kind": "long",
-      "ok": false,
-      "reason": "ALREADY_PUBLISHED",
-      "detail": "odysee: clip-2026-12-16-grand-theft-auto-v-long already exists on the channel as clip-2026-12-16-grand-theft-auto-v-long:7; no second upload | page about:blank | evidence loop/shots/odysee-ALREADY_PUBLISHED-1-1797505658787.json",
-      "nextAction": "retry on the next run unless the two-run cap is reached",
-      "uploaded": false,
-      "refused": true,
-      "seconds": 0,
-      "shot": "loop/shots/odysee-ALREADY_PUBLISHED-1-2026-12-17T11-07-38-724Z.png",
-      "pageDump": "loop/shots/odysee-ALREADY_PUBLISHED-1-1797505658787.json",
-      "pageUrl": "about:blank",
-      "pageText": null,
-      "fields": [],
-      "buttons": [],
-      "failureDetails": null,
-      "fileFacts": null,
-      "attachment": null,
-      "failureEvidence": null,
-      "network": {
-        "requests": [],
-        "console": []
+      "platform": "youtube",
+      "kind": "short",
+      "ok": true,
+      "url": "https://www.youtube.com/watch?v=gzGmUUZgvR4",
+      "id": "gzGmUUZgvR4",
+      "title": "League of Legends - the 30 clips everyone watched today #Shorts",
+      "state": "public",
+      "claimSource": null,
+      "claimName": null,
+      "claimQuery": null,
+      "seconds": 12,
+      "evidence": "videos.insert returned gzGmUUZgvR4; public read-back: youtube public oEmbed",
+      "attempts": 1,
+      "thumb": {
+        "state": "set",
+        "bytes": 278759,
+        "verified": false,
+        "readBack": false,
+        "readBackStatus": 403,
+        "failedCall": "videos.list",
+        "errorClass": "permission",
+        "code": "THUMBNAIL_PERMISSION_DENIED",
+        "permission": {
+          "status": 403,
+          "failedCall": "videos.list",
+          "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
+          "providerReasons": [
+            "PERMISSION_DENIED",
+            "insufficientPermissions",
+            "ACCESS_TOKEN_SCOPE_INSUFFICIENT"
+          ],
+          "message": "Request had insufficient authentication scopes.",
+          "kind": "permission",
+          "code": "THUMBNAIL_PERMISSION_DENIED",
+          "retryable": false
+        },
+        "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
+        "detail": "{\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"Request had insufficient authentication scopes.\",\n    \"errors\": [\n      {\n        \"message\": \"Insufficient Permission\",\n        \"domain\": \"global\",\n        \"reason\": \"insufficientPermissions\"\n      }\n    ],\n    \"status\": \"PERMISSION_DENIED\",\n    \"detai",
+        "unavailable": true
       },
-      "console": null
+      "readBack": true
+    },
+    {
+      "platform": "youtube",
+      "kind": "short",
+      "scope": "thumbnail",
+      "ok": false,
+      "skipped": "THUMBNAIL_UNAVAILABLE",
+      "state": "unavailable",
+      "reason": "THUMBNAIL_PERMISSION_DENIED",
+      "status": 403,
+      "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
+      "failedCall": "videos.list",
+      "errorClass": "permission",
+      "unavailable": true,
+      "fatal": false,
+      "detail": "custom thumbnail was not verified: Request had insufficient authentication scopes.; the video is uploaded and public; no retry while the permission is missing; required scope https://www.googleapis.com/auth/youtube.readonly",
+      "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile"
+    },
+    {
+      "platform": "youtube",
+      "kind": "long",
+      "ok": true,
+      "url": "https://www.youtube.com/watch?v=N9X5YPVkoPc",
+      "id": "N9X5YPVkoPc",
+      "title": "League of Legends - the 30 clips everyone watched today",
+      "state": "public",
+      "claimSource": null,
+      "claimName": null,
+      "claimQuery": null,
+      "seconds": 5,
+      "evidence": "videos.insert returned N9X5YPVkoPc; public read-back: youtube public oEmbed",
+      "attempts": 1,
+      "thumb": {
+        "state": "set",
+        "bytes": 263648,
+        "verified": false,
+        "readBack": false,
+        "readBackStatus": 403,
+        "failedCall": "videos.list",
+        "errorClass": "permission",
+        "code": "THUMBNAIL_PERMISSION_DENIED",
+        "permission": {
+          "status": 403,
+          "failedCall": "videos.list",
+          "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
+          "providerReasons": [
+            "PERMISSION_DENIED",
+            "insufficientPermissions",
+            "ACCESS_TOKEN_SCOPE_INSUFFICIENT"
+          ],
+          "message": "Request had insufficient authentication scopes.",
+          "kind": "permission",
+          "code": "THUMBNAIL_PERMISSION_DENIED",
+          "retryable": false
+        },
+        "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
+        "detail": "{\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"Request had insufficient authentication scopes.\",\n    \"errors\": [\n      {\n        \"message\": \"Insufficient Permission\",\n        \"domain\": \"global\",\n        \"reason\": \"insufficientPermissions\"\n      }\n    ],\n    \"status\": \"PERMISSION_DENIED\",\n    \"detai",
+        "unavailable": true
+      },
+      "readBack": true
+    },
+    {
+      "platform": "youtube",
+      "kind": "long",
+      "scope": "thumbnail",
+      "ok": false,
+      "skipped": "THUMBNAIL_UNAVAILABLE",
+      "state": "unavailable",
+      "reason": "THUMBNAIL_PERMISSION_DENIED",
+      "status": 403,
+      "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
+      "failedCall": "videos.list",
+      "errorClass": "permission",
+      "unavailable": true,
+      "fatal": false,
+      "detail": "custom thumbnail was not verified: Request had insufficient authentication scopes.; the video is uploaded and public; no retry while the permission is missing; required scope https://www.googleapis.com/auth/youtube.readonly",
+      "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile"
     }
   ]
 }

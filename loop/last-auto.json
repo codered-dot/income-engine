@@ -1,18 +1,8 @@
 {
-  "at": "2026-12-17T12:35:41.668Z",
-  "episode": null,
-  "source": "none",
-  "skipped": "WAITING_FOR_EPISODE_WINDOW",
-  "trendPlan": {
-    "checked_at": "2026-12-17T12:35:41.667Z",
-    "dueCount": 0,
-    "futureCount": 56,
-    "nextSlotUtc": "2026-12-17T13:10:01.232Z",
-    "nextSlotEpisode": "clip-2026-12-16-pubg-battlegrounds",
-    "assignments": [],
-    "cadenceSkipped": [],
-    "picks": []
-  },
+  "at": "2026-12-17T13:36:09.783Z",
+  "episode": "clip-2026-12-15-league-of-legends",
+  "source": "retry: youtube short: YOUTUBE_DAILY_UPLOAD_LIMIT (after clip-2026-12-15-path-of-exile-2-r2 was refused)",
+  "render": null,
   "schedule": {
     "version": 1,
     "runs_per_day": 10,
@@ -115,17 +105,212 @@
       154.88
     ]
   },
-  "nextSlotUtc": "2026-12-17T13:10:01.232Z",
-  "nextSlotEpisode": "clip-2026-12-16-pubg-battlegrounds",
+  "skip": [],
+  "tried": [
+    "clip-2026-12-16-pubg-battlegrounds",
+    "clip-2026-12-15-path-of-exile-2-r2",
+    "clip-2026-12-15-league-of-legends"
+  ],
+  "thumbnailRetries": [],
+  "thumbnailSummary": {
+    "total": 2,
+    "verified": 0,
+    "skipped": 2,
+    "failed": 0,
+    "skippedReasons": {
+      "THUMBNAIL_PERMISSION_DENIED": 2
+    },
+    "failedReasons": {},
+    "requiredScopes": [
+      "https://www.googleapis.com/auth/youtube.readonly"
+    ]
+  },
+  "broadcastExit": 0,
+  "exitCode": 0,
+  "broadcast": {
+    "episode": "clip-2026-12-15-league-of-legends",
+    "at": "2026-12-17T13:36:09.768Z",
+    "dryRun": false,
+    "links": [
+      {
+        "platform": "youtube",
+        "kind": "short",
+        "url": "https://www.youtube.com/watch?v=gzGmUUZgvR4",
+        "state": "public"
+      },
+      {
+        "platform": "youtube",
+        "kind": "long",
+        "url": "https://www.youtube.com/watch?v=N9X5YPVkoPc",
+        "state": "public"
+      }
+    ],
+    "rows": [
+      {
+        "platform": "youtube",
+        "kind": "short",
+        "ok": true,
+        "skipped": null,
+        "reason": null,
+        "url": "https://www.youtube.com/watch?v=gzGmUUZgvR4",
+        "id": "gzGmUUZgvR4",
+        "state": "public",
+        "nextAction": null,
+        "detail": null
+      },
+      {
+        "platform": "youtube",
+        "kind": "short",
+        "scope": "thumbnail",
+        "ok": false,
+        "skipped": "THUMBNAIL_UNAVAILABLE",
+        "reason": "THUMBNAIL_PERMISSION_DENIED",
+        "url": null,
+        "id": null,
+        "state": "unavailable",
+        "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
+        "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
+        "errorClass": "permission",
+        "failedCall": "videos.list",
+        "status": 403,
+        "unavailable": true,
+        "detail": "custom thumbnail was not verified: Request had insufficient authentication scopes.; the video is uploaded and public; no retry while the permission is missing; required scope https://www.googleapis.com/auth/youtube.readonly"
+      },
+      {
+        "platform": "youtube",
+        "kind": "long",
+        "ok": true,
+        "skipped": null,
+        "reason": null,
+        "url": "https://www.youtube.com/watch?v=N9X5YPVkoPc",
+        "id": "N9X5YPVkoPc",
+        "state": "public",
+        "nextAction": null,
+        "detail": null
+      },
+      {
+        "platform": "youtube",
+        "kind": "long",
+        "scope": "thumbnail",
+        "ok": false,
+        "skipped": "THUMBNAIL_UNAVAILABLE",
+        "reason": "THUMBNAIL_PERMISSION_DENIED",
+        "url": null,
+        "id": null,
+        "state": "unavailable",
+        "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
+        "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
+        "errorClass": "permission",
+        "failedCall": "videos.list",
+        "status": 403,
+        "unavailable": true,
+        "detail": "custom thumbnail was not verified: Request had insufficient authentication scopes.; the video is uploaded and public; no retry while the permission is missing; required scope https://www.googleapis.com/auth/youtube.readonly"
+      }
+    ]
+  },
+  "retry": {
+    "version": 1,
+    "updatedAt": "2026-12-17T13:36:09.782Z",
+    "rows": {
+      "clip-2026-12-15-valorant|dailymotion|short": {
+        "attempts": 1,
+        "status": "failed",
+        "lastReason": "SESSION_EXPIRED",
+        "nextAction": "retry once on the next run",
+        "updatedAt": "2026-12-16T08:59:08.539Z"
+      },
+      "clip-2026-12-15-league-of-legends|youtube|short|thumbnail": {
+        "attempts": 0,
+        "status": "unavailable",
+        "lastReason": "THUMBNAIL_PERMISSION_DENIED",
+        "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
+        "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
+        "updatedAt": "2026-12-17T13:36:09.782Z"
+      },
+      "clip-2026-12-15-league-of-legends|youtube|long|thumbnail": {
+        "attempts": 0,
+        "status": "unavailable",
+        "lastReason": "THUMBNAIL_PERMISSION_DENIED",
+        "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
+        "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
+        "updatedAt": "2026-12-17T13:36:09.782Z"
+      }
+    }
+  },
   "rows": [
     {
-      "stage": "schedule",
+      "platform": "youtube",
+      "kind": "short",
+      "ok": true,
+      "skipped": null,
+      "reason": null,
+      "url": "https://www.youtube.com/watch?v=gzGmUUZgvR4",
+      "id": "gzGmUUZgvR4",
+      "state": "public",
+      "nextAction": null,
+      "detail": null
+    },
+    {
+      "platform": "youtube",
+      "kind": "short",
+      "scope": "thumbnail",
       "ok": false,
-      "skipped": "WAITING_FOR_EPISODE_WINDOW",
-      "reason": "WAITING_FOR_EPISODE_WINDOW",
-      "detail": "next scheduled slot 2026-12-17T13:10:01.232Z for clip-2026-12-16-pubg-battlegrounds; nothing is due now",
-      "nextAction": "wait until 2026-12-17T13:10:01.232Z"
+      "skipped": "THUMBNAIL_UNAVAILABLE",
+      "reason": "THUMBNAIL_PERMISSION_DENIED",
+      "url": null,
+      "id": null,
+      "state": "unavailable",
+      "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
+      "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
+      "errorClass": "permission",
+      "failedCall": "videos.list",
+      "status": 403,
+      "unavailable": true,
+      "detail": "custom thumbnail was not verified: Request had insufficient authentication scopes.; the video is uploaded and public; no retry while the permission is missing; required scope https://www.googleapis.com/auth/youtube.readonly"
+    },
+    {
+      "platform": "youtube",
+      "kind": "long",
+      "ok": true,
+      "skipped": null,
+      "reason": null,
+      "url": "https://www.youtube.com/watch?v=N9X5YPVkoPc",
+      "id": "N9X5YPVkoPc",
+      "state": "public",
+      "nextAction": null,
+      "detail": null
+    },
+    {
+      "platform": "youtube",
+      "kind": "long",
+      "scope": "thumbnail",
+      "ok": false,
+      "skipped": "THUMBNAIL_UNAVAILABLE",
+      "reason": "THUMBNAIL_PERMISSION_DENIED",
+      "url": null,
+      "id": null,
+      "state": "unavailable",
+      "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
+      "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
+      "errorClass": "permission",
+      "failedCall": "videos.list",
+      "status": 403,
+      "unavailable": true,
+      "detail": "custom thumbnail was not verified: Request had insufficient authentication scopes.; the video is uploaded and public; no retry while the permission is missing; required scope https://www.googleapis.com/auth/youtube.readonly"
     }
   ],
-  "links": []
+  "links": [
+    {
+      "platform": "youtube",
+      "kind": "short",
+      "url": "https://www.youtube.com/watch?v=gzGmUUZgvR4",
+      "state": "public"
+    },
+    {
+      "platform": "youtube",
+      "kind": "long",
+      "url": "https://www.youtube.com/watch?v=N9X5YPVkoPc",
+      "state": "public"
+    }
+  ]
 }
