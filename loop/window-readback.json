@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T09:40:35.153Z",
+  "updatedAt": "2026-12-17T09:57:12.596Z",
   "windows": {
     "clip-2026-12-16-ark-survival-ascended": {
       "episode": "clip-2026-12-16-ark-survival-ascended",
@@ -155,14 +155,14 @@
     },
     "clip-2026-12-16-grand-theft-auto-vi": {
       "episode": "clip-2026-12-16-grand-theft-auto-vi",
-      "checkedAt": "2026-12-17T09:40:35.153Z",
+      "checkedAt": "2026-12-17T09:57:12.596Z",
       "windowRecordExists": true,
-      "windowStatus": "partial",
+      "windowStatus": "complete",
       "nextAllowedUtc": "2026-12-17T11:24:10.510Z",
       "expectedRows": 8,
-      "linksBack": 7,
-      "missingLinks": 1,
-      "complete": false,
+      "linksBack": 8,
+      "missingLinks": 0,
+      "complete": true,
       "unverifiedUploads": [],
       "rows": {
         "youtube|short": {
@@ -270,19 +270,19 @@
         "odysee|short": {
           "platform": "odysee",
           "kind": "short",
-          "state": "failed",
-          "queueState": "failed",
-          "windowState": "failed",
-          "uploaded": false,
-          "publicLink": false,
-          "linkCameBack": false,
-          "id": null,
-          "url": null,
-          "linkSource": null,
-          "reason": "NO_VIDEO_ID_AFTER_UPLOAD",
-          "detail": "odysee: Publish was pressed, but no new clip-2026-12-16-grand-theft-auto-vi-short claim id appeared on https://odysee.com/@coderedengine:9 or the lighthouse search for \"grand-theft-auto-vi\" then \"clip-2026-12-16-grand-theft-auto-vi\" in 300 s + 180 s late scan; 44 known ids excluded (ledger 32, channel snapshot 12); page https://odysee.com/$/uploads; fields: input[text] ph=\"Search\" ; input[checkbox] label=\"Search & Sort\" ; input[text] label=\"Go to page:\" | network: POST https://sentry.odysee.tv/a",
-          "queueReadBack": false,
-          "queueNeedsHuman": true
+          "state": "uploaded",
+          "queueState": "uploaded",
+          "windowState": "uploaded",
+          "uploaded": true,
+          "publicLink": true,
+          "linkCameBack": true,
+          "id": "clip-2026-12-16-grand-theft-auto-vi-short:3",
+          "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-grand-theft-auto-vi-short:3",
+          "linkSource": "queue+window-record",
+          "reason": null,
+          "detail": "uploaded and read back (recovered from the public Odysee claim after run 51 timed out; no new upload was made)",
+          "queueReadBack": true,
+          "queueNeedsHuman": false
         },
         "odysee|long": {
           "platform": "odysee",
@@ -302,9 +302,7 @@
           "queueNeedsHuman": false
         }
       },
-      "misses": [
-        "odysee|short"
-      ]
+      "misses": []
     }
   }
 }

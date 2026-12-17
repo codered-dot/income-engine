@@ -17,15 +17,18 @@ import {
   claimDateFromHtml,
   claimFromResolveBody,
   claimIdFromUrl,
+  claimIdsOverlap,
   claimLinkForVideo,
   claimNameFromUrl,
   claimProblemForVideo,
+  claimsFromPublishBody,
   extractClaims,
   lighthouseClaimsFromBody,
   parseClaimUrl,
   pickNewClaims,
   pollNewClaim,
 } from "../loop/browser/odysee.mjs";
+import { FAILED_QUEUE_REASONS } from "../loop/upload-queue.mjs";
 
 const LEDGER_IDS = [
   "clip-2026-12-15-path-of-exile-2-short",
@@ -314,4 +317,128 @@ test("a claim already in the ledger with its full id is filtered from lighthouse
   const lighthouse = lighthouseClaimsFromBody(JSON.stringify([{ claimId: R2_SHORT_ID, name: R2_SHORT_NAME }]));
   const page = extractClaims(`${R2_CHANNEL}/${R2_SHORT_NAME}:7`);
   assert.deepEqual(pickNewClaims([...lighthouse, ...page], known), []);
+});
+
+const VI_SHORT_NAME = "clip-2026-12-16-grand-theft-auto-vi-short";
+const VI_SHORT_FULL_ID = "3952e051a177bebff03e032e26d94730175a317c";
+
+test("a channel-less confirming claim link on the uploads page keeps its claim id; a slug without id is still rejected", () => {
+  const bare = extractClaims(
+    `/${VI_SHORT_NAME}:${VI_SHORT_FULL_ID} "https://odysee.com/${VI_SHORT_NAME}:${VI_SHORT_FULL_ID}" /$/uploads /@coderedengine:9/clip-2026-12-16-grand-theft-auto-vi-long:1`,
+    "upload page",
+  );
+  const short = bare.find((claim) => claim.name === VI_SHORT_NAME);
+  assert.ok(short, "the channel-less Confirming card link must be read");
+  assert.equal(short.claimId, VI_SHORT_FULL_ID);
+  assert.equal(short.source, "upload page");
+  assert.equal(short.url, `https://odysee.com/${VI_SHORT_NAME}:${VI_SHORT_FULL_ID}`);
+  assert.deepEqual(extractClaims(`https://odysee.com/${VI_SHORT_NAME}`), [], "a slug with no id is not a claim");
+  assert.deepEqual(extractClaims(`/${VI_SHORT_NAME}`), [], "a channel-less slug with no id is not a claim");
+  assert.deepEqual(extractClaims("https://odysee.com/$/uploads"), [], "the uploads page is not a claim");
+});
+
+test("the publish answer gives the claim id while the claim is still confirming", () => {
+  const sdk = {
+    jsonrpc: "2.0",
+    result: {
+      outputs: [
+        {
+          name: VI_SHORT_NAME,
+          claim_id: VI_SHORT_FULL_ID,
+          permanent_url: `lbry://@coderedengine#9/${VI_SHORT_NAME}#${VI_SHORT_FULL_ID}`,
+        },
+        {
+          name: "@coderedengine",
+          claim_id: "9fcefc3f33c014974a46a52563549439ef75af1d",
+          permanent_url: "lbry://@coderedengine#9",
+        },
+      ],
+      signing_channel: { name: "@coderedengine", claim_id: "9fcefc3f33c014974a46a52563549439ef75af1d" },
+    },
+  };
+  const claims = claimsFromPublishBody(JSON.stringify(sdk), VI_SHORT_NAME);
+  assert.equal(claims.length, 1, "only the uploaded name, never the channel");
+  assert.equal(claims[0].name, VI_SHORT_NAME);
+  assert.equal(claims[0].claimId, VI_SHORT_FULL_ID);
+  assert.equal(claims[0].url, `${R2_CHANNEL}/${VI_SHORT_NAME}:${VI_SHORT_FULL_ID}`);
+  assert.equal(claims[0].source, "publish response");
+  assert.deepEqual(claimsFromPublishBody("not json", VI_SHORT_NAME), []);
+  assert.deepEqual(
+    claimsFromPublishBody(JSON.stringify({ result: { outputs: [{ name: "other", claim_id: "abc123" }] } }), VI_SHORT_NAME),
+    [],
+    "another claim name is never returned",
+  );
+  assert.equal(claimIdsOverlap(VI_SHORT_FULL_ID, "3"), true, "full id overlaps its short prefix");
+  assert.equal(claimIdsOverlap("3", VI_SHORT_FULL_ID), true);
+  assert.equal(claimIdsOverlap(VI_SHORT_FULL_ID, "4"), false, "another claim id does not overlap");
+  assert.equal(claimIdsOverlap("", "3"), false);
+});
+
+test("a confirming page link is not accepted until its public resolve answer exists", async () => {
+  const pending = {
+    id: `${VI_SHORT_NAME}:${VI_SHORT_FULL_ID}`,
+    name: VI_SHORT_NAME,
+    claimId: VI_SHORT_FULL_ID,
+    url: `https://odysee.com/${VI_SHORT_NAME}:${VI_SHORT_FULL_ID}`,
+    source: "upload page",
+  };
+  const resolved = {
+    id: `${VI_SHORT_NAME}:3`,
+    name: VI_SHORT_NAME,
+    claimId: "3",
+    fullClaimId: VI_SHORT_FULL_ID,
+    url: `${R2_CHANNEL}/${VI_SHORT_NAME}:3`,
+    source: "odysee resolve API",
+  };
+  let t = 0;
+  const seen = [];
+  let confirmCalls = 0;
+  const chosen = await pollNewClaim({
+    scan: async () => [pending],
+    knownIds: ["some-old-claim:0"],
+    expectedName: VI_SHORT_NAME,
+    waitMs: 100,
+    lateMs: 100,
+    pollMs: 50,
+    now: () => t,
+    sleep: async (ms) => {
+      t += ms;
+    },
+    onFresh: (candidates) => seen.push(...candidates),
+    confirm: async (candidate) => {
+      assert.equal(candidate.claimId, VI_SHORT_FULL_ID);
+      confirmCalls += 1;
+      if (confirmCalls < 3) return null;
+      return resolved;
+    },
+  });
+  assert.ok(chosen, "the confirmed claim is returned, not NO_NEW_ID");
+  assert.equal(confirmCalls, 3, "the poll kept looking while the claim was confirming");
+  assert.equal(chosen.claimId, "3", "the confirmed resolve answer supplies the canonical id");
+  assert.equal(chosen.source, "odysee resolve API");
+  assert.equal(chosen.waitedMs, 100);
+  assert.ok(seen.some((claim) => claim.claimId === VI_SHORT_FULL_ID), "the pending hint is kept as evidence");
+
+  // If the claim never becomes public, the poll returns null so upload can
+  // raise the retryable ODYSEE_CONFIRMING reason instead of NO_NEW_ID.
+  let u = 0;
+  const never = await pollNewClaim({
+    scan: async () => [pending],
+    knownIds: ["some-old-claim:0"],
+    expectedName: VI_SHORT_NAME,
+    waitMs: 50,
+    lateMs: 50,
+    pollMs: 50,
+    now: () => u,
+    sleep: async (ms) => {
+      u += ms;
+    },
+    confirm: async () => null,
+  });
+  assert.equal(never, null);
+});
+
+test("ODYSEE_CONFIRMING is retryable, not a terminal failed-queue reason", () => {
+  assert.equal(FAILED_QUEUE_REASONS.has("ODYSEE_CONFIRMING"), false);
+  assert.equal(FAILED_QUEUE_REASONS.has("NO_VIDEO_ID_AFTER_UPLOAD"), true);
 });

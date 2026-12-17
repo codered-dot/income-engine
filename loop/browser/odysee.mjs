@@ -30,6 +30,11 @@ const CHANNEL = process.env.ODYSEE_CHANNEL || "https://odysee.com/@coderedengine
 const LIGHTHOUSE = "https://lighthouse.odysee.tv/search";
 const ABS_CLAIM = /https?:\/\/(?:www\.)?odysee\.com\/@[\w.:%-]+\/[^/\s"'<>?#]+/gi;
 const REL_CLAIM = /\/@[\w.:%-]+\/[^/\s"'<>?#]+/gi;
+// A claim that is still confirming appears on `/$/uploads` with its permanent
+// URL (`lbry://name#claimid` becomes `/name:claimid`) and no channel prefix.
+// Read those claim links too; a slug with no claim id is still never accepted.
+const ABS_BARE_CLAIM = /https?:\/\/(?:www\.)?odysee\.com\/(?![\$@])([A-Za-z0-9][^/\s"'<>?#]*:[a-f0-9]{1,40})(?=[/?#\s"'<>]|$)/gi;
+const REL_BARE_CLAIM = /(?:^|[\s"'(>])\/(?![\$@])([A-Za-z0-9][^/\s"'<>?#]*:[a-f0-9]{1,40})(?=[/?#\s"'<>)]|$)/gi;
 const CLAIM_PATH = /\/@[\w.:%-]+\/([^/\s"'<>?#]+)/;
 const FULL_CLAIM_ID = /^[a-f0-9]{40}$/i;
 const CLAIM_ID = /^[a-f0-9]{1,40}$/i;
@@ -134,6 +139,8 @@ export function extractClaims(text, source = "") {
   };
   for (const match of sourceText.matchAll(ABS_CLAIM)) add(match[0]);
   for (const match of sourceText.matchAll(REL_CLAIM)) add(match[0]);
+  for (const match of sourceText.matchAll(ABS_BARE_CLAIM)) add(match[0]);
+  for (const match of sourceText.matchAll(REL_BARE_CLAIM)) add(`/${match[1]}`);
   return out;
 }
 
@@ -308,6 +315,62 @@ export async function fetchResolvedClaim(expectedName, { channel = CHANNEL, fetc
   }
 }
 
+/** True when two claim ids name the same claim: equal, or one is a prefix of the other. */
+export function claimIdsOverlap(a, b) {
+  const x = String(a || "").trim().toLowerCase();
+  const y = String(b || "").trim().toLowerCase();
+  if (!x || !y || !CLAIM_ID.test(x) || !CLAIM_ID.test(y)) return false;
+  return x === y || x.startsWith(y) || y.startsWith(x);
+}
+
+/**
+ * Pull the new claim identity out of Odysee's own publish answer. The async
+ * publish result is the SDK answer (`{ result: { outputs: [{ claim_id, name,
+ * permanent_url, ... }] } }`), and it is the first place the claim id exists.
+ * Only a claim whose name matches the published file is kept.
+ */
+export function claimsFromPublishBody(body, expectedName = "", channel = CHANNEL) {
+  let payload = body;
+  if (typeof payload === "string") {
+    try {
+      payload = JSON.parse(payload);
+    } catch {
+      return [];
+    }
+  }
+  const wanted = String(expectedName || "").trim().toLowerCase();
+  const out = [];
+  const seen = new Set();
+  const visit = (value, depth = 0) => {
+    if (!value || typeof value !== "object" || depth > 10) return;
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item, depth + 1);
+      return;
+    }
+    const rawId = String(value.claim_id || value.claimId || "").trim();
+    if (CLAIM_ID.test(rawId)) {
+      const fromUrl = parseClaimUrl(value.permanent_url || value.canonical_url || value.short_url || value.url || "");
+      const name = String(value.name || value.claim_name || fromUrl.name || "").trim();
+      const key = `${name}:${rawId}`.toLowerCase();
+      if (name && !name.startsWith("@") && (!wanted || name.toLowerCase() === wanted) && !seen.has(key)) {
+        seen.add(key);
+        out.push({
+          id: `${name}:${rawId}`,
+          name,
+          claimId: rawId,
+          url: buildClaimUrl({ name, claimId: rawId }, channel),
+          source: "publish response",
+        });
+      }
+    }
+    for (const child of Object.values(value)) {
+      if (child && typeof child === "object") visit(child, depth + 1);
+    }
+  };
+  visit(payload);
+  return out;
+}
+
 /** Keep only claim ids that are not in the known set (ledger + snapshot). */
 export function pickNewClaims(candidates, knownIds = []) {
   const known = new Set();
@@ -412,10 +475,13 @@ export async function chooseNewest(candidates, page) {
 }
 
 /**
- * Poll the claim sources until one new claim with the expected name appears.
- * The primary wait is waitMs. If nothing appears by then, the late scan keeps
- * polling for lateMs. A claim found in the late scan is a success, never
- * NO_NEW_ID, and the returned candidate records which source found it.
+ * Poll the claim sources until one new claim with the expected name appears
+ * AND is publicly confirmed. The primary wait is waitMs. If nothing appears
+ * by then, the late scan keeps polling for lateMs. A claim found in the late
+ * scan is a success, never NO_NEW_ID, and the returned candidate records which
+ * source found it. `onFresh` gets every new candidate as evidence; `confirm`
+ * returns the confirmed claim (with its canonical public id) or null while the
+ * claim is still confirming on Odysee.
  */
 export async function pollNewClaim({
   scan,
@@ -427,6 +493,8 @@ export async function pollNewClaim({
   sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   now = () => Date.now(),
   choose = async (candidates) => candidates[0],
+  onFresh = null,
+  confirm = null,
 } = {}) {
   const started = now();
   const wanted = String(expectedName || "").toLowerCase();
@@ -448,14 +516,28 @@ export async function pollNewClaim({
         return String(claim.name || parseClaimUrl(claim.url).name || "").toLowerCase() === wanted;
       });
     if (fresh.length) {
+      if (onFresh) {
+        try {
+          onFresh(fresh);
+        } catch {
+          /* the hint is only for evidence */
+        }
+      }
       const chosen = await choose(fresh);
       if (chosen) {
-        return {
-          ...chosen,
-          source: chosen.source || "unknown",
-          late,
-          waitedMs: now() - started,
-        };
+        // A link on the upload page can carry the claim id while the claim is
+        // still confirming. Return only after its public resolve answer exists,
+        // so the public read-back cannot fail on an unpublished claim.
+        const confirmed = confirm ? await confirm(chosen) : chosen;
+        if (confirmed) {
+          const final = confirmed && typeof confirmed === "object" ? confirmed : chosen;
+          return {
+            ...final,
+            source: final.source || chosen.source || "unknown",
+            late,
+            waitedMs: now() - started,
+          };
+        }
       }
     }
     if (now() - started >= waitMs + lateMs) break;
@@ -567,6 +649,31 @@ export async function upload({ page, video, meta, box, knownIds = [], episode = 
     }
   }
 
+  const publishClaims = new Map();
+  const rememberPublishClaims = (claims) => {
+    for (const claim of claims || []) {
+      const key = `${claim.name}:${claim.claimId}`.toLowerCase();
+      if (!publishClaims.has(key)) publishClaims.set(key, claim);
+    }
+  };
+  // Watch Odysee's own publish answer directly. The shared network log stops
+  // at 80 entries, and Odysee makes more calls than that before Publish. This
+  // listener keeps the async publish result (the SDK answer with claim_id)
+  // that the page gets while the claim is still "Confirming".
+  const onPublishResponse = (response) => {
+    try {
+      if (response.status() !== 200) return;
+      const url = String(response.url() || "");
+      if (!/\/api\/v1\/asynqueries\/(?!uploads\/)/i.test(url) && !/[?&]m=(?:publish|stream_create|stream_update)\b/i.test(url)) return;
+      Promise.resolve(response.text())
+        .then((text) => rememberPublishClaims(claimsFromPublishBody(text, expectedName)))
+        .catch(() => {});
+    } catch {
+      /* a response with no readable body is not evidence */
+    }
+  };
+  page.on("response", onPublishResponse);
+
   let titleFilled = false;
   let published = false;
   const steps = [];
@@ -615,14 +722,18 @@ export async function upload({ page, video, meta, box, knownIds = [], episode = 
   }
 
   if (!published) {
+    page.off("response", onPublishResponse);
     throw new Retry("WIZARD_STUCK", `odysee: no Publish button became enabled (${steps.join(", ")}; attached ${attached}); ${await fieldLine(page)}`);
   }
 
   // Only an id that is new against the snapshot and the ledger is accepted.
   const episodeName = String(episode || "").trim() || expectedName.replace(/-(short|long)$/i, "");
   const lighthouseQueries = lighthouseQueriesForEpisode(episodeName);
-  const waitMs = Number(process.env.ODYSEE_WAIT_MS || 5 * 60_000);
-  const lateMs = Number(process.env.ODYSEE_LATE_MS || 3 * 60_000);
+  // Odysee shows a new claim as "Confirming" until the chain includes it. The
+  // run 51 short confirmed 12.5 min after Publish and the ARK short took 42
+  // min. Keep polling for 20 min before a retryable, id-carrying outcome.
+  const waitMs = Number(process.env.ODYSEE_WAIT_MS || 10 * 60_000);
+  const lateMs = Number(process.env.ODYSEE_LATE_MS || 10 * 60_000);
   const pollMs = Number(process.env.ODYSEE_POLL_MS || 3000);
   const scan = async () => {
     const candidates = [];
@@ -667,6 +778,15 @@ export async function upload({ page, video, meta, box, knownIds = [], episode = 
     }
     return candidates;
   };
+  const freshClaims = new Map();
+  const confirmPublic = async (claim) => {
+    if (String(claim?.source || "") === "odysee resolve API") return claim;
+    // The resolve API only names a claim after the chain has it. A page link
+    // with a claim id (the "Confirming" card) is a hint until this succeeds.
+    const resolved = await fetchResolvedClaim(expectedName).catch(() => null);
+    if (!resolved) return null;
+    return claimIdsOverlap(resolved.fullClaimId || resolved.claimId, claim.claimId) ? resolved : null;
+  };
   const chosen = await pollNewClaim({
     scan,
     knownIds: knownList,
@@ -675,9 +795,37 @@ export async function upload({ page, video, meta, box, knownIds = [], episode = 
     lateMs,
     pollMs,
     choose: (candidates) => chooseNewest(candidates, page),
+    onFresh: (claims) => {
+      for (const claim of claims || []) {
+        const key = `${claim.name}:${claim.claimId}`.toLowerCase();
+        if (!freshClaims.has(key)) freshClaims.set(key, claim);
+      }
+    },
+    confirm: confirmPublic,
   });
 
   if (!chosen) {
+    page.off("response", onPublishResponse);
+    const pending = new Map();
+    for (const claim of [...publishClaims.values(), ...freshClaims.values()]) {
+      const key = `${claim.name}:${claim.claimId}`.toLowerCase();
+      if (!pending.has(key)) pending.set(key, claim);
+    }
+    const pendingIds = [...pending.values()].map((claim) => `${claim.name}:${claim.claimId}`).join(", ");
+    const waited = Math.round((waitMs + lateMs) / 1000);
+    const pageWords = await page.locator("body").innerText().catch(() => "");
+    const confirmingOnPage =
+      pageWords.toLowerCase().includes(expectedName.toLowerCase()) &&
+      /confirming|waiting for confirmation|warte auf bestätigung/i.test(pageWords);
+    if (pending.size || confirmingOnPage) {
+      // The publish answer exists (claim id known) or the uploads page shows
+      // the item Confirming. This is not a missing video id: keep the row
+      // retryable so the next run reconciles to the public claim first.
+      throw new Stop(
+        "ODYSEE_CONFIRMING",
+        `odysee: Publish was pressed and ${pendingIds ? `the claim ${pendingIds} exists` : `${expectedName} shows as Confirming on the uploads page`} but is not publicly readable after ${waited} s (primary ${Math.round(waitMs / 1000)} s + ${Math.round(lateMs / 1000)} s late scan); no second upload is allowed; the next run resolves ${expectedName} before any upload; ${knownList.length} known ids excluded (ledger ${(knownIds || []).length}, channel snapshot ${snapshot.length}); page ${page.url()}; ${await fieldLine(page)}`,
+      );
+    }
     const queryList = lighthouseQueries.map((query) => `"${query}"`).join(" then ");
     throw new Stop(
       "NO_NEW_ID",
@@ -685,6 +833,7 @@ export async function upload({ page, video, meta, box, knownIds = [], episode = 
     );
   }
 
+  page.off("response", onPublishResponse);
   // Build the link from the claim's own name and id; refuse any other file.
   const url = claimLinkForVideo(chosen, video, CHANNEL);
   if (pickNewClaims([{ id: chosen.id, name: chosen.name, claimId: chosen.claimId, url: chosen.url }], knownIds).length === 0) {
@@ -695,6 +844,9 @@ export async function upload({ page, video, meta, box, knownIds = [], episode = 
   const onClaimPage = claimNameFromUrl(page.url()) === chosen.name;
   const state = onClaimPage && /waiting for confirmation|warte auf bestätigung/i.test(body) ? "confirming" : "published";
   const claimIdentity = FULL_CLAIM_ID.test(chosen.claimId) ? chosen.claimId : chosen.id;
+  const publishNote = publishClaims.size
+    ? `; the publish answer carried ${[...publishClaims.values()].map((claim) => `${claim.name}:${claim.claimId}`).join(", ")}`
+    : "";
   return {
     id: claimIdentity,
     claimId: chosen.claimId,
@@ -704,6 +856,6 @@ export async function upload({ page, video, meta, box, knownIds = [], episode = 
     url,
     state,
     readBack: true,
-    evidence: `new claim ${chosen.name}:${chosen.claimId} found by ${chosen.source}${chosen.query ? ` for "${chosen.query}"` : ""}${chosen.late ? " in the late scan after the primary timeout" : ""} after Publish (not in ${knownList.length} known ids: ledger ${(knownIds || []).length} + channel snapshot ${snapshot.length}; waited ${Math.round((chosen.waitedMs || 0) / 1000)} s); the claim page is ${url}${state === "confirming" ? " (the page still shows it waiting for confirmation)" : ""}; attached by ${attached}; ${steps.join(", ")}`,
+    evidence: `new claim ${chosen.name}:${chosen.claimId} found by ${chosen.source}${chosen.query ? ` for "${chosen.query}"` : ""}${chosen.late ? " in the late scan after the primary timeout" : ""} after Publish (not in ${knownList.length} known ids: ledger ${(knownIds || []).length} + channel snapshot ${snapshot.length}; waited ${Math.round((chosen.waitedMs || 0) / 1000)} s)${publishNote}; the claim page is ${url}${state === "confirming" ? " (the page still shows it waiting for confirmation)" : ""}; attached by ${attached}; ${steps.join(", ")}`,
   };
 }

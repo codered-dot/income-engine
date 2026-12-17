@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T09:25:47.684Z",
+  "updatedAt": "2026-12-17T09:57:12.545Z",
   "currentEpisode": "clip-2026-12-16-grand-theft-auto-vi",
   "windows": {
     "clip-2026-12-16-ark-survival-ascended": {
@@ -299,7 +299,7 @@
     },
     "clip-2026-12-16-grand-theft-auto-vi": {
       "episode": "clip-2026-12-16-grand-theft-auto-vi",
-      "status": "partial",
+      "status": "complete",
       "createdAt": "2026-12-17T09:00:10.510Z",
       "startedAt": "2026-12-17T09:00:10.510Z",
       "nextAllowedUtc": "2026-12-17T11:24:10.510Z",
@@ -436,18 +436,18 @@
         "odysee|short": {
           "platform": "odysee",
           "kind": "short",
-          "state": "failed",
-          "reason": "NO_VIDEO_ID_AFTER_UPLOAD",
-          "detail": "odysee: Publish was pressed, but no new clip-2026-12-16-grand-theft-auto-vi-short claim id appeared on https://odysee.com/@coderedengine:9 or the lighthouse search for \"grand-theft-auto-vi\" then \"clip-2026-12-16-grand-theft-auto-vi\" in 300 s + 180 s late scan; 44 known ids excluded (ledger 32, channel snapshot 12); page https://odysee.com/$/uploads; fields: input[text] ph=\"Search\" ; input[checkbox] label=\"Search & Sort\" ; input[text] label=\"Go to page:\" | network: POST https://sentry.odysee.tv/api/2/envelope/?sentry_version=7&sentry_key=1f3c88e2e4b341328a638e138a60fb73&sentry_client=sentry.javascript.react%2F10.45.0 -> FAILED net::ERR_FAILED ; POST https://sentry.odysee.tv/api/2/envelope/?sentry_version=7&sentry_key=1f3c88e2e4b341328a638e138a60fb73&sentry_client=sentry.javascript.react%2F10.45.0 -> FAILED net::ERR_FAILED ; POST https://api.odysee.com/user/has_premium -> 400 body={ \"success\": false, \"error\": \"channel_claim_ids: 1 or more invalid claimids passed.\", \"data\": null } ; POST https://api.odysee.com/file/view_count -> 200 body={ \"success\": true, \"error\": null, \"data\": [ 1, 0, 0, 3, 0, 0, 1, 0, 1, 0, 0, 1 ] } ; POST https://api.odysee.com/file/view_count -> 200 body={ \"success\": true, \"error\": null, \"data\": [ 1 ] } | console: error: Access to fetch at 'https://sentry.odysee.tv/api/2/envelope/?sentry_version=7&sentry_key=1f3c88e2e4b341328a638e138a60fb73&sentry_client=sentry.javascript.react%2F10.45.0' from orig ; error: Failed to load resource: net::ERR_FAILED ; warning: Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://connect.wander.app') does not match the recipient window's origin ('https://odysee.com'). | page https://odysee.com/$/uploads | evidence loop/shots/odysee-NO_NEW_ID-1-1797499254875.json | said \"Skip Navigation 0.19 0 Home Following Watch Later Playlists Premium Discover Featured Tech Pop Culture Gaming Comedy Artists Education Lifestyle Spooky Music Sports Spirituality Universe Finance 2.0 N\"",
-          "id": null,
-          "url": null,
+          "state": "uploaded",
+          "reason": null,
+          "detail": "uploaded and read back (recovered from the public Odysee claim after run 51 timed out; no new upload was made)",
+          "id": "clip-2026-12-16-grand-theft-auto-vi-short:3",
+          "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-grand-theft-auto-vi-short:3",
           "sha256": "8c4f7b6c3196ff98a831aa42aa2ef28cab2dcb40f795326d73657a9f660cf760",
           "claimId": null,
           "nextAllowedUtc": "2026-12-17T08:15:57.451Z",
           "firstAttemptedAt": "2026-12-17T09:12:24.754Z",
           "attemptedAt": "2026-12-17T09:12:24.754Z",
           "finishedAt": "2026-12-17T09:25:47.683Z",
-          "updatedAt": "2026-12-17T09:25:47.683Z"
+          "updatedAt": "2026-12-17T09:57:12.545Z"
         },
         "odysee|long": {
           "platform": "odysee",
@@ -467,11 +467,11 @@
         }
       },
       "summary": {
-        "status": "partial",
+        "status": "complete",
         "counts": {
           "total": 10,
-          "wentOut": 7,
-          "didNotGoOut": 3,
+          "wentOut": 8,
+          "didNotGoOut": 2,
           "unresolved": 0
         },
         "wentOut": [
@@ -542,6 +542,17 @@
             "nextAllowedUtc": "2026-12-17T08:15:57.451Z"
           },
           {
+            "key": "odysee|short",
+            "platform": "odysee",
+            "kind": "short",
+            "state": "uploaded",
+            "reason": null,
+            "detail": "uploaded and read back (recovered from the public Odysee claim after run 51 timed out; no new upload was made)",
+            "id": "clip-2026-12-16-grand-theft-auto-vi-short:3",
+            "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-grand-theft-auto-vi-short:3",
+            "nextAllowedUtc": "2026-12-17T08:15:57.451Z"
+          },
+          {
             "key": "odysee|long",
             "platform": "odysee",
             "kind": "long",
@@ -575,17 +586,6 @@
             "id": null,
             "url": null,
             "nextAllowedUtc": null
-          },
-          {
-            "key": "odysee|short",
-            "platform": "odysee",
-            "kind": "short",
-            "state": "failed",
-            "reason": "NO_VIDEO_ID_AFTER_UPLOAD",
-            "detail": "odysee: Publish was pressed, but no new clip-2026-12-16-grand-theft-auto-vi-short claim id appeared on https://odysee.com/@coderedengine:9 or the lighthouse search for \"grand-theft-auto-vi\" then \"clip-2026-12-16-grand-theft-auto-vi\" in 300 s + 180 s late scan; 44 known ids excluded (ledger 32, channel snapshot 12); page https://odysee.com/$/uploads; fields: input[text] ph=\"Search\" ; input[checkbox] label=\"Search & Sort\" ; input[text] label=\"Go to page:\" | network: POST https://sentry.odysee.tv/api/2/envelope/?sentry_version=7&sentry_key=1f3c88e2e4b341328a638e138a60fb73&sentry_client=sentry.javascript.react%2F10.45.0 -> FAILED net::ERR_FAILED ; POST https://sentry.odysee.tv/api/2/envelope/?sentry_version=7&sentry_key=1f3c88e2e4b341328a638e138a60fb73&sentry_client=sentry.javascript.react%2F10.45.0 -> FAILED net::ERR_FAILED ; POST https://api.odysee.com/user/has_premium -> 400 body={ \"success\": false, \"error\": \"channel_claim_ids: 1 or more invalid claimids passed.\", \"data\": null } ; POST https://api.odysee.com/file/view_count -> 200 body={ \"success\": true, \"error\": null, \"data\": [ 1, 0, 0, 3, 0, 0, 1, 0, 1, 0, 0, 1 ] } ; POST https://api.odysee.com/file/view_count -> 200 body={ \"success\": true, \"error\": null, \"data\": [ 1 ] } | console: error: Access to fetch at 'https://sentry.odysee.tv/api/2/envelope/?sentry_version=7&sentry_key=1f3c88e2e4b341328a638e138a60fb73&sentry_client=sentry.javascript.react%2F10.45.0' from orig ; error: Failed to load resource: net::ERR_FAILED ; warning: Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://connect.wander.app') does not match the recipient window's origin ('https://odysee.com'). | page https://odysee.com/$/uploads | evidence loop/shots/odysee-NO_NEW_ID-1-1797499254875.json | said \"Skip Navigation 0.19 0 Home Following Watch Later Playlists Premium Discover Featured Tech Pop Culture Gaming Comedy Artists Education Lifestyle Spooky Music Sports Spirituality Universe Finance 2.0 N\"",
-            "id": null,
-            "url": null,
-            "nextAllowedUtc": "2026-12-17T08:15:57.451Z"
           }
         ],
         "unresolved": []
