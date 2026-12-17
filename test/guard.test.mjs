@@ -4,7 +4,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkOutputGuard, guardSummary } from "../stream/guard.mjs";
@@ -87,4 +87,13 @@ test("missing verify.json is refused unless the caller explicitly supplies verif
   const dir = mkdtempSync(join(tmpdir(), "guard-missing-"));
   assert.ok(codes(checkOutputGuard(dir)).includes("VERIFY_MISSING"));
   assert.ok(!codes(checkOutputGuard(dir, { verify: modernVerify(), seo: { title: "A", description: "ok", tags: [] } })).includes("VERIFY_MISSING"));
+});
+
+test("edit audio evidence declares original sound design for the verifier", () => {
+  const src = readFileSync(new URL("../stream/edit.mjs", import.meta.url), "utf8");
+  const start = src.indexOf("const audioBlock");
+  const end = src.indexOf("const textBlock", start);
+  assert.ok(start > 0 && end > start, "audioBlock found");
+  const block = src.slice(start, end);
+  assert.match(block, /sound_design:\s*\{[\s\S]*original:\s*true/);
 });

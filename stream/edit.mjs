@@ -500,6 +500,7 @@ const audioBlock = (out, score, label) => ({
   fingerprint: out.audioFingerprint,
   sound_design: {
     generator: "stream/sound-design.mjs",
+    original: true,
     licence: "original, synthesized in-repo from oscillators and seeded noise; no samples",
     layers: score.layers,
     score_sha256: score.sha256,
