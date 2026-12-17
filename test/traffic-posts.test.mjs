@@ -13,7 +13,7 @@ const POSTS_READY = [
   "2026-12-16-llms-robots-exact-lines",
   "2026-12-16-from-84-to-95-same-site",
   "2026-12-16-github-release-hit-counter",
-  "2026-12-16-agent-misuse-14-cases",
+  "2026-12-17-free-five-checks-56-sites",
 ];
 
 function readRecord(slug) {
@@ -164,17 +164,40 @@ describe("traffic post records", () => {
     }
   });
 
-  test("article 5 numbers match the stored agent-misuse run", () => {
-    const run = JSON.parse(readFileSync(join(ROOT, "traffic/studies/2026-12-16-agent-misuse/run.json"), "utf8"));
-    const article = readFileSync(join(POSTS, "2026-12-16-agent-misuse-14-cases", "article.md"), "utf8");
-    assert.equal(run.cases.length, 14);
-    assert.equal(run.misuseTests.passed, 14);
-    assert.equal(run.repairTests.passed, 3);
-    assert.equal(run.allTests.passed, 17);
-    assert.ok(run.cases.every((c) => c.passed));
-    assert.ok(article.includes(run.suiteSha256), "article quotes the stored suite hash");
-    assert.ok(article.includes("17 tests, 17 passed, 0 failed"), "article states the full test result");
-    for (const c of run.cases) assert.ok(article.includes(`| ${c.id} |`), `article has the ${c.id} table row`);
+  test("article 5 numbers match the stored AI readiness leaderboard", () => {
+    const board = JSON.parse(readFileSync(join(ROOT, "migrate/snapshot/freetools/ai-readiness-leaderboard.json"), "utf8"));
+    const article = readFileSync(join(POSTS, "2026-12-17-free-five-checks-56-sites/article.md"), "utf8");
+    const rows = board.rows;
+    assert.equal(rows.length, 56);
+    assert.equal(board.notMeasured.length, 4);
+    const scores = rows.map((r) => r.score).sort((a, b) => a - b);
+    const mean = Math.round((scores.reduce((sum, score) => sum + score, 0) / scores.length) * 10) / 10;
+    const median = (scores[scores.length / 2 - 1] + scores[scores.length / 2]) / 2;
+    assert.equal(mean, 53.9);
+    assert.equal(median, 57);
+    assert.equal(scores[0], 0);
+    assert.equal(scores[scores.length - 1], 92);
+    const grades = {};
+    for (const r of rows) grades[r.grade] = (grades[r.grade] || 0) + 1;
+    assert.deepEqual(grades, { A: 1, B: 5, C: 12, D: 8, F: 30 });
+    const labels = { llms: "`llms.txt`", robots: "AI crawler rules (`robots.txt`)", headers: "Security headers", jsonld: "JSON-LD", sitemap: "XML sitemap" };
+    for (const [id, label] of Object.entries(labels)) {
+      const counts = { pass: 0, warn: 0, fail: 0 };
+      const points = [];
+      for (const r of rows) {
+        const c = r.checks.find((x) => x.id === id);
+        counts[c.status] += 1;
+        points.push(c.points);
+      }
+      const avg = (Math.round((points.reduce((sum, p) => sum + p, 0) / points.length) * 10) / 10).toFixed(1);
+      assert.ok(article.includes(`| ${label} | ${counts.pass} | ${counts.warn} | ${counts.fail} | ${avg} |`), `article has the ${id} table row`);
+    }
+    for (const bot of ["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended", "CCBot", "ChatGPT-User"]) {
+      assert.equal(rows.filter((r) => r.crawlers.some((c) => c.bot === bot && c.ok)).length, rows.length);
+    }
+    for (const value of ["2026-12-13T02:36:02.180Z", "2026-12-13T02:37:29.663Z", "53.9", "**57**", "0 to 92", "`cloudflare.com` (92, A)", "`rust-lang.org` (0)", "stackoverflow.com", "npmjs.com", "crates.io", "hashicorp.com"]) {
+      assert.ok(article.includes(value), `article 5 includes ${value}`);
+    }
   });
 
   test("drafts exist and name a stored data source", () => {
@@ -192,7 +215,7 @@ describe("traffic post records", () => {
     }
   });
 
-  test("RELEASE slugs parse, do not repeat and include all ready posts", () => {
+  test("RELEASE slugs parse, do not repeat and include all five posts", () => {
     assert.deepEqual(slugsFromRelease("# comment\nfoo\nfoo\n\nbar\n"), ["foo", "bar"]);
     const release = readFileSync(join(POSTS, "RELEASE"), "utf8");
     assert.deepEqual(slugsFromRelease(release), POSTS_READY);
