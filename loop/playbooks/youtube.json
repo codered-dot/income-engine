@@ -2,15 +2,15 @@
   "version": 1,
   "platform": "youtube",
   "algorithm": "Gamma-Poisson empirical-Bayes bandit, posterior mean (1+views)/(24+exposure_hours), age-normalised views/hour; default kept when no measured views",
-  "updated_at": "2026-12-17T17:20:30.007Z",
+  "updated_at": "2026-12-17T19:43:34.909Z",
   "seeded_from": "loop/perf.json",
   "measured": {
-    "measured_items": 31,
-    "unmeasured_items": 3,
+    "measured_items": 29,
+    "unmeasured_items": 5,
     "total_views": 3182,
     "status_counts": {
-      "ok": 31,
-      "unknown": 3
+      "ok": 29,
+      "unknown": 5
     }
   },
   "candidates": {
@@ -59,20 +59,20 @@
         "posterior_mean": null
       },
       "other": {
-        "n": 12,
+        "n": 10,
         "views": 2284,
-        "hours": 56.8533,
-        "views_per_hour": 40.17357,
-        "posterior_mean": 28.26106
+        "hours": 54.8533,
+        "views_per_hour": 41.638334,
+        "posterior_mean": 28.977861
       }
     },
     "hashtags": {
       "platform_default": {
-        "n": 27,
+        "n": 25,
         "views": 3180,
-        "hours": 673.2397,
-        "views_per_hour": 4.723429,
-        "posterior_mean": 4.562276
+        "hours": 671.2397,
+        "views_per_hour": 4.737503,
+        "posterior_mean": 4.5754
       },
       "keyword_legacy": {
         "n": 4,
@@ -84,11 +84,11 @@
     },
     "thumbnail": {
       "best_score": {
-        "n": 31,
+        "n": 29,
         "views": 3182,
-        "hours": 677.7367,
-        "views_per_hour": 4.695039,
-        "posterior_mean": 4.535889
+        "hours": 675.7367,
+        "views_per_hour": 4.708935,
+        "posterior_mean": 4.548854
       },
       "first_bright": {
         "n": 0,
@@ -121,11 +121,11 @@
         "posterior_mean": 7.505584
       },
       "12-17": {
-        "n": 12,
+        "n": 10,
         "views": 21,
-        "hours": 153.8297,
-        "views_per_hour": 0.136515,
-        "posterior_mean": 0.123714
+        "hours": 151.8297,
+        "views_per_hour": 0.138313,
+        "posterior_mean": 0.125121
       },
       "18-23": {
         "n": 0,
@@ -143,7 +143,7 @@
     "publish_hour": "06-11",
     "publish_hour_utc": 6
   },
-  "why": "youtube: title=platform_hook (0.444741 views/h, n=4); hashtags=platform_default (4.723429 views/h, n=27); thumbnail=best_score (4.695039 views/h, n=31); publish_hour=06-11 (9.171914 views/h, n=6); measured=31 item(s), views=3182, unmeasured=3 skipped",
+  "why": "youtube: title=platform_hook (0.444741 views/h, n=4); hashtags=platform_default (4.737503 views/h, n=25); thumbnail=best_score (4.708935 views/h, n=29); publish_hour=06-11 (9.171914 views/h, n=6); measured=29 item(s), views=3182, unmeasured=5 skipped",
   "history": [
     {
       "at": "2026-12-16T02:24:00.034Z",
@@ -339,6 +339,19 @@
         "publish_hour_utc": 6
       },
       "why": "youtube: title=platform_hook (0.444741 views/h, n=4); hashtags=platform_default (4.723429 views/h, n=27); thumbnail=best_score (4.695039 views/h, n=31); publish_hour=06-11 (9.171914 views/h, n=6); measured=31 item(s), views=3182, unmeasured=3 skipped"
+    },
+    {
+      "at": "2026-12-17T19:43:34.909Z",
+      "measured_items": 29,
+      "total_views": 3182,
+      "preferred": {
+        "title": "platform_hook",
+        "hashtags": "platform_default",
+        "thumbnail": "best_score",
+        "publish_hour": "06-11",
+        "publish_hour_utc": 6
+      },
+      "why": "youtube: title=platform_hook (0.444741 views/h, n=4); hashtags=platform_default (4.737503 views/h, n=25); thumbnail=best_score (4.708935 views/h, n=29); publish_hour=06-11 (9.171914 views/h, n=6); measured=29 item(s), views=3182, unmeasured=5 skipped"
     }
   ]
 }
