@@ -1,69 +1,78 @@
-# Ihre Website, bereit für die KI-Suche — Punktbericht in 24 Stunden
+# Finden Sie heraus, was KI-Crawler auf Ihrer Website lesen
 
-Eine URL genügt. Sie bekommen elf Prüfungen, eine Punktzahl von 100, die Rohbelege zu jedem Befund und eine Fehlerliste in der Reihenfolge, in der ich sie beheben würde.
+KI-Readiness-Audit für eine öffentliche Website. Ich prüfe bis zu zehn Seiten in elf Prüfungen und schicke per E-Mail einen bewerteten PDF-Bericht mit den Rohbelegen zu jedem Befund, eine fertige llms.txt, die genauen robots.txt-Zeilen und eine Fix-Liste in der richtigen Reihenfolge.
 
-Pauschalpreis · Lieferung in 24 Stunden · nur öffentliche Seiten, kein Zugriff nötig · Deutsch oder Englisch
+**149 € einmalig · Lieferung in 24 Stunden · nur öffentliche Seiten · kein Termin · kein Abo**
 
-- Website prüfen lassen, 149 $: https://buy.stripe.com/dRm3cyb2a9skcP7dKg4ko1j
-- Echten Bericht ansehen: https://audit-api.codered-engine.workers.dev/proof
-- English: https://hire.codered-engine.workers.dev/
+- 149 € zahlen — Audit starten: https://buy.stripe.com/7sY5kGdaigUM4iBcGc4ko1l (Stripe-Kasse; der Betrag erscheint als ProvenLine)
+- Veröffentlichte Belege: https://codered-dot.github.io/income-engine/hire/de/#proof
+- Vor der Zahlung schreiben: codered.engine@gmail.com
+- English: https://codered-dot.github.io/income-engine/hire/
+- AGB: https://codered-dot.github.io/income-engine/hire/de/terms/
 
-## Drei Wege zu kaufen
+## Drei feste Pakete — Zahlung in Euro
 
-Jeder Weg hat einen festen Preis und ein festes Datum. Kein Termin, kein Angebotsverfahren, kein Abo, das man vergisst zu kündigen.
+Einmalzahlung in EUR über Stripe. Kein Abo, kein Termin. Paketname und Lieferzeit stehen auf der Stripe-Kasse und Quittung. Wenn Sie US-Dollar wählen, zeigt Stripe einen Dollarpreis mit 4 % Umrechnungsgebühr.
 
-### 1. KI-Readiness-Audit, eine Website — 149 $, 24 Stunden
+### GEO Audit Small — bis zu 10 Seiten — 149 €, Lieferung in 24 Stunden
 
-Ein Punktbericht über eine Website, bis zu zehn Seiten. Sie sehen, was ein KI-Agent von Ihrer Website bekommt — und was er nie erreicht.
+Stripe-Produkt: GEO Audit Small (up to 10 pages) — 24-hour delivery
 
-- Elf Prüfungen, 100 Punkte, eine Punktzahl
-- Der Beleg zu jedem Befund: URL, HTTP-Status, Header oder Datei, UTC-Zeit
-- Eine fertige llms.txt, aus Ihrer eigenen sitemap geschrieben
-- Die genauen Zeilen für Ihre robots.txt
-- Eine Fehlerliste in der Reihenfolge, in der ich sie beheben würde
-- Nachprüfung Ihrer Korrekturen innerhalb von 7 Tagen, beide Punktzahlen nebeneinander
+Eine öffentliche Website, bis zu zehn Seiten: bewerteter PDF-Bericht, fertige llms.txt, genaue robots.txt-Zeilen und eine geordnete Fix-Liste. Eine Nachprüfung Ihrer Korrekturen innerhalb von 7 Tagen ist enthalten.
 
-Kaufen: https://buy.stripe.com/dRm3cyb2a9skcP7dKg4ko1j
+Kaufen: https://buy.stripe.com/7sY5kGdaigUM4iBcGc4ko1l
 
-Die Kasse fragt nach Ihrer Website-URL. Falls Sie das Feld verpassen, antworten Sie auf die Quittung mit der URL. Die 24 Stunden beginnen mit der Zahlung.
+### GEO Audit Middle — wichtigste Korrekturen + Nachprüfung — 299 €, Lieferung in 3 Tagen
 
-### 2. Tabellen- und Apps-Script-Reparatur — 99 $, 24 Stunden
+Stripe-Produkt: GEO Audit Middle (priority fixes + re-check) — 3-day delivery
 
-Eine Datei, eine Korrektur. Eine Formel, die falsch rechnet, ein Skript, das nicht mehr läuft, eine Tabelle, die bei einer neuen Zeile bricht.
+Das Small-Audit plus die wichtigsten Korrekturen aus dem Bericht und eine Nachprüfung der geänderten Seiten.
 
-- Eine Tabelle oder ein Apps Script, repariert und geprüft
-- Die Ursache in klaren Worten, keine unlesbare neue Datei
-- Eine kurze Notiz, was sich geändert hat und wie es weiter funktioniert
-- Eine Fragerunde im Auftrags-Chat, kostenlos
+Kaufen: https://buy.stripe.com/fZuaF0fiqfQI9CVbC84ko1k
 
-Kaufen: https://contra.com/s/goOBMEYO-spreadsheet-and-apps-script-repair-in-24-hours
+### GEO Audit High — Korrekturen + 30 Tage Monitoring — 499 €, Lieferung in 5 Tagen
 
-Bestellung und Zahlung laufen über Contra. Der Chat zur Lieferung ist dort.
+Stripe-Produkt: GEO Audit High (fixes + 30-day monitoring) — 5-day delivery
 
-### 3. Audit-Pauschale, fünf Websites im Monat — 390 $ pro Monat
+Das Small-Audit, die Korrekturen, 30 Tage Monitoring und eine Nachprüfung der wichtigsten Seiten.
 
-Für Agenturen, die Kundenprojekte ausliefern und vor jedem Launch eine Zahl brauchen — jeden Monat.
+Kaufen: https://buy.stripe.com/fZuaF0c6e4802at8pW4ko1m
 
-- Fünf Audits im Monat, ein Punktbericht pro Website
-- Im Folgemonat eine Nachprüfung pro Website, damit der Verlauf sichtbar wird
-- Vorrang bei Korrekturen und ein kurzes Gespräch, wenn ein Launch nah ist
-- Eine Rechnung im Monat, monatlich kündbar
+Nach der Zahlung: Stripe fragt nur nach E-Mail und Karte. Schicken Sie Ihre Website-URL an codered.engine@gmail.com. Die Lieferzeit beginnt, sobald die Zahlung da ist und die URL vorliegt — je nachdem, was später ist. Liegt Ihre Website hinter einem Login, einer Bezahlschranke oder einer Bot-Sperre, schreiben Sie vorher: Ich prüfe, ob ich sie lesen kann, und Sie zahlen nicht.
 
-Erst schreiben: https://contra.com/s/YQZEXZ2r-ai-readiness-audit-with-llmstxt
+## Das bekommen Sie für 149 €
 
-Bitte vor der Bestellung schreiben, damit wir die fünf Websites und den Starttermin festlegen.
+GEO Audit Small: eine öffentliche Website, bis zu zehn Seiten. Lieferung innerhalb von 24 Stunden nach Zahlung und Ihrer URL.
+
+- 11 Prüfungen, eine Punktzahl von 100 — dieselben Prüfungen, die auch die verlinkte Rangliste nutzt.
+- Der Beleg zu jedem Befund: abgerufene URL, HTTP-Status, Header- oder Dateiinhalt und UTC-Zeit.
+- Eine fertige llms.txt, aus Ihrer eigenen sitemap geschrieben, hochladefertig.
+- Die genauen Zeilen für robots.txt: was GPTBot, ClaudeBot, PerplexityBot und andere lesen dürfen.
+- Eine Fix-Liste in der Reihenfolge der Arbeit, zuerst der Punkt mit den meisten verlorenen Punkten.
+- Ein PDF-Bericht per E-Mail: Prüfungen, Belege und Schritte in einer Datei.
+- Eine Nachprüfung innerhalb von 7 Tagen, nach Ihren Korrekturen, beide Punktzahlen nebeneinander.
+
+## Müssen die Korrekturen umgesetzt werden? — 95 €/Stunde
+
+Ich setze die Korrekturen aus Ihrem Audit oder Check um: robots.txt-Gruppen, llms.txt, JSON-LD, sitemap und die nötigen HTML-Änderungen. Mindestens eine Stunde; Umfang und Stunden per E-Mail vor der ersten Stunde geklärt. Sie bekommen die geänderten Dateien und eine kurze Notiz, was sich geändert hat.
+
+Per E-Mail buchen: codered.engine@gmail.com (Betreff: Stündliche KI-Readiness-Hilfe €95)
 
 ## Belege statt Behauptungen
 
-Ich habe keine Kundenstimmen. Die Leistung ist neu. Was ich habe, ist veröffentlichte Messung.
+Ich habe noch keine Kundenstimmen: Die Leistung ist neu und hat bisher keine zahlenden Kunden. Was ich habe, ist veröffentlichte Messung.
 
-- Die KI-Readiness-Rangliste: https://freetools.codered-engine.workers.dev/ai-readiness-leaderboard — Punktzahlen öffentlicher Websites, gemessen von derselben Engine, die Ihren Bericht schreibt.
-- Ein echter Bericht, roh: https://audit-api.codered-engine.workers.dev/proof — drei öffentliche Websites, die elf Prüfungen, die Belege und die Punktzahl, genau wie die Engine sie zurückgegeben hat.
-- Fallstudie supabase.com, 88/100, Note B+: https://blog.codered-engine.workers.dev/case-studies/supabase-com — eine hohe Punktzahl bei nur fünf bestandenen von elf Prüfungen, und die sechs übrigen werden genannt.
-- Fallstudie developers.cloudflare.com, 83/100, Note B: https://blog.codered-engine.workers.dev/case-studies/cloudflare-developers — eine große Dokumentationsseite, die Punkte an Dingen verliert, die eine kleinere Seite an einem Nachmittag behebt.
-- Fallstudie linear.app, 70/100, Note C-: https://blog.codered-engine.workers.dev/case-studies/linear-app — eine schnelle, sauber gebaute Produktseite, die ein KI-Agent trotzdem nicht vollständig lesen kann.
+- 56 von 60 öffentlichen Entwickler-Websites antworteten und wurden am 13. Dezember 2026 bewertet. Median 57/100, höchster Wert 92/100, Mittel 54/100. Dieselben elf Prüfungen wie im bezahlten Audit, einmal ausgeführt auf öffentlichen Websites am 13. Dezember 2026, 02:36–02:37 UTC: https://codered-dot.github.io/income-engine/tools/ai-readiness-leaderboard/
+- Diese Seite erreichte am 13. Dezember 2026 50/100 und nach unseren Korrekturen 100/100. Jede fehlgeschlagene Prüfung, der Beleg, die Korrektur und der neue Lauf: https://codered-dot.github.io/income-engine/hire/sample/ (Bericht auf Englisch)
+- Ein echter Bericht, roh: drei öffentliche Websites, die elf Prüfungen, die Belege und die Punktzahl, genau wie die Engine sie zurückgegeben hat: https://audit-api.codered-engine.workers.dev/proof
+- llms.txt + robots.txt Generator-Ausgabe — echter Lauf: https://codered-dot.github.io/income-engine/proof/llms-robots/
+- Fallstudie: supabase.com — 88/100, Note B+ (fünf von elf Prüfungen bestanden): https://codered-dot.github.io/income-engine/case-studies/supabase-com/
+- Fallstudie: developers.cloudflare.com — 83/100, Note B: https://codered-dot.github.io/income-engine/case-studies/cloudflare-developers/
+- Fallstudie: linear.app — 70/100, Note C-: https://codered-dot.github.io/income-engine/case-studies/linear-app/
 
-Das sind meine eigenen Läufe auf öffentlichen Websites, keine zahlenden Kunden. Ich schreibe die Punktzahl, die die Engine liefert — auch wenn sie schlecht ist.
+Das sind meine eigenen Läufe auf öffentlichen Websites, keine zahlenden Kunden. Ich schreibe die Punktzahl, die die Engine liefert — auch wenn sie schlecht ist. Die drei Fallstudien-Zahlen wurden am 13. Dezember 2026 erfasst, vor zwei Korrekturen an der Engine; die aktuelle Engine kann dieselbe Seite etwas anders bewerten.
+
+Die Engine ist öffentlich. Die API-Beschreibung (https://codered-dot.github.io/income-engine/hire/openapi.json) nennt beide Endpunkte, und https://agentready.codered-engine.workers.dev/api/audit ist der Endpunkt, der eine URL prüft. Sie können ihn vor dem Kauf selbst ausführen.
 
 ## Was Sie genau bekommen
 
@@ -83,22 +92,22 @@ Elf Prüfungen, 100 Punkte. Ein Abschnitt pro Prüfung, jeder mit seinem Beleg.
 
 Das Belegformat: Jeder Befund trägt die abgerufene URL, den HTTP-Status, den Header-Wert oder Dateiinhalt, aus dem der Befund kommt, und die UTC-Zeit der Prüfung. Sie können jede Zeile selbst wiederholen; der Bericht nennt den Befehl dafür.
 
-Die Lieferzeit: ein Werktag, 24 Stunden ab Zahlung. Sie bekommen ein PDF und die beiden Dateien zum Hochladen, in einer E-Mail.
+Die Lieferzeit: 24 Stunden ab Zahlung und Ihrer URL bei Small, 3 Tage bei Middle, 5 Tage bei High. Bericht und die Dateien zum Hochladen kommen in einer E-Mail.
 
 ## Was das hier nicht ist
 
 - Kein Ranking-Versprechen. Ich verspreche keinen Platz bei Google, keine Nennung in ChatGPT und keinen Traffic. Das kann niemand.
-- Keine Arbeit an einer Website, die ich nicht abrufen kann. Liegt Ihre Website hinter einem Login, einer Bezahlschranke oder einer Bot-Sperre, sage ich es in der ersten Nachricht, und Sie zahlen nicht.
-- Keine Korrekturen in den 149 $. Das Audit sagt, was zu ändern ist, und liefert die Dateien. Die Umsetzung ist ein eigenes Angebot, nachdem Sie den Bericht gesehen haben.
+- Keine Arbeit an einer Website, die ich nicht abrufen kann. Liegt Ihre Website hinter einem Login, einer Bezahlschranke oder einer Bot-Sperre, sage ich es vor der Zahlung.
+- Keine Korrekturen in den 149 €. Das Audit sagt, was zu ändern ist, und liefert die Dateien. Die Umsetzung ist ein eigenes Angebot: 95 €/Stunde, gebucht nachdem Sie den Bericht gesehen haben.
 - Kein Zugriff auf Ihre Konten. Ich frage nicht nach Login, CMS-Passwort oder Hosting-Schlüssel. Alles, was ich prüfe, ist öffentlich.
 
 ## Fragen, die Käufer stellen
 
 Was schicke ich nach der Zahlung?
-Eine URL und, falls vorhanden, die drei wichtigsten Seiten. Sonst nichts.
+Eine URL und, falls vorhanden, die drei wichtigsten Seiten. Schicken Sie sie an codered.engine@gmail.com. Stripe fragt nicht danach; diese E-Mail startet die Arbeit.
 
 Wie schnell kommt der Bericht?
-Innerhalb von 24 Stunden nach der Zahlung, meist am selben Tag. Der Bericht zeigt Datum und UTC-Zeit des Laufs.
+GEO Audit Small innerhalb von 24 Stunden nach Zahlung und Ihrer URL, meist am selben Tag. Middle enthält die wichtigsten Korrekturen und eine Nachprüfung innerhalb von 3 Tagen. High enthält die Korrekturen, 30 Tage Monitoring und eine Nachprüfung innerhalb von 5 Tagen. Der Bericht zeigt Datum und UTC-Zeit des Laufs.
 
 Brauchen Sie Zugriff auf meine Website?
 Nein. Jede Prüfung liest eine öffentliche Seite, eine öffentliche Datei oder einen Antwort-Header. Wenn eine Korrektur Ihr CMS braucht, bekommen Sie den genauen Text zum Einfügen.
@@ -107,17 +116,31 @@ Können Sie garantieren, dass ChatGPT meine Website nennt?
 Nein, und niemand kann das. Der Bericht zeigt, was eine Maschine lesen kann und was sie blockiert.
 
 Was, wenn meine Website schon gut abschneidet?
-Dann bekommen Sie einen kurzen Bericht, der das sagt, und die fehlende llms.txt. Wenn ich vor der Arbeit sehe, dass das Audit keine 149 $ wert wäre, sage ich es, und Sie zahlen nicht.
+Dann bekommen Sie einen kurzen Bericht, der das sagt, und die fehlende llms.txt. Wenn ich vor der Arbeit sehe, dass das Audit keine 149 € wert wäre, sage ich es, und Sie zahlen nicht.
+
+Gibt es eine Erstattung?
+Wird der Bericht nicht innerhalb der Lieferzeit Ihres Pakets geliefert, verlangen Sie die volle Erstattung und bekommen sie. Ist der Bericht geliefert, ist die Arbeit getan und es steht keine Erstattung mehr zu. Die Einzelheiten stehen in den AGB: https://codered-dot.github.io/income-engine/hire/de/terms/
 
 ## Ein Weg zu mir
 
 E-Mail erreicht mich direkt. Diese Seite hat kein Formular, denn ein Formular, das eine Nachricht stumm verwirft, ist schlechter als eine Adresse, die man sieht.
 
 - codered.engine@gmail.com
-- https://contra.com/s/YQZEXZ2r-ai-readiness-audit-with-llmstxt
+- https://contra.com/codered_engine_7q5hznkb
 
 Ich antworte auf Deutsch oder Englisch, meist innerhalb weniger Stunden. Schicken Sie die URL, und ich sage Ihnen, was ich zuerst prüfen würde — bevor Sie etwas zahlen.
 
+## Weitere Leistungen
+
+Diese Leistungen sind getrennt vom GEO-Audit. Jede wird auf der genannten Plattform oder per E-Mail bezahlt.
+
+- Tabellen- und Apps-Script-Reparatur — ab 99 $ USD. Eine Datei, eine Korrektur: die reparierte Datei, die Ursache in klaren Worten und eine kurze Notiz, was sich geändert hat. Auf Contra bestellen und bezahlen, Umfang und Lieferung werden im Contra-Chat geklärt: https://contra.com/s/goOBMEYO-spreadsheet-and-apps-script-repair-in-24-hours
+- Audit-Pauschale für Agenturen — 390 $ USD pro Monat. Fünf Audits im Monat, ein Punktbericht pro Website, im Folgemonat eine Nachprüfung, Vorrang bei Korrekturen und ein kurzes Gespräch, wenn ein Launch nah ist. Eine Rechnung im Monat, monatlich kündbar. Erst per E-Mail schreiben, wir legen die fünf Websites und den Starttermin fest (Betreff: Audit-Pauschale — 390 $ pro Monat). Per E-Mail vereinbart, nicht über eine Kasse bestellt.
+
 ## Über diese Seite
 
-CodeRed Engine, eine Person, die den Bericht schreibt und unterschreibt. Die Seite ist eine statische Datei auf Cloudflare Workers: keine Cookies, kein Tracker, keine Analyse, keine externe Schrift, kein Skript in der Seite. Preise in US-Dollar, Stand 13. Dezember 2026.
+Wer dahinter steht: CodeRed Engine — eine Person in Deutschland, codered auf GitHub (https://github.com/codered-dot) und Contra (https://contra.com/codered_engine_7q5hznkb). Ich schreibe und unterschreibe jeden Bericht. Keine Agentur, keine Subunternehmer. E-Mail: codered.engine@gmail.com. Kartenzahlung läuft über Stripe, Kontoname ProvenLine.
+
+Diese Seite ist eine statische Datei auf GitHub Pages. Keine Cookies, keine Analyse, keine externen Schriften. Ein cookieloser Seitenaufruf-Zähler und ein cookieloser Klick-Zähler für die Bestell-Buttons; beide beachten Do Not Track.
+
+GEO-Audit-Pakete in Euro; weitere Leistungen in US-Dollar, Stand 17. Dezember 2026.
