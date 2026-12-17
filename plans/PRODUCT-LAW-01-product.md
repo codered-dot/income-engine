@@ -73,7 +73,7 @@ All files are under `mandatescope/` unless noted; root `package.json` and existi
 4. merchant_not_allowed ord_D  MERCHANT_BEARS  principal=0 merchant=2500 (MERCHANT_NOT_ALLOWED)
 ```
 
-- API tests start a real HTTP server and a stub facilitator on localhost, then exercise: 402 challenge shape, team API key, x402 verify→review→settle with response headers, 402 challenge shape, team API key, x402 verify→review→settle with response headers, facilitator rejection, settlement failure, precedent publish/read/filter, 413/400/404, and evaluator key loading.
+- API tests start a real HTTP server and a stub facilitator on localhost, then exercise: 402 challenge shape, team API key, x402 verify→review→settle with response headers, facilitator rejection, settlement failure, precedent publish/read/filter, 413/400/404, and evaluator key loading.
 - MCP tests spawn the real stdio server and speak JSON-RPC lines (`initialize`, `notifications/initialized`, `tools/list`, `tools/call`, unknown method).
 - The conformance test regenerates `conformance/vectors.json` by running `scripts/make-vectors.mjs` and compares byte for byte with the committed file.
 
@@ -102,7 +102,7 @@ Kit index: `mandatescope/distribution/README.md` (tokens, fire order, rules, acc
 | File | Platforms | Angle focus |
 | --- | --- | --- |
 | `01-developer-platforms.md` | GitHub, npm, Hacker News, Lobsters, dev.to, Hashnode, Reddit r/AI_Agents, Product Hunt, Indie Hackers, Peerlist (10) | Open spec, zero dependencies, runnable demo, policy critique |
-| `02-registries-and-protocols.md` | ClawHub, Smithery, Glama, mcp.so, PulseMCP, Hugging Face, Kaggle Datasets, SSRN, Zenodo, AlternativeTo, SaaSHub, BetaList (12) | MCP tools for agents; citable vectors and DOI; permanent listings |
+| `02-registries-and-protocols.md` | Smithery, Glama, mcp.so, PulseMCP, Hugging Face, Kaggle Datasets, SSRN, Zenodo, AlternativeTo, SaaSHub, BetaList (11) | MCP tools for agents; citable vectors and DOI; permanent listings |
 | `03-social-and-commerce.md` | LinkedIn, X, Bluesky, Mastodon, Medium, Substack, HackerNoon, Reddit r/ecommerce, Reddit r/shopify, Reddit r/fintech, Shopify Community, YouTube (12) | Liability story for merchants and payments; evidence checklist; ongoing "The Mandate" newsletter |
 | `04-germany-europe.md` | XING, Entwickler.de, Onlinehändler-News, Payment & Banking, F6S, Crunchbase (6) + bonus r/legaltech and ACP GitHub Discussion #303 | German payments/e-commerce/engineering; legal-tech evidence standard; constructive contribution to ATDRP |
 | `distribution/README.md` | Rules and wave plan | Tokens `{SITE}`, `{API}`, `{REPO}`, `{NPM}`, `{SPEC}`; no cold email; no vote requests; no paid placement |
