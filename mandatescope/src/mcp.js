@@ -84,7 +84,7 @@ export function callTool(name, args = {}) {
         purchase: input.purchase,
         approvalJws: input.approval_jws,
         agentReceiptJws: input.agent_receipt_jws,
-        priorAuthorized: Array.isArray(input.prior_authorized) ? input.prior_authorized : [],
+        ...(input.prior_authorized !== undefined ? { priorAuthorized: input.prior_authorized } : {}),
         ...(typeof input.now === 'string' ? { now: input.now } : {}),
       });
     }
