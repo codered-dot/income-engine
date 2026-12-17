@@ -5,6 +5,8 @@ KI-Readiness-Audit für eine öffentliche Website. Ich prüfe bis zu zehn Seiten
 **149 € einmalig · Lieferung in 24 Stunden · nur öffentliche Seiten · kein Termin · kein Abo**
 
 - 149 € zahlen — Audit starten: https://buy.stripe.com/7sY5kGdaigUM4iBcGc4ko1l (Stripe-Kasse; der Betrag erscheint als ProvenLine)
+
+In der Stripe-Kasse: Stripe wählt die Währung anhand Ihres Standorts. Wählen Sie oben EUR, um 149,00 € zu zahlen; bei Zahlung in US-Dollar kommen 4 % Umrechnungsgebühr dazu. Stripe fragt nicht nach Ihrer Website-URL — schicken Sie sie nach der Zahlung an codered.engine@gmail.com.
 - Veröffentlichte Belege: https://codered-dot.github.io/income-engine/hire/de/#proof
 - Vor der Zahlung schreiben: codered.engine@gmail.com
 - English: https://codered-dot.github.io/income-engine/hire/

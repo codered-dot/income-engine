@@ -5,6 +5,8 @@ AI-readiness audit for one public website. I run 11 checks on up to 10 pages and
 **€149 one-time · delivered in 24 hours · public pages only · no call · no subscription**
 
 - Pay €149 — start the audit: https://buy.stripe.com/7sY5kGdaigUM4iBcGc4ko1l (Stripe checkout; the charge shows ProvenLine)
+
+At checkout: Stripe picks a currency from your location. Pick EUR at the top of the Stripe page to pay €149.00; if you pay in US dollars, Stripe adds its 4% conversion fee. Stripe does not ask for your site URL — email it to codered.engine@gmail.com after payment.
 - See the published proof: https://codered-dot.github.io/income-engine/hire/#proof
 - Email before you pay: codered.engine@gmail.com
 - Deutsch: https://codered-dot.github.io/income-engine/hire/de/

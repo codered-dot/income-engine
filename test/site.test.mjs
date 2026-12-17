@@ -167,6 +167,12 @@ describe("IndexNow and the conversion pass", () => {
     assert.ok(html.includes(`<link rel="canonical" href="${ORIGIN}/hire/">`));
     assert.ok(html.includes(`<meta property="og:url" content="${ORIGIN}/hire/">`));
     assert.ok(html.includes("data-conversion-next-step"), "above-fold next step exists");
+    const note = html.match(/<p class="hero-note" data-currency-note>([\s\S]*?)<\/p>/);
+    assert.ok(note, "hero has the payment expectation note");
+    assert.match(note[1], /Pick <b>EUR<\/b> at the top of the Stripe page to pay €149\.00/, "note says how to pay in euro");
+    assert.match(note[1], /4% conversion fee/, "note names the USD conversion fee");
+    assert.match(note[1], /does not ask for your site URL/, "note says Stripe does not ask for the URL");
+    assert.ok(html.indexOf("data-currency-note") < html.indexOf("data-proof"), "note sits above the proof box in the hero");
     assert.ok(html.includes('id="tiers"'), "tier section anchor exists");
     assert.ok(html.includes('id="hourly"'), "hourly card exists");
     assert.ok(html.includes("€95/hour"), "hourly price is visible");
@@ -234,6 +240,12 @@ describe("IndexNow and the conversion pass", () => {
     assert.ok(html.includes("Wer dahinter steht"), "German trust block exists");
     assert.ok(html.includes("ProvenLine"), "German trust block names the Stripe account");
     assert.ok(html.includes("Median 57/100"), "German proof numbers match the live leaderboard");
+    const note = html.match(/<p class="hero-note" data-currency-note>([\s\S]*?)<\/p>/);
+    assert.ok(note, "German hero has the payment expectation note");
+    assert.match(note[1], /Wählen Sie oben <b>EUR<\/b>, um 149,00 € zu zahlen/, "German note says how to pay in euro");
+    assert.match(note[1], /4 % Umrechnungsgebühr/, "German note names the USD conversion fee");
+    assert.match(note[1], /fragt nicht nach Ihrer Website-URL/, "German note says Stripe does not ask for the URL");
+    assert.ok(html.indexOf("data-currency-note") < html.indexOf("data-proof"), "German note sits above the proof box in the hero");
   });
 
   test("/tools/ has an above-fold next step and shows the €299 and €95/hour offers", { skip }, async () => {
