@@ -1,0 +1,2914 @@
+{
+ "register": "USPTO Trademark Search (tmsearch JSON endpoint)",
+ "url": "https://tmsearch.uspto.gov/",
+ "endpoint": "POST https://tmsearch.uspto.gov/prod-stage-v1-0-0/tmsearch",
+ "checked_on": "2026-12-17",
+ "method": "Elasticsearch query: wordmark mode = match_phrase on wordmark/wordmarkPseudoText; basic mode = match_phrase + AND query_string over goodsAndServices, markDescription, ownerName, translate, wordmark, wordmarkPseudoText; no status filter",
+ "queries": [
+  {
+   "query": "ptp",
+   "mode": "wordmark",
+   "at": "2026-12-17T10:35:25Z",
+   "total": 114,
+   "rows": [
+    {
+     "serial": "90513382",
+     "wordmark": "PTP&CO",
+     "owner": [
+      "Hagan, Pierceson (INDIVIDUAL; USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 025"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2021-02-05T00:00:00",
+     "abandon_date": "2022-07-04",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "86001727",
+     "wordmark": "PTP POWERTOOLS PLATFORM",
+     "owner": [
+      "Tenaska Power Services Co. (CORPORATION; NEBRASKA, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 042"
+     ],
+     "registration_id": "4545107",
+     "registration_date": "2014-06-03",
+     "filed_date": "2013-07-03T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "85870644",
+     "wordmark": "PTP PORTTRUCKPASS",
+     "owner": [
+      "Sustainable Terminal Services, Inc. (CORPORATION; NEW JERSEY, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 009"
+     ],
+     "registration_id": "4483834",
+     "registration_date": "2014-02-18",
+     "filed_date": "2013-03-08T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "77395088",
+     "wordmark": "PTP E-FILE.NET",
+     "owner": [
+      "PTP ONECLICK, LLC (LIMITED LIABILITY COMPANY; DELAWARE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 009",
+      "IC 042"
+     ],
+     "registration_id": "3498958",
+     "registration_date": "2008-09-09",
+     "filed_date": "2008-02-12T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2015-04-10",
+     "mark_type": [
+      "TRADEMARK",
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "99731021",
+     "wordmark": "PTPCATALYST, PTPOS, PTP",
+     "owner": [
+      "SANTOSH K KANTHETY (INDIVIDUAL; India)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 042"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2026-03-30T00:00:00",
+     "abandon_date": "2026-11-30",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "74289063",
+     "wordmark": "PTP II PRO-VALVE",
+     "owner": [
+      "GSA INC. (CORPORATION; CALIFORNIA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 010"
+     ],
+     "registration_id": "1807297",
+     "registration_date": "1993-11-30",
+     "filed_date": "1992-06-29T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2016-02-19",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "77392241",
+     "wordmark": "PTP ONECLICK",
+     "owner": [
+      "PTP ONECLICK, LLC (LIMITED LIABILITY COMPANY; DELAWARE, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 009",
+      "(CANCELLED) IC 042"
+     ],
+     "registration_id": "3498856",
+     "registration_date": "2008-09-09",
+     "filed_date": "2008-02-08T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK",
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "99766933",
+     "wordmark": "PTP PROTIME PAINTING",
+     "owner": [
+      "Protime Painting, LLC (LIMITED LIABILITY COMPANY; Kansas, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 037"
+     ],
+     "registration_id": "8540896",
+     "registration_date": "2026-11-10",
+     "filed_date": "2026-04-15T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "77392260",
+     "wordmark": "PTP ONECLICK, LLC",
+     "owner": [
+      "PTP ONECLICK, LLC (LIMITED LIABILITY COMPANY; DELAWARE, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 009",
+      "(CANCELLED) IC 042"
+     ],
+     "registration_id": "3611063",
+     "registration_date": "2009-04-28",
+     "filed_date": "2008-02-08T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK",
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "74334950",
+     "wordmark": "P.T.P.",
+     "owner": [
+      "Ludlow Corporation (CORPORATION; MASSACHUSETTS, USA)",
+      "COVIDIEN LP (LIMITED PARTNERSHIP; DELAWARE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 016"
+     ],
+     "registration_id": "1812920",
+     "registration_date": "1993-12-21",
+     "filed_date": "1992-11-27T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2016-02-19",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "79330203",
+     "wordmark": "PTP",
+     "owner": [
+      "FITNESS SYSTEMS UNITED PTY LTD (CORPORATION; AUSTRALIA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 028",
+      "IC 010"
+     ],
+     "registration_id": "7088851",
+     "registration_date": "2023-06-27",
+     "filed_date": "2021-11-01T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "73509199",
+     "wordmark": "PTP",
+     "owner": [
+      "PIPING TECHNOLOGY & PRODUCTS, INC. (CORPORATION; TEXAS, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 006"
+     ],
+     "registration_id": "1410116",
+     "registration_date": "1986-09-23",
+     "filed_date": "1984-11-16T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "1993-03-29",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "86782835",
+     "wordmark": "PTP",
+     "owner": [
+      "PAID THE PRICE (SOLE PROPRIETORSHIP; CALIFORNIA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 025"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2015-10-09T00:00:00",
+     "abandon_date": "2017-06-07",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "98150899",
+     "wordmark": "PTP",
+     "owner": [
+      "CarPro Services, LLC (LIMITED LIABILITY COMPANY; WYOMING, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 007",
+      "IC 012"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2023-08-25T00:00:00",
+     "abandon_date": "2026-09-21",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "74663101",
+     "wordmark": "PTP",
+     "owner": [
+      "Tandem Computers Incorporated (CORPORATION; DELAWARE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 009",
+      "IC 016"
+     ],
+     "registration_id": "2124123",
+     "registration_date": "1997-12-23",
+     "filed_date": "1995-04-18T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2004-09-25",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "79070922",
+     "wordmark": "PTP",
+     "owner": [
+      "Siemens Aktiengesellschaft (JOINT STOCK COMPANY; GERMANY)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 009"
+     ],
+     "registration_id": "3870255",
+     "registration_date": "2010-11-02",
+     "filed_date": "2009-05-05T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2019-05-05",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "79336461",
+     "wordmark": "PTP",
+     "owner": [
+      "FITNESS SYSTEMS UNITED PTY LTD (CORPORATION; AUSTRALIA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 028",
+      "IC 010"
+     ],
+     "registration_id": "7088940",
+     "registration_date": "2023-06-27",
+     "filed_date": "2021-11-01T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "98050962",
+     "wordmark": "PTP",
+     "owner": [
+      "Players To Prospects Athletic Development, LLC (LIMITED LIABILITY COMPANY; Texas, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 041"
+     ],
+     "registration_id": "7519319",
+     "registration_date": "2024-10-01",
+     "filed_date": "2023-06-20T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "73557129",
+     "wordmark": "PTP",
+     "owner": [
+      "FIVE STAR PRODUCTS, INC. (CORPORATION; CONNECTICUT, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 001"
+     ],
+     "registration_id": "1410018",
+     "registration_date": "1986-09-23",
+     "filed_date": "1985-09-06T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2007-06-30",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "78615051",
+     "wordmark": "PTP",
+     "owner": [
+      "Powell, Jonathan E. (INDIVIDUAL; USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 036"
+     ],
+     "registration_id": "3218786",
+     "registration_date": "2007-03-13",
+     "filed_date": "2005-04-22T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2013-10-18",
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "73509057",
+     "wordmark": "PTP",
+     "owner": [
+      "PIPING TECHNOLOGY & PRODUCTS, INC. (CORPORATION; TEXAS, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 006"
+     ],
+     "registration_id": "1340058",
+     "registration_date": "1985-06-11",
+     "filed_date": "1984-11-16T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "1991-12-03",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "74409707",
+     "wordmark": "PTP",
+     "owner": [
+      "Ludlow Corporation (CORPORATION; MASSACHUSETTS, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 016"
+     ],
+     "registration_id": "1837877",
+     "registration_date": "1994-05-31",
+     "filed_date": "1993-07-01T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2005-03-05",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "76400333",
+     "wordmark": "PTP",
+     "owner": [
+      "HEINZ KURZ GMBH MEDIZINTECHNIK (LIMITED LIABILITY COMPANY; GERMANY)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 010"
+     ],
+     "registration_id": "2804118",
+     "registration_date": "2004-01-13",
+     "filed_date": "2002-04-25T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2010-08-20",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "76455119",
+     "wordmark": "PTP",
+     "owner": [
+      "Monday Morning Books, Inc. (CORPORATION; CALIFORNIA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 016"
+     ],
+     "registration_id": "2741630",
+     "registration_date": "2003-07-29",
+     "filed_date": "2002-09-23T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2024-02-09",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "75566598",
+     "wordmark": "PTP",
+     "owner": [
+      "PREFORM Raumgliederungssysteme GmbH (CORPORATION; GERMANY)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 001"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "1998-10-07T00:00:00",
+     "abandon_date": "2002-01-10",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "86979663",
+     "wordmark": "PTP",
+     "owner": [
+      "World Parkinson Coalition Inc. (not-for-profit corporation; DELAWARE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 041",
+      "IC 045"
+     ],
+     "registration_id": "5207635",
+     "registration_date": "2017-05-23",
+     "filed_date": "2015-10-01T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2023-12-08",
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "98056888",
+     "wordmark": "PTP",
+     "owner": [
+      "Alphatec Spine, Inc. (CORPORATION; CALIFORNIA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 010"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2023-06-23T00:00:00",
+     "abandon_date": "2024-04-01",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "90654653",
+     "wordmark": "PTP",
+     "owner": [
+      "Alphatec Spine, Inc. (CORPORATION; CALIFORNIA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 041"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2021-04-19T00:00:00",
+     "abandon_date": "2023-06-02",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "97762805",
+     "wordmark": "PTP",
+     "owner": [
+      "Pool Table Pros Franchising, LLC (LIMITED LIABILITY COMPANY; WYOMING, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 037"
+     ],
+     "registration_id": "7299312",
+     "registration_date": "2024-02-06",
+     "filed_date": "2023-01-20T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "88918296",
+     "wordmark": "PTP",
+     "owner": [
+      "Grimes, Rodney A. (INDIVIDUAL; USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 041"
+     ],
+     "registration_id": "6215901",
+     "registration_date": "2020-12-08",
+     "filed_date": "2020-05-15T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "85778531",
+     "wordmark": "PTP",
+     "owner": [
+      "FuturePorts (501(c)(6) organization; CALIFORNIA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 028"
+     ],
+     "registration_id": "4515637",
+     "registration_date": "2014-04-15",
+     "filed_date": "2012-11-13T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2024-10-25",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "85900076",
+     "wordmark": "PTP",
+     "owner": [
+      "PTP Turbo Solutions, LLC (LIMITED LIABILITY COMPANY; TEXAS, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 017"
+     ],
+     "registration_id": "4546254",
+     "registration_date": "2014-06-10",
+     "filed_date": "2013-04-10T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "78379048",
+     "wordmark": "PTP",
+     "owner": [
+      "Integrated Management Resources Group, Inc. (CORPORATION; MARYLAND, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 035"
+     ],
+     "registration_id": "3036672",
+     "registration_date": "2005-12-27",
+     "filed_date": "2004-03-04T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2026-07-10",
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "78856439",
+     "wordmark": "PTP",
+     "owner": [
+      "JJKK, LLC (LIMITED PARTNERSHIP; GEORGIA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 005"
+     ],
+     "registration_id": "3222273",
+     "registration_date": "2007-03-27",
+     "filed_date": "2006-04-07T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2013-11-01",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "78894221",
+     "wordmark": "PTP",
+     "owner": [
+      "Transportation Professional Certification Board, Inc. (CORPORATION; DISTRICT OF COLUMBIA, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 041"
+     ],
+     "registration_id": "3529255",
+     "registration_date": "2008-11-04",
+     "filed_date": "2006-05-26T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "85537515",
+     "wordmark": "PTP",
+     "owner": [
+      "Piping Technology & Products, Inc. (CORPORATION; TEXAS, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 006"
+     ],
+     "registration_id": "4205855",
+     "registration_date": "2012-09-11",
+     "filed_date": "2012-02-08T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "73817699",
+     "wordmark": "PTP",
+     "owner": [
+      "EATON, MARILYN J. (INDIVIDUAL; USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 041"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "1989-08-07T00:00:00",
+     "abandon_date": "1990-09-13",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "75935101",
+     "wordmark": "PTP",
+     "owner": [
+      "PtP Solutions, LLC (LIMITED LIABILITY COMPANY; MARYLAND, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 042"
+     ],
+     "registration_id": "2492164",
+     "registration_date": "2001-09-25",
+     "filed_date": "2000-02-15T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2008-06-27",
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "86633240",
+     "wordmark": "PTP",
+     "owner": [
+      "Sosa, Efrain Brian (INDIVIDUAL; USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 025",
+      "IC 028"
+     ],
+     "registration_id": "4859802",
+     "registration_date": "2015-11-24",
+     "filed_date": "2015-05-18T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2022-06-03",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "86914874",
+     "wordmark": "PTP",
+     "owner": [
+      "Precision Tooling Products, LLC (LIMITED LIABILITY COMPANY; KENTUCKY, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 013"
+     ],
+     "registration_id": "5049529",
+     "registration_date": "2016-09-27",
+     "filed_date": "2016-02-22T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "86943780",
+     "wordmark": "PTP",
+     "owner": [
+      "P & T Products, Inc. (CORPORATION; OHIO, USA)",
+      "P & T PRODUCTS, LLC (LIMITED LIABILITY COMPANY; OHIO, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 019"
+     ],
+     "registration_id": "5080954",
+     "registration_date": "2016-11-15",
+     "filed_date": "2016-03-17T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "86775572",
+     "wordmark": "PTP",
+     "owner": [
+      "World Parkinson Coalition Inc. (not-for-profit corporation; DELAWARE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 016"
+     ],
+     "registration_id": "5089259",
+     "registration_date": "2016-11-29",
+     "filed_date": "2015-10-01T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2023-06-09",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "78662524",
+     "wordmark": "PTP",
+     "owner": [
+      "ROCHE DIAGNOSTICS GMBH (LIMITED LIABILITY COMPANY; GERMANY)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 001"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2005-07-01T00:00:00",
+     "abandon_date": "2010-10-18",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "88331283",
+     "wordmark": "PTP",
+     "owner": [
+      "Precision Thermal Processing, Inc. (CORPORATION; WISCONSIN, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 040"
+     ],
+     "registration_id": "5857336",
+     "registration_date": "2019-09-10",
+     "filed_date": "2019-03-08T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "88346865",
+     "wordmark": "PTP",
+     "owner": [
+      "Alphatec Spine, Inc. (CORPORATION; CALIFORNIA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 041"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2019-03-19T00:00:00",
+     "abandon_date": "2021-03-12",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "88901225",
+     "wordmark": "PTP",
+     "owner": [
+      "Property Tax Partners, LP, LLP (LIMITED PARTNERSHIP; TEXAS, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 045"
+     ],
+     "registration_id": "6204922",
+     "registration_date": "2020-11-24",
+     "filed_date": "2020-05-05T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "87005161",
+     "wordmark": "PTP",
+     "owner": [
+      "Goldberg, Alex (INDIVIDUAL; AUSTRALIA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 010",
+      "IC 028"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2016-04-18T00:00:00",
+     "abandon_date": "2017-02-03",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "79320116",
+     "wordmark": "PTP",
+     "owner": [
+      "POP S.R.L. (società a responsabilità limitata; ITALY)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 017"
+     ],
+     "registration_id": "6909016",
+     "registration_date": "2022-11-29",
+     "filed_date": "2021-05-14T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "85901472",
+     "wordmark": "PTP",
+     "owner": [
+      "Enterprise Technology Parks, LLC (LIMITED LIABILITY COMPANY; DELAWARE, USA)",
+      "TIERPOINT PENNSYLVANIA ONE, LLC (LIMITED LIABILITY COMPANY; DELAWARE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 038",
+      "IC 042"
+     ],
+     "registration_id": "4504306",
+     "registration_date": "2014-04-01",
+     "filed_date": "2013-04-11T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2020-11-06",
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "77620845",
+     "wordmark": "PTP",
+     "owner": [
+      "Contrast Imports, Inc. (CORPORATION; VERMONT, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 014"
+     ],
+     "registration_id": "3687378",
+     "registration_date": "2009-09-22",
+     "filed_date": "2008-11-24T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2016-04-29",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "75427429",
+     "wordmark": "PTP",
+     "owner": [
+      "Sippican, Inc. (CORPORATION; MASSACHUSETTS, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 009"
+     ],
+     "registration_id": "2306969",
+     "registration_date": "2000-01-11",
+     "filed_date": "1998-02-02T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2006-10-14",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "75839614",
+     "wordmark": "PTP",
+     "owner": [
+      "Lacerte Software Corporation (CORPORATION; DELAWARE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 016",
+      "IC 035"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "1999-11-03T00:00:00",
+     "abandon_date": "2001-09-28",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK",
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "75796620",
+     "wordmark": "PTP",
+     "owner": [
+      "EXELINT International, Co. (CORPORATION; CALIFORNIA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 010"
+     ],
+     "registration_id": "2640146",
+     "registration_date": "2002-10-22",
+     "filed_date": "1999-09-13T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2023-05-05",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "75884889",
+     "wordmark": "PTP",
+     "owner": [
+      "HALL, WILLIAM A. (INDIVIDUAL; USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 025"
+     ],
+     "registration_id": "2502993",
+     "registration_date": "2001-10-30",
+     "filed_date": "2000-01-03T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2012-06-01",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "90694012",
+     "wordmark": "PTP",
+     "owner": [
+      "Alphatec Spine, Inc. (CORPORATION; CALIFORNIA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 041"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2021-05-06T00:00:00",
+     "abandon_date": "2024-03-08",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "85856602",
+     "wordmark": "PTP-C",
+     "owner": [
+      "Cambium Networks, Inc (CORPORATION; ILLINOIS, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 009"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2013-02-21T00:00:00",
+     "abandon_date": "2013-11-15",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "75163618",
+     "wordmark": "PTP STOP",
+     "owner": [
+      "Professional Transportation Partners, L.L.C. (CORPORATION; TENNESSEE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 042"
+     ],
+     "registration_id": "2067336",
+     "registration_date": "1997-06-03",
+     "filed_date": "1996-09-10T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2004-03-06",
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "88390090",
+     "wordmark": "LIF - PTP",
+     "owner": [
+      "Alphatec Spine, Inc. (CORPORATION; CALIFORNIA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 010"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2019-04-17T00:00:00",
+     "abandon_date": "2021-03-12",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "87008633",
+     "wordmark": "PTP FIT",
+     "owner": [
+      "Alex Goldberg (INDIVIDUAL; AUSTRALIA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 010",
+      "IC 028"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2016-04-21T00:00:00",
+     "abandon_date": "2017-02-03",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "73181061",
+     "wordmark": "TETKO PTP",
+     "owner": [
+      "Tetko Inc. (CORPORATION; NEW YORK, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 006"
+     ],
+     "registration_id": "1147479",
+     "registration_date": "1981-02-24",
+     "filed_date": "1978-08-04T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2002-03-02",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "98836305",
+     "wordmark": "PTP LAB",
+     "owner": [
+      "PhysioTherapy Performance Lab (CORPORATION; Alabama, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 044"
+     ],
+     "registration_id": "7964981",
+     "registration_date": "2025-09-30",
+     "filed_date": "2024-11-04T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "78643605",
+     "wordmark": "PTP OS",
+     "owner": [
+      "CoCo Communications Corp. (CORPORATION; DELAWARE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 009"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2005-06-03T00:00:00",
+     "abandon_date": "2006-06-26",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "90725780",
+     "wordmark": "PAY.TIME.PRODUCTION PTP",
+     "owner": [
+      "Pay Time Production (LIMITED LIABILITY COMPANY; NEVADA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 041"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2021-05-21T00:00:00",
+     "abandon_date": "2022-08-05",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "75163741",
+     "wordmark": "PTP STOP",
+     "owner": [
+      "Professional Transportation Partners, L.L.C. (CORPORATION; TENNESSEE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 042"
+     ],
+     "registration_id": "2067337",
+     "registration_date": "1997-06-03",
+     "filed_date": "1996-09-10T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2004-03-06",
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "78866656",
+     "wordmark": "PTP SEQUENCING",
+     "owner": [
+      "454 Life Sciences Corporation (CORPORATION; DELAWARE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 009",
+      "IC 042"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2006-04-21T00:00:00",
+     "abandon_date": "2008-05-14",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK",
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "87242570",
+     "wordmark": "PTP TRANSPORT",
+     "owner": [
+      "PTP Transport, LLC (LIMITED LIABILITY COMPANY; ALABAMA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 039"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2016-11-19T00:00:00",
+     "abandon_date": "2017-09-06",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "88122288",
+     "wordmark": "PTP BAGS",
+     "owner": [
+      "Prime Time Packaging, Ltd. (CORPORATION; NEW YORK, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 016"
+     ],
+     "registration_id": "5779389",
+     "registration_date": "2019-06-18",
+     "filed_date": "2018-09-18T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "98596082",
+     "wordmark": "PTP NATURALS",
+     "owner": [
+      "PLCP Labs (CORPORATION; California, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 005",
+      "IC 003"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2024-06-11T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "97188084",
+     "wordmark": "PTP ENTERTAINMENT",
+     "owner": [
+      "Pleasing The Public (INDIVIDUAL; USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 025"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2021-12-23T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "73577216",
+     "wordmark": "PTP ASSOCIATES,",
+     "owner": [
+      "PEOPLE TO PEOPLE ASSOCIATES, INC. (CORPORATION; MASSACHUSETTS, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 041"
+     ],
+     "registration_id": "1436768",
+     "registration_date": "1987-04-14",
+     "filed_date": "1986-01-10T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "1993-10-18",
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "78643607",
+     "wordmark": "PTP OS",
+     "owner": [
+      "CoCo Communications Corp. (CORPORATION; DELAWARE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 038"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2005-06-03T00:00:00",
+     "abandon_date": "2006-06-26",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "78643609",
+     "wordmark": "PTP OS",
+     "owner": [
+      "CoCo Communications Corp. (CORPORATION; DELAWARE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 042"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2005-06-03T00:00:00",
+     "abandon_date": "2006-06-27",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "87301373",
+     "wordmark": "PTP TRANSPORT",
+     "owner": [
+      "PTP Transport, LLC (LIMITED LIABILITY COMPANY; ALABAMA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 039"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2017-01-13T00:00:00",
+     "abandon_date": "2017-09-06",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "85273045",
+     "wordmark": "PTP INTENSITY",
+     "owner": [
+      "Schlumberger Technology Corporation (CORPORATION; TEXAS, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 035"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2011-03-22T00:00:00",
+     "abandon_date": "2016-01-05",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "99486256",
+     "wordmark": "PTP THEOREM",
+     "owner": [
+      "Henry Viet Pham (INDIVIDUAL; USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 035",
+      "IC 041"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2025-11-08T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "99030143",
+     "wordmark": "PTP CONNECTS",
+     "owner": [
+      "Pillar to Post Inc. (CORPORATION; Ontario, Canada)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 009"
+     ],
+     "registration_id": "8408277",
+     "registration_date": "2026-08-25",
+     "filed_date": "2025-02-05T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "98614829",
+     "wordmark": "PTPHOMECHECK",
+     "owner": [
+      "Pillar to Post, Inc. (CORPORATION; Canada)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 042"
+     ],
+     "registration_id": "7972500",
+     "registration_date": "2025-10-07",
+     "filed_date": "2024-06-24T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "85733881",
+     "wordmark": "PTP TRANSPORTATION LLC",
+     "owner": [
+      "Walker Mary J. (LIMITED LIABILITY COMPANY; MICHIGAN, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 039"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": null,
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "75796619",
+     "wordmark": "PTP SAFETY SYRINGE",
+     "owner": [
+      "EXELINT International, Co. (CORPORATION; CALIFORNIA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 010"
+     ],
+     "registration_id": "2613095",
+     "registration_date": "2002-08-27",
+     "filed_date": "1999-09-13T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2023-03-10",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "99313759",
+     "wordmark": "THE PTP CUP",
+     "owner": [
+      "Ziad Batal (INDIVIDUAL; USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 041"
+     ],
+     "registration_id": "8545180",
+     "registration_date": "2026-11-10",
+     "filed_date": "2025-07-31T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "86379128",
+     "wordmark": "PTP TURBO BLANKETS",
+     "owner": [
+      "PTP Turbo Solutions (LIMITED LIABILITY COMPANY; TEXAS, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 017"
+     ],
+     "registration_id": "4726955",
+     "registration_date": "2015-04-28",
+     "filed_date": "2014-08-27T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "78808803",
+     "wordmark": "PTP IT'S PERSONAL",
+     "owner": [
+      "Personal Training Professionals, LLC (LIMITED LIABILITY COMPANY; CONNECTICUT, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 044",
+      "IC 041"
+     ],
+     "registration_id": "3224582",
+     "registration_date": "2007-04-03",
+     "filed_date": "2006-02-07T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "88684203",
+     "wordmark": "PTP FLASH DEALS",
+     "owner": [
+      "Purple Turtle Productions Inc. (CORPORATION; MASSACHUSETTS, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 035"
+     ],
+     "registration_id": "6159985",
+     "registration_date": "2020-09-22",
+     "filed_date": "2019-11-07T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "74289145",
+     "wordmark": "PTP VALVE-MASK",
+     "owner": [
+      "GSA INC. (CORPORATION; CALIFORNIA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 010"
+     ],
+     "registration_id": "1759718",
+     "registration_date": "1993-03-23",
+     "filed_date": "1992-06-29T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2016-01-26",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "98614837",
+     "wordmark": "PTPMARKETREADY INSPECTIONS",
+     "owner": [
+      "Pillar to Post, Inc. (CORPORATION; Canada)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 042"
+     ],
+     "registration_id": "7972501",
+     "registration_date": "2025-10-07",
+     "filed_date": "2024-06-24T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "77715659",
+     "wordmark": "TPP",
+     "owner": [
+      "THE PURPLE PASSPORT, LLC (LIMITED LIABILITY COMPANY; NEW YORK, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 039",
+      "IC 041",
+      "IC 043"
+     ],
+     "registration_id": "3901299",
+     "registration_date": "2011-01-04",
+     "filed_date": "2009-04-16T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2017-08-11",
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "85329906",
+     "wordmark": "PTP PRO TRUCKING PRODUCTS",
+     "owner": [
+      "Meadow Stream Distributing, L.L.C. (LIMITED LIABILITY COMPANY; ILLINOIS, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 012"
+     ],
+     "registration_id": "4196787",
+     "registration_date": "2012-08-28",
+     "filed_date": "2011-05-25T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "87530927",
+     "wordmark": "PTP PRIME TURBINE PARTS",
+     "owner": [
+      "Prime Turbine Parts, LLC (LIMITED LIABILITY COMPANY; DELAWARE, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 007"
+     ],
+     "registration_id": "5533173",
+     "registration_date": "2018-08-07",
+     "filed_date": "2017-07-17T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "98002446",
+     "wordmark": "PTP PENNY TIMBER PRODUCTS",
+     "owner": [
+      "PENNY TIMBER PRODUCTS LLC (LIMITED LIABILITY COMPANY; FLORIDA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 019"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2023-05-18T00:00:00",
+     "abandon_date": "2025-01-20",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "78875129",
+     "wordmark": "PARTNERS THROUGH PEOPLE PTP",
+     "owner": [
+      "Partners Through People, Inc. (CORPORATION; PENNSYLVANIA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 041"
+     ],
+     "registration_id": "3215595",
+     "registration_date": "2007-03-06",
+     "filed_date": "2006-05-03T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2013-10-11",
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "86532646",
+     "wordmark": "PARTNERS THROUGH PEOPLE PTP",
+     "owner": [
+      "Sam Lucci (INDIVIDUAL; USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 041"
+     ],
+     "registration_id": "4930465",
+     "registration_date": "2016-04-05",
+     "filed_date": "2015-02-12T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2022-10-21",
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "87380116",
+     "wordmark": "PTP PROTECT THE PRODIGY",
+     "owner": [
+      "Hodge, George A. (INDIVIDUAL; USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 041"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2017-03-21T00:00:00",
+     "abandon_date": "2018-06-18",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "88092189",
+     "wordmark": "IN PTP WE TRUST",
+     "owner": [
+      "PTP Turbo Solutions (LIMITED LIABILITY COMPANY; TEXAS, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 041"
+     ],
+     "registration_id": "5802247",
+     "registration_date": "2019-07-09",
+     "filed_date": "2018-08-24T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2026-01-23",
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "88145707",
+     "wordmark": "PTP AFFORDABLE COUNSELING GAMES",
+     "owner": [
+      "Pathways to Peace Counseling (LIMITED LIABILITY COMPANY; OKLAHOMA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 044"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2018-10-07T00:00:00",
+     "abandon_date": "2019-07-18",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "75187912",
+     "wordmark": "PTP PRIME TIME PLAYER",
+     "owner": [
+      "Fitzpatrick, Mark (INDIVIDUAL; USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 025"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "1996-10-25T00:00:00",
+     "abandon_date": "1997-10-20",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "75604233",
+     "wordmark": "POTTY TIME PAL PTP",
+     "owner": [
+      "Swancutt, Carol A. (CORPORATION; WISCONSIN, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 016"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "1998-12-14T00:00:00",
+     "abandon_date": "1999-11-15",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "97090973",
+     "wordmark": "PTP POWER TEAM PROMOTIONS",
+     "owner": [
+      "Jones, Sharon (INDIVIDUAL; USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 025"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2021-10-25T00:00:00",
+     "abandon_date": "2023-02-03",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "88010468",
+     "wordmark": "PTP POWER TO PERFORM",
+     "owner": [
+      "Goldberg, Alexander Damien (INDIVIDUAL; AUSTRALIA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 027",
+      "IC 010",
+      "IC 028"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2018-06-21T00:00:00",
+     "abandon_date": "2019-09-02",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "98614832",
+     "wordmark": "PTPMARKETREADY",
+     "owner": [
+      "Pillar to Post, Inc. (CORPORATION; Canada)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 042"
+     ],
+     "registration_id": "7980644",
+     "registration_date": "2025-10-14",
+     "filed_date": "2024-06-24T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "88290165",
+     "wordmark": "PTP SMARTER MOVEMENT BETTER PERFORMANCE",
+     "owner": [
+      "Fitness Systems United Pty Ltd (COMPANY; AUSTRALIA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 027",
+      "IC 010",
+      "IC 028"
+     ],
+     "registration_id": "6228717",
+     "registration_date": "2020-12-22",
+     "filed_date": "2019-02-05T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "90803956",
+     "wordmark": "PTP PRACTICE THESE PRINCIPLES PUBLISHERS",
+     "owner": [
+      "Agostini, Ray (INDIVIDUAL; USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 041"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2021-06-30T00:00:00",
+     "abandon_date": "2024-02-05",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "78631455",
+     "wordmark": "PTP PERSONAL TRAINING PROFESSIONALS, LLC",
+     "owner": [
+      "Personal Training Professionals, LLC (LIMITED LIABILITY COMPANY; CONNECTICUT, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 045"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2005-05-17T00:00:00",
+     "abandon_date": "2006-07-06",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "87476218",
+     "wordmark": "PTP SMARTER MOVEMENT BETTER PERFORMANCE",
+     "owner": [
+      "Goldberg, Alexander D (INDIVIDUAL; AUSTRALIA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 010",
+      "IC 028",
+      "IC 027"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2017-06-06T00:00:00",
+     "abandon_date": "2019-07-15",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "88165572",
+     "wordmark": "POWER PTP POWER THROUGH PRAYER",
+     "owner": [
+      "George Jones III (INDIVIDUAL; USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 025"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2018-10-23T00:00:00",
+     "abandon_date": "2020-06-22",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "75366850",
+     "wordmark": "PTP ASSOCIATION OF PROFESSIONAL TEAM PHYSICIANS",
+     "owner": [
+      "Association of Professional Team Physicians (LIMITED LIABILITY COMPANY; DELAWARE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 042"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "1997-10-02T00:00:00",
+     "abandon_date": "1999-01-26",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "75366705",
+     "wordmark": "PTP ASSOCIATION OF PROFESSIONAL TEAM PHYSICIANS",
+     "owner": [
+      "Association of Professional Team Physicians (LIMITED LIABILITY COMPANY; Not in List)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 042"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "1997-10-02T00:00:00",
+     "abandon_date": "1998-12-29",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "75738352",
+     "wordmark": "PTP ASSOCIATION OF PROFESSIONAL TEAM PHYSICIANS",
+     "owner": [
+      "ASSOCIATION OF PROFESSIONAL TEAM PHYSICIANS (LIMITED LIABILITY; DELAWARE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 042"
+     ],
+     "registration_id": "2436398",
+     "registration_date": "2001-03-20",
+     "filed_date": "1999-06-28T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2007-12-22",
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "85295666",
+     "wordmark": "PTP NEW MEDIA DESTROY THE BOX",
+     "owner": [
+      "PTP New Media, L.L.C. (LIMITED LIABILITY COMPANY; TEXAS, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 042",
+      "IC 035",
+      "IC 038",
+      "IC 041"
+     ],
+     "registration_id": "4062887",
+     "registration_date": "2011-11-29",
+     "filed_date": "2011-04-14T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2018-07-06",
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "85169743",
+     "wordmark": "PTP NEW MEDIA WEB. VIRAL. SOCIAL.",
+     "owner": [
+      "PTP New Media, LLC (LIMITED LIABILITY COMPANY; TEXAS, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 038",
+      "IC 041",
+      "IC 042",
+      "IC 035"
+     ],
+     "registration_id": "4040870",
+     "registration_date": "2011-10-18",
+     "filed_date": "2010-11-04T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2018-05-25",
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "75366700",
+     "wordmark": "PTP ASSOCIATION OF PROFESSIONAL TEAM PHYSICIANS",
+     "owner": [
+      "Association of Professional Team Physicians (LIMITED LIABILITY CORPORATION; DELAWARE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 010"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "1997-10-02T00:00:00",
+     "abandon_date": "1999-06-03",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "75366819",
+     "wordmark": "PTP ASSOCIATION OF PROFESSIONAL TEAM PHYSICIANS",
+     "owner": [
+      "Association of Professional Team Physicians (LIMITED LIABILITY COMPANY; DELAWARE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 010"
+     ],
+     "registration_id": "2473892",
+     "registration_date": "2001-07-31",
+     "filed_date": "1997-10-02T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2008-05-02",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "50221486",
+     "wordmark": "PTP VENDING TAKE A MINUTE TO SNACK",
+     "owner": [
+      "PTP Vending LLC (LIMITED LIABILITY COMPANY; Texas, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 035"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2026-11-17T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "77758948",
+     "wordmark": "PTP PORTABLE PEP TALKS YOU CAN DO IT!",
+     "owner": [
+      "Thibodeau, Jeffrey M. (INDIVIDUAL; USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 041"
+     ],
+     "registration_id": "3794780",
+     "registration_date": "2010-05-25",
+     "filed_date": "2009-06-12T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2016-12-30",
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "77230291",
+     "wordmark": "VIRTUAL TRANSFER PROTOCOL, VIRTUAL TEXT TRANSFER PROTOCOL VIRTUAL PRIVATE TRANSFER PROTOCOL PRIVATE TRANSFER PROTOCOL PRIVATE TEXT TRANSFER PROTOCOL VTP:// VTTP:// VPTP:// VPD:// PTP:// PTTP:// V P",
+     "owner": [
+      "Marko Anastasov (INDIVIDUAL; CYPRUS)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 038"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2007-07-16T00:00:00",
+     "abandon_date": "2008-12-05",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    }
+   ]
+  },
+  {
+   "query": "ptp1",
+   "mode": "wordmark",
+   "at": "2026-12-17T10:35:25Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "ptp 1",
+   "mode": "wordmark",
+   "at": "2026-12-17T10:35:26Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "product truth profile",
+   "mode": "basic",
+   "at": "2026-12-17T10:35:26Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "product truth profile",
+   "mode": "wordmark",
+   "at": "2026-12-17T10:35:27Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "product truth",
+   "mode": "basic",
+   "at": "2026-12-17T10:35:27Z",
+   "total": 20,
+   "rows": [
+    {
+     "serial": "85377224",
+     "wordmark": "PRODUCTRUTH",
+     "owner": [
+      "Productruth, LLC (LIMITED LIABILITY COMPANY; ILLINOIS, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 035"
+     ],
+     "registration_id": "4799927",
+     "registration_date": "2015-08-25",
+     "filed_date": "2011-07-21T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2026-03-13",
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "86839926",
+     "wordmark": "TRUTH IN TRADE",
+     "owner": [
+      "True Trade, LLC (LIMITED LIABILITY COMPANY; OREGON, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 035"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2015-12-04T00:00:00",
+     "abandon_date": "2016-10-03",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "99266531",
+     "wordmark": "UNICORNUP",
+     "owner": [
+      "Unicorn Up, LLC (LIMITED LIABILITY COMPANY; South Dakota, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 042",
+      "IC 041"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2025-07-03T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "99266541",
+     "wordmark": "UNICORNUP",
+     "owner": [
+      "Unicorn Up, LLC (LIMITED LIABILITY COMPANY; South Dakota, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 041",
+      "IC 042"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2025-07-03T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "87392220",
+     "wordmark": "THE PRODUCT SHOULD BE SO AMAZING, NOTHING MORE THAN THE TRUTH IS NECESSARY",
+     "owner": [
+      "Rob Roy (INDIVIDUAL; USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 038"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2017-03-30T00:00:00",
+     "abandon_date": "2020-03-16",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "87392298",
+     "wordmark": "THE PRODUCT SHOULD BE SO AMAZING, NOTHING MORE THAN THE TRUTH IS NECESSARY",
+     "owner": [
+      "Rob Roy (INDIVIDUAL; USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 042"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2017-03-30T00:00:00",
+     "abandon_date": "2020-03-23",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "87392143",
+     "wordmark": "THE PRODUCT SHOULD BE SO AMAZING, NOTHING MORE THAN THE TRUTH IS NECESSARY",
+     "owner": [
+      "Rob Roy (INDIVIDUAL; USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 009"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2017-03-30T00:00:00",
+     "abandon_date": "2019-09-26",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "88490581",
+     "wordmark": "THE FULL TRUTH DOG VITAMIN",
+     "owner": [
+      "Full Waters llc (LIMITED LIABILITY COMPANY; FLORIDA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 031"
+     ],
+     "registration_id": "6022424",
+     "registration_date": "2020-03-31",
+     "filed_date": "2019-06-26T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2026-10-19",
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "72133169",
+     "wordmark": "ST. BOSWELLS SPECIAL BLENDED SCOTCH WHISKY PRODUCT OF SCOTLAND ESTABLISHED 1836 4/5 QUART 86 PROOF VERITAS ET HONESTAS 100% SCOTCH WHISKIES THE ST. BOSWELLS WHISKEY CO. SCOTCH WHISKY BLENDERS & EXPORTERS ST. BOSWELLS, SCOTLAND",
+     "owner": [
+      "ST. BOSWELLS WHISKY CO., THE (PARTNERSHIP; Not in List)"
+     ],
+     "alive": false,
+     "classes": [
+      "033."
+     ],
+     "registration_id": "0737674",
+     "registration_date": "1962-09-11",
+     "filed_date": "1961-12-01T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK"
+     ]
+    },
+    {
+     "serial": "78759848",
+     "wordmark": "TEN COMMANDMENTS DAY",
+     "owner": [
+      "Peters, Matthew (INDIVIDUAL; USA)",
+      "Morris, Kelly (INDIVIDUAL; USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 035"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2005-11-22T00:00:00",
+     "abandon_date": "2006-12-04",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "85564820",
+     "wordmark": "SOILLFU X",
+     "owner": [
+      "STANLEY UMOH NTIENSE (SOLE PROPRIETORSHIP; GEORGIA, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 042"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2012-03-09T00:00:00",
+     "abandon_date": "2013-01-10",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "90602415",
+     "wordmark": "TEMUS",
+     "owner": [
+      "Temus Pte. Ltd. (PRIVATE LIMITED COMPANY; SINGAPORE)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 035",
+      "IC 042",
+      "IC 009",
+      "IC 037"
+     ],
+     "registration_id": "7185534",
+     "registration_date": "2023-10-10",
+     "filed_date": "2021-03-25T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK",
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "76539064",
+     "wordmark": "JAXA",
+     "owner": [
+      "National Space Development Agency of Japan (GOVERNMENT-AFFILIATED CORPORATION; JAPAN)",
+      "JAPAN AEROSPACE EXPLORATION AGENCY (GOVERNMENT-AFFILIATED CORPORATION; JAPAN)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 009",
+      "(CANCELLED) IC 012",
+      "(CANCELLED) IC 013",
+      "IC 041",
+      "IC 042"
+     ],
+     "registration_id": "3259699",
+     "registration_date": "2007-07-10",
+     "filed_date": "2003-08-19T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK",
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "98370116",
+     "wordmark": "MORNING ON MERIT STREET",
+     "owner": [
+      "MERIT STREET MEDIA, INC. (CORPORATION; DELAWARE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 035",
+      "IC 041",
+      "IC 038",
+      "IC 009",
+      "IC 042",
+      "IC 045"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2024-01-22T00:00:00",
+     "abandon_date": "2025-10-20",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK",
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "98370121",
+     "wordmark": "MERIT",
+     "owner": [
+      "MERIT STREET MEDIA, INC. (CORPORATION; Delaware, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 045",
+      "IC 035",
+      "IC 038",
+      "IC 009",
+      "IC 041",
+      "IC 042"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2024-01-22T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK",
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "98370126",
+     "wordmark": "M MERIT",
+     "owner": [
+      "MERIT STREET MEDIA, INC. (CORPORATION; Delaware, USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 042",
+      "IC 035",
+      "IC 009",
+      "IC 041",
+      "IC 045",
+      "IC 038"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2024-01-22T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK",
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "98370125",
+     "wordmark": "M",
+     "owner": [
+      "MERIT STREET MEDIA, INC. (CORPORATION; DELAWARE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 035",
+      "IC 045",
+      "IC 038",
+      "IC 041",
+      "IC 009",
+      "IC 042"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2024-01-22T00:00:00",
+     "abandon_date": "2025-10-20",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK",
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "98370128",
+     "wordmark": "M MERIT STREET",
+     "owner": [
+      "MERIT STREET MEDIA, INC. (CORPORATION; DELAWARE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 038",
+      "IC 009",
+      "IC 035",
+      "IC 045",
+      "IC 041",
+      "IC 042"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2024-01-22T00:00:00",
+     "abandon_date": "2025-10-20",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK",
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "98370124",
+     "wordmark": "MERIT STREET",
+     "owner": [
+      "MERIT STREET MEDIA, INC. (CORPORATION; DELAWARE, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 035",
+      "IC 045",
+      "IC 038",
+      "IC 009",
+      "IC 041",
+      "IC 042"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2024-01-22T00:00:00",
+     "abandon_date": "2025-10-20",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK",
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "78188180",
+     "wordmark": "D.R.E.E.M. TEENZ",
+     "owner": [
+      "D.R.E.E.M. TV PTY. LTD. (CORPORATION; VANUATU)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 003",
+      "IC 009",
+      "IC 024",
+      "IC 029",
+      "IC 014",
+      "IC 015",
+      "IC 016",
+      "IC 021",
+      "IC 025",
+      "IC 028",
+      "IC 032",
+      "IC 035",
+      "IC 030",
+      "IC 018"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2002-11-22T00:00:00",
+     "abandon_date": "2005-01-04",
+     "cancel_date": null,
+     "mark_type": [
+      "TRADEMARK",
+      "SERVICE MARK"
+     ]
+    }
+   ]
+  },
+  {
+   "query": "product truth",
+   "mode": "wordmark",
+   "at": "2026-12-17T10:35:29Z",
+   "total": 1,
+   "rows": [
+    {
+     "serial": "85377224",
+     "wordmark": "PRODUCTRUTH",
+     "owner": [
+      "Productruth, LLC (LIMITED LIABILITY COMPANY; ILLINOIS, USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 035"
+     ],
+     "registration_id": "4799927",
+     "registration_date": "2015-08-25",
+     "filed_date": "2011-07-21T00:00:00",
+     "abandon_date": null,
+     "cancel_date": "2026-03-13",
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    }
+   ]
+  },
+  {
+   "query": "product truth record",
+   "mode": "wordmark",
+   "at": "2026-12-17T10:35:29Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "markattest",
+   "mode": "wordmark",
+   "at": "2026-12-17T10:35:29Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "markattest",
+   "mode": "basic",
+   "at": "2026-12-17T10:35:30Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "attestigo",
+   "mode": "wordmark",
+   "at": "2026-12-17T10:35:30Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "attestigo",
+   "mode": "basic",
+   "at": "2026-12-17T10:35:30Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "speakmark",
+   "mode": "wordmark",
+   "at": "2026-12-17T10:35:31Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "speakmark",
+   "mode": "basic",
+   "at": "2026-12-17T10:35:31Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "markvoice",
+   "mode": "wordmark",
+   "at": "2026-12-17T10:35:32Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "markvoice",
+   "mode": "basic",
+   "at": "2026-12-17T10:35:33Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "attestora",
+   "mode": "wordmark",
+   "at": "2026-12-17T10:35:33Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "attestora",
+   "mode": "basic",
+   "at": "2026-12-17T10:35:34Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "attestmark",
+   "mode": "wordmark",
+   "at": "2026-12-17T10:35:34Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "attestmark",
+   "mode": "basic",
+   "at": "2026-12-17T10:35:35Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "markprove",
+   "mode": "wordmark",
+   "at": "2026-12-17T10:35:35Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "markprove",
+   "mode": "basic",
+   "at": "2026-12-17T10:35:35Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "speak mark",
+   "mode": "wordmark",
+   "at": "2026-12-17T10:35:36Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "mark voice",
+   "mode": "wordmark",
+   "at": "2026-12-17T10:35:36Z",
+   "total": 2,
+   "rows": [
+    {
+     "serial": "97778529",
+     "wordmark": "VOX UNICA TRADE MARK VOICE WORKS",
+     "owner": [
+      "Giammona, Ciro (INDIVIDUAL; USA)"
+     ],
+     "alive": false,
+     "classes": [
+      "IC 041"
+     ],
+     "registration_id": null,
+     "registration_date": null,
+     "filed_date": "2023-02-02T00:00:00",
+     "abandon_date": "2024-08-08",
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    },
+    {
+     "serial": "98342948",
+     "wordmark": "VOX UNICA TRADE MARK VOICE WORKS",
+     "owner": [
+      "Giammona, Ciro (INDIVIDUAL; USA)"
+     ],
+     "alive": true,
+     "classes": [
+      "IC 041"
+     ],
+     "registration_id": "8233280",
+     "registration_date": "2026-04-28",
+     "filed_date": "2024-01-04T00:00:00",
+     "abandon_date": null,
+     "cancel_date": null,
+     "mark_type": [
+      "SERVICE MARK"
+     ]
+    }
+   ]
+  },
+  {
+   "query": "attest mark",
+   "mode": "wordmark",
+   "at": "2026-12-17T10:35:36Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "attest igo",
+   "mode": "wordmark",
+   "at": "2026-12-17T10:35:37Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "mark prove",
+   "mode": "wordmark",
+   "at": "2026-12-17T10:35:37Z",
+   "total": 0,
+   "rows": []
+  },
+  {
+   "query": "mark attest",
+   "mode": "wordmark",
+   "at": "2026-12-17T10:35:37Z",
+   "total": 0,
+   "rows": []
+  }
+ ]
+}

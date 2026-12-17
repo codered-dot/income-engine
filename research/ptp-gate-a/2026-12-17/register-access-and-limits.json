@@ -1,0 +1,45 @@
+{
+ "checked_on": "2026-12-17",
+ "checked_by": "agent (Freebuff), no account, no fee, no filing, no purchase",
+ "note": "Timestamps are UTC on 2026-12-17. Register probes ran before the searches recorded in dpma-queries.json and uspto-queries.json.",
+ "registers": [
+  {
+   "register": "EUIPO eSearch",
+   "official_url": "https://euipo.europa.eu/eSearch/",
+   "reachable": false,
+   "outcome": "not reachable directly",
+   "detail": "euipo.europa.eu resolves to 109.232.208.177; TCP connect timed out from this VM. www.euipo.europa.eu answers (CloudFront 200), but /eSearch redirects to a marketing page. No account, no fee, no WAF bypass was attempted.",
+   "fallback_used": "EU trade marks were searched through the EM pool of DPMAregister smartsearch. This covers EM records in the DPMA data pool, not the EUIPO eSearch interface itself."
+  },
+  {
+   "register": "TMview (tmdn.org)",
+   "url": "https://tmdn.org/tmview/api/search/results",
+   "reachable": false,
+   "outcome": "not reachable",
+   "detail": "TCP connect failed from this VM; a read attempt returned the EUIPO WAF page 'Problem detected'. Not searched."
+  },
+  {
+   "register": "WIPO Global Brand Database",
+   "url": "https://branddb.wipo.int/branddb/en/",
+   "reachable": false,
+   "outcome": "not queried by agent: captcha and terms limit",
+   "detail": "The page returns a 1,746-byte Altcha proof-of-work captcha page. WIPO's FAQ / terms of use state that automatic querying is disallowed. The developer API (developers.branddb.wipo.int) needs a WIPO account. Decision: do not automate; record as NOT QUERIED. A manual browser query by Master remains an option."
+  },
+  {
+   "register": "DPMAregister (DE national + EM pool + IR pool)",
+   "url": "https://register.dpma.de/DPMAregister/smartsearch?queryString=<query>",
+   "reachable": true,
+   "outcome": "used for search and record details",
+   "detail": "Smartsearch JSON endpoint; result rows are read from the one-shot link (follow the erweitert/marLink page). Covers DE national marks, EM marks in the DPMA pool, and IR marks with DE protection status. Queries and timestamps: dpma-queries.json (2026-12-17T10:31:31Z to 10:33:55Z). Record details: dpma-record-details.json.",
+   "limits": "EM/IR data in the DPMA pool is a copy; it is not the EUIPO or WIPO register itself."
+  },
+  {
+   "register": "USPTO trademark search",
+   "url": "https://tmsearch.uspto.gov/",
+   "reachable": true,
+   "outcome": "used for search",
+   "detail": "Searched through the public site's backend JSON endpoint POST https://tmsearch.uspto.gov/prod-stage-v1-0-0/tmsearch (no account). This endpoint is undocumented. Wordmark (exact wording) and basic (wordmark + owner/description) modes were used. Queries and timestamps: uspto-queries.json (2026-12-17T10:35:25Z to 10:35:37Z). This is a United States federal register only.",
+   "limits": "USPTO records only (US applications and registrations). No state, common-law or company-register search."
+  }
+ ]
+}

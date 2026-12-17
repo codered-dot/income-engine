@@ -1,0 +1,102 @@
+{
+ "checked_on": "2026-12-17",
+ "note": "Web search results are context only. They are not a register and not a clearance search. Absence of a result does not prove the name is unused.",
+ "checks": [
+  {
+   "name": "Attestmark",
+   "finding": "active company: attestmark.com 'Building a Verifiable Standard for Expert Content' (page dated 2026-09-20); LinkedIn company page (2026-06-05, Santa Monica, CA) 'Turn expert review into a trust signal machines can see'; GitHub user attestmark created 2026-03-11, 0 public repos. DPMA and USPTO wordmark/basic: 0 hits.",
+   "urls": [
+    "https://attestmark.com/",
+    "https://www.linkedin.com/company/attestmark"
+   ],
+   "use": "REJECT as a candidate; also a similarity risk for Markattest (same two words reversed)."
+  },
+  {
+   "name": "SpeakMark",
+   "finding": "at least two live products: a voice-to-markdown app named SpeakMark (speakmark.vercel.app / Applied AI Hub) and an AI English speaking coach named SpeakMark; a LinkedIn advertising company uses 'speakmark'; speakmark.com is registered; 3 GitHub repos named SpeakMark / SpeakMarks. DPMA/USPTO 0 hits.",
+   "urls": [
+    "https://speakmark.vercel.app/"
+   ],
+   "use": "REJECT: real products in software space; web use is not visible in trademark registers."
+  },
+  {
+   "name": "Attestigo",
+   "finding": "no exact 'Attestigo' result. Lookalike names in adjacent trust/evidence software: attestio.com (consent evidence), attestiq.ai and attestiq.io (tamper-evident AI receipts), attestix.io (agent attestation), attesto.eu (compliance evidence), attestto.com (identity/signing), attestproto.com (AI attestation).",
+   "urls": [
+    "https://www.attestio.com/",
+    "https://attestiq.io/",
+    "https://attestix.io/",
+    "https://attesto.eu/",
+    "https://attestto.com/",
+    "https://attestproto.com/"
+   ],
+   "use": "KEEP with caveat: no exact use found, but the 'attest-' field is crowded with lookalikes; a lawyer must judge similarity."
+  },
+  {
+   "name": "MarkAttest",
+   "finding": "no exact 'MarkAttest' result found. Results were unrelated names (e.g. Mark Attendance, Attest, Attestmark).",
+   "urls": [
+    "https://markattendance.io/"
+   ],
+   "use": "KEEP with caveat: reverse of Attestmark, an active 2026 company."
+  },
+  {
+   "name": "Markprove",
+   "finding": "no web result found for Markprove. GitHub user markprove exists (created 2020-01-15, 0 repos). DPMA/USPTO 0, packages 404, .com/.dev/.io 404.",
+   "urls": [
+    "https://github.com/markprove"
+   ],
+   "use": "RESERVE: all free checks clean except a squatted empty GitHub username."
+  },
+  {
+   "name": "Attestora",
+   "finding": "Romanian company ATTESTORA S.R.L. registered in 2026 (company profiles on Coface / targetare.ro). GitHub user free, 2 repos, .com registered, registers 0.",
+   "urls": [
+    "https://information.coface.com/companyprofile/company/163588284?lang=en",
+    "https://targetare.ro/54349353/attestora-srl"
+   ],
+   "use": "REJECT: company already uses the name."
+  },
+  {
+   "name": "MarkVoice",
+   "finding": "no exact software product named MarkVoice found; results were voiceover artists named Mark, a 'Mark Voice Recorder' Android app, and AI voice generators. GitHub 2 small repos. .com registered. DPMA: 'mark voice' 1 hit = DE 306719320 'True Voice', file destroyed.",
+   "urls": [],
+   "use": "KEEP as third candidate with caveat: .com registered, 'voice' suggests audio."
+  },
+  {
+   "name": "Goodsmark",
+   "finding": "GitHub username exists, .com registered, .dev 404, .io no answer; DPMA/USPTO 0, packages 404.",
+   "urls": [],
+   "use": "REJECT: GitHub user and .com taken."
+  },
+  {
+   "name": "Proofsig",
+   "finding": "no exact hit; GitHub username free; 14 substring repo hits (proofsignal, proofsignup, ProofSight); .com registered; .io no answer; DPMA/USPTO 0, packages 404.",
+   "urls": [],
+   "use": "RESERVE: abbreviated coinage, weak distinctiveness and .com taken."
+  },
+  {
+   "name": "VouchPort",
+   "finding": "vouchport.com is a live product (sponsored-post marketplace); GitHub user free, 0 repos, .dev/.io 404; registers 0, packages 404.",
+   "urls": [
+    "https://vouchport.com/"
+   ],
+   "use": "REJECT: live product with the .com name."
+  },
+  {
+   "name": "Trustport",
+   "finding": "many active uses: trustport.com (property funds), trustport.ai, TrustPort security (LinkedIn), mytrustport.com; DPMA 2 hits (EM 002397867, EM 010784239, both expired), USPTO 1, 40 GitHub repos.",
+   "urls": [
+    "https://www.trustport.com/",
+    "https://trustport.ai/"
+   ],
+   "use": "REJECT."
+  },
+  {
+   "name": "Veridict",
+   "finding": "npm, PyPI and crates all 200; GitHub username taken; 77 repos; .com and .dev registered.",
+   "urls": [],
+   "use": "REJECT."
+  }
+ ]
+}

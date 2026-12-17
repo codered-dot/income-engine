@@ -1,0 +1,153 @@
+{
+ "checked_on": "2026-12-17",
+ "checked_at_utc": "2026-12-17T10:45:13Z",
+ "method": {
+  "dpma": "DPMAregister smartsearch, DE + EM + IR pools; total hits shown as strings in source script",
+  "uspto": "tmsearch backend: wordmark and basic modes, total hits",
+  "npm": "https://registry.npmjs.org/<name> (404 = not registered)",
+  "pypi": "https://pypi.org/pypi/<name>/json (404 = not registered)",
+  "crates": "https://crates.io/api/v1/crates/<name> (404 = not registered)",
+  "github_user": "https://api.github.com/users/<name> (404 = username free)",
+  "github_repo_search": "https://api.github.com/search/repositories?q=<name> (substring match; top 3 names kept)",
+  "rdap": ".com Verisign, .dev Google registry, .io rdap.org; 404 = no registry record, 200 = registered, -1 = timeout/no answer in this run",
+  "web": "single web search per name set, 2026-12-17; not exhaustive; context only"
+ },
+ "names": {
+  "goodsmark": {
+   "dpma_hits": "0",
+   "dpma_rows": [],
+   "uspto_wordmark": 0,
+   "uspto_wordmark_rows": [],
+   "uspto_basic": 0,
+   "uspto_basic_rows": [],
+   "npm": 404,
+   "pypi": 404,
+   "crates": 404,
+   "gh_user": 200,
+   "gh_repo_total": 7,
+   "gh_top": [
+    "kanghwiya/goodsmarkett",
+    "mliebich/goodsmarketplace",
+    "woojh12/GoodsMarket"
+   ],
+   "com": 200,
+   "dev": 404,
+   "io": -1
+  },
+  "proofsig": {
+   "dpma_hits": "0",
+   "dpma_rows": [],
+   "uspto_wordmark": 0,
+   "uspto_wordmark_rows": [],
+   "uspto_basic": 0,
+   "uspto_basic_rows": [],
+   "npm": 404,
+   "pypi": 404,
+   "crates": 404,
+   "gh_user": 404,
+   "gh_repo_total": 14,
+   "gh_top": [
+    "BigLateef/proofsignal",
+    "alewsol/proofsignup",
+    "victortutu-hub/ProofSight"
+   ],
+   "com": 200,
+   "dev": 404,
+   "io": -1
+  },
+  "veridict": {
+   "dpma_hits": "0",
+   "dpma_rows": [],
+   "uspto_wordmark": 0,
+   "uspto_wordmark_rows": [],
+   "uspto_basic": 0,
+   "uspto_basic_rows": [],
+   "npm": 200,
+   "pypi": 200,
+   "crates": 200,
+   "gh_user": 200,
+   "gh_repo_total": 77,
+   "gh_top": [
+    "Ayushgupta2408/Veridict",
+    "Abhik-08/veridict",
+    "royrisiraj/veridict"
+   ],
+   "com": 200,
+   "dev": 200,
+   "io": -1
+  },
+  "trustport": {
+   "dpma_hits": "2",
+   "dpma_rows": [
+    [
+     "EM",
+     "002397867",
+     "TRUSTPORT",
+     "Registration expired"
+    ],
+    [
+     "EM",
+     "010784239",
+     "Trustport",
+     "Registration expired"
+    ]
+   ],
+   "uspto_wordmark": 1,
+   "uspto_wordmark_rows": [
+    [
+     "TRUSTPORT",
+     [
+      "TrustPort, a.s. (UNKNOWN; Not in List)"
+     ],
+     false,
+     [
+      "IC 009"
+     ]
+    ]
+   ],
+   "uspto_basic": 1,
+   "uspto_basic_rows": [
+    [
+     "TRUSTPORT",
+     [
+      "TrustPort, a.s. (UNKNOWN; Not in List)"
+     ],
+     false,
+     [
+      "IC 009"
+     ]
+    ]
+   ],
+   "npm": 404,
+   "pypi": 404,
+   "crates": 404,
+   "gh_user": 200,
+   "gh_repo_total": 40,
+   "gh_top": [
+    "Duo-machina/trustportal",
+    "Maharshii5/TrustPort",
+    "Maharshii5/trustport-mobilewallet"
+   ],
+   "com": 200,
+   "dev": 404,
+   "io": 404
+  },
+  "vouchport": {
+   "dpma_hits": "0",
+   "dpma_rows": [],
+   "uspto_wordmark": 0,
+   "uspto_wordmark_rows": [],
+   "uspto_basic": 0,
+   "uspto_basic_rows": [],
+   "npm": 404,
+   "pypi": 404,
+   "crates": 404,
+   "gh_user": 404,
+   "gh_repo_total": 0,
+   "gh_top": [],
+   "com": 200,
+   "dev": 404,
+   "io": 404
+  }
+ }
+}
