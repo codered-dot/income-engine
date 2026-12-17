@@ -1,8 +1,8 @@
 {
   "schema": "income-engine/ad-sweep-v1",
-  "generatedAt": "2026-12-17T02:52:50.000Z",
+  "generatedAt": "2026-12-17T02:57:31.000Z",
   "windowDays": 7,
-  "cutoff": "2026-12-10T02:52:50.000Z",
+  "cutoff": "2026-12-10T02:57:31.000Z",
   "rules": {
     "listing": "posted in last 7 days AND client-side ad AND stated budget (number) AND invited contact channel (email, form, DM or apply link)",
     "ranking": "fit score 0-100: strong keyword family 40, related 24, second family 8, stated budget 15, email invite 10, recency up to 8, freelance/project wording 5, minus 35 full-time/salary, minus 60 provider self-promo",
@@ -34,7 +34,7 @@
       "status": "ok",
       "items": 17,
       "recentInWindow": 5,
-      "durationMs": 2237,
+      "durationMs": 1535,
       "note": "n8n Community Jobs category RSS + first post JSON per recent topic"
     },
     {
@@ -44,7 +44,7 @@
       "status": "ok",
       "items": 25,
       "recentInWindow": 25,
-      "durationMs": 850,
+      "durationMs": 679,
       "note": "Make Community Hire-a-Pro RSS; recent non-provider topics enriched from topic JSON"
     },
     {
@@ -54,7 +54,7 @@
       "status": "ok",
       "items": 234,
       "recentInWindow": 37,
-      "durationMs": 715,
+      "durationMs": 885,
       "note": "Latest HN \"Who is hiring?\" thread comments (public Algolia API). Client reply by email only; no HN posting.",
       "thread": {
         "id": "50716606",
@@ -70,7 +70,7 @@
       "status": "inactive",
       "items": 0,
       "recentInWindow": 0,
-      "durationMs": 349,
+      "durationMs": 367,
       "note": "HN whoishiring \"Freelancer? Seeking freelancer?\" thread; inactive when no thread exists in the last 45 days. Latest matching thread is older than 45 days (2025-10-01); reported inactive, not refreshed.",
       "thread": {
         "id": "45438502",
@@ -86,7 +86,7 @@
       "status": "ok",
       "items": 100,
       "recentInWindow": 100,
-      "durationMs": 529,
+      "durationMs": 398,
       "note": "RemoteOK public JSON API (remoteok.com/api)"
     },
     {
@@ -96,7 +96,7 @@
       "status": "ok",
       "items": 100,
       "recentInWindow": 48,
-      "durationMs": 96,
+      "durationMs": 78,
       "note": "We Work Remotely main RSS (remote-jobs.rss)"
     },
     {
@@ -107,7 +107,7 @@
       "httpStatus": 403,
       "items": 0,
       "recentInWindow": 0,
-      "durationMs": 135,
+      "durationMs": 79,
       "note": "AgentOpsBoard returns HTTP 403 (Cloudflare bot wall) to this runner; pages are reachable only in a browser, so the sweep reports the block and does not bypass it."
     },
     {
@@ -117,7 +117,7 @@
       "status": "empty",
       "items": 0,
       "recentInWindow": 0,
-      "durationMs": 81,
+      "durationMs": 52,
       "note": "dev.to listings API returns [] and dev.to/listings says \"Listings have been removed\"; dev.to comments still work and are checked by reply-check."
     },
     {
@@ -127,7 +127,7 @@
       "status": "blocked",
       "items": 0,
       "recentInWindow": 0,
-      "durationMs": 328,
+      "durationMs": 161,
       "note": "Reddit returned an HTML wall instead of RSS from this runner; sweep reports the block and does not bypass it. r/forhire also asks for PM replies rather than email."
     }
   ],
@@ -1638,7 +1638,7 @@
       "title": "Dropbox: Senior Atlassian Cloud Engineer, Confluence & AI Enablement",
       "url": "https://weworkremotely.com/remote-jobs/dropbox-senior-atlassian-cloud-engineer-confluence-ai-enablement",
       "postedAt": "2026-12-13T18:31:50.000Z",
-      "ageDays": 3.3,
+      "ageDays": 3.4,
       "poster": null,
       "company": null,
       "budget": {
@@ -1675,7 +1675,7 @@
       "title": "Pinterest: Staff Software Engineer, Infrastructure Data Engineering",
       "url": "https://weworkremotely.com/remote-jobs/pinterest-staff-software-engineer-infrastructure-data-engineering",
       "postedAt": "2026-12-13T18:31:35.000Z",
-      "ageDays": 3.3,
+      "ageDays": 3.4,
       "poster": null,
       "company": null,
       "budget": {
@@ -1754,7 +1754,7 @@
       "title": "Okta: Staff Software Engineer (TS/SCI)",
       "url": "https://weworkremotely.com/remote-jobs/okta-staff-software-engineer-ts-sci",
       "postedAt": "2026-12-12T18:33:18.000Z",
-      "ageDays": 4.3,
+      "ageDays": 4.4,
       "poster": null,
       "company": null,
       "budget": {
@@ -1793,7 +1793,7 @@
       "title": "Dropbox: Principal Product Manager, Tigris Agent Cloud",
       "url": "https://weworkremotely.com/remote-jobs/dropbox-principal-product-manager-tigris-agent-cloud",
       "postedAt": "2026-12-12T18:32:21.000Z",
-      "ageDays": 4.3,
+      "ageDays": 4.4,
       "poster": null,
       "company": null,
       "budget": {
@@ -1831,7 +1831,7 @@
       "title": "Reddit: Senior Software Engineer, Ads",
       "url": "https://weworkremotely.com/remote-jobs/reddit-senior-software-engineer-ads",
       "postedAt": "2026-12-12T18:32:14.000Z",
-      "ageDays": 4.3,
+      "ageDays": 4.4,
       "poster": null,
       "company": null,
       "budget": {
@@ -1870,7 +1870,7 @@
       "title": "Lattice: Staff AI Product Manager",
       "url": "https://weworkremotely.com/remote-jobs/lattice-staff-ai-product-manager",
       "postedAt": "2026-12-12T18:31:33.000Z",
-      "ageDays": 4.3,
+      "ageDays": 4.4,
       "poster": null,
       "company": null,
       "budget": {
@@ -1908,7 +1908,7 @@
       "title": "Databricks: Lakebase Associate Director, Public Sector",
       "url": "https://weworkremotely.com/remote-jobs/databricks-lakebase-associate-director-public-sector",
       "postedAt": "2026-12-12T18:31:09.000Z",
-      "ageDays": 4.3,
+      "ageDays": 4.4,
       "poster": null,
       "company": null,
       "budget": {
@@ -1948,7 +1948,7 @@
       "title": "Coinbase: Security Engineer, Infrastructure",
       "url": "https://weworkremotely.com/remote-jobs/coinbase-security-engineer-infrastructure",
       "postedAt": "2026-12-12T18:30:53.000Z",
-      "ageDays": 4.3,
+      "ageDays": 4.4,
       "poster": null,
       "company": null,
       "budget": {
