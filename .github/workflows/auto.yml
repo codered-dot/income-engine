@@ -173,6 +173,17 @@ jobs:
                 lines.push(`- ${row.platform} ${row.kind}: RETRY_CAP; ${row.nextAction || "needs a person"}`);
               }
             }
+            if (fs.existsSync(autoPath)) {
+              const a = JSON.parse(fs.readFileSync(autoPath, "utf8"));
+              const failed = (a.rows || []).filter((row) => !row.ok && row.skipped !== "PLATFORM_LIMIT" && row.skipped !== "RETRY_CAP");
+              if (failed.length) {
+                lines.push("");
+                lines.push("- failed rows (reported, retried on the next run when retryable):");
+                for (const row of failed) {
+                  lines.push(`  - ${row.platform} ${row.kind}: ${row.reason || "FAILED"}${row.nextAction ? `; ${row.nextAction}` : ""}`);
+                }
+              }
+            }
             fs.appendFileSync(out, lines.join("\n") + "\n");
           '
 
