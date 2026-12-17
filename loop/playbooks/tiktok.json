@@ -2,14 +2,14 @@
   "version": 1,
   "platform": "tiktok",
   "algorithm": "Gamma-Poisson empirical-Bayes bandit, posterior mean (1+views)/(24+exposure_hours), age-normalised views/hour; default kept when no measured views",
-  "updated_at": "2026-12-16T10:58:41.244Z",
+  "updated_at": "2026-12-17T04:52:51.182Z",
   "seeded_from": "loop/perf.json",
   "measured": {
-    "measured_items": 12,
+    "measured_items": 14,
     "unmeasured_items": 0,
-    "total_views": 1616,
+    "total_views": 1618,
     "status_counts": {
-      "ok": 12
+      "ok": 14
     }
   },
   "candidates": {
@@ -45,11 +45,11 @@
         "posterior_mean": 0.346587
       },
       "count_watched": {
-        "n": 9,
-        "views": 1564,
-        "hours": 152.6422,
-        "views_per_hour": 10.246184,
-        "posterior_mean": 8.859718
+        "n": 11,
+        "views": 1566,
+        "hours": 154.6422,
+        "views_per_hour": 10.126602,
+        "posterior_mean": 8.771724
       },
       "highlights_today": {
         "n": 0,
@@ -82,20 +82,20 @@
         "posterior_mean": 1.005551
       },
       "keyword_legacy": {
-        "n": 9,
-        "views": 1564,
-        "hours": 152.6422,
-        "views_per_hour": 10.246184,
-        "posterior_mean": 8.859718
+        "n": 11,
+        "views": 1566,
+        "hours": 154.6422,
+        "views_per_hour": 10.126602,
+        "posterior_mean": 8.771724
       }
     },
     "thumbnail": {
       "best_score": {
-        "n": 12,
-        "views": 1616,
-        "hours": 181.3496,
-        "views_per_hour": 8.910965,
-        "posterior_mean": 7.874376
+        "n": 14,
+        "views": 1618,
+        "hours": 183.3496,
+        "views_per_hour": 8.824672,
+        "posterior_mean": 7.808069
       },
       "first_bright": {
         "n": 0,
@@ -114,11 +114,11 @@
     },
     "publish_hour": {
       "00-05": {
-        "n": 2,
-        "views": 215,
-        "hours": 41.5434,
-        "views_per_hour": 5.175311,
-        "posterior_mean": 3.295526
+        "n": 4,
+        "views": 217,
+        "hours": 43.5434,
+        "views_per_hour": 4.983534,
+        "posterior_mean": 3.227554
       },
       "06-11": {
         "n": 6,
@@ -150,7 +150,7 @@
     "publish_hour": "06-11",
     "publish_hour_utc": 6
   },
-  "why": "tiktok: title=count_watched (10.246184 views/h, n=9); hashtags=keyword_legacy (10.246184 views/h, n=9); thumbnail=best_score (8.910965 views/h, n=12); publish_hour=06-11 (13.138025 views/h, n=6); measured=12 item(s), views=1616, unmeasured=0 skipped",
+  "why": "tiktok: title=count_watched (10.126602 views/h, n=11); hashtags=keyword_legacy (10.126602 views/h, n=11); thumbnail=best_score (8.824672 views/h, n=14); publish_hour=06-11 (13.138025 views/h, n=6); measured=14 item(s), views=1618, unmeasured=0 skipped",
   "history": [
     {
       "at": "2026-12-16T02:24:00.034Z",
@@ -190,6 +190,19 @@
         "publish_hour_utc": 6
       },
       "why": "tiktok: title=count_watched (10.246184 views/h, n=9); hashtags=keyword_legacy (10.246184 views/h, n=9); thumbnail=best_score (8.910965 views/h, n=12); publish_hour=06-11 (13.138025 views/h, n=6); measured=12 item(s), views=1616, unmeasured=0 skipped"
+    },
+    {
+      "at": "2026-12-17T04:52:51.182Z",
+      "measured_items": 14,
+      "total_views": 1618,
+      "preferred": {
+        "title": "count_watched",
+        "hashtags": "keyword_legacy",
+        "thumbnail": "best_score",
+        "publish_hour": "06-11",
+        "publish_hour_utc": 6
+      },
+      "why": "tiktok: title=count_watched (10.126602 views/h, n=11); hashtags=keyword_legacy (10.126602 views/h, n=11); thumbnail=best_score (8.824672 views/h, n=14); publish_hour=06-11 (13.138025 views/h, n=6); measured=14 item(s), views=1618, unmeasured=0 skipped"
     }
   ]
 }
