@@ -1,0 +1,322 @@
+{
+  "at": "2026-12-17T21:14:27.344Z",
+  "episode": null,
+  "source": "render-before-upload",
+  "render": {
+    "ok": false,
+    "reason": "RENDER_FAILED",
+    "detail": "stream/edit.mjs exited 4",
+    "pool": "/home/runner/work/income-engine/income-engine/stream/pools/2026-12-17-punch-the-monkey-s-death-sparks-memorial-posts.json",
+    "trend": "/home/runner/work/income-engine/income-engine/stream/trends/2026-12-17-punch-the-monkey-s-death-sparks-memorial-posts-queue-trend.json",
+    "nextAction": "read the render log and loop/render-state.json; the pool is still queued"
+  },
+  "skipped": "RENDER_FAILED",
+  "trendPlan": {
+    "checked_at": "2026-12-17T21:14:20.048Z",
+    "dueCount": 16,
+    "futureCount": 24,
+    "nextSlotUtc": "2026-12-17T21:57:37.181Z",
+    "nextSlotEpisode": "clip-2026-12-17-rainbow-six-siege",
+    "assignments": [
+      {
+        "episode": "clip-2026-12-17-rob-run",
+        "game": "ROB RUN",
+        "platform": "rumble",
+        "kinds": [
+          "short",
+          "long"
+        ],
+        "score": 9.4255,
+        "trend": [
+          {
+            "platform": "rumble",
+            "kind": "short",
+            "ok": false,
+            "blocked": "Cloudflare/bot challenge (HTTP 403); no item list readable",
+            "source": "rumble public search page (free, no login)",
+            "evidenceUrl": "https://rumble.com/search/video?q=ROB%20RUN%20shorts",
+            "checked_at": "2026-12-17T21:14:20.048Z",
+            "score": 9.4255,
+            "fallback": true
+          },
+          {
+            "platform": "rumble",
+            "kind": "long",
+            "ok": false,
+            "blocked": "Cloudflare/bot challenge (HTTP 403); no item list readable",
+            "source": "rumble public search page (free, no login)",
+            "evidenceUrl": "https://rumble.com/search/video?q=ROB%20RUN%20clips%20highlights",
+            "checked_at": "2026-12-17T21:14:20.048Z",
+            "score": 9.4255,
+            "fallback": true
+          }
+        ],
+        "candidates": [
+          {
+            "episode": "clip-2026-12-17-rob-run",
+            "game": "ROB RUN",
+            "score": 9.4255
+          },
+          {
+            "episode": "clip-2026-12-17-always-on",
+            "game": "Always On",
+            "score": 6.845
+          }
+        ]
+      },
+      {
+        "episode": "clip-2026-12-17-rob-run",
+        "game": "ROB RUN",
+        "platform": "tiktok",
+        "kinds": [
+          "short",
+          "long"
+        ],
+        "score": 9.4255,
+        "trend": [
+          {
+            "platform": "tiktok",
+            "kind": "short",
+            "ok": false,
+            "blocked": "login wall: the page asks for a login and carries no item list",
+            "source": "tiktok public search page (free, no login)",
+            "evidenceUrl": "https://www.tiktok.com/search?q=ROB%20RUN%20clips",
+            "checked_at": "2026-12-17T21:14:20.048Z",
+            "score": 9.4255,
+            "fallback": true
+          },
+          {
+            "platform": "tiktok",
+            "kind": "long",
+            "ok": false,
+            "blocked": "login wall: the page asks for a login and carries no item list",
+            "source": "tiktok public search page (free, no login)",
+            "evidenceUrl": "https://www.tiktok.com/search?q=ROB%20RUN%20highlights",
+            "checked_at": "2026-12-17T21:14:20.048Z",
+            "score": 9.4255,
+            "fallback": true
+          }
+        ],
+        "candidates": [
+          {
+            "episode": "clip-2026-12-17-rob-run",
+            "game": "ROB RUN",
+            "score": 9.4255
+          },
+          {
+            "episode": "clip-2026-12-17-always-on",
+            "game": "Always On",
+            "score": 6.845
+          }
+        ]
+      },
+      {
+        "episode": "clip-2026-12-17-rob-run",
+        "game": "ROB RUN",
+        "platform": "odysee",
+        "kinds": [
+          "short",
+          "long"
+        ],
+        "score": 11.2989,
+        "trend": [
+          {
+            "platform": "odysee",
+            "kind": "short",
+            "ok": true,
+            "blocked": null,
+            "source": "odysee public JSON-RPC claim_search (free, no key)",
+            "evidenceUrl": "https://api.na-backend.odysee.com/api/v1/proxy?m=claim_search",
+            "checked_at": "2026-12-17T21:14:20.048Z",
+            "score": 11.2989,
+            "fallback": false
+          },
+          {
+            "platform": "odysee",
+            "kind": "long",
+            "ok": true,
+            "blocked": null,
+            "source": "odysee public JSON-RPC claim_search (free, no key)",
+            "evidenceUrl": "https://api.na-backend.odysee.com/api/v1/proxy?m=claim_search",
+            "checked_at": "2026-12-17T21:14:20.048Z",
+            "score": 11.2989,
+            "fallback": false
+          }
+        ],
+        "candidates": [
+          {
+            "episode": "clip-2026-12-17-rob-run",
+            "game": "ROB RUN",
+            "score": 11.2989
+          },
+          {
+            "episode": "clip-2026-12-17-always-on",
+            "game": "Always On",
+            "score": 10.3957
+          }
+        ]
+      }
+    ],
+    "cadenceSkipped": [
+      {
+        "platform": "youtube",
+        "reason": "PLATFORM_DAILY_CADENCE_LIMIT",
+        "used": 14,
+        "cap": 14,
+        "nextAllowedUtc": "2026-12-18T04:35:39.192Z"
+      }
+    ],
+    "picks": [
+      {
+        "platform": "rumble",
+        "kind": "short",
+        "episode": "clip-2026-12-17-rob-run",
+        "game": "ROB RUN",
+        "score": 9.4255,
+        "ok": false,
+        "blocked": "Cloudflare/bot challenge (HTTP 403); no item list readable",
+        "source": "rumble public search page (free, no login)",
+        "evidenceUrl": "https://rumble.com/search/video?q=ROB%20RUN%20shorts",
+        "checked_at": "2026-12-17T21:14:20.048Z"
+      },
+      {
+        "platform": "rumble",
+        "kind": "long",
+        "episode": "clip-2026-12-17-rob-run",
+        "game": "ROB RUN",
+        "score": 9.4255,
+        "ok": false,
+        "blocked": "Cloudflare/bot challenge (HTTP 403); no item list readable",
+        "source": "rumble public search page (free, no login)",
+        "evidenceUrl": "https://rumble.com/search/video?q=ROB%20RUN%20clips%20highlights",
+        "checked_at": "2026-12-17T21:14:20.048Z"
+      },
+      {
+        "platform": "tiktok",
+        "kind": "short",
+        "episode": "clip-2026-12-17-rob-run",
+        "game": "ROB RUN",
+        "score": 9.4255,
+        "ok": false,
+        "blocked": "login wall: the page asks for a login and carries no item list",
+        "source": "tiktok public search page (free, no login)",
+        "evidenceUrl": "https://www.tiktok.com/search?q=ROB%20RUN%20clips",
+        "checked_at": "2026-12-17T21:14:20.048Z"
+      },
+      {
+        "platform": "tiktok",
+        "kind": "long",
+        "episode": "clip-2026-12-17-rob-run",
+        "game": "ROB RUN",
+        "score": 9.4255,
+        "ok": false,
+        "blocked": "login wall: the page asks for a login and carries no item list",
+        "source": "tiktok public search page (free, no login)",
+        "evidenceUrl": "https://www.tiktok.com/search?q=ROB%20RUN%20highlights",
+        "checked_at": "2026-12-17T21:14:20.048Z"
+      },
+      {
+        "platform": "odysee",
+        "kind": "short",
+        "episode": "clip-2026-12-17-rob-run",
+        "game": "ROB RUN",
+        "score": 11.2989,
+        "ok": true,
+        "blocked": null,
+        "source": "odysee public JSON-RPC claim_search (free, no key)",
+        "evidenceUrl": "https://api.na-backend.odysee.com/api/v1/proxy?m=claim_search",
+        "checked_at": "2026-12-17T21:14:20.048Z"
+      },
+      {
+        "platform": "odysee",
+        "kind": "long",
+        "episode": "clip-2026-12-17-rob-run",
+        "game": "ROB RUN",
+        "score": 11.2989,
+        "ok": true,
+        "blocked": null,
+        "source": "odysee public JSON-RPC claim_search (free, no key)",
+        "evidenceUrl": "https://api.na-backend.odysee.com/api/v1/proxy?m=claim_search",
+        "checked_at": "2026-12-17T21:14:20.048Z"
+      }
+    ]
+  },
+  "thumbnailRetries": [],
+  "thumbnailSummary": {
+    "total": 0,
+    "verified": 0,
+    "skipped": 0,
+    "failed": 0,
+    "skippedReasons": {},
+    "failedReasons": {},
+    "requiredScopes": []
+  },
+  "schedule": {
+    "version": 1,
+    "runs_per_day": 5,
+    "block_start_utc": "2026-12-17T04:20:20.541Z",
+    "block_end_utc": "2026-12-18T04:20:20.541Z",
+    "min_gap_minutes": 240,
+    "max_gap_minutes": 336,
+    "anchor": "first slot fixed at 2026-12-17T04:20:20.541Z; the other 4 slots are random inside 5 equal 24h bands",
+    "slots": [
+      {
+        "index": 0,
+        "at_utc": "2026-12-17T04:20:20.541Z",
+        "episode": "clip-2026-12-16-ark-survival-ascended",
+        "game": "ARK: Survival Ascended",
+        "subject": false,
+        "fixed": true
+      },
+      {
+        "index": 1,
+        "at_utc": "2026-12-17T09:33:17.832Z",
+        "episode": "clip-2026-12-16-grand-theft-auto-vi",
+        "game": "Grand Theft Auto VI",
+        "subject": false,
+        "fixed": false
+      },
+      {
+        "index": 2,
+        "at_utc": "2026-12-17T14:41:48.636Z",
+        "episode": "clip-2026-12-16-grand-theft-auto-v",
+        "game": "Grand Theft Auto V",
+        "subject": false,
+        "fixed": false
+      },
+      {
+        "index": 3,
+        "at_utc": "2026-12-17T19:18:17.003Z",
+        "episode": "clip-2026-12-16-pubg-battlegrounds",
+        "game": "PUBG: BATTLEGROUNDS",
+        "subject": false,
+        "fixed": false
+      },
+      {
+        "index": 4,
+        "at_utc": "2026-12-17T23:46:16.085Z",
+        "episode": "clip-2026-12-16-world-of-warcraft",
+        "game": "World of Warcraft",
+        "subject": false,
+        "fixed": false
+      }
+    ],
+    "gaps_minutes": [
+      312.95,
+      308.51,
+      276.47,
+      267.98
+    ]
+  },
+  "rows": [
+    {
+      "stage": "render",
+      "ok": false,
+      "skipped": "RENDER_FAILED",
+      "reason": "RENDER_FAILED",
+      "detail": "stream/edit.mjs exited 4",
+      "nextAction": "read the render log and loop/render-state.json; the pool is still queued"
+    }
+  ],
+  "links": []
+}
