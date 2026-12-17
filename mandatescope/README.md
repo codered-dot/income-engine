@@ -125,7 +125,7 @@ The static page is wired into the income-engine GitHub Pages build at `/mandates
 
 The paid route is wired, not published. Two payment paths work:
 
-- **x402 (USDC on Base by default):** with `X402_PAY_TO` and `X402_FACILITATOR_URL` set, an unpaid request gets `402` with a `PAYMENT-REQUIRED` challenge (x402 v2, `exact` scheme). A request carrying `X-PAYMENT` (or `PAYMENT-SIGNATURE`) is verified through `<facilitator>/verify`, reviewed, then settled through `<facilitator>/settle`; the receipt returns in `PAYMENT-RESPONSE` and `X-PAYMENT-RESPONSE`.
+- **x402 (USDC on Base by default):** with `X402_PAY_TO` and `X402_FACILITATOR_URL` set, an unpaid request gets `402` with a `PAYMENT-REQUIRED` challenge (x402 v2, `exact` scheme). A request carrying `X-PAYMENT` (or `PAYMENT-SIGNATURE`) is matched against the challenge, checked against a durable ledger, verified through `<facilitator>/verify`, reviewed, then settled through `<facilitator>/settle`; the receipt returns in `PAYMENT-RESPONSE` and `X-PAYMENT-RESPONSE`. The engine refuses a replayed payment payload (`409 payment_replayed`), a second payment for the same dispute bundle (`409 dispute_already_paid`) and in-flight duplicates before any facilitator call. x402 needs `MANDATESCOPE_PAYMENT_LEDGER_FILE`; the server fails at startup if it is missing. For the Coinbase CDP facilitator on Base mainnet, also set `CDP_API_KEY_ID` and `CDP_API_KEY_SECRET`; the server signs every verify/settle call with a short-lived JWT. Details: `plans/MANDATESCOPE-X402-REPLAY.md`.
 - **Stripe payment link:** set `STRIPE_PAYMENT_LINK` and the pricing route and 402 body show it, with a `Link: rel="payment"` header. Automated unlock uses team API keys (`MANDATESCOPE_API_KEYS`).
 
 | Environment variable | Meaning |
@@ -135,6 +135,9 @@ The paid route is wired, not published. Two payment paths work:
 | `X402_PAY_TO` | Receiving address; enables x402 when set |
 | `X402_FACILITATOR_URL` | Facilitator base URL (verify and settle) |
 | `X402_NETWORK`, `X402_ASSET`, `X402_PRICE_USD` | Defaults: `eip155:8453`, Base USDC, `2.00` |
+| `X402_MAX_TIMEOUT_SECONDS` | x402 challenge timeout, default `300` |
+| `MANDATESCOPE_PAYMENT_LEDGER_FILE` | Durable JSONL used-payments/receipts ledger; required when x402 is enabled |
+| `CDP_API_KEY_ID`, `CDP_API_KEY_SECRET` | Coinbase CDP API key for facilitator JWT auth (Ed25519 base64 seed+public key or EC PEM) |
 | `MANDATESCOPE_REGISTER_FILE` | JSONL file for the precedent register |
 | `MANDATESCOPE_EVALUATOR_KEY_FILE` | Optional Ed25519 key JSON for `GET /v1/keys` |
 | `MANDATESCOPE_PUBLIC_URL` | Public origin used in the x402 resource URL |
@@ -162,7 +165,7 @@ mandatescope/
   spec/           normative specification (MS/1, MS-POLICY-1)
   conformance/    deterministic vectors (fixed test keys, never for production)
   scripts/        vector generator
-  test/           102 tests, node:test
+  test/           110 tests, node:test
   site/           static landing page (no scripts, no external requests)
   distribution/   39-platform distribution kit (+2 bonus channels) and firing list
 ```
@@ -170,12 +173,12 @@ mandatescope/
 ## Tests
 
 ```bash
-npm test              # 102 tests: crypto, evaluator, bundles, disputes, register, API, x402, MCP, CLI, conformance, red-team
+npm test              # 110 tests: crypto, evaluator, bundles, disputes, register, API, x402 replay/ledger, MCP, CLI, conformance, red-team
 npm run vectors       # print fresh conformance vectors
 npm run demo          # run the real-crypto demo
 ```
 
-The conformance test regenerates `conformance/vectors.json` from the engine and compares it byte for byte with the committed file. The API tests run the x402 verify and settle calls against a local HTTP facilitator stub and check the exact request shapes.
+The conformance test regenerates `conformance/vectors.json` from the engine and compares it byte for byte with the committed file. The API tests run the x402 verify and settle calls against a local HTTP facilitator stub and check the exact request shapes, CDP JWT auth and the replay/idempotency refusals; the ledger tests cover durability and fail-closed validation.
 
 ## Licence
 
