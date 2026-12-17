@@ -242,8 +242,12 @@ test('Stage 9: committed D05 send is confirmed, locked and wired into the schedu
 
 test('Stage 9: refusal gate writes failure record for machine-made or wrong-fit draft', async () => {
   const dir = tempDir();
-  const today = readJson('data/proposals/today.json');
-  const d01 = today.drafts.find((d) => d.id === 'D01');
+  // today.json is rebuilt on every pass and its D01 changes each day. Read the
+  // dated archive that holds the machine-made D01 so the test never depends on
+  // the mutable daily slate.
+  const archived = readJson('data/proposals/archive/2026-12-17.json');
+  const d01 = archived.drafts.find((d) => d.id === 'D01');
+  assert.ok(d01, 'archived D01 exists');
   const ledger = new Ledger(path.join(dir, 'state'));
   const fetchImpl = async () => mockResponse({ status: 200, body: '<html><body>Log In | Sign Up | Please enable JavaScript to continue using this application.</body></html>' });
   const summary = await runSendPass({

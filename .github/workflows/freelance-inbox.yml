@@ -6,7 +6,11 @@ name: freelance-inbox
 # platform-confirmed sends under freelance/sent/, manual-safe queue records for
 # platforms that ban automation, failures logged), commits the JSON, ledger,
 # queue and send records, then asks pages.yml to publish /inbox/.
-# No paid APIs, no new accounts, no cold email. FREELANCERMAP_COOKIE carries the
+# No paid APIs, no new accounts, no cold email. reply-check.mjs checks replies
+# through Gmail IMAP (GMAIL_USER + GMAIL_APP_PASSWORD) and the dev.to public API;
+# freelancermap is reported as its own independent status and never fails the
+# run. sweep-ads.mjs lists every new public client ad in the last 7 days with a
+# stated budget and invited contact channel, ranked by fit. FREELANCERMAP_COOKIE carries the
 # owner's freelancermap session; PEOPLEPERHOUR_COOKIE is reserved for the
 # guided PeoplePerHour session once the owner completes sign-in. Banned channels
 # (Freelancer.com, Twine, Upwork) never receive or use a session secret.
@@ -86,6 +90,19 @@ jobs:
           FREELANCERMAP_COOKIE: ${{ secrets.FREELANCERMAP_COOKIE }}
         run: node freelance/agent/reply-watch.mjs --now "$(date -u +%FT%TZ)"
 
+      - name: Reply check (Gmail + dev.to; freelancermap independent status)
+        # Reliable reply loop: Gmail IMAP (GMAIL_USER + GMAIL_APP_PASSWORD) for
+        # E01/E02 and dev.to public comments must pass. freelancermap is its own
+        # independent status inside the report (unknown when the session cookie
+        # is spent) and never fails this step or the run.
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: node freelance/agent/reply-check.mjs --now "$(date -u +%FT%TZ)"
+
+      - name: Public ad sweep (last 7 days, stated budget + contact, ranked fit)
+        run: node freelance/agent/sweep-ads.mjs --now "$(date -u +%FT%TZ)" --out freelance/ads/latest.json
+
       - name: Reviewed autonomous send pass
         env:
           FREELANCERMAP_COOKIE: ${{ secrets.FREELANCERMAP_COOKIE }}
@@ -99,7 +116,7 @@ jobs:
         run: |
           git config user.name "codered-engine"
           git config user.email "codered-engine@users.noreply.github.com"
-          git add data/proposals/today.json data/proposals/refusals.json data/proposals/archive freelance/agent/state/live/*.jsonl freelance/agent/state/live/source-health.json freelance/sent freelance/channels 2>/dev/null || true
+          git add data/proposals/today.json data/proposals/refusals.json data/proposals/archive freelance/agent/state/live/*.jsonl freelance/agent/state/live/source-health.json freelance/sent freelance/channels freelance/ads 2>/dev/null || true
           if ! git diff --staged --quiet; then
             git commit -m "inbox: autopilot $(date -u +%FT%TZ)"
           fi
