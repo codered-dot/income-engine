@@ -180,7 +180,7 @@ limit is never hit by accident.
 - **Short description (147 chars, for 200-character fields):**
   `Free MCP server that scores a public page out of 100 for AI readiness: AI crawler rules, llms.txt, MCP discovery, Markdown and JSON-LD, with fixes.`
 - **Long description (453 chars, for 500-character fields):**
-  `AgentReady MCP scores a public page for how well AI agents can read, cite and recommend it. It returns a score out of 100, the failed checks with evidence, and the fixes worth the most points. Four free tools: audit_site, check_llms_txt, check_ai_crawlers and compare_sites. No account and no key. Streamable HTTP endpoint at https://agentready-mcp.codered-engine.workers.dev/mcp; MIT-licensed source at https://github.com/codered-dot/income-engine.`
+  `AgentReady MCP scores a public web page for how well AI agents can read, cite and recommend it. It returns a score out of 100, the failed checks with evidence, and the fixes worth the most points. Four free tools: audit_site, check_llms_txt, check_ai_crawlers and compare_sites. No account and no key. Streamable HTTP endpoint at https://agentready-mcp.codered-engine.workers.dev/mcp; MIT-licensed source at https://github.com/codered-dot/income-engine.`
 - **Website:** `https://agentready.codered-engine.workers.dev/`
 - **MCP endpoint:** `https://agentready-mcp.codered-engine.workers.dev/mcp`
 - **Repository:** `https://github.com/codered-dot/income-engine`
@@ -275,7 +275,8 @@ Proven on 17 December 2026 (UTC).
 - `main` commits:
   - `630107d64f90b6a2a727771aa2daa583510e49ff`: `README.md`, `migrate/build.mjs`, `migrate/lib/agent-files.mjs`, `migrate/lib/agentready-mcp-card.json`
   - `4e99c8e6a29f8f17e1fe77d4a4eec3e47a3a0771`: `apify/DISTRIBUTION.md`, `apify/distribution/audit-2026-12-17.json`, `apify/distribution/agentready-mcp/server.json`
-  - the commit that last changed this file: this proof section, the IndexNow result and the corrected link for the Altyzo pull request
+  - `4002470c3dd0be020c0e2e5e16f7f5126d13925a`: proof section, IndexNow result, corrected Altyzo link, MCPALL sitemap check
+  - the commit that last changed this file: Copy A long description now reads "public web page" in both places, so it matches the 453-character count and the text sent to Agents Index and AgentStackd
 - GitHub Actions `pages` push run [49938631900](https://github.com/codered-dot/income-engine/actions/runs/49938631900) on head `630107d6` completed `success` (created 00:09:50 UTC, updated 00:10:57 UTC).
 - Live checks after the deploy (user agent `codered-dist-check/1.0`):
   - `GET /llms-full.txt`: 200, 49242 bytes, `text/plain; charset=utf-8`; holds the 4 MCP tool names and all 18 public Actors with prices.
