@@ -23,6 +23,14 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { alreadyPublished } from "./ledger-guard.mjs";
 import { berlinTime, dailymotionUploadState } from "./auto-policy.mjs";
+import {
+  THUMBNAIL_FAILED,
+  THUMBNAIL_PERMISSION_DENIED,
+  THUMBNAIL_TRANSIENT_ERROR,
+  THUMBNAIL_UNAVAILABLE,
+  classifyThumbnailFailure,
+  isThumbnailUnavailable,
+} from "./thumbnail-errors.mjs";
 // Platform order, kept free of browser imports so link-health runs without Playwright.
 const ORDER = ["youtube", "rumble", "dailymotion", "tiktok", "odysee"];
 
@@ -87,6 +95,10 @@ function normalizeItem(item) {
     neverReupload: Boolean(item.neverReupload),
     ...(item.linkHealth && typeof item.linkHealth === "object" ? { linkHealth: item.linkHealth } : {}),
     nextAction: item.nextAction || null,
+    ...(item.unavailable ? { unavailable: true } : {}),
+    ...(item.requiredScope ? { requiredScope: String(item.requiredScope) } : {}),
+    ...(item.failedCall ? { failedCall: String(item.failedCall) } : {}),
+    ...(Number.isFinite(Number(item.providerStatus)) && Number(item.providerStatus) > 0 ? { providerStatus: Number(item.providerStatus) } : {}),
     ...(item.releaseSlotUtc ? { releaseSlotUtc: String(item.releaseSlotUtc) } : {}),
     updatedAt: item.updatedAt || null,
     ...(item.episodeDir ? { episodeDir: String(item.episodeDir) } : {}),
@@ -307,6 +319,7 @@ export function applyPlatformLimit(queue, {
     if (kinds && !kinds.includes(item.kind)) continue;
     if (excludeKey && key === excludeKey) continue;
     if (item.state === "uploaded" || item.state === "uploading" || item.state === "failed" || item.neverReupload) continue;
+    if (item.unavailable) continue;
     item.state = "withheld";
     item.reason = code;
     item.detail = detail || item.detail || null;
@@ -712,6 +725,10 @@ export async function finishQueueItem(root, key, {
     item.verified = Boolean(verified);
     item.claimId = null;
     item.needsHuman = false;
+    item.unavailable = false;
+    item.requiredScope = null;
+    item.failedCall = null;
+    item.providerStatus = null;
     item.updatedAt = nowIso(now);
     queue.updated_at = nowIso(now);
     await writeUploadQueue(root, queue);
@@ -787,15 +804,21 @@ export async function updateQueueItem(root, key, mutator, { now = Date.now() } =
   }, { now });
 }
 
-/** Record the YouTube video id and blocked/unverified thumbnail state. */
-export async function setThumbnailState(root, { episode, kind, videoId, url = null, sha256 = null, thumbPath = null, limit = null, state = null, reason = null, detail = null, now = Date.now() } = {}) {
-  const key = queueKey(episode, "youtube", kind, "thumbnail");
+/** Record the provider video id and blocked/unverified/unavailable thumbnail state. */
+export async function setThumbnailState(root, {
+  episode, platform = "youtube", kind, videoId, url = null, sha256 = null, thumbPath = null,
+  limit = null, state = null, reason = null, detail = null,
+  unavailable = false, requiredScope = null, failedCall = null, providerStatus = null,
+  nextAction = null, now = Date.now(),
+} = {}) {
+  const key = queueKey(episode, platform, kind, "thumbnail");
   return updateQueueItem(root, key, (item) => {
     if (videoId) item.videoId = videoId;
     if (url) item.url = url;
     if (sha256) item.sha256 = sha256;
     if (thumbPath) item.thumbPath = thumbPath;
     item.waitingForVideo = false;
+    item.claimId = null;
     if (state === "uploaded") {
       item.state = "uploaded";
       item.reason = null;
@@ -805,6 +828,10 @@ export async function setThumbnailState(root, { episode, kind, videoId, url = nu
       item.verified = true;
       item.uploadedAt = item.uploadedAt || nowIso(now);
       item.needsHuman = false;
+      item.unavailable = false;
+      item.requiredScope = null;
+      item.failedCall = null;
+      item.providerStatus = null;
       item.detail = detail || item.detail || null;
     } else if (limit) {
       const earliest = limit.nextAllowedUtc || limit.earliestAllowedUtc || null;
@@ -814,11 +841,36 @@ export async function setThumbnailState(root, { episode, kind, videoId, url = nu
       item.earliestAllowedUtc = earliest;
       item.earliestAllowedBerlin = limit.nextAllowedBerlin || (earliest ? berlinTime(earliest) : null);
       item.needsHuman = false;
-      item.nextAction = earliest ? `retry custom thumbnail after ${earliest}` : "retry custom thumbnail on the next run";
+      item.unavailable = false;
+      item.requiredScope = null;
+      item.failedCall = null;
+      item.providerStatus = null;
+      item.nextAction = nextAction || (earliest ? `retry custom thumbnail after ${earliest}` : "retry custom thumbnail on the next run");
+    } else if (unavailable) {
+      item.state = "withheld";
+      item.reason = reason || THUMBNAIL_PERMISSION_DENIED;
+      item.detail = detail || item.detail || null;
+      item.earliestAllowedUtc = null;
+      item.earliestAllowedBerlin = null;
+      item.needsHuman = false;
+      item.unavailable = true;
+      item.requiredScope = requiredScope || null;
+      item.failedCall = failedCall || null;
+      item.providerStatus = Number.isFinite(Number(providerStatus)) && Number(providerStatus) > 0 ? Number(providerStatus) : null;
+      item.readBack = false;
+      item.verified = false;
+      item.nextAction = nextAction || (requiredScope
+        ? `grant ${requiredScope}, then retry the custom thumbnail; the bright first frame covers the video meanwhile`
+        : "fix the provider permission, then retry the custom thumbnail; the bright first frame covers the video meanwhile");
     } else {
       item.state = state || item.state || "pending";
       if (reason) item.reason = reason;
       if (detail) item.detail = detail;
+      if (nextAction) item.nextAction = nextAction;
+      item.unavailable = false;
+      item.requiredScope = null;
+      item.failedCall = null;
+      item.providerStatus = null;
       if (item.state === "pending") {
         item.earliestAllowedUtc = null;
         item.earliestAllowedBerlin = null;
@@ -890,9 +942,10 @@ export function thumbnailLimitFrom403(result, { now = Date.now(), item = null, d
 }
 
 /**
- * Process due YouTube thumbnail retries. A thumbnail record becomes due only
- * after its video is uploaded and the 403 window has opened. The set call is
- * followed by a videos.list read-back before the item is marked uploaded.
+ * Process due custom-thumbnail retries. A thumbnail record becomes due only
+ * after its video is uploaded and any wait window has opened. A permission
+ * error is recorded once as unavailable (reason + required scope, never
+ * verified, no retry loop); a transient or other failure stays fatal.
  */
 export async function processDueThumbnails({
   root,
@@ -905,6 +958,7 @@ export async function processDueThumbnails({
   const due = Object.values(queue.items).filter((item) => {
     if (item.scope !== "thumbnail" || item.platform !== "youtube") return false;
     if (item.state !== "pending" && item.state !== "withheld") return false;
+    if (isThumbnailUnavailable(item)) return false;
     if (item.needsHuman || item.waitingForVideo || !item.videoId || !item.thumbPath) return false;
     const video = queue.items[queueKey(item.episode, item.platform, item.kind)];
     if (video?.state !== "uploaded") return false;
@@ -942,13 +996,32 @@ export async function processDueThumbnails({
         detail: `thumbnail file not found: ${item.thumbPath}`,
       });
       rows.push({
-        key, episode: item.episode, platform: "youtube", kind: item.kind, scope: "thumbnail",
+        key, episode: item.episode, platform: item.platform, kind: item.kind, scope: "thumbnail",
         ok: false, reason: updated?.reason || "THUMBNAIL_MISSING",
         detail: updated?.detail || `thumbnail file not found: ${item.thumbPath}`,
-        state: updated?.state || "withheld",
+        state: updated?.state || "withheld", errorClass: "other", fatal: true,
       });
       continue;
     }
+    const saveUnavailable = async (cls, fallbackDetail) => {
+      const detail = `custom thumbnail was not verified: ${cls.message || fallbackDetail || "provider permission error"}. The video is uploaded and public; no retry while the permission is missing${cls.requiredScope ? `; required scope ${cls.requiredScope}` : ""}.`;
+      const updated = await setThumbnailState(root, {
+        episode: item.episode, platform: item.platform, kind: item.kind,
+        videoId: item.videoId, url: item.url, sha256: item.sha256, thumbPath: item.thumbPath,
+        unavailable: true, reason: THUMBNAIL_PERMISSION_DENIED,
+        requiredScope: cls.requiredScope || null, failedCall: cls.failedCall || null, providerStatus: cls.status,
+        detail: detail.slice(0, 600), now,
+      });
+      const row = {
+        key, episode: item.episode, platform: item.platform, kind: item.kind, scope: "thumbnail",
+        ok: false, skipped: THUMBNAIL_UNAVAILABLE, state: updated?.state || "withheld",
+        reason: THUMBNAIL_PERMISSION_DENIED, requiredScope: cls.requiredScope || null,
+        failedCall: cls.failedCall || null, errorClass: "permission", unavailable: true, fatal: false,
+        detail: updated?.detail || detail, nextAction: updated?.nextAction || null,
+      };
+      rows.push(row);
+      return row;
+    };
     try {
       const out = await impl({ id: item.videoId, thumbPath: full });
       if (out?.state === "set" && out.verified === true && out.readBack === true) {
@@ -961,14 +1034,31 @@ export async function processDueThumbnails({
           detail: "custom thumbnail set and verified by videos.list read-back",
         });
         rows.push({
-          key, episode: item.episode, platform: "youtube", kind: item.kind, scope: "thumbnail",
+          key, episode: item.episode, platform: item.platform, kind: item.kind, scope: "thumbnail",
           ok: true, id: item.videoId, url: item.url || null, readBack: true, verified: true,
-          state: "uploaded", detail: updated?.detail || "custom thumbnail set and verified by videos.list read-back",
+          state: "uploaded", errorClass: "verified", fatal: false,
+          detail: updated?.detail || "custom thumbnail set and verified by videos.list read-back",
         });
         continue;
       }
-      if (out?.state === "refused" && Number(out.status) === 403) {
-        const limit = thumbnailLimitFrom403(out, { now, item: `${item.episode}-${item.kind}` });
+      const failedCall = out?.failedCall || (out?.state === "set" ? "videos.list" : "thumbnails.set");
+      const cls = classifyThumbnailFailure(
+        {
+          status: out?.state === "set" ? (out.readBackStatus ?? out.status ?? null) : out?.status,
+          body: out?.readBackBody || out?.body || out?.detail,
+          detail: out?.detail,
+          message: out?.message,
+        },
+        { platform: item.platform, failedCall },
+      );
+      if (cls.kind === "permission") {
+        await saveUnavailable(cls, out?.detail);
+        continue;
+      }
+      const limit = cls.kind === "known_limit"
+        ? thumbnailLimitFrom403({ ...(out || {}), state: "refused", status: 403 }, { now, item: `${item.episode}-${item.kind}` })
+        : null;
+      if (limit) {
         const updated = await failQueueItem(root, key, {
           now,
           limit,
@@ -978,7 +1068,7 @@ export async function processDueThumbnails({
         });
         const qAfter = await readUploadQueue(root);
         applyPlatformLimit(qAfter, {
-          platform: "youtube",
+          platform: item.platform,
           code: limit.code,
           nextAllowedUtc: limit.nextAllowedUtc,
           nextAllowedBerlin: limit.nextAllowedBerlin,
@@ -987,32 +1077,38 @@ export async function processDueThumbnails({
         });
         await writeUploadQueue(root, qAfter);
         rows.push({
-          key, episode: item.episode, platform: "youtube", kind: item.kind, scope: "thumbnail",
+          key, episode: item.episode, platform: item.platform, kind: item.kind, scope: "thumbnail",
           ok: false, skipped: "PLATFORM_LIMIT", reason: limit.code, state: updated?.state || "withheld",
-          detail: limit.text, platformLimit: limit,
+          detail: limit.text, platformLimit: limit, errorClass: "known_limit", fatal: false,
         });
         continue;
       }
-      const updated = await failQueueItem(root, key, {
-        now,
-        reason: out?.state === "set" ? "THUMBNAIL_NOT_VERIFIED" : "THUMBNAIL_SET_FAILED",
-        detail: out?.detail || "custom thumbnail was not verified by the videos.list read-back",
-      });
+      const reason = cls.kind === "transient" ? THUMBNAIL_TRANSIENT_ERROR : THUMBNAIL_FAILED;
+      const detail = cls.message || out?.detail || "custom thumbnail was not verified by the videos.list read-back";
+      const updated = await failQueueItem(root, key, { now, reason, detail });
       rows.push({
-        key, episode: item.episode, platform: "youtube", kind: item.kind, scope: "thumbnail",
-        ok: false, reason: updated?.reason || "THUMBNAIL_SET_FAILED",
-        detail: updated?.detail || null, state: updated?.state || "pending",
+        key, episode: item.episode, platform: item.platform, kind: item.kind, scope: "thumbnail",
+        ok: false, reason: updated?.reason || reason,
+        detail: updated?.detail || detail, state: updated?.state || "pending",
+        errorClass: cls.kind, fatal: true, status: cls.status || null, failedCall: cls.failedCall || failedCall,
       });
     } catch (err) {
+      const cls = classifyThumbnailFailure(err, { platform: item.platform, failedCall: "thumbnails.set" });
+      if (cls.kind === "permission") {
+        await saveUnavailable(cls, String(err?.message || err));
+        continue;
+      }
+      const reason = cls.kind === "transient" ? THUMBNAIL_TRANSIENT_ERROR : THUMBNAIL_FAILED;
       const updated = await failQueueItem(root, key, {
         now,
-        reason: "THUMBNAIL_SET_FAILED",
+        reason,
         detail: String(err?.message || err).slice(0, 600),
       });
       rows.push({
-        key, episode: item.episode, platform: "youtube", kind: item.kind, scope: "thumbnail",
-        ok: false, reason: updated?.reason || "THUMBNAIL_SET_FAILED",
+        key, episode: item.episode, platform: item.platform, kind: item.kind, scope: "thumbnail",
+        ok: false, reason: updated?.reason || reason,
         detail: updated?.detail || null, state: updated?.state || "pending",
+        errorClass: cls.kind, fatal: true, status: cls.status || null,
       });
     }
   }

@@ -26,6 +26,7 @@ import { recordRefused, selectEpisode } from "./episode-select.mjs";
 import { buildPoolFromQueue } from "./pool.mjs";
 import { loadManifest } from "../stream/fetch-media.mjs";
 import { publishEpisodeMedia } from "../stream/release-media.mjs";
+import { summarizeThumbnails, thumbnailStepExitCode } from "./thumbnail-errors.mjs";
 import { processDueThumbnails, readUploadQueue } from "./upload-queue.mjs";
 import { checkEpisodeGate, logEpisodeRefusal, resolveEpisodeWindow, CADENCE_LIMIT } from "./episode-window.mjs";
 import { planDuePlatformWork } from "./platform-trend.mjs";
@@ -83,6 +84,17 @@ export function jitterDelayMs(randomValue, maxSeconds) {
   if (!Number.isFinite(max) || max <= 0) return 0;
   const clamped = Number.isFinite(r) ? Math.min(0.999999, Math.max(0, r)) : Math.random();
   return Math.floor(clamped * max * 1000);
+}
+
+/** One honest line for the thumbnail outcome of a run. */
+export function thumbnailSummaryLine(summary = {}) {
+  const skippedReasons = Object.entries(summary.skippedReasons || {});
+  const failedReasons = Object.entries(summary.failedReasons || {});
+  const parts = [`${Number(summary.verified || 0)} verified`, `${Number(summary.skipped || 0)} skipped`, `${Number(summary.failed || 0)} failed`];
+  if (skippedReasons.length) parts.push(`skipped reasons: ${skippedReasons.map(([key, count]) => `${key}=${count}`).join(", ")}`);
+  if (failedReasons.length) parts.push(`failed reasons: ${failedReasons.map(([key, count]) => `${key}=${count}`).join(", ")}`);
+  if (summary.requiredScopes?.length) parts.push(`required scope: ${summary.requiredScopes.join(", ")}`);
+  return parts.join("; ");
 }
 
 async function listReports() {
@@ -309,6 +321,13 @@ async function main() {
     } catch (err) {
       console.error(`THUMBNAIL_QUEUE_FAILED ${String(err?.message || err).slice(0, 400)}`);
     }
+    const thumbnailSummaryFor = (broadcastRows = []) => summarizeThumbnails({ retryRows: thumbnailRetries, broadcastRows });
+    const thumbnailExit = (broadcastRows = []) => (
+      thumbnailStepExitCode(thumbnailRetries) === 1 || thumbnailStepExitCode(broadcastRows) === 1 ? 1 : 0
+    );
+    const logThumbnailSummary = (summary) => {
+      if (summary?.total) console.log(`THUMBNAIL_SUMMARY ${thumbnailSummaryLine(summary)}`);
+    };
 
     // New cadence: before any upload, read each platform's own trend and pick
     // the due episode for that platform from the platform's own signal. The
@@ -339,6 +358,8 @@ async function main() {
           render,
           skipped: "CADENCE_LIMIT",
           trendPlan,
+          thumbnailRetries,
+          thumbnailSummary: thumbnailSummaryFor(),
           cadence: allPlatformCapacity({ ledger, now: Date.now() }),
           cadencePolicy: { checked_at: CADENCE_CHECKED_AT, platforms: PLATFORM_CADENCE },
           rows: (trendPlan.cadenceSkipped || []).map((item) => ({
@@ -354,8 +375,9 @@ async function main() {
         };
         const path = await writeAutoReport(report);
         console.log(`AUTO_CADENCE_WAIT: ${report.rows.map((row) => row.detail).join("; ")}`);
+        logThumbnailSummary(report.thumbnailSummary);
         console.log(`report: ${path}`);
-        return 0;
+        return thumbnailExit();
       } else {
         const futureWaiting = Object.values(queueSnapshot.items || {}).some((item) =>
           item.scope === "video" && item.state === "withheld" && item.reason === "EPISODE_WINDOW" && Date.parse(item.earliestAllowedUtc || "") > Date.now(),
@@ -374,6 +396,8 @@ async function main() {
             render,
             skipped: render.ok ? "PRERENDERED" : render.reason || "RENDER_FAILED",
             trendPlan,
+            thumbnailRetries,
+            thumbnailSummary: thumbnailSummaryFor(),
             schedule: scheduleSummary(readSchedule(ROOT)),
             nextSlotUtc: trendPlan.nextSlotUtc,
             nextSlotEpisode,
@@ -391,8 +415,9 @@ async function main() {
           };
           const path = await writeAutoReport(report);
           console.log(`AUTO_PRERENDER ${render.ok ? render.episode : render.reason}: next slot ${trendPlan.nextSlotUtc} ${nextSlotEpisode}`);
+          logThumbnailSummary(report.thumbnailSummary);
           console.log(`report: ${path}`);
-          return 0;
+          return thumbnailExit();
         }
         if (!args.noRender && !futureWaiting) {
           render = await renderNext();
@@ -424,6 +449,8 @@ async function main() {
             source: "none",
             skipped: "WAITING_FOR_EPISODE_WINDOW",
             trendPlan,
+            thumbnailRetries,
+            thumbnailSummary: thumbnailSummaryFor(),
             schedule: scheduleSummary(readSchedule(ROOT)),
             nextSlotUtc: trendPlan.nextSlotUtc,
             nextSlotEpisode: trendPlan.nextSlotEpisode,
@@ -439,8 +466,9 @@ async function main() {
           };
           const path = await writeAutoReport(report);
           console.log(`AUTO_WAIT ${trendPlan.nextSlotEpisode}: next slot ${trendPlan.nextSlotUtc}`);
+          logThumbnailSummary(report.thumbnailSummary);
           console.log(`report: ${path}`);
-          return 0;
+          return thumbnailExit();
         }
       }
     }
@@ -452,6 +480,8 @@ async function main() {
         source: "none",
         render,
         nextSubject: render?.nextSubject || null,
+        thumbnailRetries,
+        thumbnailSummary: thumbnailSummaryFor(),
         rows: [
           {
             stage: "render",
@@ -466,8 +496,9 @@ async function main() {
       };
       const path = await writeAutoReport(report);
       console.log(`AUTO_IDLE ${report.rows[0].reason}: ${report.rows[0].detail}`);
+      logThumbnailSummary(report.thumbnailSummary);
       console.log(`report: ${path}`);
-      return 0;
+      return thumbnailExit();
     }
 
     // A due subject slot may arrive before the pre-render ran (for example
@@ -482,6 +513,8 @@ async function main() {
           render,
           skipped: render.ok ? "PRERENDER_MISMATCH" : render.reason || "RENDER_FAILED",
           trendPlan,
+          thumbnailRetries,
+          thumbnailSummary: thumbnailSummaryFor(),
           schedule: scheduleSummary(readSchedule(ROOT)),
           rows: [{
             stage: "render",
@@ -497,8 +530,9 @@ async function main() {
         };
         const path = await writeAutoReport(report);
         console.log(`AUTO_RENDER_BLOCKED ${episode}: ${report.rows[0].detail}`);
+        logThumbnailSummary(report.thumbnailSummary);
         console.log(`report: ${path}`);
-        return 0;
+        return thumbnailExit();
       }
     }
 
@@ -525,6 +559,8 @@ async function main() {
           skip,
           tried,
           thumbnailRetries,
+          thumbnailSummary: thumbnailSummaryFor(),
+          exitCode: thumbnailExit(),
           window: windowInfo.active ? { owner: windowInfo.owner, windowStartedAt: windowInfo.windowStartedAt, nextAllowedUtc: windowInfo.nextAllowedUtc } : null,
           refusal,
           broadcastExit: 0,
@@ -542,8 +578,9 @@ async function main() {
         };
         const path = await writeAutoReport(skippedReport);
         console.log(`AUTO_SKIP ${episode}: no queue item is due now; nothing uploaded`);
+        logThumbnailSummary(skippedReport.thumbnailSummary);
         console.log(`report: ${path}`);
-        return 0;
+        return thumbnailExit();
       }
       const broadcastArgs = [
         "loop/publish-window.mjs",
@@ -611,9 +648,18 @@ async function main() {
       id: row.id || null,
       state: row.state || null,
       nextAction: row.nextAction || null,
+      ...(row.requiredScope ? { requiredScope: row.requiredScope } : {}),
+      ...(row.errorClass ? { errorClass: row.errorClass } : {}),
+      ...(row.failedCall ? { failedCall: row.failedCall } : {}),
+      ...(row.status != null ? { status: row.status } : {}),
+      ...(row.unavailable ? { unavailable: true } : {}),
+      ...(row.fatal ? { fatal: true } : {}),
       detail: row.detail ? String(row.detail).slice(0, 600) : null,
     });
-    const summaryRows = (broadcast?.rows || []).map(trimRow);
+    const broadcastRows = broadcast?.rows || [];
+    const thumbnailSummary = thumbnailSummaryFor(broadcastRows);
+    const exitCode = code !== 0 ? code : thumbnailExit(broadcastRows);
+    const summaryRows = broadcastRows.map(trimRow);
     const report = {
       at: new Date().toISOString(),
       episode,
@@ -623,7 +669,9 @@ async function main() {
       skip,
       tried,
       thumbnailRetries,
+      thumbnailSummary,
       broadcastExit: code,
+      exitCode,
       broadcast: broadcast
         ? { episode: broadcast.episode, at: broadcast.at, dryRun: broadcast.dryRun, links: broadcast.links || [], rows: summaryRows }
         : null,
@@ -632,9 +680,17 @@ async function main() {
       links: broadcast?.links || [],
     };
     const path = await writeAutoReport(report);
-    console.log(`AUTO_DONE ${episode} exit=${code} links=${report.links.length} report=${path}`);
+    console.log(`AUTO_DONE ${episode} exit=${exitCode} links=${report.links.length} report=${path}`);
+    logThumbnailSummary(thumbnailSummary);
+    if (exitCode !== 0) {
+      const fatalRows = [...thumbnailRetries, ...broadcastRows].filter((row) => row && row.scope === "thumbnail" && row.fatal === true);
+      for (const row of fatalRows) {
+        console.error(`THUMBNAIL_FAILED ${row.episode || episode} ${row.kind}: ${row.reason || "THUMBNAIL_FAILED"} ${String(row.detail || "").slice(0, 240)}`);
+      }
+      console.error(`AUTO_FAILED_EXIT exit=${exitCode} broadcastExit=${code}`);
+    }
     if (args.json) console.log(JSON.stringify(report, null, 2));
-    return code;
+    return exitCode;
   } finally {
     releaseLock(lock);
   }

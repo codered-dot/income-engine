@@ -39,6 +39,13 @@ import { platformCapacity } from "./cadence.mjs";
 import { checkPlatformTrend, recordPlatformTrendChecks } from "./platform-trend.mjs";
 import { readBackPublished } from "./publish-readback.mjs";
 import {
+  THUMBNAIL_FAILED,
+  THUMBNAIL_PERMISSION_DENIED,
+  THUMBNAIL_TRANSIENT_ERROR,
+  THUMBNAIL_UNAVAILABLE,
+  classifyThumbnailOutcome,
+} from "./thumbnail-errors.mjs";
+import {
   FAILED_QUEUE_REASONS,
   applyPlatformLimit,
   claimQueueItem,
@@ -198,6 +205,52 @@ export function youtubeThumbnailLimitActive(saved, now = Date.now()) {
     knownLimit: true,
     nextAllowedUtc: new Date(nextMs).toISOString(),
     nextAllowedBerlin: saved.nextAllowedBerlin || berlinTime(nextMs),
+  };
+}
+
+/**
+ * Report row for a custom thumbnail that was not verified. A permission error is
+ * a typed unavailable skip (video stays successful, never verified, no retry
+ * loop). Any other failure is fatal for the run so a real error is visible.
+ */
+export function thumbnailOutcomeRow(video, outcome, platform = "youtube") {
+  const kind = video?.kind || "short";
+  if (outcome?.kind === "permission") {
+    return {
+      platform,
+      kind,
+      scope: "thumbnail",
+      ok: false,
+      skipped: THUMBNAIL_UNAVAILABLE,
+      state: "unavailable",
+      reason: THUMBNAIL_PERMISSION_DENIED,
+      status: outcome.status ?? null,
+      requiredScope: outcome.requiredScope || null,
+      failedCall: outcome.failedCall || null,
+      errorClass: "permission",
+      unavailable: true,
+      fatal: false,
+      detail: `custom thumbnail was not verified: ${String(outcome.message || "provider permission error").slice(0, 300)}; the video is uploaded and public; no retry while the permission is missing${outcome.requiredScope ? `; required scope ${outcome.requiredScope}` : ""}`,
+      nextAction: outcome.requiredScope
+        ? `grant ${outcome.requiredScope}, then retry the custom thumbnail; the bright first frame covers the video meanwhile`
+        : "fix the provider permission, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
+    };
+  }
+  const transient = outcome?.kind === "transient";
+  return {
+    platform,
+    kind,
+    scope: "thumbnail",
+    ok: false,
+    state: "failed",
+    reason: transient ? THUMBNAIL_TRANSIENT_ERROR : THUMBNAIL_FAILED,
+    errorClass: outcome?.kind || "other",
+    fatal: true,
+    status: outcome?.status ?? null,
+    failedCall: outcome?.failedCall || null,
+    ...(outcome?.requiredScope ? { requiredScope: outcome.requiredScope } : {}),
+    detail: `custom thumbnail failed: ${String(outcome?.message || "provider error").slice(0, 300)}; the video is uploaded; the run fails so the error is visible`,
+    nextAction: transient ? "transient provider error; retry the custom thumbnail on the next run" : "inspect the thumbnail failure; the video upload is unaffected",
   };
 }
 
@@ -930,9 +983,30 @@ async function main() {
         }
         let thumbForRow = out.thumb || null;
         let thumbnailLimitForRow = null;
+        let thumbnailOutcomeForRow = null;
         if (platform === "youtube") {
-          if (out.thumb && out.thumb.state === "refused" && Number(out.thumb.status) === 403) {
-            const limit = youtubeThumbnailLimitFromRefusal(out.thumb, { item: `${episodeId}-${video.kind}`, now: Date.now() });
+          const thumb = out.thumb && typeof out.thumb === "object" ? out.thumb : null;
+          const outcome = thumb ? classifyThumbnailOutcome(thumb, { platform }) : null;
+          if (thumb && thumb.state === "set" && thumb.verified === true) {
+            if (ytThumbState) {
+              ytThumbState = null;
+              await unlink(THUMB_LOG).catch(() => {});
+            }
+            ytThumbLimit = null;
+          } else if (outcome?.kind === "permission") {
+            thumbForRow = {
+              ...thumb,
+              code: THUMBNAIL_PERMISSION_DENIED,
+              errorClass: "permission",
+              unavailable: true,
+              requiredScope: outcome.requiredScope || null,
+              failedCall: outcome.failedCall || null,
+            };
+            thumbnailOutcomeForRow = thumbnailOutcomeRow(video, outcome, platform);
+            const scopeNote = outcome.requiredScope ? ` Required scope: ${outcome.requiredScope}.` : "";
+            warnings.push(`YOUTUBE_THUMBNAIL_UNAVAILABLE: ${String(outcome.message || thumb.detail || "provider permission error").slice(0, 200)}.${scopeNote} Recorded unavailable, not verified, no retry loop. The video is public; the bright first frame covers it meanwhile.`);
+          } else if (thumb && thumb.state === "refused" && Number(thumb.status) === 403 && outcome?.kind === "known_limit") {
+            const limit = youtubeThumbnailLimitFromRefusal(thumb, { item: `${episodeId}-${video.kind}`, now: Date.now() });
             ytThumbLimit = limit;
             ytThumbState = limit;
             thumbnailLimitForRow = limit;
@@ -942,25 +1016,13 @@ async function main() {
               warnings.push(`YOUTUBE_THUMBNAIL_LIMIT_STATE_NOT_SAVED: ${String(writeErr?.message || writeErr).slice(0, 200)}`);
             }
             thumbForRow = {
-              ...out.thumb,
+              ...thumb,
               code: "YOUTUBE_THUMBNAIL_403",
               knownLimit: true,
               nextAllowedUtc: limit.nextAllowedUtc,
               nextAllowedBerlin: limit.nextAllowedBerlin,
             };
-            warnings.push(`YOUTUBE_THUMBNAIL_403: ${String(out.thumb.detail || "custom thumbnails need channel verification").slice(0, 200)}. Known limit; not retried until ${limit.nextAllowedUtc} after the verification review. The bright first frame is used meanwhile.`);
-          } else if (out.thumb && out.thumb.state === "set") {
-            if (out.thumb.verified === true) {
-              if (ytThumbState) {
-                ytThumbState = null;
-                await unlink(THUMB_LOG).catch(() => {});
-              }
-              ytThumbLimit = null;
-            } else {
-              warnings.push(`YOUTUBE_THUMBNAIL_NOT_VERIFIED: ${String(out.thumb.detail || "videos.list read-back did not confirm the custom thumbnail").slice(0, 200)}. Queued for a retry; the bright first frame is used meanwhile.`);
-            }
-          } else if (out.thumb && out.thumb.state === "refused") {
-            warnings.push(`YOUTUBE_THUMBNAIL_${out.thumb.status || "REFUSED"}: ${String(out.thumb.detail || "").slice(0, 200)}. The bright first frame is used meanwhile.`);
+            warnings.push(`YOUTUBE_THUMBNAIL_403: ${String(thumb.detail || "custom thumbnails need channel verification").slice(0, 200)}. Known limit; not retried until ${limit.nextAllowedUtc} after the verification review. The bright first frame is used meanwhile.`);
           } else if (thumbBlocked) {
             thumbnailLimitForRow = ytThumbLimit;
             thumbForRow = {
@@ -970,6 +1032,11 @@ async function main() {
               nextAllowedUtc: ytThumbLimit.nextAllowedUtc,
               nextAllowedBerlin: ytThumbLimit.nextAllowedBerlin,
             };
+          } else if (thumb && (thumb.state === "set" || thumb.state === "refused" || thumb.state === "error")) {
+            const fail = outcome || classifyThumbnailOutcome(thumb, { platform }) || { kind: "other", message: thumb.detail || "thumbnail failed", failedCall: null };
+            thumbForRow = { ...thumb, errorClass: fail.kind, ...(fail.requiredScope ? { requiredScope: fail.requiredScope } : {}) };
+            thumbnailOutcomeForRow = thumbnailOutcomeRow(video, fail, platform);
+            warnings.push(`${fail.kind === "transient" ? "YOUTUBE_THUMBNAIL_TRANSIENT_ERROR" : "YOUTUBE_THUMBNAIL_FAILED"}: ${String(fail.message || thumb.detail || "thumbnail not verified").slice(0, 200)}. The video is uploaded; the run fails so the thumbnail error is visible.`);
           }
         }
         const at = new Date().toISOString();
@@ -1028,16 +1095,20 @@ async function main() {
         }
         if (platform === "youtube") {
           const thumbKey = queueKey(episodeId, "youtube", video.kind, "thumbnail");
-          if (out.thumb?.state === "set" && out.thumb.verified === true) {
+          const thumb = out.thumb && typeof out.thumb === "object" ? out.thumb : null;
+          if (thumb?.state === "set" && thumb.verified === true) {
             await finishQueueItem(ROOT, thumbKey, {
               now: uploadedAtMs, id: returnedId, url: publicUrl, uploadedAt: at, readBack: true, verified: true,
-              detail: out.thumb.detail || "custom thumbnail set and verified by videos.list read-back",
+              detail: thumb.detail || "custom thumbnail set and verified by videos.list read-back",
             });
-          } else if (out.thumb?.state === "set") {
+          } else if (thumbnailOutcomeForRow?.errorClass === "permission") {
             await setThumbnailState(ROOT, {
               episode: episodeId, kind: video.kind, videoId: returnedId, url: publicUrl, sha256: video.sha256,
-              thumbPath: thumbRel, state: "pending", reason: "THUMBNAIL_NOT_VERIFIED",
-              detail: out.thumb.detail || "custom thumbnail was not verified by the videos.list read-back", now: uploadedAtMs,
+              thumbPath: thumbRel, unavailable: true, reason: THUMBNAIL_PERMISSION_DENIED,
+              requiredScope: thumbnailOutcomeForRow.requiredScope || null,
+              failedCall: thumbnailOutcomeForRow.failedCall || null,
+              providerStatus: thumbnailOutcomeForRow.status ?? thumb?.readBackStatus ?? thumb?.status ?? null,
+              detail: thumbnailOutcomeForRow.detail, nextAction: thumbnailOutcomeForRow.nextAction, now: uploadedAtMs,
             });
           } else if (thumbnailLimitForRow) {
             await setThumbnailState(ROOT, {
@@ -1055,11 +1126,23 @@ async function main() {
               scope: "thumbnail",
             });
             await writeUploadQueue(ROOT, q2);
-          } else if (out.thumb && out.thumb.state === "refused") {
+          } else if (thumbnailOutcomeForRow?.fatal) {
             await setThumbnailState(ROOT, {
               episode: episodeId, kind: video.kind, videoId: returnedId, url: publicUrl, sha256: video.sha256,
-              thumbPath: thumbRel, state: "pending", reason: `YOUTUBE_THUMBNAIL_${out.thumb.status || "REFUSED"}`,
-              detail: out.thumb.detail || "custom thumbnail was refused", now: uploadedAtMs,
+              thumbPath: thumbRel, state: "pending", reason: thumbnailOutcomeForRow.reason || THUMBNAIL_TRANSIENT_ERROR,
+              detail: thumbnailOutcomeForRow.detail || thumb?.detail || "custom thumbnail failed", now: uploadedAtMs,
+            });
+          } else if (thumb && thumb.state === "set") {
+            await setThumbnailState(ROOT, {
+              episode: episodeId, kind: video.kind, videoId: returnedId, url: publicUrl, sha256: video.sha256,
+              thumbPath: thumbRel, state: "pending", reason: "THUMBNAIL_NOT_VERIFIED",
+              detail: thumb.detail || "custom thumbnail was not verified by the videos.list read-back", now: uploadedAtMs,
+            });
+          } else if (thumb && thumb.state === "refused") {
+            await setThumbnailState(ROOT, {
+              episode: episodeId, kind: video.kind, videoId: returnedId, url: publicUrl, sha256: video.sha256,
+              thumbPath: thumbRel, state: "pending", reason: `YOUTUBE_THUMBNAIL_${thumb.status || "REFUSED"}`,
+              detail: thumb.detail || "custom thumbnail was refused", now: uploadedAtMs,
             });
           }
         }
@@ -1074,7 +1157,10 @@ async function main() {
           seconds: Math.round((Date.now() - started) / 1000), evidence: publicEvidence,
           attempts: out.attempts || 1, thumb: thumbForRow, readBack: true,
         });
-        if (platform === "youtube" && thumbnailLimitForRow) rows.push(thumbnailLimitRow(video, thumbnailLimitForRow));
+        if (platform === "youtube") {
+          if (thumbnailLimitForRow) rows.push(thumbnailLimitRow(video, thumbnailLimitForRow));
+          if (thumbnailOutcomeForRow) rows.push(thumbnailOutcomeForRow);
+        }
       } catch (err) {
         const picture = err?.scene || null;
         const network = err?.network || picture?.network || null;
@@ -1250,6 +1336,7 @@ export function broadcastExitCode(results = [], { dryRun = false } = {}) {
   const rows = Array.isArray(results) ? results : [];
   if (dryRun) return 0;
   if (!rows.length) return 2;
+  if (rows.some((row) => row && row.fatal === true)) return 1;
   const okRows = rows.filter((row) => row && row.ok === true);
   const unverifiedUploads = rows.filter((row) => row && row.ok !== true && row.uploaded === true);
   const failed = rows.filter((row) => row && row.ok !== true && row.skipped !== "PLATFORM_LIMIT" && row.skipped !== "RETRY_CAP");

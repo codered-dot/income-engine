@@ -178,6 +178,18 @@ export function updateRetryState(state = {}, report = {}, now = Date.now()) {
       delete next.rows[key];
       continue;
     }
+    if (row.skipped === "THUMBNAIL_UNAVAILABLE" || row.unavailable === true || row.errorClass === "permission") {
+      next.rows[key] = {
+        ...prior,
+        status: "unavailable",
+        attempts: Number(prior.attempts || 0),
+        lastReason: row.reason || "THUMBNAIL_PERMISSION_DENIED",
+        requiredScope: row.requiredScope || prior.requiredScope || null,
+        nextAction: row.nextAction || "fix the provider permission, then retry the custom thumbnail",
+        updatedAt: next.updatedAt,
+      };
+      continue;
+    }
     if (row.skipped === "RETRY_CAP") {
       next.rows[key] = {
         ...prior,
@@ -304,8 +316,10 @@ export function publishWindowExitCode({ rows = [], childExit = 0, missingReport 
   const list = Array.isArray(rows) ? rows : [];
   const okRows = list.filter((row) => row && row.ok === true);
   const unverifiedUploads = list.filter((row) => row && row.ok !== true && row.uploaded === true);
+  const fatalRows = list.filter((row) => row && row.fatal === true);
   const unresolved = list.some((row) => row && row.ok !== true && row.reason === "WINDOW_UPLOAD_UNRESOLVED");
   if (missingReport || unverifiedUploads.length) return childExit || 2;
+  if (fatalRows.length) return childExit || 1;
   if (okRows.length) return 0;
   if (childExit) return childExit;
   if (unresolved) return 1;

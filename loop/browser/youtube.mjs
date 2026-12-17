@@ -4,6 +4,7 @@
  * same question as the other four: is the video public, and at which address?
  */
 import { readFile } from "node:fs/promises";
+import { classifyThumbnailFailure, THUMBNAIL_PERMISSION_DENIED } from "../thumbnail-errors.mjs";
 
 export const name = "youtube";
 export const transport = "api";
@@ -82,19 +83,57 @@ async function setThumbnail(token, id, thumbPath) {
       body: buf,
     });
     if (res.ok) return { state: "set", bytes: buf.length };
-    const detail = (await res.text().catch(() => "")).slice(0, 300);
+    const raw = (await res.text().catch(() => "")).slice(0, 2000);
+    const detail = raw.slice(0, 300);
+    const cls = classifyThumbnailFailure({ status: res.status, body: raw }, { platform: "youtube", failedCall: "thumbnails.set" });
+    if (cls.kind === "permission") {
+      return {
+        state: "refused",
+        status: res.status,
+        code: THUMBNAIL_PERMISSION_DENIED,
+        permission: cls,
+        requiredScope: cls.requiredScope,
+        errorClass: "permission",
+        failedCall: "thumbnails.set",
+        detail,
+        body: raw,
+      };
+    }
     if (res.status === 403) {
       return {
         state: "refused",
         status: 403,
         code: "YOUTUBE_THUMBNAIL_403",
         knownLimit: true,
+        errorClass: cls.kind,
+        failedCall: "thumbnails.set",
         detail,
+        body: raw,
       };
     }
-    return { state: "refused", status: res.status, detail };
+    return {
+      state: "refused",
+      status: res.status,
+      detail,
+      body: raw,
+      failedCall: "thumbnails.set",
+      errorClass: cls.kind,
+      transient: cls.kind === "transient",
+    };
   } catch (err) {
-    return { state: "error", detail: String(err.message || err).slice(0, 200) };
+    const cls = classifyThumbnailFailure(err, { platform: "youtube", failedCall: "thumbnails.set" });
+    return {
+      state: "error",
+      detail: String(err.message || err).slice(0, 300),
+      failedCall: "thumbnails.set",
+      errorClass: cls.kind,
+      transient: cls.kind === "transient",
+      ...(cls.kind === "permission" ? {
+        code: THUMBNAIL_PERMISSION_DENIED,
+        permission: cls,
+        requiredScope: cls.requiredScope,
+      } : {}),
+    };
   }
 }
 
@@ -105,8 +144,8 @@ export async function readBackVideo(token, id) {
       headers: { authorization: `Bearer ${token}` },
     });
     if (!res.ok) {
-      const detail = (await res.text().catch(() => "")).slice(0, 300);
-      return { ok: false, status: res.status, detail };
+      const raw = (await res.text().catch(() => "")).slice(0, 2000);
+      return { ok: false, status: res.status, detail: raw.slice(0, 300), body: raw };
     }
     const json = await res.json().catch(() => ({}));
     const item = Array.isArray(json?.items) ? json.items[0] : null;
@@ -143,7 +182,21 @@ export async function setThumbnailAndVerify({ id, thumbPath, title = null, skipP
   if (thumb.state !== "set") return thumb;
   const rb = await readBackVideo(token, id);
   if (!rb.ok) {
-    return { ...thumb, verified: false, readBack: false, detail: rb.detail || "videos.list read-back failed" };
+    const cls = classifyThumbnailFailure({ status: rb.status, body: rb.body || rb.detail }, { platform: "youtube", failedCall: "videos.list" });
+    return {
+      ...thumb,
+      verified: false,
+      readBack: false,
+      readBackStatus: rb.status,
+      failedCall: "videos.list",
+      errorClass: cls.kind,
+      ...(cls.kind === "permission" ? {
+        code: THUMBNAIL_PERMISSION_DENIED,
+        permission: cls,
+        requiredScope: cls.requiredScope,
+      } : {}),
+      detail: rb.detail || "videos.list read-back failed",
+    };
   }
   const titleOk = !title || rb.title === title;
   const verified = rb.hasThumbnail && titleOk;
@@ -234,12 +287,30 @@ export async function upload({ video, meta }) {
   let thumb = await setThumbnail(token, out.id, meta.thumbnail);
   if (thumb.state === "set") {
     const rb = await readBackVideo(token, out.id);
-    thumb = {
-      ...thumb,
-      verified: Boolean(rb.ok && rb.hasThumbnail && (!m.title || rb.title === m.title)),
-      readBack: Boolean(rb.ok),
-      detail: rb.ok ? rb.detail : rb.detail || "videos.list read-back failed",
-    };
+    if (!rb.ok) {
+      const cls = classifyThumbnailFailure({ status: rb.status, body: rb.body || rb.detail }, { platform: "youtube", failedCall: "videos.list" });
+      thumb = {
+        ...thumb,
+        verified: false,
+        readBack: false,
+        readBackStatus: rb.status,
+        failedCall: "videos.list",
+        errorClass: cls.kind,
+        ...(cls.kind === "permission" ? {
+          code: THUMBNAIL_PERMISSION_DENIED,
+          permission: cls,
+          requiredScope: cls.requiredScope,
+        } : {}),
+        detail: rb.detail || "videos.list read-back failed",
+      };
+    } else {
+      thumb = {
+        ...thumb,
+        verified: Boolean(rb.hasThumbnail && (!m.title || rb.title === m.title)),
+        readBack: true,
+        detail: rb.detail,
+      };
+    }
   }
   return {
     id: out.id,
