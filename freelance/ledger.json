@@ -1,0 +1,256 @@
+{
+  "schema": "income-engine/freelance-ledger-v1",
+  "date": "2026-12-16",
+  "generatedAt": "2026-12-17T00:27:00Z",
+  "operator": "RAIL-Q2 (takeover after RAIL-Q; campaign day 2026-12-16, takeover run after 2026-12-17T00:00Z UTC)",
+  "ruleBasis": {
+    "masterRules": "Send proposals, offers and applications autonomously with no approval; never spend money from any account; never cold email; never sell products; no Persian/Iranian market; English-speaking and European markets; codered usernames on public profiles (LinkedIn only real-name exception); nothing trivial or generic; read each platform's ToS and never risk a ban or spam.",
+    "productLaw": "plans/product-law.md"
+  },
+  "totals": {
+    "revenueWonEur": 0,
+    "sentConfirmed": 1,
+    "replied": 0,
+    "repliedUnknown": true,
+    "won": 0,
+    "lost": 0,
+    "pipelineValueEur": 299,
+    "queuedManualSends": 2,
+    "queuedManualValueUsd": 998,
+    "newPaidOrders": 0,
+    "flagshipOffersPrepared": 1
+  },
+  "sent": [
+    {
+      "draftId": "D05",
+      "platform": "freelancermap",
+      "platformName": "freelancermap.de",
+      "title": "SEO und GEO Content Freelancer für B2B Industrie (Metall, Kunststoff, Maschinenbau) im DACH Raum",
+      "price": "€299 EUR",
+      "amountEur": 299,
+      "sentAt": "2026-12-16T09:38:53.000Z",
+      "httpStatus": 201,
+      "confirmation": "Platform project page hasApplied=true at 2026-12-16T10:38:53+01:00; inbox conversation 5360020; exact text matches.",
+      "exactTextFile": "freelance/sent/2026-12-16-D05.txt",
+      "exactTextSha256": "48a6c32f04655fd8f572edb5f5d94a33124a1602993efab8902ec3349611f33b",
+      "listingUrl": "https://www.freelancermap.de/projekt/seo-und-geo-content-freelancer-fuer-b2b-industrie-metall-kunststoff-maschinenbau-im-dach-raum",
+      "record": "freelance/sent/2026-12-16-D05.json",
+      "replyState": {
+        "status": "unknown_since_cookie_check",
+        "lastConfirmedCheck": "2026-12-17T00:21:35.000Z",
+        "lastConfirmedReplied": false,
+        "lastKnownGoodCheck": {
+          "at": "2026-12-16T13:30:58.000Z",
+          "replied": false,
+          "itemCount": 1,
+          "record": "freelance/sent/2026-12-16-D05-reply-check.json"
+        },
+        "sessionAliveEvidence": "research/2026-12-16-agent-data-product-research.md: GET conversation 5360020 returned HTTP 200 at 2026-12-16T15:29:33Z (replied:false).",
+        "latestCheck": "2026-12-17T00:21:35.000Z via workflow_dispatch run 49940201488: no JSON came back from freelancermap; replied=null, itemCount=null; reply state unknown. Refresh FREELANCERMAP_COOKIE with a live session.",
+        "autoReplyArmed": "freelance/agent/replies/2026-12-16-D05.de.txt (not sent; no reply confirmed)"
+      }
+    }
+  ],
+  "queuedManual": [
+    {
+      "draftId": "D06",
+      "platform": "freelancer",
+      "platformName": "Freelancer.com",
+      "title": "AI Training Work Landing Page",
+      "price": "$499 USD",
+      "tier": "high",
+      "listingUrl": "https://freelancer.com/projects/content-writing/training-work-landing-page",
+      "exactTextFile": "freelance/sent/queue/2026-12-16-D06.txt",
+      "exactTextSha256": "6af03d7cb8db410c217728700d5c3dd118903e70d52483034a93caeba521c796",
+      "queueRecord": "freelance/sent/queue/2026-12-16-D06.json",
+      "blocker": "Manual hand only (User Agreement §33 bans robots and automated access without written permission). Master brief: $20 deposit declined.",
+      "masterAction": "Resolve wallet/deposit if desired, then send the exact text manually in the logged-in bid form."
+    },
+    {
+      "draftId": "D07",
+      "platform": "upwork",
+      "platformName": "Upwork",
+      "title": "Google Apps Script Automation Specialist",
+      "price": "$499 USD",
+      "tier": "high",
+      "listingUrl": "https://www.upwork.com/freelance-jobs/apply/Google-Apps-Script-Automation-Specialist_~022131155166260694135",
+      "exactTextFile": "freelance/sent/queue/2026-12-16-D07.txt",
+      "exactTextSha256": "804d4ea2cdf2d27e97b32b7de8df8542108c79bb73998885ca8c13107d6ff925",
+      "queueRecord": "freelance/sent/queue/2026-12-16-D07.json",
+      "blocker": "Profile unpublished. Master brief: needs birthday, street, phone. Manual only: Upwork bans unapproved bots/scripts; MCP proposals need explicit owner confirmation.",
+      "masterAction": "Enter birthday, street and phone in Upwork, publish the profile, then send the exact text manually."
+    }
+  ],
+  "platforms": [
+    {
+      "id": "freelancermap",
+      "status": "proven_send_reply_unknown_cookie_expired",
+      "account": "owner logged-in freelancermap.de account (Kundennummer 807854 per Master brief; €95/h profile under Master's legal name as allowed there)",
+      "sessionSecret": "FREELANCERMAP_COOKIE",
+      "secretStoredInRepo": false,
+      "proof": "freelance/sent/2026-12-16-D05.json",
+      "sent": 1,
+      "replied": null,
+      "note": "D05 confirmed HTTP 201 at 2026-12-16T09:38:53Z. Reply false at 13:30:58Z; session alive HTTP 200 at 15:29:33Z; manual workflow dispatch at 2026-12-17T00:19:30Z completed success but reply-watch got no JSON at 00:21:35Z, so reply state is unknown. Daily send cap 1 already used; no new send possible today."
+    },
+    {
+      "id": "freelancer",
+      "status": "manual_queue_only",
+      "account": "alirezaarmon (account exists; confirmation emails in Gmail)",
+      "sessionUsedByRail": false,
+      "queueDraft": "D06",
+      "rule": "Freelancer User Agreement §33 (Access and Interference): no robots, scrapers or other automated means without express written permission.",
+      "note": "No automated access. D06 awaits a human hand; $20 deposit declined per Master brief."
+    },
+    {
+      "id": "upwork",
+      "status": "manual_queue_only_profile_unpublished",
+      "account": "Upwork account exists (Gmail emails Dec 8 and Dec 12, 2026)",
+      "sessionUsedByRail": false,
+      "queueDraft": "D07",
+      "rule": "Upwork: Use bots and other automation properly — unapproved automation can lead to warnings or bans; compliant automation needs an approved API key/MCP path and owner confirmation.",
+      "note": "Profile unpublished per Master brief: needs birthday, street, phone. D07 awaits a human hand after profile publish."
+    },
+    {
+      "id": "contra",
+      "status": "profile_live_listing_prepared_writes_need_master",
+      "account": "Codered Engine",
+      "profileUrl": "https://contra.com/w/codered_engine_7q5hznkb",
+      "publicProfileVerifiedAt": "2026-12-17T00:12:00Z",
+      "currentTagline": "AI-readiness audits for websites. Scored report in 24 hours.",
+      "currentService": "SEO Specialist Services",
+      "workPosts": 4,
+      "blockers": [
+        "Tax form needs the 11-digit German tax ID (Master only; never in repo or chat)",
+        "Payout / wallet completion (Master only)"
+      ],
+      "automation": "Official Contra MCP exists but every write is prepare-and-confirm with 15-minute expiry and needs Master confirmation; terms prohibit unapproved agents/engines. No browser automation, no login, no MCP write used.",
+      "preparedCopy": "freelance/queue/2026-12-16-agent-proof-sheet-listings.md (tagline, bio, service, packages, work post)"
+    },
+    {
+      "id": "fiverr",
+      "status": "profile_live_human_only_display_name_conflict",
+      "account": "@codered_engine (display name 'Alireza')",
+      "profileUrl": "https://www.fiverr.com/codered_engine",
+      "publicProfileVerifiedAt": "2026-12-17T00:12:00Z",
+      "liveGig": {
+        "title": "I will do a geo audit of your ai search visibility in 24 hours",
+        "category": "Generative Engine Optimization",
+        "priceFrom": "$88 / project",
+        "url": "https://www.fiverr.com/codered_engine/audit-your-website-for-ai-search-and-deliver-a-scored-report-in-24h"
+      },
+      "conflicts": [
+        "Display name is 'Alireza', not a codered name (handle is @codered_engine).",
+        "The only live gig is a generic GEO/website audit, the category rejected as a headline by plans/product-law.md; fifth tag was GEOAUDIT per Master brief.",
+        "Owner brief said the new gig was blocked by anti-bot email/birthday, while Gmail shows 'Your info was successfully verified' on 2026-12-14 and the public profile is live. Human must reconcile in the Fiverr UI."
+      ],
+      "automation": "Human only. Fiverr ToS bans unapproved bots/automation; no login, no browser automation, no gig publish attempted.",
+      "preparedCopy": "freelance/queue/2026-12-16-agent-proof-sheet-listings.md (title, 893-char description, 5 tags, 3 packages, extras, requirements, 5 FAQs)"
+    },
+    {
+      "id": "peopleperhour",
+      "status": "manual_only_signin_incomplete_no_fitting_listing",
+      "sessionUsedByRail": false,
+      "rule": "PeoplePerHour Terms of Website Use: no auto-responders/spam, no crawling/spidering/scraping; no proposal API.",
+      "note": "Owner could not sign in earlier; no session stored. The only recent relevant project is marked Paused; no fitting live listing selected. Manual only."
+    },
+    {
+      "id": "twine",
+      "status": "blocked_automation_banned_no_fitting_listing",
+      "sessionUsedByRail": false,
+      "rule": "Twine Trust & Safety: no third-party AI agent, bot or script for searching, browsing, drafting, sending or logging in; permanent suspension risk.",
+      "note": "No automation or scripted login. No live listing fitting the service inventory found."
+    },
+    {
+      "id": "malt",
+      "status": "blocked_no_account_evidence_no_public_listings",
+      "sessionUsedByRail": false,
+      "rule": "Malt General Terms §10.2: scraping/bots/extraction prohibited.",
+      "note": "No Gmail evidence of a Malt account; no public listings; quotes start from a client invitation. Master must confirm whether an account exists before any use."
+    }
+  ],
+  "offers": [
+    {
+      "id": "agent-proof-sheet",
+      "name": "Agent-Proof Sheet",
+      "status": "built_committed_pending_live_verification",
+      "canonicalPage": "https://codered-dot.github.io/income-engine/freelance/agent-proof-sheet/",
+      "pageSource": "migrate/lib/agent-proof-sheet.mjs",
+      "offerDoc": "freelance/offers/2026-12-16-agent-proof-sheet.md",
+      "listingPack": "freelance/queue/2026-12-16-agent-proof-sheet-listings.md",
+      "proofRepo": "https://github.com/codered-dot/sheets-apps-script-repair-demo",
+      "proofCommit": "60f4a3299092dd1fad4c5b22fb35f53bdd981ece",
+      "proofReport": "demo/agent-misuse-report.json",
+      "proofSuiteSha256": "e078f6bebe7346c2369532d2fdcc96ecc84a528db6ae9a15b53d9264c7ea861c",
+      "tests": {
+        "repair": 3,
+        "misuse": 14,
+        "total": 17,
+        "passed": 17,
+        "failed": 0
+      },
+      "tiersEur": [
+        { "name": "Rescue", "price": 290, "days": 3 },
+        { "name": "Agent-Proof Sheet", "price": 690, "days": 5 },
+        { "name": "Agent-Proof Back Office", "price": 1290, "days": 10 }
+      ],
+      "addOnsEur": {
+        "extraSheet": 240,
+        "retest": 190
+      },
+      "localChecks": "node migrate/build.mjs; node --test test/site.test.mjs test/inbox.test.mjs (32 pass); local smoke 73/73 URLs HTTP 200; test/traffic-posts.test.mjs (17 pass)",
+      "distribution": {
+        "ownSite": "pending_live_verification",
+        "publicDemoRepo": "https://github.com/codered-dot/sheets-apps-script-repair-demo/commit/60f4a3299092dd1fad4c5b22fb35f53bdd981ece",
+        "devTo": "ready_not_published",
+        "fiverr": "prepared_human_only",
+        "contra": "prepared_writes_need_master_confirmation"
+      }
+    }
+  ],
+  "alerts": [
+    {
+      "severity": "high",
+      "platform": "fiverr",
+      "type": "likely_phishing",
+      "observed": "6+ inbox messages from different users on Dec 13 and Dec 15, 2026 saying they 'placed an order' and pointing to attached documents/PDFs; no matching official Fiverr order confirmation email found in Gmail.",
+      "actionTaken": "No links or attachments opened; no reply sent. Recorded for Master.",
+      "masterAction": "Check Fiverr Orders page directly; report the messages to Fiverr; do not open attachments."
+    },
+    {
+      "severity": "medium",
+      "platform": "freelancermap",
+      "type": "reply_state_unknown",
+      "observed": "reply-watch at 2026-12-17T00:21:35Z received no JSON from freelancermap (replied=null). The session was alive at 2026-12-16T15:29:33Z and last confirmed reply check was false at 13:30:58Z.",
+      "actionTaken": "Recorded unknown state; no reply sent.",
+      "masterAction": "Refresh FREELANCERMAP_COOKIE with a live session; then rerun reply-watch or answer a client reply manually with the stored German text."
+    },
+    {
+      "severity": "medium",
+      "platform": "fiverr",
+      "type": "profile_conflict",
+      "observed": "Public display name is 'Alireza'; only live gig is the $88 generic GEO audit with fifth tag GEOAUDIT.",
+      "actionTaken": "No account change (human only). New codered-compliant gig copy prepared.",
+      "masterAction": "Decide display name and whether to pause the old gig; publish Agent-Proof Sheet."
+    }
+  ],
+  "masterOnly": [
+    "Fiverr: sign in, change the display name from 'Alireza' to a codered name, pause/delete the $88 generic GEO-audit gig, publish the Agent-Proof Sheet gig from the listing pack, and check Orders + report the suspicious 'I placed an order' messages without opening attachments.",
+    "Contra: enter the 11-digit German tax ID and finish tax/payout, then paste the prepared tagline, bio, service and work post (or approve one confirmed official MCP write).",
+    "Upwork: enter birthday, street and phone; publish the profile; send queued D07 ($499) manually with the exact stored text.",
+    "Freelancer.com: decide on the declined $20 wallet deposit; if resolved, send queued D06 ($499) manually with the exact stored text.",
+    "freelancermap: refresh FREELANCERMAP_COOKIE with a live session; answer any client reply (auto-reply template is armed once the cookie works).",
+    "Malt / PeoplePerHour: confirm whether a Malt account exists and complete PeoplePerHour sign-in if those channels should be used; never automate Twine.",
+    "Payment and legal: decide the payment route for Agent-Proof Sheet scope requests (email/Contra now; platform order later) and confirm the €290 / €690 / €1,290 prices and 'copy only, no passwords' scope."
+  ],
+  "sources": [
+    "README.md, PROTOCOL.md, STATE.json, plans/product-law.md, plans/freelance-agent-architecture.md",
+    "freelance/sent/2026-12-16-D05.json, D05-reply-check.json, queue/D06.json, queue/D07.json",
+    "freelance/channels/2026-12-16.json (unchanged; test asserts exact key set)",
+    "data/proposals/today.json at 2026-12-17T00:20:33.914Z: sent 1, replied 0, revenueWonEur 0, pipelineValueEur 299, draftsReady 4",
+    "research/2026-12-16-agent-data-product-research.md (freelancermap session check 15:29:33Z; Contra profile URL)",
+    "Gmail account tasdit44@gmail.com (Fiverr verification email 2026-12-14; Contra codes; suspicious Fiverr inbox messages)",
+    "DOSS research 2026-05-14; Poon et al. 2024 DOI 10.1007/s11704-023-2384-6; PromptArmor 2026-06-03; Google Sheets API release notes 2026-11-24; InsightfulPipe 2026-11-14; SheetDB 2026-11-03",
+    "GitHub API: demo repo commit 60f4a3299092dd1fad4c5b22fb35f53bdd981ece; income-engine workflow run 49940201488 (completed success 2026-12-17T00:21:48Z)"
+  ]
+}
