@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T13:36:09.782Z",
+  "updatedAt": "2026-12-17T13:52:51.071Z",
   "rows": {
     "clip-2026-12-15-valorant|dailymotion|short": {
       "attempts": 1,
@@ -24,6 +24,36 @@
       "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
       "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
       "updatedAt": "2026-12-17T13:36:09.782Z"
+    },
+    "clip-2026-12-15-hollow-knight-silksong|youtube|short|thumbnail": {
+      "attempts": 0,
+      "status": "unavailable",
+      "lastReason": "THUMBNAIL_PERMISSION_DENIED",
+      "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
+      "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
+      "updatedAt": "2026-12-17T13:52:51.071Z"
+    },
+    "clip-2026-12-15-hollow-knight-silksong|youtube|long|thumbnail": {
+      "attempts": 0,
+      "status": "unavailable",
+      "lastReason": "THUMBNAIL_PERMISSION_DENIED",
+      "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
+      "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
+      "updatedAt": "2026-12-17T13:52:51.071Z"
+    },
+    "clip-2026-12-15-hollow-knight-silksong|rumble|short": {
+      "attempts": 1,
+      "status": "failed",
+      "lastReason": "RUMBLE_UPLOAD_FAILED",
+      "nextAction": "retry once on the next run",
+      "updatedAt": "2026-12-17T13:52:51.071Z"
+    },
+    "clip-2026-12-15-hollow-knight-silksong|rumble|long": {
+      "attempts": 1,
+      "status": "failed",
+      "lastReason": "RUMBLE_UPLOAD_FAILED",
+      "nextAction": "retry once on the next run",
+      "updatedAt": "2026-12-17T13:52:51.071Z"
     }
   }
 }

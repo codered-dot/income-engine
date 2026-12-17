@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "checked_at": "2026-12-17T13:35:38.726Z",
+  "checked_at": "2026-12-17T13:50:03.781Z",
   "sources": [
     "https://www.youtube.com/results?search_query=ARK%3A%20Survival%20Ascended%20shorts&hl=en&gl=US",
     "https://www.youtube.com/results?search_query=ARK%3A%20Survival%20Ascended%20clips%20highlights&hl=en&gl=US",
@@ -30,7 +30,12 @@
     "https://www.tiktok.com/search?q=Path%20of%20Exile%202%20clips",
     "https://www.tiktok.com/search?q=Path%20of%20Exile%202%20highlights",
     "https://www.youtube.com/results?search_query=League%20of%20Legends%20shorts&hl=en&gl=US",
-    "https://www.youtube.com/results?search_query=League%20of%20Legends%20clips%20highlights&hl=en&gl=US"
+    "https://www.youtube.com/results?search_query=League%20of%20Legends%20clips%20highlights&hl=en&gl=US",
+    "https://www.youtube.com/results",
+    "https://rumble.com/search/video?q=Hollow%20Knight%3A%20Silksong%20shorts",
+    "https://rumble.com/search/video?q=Hollow%20Knight%3A%20Silksong%20clips%20highlights",
+    "https://www.tiktok.com/search?q=Hollow%20Knight%3A%20Silksong%20clips",
+    "https://www.tiktok.com/search?q=Hollow%20Knight%3A%20Silksong%20highlights"
   ],
   "general": [
     "shorts",
@@ -81,12 +86,12 @@
     "youtube": {
       "kinds": {
         "short": {
-          "ok": true,
-          "blocked": null,
-          "source": "youtube public search page (free, no key)",
-          "evidenceUrl": "https://www.youtube.com/results?search_query=League%20of%20Legends%20shorts&hl=en&gl=US",
-          "checked_at": "2026-12-17T13:35:36.886Z",
-          "score": 142.1692,
+          "ok": false,
+          "blocked": "fetch failed",
+          "source": "youtube free public reader",
+          "evidenceUrl": "https://www.youtube.com/results",
+          "checked_at": "2026-12-17T13:43:47.337Z",
+          "score": 0,
           "terms": [
             "shorts",
             "gaming",
@@ -104,12 +109,12 @@
           ]
         },
         "long": {
-          "ok": true,
-          "blocked": null,
-          "source": "youtube public search page (free, no key)",
-          "evidenceUrl": "https://www.youtube.com/results?search_query=League%20of%20Legends%20clips%20highlights&hl=en&gl=US",
-          "checked_at": "2026-12-17T13:35:37.557Z",
-          "score": 105.0426,
+          "ok": false,
+          "blocked": "fetch failed",
+          "source": "youtube free public reader",
+          "evidenceUrl": "https://www.youtube.com/results",
+          "checked_at": "2026-12-17T13:43:52.554Z",
+          "score": 0,
           "terms": [
             "gaming",
             "gamingclips",
@@ -142,11 +147,11 @@
         "firstseconds",
         "gameplay"
       ],
-      "checked_at": "2026-12-17T13:35:37.557Z",
-      "source": "youtube public search page (free, no key)",
-      "evidenceUrl": "https://www.youtube.com/results?search_query=League%20of%20Legends%20clips%20highlights&hl=en&gl=US",
-      "ok": true,
-      "blocked": null
+      "checked_at": "2026-12-17T13:43:52.554Z",
+      "source": "youtube free public reader",
+      "evidenceUrl": "https://www.youtube.com/results",
+      "ok": false,
+      "blocked": "fetch failed"
     },
     "rumble": {
       "kinds": {
@@ -154,8 +159,8 @@
           "ok": false,
           "blocked": "Cloudflare/bot challenge (HTTP 403); no item list readable",
           "source": "rumble public search page (free, no login)",
-          "evidenceUrl": "https://rumble.com/search/video?q=Path%20of%20Exile%202%20shorts",
-          "checked_at": "2026-12-17T13:34:57.890Z",
+          "evidenceUrl": "https://rumble.com/search/video?q=Hollow%20Knight%3A%20Silksong%20shorts",
+          "checked_at": "2026-12-17T13:44:33.315Z",
           "score": 0,
           "terms": [
             "gaming",
@@ -169,15 +174,16 @@
             "fortniteclips",
             "payofffirst",
             "firstseconds",
-            "shorts"
+            "shorts",
+            "gameplay"
           ]
         },
         "long": {
           "ok": false,
           "blocked": "Cloudflare/bot challenge (HTTP 403); no item list readable",
           "source": "rumble public search page (free, no login)",
-          "evidenceUrl": "https://rumble.com/search/video?q=Path%20of%20Exile%202%20clips%20highlights",
-          "checked_at": "2026-12-17T13:34:57.944Z",
+          "evidenceUrl": "https://rumble.com/search/video?q=Hollow%20Knight%3A%20Silksong%20clips%20highlights",
+          "checked_at": "2026-12-17T13:44:33.369Z",
           "score": 0,
           "terms": [
             "gaming",
@@ -191,7 +197,8 @@
             "fortniteclips",
             "payofffirst",
             "firstseconds",
-            "shorts"
+            "shorts",
+            "gameplay"
           ]
         }
       },
@@ -207,11 +214,12 @@
         "fortniteclips",
         "payofffirst",
         "firstseconds",
-        "shorts"
+        "shorts",
+        "gameplay"
       ],
-      "checked_at": "2026-12-17T13:34:57.944Z",
+      "checked_at": "2026-12-17T13:44:33.369Z",
       "source": "rumble public search page (free, no login)",
-      "evidenceUrl": "https://rumble.com/search/video?q=Path%20of%20Exile%202%20clips%20highlights",
+      "evidenceUrl": "https://rumble.com/search/video?q=Hollow%20Knight%3A%20Silksong%20clips%20highlights",
       "ok": false,
       "blocked": "Cloudflare/bot challenge (HTTP 403); no item list readable"
     },
@@ -221,8 +229,8 @@
           "ok": false,
           "blocked": "login wall: the page asks for a login and carries no item list",
           "source": "tiktok public search page (free, no login)",
-          "evidenceUrl": "https://www.tiktok.com/search?q=Path%20of%20Exile%202%20clips",
-          "checked_at": "2026-12-17T13:35:13.333Z",
+          "evidenceUrl": "https://www.tiktok.com/search?q=Hollow%20Knight%3A%20Silksong%20clips",
+          "checked_at": "2026-12-17T13:50:03.161Z",
           "score": 0,
           "terms": [
             "gaming",
@@ -244,8 +252,8 @@
           "ok": false,
           "blocked": "login wall: the page asks for a login and carries no item list",
           "source": "tiktok public search page (free, no login)",
-          "evidenceUrl": "https://www.tiktok.com/search?q=Path%20of%20Exile%202%20highlights",
-          "checked_at": "2026-12-17T13:35:13.757Z",
+          "evidenceUrl": "https://www.tiktok.com/search?q=Hollow%20Knight%3A%20Silksong%20highlights",
+          "checked_at": "2026-12-17T13:50:03.514Z",
           "score": 0,
           "terms": [
             "gaming",
@@ -279,9 +287,9 @@
         "shorts",
         "gameplay"
       ],
-      "checked_at": "2026-12-17T13:35:13.757Z",
+      "checked_at": "2026-12-17T13:50:03.514Z",
       "source": "tiktok public search page (free, no login)",
-      "evidenceUrl": "https://www.tiktok.com/search?q=Path%20of%20Exile%202%20highlights",
+      "evidenceUrl": "https://www.tiktok.com/search?q=Hollow%20Knight%3A%20Silksong%20highlights",
       "ok": false,
       "blocked": "login wall: the page asks for a login and carries no item list"
     },
@@ -292,7 +300,7 @@
           "blocked": null,
           "source": "odysee public JSON-RPC claim_search (free, no key)",
           "evidenceUrl": "https://api.na-backend.odysee.com/api/v1/proxy?m=claim_search",
-          "checked_at": "2026-12-17T13:35:20.869Z",
+          "checked_at": "2026-12-17T13:43:19.970Z",
           "score": 8,
           "terms": [
             "gaming",
@@ -315,7 +323,7 @@
           "blocked": null,
           "source": "odysee public JSON-RPC claim_search (free, no key)",
           "evidenceUrl": "https://api.na-backend.odysee.com/api/v1/proxy?m=claim_search",
-          "checked_at": "2026-12-17T13:35:22.439Z",
+          "checked_at": "2026-12-17T13:43:21.680Z",
           "score": 8,
           "terms": [
             "gaming",
@@ -349,7 +357,7 @@
         "shorts",
         "gameplay"
       ],
-      "checked_at": "2026-12-17T13:35:22.439Z",
+      "checked_at": "2026-12-17T13:43:21.680Z",
       "source": "odysee public JSON-RPC claim_search (free, no key)",
       "evidenceUrl": "https://api.na-backend.odysee.com/api/v1/proxy?m=claim_search",
       "ok": true,
@@ -362,7 +370,7 @@
           "blocked": null,
           "source": "dailymotion public Data API search (free, no key)",
           "evidenceUrl": "https://api.dailymotion.com/videos?search=Path%20of%20Exile%202%20clips&sort=recent&limit=20&fields=id,title,views_total,url,created_time",
-          "checked_at": "2026-12-17T13:35:04.814Z",
+          "checked_at": "2026-12-17T13:43:05.081Z",
           "score": 8,
           "terms": [
             "gaming",
@@ -385,7 +393,7 @@
           "blocked": null,
           "source": "dailymotion public Data API search (free, no key)",
           "evidenceUrl": "https://api.dailymotion.com/videos?search=Path%20of%20Exile%202%20highlights&sort=recent&limit=20&fields=id,title,views_total,url,created_time",
-          "checked_at": "2026-12-17T13:35:05.898Z",
+          "checked_at": "2026-12-17T13:43:05.717Z",
           "score": 8,
           "terms": [
             "gaming",
@@ -419,7 +427,7 @@
         "firstseconds",
         "shorts"
       ],
-      "checked_at": "2026-12-17T13:35:05.898Z",
+      "checked_at": "2026-12-17T13:43:05.717Z",
       "source": "dailymotion public Data API search (free, no key)",
       "evidenceUrl": "https://api.dailymotion.com/videos?search=Path%20of%20Exile%202%20highlights&sort=recent&limit=20&fields=id,title,views_total,url,created_time",
       "ok": true,
