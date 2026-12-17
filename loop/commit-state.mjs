@@ -9,8 +9,12 @@
  * Path:
  *   1. git commit (if there is staged work)
  *   2. git pull --rebase --autostash origin main || true
- *   3. If the tree is in rebase or unmerged, resolve ONLY generated state
- *      (loop/last-auto.json, loop/reports/*), stage it, git rebase --continue.
+ *   3. If the tree is in rebase or unmerged, resolve ONLY generated state:
+ *      - our run's files (loop/last-auto.json, loop/window-record.json,
+ *        loop/reports/*) keep the replayed commit's copy;
+ *      - files another writer owns (loop/perf.json, loop/playbooks/*.json)
+ *        keep the upstream copy, so the other writer's update is not lost and
+ *        the state commit still goes out.
  *      A conflict in any other file aborts the rebase and keeps the commit on
  *      the branch (never a silent detached junk state); the line says blocked.
  *   4. git push origin main while on a branch; if still not on a branch,
@@ -18,13 +22,25 @@
  *   5. Print exactly one line naming the path used.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, resolve } from "node:path";
 
-const ALLOWED_GENERATED = (path) => {
-  const clean = String(path || "").replace(/\\/g, "/").replace(/^\.\//, "");
+const cleanPath = (path) => String(path || "").replace(/\\/g, "/").replace(/^\.\//, "");
+
+// Files written by this run: the replayed commit's copy is the run's state.
+const OUR_GENERATED = (path) => {
+  const clean = cleanPath(path);
   return clean === "loop/last-auto.json" || clean === "loop/window-record.json" || (clean.startsWith("loop/reports/") && clean.length > "loop/reports/".length);
 };
+
+// Files another writer updates from its own measurements. On a conflict keep
+// the upstream copy; this run's perf/playbook numbers are rebuilt next run.
+const OTHER_WRITER_GENERATED = (path) => {
+  const clean = cleanPath(path);
+  return clean === "loop/perf.json" || /^loop\/playbooks\/[^/]+\.json$/.test(clean);
+};
+
+const ALLOWED_GENERATED = (path) => OUR_GENERATED(path) || OTHER_WRITER_GENERATED(path);
 
 function runGit(cwd, args, { env = {}, allowFail = true } = {}) {
   const res = spawnSync("git", args, {
@@ -65,10 +81,11 @@ function unmergedFiles(cwd) {
   return [...seen].sort();
 }
 
-function resolveGeneratedFile(cwd, path) {
-  // During rebase stage 3 is the commit being replayed (our run's state).
-  // Keep that state; fall back to stage 2 (upstream) if stage 3 is absent.
-  for (const stage of [3, 2]) {
+function resolveGeneratedFile(cwd, path, stages = [3, 2]) {
+  // During rebase stage 3 is the commit being replayed (our run's state) and
+  // stage 2 is upstream. Our own files keep stage 3 (fall back to stage 2);
+  // files owned by another writer keep stage 2 only, so their newer copy wins.
+  for (const stage of stages) {
     const show = spawnSync("git", ["show", `:${stage}:${path}`], { cwd });
     if (show.status === 0) {
       const target = resolve(cwd, path);
@@ -79,6 +96,7 @@ function resolveGeneratedFile(cwd, path) {
     }
   }
   runGit(cwd, ["rm", "--cached", "--ignore-unmatch", "--", path]);
+  rmSync(resolve(cwd, path), { force: true });
   return true;
 }
 
@@ -149,7 +167,7 @@ export function commitState({
         }
         return { ok: false, path: "blocked_non_generated_conflict", files: bad.join(","), commit: headSha(cwd), pushed: "no" };
       }
-      for (const path of unmerged) resolveGeneratedFile(cwd, path);
+      for (const path of unmerged) resolveGeneratedFile(cwd, path, OTHER_WRITER_GENERATED(path) ? [2] : [3, 2]);
       if (inRebase) {
         const cont = runGit(cwd, ["rebase", "--continue"], { allowFail: true });
         if (!cont.ok && !rebaseInProgress(cwd) && unmergedFiles(cwd).length === 0) return { ok: true, inRebase: false, unmerged: [] };
@@ -223,4 +241,4 @@ if (isMain) {
   if (!result.ok) process.exitCode = 1;
 }
 
-export { ALLOWED_GENERATED };
+export { ALLOWED_GENERATED, OTHER_WRITER_GENERATED };

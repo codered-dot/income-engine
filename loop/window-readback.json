@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T11:07:38.940Z",
+  "updatedAt": "2026-12-17T11:16:03.696Z",
   "windows": {
     "clip-2026-12-16-ark-survival-ascended": {
       "episode": "clip-2026-12-16-ark-survival-ascended",
@@ -306,14 +306,14 @@
     },
     "clip-2026-12-16-grand-theft-auto-v": {
       "episode": "clip-2026-12-16-grand-theft-auto-v",
-      "checkedAt": "2026-12-17T11:07:38.940Z",
+      "checkedAt": "2026-12-17T11:16:03.696Z",
       "windowRecordExists": true,
-      "windowStatus": "partial",
+      "windowStatus": "complete",
       "nextAllowedUtc": "2026-12-17T13:31:30.144Z",
       "expectedRows": 8,
-      "linksBack": 7,
-      "missingLinks": 1,
-      "complete": false,
+      "linksBack": 8,
+      "missingLinks": 0,
+      "complete": true,
       "unverifiedUploads": [],
       "rows": {
         "youtube|short": {
@@ -438,24 +438,22 @@
         "odysee|long": {
           "platform": "odysee",
           "kind": "long",
-          "state": "failed",
-          "queueState": "withheld",
-          "windowState": "failed",
-          "uploaded": false,
-          "publicLink": false,
-          "linkCameBack": false,
-          "id": null,
-          "url": null,
-          "linkSource": null,
-          "reason": "ALREADY_PUBLISHED",
-          "detail": "odysee: clip-2026-12-16-grand-theft-auto-v-long already exists on the channel as clip-2026-12-16-grand-theft-auto-v-long:7; no second upload | page about:blank | evidence loop/shots/odysee-ALREADY_PUBLISHED-1-1797505658787.json",
-          "queueReadBack": false,
-          "queueNeedsHuman": true
+          "state": "uploaded",
+          "queueState": "uploaded",
+          "windowState": "uploaded",
+          "uploaded": true,
+          "publicLink": true,
+          "linkCameBack": true,
+          "id": "clip-2026-12-16-grand-theft-auto-v-long:7",
+          "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-grand-theft-auto-v-long:7",
+          "linkSource": "queue+window-record",
+          "reason": null,
+          "detail": "uploaded and read back",
+          "queueReadBack": true,
+          "queueNeedsHuman": false
         }
       },
-      "misses": [
-        "odysee|long"
-      ]
+      "misses": []
     }
   }
 }

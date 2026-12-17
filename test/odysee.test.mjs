@@ -319,6 +319,28 @@ test("a claim already in the ledger with its full id is filtered from lighthouse
   assert.deepEqual(pickNewClaims([...lighthouse, ...page], known), []);
 });
 
+test("a bare full claim id that starts with the same hex digit does not block a new short claim suffix", () => {
+  // The ledger holds full 40-char ids such as 7fd62396... for the Dota 2 long.
+  // A new GTA V long claim with canonical suffix :7 is a different claim.
+  const dotaFullId = "7fd623960c591781d6203fa073ea054fdc9c5cb4";
+  const known = [dotaFullId, `${R2_CHANNEL}/clip-2026-12-15-dota-2-long:${dotaFullId}`];
+  const gtaLongName = "clip-2026-12-16-grand-theft-auto-v-long";
+  const fromResolve = [{
+    id: `${gtaLongName}:7`,
+    name: gtaLongName,
+    claimId: "7",
+    fullClaimId: "74aeaf239bf7f7ad5b0d6751c60152f320ad4e1f",
+    url: `${R2_CHANNEL}/${gtaLongName}:7`,
+    source: "odysee resolve API",
+  }];
+  const fresh = pickNewClaims(fromResolve, known);
+  assert.deepEqual(fresh.map((claim) => claim.id), [`${gtaLongName}:7`], "the :7 long claim is new, not a Dota 2 id prefix");
+  // The Dota 2 long itself is still filtered, by its named URL entry and by exact full id.
+  const dota = extractClaims(`${R2_CHANNEL}/clip-2026-12-15-dota-2-long:${dotaFullId}`);
+  assert.deepEqual(pickNewClaims(dota, known), []);
+  assert.deepEqual(pickNewClaims(extractClaims(`${R2_CHANNEL}/clip-2026-12-15-dota-2-long:7`), known), [], "short suffix matches the named full-id entry");
+});
+
 const VI_SHORT_NAME = "clip-2026-12-16-grand-theft-auto-vi-short";
 const VI_SHORT_FULL_ID = "3952e051a177bebff03e032e26d94730175a317c";
 

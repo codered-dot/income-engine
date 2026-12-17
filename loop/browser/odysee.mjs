@@ -400,10 +400,16 @@ export function pickNewClaims(candidates, knownIds = []) {
     if (!c) return false;
     for (const entry of knownEntries) {
       if (!entry.claimId) continue;
-      if (entry.name && n && entry.name !== n) continue;
-      if (c === entry.claimId) return true;
-      // A page link carries the short suffix; lighthouse carries the full id.
-      if (c.startsWith(entry.claimId) || entry.claimId.startsWith(c)) return true;
+      if (c === entry.claimId) {
+        if (!entry.name || !n || entry.name === n) return true;
+        continue;
+      }
+      // A page link carries the short suffix and lighthouse carries the full
+      // id. Match those only for the same claim name: a bare full id with no
+      // name must not match a one-character suffix just because the full id
+      // starts with that same hex digit (a ledger full id starting with 7
+      // blocked the new claim :7).
+      if (entry.name && n && entry.name === n && (c.startsWith(entry.claimId) || entry.claimId.startsWith(c))) return true;
     }
     return false;
   };

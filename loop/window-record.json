@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T11:07:38.861Z",
+  "updatedAt": "2026-12-17T11:16:03.696Z",
   "currentEpisode": "clip-2026-12-16-grand-theft-auto-v",
   "windows": {
     "clip-2026-12-16-ark-survival-ascended": {
@@ -593,7 +593,7 @@
     },
     "clip-2026-12-16-grand-theft-auto-v": {
       "episode": "clip-2026-12-16-grand-theft-auto-v",
-      "status": "partial",
+      "status": "complete",
       "createdAt": "2026-12-17T10:26:49.784Z",
       "startedAt": "2026-12-17T10:26:49.784Z",
       "nextAllowedUtc": "2026-12-17T13:31:30.144Z",
@@ -746,26 +746,26 @@
         "odysee|long": {
           "platform": "odysee",
           "kind": "long",
-          "state": "failed",
-          "reason": "ALREADY_PUBLISHED",
-          "detail": "odysee: clip-2026-12-16-grand-theft-auto-v-long already exists on the channel as clip-2026-12-16-grand-theft-auto-v-long:7; no second upload | page about:blank | evidence loop/shots/odysee-ALREADY_PUBLISHED-1-1797505658787.json",
-          "id": null,
-          "url": null,
+          "state": "uploaded",
+          "reason": null,
+          "detail": "uploaded and read back",
+          "id": "clip-2026-12-16-grand-theft-auto-v-long:7",
+          "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-grand-theft-auto-v-long:7",
           "sha256": "3347b5e02f6da7afd3ff05e9f1ca65fe87993ce4d6d5c7face097d57a0ad7a39",
           "claimId": null,
           "nextAllowedUtc": "2026-12-17T10:21:53.410Z",
           "firstAttemptedAt": "2026-12-17T10:37:36.236Z",
           "attemptedAt": "2026-12-17T11:07:30.146Z",
           "finishedAt": "2026-12-17T11:07:38.860Z",
-          "updatedAt": "2026-12-17T11:07:38.860Z"
+          "updatedAt": "2026-12-17T11:16:03.696Z"
         }
       },
       "summary": {
-        "status": "partial",
+        "status": "complete",
         "counts": {
           "total": 10,
-          "wentOut": 7,
-          "didNotGoOut": 3,
+          "wentOut": 8,
+          "didNotGoOut": 2,
           "unresolved": 0
         },
         "wentOut": [
@@ -845,6 +845,17 @@
             "id": "clip-2026-12-16-grand-theft-auto-v-short:3",
             "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-grand-theft-auto-v-short:3",
             "nextAllowedUtc": "2026-12-17T10:21:53.410Z"
+          },
+          {
+            "key": "odysee|long",
+            "platform": "odysee",
+            "kind": "long",
+            "state": "uploaded",
+            "reason": null,
+            "detail": "uploaded and read back",
+            "id": "clip-2026-12-16-grand-theft-auto-v-long:7",
+            "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-grand-theft-auto-v-long:7",
+            "nextAllowedUtc": "2026-12-17T10:21:53.410Z"
           }
         ],
         "didNotGoOut": [
@@ -869,17 +880,6 @@
             "id": null,
             "url": null,
             "nextAllowedUtc": null
-          },
-          {
-            "key": "odysee|long",
-            "platform": "odysee",
-            "kind": "long",
-            "state": "failed",
-            "reason": "ALREADY_PUBLISHED",
-            "detail": "odysee: clip-2026-12-16-grand-theft-auto-v-long already exists on the channel as clip-2026-12-16-grand-theft-auto-v-long:7; no second upload | page about:blank | evidence loop/shots/odysee-ALREADY_PUBLISHED-1-1797505658787.json",
-            "id": null,
-            "url": null,
-            "nextAllowedUtc": "2026-12-17T10:21:53.410Z"
           }
         ],
         "unresolved": []

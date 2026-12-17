@@ -13,7 +13,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { ALLOWED_GENERATED, commitState } from "../loop/commit-state.mjs";
+import { ALLOWED_GENERATED, OTHER_WRITER_GENERATED, commitState } from "../loop/commit-state.mjs";
 
 const gitEnv = {
   ...process.env,
@@ -43,9 +43,12 @@ function initOriginAndClones() {
   git(seed, ["config", "user.name", "Test Runner"]);
   git(seed, ["config", "user.email", "test@example.invalid"]);
   mkdirSync(join(seed, "loop", "reports"), { recursive: true });
+  mkdirSync(join(seed, "loop", "playbooks"), { recursive: true });
   writeFileSync(join(seed, "loop", "ledger.json"), `${JSON.stringify({ records: [{ id: "base", platform: "rumble" }] }, null, 2)}\n`);
   writeFileSync(join(seed, "loop", "last-auto.json"), `${JSON.stringify({ at: "base" }, null, 2)}\n`);
   writeFileSync(join(seed, "loop", "reports", "base.json"), `${JSON.stringify({ run: "base" })}\n`);
+  writeFileSync(join(seed, "loop", "perf.json"), `${JSON.stringify({ runs: 1 }, null, 2)}\n`);
+  writeFileSync(join(seed, "loop", "playbooks", "odysee.json"), `${JSON.stringify({ version: 1 }, null, 2)}\n`);
   git(seed, ["add", "."]);
   git(seed, ["commit", "-m", "seed"]);
   git(seed, ["push", "-u", "origin", "main"]);
@@ -64,14 +67,66 @@ function committedFile(origin, ref, path) {
   return git(origin, ["show", `${ref}:${path}`]);
 }
 
-test("only loop/last-auto.json and loop/reports/* count as generated conflict files", () => {
+test("only generated state counts as a generated conflict file", () => {
   assert.equal(ALLOWED_GENERATED("loop/last-auto.json"), true);
+  assert.equal(ALLOWED_GENERATED("loop/window-record.json"), true);
   assert.equal(ALLOWED_GENERATED("loop/reports/2026-12-16T09-00-00Z.json"), true);
   assert.equal(ALLOWED_GENERATED("loop/reports/sub/run.json"), true);
+  assert.equal(ALLOWED_GENERATED("loop/perf.json"), true);
+  assert.equal(ALLOWED_GENERATED("loop/playbooks/odysee.json"), true);
+  assert.equal(OTHER_WRITER_GENERATED("loop/perf.json"), true);
+  assert.equal(OTHER_WRITER_GENERATED("loop/playbooks/youtube.json"), true);
+  assert.equal(OTHER_WRITER_GENERATED("loop/last-auto.json"), false);
+  assert.equal(OTHER_WRITER_GENERATED("loop/ledger.json"), false);
   assert.equal(ALLOWED_GENERATED("loop/ledger.json"), false);
   assert.equal(ALLOWED_GENERATED("loop/upload-queue.json"), false);
   assert.equal(ALLOWED_GENERATED("loop/last-auto.json.bak"), false);
   assert.equal(ALLOWED_GENERATED("loop/reports"), false);
+  assert.equal(ALLOWED_GENERATED("loop/playbooks"), false);
+  assert.equal(ALLOWED_GENERATED("loop/playbooks/notes.txt"), false);
+  assert.equal(ALLOWED_GENERATED("loop/playbooks/sub/odysee.json"), false);
+});
+
+test("a conflict on another writer's generated files keeps their copy and still pushes the state commit", () => {
+  const { origin, clone } = initOriginAndClones();
+  const writer = clone("writer");
+  const upstream = clone("upstream");
+
+  // Another writer updates loop/perf.json and loop/playbooks/*.json first.
+  writeFileSync(join(upstream, "loop", "perf.json"), `${JSON.stringify({ runs: 2, by: "other-writer" }, null, 2)}\n`);
+  writeFileSync(join(upstream, "loop", "playbooks", "odysee.json"), `${JSON.stringify({ version: 1, by: "other-writer" }, null, 2)}\n`);
+  git(upstream, ["add", "loop/perf.json", "loop/playbooks/odysee.json"]);
+  git(upstream, ["commit", "-m", "perf: other writer update"]);
+  git(upstream, ["push", "origin", "main"]);
+
+  // The run's state commit also touched those generated files, plus the ledger.
+  const ledger = JSON.parse(readFileSync(join(writer, "loop", "ledger.json"), "utf8"));
+  ledger.records.push({ id: "x8gta5ody", platform: "odysee", url: "https://odysee.com/@coderedengine:9/clip-2026-12-16-grand-theft-auto-v-long:7" });
+  writeFileSync(join(writer, "loop", "ledger.json"), `${JSON.stringify(ledger, null, 2)}\n`);
+  writeFileSync(join(writer, "loop", "perf.json"), `${JSON.stringify({ runs: 3, by: "run" }, null, 2)}\n`);
+  writeFileSync(join(writer, "loop", "playbooks", "odysee.json"), `${JSON.stringify({ version: 1, by: "run" }, null, 2)}\n`);
+  git(writer, ["add", "loop/ledger.json", "loop/perf.json", "loop/playbooks/odysee.json"]);
+
+  const lines = [];
+  const result = commitState({ cwd: writer, message: "auto: run state", log: (line) => lines.push(line), retryDelayMs: 0 });
+
+  assert.equal(result.ok, true, "generated conflicts from another writer must not block the state commit");
+  assert.equal(result.path, "branch_push");
+  assert.equal(result.pushed, "yes");
+  assert.equal(lines.length, 1, "exactly one COMMIT_PATH line");
+  assert.match(lines[0], /^COMMIT_PATH path=branch_push /);
+  assert.match(lines[0], /pushed=yes/);
+
+  // Clean branch on main, no rebase left behind, and the state commit is on top.
+  assert.equal(git(writer, ["symbolic-ref", "--short", "HEAD"]), "main");
+  assert.equal(git(writer, ["status", "--porcelain"]), "");
+  assert.equal(git(writer, ["log", "-1", "--pretty=%s", "main"]), "auto: run state");
+
+  // The pushed main keeps the run's ledger row and the other writer's generated files.
+  const pushedLedger = JSON.parse(committedFile(origin, "main", "loop/ledger.json"));
+  assert.deepEqual(pushedLedger.records.map((row) => row.id), ["base", "x8gta5ody"]);
+  assert.match(committedFile(origin, "main", "loop/perf.json"), /other-writer/);
+  assert.match(committedFile(origin, "main", "loop/playbooks/odysee.json"), /other-writer/);
 });
 
 test("a rebase conflict on generated files resolves, pushes, and keeps the ledger row", () => {
