@@ -1,7 +1,7 @@
 {
-  "at": "2026-12-17T16:08:56.150Z",
-  "episode": "clip-2026-12-16-pubg-battlegrounds",
-  "source": "platform trend plan: youtube[short+long], rumble[short+long], tiktok[short+long]",
+  "at": "2026-12-17T16:52:59.317Z",
+  "episode": "clip-2026-12-16-world-of-warcraft",
+  "source": "platform trend plan: youtube[short+long], rumble[short+long], tiktok[short+long], odysee[short+long]",
   "render": null,
   "schedule": {
     "version": 1,
@@ -107,7 +107,7 @@
   },
   "skip": [],
   "tried": [
-    "clip-2026-12-16-pubg-battlegrounds"
+    "clip-2026-12-16-world-of-warcraft"
   ],
   "thumbnailRetries": [],
   "thumbnailSummary": {
@@ -126,56 +126,44 @@
   "broadcastExit": 0,
   "exitCode": 0,
   "broadcast": {
-    "episode": "clip-2026-12-16-pubg-battlegrounds",
-    "at": "2026-12-17T16:08:56.127Z",
+    "episode": "clip-2026-12-16-world-of-warcraft",
+    "at": "2026-12-17T16:52:59.306Z",
     "dryRun": false,
     "links": [
       {
         "platform": "youtube",
         "kind": "short",
-        "url": "https://www.youtube.com/watch?v=V-1jfrUwV10",
+        "url": "https://www.youtube.com/watch?v=9HujPW_oxNE",
         "state": "public"
       },
       {
         "platform": "youtube",
         "kind": "long",
-        "url": "https://www.youtube.com/watch?v=yn_soDnnda8",
+        "url": "https://www.youtube.com/watch?v=g2su8XNvCAc",
         "state": "public"
-      },
-      {
-        "platform": "rumble",
-        "kind": "short",
-        "url": "https://rumble.com/v7k2xba-pubg-battlegrounds-top-30-clips-fast-highlights-today.html",
-        "state": "published"
-      },
-      {
-        "platform": "rumble",
-        "kind": "long",
-        "url": "https://rumble.com/v7k2xho-pubg-battlegrounds-top-30-clips-best-moments-today.html",
-        "state": "published"
       },
       {
         "platform": "tiktok",
         "kind": "short",
-        "url": "https://www.tiktok.com/@coderedengine/video/7720299728927329558",
+        "url": "https://www.tiktok.com/@coderedengine/video/7720313690699894038",
         "state": "public"
       },
       {
         "platform": "tiktok",
         "kind": "long",
-        "url": "https://www.tiktok.com/@coderedengine/video/7720300342990097686",
+        "url": "https://www.tiktok.com/@coderedengine/video/7720314302715956502",
         "state": "public"
       },
       {
         "platform": "odysee",
         "kind": "short",
-        "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-pubg-battlegrounds-short:1",
+        "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-world-of-warcraft-short:c",
         "state": "published"
       },
       {
         "platform": "odysee",
         "kind": "long",
-        "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-pubg-battlegrounds-long:5",
+        "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-world-of-warcraft-long:2",
         "state": "published"
       }
     ],
@@ -186,8 +174,8 @@
         "ok": true,
         "skipped": null,
         "reason": null,
-        "url": "https://www.youtube.com/watch?v=V-1jfrUwV10",
-        "id": "V-1jfrUwV10",
+        "url": "https://www.youtube.com/watch?v=9HujPW_oxNE",
+        "id": "9HujPW_oxNE",
         "state": "public",
         "nextAction": null,
         "detail": null
@@ -216,8 +204,8 @@
         "ok": true,
         "skipped": null,
         "reason": null,
-        "url": "https://www.youtube.com/watch?v=yn_soDnnda8",
-        "id": "yn_soDnnda8",
+        "url": "https://www.youtube.com/watch?v=g2su8XNvCAc",
+        "id": "g2su8XNvCAc",
         "state": "public",
         "nextAction": null,
         "detail": null
@@ -243,26 +231,26 @@
       {
         "platform": "rumble",
         "kind": "short",
-        "ok": true,
+        "ok": false,
         "skipped": null,
-        "reason": null,
-        "url": "https://rumble.com/v7k2xba-pubg-battlegrounds-top-30-clips-fast-highlights-today.html",
-        "id": "v7k2xba",
-        "state": "published",
-        "nextAction": null,
-        "detail": null
+        "reason": "RUMBLE_UPLOAD_FAILED",
+        "url": null,
+        "id": null,
+        "state": null,
+        "nextAction": "retry on the next run unless the two-run cap is reached",
+        "detail": "Rumble Studio upload failed: alerts [\"For best results use a thumbnail that is at least 1280×720 pixels with a 16:9 aspect ratio for landscape videos and at least 720×1280 pixels with a 9:16 aspect ratio for Shorts.\",\"Rumble video upload failed. Please try again.\"] | walk loop/shots/rumble-walk-clip-2026-12-16-world-of-warcraft-2026-12-17T16-35-20-539Z.json | shot loop/shots/rumble-failure-2026-12-17T16-35-20-475Z.png | dump loop/shots/rumble-failure-1797525320539.json | controls: alerts=[For best results use a thumbnail that is at least 1280×720 pixels with a 16:9 aspect ratio for landscape v"
       },
       {
         "platform": "rumble",
         "kind": "long",
-        "ok": true,
+        "ok": false,
         "skipped": null,
-        "reason": null,
-        "url": "https://rumble.com/v7k2xho-pubg-battlegrounds-top-30-clips-best-moments-today.html",
-        "id": "v7k2xho",
-        "state": "published",
-        "nextAction": null,
-        "detail": null
+        "reason": "RUMBLE_UPLOAD_FAILED",
+        "url": null,
+        "id": null,
+        "state": null,
+        "nextAction": "retry on the next run unless the two-run cap is reached",
+        "detail": "Rumble Studio upload failed: alerts [\"For best results, please use a thumbnail that's at least 1280x720 pixels and has an aspect ratio of 16:9.\",\"Rumble video upload failed. Please try again.\"] | walk loop/shots/rumble-walk-clip-2026-12-16-world-of-warcraft-2026-12-17T16-37-56-533Z.json | shot loop/shots/rumble-failure-2026-12-17T16-37-56-468Z.png | dump loop/shots/rumble-failure-1797525476533.json | controls: alerts=[For best results, please use a thumbnail that's at least 1280x720 pixels and has an aspect ratio of 16:9. | Rumble video upload failed. Please try again.]; buttons=[button:\"Colla"
       },
       {
         "platform": "tiktok",
@@ -270,8 +258,8 @@
         "ok": true,
         "skipped": null,
         "reason": null,
-        "url": "https://www.tiktok.com/@coderedengine/video/7720299728927329558",
-        "id": "7720299728927329558",
+        "url": "https://www.tiktok.com/@coderedengine/video/7720313690699894038",
+        "id": "7720313690699894038",
         "state": "public",
         "nextAction": null,
         "detail": null
@@ -282,8 +270,8 @@
         "ok": true,
         "skipped": null,
         "reason": null,
-        "url": "https://www.tiktok.com/@coderedengine/video/7720300342990097686",
-        "id": "7720300342990097686",
+        "url": "https://www.tiktok.com/@coderedengine/video/7720314302715956502",
+        "id": "7720314302715956502",
         "state": "public",
         "nextAction": null,
         "detail": null
@@ -294,8 +282,8 @@
         "ok": true,
         "skipped": null,
         "reason": null,
-        "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-pubg-battlegrounds-short:1",
-        "id": "clip-2026-12-16-pubg-battlegrounds-short:1",
+        "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-world-of-warcraft-short:c",
+        "id": "clip-2026-12-16-world-of-warcraft-short:c",
         "state": "published",
         "nextAction": null,
         "detail": null
@@ -306,8 +294,8 @@
         "ok": true,
         "skipped": null,
         "reason": null,
-        "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-pubg-battlegrounds-long:5",
-        "id": "clip-2026-12-16-pubg-battlegrounds-long:5",
+        "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-world-of-warcraft-long:2",
+        "id": "clip-2026-12-16-world-of-warcraft-long:2",
         "state": "published",
         "nextAction": null,
         "detail": null
@@ -316,7 +304,7 @@
   },
   "retry": {
     "version": 1,
-    "updatedAt": "2026-12-17T16:08:56.146Z",
+    "updatedAt": "2026-12-17T16:52:59.317Z",
     "rows": {
       "clip-2026-12-15-valorant|dailymotion|short": {
         "attempts": 1,
@@ -386,6 +374,36 @@
         "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
         "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
         "updatedAt": "2026-12-17T16:08:56.146Z"
+      },
+      "clip-2026-12-16-world-of-warcraft|youtube|short|thumbnail": {
+        "attempts": 0,
+        "status": "unavailable",
+        "lastReason": "THUMBNAIL_PERMISSION_DENIED",
+        "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
+        "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
+        "updatedAt": "2026-12-17T16:52:59.317Z"
+      },
+      "clip-2026-12-16-world-of-warcraft|youtube|long|thumbnail": {
+        "attempts": 0,
+        "status": "unavailable",
+        "lastReason": "THUMBNAIL_PERMISSION_DENIED",
+        "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
+        "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
+        "updatedAt": "2026-12-17T16:52:59.317Z"
+      },
+      "clip-2026-12-16-world-of-warcraft|rumble|short": {
+        "attempts": 1,
+        "status": "failed",
+        "lastReason": "RUMBLE_UPLOAD_FAILED",
+        "nextAction": "retry once on the next run",
+        "updatedAt": "2026-12-17T16:52:59.317Z"
+      },
+      "clip-2026-12-16-world-of-warcraft|rumble|long": {
+        "attempts": 1,
+        "status": "failed",
+        "lastReason": "RUMBLE_UPLOAD_FAILED",
+        "nextAction": "retry once on the next run",
+        "updatedAt": "2026-12-17T16:52:59.317Z"
       }
     }
   },
@@ -396,8 +414,8 @@
       "ok": true,
       "skipped": null,
       "reason": null,
-      "url": "https://www.youtube.com/watch?v=V-1jfrUwV10",
-      "id": "V-1jfrUwV10",
+      "url": "https://www.youtube.com/watch?v=9HujPW_oxNE",
+      "id": "9HujPW_oxNE",
       "state": "public",
       "nextAction": null,
       "detail": null
@@ -426,8 +444,8 @@
       "ok": true,
       "skipped": null,
       "reason": null,
-      "url": "https://www.youtube.com/watch?v=yn_soDnnda8",
-      "id": "yn_soDnnda8",
+      "url": "https://www.youtube.com/watch?v=g2su8XNvCAc",
+      "id": "g2su8XNvCAc",
       "state": "public",
       "nextAction": null,
       "detail": null
@@ -453,26 +471,26 @@
     {
       "platform": "rumble",
       "kind": "short",
-      "ok": true,
+      "ok": false,
       "skipped": null,
-      "reason": null,
-      "url": "https://rumble.com/v7k2xba-pubg-battlegrounds-top-30-clips-fast-highlights-today.html",
-      "id": "v7k2xba",
-      "state": "published",
-      "nextAction": null,
-      "detail": null
+      "reason": "RUMBLE_UPLOAD_FAILED",
+      "url": null,
+      "id": null,
+      "state": null,
+      "nextAction": "retry on the next run unless the two-run cap is reached",
+      "detail": "Rumble Studio upload failed: alerts [\"For best results use a thumbnail that is at least 1280×720 pixels with a 16:9 aspect ratio for landscape videos and at least 720×1280 pixels with a 9:16 aspect ratio for Shorts.\",\"Rumble video upload failed. Please try again.\"] | walk loop/shots/rumble-walk-clip-2026-12-16-world-of-warcraft-2026-12-17T16-35-20-539Z.json | shot loop/shots/rumble-failure-2026-12-17T16-35-20-475Z.png | dump loop/shots/rumble-failure-1797525320539.json | controls: alerts=[For best results use a thumbnail that is at least 1280×720 pixels with a 16:9 aspect ratio for landscape v"
     },
     {
       "platform": "rumble",
       "kind": "long",
-      "ok": true,
+      "ok": false,
       "skipped": null,
-      "reason": null,
-      "url": "https://rumble.com/v7k2xho-pubg-battlegrounds-top-30-clips-best-moments-today.html",
-      "id": "v7k2xho",
-      "state": "published",
-      "nextAction": null,
-      "detail": null
+      "reason": "RUMBLE_UPLOAD_FAILED",
+      "url": null,
+      "id": null,
+      "state": null,
+      "nextAction": "retry on the next run unless the two-run cap is reached",
+      "detail": "Rumble Studio upload failed: alerts [\"For best results, please use a thumbnail that's at least 1280x720 pixels and has an aspect ratio of 16:9.\",\"Rumble video upload failed. Please try again.\"] | walk loop/shots/rumble-walk-clip-2026-12-16-world-of-warcraft-2026-12-17T16-37-56-533Z.json | shot loop/shots/rumble-failure-2026-12-17T16-37-56-468Z.png | dump loop/shots/rumble-failure-1797525476533.json | controls: alerts=[For best results, please use a thumbnail that's at least 1280x720 pixels and has an aspect ratio of 16:9. | Rumble video upload failed. Please try again.]; buttons=[button:\"Colla"
     },
     {
       "platform": "tiktok",
@@ -480,8 +498,8 @@
       "ok": true,
       "skipped": null,
       "reason": null,
-      "url": "https://www.tiktok.com/@coderedengine/video/7720299728927329558",
-      "id": "7720299728927329558",
+      "url": "https://www.tiktok.com/@coderedengine/video/7720313690699894038",
+      "id": "7720313690699894038",
       "state": "public",
       "nextAction": null,
       "detail": null
@@ -492,8 +510,8 @@
       "ok": true,
       "skipped": null,
       "reason": null,
-      "url": "https://www.tiktok.com/@coderedengine/video/7720300342990097686",
-      "id": "7720300342990097686",
+      "url": "https://www.tiktok.com/@coderedengine/video/7720314302715956502",
+      "id": "7720314302715956502",
       "state": "public",
       "nextAction": null,
       "detail": null
@@ -504,8 +522,8 @@
       "ok": true,
       "skipped": null,
       "reason": null,
-      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-pubg-battlegrounds-short:1",
-      "id": "clip-2026-12-16-pubg-battlegrounds-short:1",
+      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-world-of-warcraft-short:c",
+      "id": "clip-2026-12-16-world-of-warcraft-short:c",
       "state": "published",
       "nextAction": null,
       "detail": null
@@ -516,8 +534,8 @@
       "ok": true,
       "skipped": null,
       "reason": null,
-      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-pubg-battlegrounds-long:5",
-      "id": "clip-2026-12-16-pubg-battlegrounds-long:5",
+      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-world-of-warcraft-long:2",
+      "id": "clip-2026-12-16-world-of-warcraft-long:2",
       "state": "published",
       "nextAction": null,
       "detail": null
@@ -527,49 +545,37 @@
     {
       "platform": "youtube",
       "kind": "short",
-      "url": "https://www.youtube.com/watch?v=V-1jfrUwV10",
+      "url": "https://www.youtube.com/watch?v=9HujPW_oxNE",
       "state": "public"
     },
     {
       "platform": "youtube",
       "kind": "long",
-      "url": "https://www.youtube.com/watch?v=yn_soDnnda8",
+      "url": "https://www.youtube.com/watch?v=g2su8XNvCAc",
       "state": "public"
-    },
-    {
-      "platform": "rumble",
-      "kind": "short",
-      "url": "https://rumble.com/v7k2xba-pubg-battlegrounds-top-30-clips-fast-highlights-today.html",
-      "state": "published"
-    },
-    {
-      "platform": "rumble",
-      "kind": "long",
-      "url": "https://rumble.com/v7k2xho-pubg-battlegrounds-top-30-clips-best-moments-today.html",
-      "state": "published"
     },
     {
       "platform": "tiktok",
       "kind": "short",
-      "url": "https://www.tiktok.com/@coderedengine/video/7720299728927329558",
+      "url": "https://www.tiktok.com/@coderedengine/video/7720313690699894038",
       "state": "public"
     },
     {
       "platform": "tiktok",
       "kind": "long",
-      "url": "https://www.tiktok.com/@coderedengine/video/7720300342990097686",
+      "url": "https://www.tiktok.com/@coderedengine/video/7720314302715956502",
       "state": "public"
     },
     {
       "platform": "odysee",
       "kind": "short",
-      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-pubg-battlegrounds-short:1",
+      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-world-of-warcraft-short:c",
       "state": "published"
     },
     {
       "platform": "odysee",
       "kind": "long",
-      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-pubg-battlegrounds-long:5",
+      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-world-of-warcraft-long:2",
       "state": "published"
     }
   ]

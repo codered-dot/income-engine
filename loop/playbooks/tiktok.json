@@ -2,14 +2,14 @@
   "version": 1,
   "platform": "tiktok",
   "algorithm": "Gamma-Poisson empirical-Bayes bandit, posterior mean (1+views)/(24+exposure_hours), age-normalised views/hour; default kept when no measured views",
-  "updated_at": "2026-12-17T15:50:43.162Z",
+  "updated_at": "2026-12-17T16:52:59.406Z",
   "seeded_from": "loop/perf.json",
   "measured": {
-    "measured_items": 19,
+    "measured_items": 23,
     "unmeasured_items": 0,
-    "total_views": 1884,
+    "total_views": 1904,
     "status_counts": {
-      "ok": 19
+      "ok": 23
     }
   },
   "candidates": {
@@ -37,11 +37,11 @@
   "stats": {
     "title": {
       "platform_hook": {
-        "n": 0,
-        "views": 0,
-        "hours": 0,
-        "views_per_hour": null,
-        "posterior_mean": null
+        "n": 4,
+        "views": 20,
+        "hours": 4.1848,
+        "views_per_hour": 4.779201,
+        "posterior_mean": 0.745082
       },
       "best_moments": {
         "n": 0,
@@ -60,9 +60,9 @@
       "other": {
         "n": 18,
         "views": 1842,
-        "hours": 189.4336,
-        "views_per_hour": 9.723724,
-        "posterior_mean": 8.635004
+        "hours": 199.9873,
+        "views_per_hour": 9.210585,
+        "posterior_mean": 8.228145
       }
     },
     "hashtags": {
@@ -74,20 +74,20 @@
         "posterior_mean": 1.005551
       },
       "keyword_legacy": {
-        "n": 16,
-        "views": 1832,
-        "hours": 181.6955,
-        "views_per_hour": 10.082803,
-        "posterior_mean": 8.91123
+        "n": 20,
+        "views": 1852,
+        "hours": 196.434,
+        "views_per_hour": 9.428103,
+        "posterior_mean": 8.406144
       }
     },
     "thumbnail": {
       "best_score": {
-        "n": 19,
-        "views": 1884,
-        "hours": 210.4029,
-        "views_per_hour": 8.954249,
-        "posterior_mean": 8.041709
+        "n": 23,
+        "views": 1904,
+        "hours": 225.1414,
+        "views_per_hour": 8.456908,
+        "posterior_mean": 7.64626
       },
       "first_bright": {
         "n": 0,
@@ -115,16 +115,16 @@
       "06-11": {
         "n": 10,
         "views": 1514,
-        "hours": 120.2808,
-        "views_per_hour": 12.587213,
-        "posterior_mean": 10.500358
+        "hours": 130.8345,
+        "views_per_hour": 11.571871,
+        "posterior_mean": 9.784641
       },
       "12-17": {
-        "n": 3,
-        "views": 12,
-        "hours": 28.1056,
-        "views_per_hour": 0.426961,
-        "posterior_mean": 0.249493
+        "n": 7,
+        "views": 32,
+        "hours": 32.2904,
+        "views_per_hour": 0.991007,
+        "posterior_mean": 0.586246
       },
       "18-23": {
         "n": 2,
@@ -142,7 +142,7 @@
     "publish_hour": "06-11",
     "publish_hour_utc": 6
   },
-  "why": "tiktok: title=platform_hook (default; no measured views); hashtags=keyword_legacy (10.082803 views/h, n=16); thumbnail=best_score (8.954249 views/h, n=19); publish_hour=06-11 (12.587213 views/h, n=10); measured=19 item(s), views=1884, unmeasured=0 skipped",
+  "why": "tiktok: title=platform_hook (4.779201 views/h, n=4); hashtags=keyword_legacy (9.428103 views/h, n=20); thumbnail=best_score (8.456908 views/h, n=23); publish_hour=06-11 (11.571871 views/h, n=10); measured=23 item(s), views=1904, unmeasured=0 skipped",
   "history": [
     {
       "at": "2026-12-16T02:24:00.034Z",
@@ -312,6 +312,19 @@
         "publish_hour_utc": 6
       },
       "why": "tiktok: title=platform_hook (default; no measured views); hashtags=keyword_legacy (10.082803 views/h, n=16); thumbnail=best_score (8.954249 views/h, n=19); publish_hour=06-11 (12.587213 views/h, n=10); measured=19 item(s), views=1884, unmeasured=0 skipped"
+    },
+    {
+      "at": "2026-12-17T16:52:59.406Z",
+      "measured_items": 23,
+      "total_views": 1904,
+      "preferred": {
+        "title": "platform_hook",
+        "hashtags": "keyword_legacy",
+        "thumbnail": "best_score",
+        "publish_hour": "06-11",
+        "publish_hour_utc": 6
+      },
+      "why": "tiktok: title=platform_hook (4.779201 views/h, n=4); hashtags=keyword_legacy (9.428103 views/h, n=20); thumbnail=best_score (8.456908 views/h, n=23); publish_hour=06-11 (11.571871 views/h, n=10); measured=23 item(s), views=1904, unmeasured=0 skipped"
     }
   ]
 }

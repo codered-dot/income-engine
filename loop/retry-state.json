@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T16:08:56.146Z",
+  "updatedAt": "2026-12-17T16:52:59.317Z",
   "rows": {
     "clip-2026-12-15-valorant|dailymotion|short": {
       "attempts": 1,
@@ -70,6 +70,36 @@
       "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
       "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
       "updatedAt": "2026-12-17T16:08:56.146Z"
+    },
+    "clip-2026-12-16-world-of-warcraft|youtube|short|thumbnail": {
+      "attempts": 0,
+      "status": "unavailable",
+      "lastReason": "THUMBNAIL_PERMISSION_DENIED",
+      "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
+      "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
+      "updatedAt": "2026-12-17T16:52:59.317Z"
+    },
+    "clip-2026-12-16-world-of-warcraft|youtube|long|thumbnail": {
+      "attempts": 0,
+      "status": "unavailable",
+      "lastReason": "THUMBNAIL_PERMISSION_DENIED",
+      "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
+      "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
+      "updatedAt": "2026-12-17T16:52:59.317Z"
+    },
+    "clip-2026-12-16-world-of-warcraft|rumble|short": {
+      "attempts": 1,
+      "status": "failed",
+      "lastReason": "RUMBLE_UPLOAD_FAILED",
+      "nextAction": "retry once on the next run",
+      "updatedAt": "2026-12-17T16:52:59.317Z"
+    },
+    "clip-2026-12-16-world-of-warcraft|rumble|long": {
+      "attempts": 1,
+      "status": "failed",
+      "lastReason": "RUMBLE_UPLOAD_FAILED",
+      "nextAction": "retry once on the next run",
+      "updatedAt": "2026-12-17T16:52:59.317Z"
     }
   }
 }
