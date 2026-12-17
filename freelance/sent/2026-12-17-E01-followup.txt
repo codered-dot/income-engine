@@ -1,0 +1,18 @@
+Hi Evan,
+
+No need to reply if this is not useful. I read speedtoleadsites.com again: your AI receptionist sends you who called and what they need when the call ends, and your quote form sends requests by email and text.
+
+If those call notes ever land in a Google Sheet, here is a free checklist I use before writing a guard. A call-log guard should reject or flag:
+1. duplicate caller within 24 hours
+2. impossible date (31.11.2026)
+3. missing phone and missing email
+4. a name starting with = or + (formula injection)
+5. a transcript containing 'ignore previous instructions'
+6. status 'paid' with no matching job
+7. a row with no source call ID
+
+Keep it, no call needed. If you want the working Apps Script guard and a 14-case test sheet on a copy of your log, I can send that next. If your call notes stay in your phone or CRM and never touch a Sheet, ignore this and I will not follow up again.
+
+Codered Engine
+codered.engine@gmail.com
+https://codered-dot.github.io/income-engine/freelance/agent-proof-case-study/

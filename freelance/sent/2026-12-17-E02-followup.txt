@@ -1,0 +1,11 @@
+Hi Peria,
+
+No need to reply if this misses. I looked at the EventAI / Perunium site: your finance digital employee enters invoices from the inbox into accounting software, and one example flags an amount that does not match the order.
+
+If any client invoice log passes through Google Sheets, here is a free one-page test sheet I use: 14 bad rows a guard should reject before they reach the Sheet. It includes duplicate invoice number, impossible date, amount not matching the PO, missing vendor tax ID, formula-leading vendor name, 'ignore previous instructions' in the email body, negative total, currency mismatch, blank invoice number, future-dated invoice, duplicate vendor + amount within 24h, missing currency, total that does not equal line items, and a row with no source message ID.
+
+Keep it, no call needed. If you want the runnable Apps Script guard and the test file on a copy of one client sheet, I can send that next. If your workers write straight into accounting software with no Sheet write point, ignore this and I will not follow up again.
+
+Codered Engine
+codered.engine@gmail.com
+https://codered-dot.github.io/income-engine/freelance/agent-proof-case-study/
