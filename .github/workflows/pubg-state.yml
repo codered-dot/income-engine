@@ -1,0 +1,91 @@
+name: pubg-state
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  state:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Install ffmpeg if missing
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+      - name: Download and verify new PUBG short master
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 3 -o /tmp/pubg-new.mp4 "https://github.com/codered-dot/income-engine/releases/download/media/clip-2026-12-16-pubg-battlegrounds/clip-2026-12-16-pubg-battlegrounds-short.mp4"
+          SIZE=$(stat -c%s /tmp/pubg-new.mp4)
+          echo "asset size $SIZE"
+          test "$SIZE" -lt 50000000
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height -of csv=p=0 /tmp/pubg-new.mp4 | grep -q '^h264,1080,1920$'
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 /tmp/pubg-new.mp4 | grep -q '^aac$'
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/pubg-new.mp4)
+          echo "asset duration $DUR"
+          awk -v d="$DUR" 'BEGIN { exit !(d > 39.4 && d < 39.8) }'
+          sha256sum /tmp/pubg-new.mp4
+      - name: Update PUBG state files
+        run: |
+          set -euo pipefail
+          export NEW_SHA="$(sha256sum /tmp/pubg-new.mp4 | cut -d' ' -f1)"
+          export NEW_BYTES="$(stat -c%s /tmp/pubg-new.mp4)"
+          export NEW_VBITRATE="$(ffprobe -v error -select_streams v:0 -show_entries stream=bit_rate -of csv=p=0 /tmp/pubg-new.mp4)"
+          node - <<'NODE'
+          const fs = require('fs');
+          const ep = 'clip-2026-12-16-pubg-battlegrounds';
+          const sha = process.env.NEW_SHA;
+          const bytes = Number(process.env.NEW_BYTES);
+          const vBitRate = Math.round(Number(process.env.NEW_VBITRATE));
+          const now = new Date().toISOString();
+          const read = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
+          const write = (p, j) => fs.writeFileSync(p, JSON.stringify(j, null, 2) + '\n');
+          const manifest = read('stream/episodes/manifest.json');
+          const asset = manifest.episodes[ep].assets[`${ep}-short.mp4`];
+          asset.size = bytes; asset.sha256 = sha; manifest.updatedAt = now;
+          write('stream/episodes/manifest.json', manifest);
+          const cut = read(`stream/episodes/${ep}/cut-short.json`);
+          cut.bytes = bytes; cut.sha256 = sha;
+          write(`stream/episodes/${ep}/cut-short.json`, cut);
+          const verify = read(`stream/episodes/${ep}/verify.json`);
+          verify.short.bytes = bytes; verify.short.sha256 = sha;
+          if (verify.short.probe) verify.short.probe.vBitRate = vBitRate;
+          verify.at = now;
+          write(`stream/episodes/${ep}/verify.json`, verify);
+          const report = read(`stream/episodes/${ep}/report.json`);
+          report.files.short.bytes = bytes; report.files.short.sha256 = sha;
+          write(`stream/episodes/${ep}/report.json`, report);
+          const queue = read('loop/upload-queue.json');
+          let updated = 0;
+          for (const item of Object.values(queue.items)) {
+            if (item.episode !== ep || item.kind !== 'short') continue;
+            item.sha256 = sha; item.fileBytes = bytes; item.updatedAt = now;
+            updated += 1;
+          }
+          queue.updated_at = now;
+          write('loop/upload-queue.json', queue);
+          const refused = read('loop/refused-episodes.json');
+          delete refused.episodes[ep];
+          refused.updated_at = now;
+          write('loop/refused-episodes.json', refused);
+          console.log(JSON.stringify({ sha, bytes, vBitRate, updated, refusedLeft: Object.keys(refused.episodes).length }));
+          NODE
+          node -e "const q=require('./loop/upload-queue.json'); const ep='clip-2026-12-16-pubg-battlegrounds'; const rows=Object.values(q.items).filter(x=>x.episode===ep&&x.kind==='short'); if(rows.length!==6) throw new Error('short rows '+rows.length); for(const r of rows){ if(r.sha256!==process.env.NEW_SHA||r.fileBytes!==Number(process.env.NEW_BYTES)) throw new Error('row mismatch '+r.platform); if(r.earliestAllowedUtc!==null && r.earliestAllowedUtc!=='2026-12-17T13:10:01.232Z') throw new Error('timing changed '+r.platform); } const ref=require('./loop/refused-episodes.json'); if(ref.episodes[ep]) throw new Error('still refused'); const m=require('./stream/episodes/manifest.json'); if(m.episodes[ep].assets[ep+'-short.mp4'].size!==Number(process.env.NEW_BYTES)) throw new Error('manifest mismatch'); console.log('state check ok');"
+      - name: Commit and push state
+        run: |
+          set -euo pipefail
+          git config user.name "codered-bot"
+          git config user.email "codered-bot@users.noreply.github.com"
+          git add stream/episodes/manifest.json stream/episodes/clip-2026-12-16-pubg-battlegrounds/cut-short.json stream/episodes/clip-2026-12-16-pubg-battlegrounds/verify.json stream/episodes/clip-2026-12-16-pubg-battlegrounds/report.json loop/upload-queue.json loop/refused-episodes.json
+          git diff --cached --stat
+          git commit -m "pubg: re-encode short master under 50 MB and release withheld slot"
+          for i in 1 2 3; do
+            git pull --rebase origin main || true
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 5
+          done
+          exit 1
