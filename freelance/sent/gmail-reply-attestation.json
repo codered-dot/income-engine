@@ -1,10 +1,10 @@
 {
   "schema": "income-engine/gmail-reply-attestation-v1",
-  "checkedAt": "2026-12-17T03:41:00.000Z",
+  "checkedAt": "2026-12-17T15:06:10.000Z",
   "maxAgeHours": 24,
   "account": "tasdit44@gmail.com",
   "method": "GMAIL_FETCH_EMAILS connected Gmail integration (RAIL-Q2); verbose=false",
-  "query": "(to:peria@eventai.fun OR from:eventai.fun OR to:info@speedtoleadsites.com OR from:speedtoleadsites.com) newer_than:1d",
+  "query": "(from:eventai.fun OR to:eventai.fun OR from:speedtoleadsites.com OR to:speedtoleadsites.com) newer_than:4d",
   "resultSizeEstimate": 4,
   "sentChecked": 4,
   "replies": 0,
@@ -50,6 +50,6 @@
       "matchReason": null
     }
   ],
-  "evidence": "Gmail query returned only the four SENT messages (messageIds 1a2819cf7a67ccfb, 1a281c2db378bc05, 1a2821473d8e2f9e and 1a2821473c164b57); no message from either recipient or referencing any thread. GMAIL_APP_PASSWORD is not set in GitHub Actions, so the workflow reads this attestation until Master adds the secret.",
+  "evidence": "GMAIL_FETCH_EMAILS on 2026-12-17T15:03-15:06Z with newer_than:4d and include_spam_trash returned only the four SENT messages (messageIds 1a2819cf7a67ccfb, 1a281c2db378bc05, 1a2821473d8e2f9e and 1a2821473c164b57); no message from either recipient or referencing any thread. A broad after:2026/12/17 -from:me -category:updates/promotions/social/forums check returned only one GitHub sudo code. GMAIL_APP_PASSWORD is not set in GitHub Actions, so the workflow reads this attestation until Master adds the secret.",
   "masterAction": "Add GMAIL_APP_PASSWORD (Google app password for GMAIL_USER) to repo Actions secrets so reply-check.mjs uses live IMAP instead of this attestation."
 }
