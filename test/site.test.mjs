@@ -173,6 +173,16 @@ describe("IndexNow and the conversion pass", () => {
       assert.ok(html.includes(tier.priceText), `hire page shows ${tier.priceText}`);
     }
     assert.ok(html.includes(OFFERS.hourly.url.replace(/&/g, "&amp;")), "hourly email link is present");
+    assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, "hire page has one h1");
+    assert.ok(html.includes('data-hit-beacon="hire"'), "hire page-load beacon is wired");
+    assert.ok(html.includes('data-hit-click-beacon="hire-cta"'), "checkout click beacon is wired");
+    assert.ok((html.match(/data-hit-cta/g) || []).length >= 4, "checkout buttons carry the click marker");
+    assert.ok(html.includes("Who runs this"), "trust block names who runs the service");
+    assert.ok(html.includes("codered") && html.includes("ProvenLine"), "trust block names the identity and the Stripe account");
+    assert.ok(html.includes("median 57/100") && html.includes("highest 92/100"), "proof numbers match the live leaderboard");
+    assert.ok(html.includes("GEO Audit Small (up to 10 pages) — 24-hour delivery"), "tier name matches the Stripe product");
+    assert.ok(!html.includes("Checkout asks for your site URL"), "no false claim that Stripe asks for the URL");
+    assert.ok(!html.includes("fiverr.com"), "no $80 Fiverr link on the €149 page");
     const blocks = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)];
     assert.equal(blocks.length, 1, "hire page has one JSON-LD block");
     const ld = JSON.parse(blocks[0][1]);
@@ -196,6 +206,32 @@ describe("IndexNow and the conversion pass", () => {
     assert.ok(graph.some((n) => n["@type"] === "FAQPage"), "FAQPage is present");
     const crumbs = graph.find((n) => n["@type"] === "BreadcrumbList");
     assert.equal(crumbs.itemListElement[1].item, `${ORIGIN}/hire/`);
+  });
+
+  test("the terms pages match the three EUR tiers and Stripe's ProvenLine account", { skip }, async () => {
+    const en = await readFile(join(PUB, "hire/terms/index.html"), "utf8");
+    for (const s of ["GEO Audit Small — €149, 24-hour delivery", "GEO Audit Middle — €299, 3-day delivery", "GEO Audit High — €499, 5-day delivery", "ProvenLine", "does not ask for your site URL"]) {
+      assert.ok(en.includes(s), `EN terms: ${s}`);
+    }
+    assert.ok(!en.includes("in US dollars, paid up front through Stripe"), "old USD-only terms text is gone");
+    const de = await readFile(join(PUB, "hire/de/terms/index.html"), "utf8");
+    for (const s of ["GEO Audit Small — 149 €, Lieferung in 24 Stunden", "GEO Audit Middle — 299 €, Lieferung in 3 Tagen", "GEO Audit High — 499 €, Lieferung in 5 Tagen", "ProvenLine"]) {
+      assert.ok(de.includes(s), `DE terms: ${s}`);
+    }
+  });
+
+  test("/hire/de/ uses the same offer, beacon and click counter", { skip }, async () => {
+    const html = await readFile(join(PUB, "hire/de/index.html"), "utf8");
+    assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, "German page has one h1");
+    assert.ok(html.includes(`<link rel="canonical" href="${ORIGIN}/hire/de/">`));
+    assert.ok(html.includes('data-hit-beacon="hire-de"'), "German page-load beacon is wired");
+    assert.ok(html.includes('data-hit-click-beacon="hire-cta"'), "German checkout click beacon is wired");
+    for (const tier of [OFFERS.small, OFFERS.middle, OFFERS.high]) {
+      assert.ok(html.includes(tier.url), `German page links ${tier.key} Stripe URL`);
+    }
+    assert.ok(html.includes("Wer dahinter steht"), "German trust block exists");
+    assert.ok(html.includes("ProvenLine"), "German trust block names the Stripe account");
+    assert.ok(html.includes("Median 57/100"), "German proof numbers match the live leaderboard");
   });
 
   test("/tools/ has an above-fold next step and shows the €299 and €95/hour offers", { skip }, async () => {
