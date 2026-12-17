@@ -4,28 +4,45 @@ import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { createBundleDraft, sealBundle, verifyBundleSeal } from '../src/bundle.js';
 import { reviewDispute } from '../src/dispute.js';
 import { createServer, configFromEnv } from '../src/server.js';
-import { decodeX402Header, encodeX402Header, usdToAtomic } from '../src/x402.js';
+import { PaymentLedger } from '../src/payment-ledger.js';
+import { importPublicJwk } from '../src/crypto.js';
+import {
+  buildCdpJwt,
+  buildX402Challenge,
+  decodeX402Header,
+  encodeX402Header,
+  paymentMatchesRequirements,
+  paymentPayloadHash,
+  usdToAtomic,
+} from '../src/x402.js';
 import { T0, buy, keyMaterial, setup } from './helpers.mjs';
 
 const PAY_TO = '0x000000000000000000000000000000000000dEaD';
 const ASSET = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
 const API_KEY = 'test_team_key';
 
-const stub = { requests: [], verifyValid: true, settleSuccess: true };
+const stub = { requests: [], verifyValid: true, settleSuccess: true, verifyDelayMs: 0 };
 let stubServer;
 let stubBase;
 let appServer;
 let appBase;
 let tmpDir;
+let siteDir;
 let registerFile;
+let paymentLedgerFile;
+let cdpSecret;
+let cdpPublicJwk;
 let sBase;
 let sLimit;
 let bundleInside;
 let bundleSplit;
 let bundleOutside;
+let paymentSeq = 0;
+let bundleSeq = 0;
 
 function sealFor(s, purchase, extra = {}) {
   return sealBundle(
@@ -34,17 +51,37 @@ function sealFor(s, purchase, extra = {}) {
   );
 }
 
+function freshBundle(orderId = `ord_fresh_${++bundleSeq}`) {
+  return sealFor(sBase, buy(7400, { purchase_id: orderId }));
+}
+
 function resetStub() {
   stub.requests = [];
   stub.verifyValid = true;
   stub.settleSuccess = true;
+  stub.verifyDelayMs = 0;
 }
 
 function samplePayment(overrides = {}) {
+  const { accepted = {}, nonce, ...rest } = overrides;
+  const paymentNonce = nonce ?? `0x${(++paymentSeq).toString(16).padStart(2, '0')}`;
   return encodeX402Header({
     x402Version: 2,
-    scheme: 'exact',
-    network: 'eip155:8453',
+    resource: {
+      url: 'https://mandatescope.example/v1/disputes/review',
+      description: 'MandateScope dispute review',
+      mimeType: 'application/json',
+    },
+    accepted: {
+      scheme: 'exact',
+      network: 'eip155:8453',
+      amount: '2000000',
+      asset: ASSET,
+      payTo: PAY_TO,
+      maxTimeoutSeconds: 300,
+      extra: { name: 'USDC', version: '2' },
+      ...accepted,
+    },
     payload: {
       signature: '0xdeadbeef',
       authorization: {
@@ -53,11 +90,33 @@ function samplePayment(overrides = {}) {
         value: '2000000',
         validAfter: '0',
         validBefore: '9999999999',
-        nonce: '0x01',
+        nonce: paymentNonce,
       },
     },
-    ...overrides,
+    ...rest,
   });
+}
+
+function appConfig(overrides = {}) {
+  return {
+    apiKeys: [API_KEY],
+    stripePaymentLink: 'https://buy.stripe.com/test_link',
+    publicBaseUrl: 'https://mandatescope.example',
+    x402: {
+      payTo: PAY_TO,
+      network: 'eip155:8453',
+      asset: ASSET,
+      priceUsd: '2.00',
+      facilitatorUrl: stubBase,
+      maxTimeoutSeconds: 300,
+    },
+    cdpAuth: { apiKeyId: 'test-cdp-key', apiKeySecret: cdpSecret },
+    paymentLedgerFile,
+    registerFile,
+    siteDir,
+    fetchImpl: fetch,
+    ...overrides,
+  };
 }
 
 async function call(pathname, { method = 'GET', body, rawBody, headers = {} } = {}) {
@@ -90,9 +149,10 @@ before(async () => {
     } catch {
       body = null;
     }
-    stub.requests.push({ url: req.url, method: req.method, body });
+    stub.requests.push({ url: req.url, method: req.method, body, headers: req.headers });
     res.setHeader('content-type', 'application/json');
     if (req.url === '/verify') {
+      if (stub.verifyDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, stub.verifyDelayMs));
       res.end(JSON.stringify({ isValid: stub.verifyValid, invalidReason: stub.verifyValid ? null : 'insufficient_funds', payer: '0xbuyer' }));
       return;
     }
@@ -110,9 +170,16 @@ before(async () => {
 
   tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mandatescope-api-'));
   registerFile = path.join(tmpDir, 'register', 'precedents.jsonl');
-  const siteDir = path.join(tmpDir, 'site');
+  paymentLedgerFile = path.join(tmpDir, 'payments', 'x402-payments.jsonl');
+  siteDir = path.join(tmpDir, 'site');
   fs.mkdirSync(siteDir);
   fs.writeFileSync(path.join(siteDir, 'index.html'), '<!doctype html><html><head><title>MandateScope</title></head><body><h1>Prove what the human allowed.</h1></body></html>');
+  const cdpMaterial = keyMaterial();
+  cdpPublicJwk = cdpMaterial.publicJwk;
+  cdpSecret = Buffer.concat([
+    Buffer.from(cdpMaterial.privateJwk.d, 'base64url'),
+    Buffer.from(cdpMaterial.publicJwk.x, 'base64url'),
+  ]).toString('base64');
 
   sBase = setup();
   sLimit = setup({ approval_over_amount: undefined });
@@ -120,22 +187,7 @@ before(async () => {
   bundleSplit = sealFor(sLimit, buy(8000), { prior_authorized: [{ purchase_id: 'ord_0', amount: 15000, currency: 'EUR' }] });
   bundleOutside = sealFor(sBase, buy(2500, { merchant: { host: 'other.example' } }));
 
-  appServer = createServer({
-    apiKeys: [API_KEY],
-    stripePaymentLink: 'https://buy.stripe.com/test_link',
-    publicBaseUrl: 'https://mandatescope.example',
-    x402: {
-      payTo: PAY_TO,
-      network: 'eip155:8453',
-      asset: ASSET,
-      priceUsd: '2.00',
-      facilitatorUrl: stubBase,
-      maxTimeoutSeconds: 300,
-    },
-    registerFile,
-    siteDir,
-    fetchImpl: fetch,
-  });
+  appServer = createServer(appConfig());
   await new Promise((resolve) => appServer.listen(0, '127.0.0.1', resolve));
   appBase = `http://127.0.0.1:${appServer.address().port}`;
 });
@@ -211,6 +263,9 @@ test('configFromEnv reads pay-door settings and disables x402 without a payTo ad
     X402_PRICE_USD: '3.50',
     MANDATESCOPE_PUBLIC_URL: 'https://mandatescope.example/',
     MANDATESCOPE_REGISTER_FILE: '/tmp/precedents.jsonl',
+    MANDATESCOPE_PAYMENT_LEDGER_FILE: '/tmp/x402-payments.jsonl',
+    CDP_API_KEY_ID: 'test-key-id',
+    CDP_API_KEY_SECRET: 'test-key-secret',
   });
   assert.deepEqual(config.apiKeys, ['key_one', 'key_two']);
   assert.equal(config.stripePaymentLink, 'https://buy.stripe.com/abc');
@@ -220,12 +275,16 @@ test('configFromEnv reads pay-door settings and disables x402 without a payTo ad
   assert.equal(config.x402.network, 'eip155:8453');
   assert.equal(config.x402.asset, ASSET);
   assert.equal(config.registerFile, '/tmp/precedents.jsonl');
+  assert.equal(config.paymentLedgerFile, '/tmp/x402-payments.jsonl');
+  assert.deepEqual(config.cdpAuth, { apiKeyId: 'test-key-id', apiKeySecret: 'test-key-secret' });
 
   const bare = configFromEnv({});
   assert.equal(bare.x402, null);
   assert.equal(bare.stripePaymentLink, null);
   assert.deepEqual(bare.apiKeys, []);
   assert.equal(bare.publicBaseUrl, 'http://localhost:8787');
+  assert.equal(bare.paymentLedgerFile, '');
+  assert.equal(bare.cdpAuth, null);
 });
 
 test('POST /v1/verify checks signatures; POST /v1/evaluate decides scope', async () => {
@@ -308,7 +367,7 @@ test('POST /v1/disputes/review rejects a bad key, a bad payment header and a wro
 
   const wrongNetwork = await call('/v1/disputes/review', {
     method: 'POST',
-    headers: { 'x-payment': samplePayment({ network: 'eip155:1' }) },
+    headers: { 'x-payment': samplePayment({ accepted: { network: 'eip155:1' } }) },
     body: { bundle: bundleInside, now: T0 },
   });
   assert.equal(wrongNetwork.status, 402);
@@ -333,11 +392,12 @@ test('a team API key reviews a split case and the facilitator is never called', 
   assert.equal(stub.requests.length, 0);
 });
 
-test('x402 happy path: verify, review, settle, response header', async () => {
+test('x402 happy path: verify, review, settle, response header, durable receipt', async () => {
   resetStub();
+  const payHeader = samplePayment();
   const response = await call('/v1/disputes/review', {
     method: 'POST',
-    headers: { 'x-payment': samplePayment() },
+    headers: { 'x-payment': payHeader },
     body: { bundle: bundleInside, now: T0 },
   });
   assert.equal(response.status, 200, JSON.stringify(response.json));
@@ -353,11 +413,25 @@ test('x402 happy path: verify, review, settle, response header', async () => {
   assert.equal(stub.requests.length, 2);
   assert.equal(stub.requests[0].url, '/verify');
   assert.equal(stub.requests[0].body.x402Version, 2);
-  assert.equal(stub.requests[0].body.paymentPayload.scheme, 'exact');
+  assert.equal(stub.requests[0].body.paymentPayload.accepted.scheme, 'exact');
+  assert.equal(stub.requests[0].body.paymentPayload.accepted.network, 'eip155:8453');
   assert.equal(stub.requests[0].body.paymentRequirements.amount, '2000000');
   assert.equal(stub.requests[0].body.paymentRequirements.payTo, PAY_TO);
+  assert.match(stub.requests[0].headers.authorization, /^Bearer /);
+  assert.match(stub.requests[1].headers.authorization, /^Bearer /);
   assert.equal(stub.requests[1].url, '/settle');
   assert.equal(stub.requests[1].body.paymentRequirements.amount, '2000000');
+
+  const paymentHash = paymentPayloadHash(decodeX402Header(payHeader));
+  const ledger = new PaymentLedger(paymentLedgerFile);
+  assert.equal(ledger.hasPayment(paymentHash), true);
+  const record = ledger.list().find((entry) => entry.payment_hash === paymentHash);
+  assert.ok(record);
+  assert.match(record.dispute_id, /^sha256:/);
+  assert.equal(record.amount, '2000000');
+  assert.equal(record.asset, ASSET);
+  assert.equal(record.transaction, '0xabc123');
+  assert.equal(ledger.hasDispute(record.dispute_id), true);
 });
 
 test('x402 with the PAYMENT-SIGNATURE header alias also works', async () => {
@@ -378,7 +452,7 @@ test('x402 facilitator rejection returns 402 and never settles', async () => {
   const response = await call('/v1/disputes/review', {
     method: 'POST',
     headers: { 'x-payment': samplePayment() },
-    body: { bundle: bundleInside, now: T0 },
+    body: { bundle: freshBundle('ord_reject'), now: T0 },
   });
   assert.equal(response.status, 402);
   assert.equal(response.json.error, 'payment_verification_failed');
@@ -390,15 +464,184 @@ test('x402 facilitator rejection returns 402 and never settles', async () => {
 test('x402 settlement failure returns 502 and no determination', async () => {
   resetStub();
   stub.settleSuccess = false;
+  const payHeader = samplePayment();
   const response = await call('/v1/disputes/review', {
     method: 'POST',
-    headers: { 'x-payment': samplePayment() },
-    body: { bundle: bundleInside, now: T0 },
+    headers: { 'x-payment': payHeader },
+    body: { bundle: freshBundle('ord_settlefail'), now: T0 },
   });
   assert.equal(response.status, 502);
   assert.equal(response.json.error, 'settlement_failed');
   assert.equal(response.json.outcome, undefined);
   assert.deepEqual(stub.requests.map((request) => request.url), ['/verify', '/settle']);
+  assert.equal(new PaymentLedger(paymentLedgerFile).hasPayment(paymentPayloadHash(decodeX402Header(payHeader))), false);
+});
+
+test('x402 helper: strict accepted terms, CDP Ed25519 and ES256 JWT signatures', () => {
+  const challenge = buildX402Challenge({
+    resourceUrl: 'https://mandatescope.example/v1/disputes/review',
+    payTo: PAY_TO,
+    priceUsd: '2.00',
+  }).accepts[0];
+  const payload = decodeX402Header(samplePayment());
+  assert.equal(paymentMatchesRequirements(payload, challenge).ok, true);
+  assert.match(paymentMatchesRequirements(payload, { ...challenge, payTo: '0x0000000000000000000000000000000000000001' }).error, /payTo mismatch/);
+  assert.match(paymentMatchesRequirements(payload, { ...challenge, amount: '3000000' }).error, /amount mismatch/);
+  assert.match(paymentMatchesRequirements(payload, { ...challenge, asset: '0x0000000000000000000000000000000000000002' }).error, /asset mismatch/);
+  const missingAccepted = decodeX402Header(samplePayment());
+  delete missingAccepted.accepted;
+  assert.match(paymentMatchesRequirements(missingAccepted, challenge).error, /accepted payment requirements missing/);
+
+  const nowSeconds = Math.floor(Date.parse(T0) / 1000);
+  const jwt = buildCdpJwt({
+    apiKeyId: 'test-cdp-key',
+    apiKeySecret: cdpSecret,
+    url: 'https://api.cdp.coinbase.com/platform/v2/x402/verify',
+    nowSeconds,
+    nonce: 'test-nonce-1',
+  });
+  const [headerB64, payloadB64, signatureB64] = jwt.split('.');
+  const header = JSON.parse(Buffer.from(headerB64, 'base64url').toString('utf8'));
+  const claims = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+  assert.deepEqual(header, { alg: 'EdDSA', kid: 'test-cdp-key', typ: 'JWT', nonce: 'test-nonce-1' });
+  assert.equal(claims.sub, 'test-cdp-key');
+  assert.equal(claims.iss, 'cdp');
+  assert.deepEqual(claims.aud, ['cdp_service']);
+  assert.deepEqual(claims.uris, ['POST api.cdp.coinbase.com/platform/v2/x402/verify']);
+  assert.equal(claims.nbf, nowSeconds);
+  assert.equal(claims.iat, nowSeconds);
+  assert.equal(claims.exp, nowSeconds + 120);
+  const publicKey = importPublicJwk(cdpPublicJwk);
+  assert.equal(crypto.verify(null, Buffer.from(`${headerB64}.${payloadB64}`), publicKey, Buffer.from(signatureB64, 'base64url')), true);
+
+  const { publicKey: ecPublicKey, privateKey: ecPrivateKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const ecSecret = ecPrivateKey.export({ type: 'pkcs8', format: 'pem' });
+  const ecJwt = buildCdpJwt({
+    apiKeyId: 'test-ec-key',
+    apiKeySecret: ecSecret,
+    url: 'https://api.cdp.coinbase.com/platform/v2/x402/settle',
+    nowSeconds,
+    nonce: 'test-nonce-2',
+  });
+  const [ecHeaderB64, ecPayloadB64, ecSignatureB64] = ecJwt.split('.');
+  assert.equal(JSON.parse(Buffer.from(ecHeaderB64, 'base64url').toString('utf8')).alg, 'ES256');
+  assert.equal(crypto.verify(
+    'sha256',
+    Buffer.from(`${ecHeaderB64}.${ecPayloadB64}`),
+    { key: ecPublicKey, dsaEncoding: 'ieee-p1363' },
+    Buffer.from(ecSignatureB64, 'base64url'),
+  ), true);
+});
+
+test('x402 replay: a used payment payload is refused even when the facilitator still accepts it', async () => {
+  resetStub();
+  const bundle = freshBundle('ord_replay');
+  const payHeader = samplePayment();
+  const first = await call('/v1/disputes/review', {
+    method: 'POST',
+    headers: { 'x-payment': payHeader },
+    body: { bundle, now: T0 },
+  });
+  assert.equal(first.status, 200, JSON.stringify(first.json));
+  assert.equal(stub.requests.length, 2);
+  const callsAfterFirst = stub.requests.length;
+
+  resetStub();
+  const replaySame = await call('/v1/disputes/review', {
+    method: 'POST',
+    headers: { 'x-payment': payHeader },
+    body: { bundle, now: T0 },
+  });
+  assert.equal(replaySame.status, 409);
+  assert.equal(replaySame.json.error, 'payment_replayed');
+  assert.equal(replaySame.headers.get('payment-response'), null);
+
+  const replayNewDispute = await call('/v1/disputes/review', {
+    method: 'POST',
+    headers: { 'x-payment': payHeader },
+    body: { bundle: freshBundle('ord_replay_other'), now: T0 },
+  });
+  assert.equal(replayNewDispute.status, 409);
+  assert.equal(replayNewDispute.json.error, 'payment_replayed');
+  assert.equal(stub.requests.length, 0, 'replay must be refused before verify or settle');
+  assert.equal(callsAfterFirst, 2);
+});
+
+test('x402 replay: one accepted payment per dispute id refuses a second new payment', async () => {
+  resetStub();
+  const bundle = freshBundle('ord_twice');
+  const first = await call('/v1/disputes/review', {
+    method: 'POST',
+    headers: { 'x-payment': samplePayment() },
+    body: { bundle, now: T0 },
+  });
+  assert.equal(first.status, 200, JSON.stringify(first.json));
+  assert.equal(stub.requests.length, 2);
+  const ledger = new PaymentLedger(paymentLedgerFile);
+  const countBefore = ledger.count();
+
+  const second = await call('/v1/disputes/review', {
+    method: 'POST',
+    headers: { 'x-payment': samplePayment() },
+    body: { bundle, now: T0 },
+  });
+  assert.equal(second.status, 409);
+  assert.equal(second.json.error, 'dispute_already_paid');
+  assert.equal(stub.requests.length, 2, 'the second payment must not reach verify or settle');
+  assert.equal(new PaymentLedger(paymentLedgerFile).count(), countBefore);
+});
+
+test('x402 replay: the ledger survives a restart and still refuses the old payload', async () => {
+  resetStub();
+  const bundle = freshBundle('ord_restart');
+  const payHeader = samplePayment();
+  const first = await call('/v1/disputes/review', {
+    method: 'POST',
+    headers: { 'x-payment': payHeader },
+    body: { bundle, now: T0 },
+  });
+  assert.equal(first.status, 200, JSON.stringify(first.json));
+
+  const restarted = createServer(appConfig());
+  await new Promise((resolve) => restarted.listen(0, '127.0.0.1', resolve));
+  const restartedBase = `http://127.0.0.1:${restarted.address().port}`;
+  try {
+    const response = await fetch(restartedBase + '/v1/disputes/review', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-payment': payHeader },
+      body: JSON.stringify({ bundle, now: T0 }),
+    });
+    assert.equal(response.status, 409);
+    const body = await response.json();
+    assert.equal(body.error, 'payment_replayed');
+    assert.equal(stub.requests.length, 2);
+  } finally {
+    await new Promise((resolve) => restarted.close(resolve));
+  }
+});
+
+test('x402 replay: two in-flight requests with the same payload allow only one', async () => {
+  resetStub();
+  stub.verifyDelayMs = 150;
+  const bundle = freshBundle('ord_race');
+  const payHeader = samplePayment();
+  const responses = await Promise.all([
+    call('/v1/disputes/review', {
+      method: 'POST',
+      headers: { 'x-payment': payHeader },
+      body: { bundle, now: T0 },
+    }),
+    call('/v1/disputes/review', {
+      method: 'POST',
+      headers: { 'x-payment': payHeader },
+      body: { bundle, now: T0 },
+    }),
+  ]);
+  const statuses = responses.map((response) => response.status).sort((a, b) => a - b);
+  assert.deepEqual(statuses, [200, 409]);
+  const blocked = responses.find((response) => response.status === 409);
+  assert.equal(blocked.json.error, 'payment_in_progress');
+  assert.equal(stub.requests.length, 2);
 });
 
 test('a paid review can publish an anonymized precedent; the register reads it back', async () => {
@@ -481,6 +724,7 @@ test('a bare server without x402 or register degrades cleanly; evaluator keys lo
   fs.writeFileSync(keyFile, JSON.stringify({ privateJwk: material.privateJwk }));
 
   assert.throws(() => createServer({ x402: { payTo: '', priceUsd: '2.00' } }), /payTo/);
+  assert.throws(() => createServer({ x402: { payTo: PAY_TO, priceUsd: '2.00' } }), /ledger/);
   assert.throws(() => createServer({ evaluatorKeyFile: path.join(tmpDir, 'missing.json') }), /ENOENT|no such file/);
 
   const siteDir = path.join(tmpDir, 'site');
