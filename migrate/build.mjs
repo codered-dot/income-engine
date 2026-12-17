@@ -21,7 +21,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ORIGIN = (process.env.SITE_ORIGIN || "https://codered-dot.github.io/income-engine").replace(/\/+$/, "");
 const FILE = join(ROOT, "public/tools/index.html");
 const SENTENCE =
-  `The free checks read one public file or a page in about two seconds; <a href="${ORIGIN}/go/audit/">the $149 audit</a> runs all eleven checks on one site of up to ten pages, writes the <code>llms.txt</code> and the exact <code>robots.txt</code> lines for that site, and emails a scored PDF report with the raw values and the fixes in order within 24 hours of the site being reachable.`;
+  `The free checks read one public file or page in about two seconds; <a href="${ORIGIN}/go/audit/">the $149 audit</a> runs all eleven checks on one site of up to ten pages, writes the <code>llms.txt</code> and the exact <code>robots.txt</code> lines for that site, and emails a scored PDF report with the raw values and the fixes in order within 24 hours of the site being reachable.`;
 
 let html = await readFile(FILE, "utf8");
 if (!html.includes(SENTENCE)) {

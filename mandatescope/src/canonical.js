@@ -27,7 +27,12 @@ export function canonicalize(value) {
   }
   if (type === 'string') return JSON.stringify(value);
   if (Array.isArray(value)) {
-    return '[' + value.map((item) => canonicalize(item)).join(',') + ']';
+    const parts = [];
+    for (let index = 0; index < value.length; index += 1) {
+      if (!(index in value)) throw new CanonicalError('Sparse arrays are not allowed.');
+      parts.push(canonicalize(value[index]));
+    }
+    return '[' + parts.join(',') + ']';
   }
   if (isPlainObject(value)) {
     const keys = Object.keys(value).filter((key) => value[key] !== undefined).sort();

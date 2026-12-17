@@ -13,7 +13,11 @@ export function b64urlDecode(value) {
   if (typeof value !== 'string' || !B64URL_RE.test(value)) {
     throw new Error('Invalid base64url string.');
   }
-  return Buffer.from(value, 'base64url');
+  const bytes = Buffer.from(value, 'base64url');
+  if (bytes.toString('base64url') !== value) {
+    throw new Error('Non-canonical base64url string.');
+  }
+  return bytes;
 }
 
 export function sha256Hex(value) {

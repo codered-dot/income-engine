@@ -94,6 +94,10 @@ export function validatePurchase(purchase) {
         }
         sum += line;
       });
+      if (linesOk && errors.length === 0 && !Number.isSafeInteger(sum)) {
+        err('PURCHASE_MALFORMED', 'Item totals are outside the safe integer range.');
+        linesOk = false;
+      }
       if (linesOk && errors.length === 0 && Number.isSafeInteger(purchase.amount) && sum !== purchase.amount) {
         err('PURCHASE_TOTAL_MISMATCH', `Items add up to ${sum}, but amount is ${purchase.amount}.`);
       }

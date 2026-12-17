@@ -78,9 +78,16 @@ export function parseEnvelope(token) {
   };
 }
 
+const TYP_KEY = {
+  'ms.mandate+jws': (payload) => payload.issuer?.key,
+  'ms.approval+jws': (payload) => payload.approver?.key,
+  'ms.receipt+jws': (payload) => payload.agent?.key,
+};
+
 // verifyEnvelope checks structure, algorithm, typ, key id and signature.
-// The public key comes from the caller, or from the embedded key of a
-// mandate (issuer.key), approval (approver.key) or receipt (agent.key).
+// The public key comes from the caller, or from the embedded key that belongs
+// to the token type: issuer.key for a mandate, approver.key for an approval,
+// agent.key for a receipt. Another member of the payload cannot nominate a key.
 export function verifyEnvelope(token, { publicJwk, expectedTyp } = {}) {
   let env;
   try {
@@ -95,11 +102,12 @@ export function verifyEnvelope(token, { publicJwk, expectedTyp } = {}) {
   if (expectedTyp && header.typ !== expectedTyp) {
     return { valid: false, error: 'unexpected_typ', detail: `Expected ${expectedTyp}, got ${String(header.typ)}.` };
   }
-  const keyJwk = publicJwk
-    ?? env.payload.issuer?.key
-    ?? env.payload.approver?.key
-    ?? env.payload.agent?.key
-    ?? null;
+  const typForKey = expectedTyp ?? (typeof header.typ === 'string' ? header.typ : '');
+  const pick = Object.hasOwn(TYP_KEY, typForKey) ? TYP_KEY[typForKey] : null;
+  const embedded = pick
+    ? pick(env.payload)
+    : (env.payload.issuer?.key ?? env.payload.approver?.key ?? env.payload.agent?.key ?? null);
+  const keyJwk = publicJwk ?? embedded ?? null;
   if (!keyJwk || typeof keyJwk !== 'object') {
     return { valid: false, error: 'no_key', detail: 'No public key is available for this token.' };
   }
