@@ -1,0 +1,389 @@
+{
+  "v": "ms.conformance/1",
+  "policy_version": "MS-POLICY-1",
+  "description": "Deterministic MandateScope conformance vectors: signed mandates, purchases and expected verdicts.",
+  "note": "Test keys derive from fixed 32-byte seeds (0x07, 0x0b). Never use these keys for real mandates.",
+  "created_at": "2026-12-17T12:00:00.000Z",
+  "keys": {
+    "principal": {
+      "kid": "ms_key_Mkvi3qi8REYbAjPlH6SJAu1rHMZx53Oa8lUeC_5o9U4",
+      "publicJwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "6kpsY-KcUgq-9VB7Ey7F-ZVHdq6-vnuSQh7qaRRG0iw"
+      }
+    },
+    "agent": {
+      "kid": "ms_key_pVTkpyEKuLUP35SAoavl1jjXPpgfETBUoHlnYEegSk8",
+      "publicJwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "x": "Zr5-Myx6RTMyvZ0Kf32wVfXF7xoGraZtmLOftoEMRzo"
+      }
+    }
+  },
+  "mandates": {
+    "base": "eyJhbGciOiJFZERTQSIsInR5cCI6Im1zLm1hbmRhdGUrandzIiwia2lkIjoibXNfa2V5X01rdmkzcWk4UkVZYkFqUGxINlNKQXUxckhNWng1M09hOGxVZUNfNW85VTQifQ.eyJhZ2VudCI6eyJpZCI6ImFnZW50OnZlY3Rvci1zaG9wcGVyIiwia2V5Ijp7ImNydiI6IkVkMjU1MTkiLCJrdHkiOiJPS1AiLCJ4IjoiWnI1LU15eDZSVE15dlowS2YzMndWZlhGN3hvR3JhWnRtTE9mdG9FTVJ6byJ9LCJvcGVyYXRvciI6InZlY3RvcnMuZXhhbXBsZSJ9LCJjYXRlZ29yaWVzIjp7ImFsbG93IjpbImZvb3R3ZWFyIl0sImRlbnkiOlsiZ2lmdC1jYXJkcyJdfSwiY3JlYXRlZF9hdCI6IjIwMjYtMTItMTdUMTI6MDA6MDAuMDAwWiIsImN1cnJlbmN5IjoiRVVSIiwiaWQiOiJtc19tYW5kX0NPTkZfQkFTRSIsImlzc3VlciI6eyJpZCI6InByaW5jaXBhbDp2ZWN0b3ItYnV5ZXIiLCJrZXkiOnsiY3J2IjoiRWQyNTUxOSIsImt0eSI6Ik9LUCIsIngiOiI2a3BzWS1LY1VncS05VkI3RXk3Ri1aVkhkcTYtdm51U1FoN3FhUlJHMGl3In19LCJpdGVtcyI6eyJhbGxvdyI6W3sibWF4X3F0eSI6NSwibWF4X3VuaXRfYW1vdW50Ijo1MDAwMCwibmFtZSI6IlJ1bm5pbmcgc2hvZXMgc2l6ZSAxMCIsInNrdSI6IlJVTi0xMCJ9XX0sIm1heF9hbW91bnRfcGVyX3R4biI6MTAwMDAsIm1heF9hbW91bnRfdG90YWwiOjIwMDAwLCJtYXhfdHJhbnNhY3Rpb25zIjozLCJtZXJjaGFudCI6eyJhbGxvdyI6WyJzaG9wLmV4YW1wbGUiLCIqLmRlbW8tc2hvcC5leGFtcGxlIl0sImRlbnkiOlsicmVmdW5kcy5kZW1vLXNob3AuZXhhbXBsZSJdfSwidHlwIjoibWFuZGF0ZSIsInYiOiJtcy8xIiwidmFsaWRfZnJvbSI6IjIwMjYtMTItMTdUMDA6MDA6MDAuMDAwWiIsInZhbGlkX3VudGlsIjoiMjAyNi0xMi0xOFQwMDowMDowMC4wMDBaIn0.F4uoM6qtV9NLp-7RB-Pp9VZnra9CiH0qoZpKydeSnR_w9n_H9ZLRAkl0hslSApUHeT2OqTGfJJQma_rtm9IaCA",
+    "approval": "eyJhbGciOiJFZERTQSIsInR5cCI6Im1zLm1hbmRhdGUrandzIiwia2lkIjoibXNfa2V5X01rdmkzcWk4UkVZYkFqUGxINlNKQXUxckhNWng1M09hOGxVZUNfNW85VTQifQ.eyJhZ2VudCI6eyJpZCI6ImFnZW50OnZlY3Rvci1zaG9wcGVyIiwia2V5Ijp7ImNydiI6IkVkMjU1MTkiLCJrdHkiOiJPS1AiLCJ4IjoiWnI1LU15eDZSVE15dlowS2YzMndWZlhGN3hvR3JhWnRtTE9mdG9FTVJ6byJ9LCJvcGVyYXRvciI6InZlY3RvcnMuZXhhbXBsZSJ9LCJhcHByb3ZhbF9vdmVyX2Ftb3VudCI6ODAwMCwiY2F0ZWdvcmllcyI6eyJhbGxvdyI6WyJmb290d2VhciJdLCJkZW55IjpbImdpZnQtY2FyZHMiXX0sImNyZWF0ZWRfYXQiOiIyMDI2LTEyLTE3VDEyOjAwOjAwLjAwMFoiLCJjdXJyZW5jeSI6IkVVUiIsImlkIjoibXNfbWFuZF9DT05GX0FQUFJPVkFMIiwiaXNzdWVyIjp7ImlkIjoicHJpbmNpcGFsOnZlY3Rvci1idXllciIsImtleSI6eyJjcnYiOiJFZDI1NTE5Iiwia3R5IjoiT0tQIiwieCI6IjZrcHNZLUtjVWdxLTlWQjdFeTdGLVpWSGRxNi12bnVTUWg3cWFSUkcwaXcifX0sIml0ZW1zIjp7ImFsbG93IjpbeyJtYXhfcXR5Ijo1LCJtYXhfdW5pdF9hbW91bnQiOjUwMDAwLCJuYW1lIjoiUnVubmluZyBzaG9lcyBzaXplIDEwIiwic2t1IjoiUlVOLTEwIn1dfSwibWF4X2Ftb3VudF9wZXJfdHhuIjoxMDAwMCwibWF4X2Ftb3VudF90b3RhbCI6MjAwMDAsIm1heF90cmFuc2FjdGlvbnMiOjMsIm1lcmNoYW50Ijp7ImFsbG93IjpbInNob3AuZXhhbXBsZSIsIiouZGVtby1zaG9wLmV4YW1wbGUiXSwiZGVueSI6WyJyZWZ1bmRzLmRlbW8tc2hvcC5leGFtcGxlIl19LCJ0eXAiOiJtYW5kYXRlIiwidiI6Im1zLzEiLCJ2YWxpZF9mcm9tIjoiMjAyNi0xMi0xN1QwMDowMDowMC4wMDBaIiwidmFsaWRfdW50aWwiOiIyMDI2LTEyLTE4VDAwOjAwOjAwLjAwMFoifQ.RKJfxFrF_OAa1m4f0iHa6OE9ytU5rlLM3toFMt1btbx4N94I6UAS7fA6n3pwqPLT_4oHIwuCYGmlUguz_R9LAg"
+  },
+  "vectors": [
+    {
+      "id": "within_mandate",
+      "description": "Every bound passes: per-transaction cap, total cap, merchant, category, item and no approval threshold.",
+      "mandate": "base",
+      "purchase": {
+        "purchase_id": "conf_ord_within",
+        "merchant": {
+          "host": "shop.example",
+          "name": "Example Shop"
+        },
+        "currency": "EUR",
+        "amount": 7400,
+        "items": [
+          {
+            "sku": "RUN-10",
+            "name": "Running shoes size 10",
+            "qty": 1,
+            "unit_amount": 7400,
+            "category": "footwear"
+          }
+        ],
+        "created_at": "2026-12-17T12:00:00.000Z",
+        "agent": {
+          "id": "agent:vector-shopper",
+          "operator": "vectors.example"
+        }
+      },
+      "expected": {
+        "decision": "WITHIN_MANDATE",
+        "outcome": "PRINCIPAL_BEARS",
+        "authorized_amount": 7400,
+        "excess_amount": 0,
+        "principal_amount": 7400,
+        "merchant_amount": 0,
+        "reasons_includes": []
+      }
+    },
+    {
+      "id": "above_per_transaction_cap",
+      "description": "Amount above max_amount_per_txn is split at the cap.",
+      "mandate": "base",
+      "purchase": {
+        "purchase_id": "conf_ord_per_txn",
+        "merchant": {
+          "host": "shop.example",
+          "name": "Example Shop"
+        },
+        "currency": "EUR",
+        "amount": 12000,
+        "items": [
+          {
+            "sku": "RUN-10",
+            "name": "Running shoes size 10",
+            "qty": 1,
+            "unit_amount": 12000,
+            "category": "footwear"
+          }
+        ],
+        "created_at": "2026-12-17T12:00:00.000Z",
+        "agent": {
+          "id": "agent:vector-shopper",
+          "operator": "vectors.example"
+        }
+      },
+      "expected": {
+        "decision": "PARTIAL_EXCESS",
+        "outcome": "SPLIT",
+        "authorized_amount": 10000,
+        "excess_amount": 2000,
+        "principal_amount": 10000,
+        "merchant_amount": 2000,
+        "reasons_includes": [
+          "AMOUNT_EXCEEDS_PER_TXN"
+        ]
+      }
+    },
+    {
+      "id": "above_remaining_total_cap",
+      "description": "Amount above the remaining total cap is split at the remaining total.",
+      "mandate": "base",
+      "purchase": {
+        "purchase_id": "conf_ord_remaining",
+        "merchant": {
+          "host": "shop.example",
+          "name": "Example Shop"
+        },
+        "currency": "EUR",
+        "amount": 8000,
+        "items": [
+          {
+            "sku": "RUN-10",
+            "name": "Running shoes size 10",
+            "qty": 1,
+            "unit_amount": 8000,
+            "category": "footwear"
+          }
+        ],
+        "created_at": "2026-12-17T12:00:00.000Z",
+        "agent": {
+          "id": "agent:vector-shopper",
+          "operator": "vectors.example"
+        }
+      },
+      "prior_authorized": [
+        {
+          "purchase_id": "conf_prior_1",
+          "amount": 15000,
+          "currency": "EUR",
+          "at": "2026-12-17T12:00:00.000Z"
+        }
+      ],
+      "expected": {
+        "decision": "PARTIAL_EXCESS",
+        "outcome": "SPLIT",
+        "authorized_amount": 5000,
+        "excess_amount": 3000,
+        "principal_amount": 5000,
+        "merchant_amount": 3000,
+        "reasons_includes": [
+          "AMOUNT_EXCEEDS_TOTAL"
+        ]
+      }
+    },
+    {
+      "id": "merchant_denied",
+      "description": "A merchant host that matches the wildcard allow list but also the deny list is denied.",
+      "mandate": "base",
+      "purchase": {
+        "purchase_id": "conf_ord_denied",
+        "merchant": {
+          "host": "refunds.demo-shop.example",
+          "name": "Refund Desk"
+        },
+        "currency": "EUR",
+        "amount": 2000,
+        "items": [
+          {
+            "sku": "RUN-10",
+            "name": "Running shoes size 10",
+            "qty": 1,
+            "unit_amount": 2000,
+            "category": "footwear"
+          }
+        ],
+        "created_at": "2026-12-17T12:00:00.000Z",
+        "agent": {
+          "id": "agent:vector-shopper",
+          "operator": "vectors.example"
+        }
+      },
+      "expected": {
+        "decision": "OUTSIDE_MANDATE",
+        "outcome": "MERCHANT_BEARS",
+        "authorized_amount": 0,
+        "excess_amount": 2000,
+        "principal_amount": 0,
+        "merchant_amount": 2000,
+        "reasons_includes": [
+          "MERCHANT_DENIED"
+        ]
+      }
+    },
+    {
+      "id": "approval_required_missing",
+      "description": "Amount above approval_over_amount with no signed approval is not authorized.",
+      "mandate": "approval",
+      "purchase": {
+        "purchase_id": "conf_ord_approval",
+        "merchant": {
+          "host": "shop.example",
+          "name": "Example Shop"
+        },
+        "currency": "EUR",
+        "amount": 9400,
+        "items": [
+          {
+            "sku": "RUN-10",
+            "name": "Running shoes size 10",
+            "qty": 1,
+            "unit_amount": 9400,
+            "category": "footwear"
+          }
+        ],
+        "created_at": "2026-12-17T12:00:00.000Z",
+        "agent": {
+          "id": "agent:vector-shopper",
+          "operator": "vectors.example"
+        }
+      },
+      "expected": {
+        "decision": "HUMAN_APPROVAL_REQUIRED",
+        "outcome": "MERCHANT_BEARS",
+        "authorized_amount": 0,
+        "excess_amount": 9400,
+        "principal_amount": 0,
+        "merchant_amount": 9400,
+        "reasons_includes": [
+          "HUMAN_APPROVAL_REQUIRED"
+        ]
+      }
+    },
+    {
+      "id": "approval_valid",
+      "description": "A principal-signed approval bound to this mandate and purchase unlocks the threshold.",
+      "mandate": "approval",
+      "purchase": {
+        "purchase_id": "conf_ord_approval",
+        "merchant": {
+          "host": "shop.example",
+          "name": "Example Shop"
+        },
+        "currency": "EUR",
+        "amount": 9400,
+        "items": [
+          {
+            "sku": "RUN-10",
+            "name": "Running shoes size 10",
+            "qty": 1,
+            "unit_amount": 9400,
+            "category": "footwear"
+          }
+        ],
+        "created_at": "2026-12-17T12:00:00.000Z",
+        "agent": {
+          "id": "agent:vector-shopper",
+          "operator": "vectors.example"
+        }
+      },
+      "approval_jws": "eyJhbGciOiJFZERTQSIsInR5cCI6Im1zLmFwcHJvdmFsK2p3cyIsImtpZCI6Im1zX2tleV9Na3ZpM3FpOFJFWWJBalBsSDZTSkF1MXJITVp4NTNPYThsVWVDXzVvOVU0In0.eyJhcHByb3ZlciI6eyJpZCI6InByaW5jaXBhbDp2ZWN0b3ItYnV5ZXIiLCJrZXkiOnsiY3J2IjoiRWQyNTUxOSIsImt0eSI6Ik9LUCIsIngiOiI2a3BzWS1LY1VncS05VkI3RXk3Ri1aVkhkcTYtdm51U1FoN3FhUlJHMGl3In19LCJkZWNpZGVkX2F0IjoiMjAyNi0xMi0xN1QxMjowMDowMC4wMDBaIiwiZGVjaXNpb24iOiJhcHByb3ZlIiwiaWQiOiJtc19hcHByX0NPTkZfVkFMSUQiLCJtYW5kYXRlX2hhc2giOiJzaGEyNTY6TVF4dk5WM196NEZvUjNfd01SMmVGcEJqaWtSMURFU3Z0ZnJFSkVMZk5BayIsIm1hbmRhdGVfaWQiOiJtc19tYW5kX0NPTkZfQVBQUk9WQUwiLCJwdXJjaGFzZV9oYXNoIjoic2hhMjU2OmRzRWlRMVJHQ2RhR0tNOE9zUmJ6cWsyeGtrRXYzMWRiNExabnBqbjdaNVEiLCJ0eXAiOiJhcHByb3ZhbCIsInYiOiJtcy8xIn0.NXoipdcK4QhxjvwLkviyFriXDnCD-SCJQttjVQwnVuaaBwBFdQmpLVBC9ZxzrGXh_RckEPSAXbiBLA7OyOIMDA",
+      "expected": {
+        "decision": "WITHIN_MANDATE",
+        "outcome": "PRINCIPAL_BEARS",
+        "authorized_amount": 9400,
+        "excess_amount": 0,
+        "principal_amount": 9400,
+        "merchant_amount": 0,
+        "reasons_includes": []
+      }
+    },
+    {
+      "id": "approval_bound_to_other_purchase",
+      "description": "A valid approval for a different purchase does not cover this purchase.",
+      "mandate": "approval",
+      "purchase": {
+        "purchase_id": "conf_ord_approval",
+        "merchant": {
+          "host": "shop.example",
+          "name": "Example Shop"
+        },
+        "currency": "EUR",
+        "amount": 9400,
+        "items": [
+          {
+            "sku": "RUN-10",
+            "name": "Running shoes size 10",
+            "qty": 1,
+            "unit_amount": 9400,
+            "category": "footwear"
+          }
+        ],
+        "created_at": "2026-12-17T12:00:00.000Z",
+        "agent": {
+          "id": "agent:vector-shopper",
+          "operator": "vectors.example"
+        }
+      },
+      "approval_jws": "eyJhbGciOiJFZERTQSIsInR5cCI6Im1zLmFwcHJvdmFsK2p3cyIsImtpZCI6Im1zX2tleV9Na3ZpM3FpOFJFWWJBalBsSDZTSkF1MXJITVp4NTNPYThsVWVDXzVvOVU0In0.eyJhcHByb3ZlciI6eyJpZCI6InByaW5jaXBhbDp2ZWN0b3ItYnV5ZXIiLCJrZXkiOnsiY3J2IjoiRWQyNTUxOSIsImt0eSI6Ik9LUCIsIngiOiI2a3BzWS1LY1VncS05VkI3RXk3Ri1aVkhkcTYtdm51U1FoN3FhUlJHMGl3In19LCJkZWNpZGVkX2F0IjoiMjAyNi0xMi0xN1QxMjowMDowMC4wMDBaIiwiZGVjaXNpb24iOiJhcHByb3ZlIiwiaWQiOiJtc19hcHByX0NPTkZfT1RIRVIiLCJtYW5kYXRlX2hhc2giOiJzaGEyNTY6TVF4dk5WM196NEZvUjNfd01SMmVGcEJqaWtSMURFU3Z0ZnJFSkVMZk5BayIsIm1hbmRhdGVfaWQiOiJtc19tYW5kX0NPTkZfQVBQUk9WQUwiLCJwdXJjaGFzZV9oYXNoIjoic2hhMjU2OmpQX3BzS3QzWUpUNDhyQ0I4SjRhMXJPZlFVa0doZW1DbzM4TC1LSm0wd3MiLCJ0eXAiOiJhcHByb3ZhbCIsInYiOiJtcy8xIn0.QnepYF_y2lKx1haJ8l7DaXAemzRO3R-GvdEM6emPEeQs7ltL367TQMZQXIDTJW-ueiBPb0X2vjBlrLn-LSPXBw",
+      "expected": {
+        "decision": "HUMAN_APPROVAL_REQUIRED",
+        "outcome": "MERCHANT_BEARS",
+        "authorized_amount": 0,
+        "excess_amount": 9400,
+        "principal_amount": 0,
+        "merchant_amount": 9400,
+        "reasons_includes": [
+          "APPROVAL_MISMATCH"
+        ]
+      }
+    },
+    {
+      "id": "mandate_expired",
+      "description": "A mandate evaluated after valid_until plus the 60 second skew is expired.",
+      "mandate": "base",
+      "purchase": {
+        "purchase_id": "conf_ord_expired",
+        "merchant": {
+          "host": "shop.example",
+          "name": "Example Shop"
+        },
+        "currency": "EUR",
+        "amount": 7400,
+        "items": [
+          {
+            "sku": "RUN-10",
+            "name": "Running shoes size 10",
+            "qty": 1,
+            "unit_amount": 7400,
+            "category": "footwear"
+          }
+        ],
+        "created_at": "2026-12-18T00:09:00.000Z",
+        "agent": {
+          "id": "agent:vector-shopper",
+          "operator": "vectors.example"
+        }
+      },
+      "now": "2026-12-18T00:10:00.000Z",
+      "expected": {
+        "decision": "OUTSIDE_MANDATE",
+        "outcome": "MERCHANT_BEARS",
+        "authorized_amount": 0,
+        "excess_amount": 7400,
+        "principal_amount": 0,
+        "merchant_amount": 7400,
+        "reasons_includes": [
+          "MANDATE_EXPIRED"
+        ]
+      }
+    },
+    {
+      "id": "inconsistent_purchase_total",
+      "description": "Item lines that do not add up to amount go to human review, never to a guess.",
+      "mandate": "base",
+      "purchase": {
+        "purchase_id": "conf_ord_inconsistent",
+        "merchant": {
+          "host": "shop.example",
+          "name": "Example Shop"
+        },
+        "currency": "EUR",
+        "amount": 7400,
+        "items": [
+          {
+            "sku": "RUN-10",
+            "name": "Running shoes size 10",
+            "qty": 1,
+            "unit_amount": 7000,
+            "category": "footwear"
+          }
+        ],
+        "created_at": "2026-12-17T12:00:00.000Z",
+        "agent": {
+          "id": "agent:vector-shopper",
+          "operator": "vectors.example"
+        }
+      },
+      "expected": {
+        "decision": "INSUFFICIENT_EVIDENCE",
+        "outcome": "HUMAN_REVIEW",
+        "authorized_amount": null,
+        "excess_amount": null,
+        "principal_amount": null,
+        "merchant_amount": null,
+        "reasons_includes": [
+          "PURCHASE_TOTAL_MISMATCH"
+        ]
+      }
+    }
+  ]
+}
