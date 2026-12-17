@@ -1,0 +1,333 @@
+{
+  "platform": "rumble",
+  "at": "2026-12-17T09:00:59.658Z",
+  "episode": "clip-2026-12-16-grand-theft-auto-vi",
+  "studioHome": "https://studio.rumble.com/home",
+  "video": {
+    "file": "clip-2026-12-16-grand-theft-auto-vi-short.mp4",
+    "kind": "short",
+    "bytes": 37041602,
+    "seconds": 39.6
+  },
+  "expected": {
+    "title": "Grand Theft Auto VI Clips: 30 Quick Twitch Highlights Today",
+    "descriptionChars": 742,
+    "tags": [
+      "grandtheftautovi",
+      "gta6",
+      "gta6clips",
+      "twitch",
+      "highlights",
+      "gameplay",
+      "gaming",
+      "gamingclips",
+      "codered"
+    ],
+    "category": "Gaming",
+    "visibility": "Public",
+    "licence": "Rumble Only (monetized, non-exclusive)"
+  },
+  "steps": [
+    {
+      "at": "2026-12-17T09:00:59.658Z",
+      "step": "start",
+      "url": "about:blank",
+      "detail": "Rumble Studio path starts at https://studio.rumble.com/home (Create -> Upload Video -> Select File); file clip-2026-12-16-grand-theft-auto-vi-short.mp4, kind short"
+    },
+    {
+      "at": "2026-12-17T09:01:04.060Z",
+      "step": "studio-signed-in",
+      "url": "https://studio.rumble.com/home",
+      "detail": "opened https://studio.rumble.com/home signed in as @coderedengine (account control \"Open account menu, signed in as @coderedengine\")"
+    },
+    {
+      "at": "2026-12-17T09:01:04.163Z",
+      "step": "create-menu",
+      "url": "https://studio.rumble.com/home",
+      "detail": "clicked button \"Create\"; menu items [Upload Video Upload your video directly to Rumble | Canvas Stream New Go live directly from your browser with an improved streaming experience. | Direct RTMP Go live directly from OBS and other streaming software | Premiere Video Upload a video and schedule it as a live stream | Canvas Stream Legacy Access your existing templates and media files. This version will be phased out soon. | Scheduled Canvas Stream Legacy Schedule a Canvas stream for a later date (not Direct RTMP)]"
+    },
+    {
+      "at": "2026-12-17T09:01:04.305Z",
+      "step": "uploader-ready",
+      "url": "https://studio.rumble.com/home",
+      "detail": "modal heading \"Upload Video\"; button \"Select File\" enabled; video file input accept=\"video/*\" id=\"ci-rumble-video-upload-_r_7_\" aria=\"Choose video file to upload\" connected=true disabled=false"
+    },
+    {
+      "at": "2026-12-17T09:01:04.415Z",
+      "step": "select-file",
+      "url": "https://studio.rumble.com/home",
+      "detail": "pressed \"Select File\"; set clip-2026-12-16-grand-theft-auto-vi-short.mp4 via Select File filechooser -> clip-2026-12-16-grand-theft-auto-vi-short.mp4; details form appeared with field \"Title (required)\" and \"Description (required)\""
+    },
+    {
+      "at": "2026-12-17T09:03:21.411Z",
+      "step": "category-retry",
+      "url": "https://studio.rumble.com/home",
+      "detail": "category attempt 1/3: clicked category \"Gaming\" but the dropdown now shows \"\"; retrying the dropdown in place without restarting the upload"
+    }
+  ],
+  "failure": {
+    "at": "2026-12-17T09:03:32.027Z",
+    "name": "TimeoutError",
+    "reason": "",
+    "detail": "locator.click: Timeout 10000ms exceeded.\nCall log:\n  - waiting for locator('[data-sentry-component=\"CIDropdown\"]').filter({ hasText: /Primary category/i }).first().locator('button').first()\n",
+    "screenshot": "loop/shots/rumble-failure-2026-12-17T09-03-31-932Z.png",
+    "pageDump": "loop/shots/rumble-failure-1797498212026.json",
+    "controlLabels": {
+      "url": "https://studio.rumble.com/home",
+      "title": "Rumble Studio",
+      "alerts": [
+        "For best results use a thumbnail that is at least 1280×720 pixels with a 16:9 aspect ratio for landscape videos and at least 720×1280 pixels with a 9:16 aspect ratio for Shorts."
+      ],
+      "buttons": [
+        {
+          "role": "button",
+          "text": "",
+          "aria": "Collapse sidebar",
+          "checked": "",
+          "disabled": false,
+          "expanded": "true"
+        },
+        {
+          "role": "button",
+          "text": "Create",
+          "aria": "Create",
+          "checked": "",
+          "disabled": false,
+          "expanded": "false"
+        },
+        {
+          "role": "button",
+          "text": "",
+          "aria": "Open account menu, signed in as @coderedengine",
+          "checked": "",
+          "disabled": false,
+          "expanded": "false"
+        },
+        {
+          "role": "button",
+          "text": "Go live",
+          "aria": "",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "Upload video",
+          "aria": "",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "Premiere",
+          "aria": "",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "Go live",
+          "aria": "",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "Upload video",
+          "aria": "",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "",
+          "aria": "Previous slide",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "",
+          "aria": "Next slide",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "",
+          "aria": "Close upload modal",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "radio",
+          "text": "8002438",
+          "aria": "",
+          "checked": "true",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "radio",
+          "text": "__default__",
+          "aria": "",
+          "checked": "false",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "Gaming",
+          "aria": "",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "Secondary category",
+          "aria": "",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "Upload Thumbnail",
+          "aria": "Upload thumbnail",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "",
+          "aria": "Generated thumbnail option 1",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "",
+          "aria": "Generated thumbnail option 2",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "",
+          "aria": "Generated thumbnail option 3",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "Search your videos",
+          "aria": "",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "Back",
+          "aria": "Go to previous step",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "Next",
+          "aria": "Go to next step",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "Cancel",
+          "aria": "",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        },
+        {
+          "role": "button",
+          "text": "Delete video",
+          "aria": "",
+          "checked": "",
+          "disabled": false,
+          "expanded": ""
+        }
+      ],
+      "fields": [
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "",
+          "name": "",
+          "placeholder": "Title (required)",
+          "aria": "",
+          "accept": "",
+          "disabled": false,
+          "checked": null,
+          "value": "Grand Theft Auto VI Clips: 30 Quick Twitch Highlights Today"
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "id": "",
+          "name": "",
+          "placeholder": "Description (required)",
+          "aria": "",
+          "accept": "",
+          "disabled": false,
+          "checked": null,
+          "value": "Grand Theft Auto VI clips: 30 fresh Twitch highlights from the last 24 hours.\n\nGrand Theft Auto VI had 30,933 viewers on"
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "id": "_r_g_",
+          "name": "",
+          "placeholder": "Add tags",
+          "aria": "",
+          "accept": "",
+          "disabled": false,
+          "checked": null,
+          "value": "grandtheftautovi, gta6, gta6clips, twitch, highlights, gameplay, gaming, gamingclips, codered"
+        },
+        {
+          "tag": "input",
+          "type": "file",
+          "id": "",
+          "name": "",
+          "placeholder": "",
+          "aria": "",
+          "accept": "image/*",
+          "disabled": false,
+          "checked": null,
+          "value": ""
+        }
+      ],
+      "labels": [
+        "coderedengine /c/coderedengine",
+        "User Account (coderedengine) /user/coderedengine"
+      ],
+      "modalText": [],
+      "bodyText": "Create Dashboard Content Earnings Campaigns Boost Campaigns Library Settings Help Center Dashboard Go live Upload video Premiere Active Rooms Ready to create? Go live for real-time streaming, or upload a video to start building your audience on Rumble. Go live Upload video Performance Overview Current Followers 3 +3 in last 30 days Summary Last 30 days Views 106 Watch time (hours) 0.1 Hourly rate (est) $0.00/hr Top Videos Last 48 hours • Views ARK: Survival Ascended Clips: 29 Quick Twitch Highlights Today 2 ARK: Survival Ascended Highlights: 29 Twitch Clips From Today 0 View earnings Balance View total earnings Current Balance $0.00 USD Unlock your earnings potential on Rumble by monetizing your content. Introducing Rumble Wallet Earn and Tip crypto all in one easy to use app. Visit legacy dashboard to connect Rumble Wallet What's New In Studio 1/5 All New Canvas Canvas brings pro-grade live production to Rumble Studio - design your stream, add guests, and go live seamlessly across platforms. Create new Canvas Livestream commercials upgrade Run longer ad breaks, up to 2 minutes, and let Auto Play Ads schedule them for you every 15 to 60 minutes. Set it up in Ad Manager. Learn More Boost a video Pick a video, set a budget, and get it in front of more viewers Boost Now Your new Earnings dashboard See what each video earns and where your revenue comes from Explore Earnings Take live calls like a pro with Caller Queue The new Rumble Studio feature that lets you manage callers, screen guests, and bring your community right into the show, all in one slick interface. Create new Canvas All New Canvas Canvas brings pro-grade live production to Rumble Studio - design your stream, add guests, and go live seamlessly across platforms. Create new Canvas Livestream commercials upgrade Run longer ad breaks, up to 2 minutes, and let Auto Play Ads schedule them for you every 15 to 60 minutes. Set it up in Ad Manager. Learn More Knowledge Base How to use livestream commercials How to "
+    }
+  }
+}

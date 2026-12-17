@@ -1,18 +1,8 @@
 {
-  "at": "2026-12-17T08:07:46.776Z",
-  "episode": null,
-  "source": "none",
-  "skipped": "WAITING_FOR_EPISODE_WINDOW",
-  "trendPlan": {
-    "checked_at": "2026-12-17T08:07:46.774Z",
-    "dueCount": 0,
-    "futureCount": 72,
-    "nextSlotUtc": "2026-12-17T08:15:57.451Z",
-    "nextSlotEpisode": "clip-2026-12-16-grand-theft-auto-vi",
-    "assignments": [],
-    "cadenceSkipped": [],
-    "picks": []
-  },
+  "at": "2026-12-17T09:25:47.700Z",
+  "episode": "clip-2026-12-16-grand-theft-auto-vi",
+  "source": "platform trend plan: youtube[short+long], rumble[short+long], tiktok[short+long], odysee[short+long]",
+  "render": null,
   "schedule": {
     "version": 1,
     "runs_per_day": 10,
@@ -115,17 +105,319 @@
       154.88
     ]
   },
-  "nextSlotUtc": "2026-12-17T08:15:57.451Z",
-  "nextSlotEpisode": "clip-2026-12-16-grand-theft-auto-vi",
+  "skip": [],
+  "tried": [
+    "clip-2026-12-16-grand-theft-auto-vi"
+  ],
+  "thumbnailRetries": [],
+  "broadcastExit": 0,
+  "broadcast": {
+    "episode": "clip-2026-12-16-grand-theft-auto-vi",
+    "at": "2026-12-17T09:25:47.685Z",
+    "dryRun": false,
+    "links": [
+      {
+        "platform": "youtube",
+        "kind": "short",
+        "url": "https://www.youtube.com/watch?v=pUKPTkNUQes",
+        "state": "public"
+      },
+      {
+        "platform": "youtube",
+        "kind": "long",
+        "url": "https://www.youtube.com/watch?v=jUAe9oUKKsA",
+        "state": "public"
+      },
+      {
+        "platform": "rumble",
+        "kind": "short",
+        "url": "https://rumble.com/v7k2gw6-grand-theft-auto-vi-clips-30-quick-twitch-highlights-today.html",
+        "state": "published"
+      },
+      {
+        "platform": "rumble",
+        "kind": "long",
+        "url": "https://rumble.com/v7k2gzi-grand-theft-auto-vi-highlights-30-twitch-clips-from-today.html",
+        "state": "published"
+      },
+      {
+        "platform": "tiktok",
+        "kind": "short",
+        "url": "https://www.tiktok.com/@coderedengine/video/7720197606135172374",
+        "state": "public"
+      },
+      {
+        "platform": "tiktok",
+        "kind": "long",
+        "url": "https://www.tiktok.com/@coderedengine/video/7720198241068879126",
+        "state": "public"
+      },
+      {
+        "platform": "odysee",
+        "kind": "long",
+        "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-grand-theft-auto-vi-long:1",
+        "state": "published"
+      }
+    ],
+    "rows": [
+      {
+        "platform": "youtube",
+        "kind": "short",
+        "ok": true,
+        "skipped": null,
+        "reason": null,
+        "url": "https://www.youtube.com/watch?v=pUKPTkNUQes",
+        "id": "pUKPTkNUQes",
+        "state": "public",
+        "nextAction": null,
+        "detail": null
+      },
+      {
+        "platform": "youtube",
+        "kind": "long",
+        "ok": true,
+        "skipped": null,
+        "reason": null,
+        "url": "https://www.youtube.com/watch?v=jUAe9oUKKsA",
+        "id": "jUAe9oUKKsA",
+        "state": "public",
+        "nextAction": null,
+        "detail": null
+      },
+      {
+        "platform": "rumble",
+        "kind": "short",
+        "ok": true,
+        "skipped": null,
+        "reason": null,
+        "url": "https://rumble.com/v7k2gw6-grand-theft-auto-vi-clips-30-quick-twitch-highlights-today.html",
+        "id": "v7k2gw6",
+        "state": "published",
+        "nextAction": null,
+        "detail": null
+      },
+      {
+        "platform": "rumble",
+        "kind": "long",
+        "ok": true,
+        "skipped": null,
+        "reason": null,
+        "url": "https://rumble.com/v7k2gzi-grand-theft-auto-vi-highlights-30-twitch-clips-from-today.html",
+        "id": "v7k2gzi",
+        "state": "published",
+        "nextAction": null,
+        "detail": null
+      },
+      {
+        "platform": "tiktok",
+        "kind": "short",
+        "ok": true,
+        "skipped": null,
+        "reason": null,
+        "url": "https://www.tiktok.com/@coderedengine/video/7720197606135172374",
+        "id": "7720197606135172374",
+        "state": "public",
+        "nextAction": null,
+        "detail": null
+      },
+      {
+        "platform": "tiktok",
+        "kind": "long",
+        "ok": true,
+        "skipped": null,
+        "reason": null,
+        "url": "https://www.tiktok.com/@coderedengine/video/7720198241068879126",
+        "id": "7720198241068879126",
+        "state": "public",
+        "nextAction": null,
+        "detail": null
+      },
+      {
+        "platform": "odysee",
+        "kind": "short",
+        "ok": false,
+        "skipped": null,
+        "reason": "NO_VIDEO_ID_AFTER_UPLOAD",
+        "url": null,
+        "id": null,
+        "state": null,
+        "nextAction": "needs a person: no link was printed; inspect the failed read-back before another attempt",
+        "detail": "odysee: Publish was pressed, but no new clip-2026-12-16-grand-theft-auto-vi-short claim id appeared on https://odysee.com/@coderedengine:9 or the lighthouse search for \"grand-theft-auto-vi\" then \"clip-2026-12-16-grand-theft-auto-vi\" in 300 s + 180 s late scan; 44 known ids excluded (ledger 32, channel snapshot 12); page https://odysee.com/$/uploads; fields: input[text] ph=\"Search\" ; input[checkbox] label=\"Search & Sort\" ; input[text] label=\"Go to page:\" | network: POST https://sentry.odysee.tv/api/2/envelope/?sentry_version=7&sentry_key=1f3c88e2e4b341328a638e138a60fb73&sentry_client=sentry.jav"
+      },
+      {
+        "platform": "odysee",
+        "kind": "long",
+        "ok": true,
+        "skipped": null,
+        "reason": null,
+        "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-grand-theft-auto-vi-long:1",
+        "id": "clip-2026-12-16-grand-theft-auto-vi-long:1",
+        "state": "published",
+        "nextAction": null,
+        "detail": null
+      }
+    ]
+  },
+  "retry": {
+    "version": 1,
+    "updatedAt": "2026-12-17T09:25:47.699Z",
+    "rows": {
+      "clip-2026-12-15-valorant|dailymotion|short": {
+        "attempts": 1,
+        "status": "failed",
+        "lastReason": "SESSION_EXPIRED",
+        "nextAction": "retry once on the next run",
+        "updatedAt": "2026-12-16T08:59:08.539Z"
+      },
+      "clip-2026-12-16-grand-theft-auto-vi|odysee|short": {
+        "attempts": 1,
+        "status": "failed",
+        "lastReason": "NO_VIDEO_ID_AFTER_UPLOAD",
+        "nextAction": "retry once on the next run",
+        "updatedAt": "2026-12-17T09:25:47.699Z"
+      }
+    }
+  },
   "rows": [
     {
-      "stage": "schedule",
+      "platform": "youtube",
+      "kind": "short",
+      "ok": true,
+      "skipped": null,
+      "reason": null,
+      "url": "https://www.youtube.com/watch?v=pUKPTkNUQes",
+      "id": "pUKPTkNUQes",
+      "state": "public",
+      "nextAction": null,
+      "detail": null
+    },
+    {
+      "platform": "youtube",
+      "kind": "long",
+      "ok": true,
+      "skipped": null,
+      "reason": null,
+      "url": "https://www.youtube.com/watch?v=jUAe9oUKKsA",
+      "id": "jUAe9oUKKsA",
+      "state": "public",
+      "nextAction": null,
+      "detail": null
+    },
+    {
+      "platform": "rumble",
+      "kind": "short",
+      "ok": true,
+      "skipped": null,
+      "reason": null,
+      "url": "https://rumble.com/v7k2gw6-grand-theft-auto-vi-clips-30-quick-twitch-highlights-today.html",
+      "id": "v7k2gw6",
+      "state": "published",
+      "nextAction": null,
+      "detail": null
+    },
+    {
+      "platform": "rumble",
+      "kind": "long",
+      "ok": true,
+      "skipped": null,
+      "reason": null,
+      "url": "https://rumble.com/v7k2gzi-grand-theft-auto-vi-highlights-30-twitch-clips-from-today.html",
+      "id": "v7k2gzi",
+      "state": "published",
+      "nextAction": null,
+      "detail": null
+    },
+    {
+      "platform": "tiktok",
+      "kind": "short",
+      "ok": true,
+      "skipped": null,
+      "reason": null,
+      "url": "https://www.tiktok.com/@coderedengine/video/7720197606135172374",
+      "id": "7720197606135172374",
+      "state": "public",
+      "nextAction": null,
+      "detail": null
+    },
+    {
+      "platform": "tiktok",
+      "kind": "long",
+      "ok": true,
+      "skipped": null,
+      "reason": null,
+      "url": "https://www.tiktok.com/@coderedengine/video/7720198241068879126",
+      "id": "7720198241068879126",
+      "state": "public",
+      "nextAction": null,
+      "detail": null
+    },
+    {
+      "platform": "odysee",
+      "kind": "short",
       "ok": false,
-      "skipped": "WAITING_FOR_EPISODE_WINDOW",
-      "reason": "WAITING_FOR_EPISODE_WINDOW",
-      "detail": "next scheduled slot 2026-12-17T08:15:57.451Z for clip-2026-12-16-grand-theft-auto-vi; nothing is due now",
-      "nextAction": "wait until 2026-12-17T08:15:57.451Z"
+      "skipped": null,
+      "reason": "NO_VIDEO_ID_AFTER_UPLOAD",
+      "url": null,
+      "id": null,
+      "state": null,
+      "nextAction": "needs a person: no link was printed; inspect the failed read-back before another attempt",
+      "detail": "odysee: Publish was pressed, but no new clip-2026-12-16-grand-theft-auto-vi-short claim id appeared on https://odysee.com/@coderedengine:9 or the lighthouse search for \"grand-theft-auto-vi\" then \"clip-2026-12-16-grand-theft-auto-vi\" in 300 s + 180 s late scan; 44 known ids excluded (ledger 32, channel snapshot 12); page https://odysee.com/$/uploads; fields: input[text] ph=\"Search\" ; input[checkbox] label=\"Search & Sort\" ; input[text] label=\"Go to page:\" | network: POST https://sentry.odysee.tv/api/2/envelope/?sentry_version=7&sentry_key=1f3c88e2e4b341328a638e138a60fb73&sentry_client=sentry.jav"
+    },
+    {
+      "platform": "odysee",
+      "kind": "long",
+      "ok": true,
+      "skipped": null,
+      "reason": null,
+      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-grand-theft-auto-vi-long:1",
+      "id": "clip-2026-12-16-grand-theft-auto-vi-long:1",
+      "state": "published",
+      "nextAction": null,
+      "detail": null
     }
   ],
-  "links": []
+  "links": [
+    {
+      "platform": "youtube",
+      "kind": "short",
+      "url": "https://www.youtube.com/watch?v=pUKPTkNUQes",
+      "state": "public"
+    },
+    {
+      "platform": "youtube",
+      "kind": "long",
+      "url": "https://www.youtube.com/watch?v=jUAe9oUKKsA",
+      "state": "public"
+    },
+    {
+      "platform": "rumble",
+      "kind": "short",
+      "url": "https://rumble.com/v7k2gw6-grand-theft-auto-vi-clips-30-quick-twitch-highlights-today.html",
+      "state": "published"
+    },
+    {
+      "platform": "rumble",
+      "kind": "long",
+      "url": "https://rumble.com/v7k2gzi-grand-theft-auto-vi-highlights-30-twitch-clips-from-today.html",
+      "state": "published"
+    },
+    {
+      "platform": "tiktok",
+      "kind": "short",
+      "url": "https://www.tiktok.com/@coderedengine/video/7720197606135172374",
+      "state": "public"
+    },
+    {
+      "platform": "tiktok",
+      "kind": "long",
+      "url": "https://www.tiktok.com/@coderedengine/video/7720198241068879126",
+      "state": "public"
+    },
+    {
+      "platform": "odysee",
+      "kind": "long",
+      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-grand-theft-auto-vi-long:1",
+      "state": "published"
+    }
+  ]
 }
