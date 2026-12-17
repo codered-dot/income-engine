@@ -13,6 +13,8 @@ import { handleScheduled, recordRunFailure } from "../src/run-checks.mjs";
 import { dispatchWorkflow, githubEnv, postIssueComment } from "../src/github.mjs";
 import { commitAndPush } from "../src/publish.mjs";
 import { defaultDataDir } from "../src/store.mjs";
+// Gate B G3: date-gated one-shot 24 h re-fetch (does nothing before 2026-12-18T09:07:16Z).
+import { runScheduledG3 } from "../../../research/ptp-field/2026-12-17/g3-due.mjs";
 
 async function dispatchPages(gh, wantsDispatch) {
   if (!wantsDispatch) return false;
@@ -39,6 +41,17 @@ async function main() {
   const now = Date.now();
   const filter = String(process.env.FORCE_MONITOR || process.argv[2] || "").trim();
 
+  // Run the Gate B G3 scheduled check before the watch work so an idle watch
+  // run cannot skip it. A G3 error marks this run failed but does not stop
+  // the watch checks.
+  let g3Error = null;
+  try {
+    await runScheduledG3({ dryRun: process.env.WATCH_DRY_RUN === "1" });
+  } catch (error) {
+    g3Error = error;
+    console.error("[gateb-g3] scheduled re-fetch failed:", error?.stack || error);
+  }
+
   let result;
   try {
     result = await handleScheduled({ dataDir, now, monitorFilter: filter });
@@ -58,6 +71,7 @@ async function main() {
 
   if (result.status === "idle") {
     console.log("[watch] nothing due and the heartbeat is fresh: no commit");
+    if (g3Error) process.exitCode = 1;
     return;
   }
 
@@ -94,6 +108,7 @@ async function main() {
       console.log("--- end alert ---");
     }
   }
+  if (g3Error) process.exitCode = 1;
 }
 
 main().catch((error) => {
