@@ -86,6 +86,11 @@ jobs:
       - name: install ffmpeg for thumbnails, first-frame check and render
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
 
+      - name: collect the per-platform virality briefing (free, keyless)
+        continue-on-error: true
+        run: |
+          node scripts/briefing/collect-briefing.mjs --out stream/trends/virality-briefing.json || echo "BRIEFING_COLLECT_FAILED: the pre-render gate fails closed without a fresh briefing"
+
       - name: run the automatic loop
         id: run
         env:
