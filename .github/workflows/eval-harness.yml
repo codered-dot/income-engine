@@ -1,0 +1,76 @@
+name: eval harness
+
+# Blueprint A5: any change to skills/, agents/ or prompt_slots.json triggers the
+# offline regression harness. Promotion fails below 95% quality pass rate, below
+# 100% critical-safety pass rate, or on any regression against the baseline.
+on:
+  push:
+    paths:
+      - "skills/**"
+      - "agents/**"
+      - "os/**"
+      - "memory/**"
+      - "**/prompt_slots.json"
+      - "PROVENANCE_REGISTRY.jsonl"
+      - "published_ledger.jsonl"
+      - "decisions/ledger.jsonl"
+      - "test/super-agents-video.test.mjs"
+      - ".github/workflows/eval-harness.yml"
+  pull_request:
+    paths:
+      - "skills/**"
+      - "agents/**"
+      - "os/**"
+      - "memory/**"
+      - "**/prompt_slots.json"
+      - "PROVENANCE_REGISTRY.jsonl"
+      - "published_ledger.jsonl"
+      - "decisions/ledger.jsonl"
+      - "test/super-agents-video.test.mjs"
+      - ".github/workflows/eval-harness.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-harness
+  cancel-in-progress: false
+
+jobs:
+  video-eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run 70 golden + adversarial VIDEO fixtures
+        run: python3 os/evals/video/run_evals.py --baseline os/evals/video/baseline.json --out /tmp/video-eval-report.json
+
+      - name: Print eval summary
+        if: always()
+        run: |
+          if [ -f /tmp/video-eval-report.json ]; then
+            python3 -c 'import json; r=json.load(open("/tmp/video-eval-report.json")); print({k:r.get(k) for k in ["ok","golden_total","golden_passed","golden_failed","adversarial_total","adversarial_passed","pass_rate","critical_safety_pass_rate","regression_failures"]})'
+          fi
+
+      - name: Run super-agent VIDEO contract tests
+        run: node --test test/super-agents-video.test.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: video-eval-report
+          path: /tmp/video-eval-report.json
+          if-no-files-found: ignore
+          retention-days: 14
