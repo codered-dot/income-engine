@@ -26,6 +26,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { platformCapacity, CADENCE_CHECKED_AT } from "./cadence.mjs";
+import { loadRefusedEpisodes } from "./episode-select.mjs";
 
 const HERE = new URL(".", import.meta.url).pathname;
 const ROOT_DEFAULT = join(HERE, "..");
@@ -470,7 +471,9 @@ function isDueQueueItem(item, { now, skipSet, queue }) {
  * separately before upload, and return per-platform assignments. A platform
  * with capacity picks the episode that leads its own trend among the due
  * candidates. Old legacy pending rows (no release slot) are not auto-started
- * here; the loop keeps its controlled slot order.
+ * here; the loop keeps its controlled slot order. Episodes already recorded
+ * in the refusal list are skipped for both due work and the next-slot hint,
+ * so a dead slot cannot keep being picked on every run.
  */
 export async function planDuePlatformWork({
   root = ROOT_DEFAULT,
@@ -479,9 +482,14 @@ export async function planDuePlatformWork({
   now = Date.now(),
   fetchImpl = globalThis.fetch,
   skipForEpisode = () => [],
+  refusedEpisodes = null,
   log = () => {},
   save = true,
 } = {}) {
+  const refusedList = refusedEpisodes === null
+    ? Object.keys((await loadRefusedEpisodes(root)).episodes || {})
+    : refusedEpisodes || [];
+  const refusedSet = new Set(refusedList);
   const items = Object.values(queue?.items || {}).filter((item) => item?.scope === "video");
   const allEpisodesWithQueue = new Set(items.map((item) => item.episode));
   const scheduledEpisodes = new Set(items.filter((item) => item.releaseSlotUtc || item.reason === "EPISODE_WINDOW").map((item) => item.episode));
@@ -497,6 +505,7 @@ export async function planDuePlatformWork({
   const due = [];
   const futureSlots = [];
   for (const item of items) {
+    if (refusedSet.has(item.episode)) continue;
     const scheduled = scheduledEpisodes.has(item.episode);
     const noQueueYet = !allEpisodesWithQueue.has(item.episode);
     const earliest = Date.parse(item.earliestAllowedUtc || "");

@@ -187,6 +187,53 @@ test("each platform picks its own trending episode among due candidates and save
   assert.ok(Array.isArray(terms.youtube));
 });
 
+test("a refused episode is left out of the platform plan so its dead slot cannot be picked again", async () => {
+  const root = mkdtempSync(join(tmpdir(), "trend-refused-"));
+  mkdirSync(join(root, "loop"), { recursive: true });
+  mkdirSync(join(root, "stream/trends"), { recursive: true });
+  mkdirSync(join(root, "stream/episodes/clip-refused"), { recursive: true });
+  mkdirSync(join(root, "stream/episodes/clip-next"), { recursive: true });
+  writeFileSync(join(root, "loop/platform-rules-2026.json"), "{}");
+  writeFileSync(join(root, "stream/episodes/clip-refused/seo.json"), JSON.stringify({ game: "Game Refused" }));
+  writeFileSync(join(root, "stream/episodes/clip-next/seo.json"), JSON.stringify({ game: "Game Next" }));
+  writeFileSync(join(root, "loop/refused-episodes.json"), JSON.stringify({
+    version: 1,
+    episodes: { "clip-refused": { slug: "clip-refused", do_not_publish: true } },
+  }));
+  const now = Date.parse("2026-12-17T13:47:00.000Z");
+  const past = "2026-12-17T13:10:01.232Z";
+  const future = "2026-12-17T15:08:00.000Z";
+  const items = {};
+  for (const [episode, earliest] of [["clip-refused", past], ["clip-next", future]]) {
+    for (const platform of ["youtube", "rumble", "tiktok", "odysee"]) {
+      for (const kind of ["short", "long"]) {
+        items[`${episode}|${platform}|${kind}`] = {
+          episode, platform, kind, scope: "video", state: "withheld", reason: "EPISODE_WINDOW",
+          earliestAllowedUtc: earliest, releaseSlotUtc: earliest,
+        };
+      }
+    }
+  }
+  const queue = { version: 1, items };
+  const blockedFetch = async () => response(403, "blocked in test");
+  const skipped = await planDuePlatformWork({ root, queue, ledger: { records: [] }, now, fetchImpl: blockedFetch, save: false });
+  assert.equal(skipped.dueCount, 0, "the refused episode is not due work");
+  assert.equal(skipped.assignments.length, 0);
+  assert.equal(skipped.nextSlotUtc, future);
+  assert.equal(skipped.nextSlotEpisode, "clip-next");
+  const wouldRun = await planDuePlatformWork({
+    root, queue, ledger: { records: [] }, now, fetchImpl: blockedFetch,
+    refusedEpisodes: [], save: false,
+  });
+  assert.equal(wouldRun.dueCount, 8);
+  assert.equal(wouldRun.assignments.every((row) => row.episode === "clip-refused"), true);
+});
+
+test("the automatic workflow commits the refused episode list", () => {
+  const workflow = readFileSync(join(ROOT, ".github/workflows/auto.yml"), "utf8");
+  assert.match(workflow, /loop\/refused-episodes\.json/);
+});
+
 test("10-run randomised schedule: ARK first live slot after the window, full 24h simulation, per-platform caps and trend checks", async () => {
   const queue = JSON.parse(readFileSync(join(ROOT, "loop/upload-queue.json"), "utf8"));
   const ledger = JSON.parse(readFileSync(join(ROOT, "loop/ledger.json"), "utf8"));
@@ -229,6 +276,15 @@ test("10-run randomised schedule: ARK first live slot after the window, full 24h
   ledger.records = (ledger.records || []).filter((row) => {
     const item = String(row.item || "");
     return !scheduledEpisodes.some((episode) => item.startsWith(`${episode}-`) || row.episode === episode);
+  });
+  // Real fallback/retry uploads (for example the League of Legends YouTube
+  // Short and Long after the refused slots) are not scheduled episodes; drop
+  // any ledger row inside the simulated 24h window so it cannot consume cap
+  // early and the simulation starts from a clean rolling day.
+  const simulationStartMs = Date.parse(nextLoopRunUtc(Date.parse(schedule.slots[0].at_utc))) - 24 * 60 * 60 * 1000;
+  ledger.records = ledger.records.filter((row) => {
+    const at = Date.parse(row.at || "");
+    return Number.isFinite(at) && at < simulationStartMs;
   });
 
   // The persisted schedule has ten random slots over 24h; only ARK is fixed.
@@ -284,7 +340,7 @@ test("10-run randomised schedule: ARK first live slot after the window, full 24h
   assert.equal(nextLoopRunUtc(Date.parse("2026-12-17T04:15:00.000Z")), "2026-12-17T04:30:00.000Z");
 
   const t0415 = Date.parse("2026-12-17T04:15:00.000Z");
-  const before = await planDuePlatformWork({ root: ROOT, queue, ledger, now: t0415, fetchImpl: blockedFetch, save: false });
+  const before = await planDuePlatformWork({ root: ROOT, queue, ledger, now: t0415, fetchImpl: blockedFetch, refusedEpisodes: [], save: false });
   assert.equal(before.dueCount, 0);
   assert.ok(before.futureCount > 0);
   assert.equal(before.nextSlotUtc, ARK_SLOT_UTC);
@@ -292,7 +348,7 @@ test("10-run randomised schedule: ARK first live slot after the window, full 24h
 
   // First live poll after ARK opens: 04:30:00Z picks ARK on all four active platforms.
   const t0430 = Date.parse("2026-12-17T04:30:00.000Z");
-  const atArk = await planDuePlatformWork({ root: ROOT, queue, ledger, now: t0430, fetchImpl: blockedFetch, save: false });
+  const atArk = await planDuePlatformWork({ root: ROOT, queue, ledger, now: t0430, fetchImpl: blockedFetch, refusedEpisodes: [], save: false });
   assert.equal(atArk.dueCount, 8, "ARK has 8 active uploads due: YouTube, Rumble, TikTok, Odysee x Short/Long");
   assert.deepEqual(atArk.assignments.map((row) => row.platform).sort(), ["odysee", "rumble", "tiktok", "youtube"]);
   for (const row of atArk.assignments) {
@@ -309,7 +365,7 @@ test("10-run randomised schedule: ARK first live slot after the window, full 24h
     const slotMs = Date.parse(slot.at_utc);
     const pollIso = nextLoopRunUtc(slotMs);
     const pollMs = Date.parse(pollIso);
-    const plan = await planDuePlatformWork({ root: ROOT, queue, ledger: liveLedger, now: pollMs, fetchImpl: blockedFetch, save: false });
+    const plan = await planDuePlatformWork({ root: ROOT, queue, ledger: liveLedger, now: pollMs, fetchImpl: blockedFetch, refusedEpisodes: [], save: false });
     const expectedPlatforms = slot.index < 7 ? ["odysee", "rumble", "tiktok", "youtube"] : ["odysee", "rumble"];
     assert.equal(plan.assignments.length, expectedPlatforms.length, `slot ${slot.index} (${slot.episode}) assignments at ${pollIso}`);
     assert.deepEqual(plan.assignments.map((row) => row.platform).sort(), expectedPlatforms);
@@ -365,7 +421,7 @@ test("10-run randomised schedule: ARK first live slot after the window, full 24h
   for (const platform of ["youtube", "tiktok", "rumble", "odysee"]) {
     assert.equal(platformCapacity({ platform, ledger: liveLedger, now: nextOpen }).allowed, true, `${platform} opens at ${new Date(nextOpen).toISOString()}`);
   }
-  const reopened = await planDuePlatformWork({ root: ROOT, queue, ledger: liveLedger, now: nextOpen, fetchImpl: blockedFetch, save: false });
+  const reopened = await planDuePlatformWork({ root: ROOT, queue, ledger: liveLedger, now: nextOpen, fetchImpl: blockedFetch, refusedEpisodes: [], save: false });
   assert.deepEqual(reopened.assignments.map((row) => row.platform).sort(), ["tiktok", "youtube"], "backlog YouTube/TikTok rows open at the next 24h boundary");
   assert.ok(scheduledEpisodes.includes(reopened.assignments[0].episode), "reopened assignment is one of the scheduled episodes");
 
