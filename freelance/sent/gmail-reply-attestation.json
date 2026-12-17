@@ -1,12 +1,12 @@
 {
   "schema": "income-engine/gmail-reply-attestation-v1",
-  "checkedAt": "2026-12-17T02:55:09.925Z",
+  "checkedAt": "2026-12-17T03:41:00.000Z",
   "maxAgeHours": 24,
   "account": "tasdit44@gmail.com",
-  "method": "GMAIL_FETCH_EMAILS connected Gmail integration (RAIL-Q2); verbose=true include_payload=false",
+  "method": "GMAIL_FETCH_EMAILS connected Gmail integration (RAIL-Q2); verbose=false",
   "query": "(to:peria@eventai.fun OR from:eventai.fun OR to:info@speedtoleadsites.com OR from:speedtoleadsites.com) newer_than:1d",
-  "resultSizeEstimate": 2,
-  "sentChecked": 2,
+  "resultSizeEstimate": 4,
+  "sentChecked": 4,
   "replies": 0,
   "results": [
     {
@@ -28,8 +28,28 @@
       "matchedAt": null,
       "matchedMessageIdHeader": null,
       "matchReason": null
+    },
+    {
+      "draftId": "E01-FU1",
+      "recipient": "info@speedtoleadsites.com",
+      "messageId": "1a2821473d8e2f9e",
+      "sentAt": "2026-12-17T03:38:27Z",
+      "replied": false,
+      "matchedAt": null,
+      "matchedMessageIdHeader": null,
+      "matchReason": null
+    },
+    {
+      "draftId": "E02-FU1",
+      "recipient": "peria@eventai.fun",
+      "messageId": "1a2821473c164b57",
+      "sentAt": "2026-12-17T03:38:27Z",
+      "replied": false,
+      "matchedAt": null,
+      "matchedMessageIdHeader": null,
+      "matchReason": null
     }
   ],
-  "evidence": "Gmail query returned only the two SENT messages (messageIds 1a2819cf7a67ccfb and 1a281c2db378bc05); no message from either recipient or referencing either thread. GMAIL_APP_PASSWORD is not set in GitHub Actions, so the workflow reads this attestation until Master adds the secret.",
+  "evidence": "Gmail query returned only the four SENT messages (messageIds 1a2819cf7a67ccfb, 1a281c2db378bc05, 1a2821473d8e2f9e and 1a2821473c164b57); no message from either recipient or referencing any thread. GMAIL_APP_PASSWORD is not set in GitHub Actions, so the workflow reads this attestation until Master adds the secret.",
   "masterAction": "Add GMAIL_APP_PASSWORD (Google app password for GMAIL_USER) to repo Actions secrets so reply-check.mjs uses live IMAP instead of this attestation."
 }
