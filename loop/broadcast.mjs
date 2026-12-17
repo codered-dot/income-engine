@@ -32,10 +32,11 @@ import { IMAGE_EXT, latestEpisode, mp4Duration, pickVideos, readSeo, sha256, wal
 import { ensureEpisodeMedia } from "../stream/fetch-media.mjs";
 import { alreadyPublished, appendCreatedRecord, sanitizeLedger } from "./ledger-guard.mjs";
 import { berlinTime, chooseDailymotionVideo, dailymotionUploadState } from "./auto-policy.mjs";
-import { buildPlatformMetadata, validateAllPlatformMeta } from "./platform-meta.mjs";
+import { buildPlatformMetadata, collectTrendTerms, validateAllPlatformMeta } from "./platform-meta.mjs";
 import { checkThumbnailFile, firstBrightFrameMs, generateThumbnails, resolveThumbnail, thumbnailSummary } from "./thumbnails.mjs";
-import { checkEpisodeGate, logEpisodeRefusal, markEpisodeStart, platformBlocker, resolveEpisodeWindow, ONE_EPISODE_PER_24H } from "./episode-window.mjs";
-import { publishSlotFor } from "./playbook.mjs";
+import { markEpisodeStart, CADENCE_LIMIT } from "./episode-window.mjs";
+import { platformCapacity } from "./cadence.mjs";
+import { checkPlatformTrend, recordPlatformTrendChecks } from "./platform-trend.mjs";
 import { readBackPublished } from "./publish-readback.mjs";
 import {
   FAILED_QUEUE_REASONS,
@@ -320,48 +321,9 @@ async function main() {
 
   const warnings = [...ledgerNotes];
 
-  // HARD VOLUME RULE: one episode per rolling 24 hours. A second episode is
-  // refused here before any platform is touched, and the refusal is logged.
-  const windowGate = checkEpisodeGate({ root: ROOT, ledger, episode: episodeId, now: Date.now() });
-  if (!windowGate.allowed) {
-    const refusal = logEpisodeRefusal({
-      root: ROOT, episode: episodeId, requested: episodeId, platform: "all", code: ONE_EPISODE_PER_24H,
-      reason: windowGate.reason, blocker: { episode: windowGate.owner, windowStartedAt: windowGate.windowStartedAt, source: windowGate.source },
-      nextAllowedUtc: windowGate.nextAllowedUtc,
-    });
-    const rows = [];
-    for (const platform of platforms) {
-      for (const video of videos) {
-        rows.push({
-          platform, kind: video.kind, ok: false, skipped: "PLATFORM_LIMIT", state: "PLATFORM_LIMIT",
-          reason: ONE_EPISODE_PER_24H, detail: windowGate.reason,
-          platformLimit: {
-            code: ONE_EPISODE_PER_24H, text: windowGate.reason, at: refusal.at, source: "loop/episode-window.mjs",
-            blocker: { episode: windowGate.owner, windowStartedAt: windowGate.windowStartedAt },
-            nextAllowedUtc: windowGate.nextAllowedUtc,
-          },
-          nextAction: `wait until ${windowGate.nextAllowedUtc} before starting another episode`,
-        });
-      }
-    }
-    const refusedReport = {
-      episode: episodeId, at: new Date().toISOString(), dir, dryRun: args.dryRun,
-      files: videos.map((video) => ({ kind: video.kind, name: video.name, sha256: video.sha256, seconds: Number(video.seconds.toFixed(2)), bytes: video.bytes })),
-      thumbnail: null, thumbnails: seo.thumbnails || null,
-      titled: { short: seo.short.title, long: seo.long.title },
-      platform_metadata: null,
-      gate: { ok: true, problems: [], notes: [], rules: null },
-      warnings: [...warnings, `ONE_EPISODE_PER_24H: ${windowGate.reason}`],
-      refusal,
-      links: [],
-      rows,
-    };
-    const jsonPath = await writeReport({ reportsDir: REPORTS, root: ROOT, report: refusedReport });
-    console.log(`REFUSED ${ONE_EPISODE_PER_24H}: ${windowGate.reason}`);
-    printReport(refusedReport, rows, jsonPath);
-    if (args.json) console.log(JSON.stringify(refusedReport, null, 2));
-    process.exit(0);
-  }
+  // Cadence rule: the old one-episode-per-24h hard stop is gone. Each platform
+  // is now checked against its own rolling 24-hour limit in loop/cadence.mjs
+  // before any upload; a platform at its cap waits, the others continue.
 
   // The render gate. It runs before any platform is touched, and one problem
   // refuses the whole episode everywhere.
@@ -379,8 +341,47 @@ async function main() {
   const steam = rawSeo.steam || (steamMatch ? { rank: Number(steamMatch[1]), last_week_rank: Number(steamMatch[2]) } : null);
   const checkedAt = rawSeo.trend?.checked_at || rawSeo.metadata?.trends?.checked_at || new Date().toISOString();
   const creators = Array.isArray(rawSeo.streamers) ? rawSeo.streamers.map(String) : [];
+  // Per-platform trend check: runs before metadata and before every upload.
+  // Each platform is read separately from its own free public source, and the
+  // evidence is saved to stream/trends/platform-checks.json. A blocked page is
+  // recorded as blocked and falls back to the dated platform terms.
+  const trendChecks = [];
+  if (gameName) {
+    for (const platform of platforms) {
+      for (const video of videos) {
+        trendChecks.push(await checkPlatformTrend({
+          platform,
+          kind: video.kind,
+          game: gameName,
+          episode: episodeId,
+          root: ROOT,
+          now: Date.now(),
+          save: false,
+        }));
+      }
+    }
+    if (!args.dryRun) await recordPlatformTrendChecks({ root: ROOT, checks: trendChecks, picks: [], now: Date.now() });
+  }
   let platformMeta = null;
   if (gameName) {
+    const baseTerms = collectTrendTerms(ROOT, new Date().toISOString().slice(0, 10), gameName);
+    const mergedTerms = {
+      ...baseTerms,
+      general: [...(baseTerms.general || [])],
+      tiktok: [...(baseTerms.tiktok || [])],
+      youtube: [...(baseTerms.youtube || [])],
+      game: [...(baseTerms.game || [])],
+      sources: [...(baseTerms.sources || [])],
+    };
+    for (const check of trendChecks) {
+      for (const term of check.terms || []) {
+        if (!mergedTerms.general.includes(term)) mergedTerms.general.push(term);
+        if (check.platform === "tiktok" && !mergedTerms.tiktok.includes(term)) mergedTerms.tiktok.push(term);
+        if (check.platform === "youtube" && !mergedTerms.youtube.includes(term)) mergedTerms.youtube.push(term);
+      }
+      if (check.evidenceUrl) mergedTerms.sources.push(check.evidenceUrl);
+    }
+    mergedTerms.sources = [...new Set(mergedTerms.sources)];
     platformMeta = buildPlatformMetadata({
       root: ROOT,
       day: new Date().toISOString().slice(0, 10),
@@ -390,6 +391,7 @@ async function main() {
       steam,
       checkedAt,
       creators,
+      terms: mergedTerms,
     });
     const metaCheck = validateAllPlatformMeta(platformMeta);
     if (!metaCheck.ok) {
@@ -532,31 +534,8 @@ async function main() {
   if (args.dryRun) planDailymotionOrder(uploadQueue, [episodeId]);
   else await writeUploadQueue(ROOT, uploadQueue);
 
-  // Playbook publish hour: only when a NEW 24-hour window is about to open.
-  // Retries and catch-up of the current window owner are never delayed by it.
-  const windowNow = resolveEpisodeWindow({ root: ROOT, ledger, now: queueNow });
-  if (!args.dryRun && !windowNow.active) {
-    let changed = false;
-    for (const [key, item] of Object.entries(uploadQueue.items || {})) {
-      if (item.episode !== episodeId || item.scope !== "video" || item.state !== "pending") continue;
-      const pref = platformMeta?.platforms?.[item.platform]?.[item.kind]?.publish_hour || null;
-      if (!pref) continue;
-      const slot = publishSlotFor({ episode: episodeId, platform: item.platform, kind: item.kind, bandId: pref, now: queueNow });
-      if (!slot || slot <= queueNow + 60_000) continue;
-      item.state = "withheld";
-      item.reason = "PLAYBOOK_PUBLISH_HOUR";
-      item.detail = `playbook prefers UTC band ${pref}; randomised slot ${new Date(slot).toISOString()}`;
-      item.earliestAllowedUtc = new Date(slot).toISOString();
-      item.earliestAllowedBerlin = berlinTime(slot);
-      item.nextAction = `wait for playbook slot ${new Date(slot).toISOString()}`;
-      item.updatedAt = new Date(queueNow).toISOString();
-      changed = true;
-    }
-    if (changed) {
-      uploadQueue.updated_at = new Date(queueNow).toISOString();
-      await writeUploadQueue(ROOT, uploadQueue);
-    }
-  }
+  // Publish timing now comes from the platform cadence slots and the queue
+  // wake-up times, not a single daily playbook band.
   const publishedMeta = await readJson(PUBLISHED_META, { version: 1, items: {} });
   publishedMeta.items = publishedMeta.items && typeof publishedMeta.items === "object" ? publishedMeta.items : {};
   let publishedMetaWrite = Promise.resolve();
@@ -600,14 +579,23 @@ async function main() {
     let dmState = null;
     let dmChoice = null;
     let dmChosen = null;
-    const platformWindow = resolveEpisodeWindow({ root: ROOT, ledger, now: Date.now() });
-    const pblock = platformBlocker({ platform, episode: episodeId, ledger, state: platformWindow.state, now: Date.now() });
-    if (pblock) {
-      logEpisodeRefusal({
-        root: ROOT, episode: episodeId, platform, code: ONE_EPISODE_PER_24H,
-        reason: `ONE_EPISODE_PER_24H: ${platform} already took episode ${pblock.episode} at ${pblock.at}; ${episodeId} is refused on ${platform} until ${pblock.nextAllowedUtc}`,
-        blocker: pblock, nextAllowedUtc: pblock.nextAllowedUtc,
-      });
+    const cadenceStart = platformCapacity({ platform, ledger, now: Date.now() });
+    if (!cadenceStart.allowed) {
+      for (const video of videos) {
+        rows.push({
+          ...limitRow(video, {
+            code: CADENCE_LIMIT,
+            text: `PLATFORM_DAILY_CADENCE_LIMIT: ${platform} has ${cadenceStart.used}/${cadenceStart.cap} uploads in the last 24 hours; next slot opens at ${cadenceStart.nextAllowedUtc}`,
+            at: new Date().toISOString(),
+            source: cadenceStart.source,
+            nextAllowedUtc: cadenceStart.nextAllowedUtc,
+            nextAllowedBerlin: cadenceStart.nextAllowedBerlin,
+          }, `PLATFORM_DAILY_CADENCE_LIMIT: ${platform} has ${cadenceStart.used}/${cadenceStart.cap} uploads in the rolling 24 hours; ${episodeId} waits until ${cadenceStart.nextAllowedUtc}. No upload was attempted.`),
+          pending: true,
+          nextAction: `wait until ${cadenceStart.nextAllowedUtc} before uploading to ${platform}`,
+        });
+      }
+      return rows;
     }
     let ytLimit = platform === "youtube" ? youtubeLimitActive(ytState, Date.now()) : null;
     let ytThumbLimit = platform === "youtube" ? youtubeThumbnailLimitActive(ytThumbState, Date.now()) : null;
@@ -724,14 +712,19 @@ async function main() {
           }
         }
       }
-      if (pblock) {
+      const cadenceNow = platformCapacity({ platform, ledger, now: Date.now() });
+      if (!cadenceNow.allowed) {
         rows.push({
           ...limitRow(video, {
-            code: ONE_EPISODE_PER_24H, text: `platform already took episode ${pblock.episode} at ${pblock.at}`, at: pblock.at,
-            source: `loop/episode-window.mjs (${pblock.source})`, nextAllowedUtc: pblock.nextAllowedUtc,
-          }, `ONE_EPISODE_PER_24H: ${platform} already took episode ${pblock.episode} within the last 24 hours; this episode waits until ${pblock.nextAllowedUtc}. No upload was attempted.`),
+            code: CADENCE_LIMIT,
+            text: `PLATFORM_DAILY_CADENCE_LIMIT: ${platform} has ${cadenceNow.used}/${cadenceNow.cap} uploads in the last 24 hours; next slot opens at ${cadenceNow.nextAllowedUtc}`,
+            at: new Date().toISOString(),
+            source: cadenceNow.source,
+            nextAllowedUtc: cadenceNow.nextAllowedUtc,
+            nextAllowedBerlin: cadenceNow.nextAllowedBerlin,
+          }, `PLATFORM_DAILY_CADENCE_LIMIT: ${platform} has ${cadenceNow.used}/${cadenceNow.cap} uploads in the rolling 24 hours; ${episodeId} waits until ${cadenceNow.nextAllowedUtc}. No upload was attempted.`),
           pending: true,
-          nextAction: `wait until ${pblock.nextAllowedUtc} before uploading ${episodeId} to ${platform}`,
+          nextAction: `wait until ${cadenceNow.nextAllowedUtc} before uploading ${episodeId} to ${platform}`,
         });
         continue;
       }
@@ -849,23 +842,10 @@ async function main() {
         }
         continue;
       }
-      const windowStart = markEpisodeStart({ root: ROOT, episode: episodeId, now: Date.now(), platform });
-      if (!windowStart.ok) {
-        const refusal = logEpisodeRefusal({
-          root: ROOT, episode: episodeId, platform, code: ONE_EPISODE_PER_24H,
-          reason: `ONE_EPISODE_PER_24H: another episode (${windowStart.owner}) opened the window; ${episodeId} refused until ${windowStart.nextAllowedUtc}`,
-          blocker: { episode: windowStart.owner }, nextAllowedUtc: windowStart.nextAllowedUtc,
-        });
-        await failQueueItem(ROOT, qKey, {
-          now: Date.now(), limit: { code: ONE_EPISODE_PER_24H, nextAllowedUtc: windowStart.nextAllowedUtc },
-          reason: ONE_EPISODE_PER_24H, detail: refusal.reason, nextAction: `wait until ${windowStart.nextAllowedUtc}`,
-        });
-        rows.push({
-          ...limitRow(video, { code: ONE_EPISODE_PER_24H, text: refusal.reason, at: refusal.at, nextAllowedUtc: windowStart.nextAllowedUtc }, refusal.reason),
-          pending: true,
-        });
-        continue;
-      }
+      // Record the platform start for the report. The cadence gate above is
+      // the authority; another episode published earlier the same day does not
+      // refuse this one while the platform still has room.
+      markEpisodeStart({ root: ROOT, episode: episodeId, now: Date.now(), platform });
       const pmeta = platformMeta?.platforms?.[platform]?.[video.kind] || null;
       const platformThumb = thumbs ? resolveThumbnail(dir, thumbs, platform, video.kind, pmeta?.thumbnail_variant || null) : null;
       const fallbackThumb = video.meta.thumbnail ? join(dir, video.meta.thumbnail) : null;
@@ -879,11 +859,12 @@ async function main() {
           coverTimestampMs = null;
         }
       }
+      const trendCheck = trendChecks.find((check) => check.platform === platform && check.kind === video.kind) || null;
       const meta = {
         ...video.meta,
         ...(pmeta || {}),
         query: video.meta.query || gameName || video.title,
-        evidence: video.meta.evidence || rawSeo.trend?.evidence_url || "https://www.twitch.tv/directory",
+        evidence: trendCheck?.evidenceUrl || video.meta.evidence || rawSeo.trend?.evidence_url || "https://www.twitch.tv/directory",
         category: video.meta.category || "Gaming",
         thumbnail: thumbBlocked ? null : thumbPath,
         ...(Number.isFinite(Number(coverTimestampMs)) ? { coverTimestampMs: Number(coverTimestampMs) } : {}),

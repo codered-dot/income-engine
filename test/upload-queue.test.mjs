@@ -437,15 +437,15 @@ test("queue plan for both waiting episodes uses the live limits and shows exact 
       assert.equal(yt.reason, "YOUTUBE_DAILY_UPLOAD_LIMIT");
       assert.equal(yt.action, "wait");
       assert.equal(yt.earliestAllowedUtc, "2026-12-16T03:53:57.923Z");
-      assert.equal(yt.fireAtUtc, "2026-12-16T04:11:00.000Z");
-      assert.match(yt.fireAtBerlin, /^2026-12-16 05:11:00 CET$/);
+      assert.equal(yt.fireAtUtc, "2026-12-16T03:56:00.000Z");
+      assert.match(yt.fireAtBerlin, /^2026-12-16 04:56:00 CET$/);
 
       const thumb = row(episode, "youtube", kind, "thumbnail");
       assert.equal(thumb.state, "withheld");
       assert.equal(thumb.reason, "YOUTUBE_THUMBNAIL_403");
       assert.equal(thumb.earliestAllowedUtc, "2026-12-16T00:42:00.000Z");
       assert.equal(thumb.action, "wait_video");
-      assert.equal(thumb.fireAtUtc, "2026-12-16T04:11:00.000Z", "thumbnail cannot fire before its video uploads");
+      assert.equal(thumb.fireAtUtc, "2026-12-16T03:56:00.000Z", "thumbnail cannot fire before its video uploads");
 
       for (const platform of ["rumble", "tiktok", "odysee"]) {
         const item = row(episode, platform, kind);
@@ -478,11 +478,13 @@ test("queue plan for both waiting episodes uses the live limits and shows exact 
   assert.equal(JSON.stringify(queue.items[queueKey(GTA, "dailymotion", "short")]), before);
 });
 
-test("the next loop run follows cron minutes 11 and 41 every hour UTC", () => {
+test("the next loop run follows cron minutes 11, 41, 51 and 56 every hour UTC", () => {
   assert.equal(nextLoopRunUtc(Date.parse("2026-12-15T18:02:43.000Z")), "2026-12-15T18:11:00.000Z");
   assert.equal(nextLoopRunUtc(Date.parse("2026-12-15T18:11:00.000Z")), "2026-12-15T18:41:00.000Z");
-  assert.equal(nextLoopRunUtc(Date.parse("2026-12-16T00:42:00.000Z")), "2026-12-16T01:11:00.000Z");
-  assert.equal(nextLoopRunUtc(Date.parse("2026-12-16T03:53:57.923Z")), "2026-12-16T04:11:00.000Z");
+  assert.equal(nextLoopRunUtc(Date.parse("2026-12-16T00:42:00.000Z")), "2026-12-16T00:51:00.000Z");
+  assert.equal(nextLoopRunUtc(Date.parse("2026-12-16T00:56:00.000Z")), "2026-12-16T01:11:00.000Z");
+  assert.equal(nextLoopRunUtc(Date.parse("2026-12-16T03:53:57.923Z")), "2026-12-16T03:56:00.000Z");
+  assert.equal(nextLoopRunUtc(Date.parse("2026-12-17T04:20:30.000Z")), "2026-12-17T04:41:00.000Z");
 });
 
 test("queueHasActionableVideoWork is false while every item is future-withheld or done", () => {

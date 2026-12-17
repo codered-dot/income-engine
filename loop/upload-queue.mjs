@@ -86,6 +86,7 @@ function normalizeItem(item) {
     neverReupload: Boolean(item.neverReupload),
     ...(item.linkHealth && typeof item.linkHealth === "object" ? { linkHealth: item.linkHealth } : {}),
     nextAction: item.nextAction || null,
+    ...(item.releaseSlotUtc ? { releaseSlotUtc: String(item.releaseSlotUtc) } : {}),
     updatedAt: item.updatedAt || null,
     ...(item.episodeDir ? { episodeDir: String(item.episodeDir) } : {}),
     ...(item.filePath ? { filePath: String(item.filePath) } : {}),
@@ -224,7 +225,7 @@ export function ensureEpisodeQueue(queue, { episode, platforms = ORDER, videos =
       const video = byKind.get(kind) || {};
       const key = queueKey(episode, platform, kind);
       const existing = queue.items[key];
-      const item = existing || normalizeItem({ episode, platform, kind, scope: "video" });
+      const item = existing || normalizeItem({ episode, platform, kind, scope: "video", releaseSlotUtc: new Date().toISOString() });
       item.episode = episode;
       item.platform = platform;
       item.kind = kind;
@@ -492,13 +493,14 @@ export function queueHasActionableVideoWork(queue, episode, { now = Date.now() }
   return false;
 }
 
-/** Next scheduled auto loop run (minutes 11 and 41 every hour UTC) strictly after now. */
+/** Next scheduled auto loop run (minutes 11, 41, 51 and 56 every hour UTC) strictly after now. */
+export const LOOP_CRON_MINUTES = [11, 41, 51, 56];
 export function nextLoopRunUtc(now = Date.now()) {
   const nowMs = now instanceof Date ? now.getTime() : Number(now);
   const date = new Date(Number.isFinite(nowMs) ? nowMs : Date.now());
   for (let dayOffset = 0; dayOffset <= 1; dayOffset += 1) {
     for (let hour = 0; hour < 24; hour += 1) {
-      for (const minute of [11, 41]) {
+      for (const minute of LOOP_CRON_MINUTES) {
         const candidate = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + dayOffset, hour, minute, 0, 0);
         if (candidate > nowMs) return new Date(candidate).toISOString();
       }

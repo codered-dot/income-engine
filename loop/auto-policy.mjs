@@ -267,6 +267,8 @@ export function dueBroadcastFilter(queue, episode, { now = Date.now(), skip = []
   for (const item of items) {
     if (item.state === "uploaded" || item.state === "uploading" || item.state === "failed" || item.needsHuman || item.neverReupload) continue;
     if (skipSet.has(`${item.platform}:${item.kind}`)) continue;
+    const pendingEarliest = Date.parse(item.earliestAllowedUtc || "");
+    if (item.state === "pending" && Number.isFinite(pendingEarliest) && pendingEarliest > now) continue;
     if (item.state === "withheld") {
       const earliest = Date.parse(item.earliestAllowedUtc || "");
       if (Number.isFinite(earliest)) {

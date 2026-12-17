@@ -27,7 +27,9 @@ import { buildPoolFromQueue } from "./pool.mjs";
 import { loadManifest } from "../stream/fetch-media.mjs";
 import { publishEpisodeMedia } from "../stream/release-media.mjs";
 import { processDueThumbnails, readUploadQueue } from "./upload-queue.mjs";
-import { checkEpisodeGate, logEpisodeRefusal, resolveEpisodeWindow, ONE_EPISODE_PER_24H } from "./episode-window.mjs";
+import { checkEpisodeGate, logEpisodeRefusal, resolveEpisodeWindow, CADENCE_LIMIT } from "./episode-window.mjs";
+import { planDuePlatformWork } from "./platform-trend.mjs";
+import { allPlatformCapacity, CADENCE_CHECKED_AT, PLATFORM_CADENCE } from "./cadence.mjs";
 import {
   acquireLock,
   dueBroadcastFilter,
@@ -283,32 +285,9 @@ async function main() {
     let source = episode ? "argument" : "";
     let render = null;
 
-    // Refuse an explicit second episode before any render, selection or upload.
-    if (windowInfo.active && episode && episode !== windowInfo.owner) {
-      const gate = checkEpisodeGate({ root: ROOT, ledger, episode, now });
-      if (!gate.allowed) {
-        const refusal = logEpisodeRefusal({
-          root: ROOT, episode, requested: episode, platform: "all", code: ONE_EPISODE_PER_24H,
-          reason: gate.reason, blocker: { episode: gate.owner, windowStartedAt: gate.windowStartedAt, source: gate.source },
-          nextAllowedUtc: gate.nextAllowedUtc, now,
-        });
-        const report = {
-          at: new Date(now).toISOString(), episode, source, render,
-          window: { owner: gate.owner, windowStartedAt: gate.windowStartedAt, nextAllowedUtc: gate.nextAllowedUtc },
-          refusal,
-          rows: [{
-            platform: "all", kind: "all", ok: false, skipped: "PLATFORM_LIMIT", state: "PLATFORM_LIMIT",
-            reason: ONE_EPISODE_PER_24H, detail: gate.reason,
-            nextAction: `wait until ${gate.nextAllowedUtc} before starting another episode`,
-          }],
-          links: [],
-        };
-        const path = await writeAutoReport(report);
-        console.log(`AUTO_REFUSED ${ONE_EPISODE_PER_24H}: ${gate.reason}`);
-        console.log(`report: ${path}`);
-        return 0;
-      }
-    }
+    // Cadence: the old one-episode-per-24h refusal is gone. Each platform is
+    // checked against its own rolling 24h limit before every upload. An
+    // explicit --episode still goes through the per-platform checks below.
 
     const reports = await listReports();
     const latestRows = latestReportRows(reports);
@@ -328,36 +307,109 @@ async function main() {
       console.error(`THUMBNAIL_QUEUE_FAILED ${String(err?.message || err).slice(0, 400)}`);
     }
 
-    // The 30-minute/20-minute schedule is catch-up and retry for the day's
-    // ONE episode only. If a 24-hour window owner exists, work on that episode
-    // and never select or render a different episode for volume.
-    if (windowInfo.active && windowInfo.owner) {
-      if (!episode) {
-        episode = windowInfo.owner;
-        source = "window-owner";
-      }
-    } else if (!episode) {
-      const picked = await selectEpisode({
+    // New cadence: before any upload, read each platform's own trend and pick
+    // the due episode for that platform from the platform's own signal. The
+    // queue slots spread up to four episodes across a rolling 24 hours.
+    const queueSnapshot = await readUploadQueue(ROOT);
+    let trendPlan = null;
+    let trendAssignment = null;
+    if (!episode) {
+      trendPlan = await planDuePlatformWork({
         root: ROOT,
+        queue: queueSnapshot,
         ledger,
-        retryState,
-        reports,
-        latestRows,
-        platforms: ORDER,
-        now,
+        now: Date.now(),
         log: (line) => console.log(line),
+        skipForEpisode: (ep) => skipListForEpisode(retryState, ep),
+        save: !args.dryRun,
       });
-      if (picked) {
-        episode = picked.episode;
-        source = picked.source;
-      }
-    }
-
-    if (!episode && !windowInfo.active && !args.noRender) {
-      render = await renderNext();
-      if (render.ok) {
-        episode = render.episode;
-        source = "rendered";
+      const assignments = trendPlan.assignments || [];
+      if (assignments.length) {
+        const firstEpisode = assignments[0].episode;
+        const mine = assignments.filter((item) => item.episode === firstEpisode);
+        episode = firstEpisode;
+        source = `platform trend plan: ${mine.map((item) => `${item.platform}[${item.kinds.join("+")}]`).join(", ")}`;
+        trendAssignment = {
+          episode,
+          platforms: [...new Set(mine.map((item) => item.platform))],
+          kinds: [...new Set(mine.flatMap((item) => item.kinds))],
+        };
+      } else if (trendPlan.dueCount > 0) {
+        const report = {
+          at: new Date().toISOString(),
+          episode: null,
+          source: "cadence",
+          render,
+          skipped: "CADENCE_LIMIT",
+          trendPlan,
+          cadence: allPlatformCapacity({ ledger, now: Date.now() }),
+          cadencePolicy: { checked_at: CADENCE_CHECKED_AT, platforms: PLATFORM_CADENCE },
+          rows: (trendPlan.cadenceSkipped || []).map((item) => ({
+            platform: item.platform,
+            kind: "all",
+            ok: false,
+            skipped: "PLATFORM_LIMIT",
+            reason: item.reason,
+            detail: `${item.platform} has ${item.used}/${item.cap} uploads in the last 24 h; next slot ${item.nextAllowedUtc}`,
+            nextAction: `wait until ${item.nextAllowedUtc}`,
+          })),
+          links: [],
+        };
+        const path = await writeAutoReport(report);
+        console.log(`AUTO_CADENCE_WAIT: ${report.rows.map((row) => row.detail).join("; ")}`);
+        console.log(`report: ${path}`);
+        return 0;
+      } else {
+        const futureWaiting = Object.values(queueSnapshot.items || {}).some((item) =>
+          item.scope === "video" && item.state === "withheld" && item.reason === "EPISODE_WINDOW" && Date.parse(item.earliestAllowedUtc || "") > Date.now(),
+        );
+        if (!args.noRender && !futureWaiting) {
+          render = await renderNext();
+          if (render.ok) {
+            episode = render.episode;
+            source = "rendered";
+          }
+        }
+        if (!episode && !futureWaiting) {
+          const picked = await selectEpisode({
+            root: ROOT,
+            ledger,
+            retryState,
+            reports,
+            latestRows,
+            platforms: ORDER,
+            now,
+            log: (line) => console.log(line),
+          });
+          if (picked) {
+            episode = picked.episode;
+            source = picked.source;
+          }
+        }
+        if (!episode && futureWaiting) {
+          const report = {
+            at: new Date().toISOString(),
+            episode: null,
+            source: "none",
+            skipped: "WAITING_FOR_EPISODE_WINDOW",
+            trendPlan,
+            nextSlotUtc: trendPlan.nextSlotUtc,
+            nextSlotEpisode: trendPlan.nextSlotEpisode,
+            rows: [{
+              stage: "schedule",
+              ok: false,
+              skipped: "WAITING_FOR_EPISODE_WINDOW",
+              reason: "WAITING_FOR_EPISODE_WINDOW",
+              detail: `next scheduled slot ${trendPlan.nextSlotUtc} for ${trendPlan.nextSlotEpisode}; nothing is due now`,
+              nextAction: `wait until ${trendPlan.nextSlotUtc}`,
+            }],
+            links: [],
+          };
+          const path = await writeAutoReport(report);
+          console.log(`AUTO_WAIT ${trendPlan.nextSlotEpisode}: next slot ${trendPlan.nextSlotUtc}`);
+          console.log(`report: ${path}`);
+          return 0;
+        }
       }
     }
 
@@ -395,17 +447,17 @@ async function main() {
       skip = skipListForEpisode(retryState, episode);
       // Skip work this run cannot do: only platforms and kinds whose queue
       // item is really due now are passed to the publisher.
-      const due = dueBroadcastFilter(await readUploadQueue(ROOT), episode, { now: Date.now(), skip });
+      let due = dueBroadcastFilter(await readUploadQueue(ROOT), episode, { now: Date.now(), skip });
+      if (trendAssignment && trendAssignment.episode === episode) {
+        due = {
+          hasQueue: true,
+          platforms: trendAssignment.platforms,
+          kinds: trendAssignment.kinds,
+          due: trendAssignment.platforms.flatMap((platform) => trendAssignment.kinds.map((kind) => `${episode}|${platform}|${kind}`)),
+        };
+      }
       if (due.hasQueue && !due.due.length) {
-        let refusal = null;
-        if (windowInfo.active && windowInfo.owner === episode) {
-          refusal = logEpisodeRefusal({
-            root: ROOT, episode: null, requested: "new-episode", platform: "all", code: ONE_EPISODE_PER_24H,
-            reason: `ONE_EPISODE_PER_24H: window owner ${episode} has no due work now; starting a second episode is refused until ${windowInfo.nextAllowedUtc}`,
-            blocker: { episode, windowStartedAt: windowInfo.windowStartedAt, source: windowInfo.source },
-            nextAllowedUtc: windowInfo.nextAllowedUtc,
-          });
-        }
+        const refusal = null;
         const skippedReport = {
           at: new Date().toISOString(),
           episode,
@@ -476,7 +528,7 @@ async function main() {
       const nextGate = checkEpisodeGate({ root: ROOT, ledger, episode: next.episode, now: Date.now() });
       if (!nextGate.allowed) {
         logEpisodeRefusal({
-          root: ROOT, episode: next.episode, requested: next.episode, platform: "all", code: ONE_EPISODE_PER_24H,
+          root: ROOT, episode: next.episode, requested: next.episode, platform: "all", code: CADENCE_LIMIT,
           reason: nextGate.reason, blocker: { episode: nextGate.owner, windowStartedAt: nextGate.windowStartedAt, source: nextGate.source },
           nextAllowedUtc: nextGate.nextAllowedUtc,
         });

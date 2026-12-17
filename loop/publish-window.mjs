@@ -18,6 +18,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { ORDER } from "./browser/index.mjs";
 import { resolveEpisodeWindow } from "./episode-window.mjs";
+import { CADENCE_SLOT_MS } from "./cadence.mjs";
 import { readUploadQueue } from "./upload-queue.mjs";
 import {
   WINDOW_UPLOAD_UNRESOLVED,
@@ -88,7 +89,7 @@ const queue = await readUploadQueue(ROOT);
 const windowNow = resolveEpisodeWindow({ root: ROOT, ledger: { records: [] }, now: Date.now() });
 const activeOwner = windowNow.active && windowNow.owner === episode;
 const startedAt = activeOwner ? windowNow.windowStartedAt : new Date().toISOString();
-const nextAllowedUtc = activeOwner ? windowNow.nextAllowedUtc : new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+const nextAllowedUtc = activeOwner ? windowNow.nextAllowedUtc : new Date(Date.now() + CADENCE_SLOT_MS).toISOString();
 ensureWindowRecord({
   root: ROOT,
   episode,
