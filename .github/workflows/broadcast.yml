@@ -125,6 +125,22 @@ jobs:
           node --test "test/*.test.mjs" > loop/test-output.txt 2>&1 || true
           tail -n 40 loop/test-output.txt
 
+      - name: anti-duplication guard (publish mode)
+        if: ${{ !inputs.test_clip }}
+        env:
+          EPISODE_INPUT: ${{ inputs.episode }}
+        run: |
+          EP="$EPISODE_INPUT"
+          if [ -z "$EP" ]; then
+            EP=$(ls -1dt stream/episodes/*/cut-short.json 2>/dev/null | head -1 | xargs -r dirname | xargs -r basename || true)
+          fi
+          if [ -z "$EP" ]; then
+            echo "NO_EPISODE_FOR_GUARD: refusing to publish without an episode"
+            exit 2
+          fi
+          echo "guard publish check: $EP"
+          node stream/guard.mjs --episode "$EP" --mode publish --json
+
       - name: broadcast the episode
         id: run
         env:
