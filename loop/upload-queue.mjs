@@ -23,7 +23,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { alreadyPublished } from "./ledger-guard.mjs";
 import { berlinTime, dailymotionUploadState } from "./auto-policy.mjs";
-import { ORDER } from "./browser/index.mjs";
+// Platform order, kept free of browser imports so link-health runs without Playwright.
+const ORDER = ["youtube", "rumble", "dailymotion", "tiktok", "odysee"];
 
 export const UPLOAD_QUEUE_FILE = "loop/upload-queue.json";
 export const QUEUE_LOCK_FILE = "loop/upload-queue.lock";
