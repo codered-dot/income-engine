@@ -9,13 +9,16 @@ import { createBundleDraft, sealBundle } from './bundle.js';
 import { reviewDispute } from './dispute.js';
 import { createPrecedent, RegisterStore } from './precedent.js';
 import { DISCLAIMER, POLICY_VERSION, SOURCES, rulesWithSources } from './citations.js';
-import { timingSafeEqualString, keyIdFromPublicJwk } from './crypto.js';
+import { timingSafeEqualString, keyIdFromPublicJwk, sha256b64u } from './crypto.js';
+import { canonicalBytes } from './canonical.js';
+import { PaymentLedger } from './payment-ledger.js';
 import {
   X402_DEFAULTS,
   buildX402Challenge,
   decodeX402Header,
   encodeX402Header,
   paymentMatchesRequirements,
+  paymentPayloadHash,
   settleX402Payment,
   usdToAtomic,
   verifyX402Payment,
@@ -43,6 +46,10 @@ export function configFromEnv(env = process.env) {
     stripePaymentLink: env.STRIPE_PAYMENT_LINK || null,
     publicBaseUrl: (env.MANDATESCOPE_PUBLIC_URL || `http://localhost:${port}`).replace(/\/+$/, ''),
     x402,
+    cdpAuth: env.CDP_API_KEY_ID && env.CDP_API_KEY_SECRET
+      ? { apiKeyId: env.CDP_API_KEY_ID, apiKeySecret: env.CDP_API_KEY_SECRET }
+      : null,
+    paymentLedgerFile: env.MANDATESCOPE_PAYMENT_LEDGER_FILE || '',
     registerFile: env.MANDATESCOPE_REGISTER_FILE || '',
     evaluatorKeyFile: env.MANDATESCOPE_EVALUATOR_KEY_FILE || '',
     siteDir: env.MANDATESCOPE_SITE_DIR || path.join(__dirname, '..', 'site'),
@@ -115,6 +122,8 @@ export function createServer(config = {}) {
     stripePaymentLink: null,
     publicBaseUrl: 'http://localhost:8787',
     x402: null,
+    cdpAuth: null,
+    paymentLedgerFile: '',
     registerFile: '',
     evaluatorKeyFile: '',
     siteDir: path.join(__dirname, '..', 'site'),
@@ -125,9 +134,20 @@ export function createServer(config = {}) {
   if (cfg.x402) {
     if (typeof cfg.x402.payTo !== 'string' || cfg.x402.payTo.length === 0) throw new Error('x402.payTo is required when x402 is enabled.');
     usdToAtomic(cfg.x402.priceUsd ?? X402_DEFAULTS.priceUsd);
+    if (typeof cfg.paymentLedgerFile !== 'string' || cfg.paymentLedgerFile.trim().length === 0) {
+      throw new Error('x402 needs a durable payment ledger file. Set MANDATESCOPE_PAYMENT_LEDGER_FILE.');
+    }
   }
   const evaluator = loadEvaluatorKey(cfg.evaluatorKeyFile);
   const store = cfg.registerFile ? new RegisterStore(cfg.registerFile) : null;
+  const paymentLedger = cfg.x402 ? new PaymentLedger(cfg.paymentLedgerFile) : null;
+  const inFlightPayments = new Set();
+  const inFlightDisputes = new Set();
+  const releaseClaim = (claim) => {
+    if (!claim) return;
+    inFlightPayments.delete(claim.paymentHash);
+    inFlightDisputes.delete(claim.disputeId);
+  };
   const apiKeys = (cfg.apiKeys ?? []).filter((key) => typeof key === 'string' && key.length > 0);
   const siteIndex = path.join(cfg.siteDir, 'index.html');
 
@@ -336,7 +356,25 @@ export function createServer(config = {}) {
     }
 
     if (method === 'POST' && pathname === '/v1/disputes/review') {
+      const body = await readJsonBody(req);
+      if (!body.bundle || typeof body.bundle !== 'object' || Array.isArray(body.bundle)) {
+        sendJson(res, 400, { error: 'invalid_request', message: 'bundle is required.' });
+        return;
+      }
+      if (body.now !== undefined && (typeof body.now !== 'string' || Number.isNaN(Date.parse(body.now)))) {
+        sendJson(res, 400, { error: 'invalid_request', message: 'now must be an ISO date string.' });
+        return;
+      }
+      let disputeId;
+      try {
+        disputeId = 'sha256:' + sha256b64u(canonicalBytes(body.bundle));
+      } catch (error) {
+        sendJson(res, 400, { error: 'invalid_request', message: `bundle must be canonical JSON: ${error.message}` });
+        return;
+      }
+
       let paymentContext = null;
+      let claim = null;
       if (!isApiKey(req.headers.authorization)) {
         const x = cfg.x402;
         if (!x || !x.payTo) {
@@ -345,7 +383,7 @@ export function createServer(config = {}) {
           });
           return;
         }
-        const headerValue = req.headers['x-payment'] ?? req.headers['payment-signature'];
+        const headerValue = req.headers['payment-signature'] ?? req.headers['x-payment'];
         if (!headerValue) {
           paymentRequired(res, { message: 'Pay with x402 (USDC) or send a team API key.' });
           return;
@@ -373,79 +411,156 @@ export function createServer(config = {}) {
           paymentRequired(res, { error: 'invalid_payment', message: match.error });
           return;
         }
-        const verified = await verifyX402Payment({
-          facilitatorUrl: x.facilitatorUrl,
-          paymentPayload,
-          paymentRequirements: requirements,
-          fetchImpl: cfg.fetchImpl,
-        });
-        if (!verified.ok || verified.body?.isValid !== true) {
+        let paymentHash;
+        try {
+          paymentHash = paymentPayloadHash(paymentPayload);
+        } catch (error) {
           paymentRequired(res, {
-            error: 'payment_verification_failed',
-            message: verified.body?.invalidReason ?? verified.error ?? 'The facilitator rejected the payment.',
+            error: 'invalid_payment',
+            message: `payment payload is not canonical JSON: ${error.message}`,
           });
           return;
         }
-        paymentContext = { paymentPayload, requirements, payer: verified.body?.payer ?? null };
+        if (paymentLedger.hasPayment(paymentHash)) {
+          sendJson(res, 409, {
+            error: 'payment_replayed',
+            message: 'This payment payload was already accepted. Send a new payment payload for a new review.',
+          });
+          return;
+        }
+        if (paymentLedger.hasDispute(disputeId)) {
+          sendJson(res, 409, {
+            error: 'dispute_already_paid',
+            message: 'This dispute bundle already has an accepted payment. Do not pay twice for the same review.',
+          });
+          return;
+        }
+        if (inFlightPayments.has(paymentHash)) {
+          sendJson(res, 409, {
+            error: 'payment_in_progress',
+            message: 'This payment payload is already being processed.',
+          });
+          return;
+        }
+        if (inFlightDisputes.has(disputeId)) {
+          sendJson(res, 409, {
+            error: 'dispute_in_progress',
+            message: 'This dispute bundle is already being paid for.',
+          });
+          return;
+        }
+        claim = { paymentHash, disputeId };
+        inFlightPayments.add(paymentHash);
+        inFlightDisputes.add(disputeId);
+        try {
+          const verified = await verifyX402Payment({
+            facilitatorUrl: x.facilitatorUrl,
+            paymentPayload,
+            paymentRequirements: requirements,
+            fetchImpl: cfg.fetchImpl,
+            cdpAuth: cfg.cdpAuth,
+          });
+          if (!verified.ok || verified.body?.isValid !== true) {
+            paymentRequired(res, {
+              error: 'payment_verification_failed',
+              message: verified.body?.invalidReason ?? verified.error ?? 'The facilitator rejected the payment.',
+            });
+            return;
+          }
+          paymentContext = {
+            paymentPayload,
+            paymentHash,
+            disputeId,
+            requirements,
+            payer: verified.body?.payer ?? null,
+          };
+        } finally {
+          if (!paymentContext) releaseClaim(claim);
+        }
       }
 
-      const body = await readJsonBody(req);
-      if (!body.bundle || typeof body.bundle !== 'object' || Array.isArray(body.bundle)) {
-        sendJson(res, 400, { error: 'invalid_request', message: 'bundle is required.' });
-        return;
-      }
-      if (body.now !== undefined && (typeof body.now !== 'string' || Number.isNaN(Date.parse(body.now)))) {
-        sendJson(res, 400, { error: 'invalid_request', message: 'now must be an ISO date string.' });
-        return;
-      }
-      const determination = reviewDispute({
-        bundle: body.bundle,
-        ...(body.now !== undefined ? { now: body.now } : {}),
-      });
-
-      const headers = {};
-      if (paymentContext) {
-        const settled = await settleX402Payment({
-          facilitatorUrl: cfg.x402.facilitatorUrl,
-          paymentPayload: paymentContext.paymentPayload,
-          paymentRequirements: paymentContext.requirements,
-          fetchImpl: cfg.fetchImpl,
+      try {
+        const determination = reviewDispute({
+          bundle: body.bundle,
+          ...(body.now !== undefined ? { now: body.now } : {}),
         });
-        if (!settled.ok || settled.body?.success !== true) {
-          sendJson(res, 502, {
-            error: 'settlement_failed',
-            message: settled.body?.errorReason ?? settled.error ?? 'The facilitator did not settle the payment.',
-          });
-          return;
-        }
-        const receipt = {
-          success: true,
-          transaction: settled.body.transaction ?? null,
-          network: settled.body.network ?? paymentContext.requirements.network,
-          payer: settled.body.payer ?? paymentContext.payer ?? null,
-        };
-        headers['PAYMENT-RESPONSE'] = encodeX402Header(receipt);
-        headers['X-PAYMENT-RESPONSE'] = headers['PAYMENT-RESPONSE'];
-      }
 
-      if (body.publish_precedent === true) {
-        if (!store) {
-          determination.precedent_error = 'No precedent register is configured on this server.';
-        } else {
+        const headers = {};
+        if (paymentContext) {
+          const settled = await settleX402Payment({
+            facilitatorUrl: cfg.x402.facilitatorUrl,
+            paymentPayload: paymentContext.paymentPayload,
+            paymentRequirements: paymentContext.requirements,
+            fetchImpl: cfg.fetchImpl,
+            cdpAuth: cfg.cdpAuth,
+          });
+          if (!settled.ok || settled.body?.success !== true) {
+            sendJson(res, 502, {
+              error: 'settlement_failed',
+              message: settled.body?.errorReason ?? settled.error ?? 'The facilitator did not settle the payment.',
+            });
+            return;
+          }
+          const transaction = settled.body.transaction;
+          if (typeof transaction !== 'string' || transaction.length === 0) {
+            sendJson(res, 502, {
+              error: 'settlement_failed',
+              message: 'The facilitator returned no transaction reference.',
+            });
+            return;
+          }
+          const receipt = {
+            success: true,
+            transaction,
+            network: settled.body.network ?? paymentContext.requirements.network,
+            payer: settled.body.payer ?? paymentContext.payer ?? null,
+          };
           try {
-            const record = createPrecedent(
-              determination,
-              body.precedent && typeof body.precedent === 'object' ? body.precedent : {},
-            );
-            store.append(record);
-            determination.precedent = { precedent_id: record.precedent_id, summary: record.summary };
+            paymentLedger.append({
+              v: 'ms.payment/1',
+              kind: 'x402_payment',
+              payment_hash: paymentContext.paymentHash,
+              dispute_id: paymentContext.disputeId,
+              network: paymentContext.requirements.network,
+              asset: paymentContext.requirements.asset,
+              amount: paymentContext.requirements.amount,
+              payer: receipt.payer,
+              transaction,
+              settled_at: new Date().toISOString(),
+            });
           } catch (error) {
-            determination.precedent_error = error.message;
+            sendJson(res, 500, {
+              error: 'payment_ledger_error',
+              message: 'The payment was settled, but the ledger could not record it. Do not resend the same payment payload. Contact support with the transaction reference.',
+              transaction,
+            });
+            return;
+          }
+          headers['PAYMENT-RESPONSE'] = encodeX402Header(receipt);
+          headers['X-PAYMENT-RESPONSE'] = headers['PAYMENT-RESPONSE'];
+        }
+
+        if (body.publish_precedent === true) {
+          if (!store) {
+            determination.precedent_error = 'No precedent register is configured on this server.';
+          } else {
+            try {
+              const record = createPrecedent(
+                determination,
+                body.precedent && typeof body.precedent === 'object' ? body.precedent : {},
+              );
+              store.append(record);
+              determination.precedent = { precedent_id: record.precedent_id, summary: record.summary };
+            } catch (error) {
+              determination.precedent_error = error.message;
+            }
           }
         }
+        sendJson(res, 200, determination, headers);
+        return;
+      } finally {
+        releaseClaim(claim);
       }
-      sendJson(res, 200, determination, headers);
-      return;
     }
 
     if (pathname === '/v1/precedents' && method === 'GET') {
@@ -523,5 +638,6 @@ export function createServer(config = {}) {
   });
   server.config = cfg;
   server.registerStore = store;
+  server.paymentLedger = paymentLedger;
   return server;
 }
