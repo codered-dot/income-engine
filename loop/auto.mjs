@@ -32,6 +32,7 @@ import { checkEpisodeGate, logEpisodeRefusal, resolveEpisodeWindow, CADENCE_LIMI
 import { planDuePlatformWork } from "./platform-trend.mjs";
 import { allPlatformCapacity, CADENCE_CHECKED_AT, PLATFORM_CADENCE } from "./cadence.mjs";
 import { readSchedule, scheduleSummary } from "./cadence-schedule.mjs";
+import { recordEpisodeFingerprints } from "./fingerprints.mjs";
 import {
   acquireLock,
   dueBroadcastFilter,
@@ -648,6 +649,14 @@ async function main() {
     }
     const nextRetry = broadcast ? updateRetryState(retryState, broadcast, Date.now()) : retryState;
     await writeFile(RETRY, `${JSON.stringify(nextRetry, null, 2)}\n`);
+    if (!args.dryRun && code === 0 && (broadcast?.links || []).length) {
+      try {
+        const fp = recordEpisodeFingerprints(ROOT, episode, { links: broadcast.links, at: broadcast.at || new Date().toISOString() });
+        console.log(`fingerprints: +${fp.added} for ${episode} (${fp.total} total)`);
+      } catch (err) {
+        console.error(`fingerprint record failed: ${String(err?.message || err).slice(0, 200)}`);
+      }
+    }
 
     const trimRow = (row) => ({
       platform: row.platform,

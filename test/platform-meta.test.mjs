@@ -29,6 +29,7 @@ const base = {
   steam: { rank: 2, last_week_rank: 2 },
   checkedAt: "2026-12-15T12:10:34.652Z",
   creators: ["icebergdoto", "Gorgc", "ramzes"],
+  chapters: [{ start: 0, title: "Opening" }, { start: 12, title: "Fight" }, { start: 24, title: "Finale" }],
 };
 
 test("all five platforms and both kinds pass the metadata gate", () => {
@@ -48,15 +49,16 @@ test("all five platforms and both kinds pass the metadata gate", () => {
   }
 });
 
-test("hashtag sets follow the platform rules: 5 TikTok, 10 YouTube Shorts, 12 YouTube Long, 0 Rumble/Odysee, 10 Dailymotion", () => {
+test("hashtag sets follow the 2026-12-17 quality bar: TikTok 3-5, YouTube Short 3-5, YouTube Long 5-8, Dailymotion 5-8, Rumble/Odysee 0", () => {
   const all = buildPlatformMetadata(base);
   for (const kind of ["short", "long"]) {
     assert.equal(all.platforms.tiktok[kind].hashtags.length, 5);
-    assert.equal(all.platforms.youtube[kind].hashtags.length, kind === "short" ? 10 : 12);
+    assert.ok(all.platforms.youtube.short.hashtags.length >= 3 && all.platforms.youtube.short.hashtags.length <= 5, "yt short 3-5");
+    assert.ok(all.platforms.youtube.long.hashtags.length >= 5 && all.platforms.youtube.long.hashtags.length <= 8, "yt long 5-8");
     assert.ok(all.platforms.youtube[kind].hashtags.some((h) => /^#dota2$/i.test(h)));
     assert.equal(all.platforms.rumble[kind].hashtags.length, 0);
     assert.equal(all.platforms.odysee[kind].hashtags.length, 0);
-    assert.equal(all.platforms.dailymotion[kind].hashtags.length, 10);
+    assert.ok(all.platforms.dailymotion[kind].hashtags.length >= 5 && all.platforms.dailymotion[kind].hashtags.length <= 8, "dailymotion 5-8");
     assert.equal(new Set(all.platforms.tiktok[kind].hashtags.map((h) => h.toLowerCase())).size, 5, "no duplicate hashtags");
     for (const platform of PLATFORM_KEYS) {
       const m = all.platforms[platform][kind];

@@ -394,6 +394,17 @@ async function main() {
   const steam = rawSeo.steam || (steamMatch ? { rank: Number(steamMatch[1]), last_week_rank: Number(steamMatch[2]) } : null);
   const checkedAt = rawSeo.trend?.checked_at || rawSeo.metadata?.trends?.checked_at || new Date().toISOString();
   const creators = Array.isArray(rawSeo.streamers) ? rawSeo.streamers.map(String) : [];
+  let chapters = Array.isArray(rawSeo.chapters) ? rawSeo.chapters : [];
+  if (!chapters.length) {
+    try {
+      const cutLong = JSON.parse(await readFile(join(dir, "cut-long.json"), "utf8"));
+      chapters = (cutLong.segments || [])
+        .filter((s) => s.chapter && Number.isFinite(Number(s.chapter.start)) && s.chapter.title)
+        .map((s) => ({ start: Number(s.chapter.start), title: s.chapter.title }));
+    } catch {
+      chapters = [];
+    }
+  }
   // Per-platform trend check: runs before metadata and before every upload.
   // Each platform is read separately from its own free public source, and the
   // evidence is saved to stream/trends/platform-checks.json. A blocked page is
@@ -445,6 +456,8 @@ async function main() {
       checkedAt,
       creators,
       terms: mergedTerms,
+      category: rawSeo.category || "gaming",
+      chapters,
     });
     const metaCheck = validateAllPlatformMeta(platformMeta);
     if (!metaCheck.ok) {

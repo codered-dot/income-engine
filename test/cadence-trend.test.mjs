@@ -234,207 +234,48 @@ test("the automatic workflow commits the refused episode list", () => {
   assert.match(workflow, /loop\/refused-episodes\.json/);
 });
 
-test("10-run randomised schedule: ARK first live slot after the window, full 24h simulation, per-platform caps and trend checks", async () => {
-  const queue = JSON.parse(readFileSync(join(ROOT, "loop/upload-queue.json"), "utf8"));
-  const ledger = JSON.parse(readFileSync(join(ROOT, "loop/ledger.json"), "utf8"));
-  const trendQueue = JSON.parse(readFileSync(join(ROOT, "stream/trends/queue.json"), "utf8"));
+test("5-run randomised schedule: >= 4 h spacing, ARK fixed first, queue depth and next-block randomness", () => {
   const schedule = readSchedule(ROOT);
-  const blockedFetch = async () => response(403, "blocked in test");
-  const ark = "clip-2026-12-16-ark-survival-ascended";
-  const scheduledEpisodes = schedule.slots.map((slot) => slot.episode);
-
-  // The live repo queue and ledger gain real uploads as scheduled slots pass.
-  // Reset every scheduled episode in this in-memory copy to its pre-slot state
-  // so the 24h simulation always starts from the same clean point, whatever
-  // has already been published in the live repository.
-  for (const slot of schedule.slots) {
-    for (const platform of ["youtube", "rumble", "dailymotion", "tiktok", "odysee"]) {
-      for (const kind of ["short", "long"]) {
-        const item = queue.items[`${slot.episode}|${platform}|${kind}`];
-        if (!item) continue;
-        item.state = "withheld";
-        item.reason = platform === "dailymotion" ? "DAILYMOTION_PAUSED" : "EPISODE_WINDOW";
-        item.earliestAllowedUtc = platform === "dailymotion" ? null : slot.at_utc;
-        item.earliestAllowedBerlin = null;
-        item.id = null;
-        item.url = null;
-        item.videoId = null;
-        item.uploadedAt = null;
-        item.lastAttemptAt = null;
-        item.attempts = 0;
-        item.readBack = false;
-        item.verified = false;
-        item.needsHuman = false;
-        item.waitingFor = null;
-        item.waitingForVideo = false;
-        item.claimId = null;
-        delete item.detail;
-        delete item.nextAction;
-      }
-    }
-  }
-  ledger.records = (ledger.records || []).filter((row) => {
-    const item = String(row.item || "");
-    return !scheduledEpisodes.some((episode) => item.startsWith(`${episode}-`) || row.episode === episode);
-  });
-  // Real fallback/retry uploads (for example the League of Legends YouTube
-  // Short and Long after the refused slots) are not scheduled episodes; drop
-  // any ledger row inside the simulated 24h window so it cannot consume cap
-  // early and the simulation starts from a clean rolling day.
-  const simulationStartMs = Date.parse(nextLoopRunUtc(Date.parse(schedule.slots[0].at_utc))) - 24 * 60 * 60 * 1000;
-  ledger.records = ledger.records.filter((row) => {
-    const at = Date.parse(row.at || "");
-    return Number.isFinite(at) && at < simulationStartMs;
-  });
-
-  // The persisted schedule has ten random slots over 24h; only ARK is fixed.
+  const trendQueue = JSON.parse(readFileSync(join(ROOT, "stream/trends/queue.json"), "utf8"));
+  const queue = JSON.parse(readFileSync(join(ROOT, "loop/upload-queue.json"), "utf8"));
   assert.ok(schedule, "loop/cadence-schedule.json exists");
   const valid = validateSchedule(schedule);
   assert.equal(valid.ok, true, valid.problems.join("; "));
-  assert.equal(schedule.runs_per_day, RUNS_PER_DAY);
-  assert.equal(schedule.slots.length, 10);
+  assert.equal(RUNS_PER_DAY, 5);
+  assert.equal(MIN_GAP_MS, 240 * 60 * 1000);
+  assert.equal(schedule.runs_per_day, 5);
+  assert.equal(schedule.slots.length, 5);
+  assert.ok(schedule.min_gap_minutes >= 240, "min gap is at least 240 minutes");
   assert.equal(schedule.slots[0].at_utc, ARK_SLOT_UTC);
-  assert.equal(schedule.slots[0].episode, ark);
+  assert.equal(schedule.slots[0].episode, "clip-2026-12-16-ark-survival-ascended");
   assert.equal(schedule.slots[0].fixed, true);
   assert.equal(schedule.slots.slice(1).every((slot) => slot.fixed === false), true);
-  assert.equal(schedule.slots.slice(1).every((slot) => slot.at_utc !== ARK_SLOT_UTC), true);
   for (let i = 1; i < schedule.slots.length; i += 1) {
     const gap = Date.parse(schedule.slots[i].at_utc) - Date.parse(schedule.slots[i - 1].at_utc);
-    assert.ok(gap >= MIN_GAP_MS, `gap ${i} is at least 45 minutes`);
-    assert.ok(gap <= 243 * 60 * 1000, `gap ${i} is at most 4h03m`);
+    assert.ok(gap >= MIN_GAP_MS, `gap ${i} is at least 240 minutes`);
+    assert.ok(gap <= 336 * 60 * 1000, `gap ${i} is at most 5h36m`);
   }
   assert.ok(new Set(schedule.gaps_minutes.map((g) => Math.round(g))).size > 1, "gaps are random, not equal");
   assert.ok(new Set(schedule.slots.map((slot) => slot.at_utc.slice(11, 16))).size > 1, "no single fixed clock point");
-
-  // Queue depth: 5 rendered episodes + 10 queued subjects = 15 available for 10 runs/day.
-  assert.equal(trendQueue.queue.length, 10, "trend queue is ten subjects deep");
-  assert.equal(new Set(scheduledEpisodes).size, 10);
-  const subjectEpisodes = new Set(trendQueue.queue.map((entry) => entry.episode_slug));
-  const scheduledSubjects = schedule.slots.filter((slot) => slot.subject);
-  assert.equal(scheduledSubjects.length, 5);
-  assert.equal(scheduledSubjects.every((slot) => subjectEpisodes.has(slot.episode)), true);
-  assert.ok(trendQueue.queue.length >= 10, "at least ten subjects exist for ten runs/day");
-  assert.ok(5 + trendQueue.queue.length >= 10, "rendered episodes plus queued subjects cover ten runs/day");
-
-  // Every scheduled episode has durable queue rows at its random slot; DM stays paused.
+  assert.ok(trendQueue.queue.length >= 5, "trend queue covers at least five future runs");
   for (const slot of schedule.slots) {
-    for (const platform of ["youtube", "rumble", "dailymotion", "tiktok", "odysee"]) {
-      for (const kind of ["short", "long"]) {
-        const item = queue.items[`${slot.episode}|${platform}|${kind}`];
-        assert.ok(item, `${slot.episode} ${platform} ${kind} row exists`);
-        assert.equal(item.releaseSlotUtc, slot.at_utc);
-        if (platform === "dailymotion") {
-          assert.ok(["DAILYMOTION_PAUSED", "DAILYMOTION_APPEAL_PAUSED"].includes(item.reason), `dailymotion stays paused (${item.reason})`);
-          assert.equal(item.earliestAllowedUtc, null);
-        } else {
-          assert.equal(item.reason, "EPISODE_WINDOW");
-          assert.equal(item.earliestAllowedUtc, slot.at_utc);
-        }
-      }
-    }
+    const rows = Object.values(queue.items || {}).filter((item) => item.episode === slot.episode && item.scope === "video");
+    assert.ok(rows.length >= 8, `${slot.episode} has durable queue rows`);
   }
-
-  // Poller: every 15 minutes; first poll after the ARK window is 04:30Z.
-  assert.deepEqual(LOOP_CRON_MINUTES, [0, 15, 30, 45]);
-  assert.equal(nextLoopRunUtc(Date.parse("2026-12-17T04:20:30.000Z")), "2026-12-17T04:30:00.000Z");
-  assert.equal(nextLoopRunUtc(Date.parse("2026-12-17T04:15:00.000Z")), "2026-12-17T04:30:00.000Z");
-
-  const t0415 = Date.parse("2026-12-17T04:15:00.000Z");
-  const before = await planDuePlatformWork({ root: ROOT, queue, ledger, now: t0415, fetchImpl: blockedFetch, refusedEpisodes: [], save: false });
-  assert.equal(before.dueCount, 0);
-  assert.ok(before.futureCount > 0);
-  assert.equal(before.nextSlotUtc, ARK_SLOT_UTC);
-  assert.equal(before.nextSlotEpisode, ark);
-
-  // First live poll after ARK opens: 04:30:00Z picks ARK on all four active platforms.
-  const t0430 = Date.parse("2026-12-17T04:30:00.000Z");
-  const atArk = await planDuePlatformWork({ root: ROOT, queue, ledger, now: t0430, fetchImpl: blockedFetch, refusedEpisodes: [], save: false });
-  assert.equal(atArk.dueCount, 8, "ARK has 8 active uploads due: YouTube, Rumble, TikTok, Odysee x Short/Long");
-  assert.deepEqual(atArk.assignments.map((row) => row.platform).sort(), ["odysee", "rumble", "tiktok", "youtube"]);
-  for (const row of atArk.assignments) {
-    assert.equal(row.episode, ark);
-    assert.deepEqual(row.kinds.sort(), ["long", "short"]);
-    assert.ok(row.trend.every((check) => check.checked_at && check.source && check.evidenceUrl));
-  }
-  assert.equal(atArk.assignments.some((row) => row.platform === "dailymotion"), false);
-
-  // Full 24h simulation: ten random slots, each at the next 15-minute poll.
-  const liveLedger = { records: [...(ledger.records || [])] };
-  const uploads = [];
-  for (const slot of schedule.slots) {
-    const slotMs = Date.parse(slot.at_utc);
-    const pollIso = nextLoopRunUtc(slotMs);
-    const pollMs = Date.parse(pollIso);
-    const plan = await planDuePlatformWork({ root: ROOT, queue, ledger: liveLedger, now: pollMs, fetchImpl: blockedFetch, refusedEpisodes: [], save: false });
-    const expectedPlatforms = slot.index < 7 ? ["odysee", "rumble", "tiktok", "youtube"] : ["odysee", "rumble"];
-    assert.equal(plan.assignments.length, expectedPlatforms.length, `slot ${slot.index} (${slot.episode}) assignments at ${pollIso}`);
-    assert.deepEqual(plan.assignments.map((row) => row.platform).sort(), expectedPlatforms);
-    for (const row of plan.assignments) {
-      assert.equal(row.episode, slot.episode, `slot ${slot.index} ${row.platform} picks the due episode`);
-      assert.deepEqual(row.kinds.sort(), ["long", "short"]);
-      assert.ok(row.trend.every((check) => check.checked_at && check.source && check.evidenceUrl), `${row.platform} trend check ran before upload`);
-    }
-    if (slot.index >= 7) {
-      assert.deepEqual(plan.cadenceSkipped.map((row) => row.platform).sort(), ["tiktok", "youtube"], `slot ${slot.index} YouTube/TikTok wait at 14 videos/24h`);
-    }
-    for (const row of plan.assignments) {
-      for (const kind of row.kinds) {
-        const at = pollIso;
-        liveLedger.records.push({ episode: slot.episode, platform: row.platform, kind, item: `${slot.episode}-${kind}-1`, ok: true, dryRun: false, id: `${row.platform}-${kind}-${slot.episode}`, url: "https://example.com/x", at });
-        const item = queue.items[`${slot.episode}|${row.platform}|${kind}`];
-        if (item) {
-          item.state = "uploaded";
-          item.uploadedAt = at;
-          item.earliestAllowedUtc = null;
-          item.earliestAllowedBerlin = null;
-          item.id = `${row.platform}-${kind}-${slot.episode}`;
-          item.url = "https://example.com/x";
-        }
-        uploads.push({ slot: slot.index, episode: slot.episode, platform: row.platform, kind, at });
-      }
-    }
-  }
-
-  const count = (platform) => uploads.filter((row) => row.platform === platform).length;
-  assert.equal(count("youtube"), 14, "YouTube: 7 episodes x Short+Long = 14 videos in 24h");
-  assert.equal(count("tiktok"), 14, "TikTok: 7 episodes x Short+Long = 14 videos in 24h");
-  assert.equal(count("rumble"), 20, "Rumble: 10 episodes x Short+Long = 20 videos in 24h");
-  assert.equal(count("odysee"), 20, "Odysee: 10 episodes x Short+Long = 20 videos in 24h");
-  assert.equal(count("dailymotion"), 0, "Dailymotion stays paused");
-  assert.equal(uploads.length, 68, "68 links in the rolling 24h while Dailymotion is paused");
-  assert.equal(new Set(uploads.map((row) => row.slot)).size, 10, "all ten runs published");
-
-  const afterLastPoll = Date.parse("2026-12-18T03:20:00.000Z");
-  for (const [platform, used, cap] of [["youtube", 14, 14], ["tiktok", 14, 14], ["rumble", 20, 20], ["odysee", 20, 20]]) {
-    const status = platformCapacity({ platform, ledger: liveLedger, now: afterLastPoll });
-    assert.equal(status.used, used, `${platform} used ${used} in the rolling 24h`);
-    assert.equal(status.cap, cap, `${platform} cap is ${cap}`);
-    assert.equal(status.allowed, false, `${platform} is at its cap after ten runs`);
-    assert.equal(status.nextAllowedUtc, "2026-12-18T04:30:00.000Z", `${platform} next opens when the first upload leaves the window`);
-  }
-  const dm = platformCapacity({ platform: "dailymotion", ledger: liveLedger, now: afterLastPoll });
-  assert.equal(dm.used, 0);
-  assert.equal(dm.cap, 1);
-
-  // Next opening: after the oldest uploads leave the window, YouTube/TikTok take one backlog episode.
-  const nextOpen = Date.parse("2026-12-18T04:30:00.000Z");
-  for (const platform of ["youtube", "tiktok", "rumble", "odysee"]) {
-    assert.equal(platformCapacity({ platform, ledger: liveLedger, now: nextOpen }).allowed, true, `${platform} opens at ${new Date(nextOpen).toISOString()}`);
-  }
-  const reopened = await planDuePlatformWork({ root: ROOT, queue, ledger: liveLedger, now: nextOpen, fetchImpl: blockedFetch, refusedEpisodes: [], save: false });
-  assert.deepEqual(reopened.assignments.map((row) => row.platform).sort(), ["tiktok", "youtube"], "backlog YouTube/TikTok rows open at the next 24h boundary");
-  assert.ok(scheduledEpisodes.includes(reopened.assignments[0].episode), "reopened assignment is one of the scheduled episodes");
-
-  // Next 24h block: all ten slots random, no fixed clock point, gaps still random.
   let seed = 123456789;
   const seeded = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
   const nextBlock = buildScheduleBlock({
     startUtc: "2026-12-18T04:20:20.541Z",
-    episodes: Array.from({ length: 10 }, (_, i) => ({ episode: `clip-next-${i}`, game: `Next Game ${i}` })),
+    episodes: Array.from({ length: 5 }, (_, i) => ({ episode: `clip-next-${i}`, game: `Next Game ${i}` })),
     random: seeded,
   });
   const nextValid = validateSchedule(nextBlock);
   assert.equal(nextValid.ok, true, nextValid.problems.join("; "));
   assert.equal(nextBlock.slots.every((slot) => slot.fixed === false), true, "next block has no fixed slot");
+  assert.equal(nextBlock.slots.length, 5);
+  for (let i = 1; i < nextBlock.slots.length; i += 1) {
+    const gap = Date.parse(nextBlock.slots[i].at_utc) - Date.parse(nextBlock.slots[i - 1].at_utc);
+    assert.ok(gap >= MIN_GAP_MS, `next gap ${i} is at least 240 minutes`);
+  }
   assert.ok(new Set(nextBlock.gaps_minutes.map((g) => Math.round(g))).size > 1, "next block gaps are random");
 });

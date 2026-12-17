@@ -37,7 +37,7 @@ export const SHORT_BODY_MOTIONS = ["push_in", "pan_left", "pull_out", "pan_right
 export const SHORT_HOOK_SPEEDS = [1.08, 1.15, 1.05];
 export const SHORT_HOOK_MOTIONS = ["punch_in", "whip_right", "pulse"];
 export const LONG_MIN_SECONDS = 555;
-export const LONG_CHAPTER_MAX = 20;
+export const LONG_CHAPTER_MAX = 12;
 export const LONG_CHAPTER_MIN = 8;
 export const ALLOCATION_MARGIN = 0.15;
 export const MIN_SHORT_CLIPS = SHORT_HOOK_CUTS + SHORT_BODY_LENGTHS.length;
@@ -280,12 +280,12 @@ export function buildPlan({ trend, pool, day, slugSuffix = "", at = new Date().t
   const longSpeeds = [1.0, 1.06, 0.96, 1.1, 1.02, 0.94, 1.08];
   const longMotions = ["push_in", "pan_right", "pull_out", "pan_left", "snap_zoom", "drift_up"];
   for (const clip of clips) {
-    if (chapterTotal >= LONG_MIN_SECONDS || chapterRequests.length >= 36) break;
+    if (chapterTotal >= LONG_MIN_SECONDS || chapterRequests.length >= 60) break;
     const used = occupied.get(clip.key) || [];
     // A long source clip can carry more than one chapter, as long as each
     // chapter gets its own disjoint source window.
-    for (let perClip = 0; perClip < 6; perClip += 1) {
-      if (chapterTotal >= LONG_MIN_SECONDS || chapterRequests.length >= 36) break;
+    for (let perClip = 0; perClip < 8; perClip += 1) {
+      if (chapterTotal >= LONG_MIN_SECONDS || chapterRequests.length >= 60) break;
       const speed = longSpeeds[chapterIndex % longSpeeds.length];
       const gaps = freeGaps(clipDuration(clip), used, 1);
       if (!gaps.length) break;

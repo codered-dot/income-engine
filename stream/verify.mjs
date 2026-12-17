@@ -27,6 +27,7 @@ import { cuesOnBeat } from "./captions.mjs";
 import { checkSeoMeta } from "./seo.mjs";
 import { checkOutputGuard } from "./guard.mjs";
 import { ensureEpisodeMedia } from "./fetch-media.mjs";
+import { runQualityGates } from "../skills/video/lib/run-gates.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -393,6 +394,20 @@ report.rules = [
     detail: gText.length ? gText.map((f) => f.detail).join("; ") : "burned beat-timed captions present; no sidecar file, no subtitle stream",
   },
 ];
+const modern = Number(cutShort?.law_version) >= 2 || Number(cutLong?.law_version) >= 2;
+if (modern) {
+  const quality = runQualityGates(episode);
+  writeFileSync(join(episode, "quality-gates.json"), `${JSON.stringify(quality, null, 2)}\n`);
+  report.quality_gates = { ok: quality.ok, failures: quality.failures, gates: quality.gates.map((g) => ({ skill: g.skill, ok: g.ok, errors: g.errors?.length || 0 })) };
+  report.rules.push({
+    id: "Q1",
+    name: "all 10 VIDEO skill gates pass (rights, action, pacing, storytelling, safe zones, loudness, metadata, thumbnails, anti-duplication, cadence)",
+    ok: quality.ok,
+    detail: quality.ok ? "10/10 gates passed" : quality.failures.slice(0, 8).map((f) => `${f.skill}:${f.code}`).join("; "),
+  });
+} else {
+  report.quality_gates = { skipped: "legacy pre-law episode; the 10 quality gates apply to law-v2 renders" };
+}
 report.ok = report.rules.every((r) => r.ok);
 if (!argv.includes("--no-write")) writeFileSync(join(episode, "verify.json"), `${JSON.stringify(report, null, 2)}\n`);
 

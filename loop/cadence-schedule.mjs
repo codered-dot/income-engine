@@ -1,16 +1,13 @@
 /**
- * Randomised ten-run-per-day schedule.
+ * Randomised five-run-per-day schedule.
  *
- * Master order (2026-12-17): TEN runs per day, each run = one Short + one Long
- * per platform, with random gaps spread over 24 hours and no fixed clock
- * points that a bot pattern would show.
- *
- * The 24-hour block is split into ten equal bands (2 h 24 min each). One slot
- * is drawn at random inside each band. The first slot of the first block is
- * the ARK window (2026-12-17T04:20:20.541Z) fixed by the earlier order; every
- * other slot is random. A 45-minute minimum gap is kept so two runs never
- * collide, and the largest gap is 4 h 3 min. The result is ten slots spread
- * over the full day with random gaps, never a fixed clock point.
+ * AI Studio quality bar (2026-12-17): same-channel upload spacing >= 4 h.
+ * Five runs per day (one Short + one Long per platform) keeps every gap at
+ * 4 h or more. The 24-hour block is split into five equal bands (4 h 48 min
+ * each); one slot is drawn at random inside each band. The first slot of the
+ * first block is the ARK window (2026-12-17T04:20:20.541Z) fixed by the
+ * earlier order; every other slot is random. A 240-minute minimum gap is kept
+ * so no channel uploads twice inside 4 hours.
  *
  * The schedule is persisted in loop/cadence-schedule.json and copied into the
  * durable upload queue (releaseSlotUtc / earliestAllowedUtc). The workflow
@@ -22,12 +19,12 @@ import { ORDER } from "./browser/index.mjs";
 import { ensureEpisodeQueue } from "./upload-queue.mjs";
 
 export const SCHEDULE_VERSION = 1;
-export const RUNS_PER_DAY = 10;
+export const RUNS_PER_DAY = 5;
 export const SCHEDULE_FILE = "loop/cadence-schedule.json";
 export const ARK_SLOT_UTC = "2026-12-17T04:20:20.541Z";
 export const DAY_MS = 24 * 60 * 60 * 1000;
-export const MIN_GAP_MS = 45 * 60 * 1000;
-export const MAX_GAP_MS = 243 * 60 * 1000;
+export const MIN_GAP_MS = 240 * 60 * 1000;
+export const MAX_GAP_MS = 336 * 60 * 1000;
 
 function berlinTime(value) {
   const date = new Date(value);
@@ -124,8 +121,8 @@ export function buildScheduleBlock({
     max_gap_minutes: Number(((2 * (DAY_MS / count) - minGapMs) / 60000).toFixed(2)),
     generated_at: generatedAt,
     anchor: fixedFirst
-      ? `first slot fixed at ${fixedFirst}; the other ${count - 1} slots are random inside ten equal 24h bands`
-      : `all ${count} slots are random inside ten equal 24h bands`,
+      ? `first slot fixed at ${fixedFirst}; the other ${count - 1} slots are random inside ${count} equal 24h bands`
+      : `all ${count} slots are random inside ${count} equal 24h bands`,
     slots,
     gaps_minutes: gaps,
     last_gap_to_block_end_minutes: lastGap,

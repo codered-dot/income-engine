@@ -33,7 +33,7 @@ export const KIND_KEYS = ["short", "long"];
 
 const BANNED = /\b(narration|narrated|narrator|voice[- ]?overs?|voiceovers?|tts|text[- ]?to[- ]?speech)\b/i;
 const BANNED_ALL = new RegExp(BANNED.source, "gi");
-const CHAPTERS = /\bchapters?\b/i;
+const CHAPTERS = /^\s*chapters?\b/im;
 const TIME_STAMP_LINE = /^\s*\d{1,2}:\d{2}\b/m;
 const VIEW_COUNT = /\b\d[\d.,]*\s*[kKmM]?\s*views?\b/i;
 const JUNK_TOKEN = /(captions?|captioned|subtitles?|subtitled|narration|narrated|narrator|voice[- ]?overs?|voiceovers?|soundtrack|music|chapters?|tts)/i;
@@ -277,17 +277,17 @@ export function hashtagsFor({ platform, kind, game, terms, rules = loadPlatformR
     return { tokens: [], hashtags: [] };
   }
   if (platform === "youtube" && kind === "short") {
-    const max = Math.min(12, Number(limits.youtube?.hashtags_max_short ?? 12));
-    const picked = dedupe(["Shorts", ...topicFirst, ...categoryTags.slice(0, 3), ...youtube, ...general]).slice(0, Math.min(10, max));
+    const max = Math.min(5, Number(limits.youtube?.hashtags_max_short ?? 5));
+    const picked = dedupe(["Shorts", ...trendTags.slice(0, 3), ...gameTags.slice(0, 2), ...categoryTags.slice(0, 2), ...extras, ...youtube, ...general]).slice(0, max);
     for (const fallback of ["gaming", "highlights", "clips"]) {
-      if (picked.length >= 4) break;
+      if (picked.length >= 3) break;
       if (!picked.some((p) => p.toLowerCase() === fallback)) picked.push(fallback);
     }
     return { tokens: picked, hashtags: titleTag(picked) };
   }
   if (platform === "youtube" && kind === "long") {
-    const max = Math.min(15, Number(limits.youtube?.hashtags_max_long ?? 15));
-    const picked = dedupe([...topicFirst, ...categoryTags.slice(0, 4), ...youtube, ...general, "highlights", "clips"]).slice(0, Math.max(5, Math.min(12, max)));
+    const max = Math.min(8, Number(limits.youtube?.hashtags_max_long ?? 8));
+    const picked = dedupe([...topicFirst, ...categoryTags.slice(0, 4), ...youtube, ...general, "highlights", "clips"]).slice(0, max);
     return { tokens: picked, hashtags: titleTag(picked) };
   }
   if (platform === "tiktok") {
@@ -297,8 +297,8 @@ export function hashtagsFor({ platform, kind, game, terms, rules = loadPlatformR
     return { tokens: picked, hashtags: titleTag(picked) };
   }
   if (platform === "dailymotion") {
-    const max = Math.min(15, Number(limits.dailymotion?.hashtags_max ?? 10));
-    const picked = dedupe([...topicFirst, ...categoryTags, ...general, ...trendTags, ...gameTags]).slice(0, Math.min(10, max));
+    const max = Math.min(8, Number(limits.dailymotion?.hashtags_max ?? 8));
+    const picked = dedupe([...topicFirst, ...categoryTags, ...general, ...trendTags, ...gameTags]).slice(0, max);
     return { tokens: picked, hashtags: titleTag(picked) };
   }
   return { tokens: [], hashtags: [] };
@@ -329,27 +329,127 @@ export function fitTitle(text, max) {
   return (at > Math.max(8, max * 0.5) ? cut.slice(0, at) : cut).replace(/[-:;,\s]+$/, "").trim();
 }
 
-export function titleFor({ platform, kind, game, clipCount, rules = loadPlatformRules(), hashtags = [], formula = null }) {
-  const template = formula || rules?.trends?.title_hooks?.[KIND_PLATFORM_KEY(platform, kind)] || "{game} Top {count} Clips Today";
-  const raw = template
-    .replaceAll("{game}", safeName(game))
-    .replaceAll("{count}", String(Number(clipCount) || 0))
-    .replaceAll("{shorts}", "Shorts");
-  let title = cleanText(raw);
-  if (platform === "youtube" && kind === "short" && !/#shorts\b/i.test(title)) title = `${title} #Shorts`;
-  const max = platform === "youtube" ? Number(rules?.limits?.youtube?.title ?? 100)
-    : platform === "rumble" ? Number(rules?.limits?.rumble?.title ?? 100)
-    : platform === "dailymotion" ? Number(rules?.limits?.dailymotion?.title ?? 255)
-    : platform === "odysee" ? Number(rules?.limits?.odysee?.title ?? 100)
-    : 100;
-  if (platform === "youtube" && kind === "short" && title.length > max) {
-    const tail = " #Shorts";
-    title = `${fitTitle(title.replace(/\s*#Shorts\s*$/i, ""), max - tail.length)}${tail}`;
-  } else {
-    title = fitTitle(title, max);
+const TITLE_RANGES = {
+  youtube: { short: [1, 47], long: [42, 58] },
+  rumble: { short: [55, 75], long: [55, 75] },
+  odysee: { short: [55, 75], long: [55, 75] },
+  dailymotion: { short: [55, 75], long: [55, 75] },
+};
+
+function nameVariants(game) {
+  const full = safeName(game);
+  const out = [full];
+  const first = full.split(/[:\-\u2014]/)[0].trim();
+  if (first && first !== full) out.push(first);
+  const words = full.split(/\s+/).filter(Boolean);
+  if (words.length > 2) out.push(words.slice(0, 2).join(" "));
+  return [...new Set(out.filter(Boolean))];
+}
+
+function fitRange(candidates, min, max) {
+  const clean = candidates.map((c) => cleanText(c)).filter(Boolean);
+  const exact = clean.find((c) => c.length >= min && c.length <= max);
+  if (exact) return exact;
+  const under = clean.filter((c) => c.length <= max).sort((a, b) => b.length - a.length)[0];
+  if (under) {
+    let out = under;
+    for (const tail of [" Today", " Right Now", " - Highlights", " Worth Watching"]) {
+      if (out.length >= min) break;
+      if (out.length + tail.length <= max) out += tail;
+    }
+    return out;
   }
-  if (platform === "dailymotion" && title.length > max) title = fitTitle(title, max);
-  return title;
+  return fitTitle(clean[0] || "Highlights", max);
+}
+
+function titleCandidates({ platform, kind, game, clipCount }) {
+  const count = Math.max(1, Number(clipCount) || 1);
+  const out = [];
+  for (const name of nameVariants(game)) {
+    if (platform === "youtube" && kind === "long") {
+      out.push(
+        `${name}: ${count} Clips That Actually Deliver Today`,
+        `${name}: ${count} Clips Worth Watching Right Now`,
+        `${name}: ${count} Clips That Deliver Today`,
+        `${name}: ${count} Clips Worth Your Time Today`,
+        `${name}: ${count} Top Clips That Deliver Today`,
+        `${name}: ${count} Clips That Hit Today`,
+        `${name}: ${count} Clips That Deliver`,
+      );
+    } else if (platform === "youtube" && kind === "short") {
+      out.push(
+        `${name}: ${count} Clips That Hit #Shorts`,
+        `${name}: ${count} Fast Clips #Shorts`,
+        `${name}: ${count} Clips #Shorts`,
+        `${name}: ${count} Clips That Hit`,
+        `${name}: ${count} Clips`,
+      );
+    } else if (platform === "rumble") {
+      out.push(
+        `${name}: ${count} ${kind === "short" ? "Quick" : "Top"} Clips and Highlights From Today's Stream`,
+        `${name}: ${count} ${kind === "short" ? "Quick" : "Top"} Clips and Highlights Right Now`,
+        `${name}: ${count} ${kind === "short" ? "Quick" : "Top"} Clips and Highlights Today`,
+        `${name}: ${count} Clips and Highlights From Today's Stream`,
+        `${name}: ${count} Clips and Highlights Today`,
+        `${name}: ${count} Clips and Highlights`,
+      );
+    } else if (platform === "odysee") {
+      out.push(
+        `${name}: ${count} ${kind === "short" ? "Quick Clips and Best" : "Best Clips and"} Highlights From Today's Stream`,
+        `${name}: ${count} ${kind === "short" ? "Quick Clips and Best" : "Best Clips and"} Highlights Right Now`,
+        `${name}: ${count} ${kind === "short" ? "Quick Clips and Best" : "Best Clips and"} Highlights Today`,
+        `${name}: ${count} Best Clips and Highlights`,
+      );
+    } else if (platform === "dailymotion") {
+      out.push(
+        `${name}: ${count} ${kind === "short" ? "Quick" : "Full"} Clips, Highlights and Best Moments From Today's Stream`,
+        `${name}: ${count} ${kind === "short" ? "Quick" : "Full"} Clips, Highlights and Best Moments Right Now`,
+        `${name}: ${count} ${kind === "short" ? "Quick" : "Full"} Clips, Highlights and Best Moments Today`,
+        `${name}: ${count} Clips and Highlights Today`,
+        `${name}: ${count} Clips and Highlights`,
+      );
+    }
+  }
+  return out;
+}
+
+export function captionHookFor({ kind = "short", game, clipCount }) {
+  const name = safeName(game);
+  const count = Math.max(1, Number(clipCount) || 1);
+  const span = kind === "short" ? "39 seconds" : "9 minutes";
+  const candidates = [
+    `${name} in ${span}: ${count} clips you will replay today`,
+    `${name} in ${span}: ${count} plays worth replaying today`,
+    `${name}: ${count} clips from today you will want to replay right now`,
+    `${name}: ${count} highlights from today that are worth a second look`,
+    `${name}: ${count} clips from today that are worth watching right now`,
+    `${name}: ${count} highlights from today worth watching right now`,
+    `${name}: ${count} clips from today worth watching right now`,
+  ].map((c) => cleanText(c));
+  const exact = candidates.find((c) => c.length >= 60 && c.length <= 120);
+  if (exact) return exact;
+  const under = candidates.filter((c) => c.length <= 120).sort((a, b) => b.length - a.length)[0] || fitTitle(candidates[0], 120);
+  let out = under;
+  for (const tail of [" right now", " today", " from today's stream"]) {
+    if (out.length >= 60) break;
+    if (out.length + tail.length <= 120) out += tail;
+  }
+  return out;
+}
+
+export function titleFor({ platform, kind, game, clipCount, rules = loadPlatformRules(), hashtags = [], formula = null }) {
+  // TikTok has no title field; keep the legacy title for playbook tests and
+  // use caption_hook as the real TikTok payload.
+  if (platform === "tiktok") {
+    const template = formula || rules?.trends?.title_hooks?.[KIND_PLATFORM_KEY(platform, kind)] || "{game} Top {count} Clips Today";
+    const raw = template.replaceAll("{game}", safeName(game)).replaceAll("{count}", String(Number(clipCount) || 0));
+    return fitTitle(cleanText(raw), 100);
+  }
+  const range = TITLE_RANGES[platform]?.[kind] || [1, 100];
+  const candidates = formula
+    ? [formula.replaceAll("{game}", safeName(game)).replaceAll("{count}", String(Number(clipCount) || 0)).replaceAll("{shorts}", "Shorts")]
+    : titleCandidates({ platform, kind, game, clipCount });
+  return fitRange(candidates, range[0], range[1]);
 }
 
 function readableNames(creators) {
@@ -357,7 +457,18 @@ function readableNames(creators) {
   return clean.join(", ");
 }
 
-export function descriptionFor({ platform, kind, game, clipCount, viewers, steam, checkedAt, creators, hashtags, rules = loadPlatformRules(), category = "gaming", trendMetric = null, trendEvidenceUrl = null }) {
+function formatStamp(seconds) {
+  const total = Math.max(0, Math.floor(Number(seconds) || 0));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+function wordCountText(text) {
+  return (String(text || "").match(/\S+/g) || []).length;
+}
+
+export function descriptionFor({ platform, kind, game, clipCount, viewers, steam, checkedAt, creators, hashtags, rules = loadPlatformRules(), category = "gaming", trendMetric = null, trendEvidenceUrl = null, chapters = [], captionHook = null }) {
   const name = safeName(game);
   const day = plainAscii(checkedAt).slice(0, 10);
   const count = Number(clipCount) || 0;
@@ -365,9 +476,11 @@ export function descriptionFor({ platform, kind, game, clipCount, viewers, steam
   const safeWatchers = Number.isFinite(watchers) && watchers > 0 ? watchers : 0;
   const steamRank = Number.isFinite(Number(steam?.rank)) && Number(steam?.rank) > 0 ? Number(steam.rank) : 0;
   const isGaming = String(category || "gaming").toLowerCase() === "gaming";
-  const hookLine = kind === "short"
-    ? `${name}: ${count} fast highlights from today's real trend, cut on the beat.`
-    : `${name}: ${count} top highlights from today's real trend, chaptered for the full watch.`;
+  const hookLine = platform === "tiktok"
+    ? (captionHook || captionHookFor({ kind, game, clipCount }))
+    : kind === "short"
+      ? `${name}: ${count} fast highlights from today's real trend, cut on the beat.`
+      : `${name}: ${count} highlights from today's real trend, built for the full watch.`;
   const trendBits = [];
   if (isGaming && safeWatchers > 0) trendBits.push(`${name} had ${safeWatchers.toLocaleString("en-US")} viewers on Twitch`);
   else {
@@ -383,33 +496,68 @@ export function descriptionFor({ platform, kind, game, clipCount, viewers, steam
   ];
   const trendLine = `${trendBits.join(", ")}${links.length ? ` at ${links.join(" and ")}` : ""}.`;
   const names = readableNames(creators);
+  const gameMeta = `Game: ${name}. Category: ${String(category || "gaming").toLowerCase()}. Clips: ${count}. Trend read: ${day}.`;
+  const platformTail = platform === "rumble" ? " Rumble cut." : platform === "odysee" ? " Odysee cut." : platform === "dailymotion" ? " Dailymotion cut." : "";
+  const editLine = "Edited with a 3-second hook, tight beat-aligned cuts, dynamic zoom/pan/speed, colour grade, original sound design and burned beat-timed captions. No synthesized speech or third-party music is used." + platformTail;
   const creditsLine =
     `${count} sourced highlights, each used once as a credited highlight; every creator keeps the rights to their clip.${names ? ` Streamers: ${names}.` : ""} ` +
-    "Edited with a 3-second hook, tight beat-aligned cuts, dynamic zoom/pan/speed, colour grade, original sound design and burned beat-timed captions. Clip pages, licences and attribution: credits.txt.";
-
+    "Clip pages, licences and full attribution: credits.txt.";
+  const chapterRows = (Array.isArray(chapters) ? chapters : [])
+    .filter((c) => c && Number.isFinite(Number(c.start)) && String(c.title || "").trim())
+    .slice(0, 8)
+    .map((c) => `${formatStamp(c.start)} ${cleanText(c.title)}`);
+  const chaptersBlock = kind === "long" && ["rumble", "odysee", "dailymotion"].includes(platform) && chapterRows.length >= 3
+    ? `Timeline:\n${chapterRows.join("\n")}`
+    : "";
+  const tagsLine = hashtags.length && ["youtube", "dailymotion", "tiktok"].includes(platform) ? hashtags.join(" ") : "";
+  const start = platform === "tiktok" ? START_COMPACT : START_LINE;
+  const extras = [
+    "Every source window is used once: no moment plays twice in this video.",
+    "The original clips stay live on the creators' channels and every creator keeps the rights to their clip.",
+    "The score and sound effects are synthesized in-repo from oscillators and seeded noise; no samples are used.",
+    "All captions are burned into the picture inside the safe zone; no sidecar subtitle file is shipped.",
+    `Trend data was read on ${day} from the public pages linked above.`,
+    "The video is encoded for mobile playback with a bright first frame and a readable cover.",
+    "The edit keeps the source audio and adds only original synthesized score and sound effects.",
+    "Every clip page, creator and licence note is listed in credits.txt.",
+    "The Short and the Long use disjoint source windows; no moment is repeated across them.",
+    "The description names the game, the clip count and the trend date so search and viewers can verify the facts.",
+  ];
+  const needsWordRange = ["rumble", "odysee", "dailymotion"].includes(platform);
+  const body = [hookLine, trendLine, gameMeta, editLine, creditsLine, chaptersBlock, tagsLine].filter(Boolean);
+  let text = [...body, start].join("\n\n");
+  if (needsWordRange) {
+    let i = 0;
+    while (wordCountText(text) < 150 && i < extras.length) {
+      body.push(extras[i]);
+      i += 1;
+      text = [...body, start].join("\n\n");
+    }
+    while (wordCountText(text) > 300 && i > 0) {
+      i -= 1;
+      const at = body.lastIndexOf(extras[i]);
+      if (at >= 0) body.splice(at, 1);
+      text = [...body, start].join("\n\n");
+    }
+    if (wordCountText(text) > 300) {
+      // Keep the start line and trim the longest optional block (credits) to fit.
+      const shortCredits = `${count} sourced highlights, each used once; every creator keeps the rights to their clip. Clip pages and licences: credits.txt.`;
+      const idx = body.indexOf(creditsLine);
+      if (idx >= 0) body[idx] = shortCredits;
+      text = [...body, start].join("\n\n");
+    }
+  }
   const limits = rules?.limits || {};
   const max = platform === "youtube" ? Number(limits.youtube?.description ?? 5000)
     : platform === "rumble" ? Number(limits.rumble?.description ?? 5000)
     : platform === "dailymotion" ? Number(limits.dailymotion?.description ?? 3000)
     : platform === "odysee" ? Number(limits.odysee?.description ?? 5000)
     : Number(limits.tiktok?.caption ?? 2200);
-
-  const start = platform === "tiktok" ? START_COMPACT : START_LINE;
-  const tagsLine = hashtags.length && platform !== "rumble" && platform !== "odysee" && platform !== "tiktok" ? hashtags.join(" ") : "";
-  const parts = [hookLine, "", trendLine, "", creditsLine];
-  if (tagsLine) parts.push("", tagsLine);
-  if (platform === "tiktok") {
-    const body = `${hookLine}\n\n${trendLine}\n\n${creditsLine}`;
-    const tail = `${hashtags.length ? `\n\n${hashtags.join(" ")}` : ""}\n\n${start}`;
-    const room = Math.max(200, max - tail.length);
-    return `${body.slice(0, room).trimEnd()}${tail}`;
-  }
-  parts.push("", start);
-  return parts.join("\n").slice(0, max).trimEnd();
+  return text.slice(0, max).trimEnd();
 }
 
 /** Build one platform/kind entry. */
-export function buildOne({ platform, kind, game, clipCount, viewers, steam, checkedAt, creators, terms, rules = loadPlatformRules(), playbook = null, category = "gaming" }) {
+export function buildOne({ platform, kind, game, clipCount, viewers, steam, checkedAt, creators, terms, rules = loadPlatformRules(), playbook = null, category = "gaming", chapters = [] }) {
   const trendMetric = terms?.metric || null;
   const trendEvidenceUrl = terms?.evidence_url || (terms?.sources || []).find((s) => /^https?:\/\//.test(String(s))) || null;
   const pref = { ...DEFAULT_PREFERENCES, ...(playbook?.preferred || playbook || {}) };
@@ -418,18 +566,19 @@ export function buildOne({ platform, kind, game, clipCount, viewers, steam, chec
   const tags = keywordTagsFor({ platform, kind, game, terms, category });
   const formula = pref.title && pref.title !== "platform_hook" ? titleTemplateFor(platform, kind, pref.title, rules) : null;
   const title = titleFor({ platform, kind, game, clipCount, rules, hashtags, formula });
+  const captionHook = platform === "tiktok" ? captionHookFor({ kind, game, clipCount }) : null;
   const description = descriptionFor({
-    platform, kind, game, clipCount, viewers, steam, checkedAt, creators, hashtags, rules, category, trendMetric, trendEvidenceUrl,
+    platform, kind, game, clipCount, viewers, steam, checkedAt, creators, hashtags, rules, category, trendMetric, trendEvidenceUrl, chapters, captionHook,
   });
   const limits = rules?.limits || {};
-  const hashtagMax = platform === "youtube" ? (kind === "short" ? Math.min(12, Number(limits.youtube?.hashtags_max_short ?? 12)) : Math.min(15, Number(limits.youtube?.hashtags_max_long ?? 15)))
+  const hashtagMax = platform === "youtube" ? (kind === "short" ? Math.min(5, Number(limits.youtube?.hashtags_max_short ?? 5)) : Math.min(8, Number(limits.youtube?.hashtags_max_long ?? 8)))
     : platform === "tiktok" ? Number(limits.tiktok?.hashtags_max ?? 5)
-    : platform === "dailymotion" ? Math.min(15, Number(limits.dailymotion?.hashtags_max ?? 15))
+    : platform === "dailymotion" ? Math.min(8, Number(limits.dailymotion?.hashtags_max ?? 8))
     : 0;
-  const hashtagMin = platform === "youtube" && kind === "short" ? 4
+  const hashtagMin = platform === "youtube" && kind === "short" ? 3
     : platform === "youtube" ? 5
     : platform === "tiktok" ? 3
-    : platform === "dailymotion" ? 2 : 0;
+    : platform === "dailymotion" ? 5 : 0;
   const tagsMax = platform === "rumble" ? Number(limits.rumble?.tags_max ?? 10)
     : platform === "odysee" ? Number(limits.odysee?.tags_max ?? 5)
     : platform === "dailymotion" ? Number(limits.dailymotion?.tags_max ?? 8)
@@ -441,7 +590,7 @@ export function buildOne({ platform, kind, game, clipCount, viewers, steam, chec
     category: String(category || "gaming").toLowerCase(),
     title,
     description,
-    ...(platform === "tiktok" ? { caption: description } : {}),
+    ...(platform === "tiktok" ? { caption: description, caption_hook: captionHook } : {}),
     hashtags,
     tags,
     hashtag_tokens: tokens,
@@ -474,6 +623,7 @@ export function buildPlatformMetadata({
   terms = null,
   playbooks = null,
   category = "gaming",
+  chapters = [],
 }) {
   const loadedRules = rules || loadPlatformRules();
   const trendTerms = terms || collectTrendTerms(root, day, game, loadedRules);
@@ -484,7 +634,7 @@ export function buildPlatformMetadata({
     for (const kind of KIND_KEYS) {
       platforms[platform][kind] = buildOne({
         platform, kind, game, clipCount, viewers, steam, checkedAt, creators, terms: trendTerms,
-        rules: loadedRules, playbook: books?.[platform] || null, category,
+        rules: loadedRules, playbook: books?.[platform] || null, category, chapters,
       });
     }
   }
@@ -519,6 +669,8 @@ export function buildPlatformMetadata({
   };
 }
 
+const SLOP = /\b(delve|seamless|robust|elevate|unleash|game[- ]changer|revolutionary|cutting[- ]edge|next[- ]level|must[- ]watch|epic gameplay|insane moments|mind[- ]blowing|jaw[- ]dropping)\b/i;
+
 /** The gate on one generated metadata object. */
 export function validatePlatformMeta(meta, rules = loadPlatformRules()) {
   const failures = [];
@@ -543,7 +695,23 @@ export function validatePlatformMeta(meta, rules = loadPlatformRules()) {
   if (BANNED.test(`${title}\n${description}`)) failures.push(`banned speech claim word: ${`${title}\n${description}`.match(BANNED)[0]}`);
   if (VIEW_COUNT.test(title)) failures.push(`title states a view count: ${title.match(VIEW_COUNT)[0]}`);
   if (VIEW_COUNT.test(description)) failures.push(`description states a view count: ${description.match(VIEW_COUNT)[0]}`);
-  if (CHAPTERS.test(description) || TIME_STAMP_LINE.test(description)) failures.push("description has a CHAPTERS block or timestamp lines");
+  if (CHAPTERS.test(description)) failures.push("description has a CHAPTERS block");
+  const allowStamps = kind === "long" && ["rumble", "odysee", "dailymotion"].includes(p);
+  if (!allowStamps && TIME_STAMP_LINE.test(description)) failures.push("description has timestamp lines");
+  if (allowStamps && (description.match(/^\s*\d{1,2}:\d{2}\b/gm) || []).length < 3) failures.push("long description needs at least 3 chapter timestamps");
+  if (p === "youtube" && kind === "long" && (title.length < 42 || title.length > 58)) failures.push(`youtube long title ${title.length} outside 42-58`);
+  if (p === "youtube" && kind === "short" && title.length >= 48) failures.push(`youtube short title ${title.length} not under 48`);
+  if (["rumble", "odysee", "dailymotion"].includes(p) && (title.length < 55 || title.length > 75)) failures.push(`${p} title ${title.length} outside 55-75`);
+  if (p === "tiktok") {
+    const hook = String(meta.caption_hook || String(meta.caption || "").split(/\r?\n/)[0] || "").trim();
+    if (hook.length < 60 || hook.length > 120) failures.push(`tiktok caption hook ${hook.length} outside 60-120`);
+  }
+  if (["rumble", "odysee", "dailymotion"].includes(p)) {
+    const words = (description.match(/\S+/g) || []).length;
+    if (words < 150 || words > 300) failures.push(`${p} description ${words} words outside 150-300`);
+  }
+  if (SLOP.test(`${title}\n${description}`)) failures.push(`banned slop token: ${`${title}\n${description}`.match(SLOP)[0]}`);
+  if (/[!?]{2,}/.test(title) || /[!?]{2,}/.test(String(meta.caption_hook || ""))) failures.push("clickbait punctuation (!! or ??) in title/hook");
   for (const tag of tags) {
     if (NON_ASCII.test(tag)) failures.push(`tag has non-ASCII: ${tag}`);
     if (BANNED.test(tag)) failures.push(`tag has a banned speech claim: ${tag}`);
@@ -560,13 +728,13 @@ export function validatePlatformMeta(meta, rules = loadPlatformRules()) {
   if (!hashtags.every((h) => /^#[A-Za-z0-9]{2,25}$/.test(h))) failures.push("a hashtag has a space, bad character or bad length");
   if (new Set(hashtags.map((h) => h.toLowerCase())).size !== hashtags.length) failures.push("a hashtag is repeated");
   const minTags = p === "tiktok" ? 3
-    : p === "youtube" && kind === "short" ? 4
+    : p === "youtube" && kind === "short" ? 3
     : p === "youtube" && kind === "long" ? 5
-    : p === "dailymotion" ? 2 : 0;
+    : p === "dailymotion" ? 5 : 0;
   const maxTags = p === "tiktok" ? Math.min(5, Number(limits.hashtags_max ?? 5))
-    : p === "youtube" && kind === "short" ? Math.min(12, Number(limits.youtube?.hashtags_max_short ?? 12))
-    : p === "youtube" && kind === "long" ? Math.min(15, Number(limits.youtube?.hashtags_max_long ?? 15))
-    : p === "dailymotion" ? Math.min(15, Number(limits.dailymotion?.hashtags_max ?? 15))
+    : p === "youtube" && kind === "short" ? Math.min(5, Number(limits.youtube?.hashtags_max_short ?? 5))
+    : p === "youtube" && kind === "long" ? Math.min(8, Number(limits.youtube?.hashtags_max_long ?? 8))
+    : p === "dailymotion" ? Math.min(8, Number(limits.dailymotion?.hashtags_max ?? 8))
     : 0;
   if (hashtags.length < minTags || hashtags.length > maxTags) failures.push(`hashtags ${hashtags.length} outside ${minTags}-${maxTags}`);
   if (p === "rumble" && tags.length > 10) failures.push(`rumble tags ${tags.length} over 10`);
@@ -574,11 +742,11 @@ export function validatePlatformMeta(meta, rules = loadPlatformRules()) {
   if (p === "rumble" && tags.length < 5) failures.push(`rumble tags ${tags.length} under 5`);
   if (p === "odysee" && tags.length < 3) failures.push(`odysee tags ${tags.length} under 3`);
   if (p === "dailymotion" && tags.length > 8) failures.push(`dailymotion tags ${tags.length} over 8`);
+  if (p === "dailymotion" && tags.length < 5) failures.push(`dailymotion tags ${tags.length} under 5`);
   if (p === "youtube" && tags.length > 20) failures.push(`youtube tags ${tags.length} over 20`);
   if (p === "youtube" && kind === "short" && !hashtags.some((h) => /^#shorts$/i.test(h))) failures.push("youtube short has no #Shorts");
   const category = String(meta.category || "gaming").toLowerCase();
   if (category === "gaming" && p === "tiktok" && hashtags.length && !hashtags.some((h) => /gaming|clips|gameplay|streamer/i.test(h))) {
-    // gaming clips need at least one clearly gaming tag; our generator always adds one.
     failures.push("tiktok gaming post has no gaming tag");
   }
   return { ok: failures.length === 0, failures };

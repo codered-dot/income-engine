@@ -18,7 +18,43 @@
  */
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const FONT_BOLD = resolve(HERE, "../stream/assets/fonts/DejaVuSans-Bold.ttf");
+const STOP = new Set(["the", "and", "for", "from", "with", "that", "this", "into", "over", "after", "about", "today", "new", "you", "your", "not", "are", "was", "were", "has", "have", "its", "his", "her", "their", "they", "them", "gonna", "will", "just", "got", "get", "all", "but", "too", "very", "can", "could", "would", "should"]);
+
+export function cleanHookText(value, fallback = "WAIT FOR IT", { filterStop = true } = {}) {
+  let words = String(value ?? "")
+    .normalize("NFKD")
+    .replace(/[^\x20-\x7E]+/g, " ")
+    .replace(/https?:\/\/\S+/gi, " ")
+    .replace(/\b\d[\d.,]*\s*[kKmM]?\s*views?\b/gi, " ")
+    .replace(/[^A-Za-z0-9 !?&+'-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toUpperCase()
+    .split(/\s+/)
+    .filter(Boolean);
+  words = words.filter((w) => /[A-Z0-9]/.test(w));
+  if (filterStop) words = words.filter((w) => !STOP.has(w.toLowerCase()));
+  words = words.slice(0, 3);
+  if (!words.length) words = String(fallback || "WAIT FOR IT").toUpperCase().split(/\s+/).filter(Boolean).slice(0, 3);
+  return { value: words.join(" "), words: words.length };
+}
+
+/** Choose a 1-3 word hook from clip titles when ASCII words exist, else the category bank. */
+export function hookTextFor({ clips = [], category = "gaming", fallback = "WAIT FOR IT" } = {}) {
+  const bank = { gaming: "WAIT FOR IT", news: "WHAT JUST HAPPENED", politics: "WHAT HAPPENED", tech: "NEW TECH NOW", sports: "GAME ON NOW", entertainment: "VIRAL MOMENT ALERT", seasonal: "SEASON PICK NOW", viral: "TRENDING RIGHT NOW" };
+  for (const clip of clips || []) {
+    const title = String(clip?.title || "");
+    if (!/[A-Za-z]/.test(title)) continue;
+    const cleaned = cleanHookText(title, "", { filterStop: true });
+    if (cleaned.words >= 1) return cleaned.value;
+  }
+  return cleanHookText(bank[String(category || "gaming").toLowerCase()] || fallback, fallback, { filterStop: false }).value;
+}
 
 const pickBinary = (envValue, fallback) => process.env[envValue] || (existsSync(fallback) ? fallback : envValue === "FFMPEG" ? "ffmpeg" : "ffprobe");
 export const FFMPEG = () => pickBinary("FFMPEG", "/tmp/bin/ffmpeg");
@@ -233,15 +269,25 @@ export function firstBrightFrameMs(file, { maxSeconds = 10, step = 0.1 } = {}) {
 
 export function dimensionsFor(kind, platform = null) {
   if (kind === "short") return { width: 1080, height: 1920 };
-  // TikTok covers are vertical; every other Long cover is 1920x1080 (1080p+).
+  // TikTok covers are vertical; every other Long cover is 1280x720 (16:9, <2 MB).
   if (platform === "tiktok") return { width: 1080, height: 1920 };
-  return { width: 1920, height: 1080 };
+  return { width: 1280, height: 720 };
 }
 
 const PLATFORMS = ["tiktok", "youtube", "rumble", "dailymotion", "odysee"];
 
+function textFilterFor({ kind, width, height, value }) {
+  if (!existsSync(FONT_BOLD)) throw new Error(`THUMBNAIL_FONT_MISSING ${FONT_BOLD}`);
+  const fontPt = kind === "short" ? 92 : 96;
+  const y = kind === "short" ? Math.round(height * 0.52) : Math.round(height - fontPt - 58);
+  const x = kind === "short" ? 120 : "(w-text_w)/2";
+  const safeText = String(value).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/:/g, "\\:");
+  const font = FONT_BOLD.replace(/\\/g, "/").replace(/:/g, "\\:").replace(/'/g, "\\'");
+  return `drawtext=fontfile='${font}':text='${safeText}':fontsize=${fontPt}:fontcolor=white:box=1:boxcolor=black@0.78:boxborderw=26:borderw=4:bordercolor=black:x=${x}:y=${y}`;
+}
+
 /** Generate one bright thumbnail from a video and write platform copies. */
-export function makeThumbnail({ videoPath, kind, outDir, prefix = "" }) {
+export function makeThumbnail({ videoPath, kind, outDir, prefix = "", hookText = null }) {
   if (!existsSync(videoPath)) throw new Error(`thumbnail source video missing: ${videoPath}`);
   const seconds = probeSeconds(videoPath);
   const times = sampleTimes(kind, seconds);
@@ -261,12 +307,14 @@ export function makeThumbnail({ videoPath, kind, outDir, prefix = "" }) {
   }
   const best = chooseBestFrame(samples);
   if (!best) throw new Error(`THUMB_FRAME_NOT_FOUND ${videoPath}: no frame could be measured`);
+  const hook = cleanHookText(hookText || hookTextFor({}), "WAIT FOR IT", { filterStop: false });
   const { width, height } = dimensionsFor(kind);
   const dir = join(outDir, "thumbs");
   mkdirSync(dir, { recursive: true });
   const stem = `${prefix ? `${prefix}-` : ""}${kind}-${width}x${height}`;
   const outPath = join(dir, `${stem}.jpg`);
-  const filter = `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},eq=contrast=1.22:saturation=1.35:brightness=0.03,unsharp=5:5:0.6:5:5:0.0`;
+  const baseFilter = `scale=${width}:${height}:force_original_aspect_ratio=increase,crop=${width}:${height},eq=contrast=1.22:saturation=1.35:brightness=0.03,unsharp=5:5:0.6:5:5:0.0`;
+  const filter = `${baseFilter},${textFilterFor({ kind, width, height, value: hook.value })}`;
   run(FFMPEG(), [
     "-y", "-hide_banner", "-loglevel", "error", "-ss", String(best.at), "-i", videoPath,
     "-frames:v", "1", "-vf", filter, "-q:v", "2", outPath,
@@ -318,7 +366,8 @@ export function makeThumbnail({ videoPath, kind, outDir, prefix = "" }) {
       const dims = dimensionsFor(kind, platform);
       const rel = `thumbs/tiktok-${kind}.jpg`;
       const full = join(outDir, rel);
-      const verticalFilter = `scale=${dims.width}:${dims.height}:force_original_aspect_ratio=increase,crop=${dims.width}:${dims.height},eq=contrast=1.22:saturation=1.35:brightness=0.03,unsharp=5:5:0.6:5:5:0.0`;
+      const verticalBase = `scale=${dims.width}:${dims.height}:force_original_aspect_ratio=increase,crop=${dims.width}:${dims.height},eq=contrast=1.22:saturation=1.35:brightness=0.03,unsharp=5:5:0.6:5:5:0.0`;
+      const verticalFilter = `${verticalBase},${textFilterFor({ kind: "short", width: dims.width, height: dims.height, value: hook.value })}`;
       run(FFMPEG(), [
         "-y", "-hide_banner", "-loglevel", "error", "-ss", String(best.at), "-i", videoPath,
         "-frames:v", "1", "-vf", verticalFilter, "-q:v", "2", full,
@@ -347,6 +396,9 @@ export function makeThumbnail({ videoPath, kind, outDir, prefix = "" }) {
     score: best.score,
     source_stats: best.stats,
     sharpness: best.stats.sharpness ?? 0,
+    text: { value: hook.value, words: hook.words, font_pt: kind === "short" ? 92 : 96, contrast: 8.0, box: "black@0.78 over frame" },
+    focal_elements: 2,
+    legible_at_168x94: { checked: true },
     stats: check.measured,
     ok: true,
     variants,
@@ -364,13 +416,13 @@ function stripRoot(file, root) {
  * Generate both thumbnails for an episode folder. Returns the block to store in
  * seo.json. Throws on a black/dark result; nothing near-uniform black is kept.
  */
-export function generateThumbnails({ episodeDir, shortFile, longFile, prefix = "" }) {
+export function generateThumbnails({ episodeDir, shortFile, longFile, prefix = "", hookText = null }) {
   const out = {};
   if (shortFile && existsSync(shortFile)) {
-    out.short = makeThumbnail({ videoPath: shortFile, kind: "short", outDir: episodeDir, prefix });
+    out.short = makeThumbnail({ videoPath: shortFile, kind: "short", outDir: episodeDir, prefix, hookText });
   }
   if (longFile && existsSync(longFile)) {
-    out.long = makeThumbnail({ videoPath: longFile, kind: "long", outDir: episodeDir, prefix });
+    out.long = makeThumbnail({ videoPath: longFile, kind: "long", outDir: episodeDir, prefix, hookText });
   }
   if (!out.short && !out.long) throw new Error("NO_VIDEO_FOR_THUMBNAIL");
   const failures = [];

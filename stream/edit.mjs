@@ -35,12 +35,14 @@ import {
   assertUniqueMoments,
   buildPlan,
 } from "./plan.mjs";
-import { buildAss, buildCaptionCues, captionStats, cuesOnBeat } from "./captions.mjs";
+import { buildAss, buildCaptionCues, captionLayout, captionStats, cuesOnBeat } from "./captions.mjs";
 import { writeScoreWav } from "./sound-design.mjs";
 import { buildSeoMeta, checkSeoMeta } from "./seo.mjs";
 import { checkOutputGuard, guardSummary } from "./guard.mjs";
 import { buildPlatformMetadata, validateAllPlatformMeta } from "../loop/platform-meta.mjs";
-import { assertFirstFrameBright, generateThumbnails, isFrameUsable, thumbnailSummary } from "../loop/thumbnails.mjs";
+import { assertFirstFrameBright, generateThumbnails, hookTextFor, isFrameUsable, thumbnailSummary } from "../loop/thumbnails.mjs";
+import { videoPHash } from "../skills/video/lib/media.mjs";
+import { runQualityGates } from "../skills/video/lib/run-gates.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -148,6 +150,17 @@ function loudAnchors(clip, len = 1.6, count = 8) {
 console.log(`\n== ${pool.subject?.name || pool.topic?.name || pool.game?.name || pool.slug} — planning unique moments`);
 const anchors = {};
 for (const clip of pool.clips) anchors[clip.key] = loudAnchors(clip);
+/** Action evidence for one cut: the window must start within 0.4 s of a measured loud anchor. */
+const actionFor = (seg) => {
+  const start = Number(seg.source_start);
+  const end = Number(seg.source_end);
+  const list = (anchors[seg.clip] || []).map(Number).filter(Number.isFinite);
+  const near = list
+    .filter((a) => a >= start - 0.01 && a <= start + 0.4 && a <= end + 0.01)
+    .sort((a, b) => Math.abs(a - start) - Math.abs(b - start))[0];
+  if (near === undefined) return { anchor_used: false, anchor_at: null, lead_seconds: null, state_change: null };
+  return { anchor_used: true, anchor_at: round(near), lead_seconds: round(Math.max(0, near - start)), state_change: "loud_peak" };
+};
 const frameOk = (clipKey, start) => {
   try {
     const clip = clipOf(clipKey);
@@ -206,8 +219,8 @@ for (const [label, cues] of [["short", shortCues], ["long", longCues]]) {
     process.exit(4);
   }
 }
-const shortAss = buildAss({ cues: shortCues, width: W_SHORT, height: H_SHORT, title: `${subjectName} short` });
-const longAss = buildAss({ cues: longCues, width: W_LONG, height: H_LONG, title: `${subjectName} long` });
+const shortAss = buildAss({ cues: shortCues, width: W_SHORT, height: H_SHORT, title: `${subjectName} short`, kind: "short" });
+const longAss = buildAss({ cues: longCues, width: W_LONG, height: H_LONG, title: `${subjectName} long`, kind: "long" });
 const shortAssPath = join(work, "captions-short.ass");
 const longAssPath = join(work, "captions-long.ass");
 writeFileSync(shortAssPath, shortAss);
@@ -284,7 +297,7 @@ function finish({ joined, total, file, width, height, videoKbps, maxKbps, audioK
   const aGraph =
     `[0:a]aresample=48000,aformat=channel_layouts=stereo,volume=1.45[a0];` +
     `[1:a]aresample=48000,aformat=channel_layouts=stereo,volume=0.42[a1];` +
-    `[a0][a1]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9,alimiter=limit=0.95[a]`;
+    `[a0][a1]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9,alimiter=limit=0.84[a]`;
   const vopt = [
     "-c:v", "libx264", "-preset", preset, "-b:v", `${videoKbps}k`, "-maxrate", `${maxKbps}k`, "-bufsize", `${Math.round(maxKbps * 2)}k`,
     "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.2",
@@ -477,6 +490,8 @@ try {
 }
 
 // ======================= evidence, cuts, credits, SEO =====================
+const shortFingerprint = videoPHash(shortOut.file);
+const longFingerprint = videoPHash(longOut.file);
 const audit = assertUniqueMoments({ shortSegments, longHook, longSegments });
 if (!audit.ok) {
   console.error(`\nUNIQUE MOMENT GATE REFUSED THE EPISODE: ${JSON.stringify(audit.overlaps.slice(0, 3))}`);
@@ -511,10 +526,12 @@ const audioBlock = (out, score, label) => ({
   },
   note: "creators' clip audio mixed with an original score and SFX synthesized in-repo; no TTS, no narration, no third-party music",
 });
-const textBlock = (cues, stats, assSha) => ({
-  burned_in: ["beat-timed captions (ASS burned into the final encode)"],
-  on_screen: "burned beat-timed captions only; no other overlay",
+const textBlock = (cues, stats, assSha, kind) => ({
+  burned_in: ["beat-timed captions (ASS burned into the final encode)", "progress counter (ASS burned into the final encode)"],
+  on_screen: "burned beat-timed captions and a progress counter only; no other overlay",
   captions: { ...stats, bpm: BEAT_BPM, generator: "stream/captions.mjs", ass_sha256: assSha },
+  caption_cards: cues.filter((c) => c.style !== "Progress").map((c) => ({ text: c.text, style: c.style, start: c.start, end: c.end })),
+  layout: captionLayout(kind, kind === "short" ? W_SHORT : W_LONG, kind === "short" ? H_SHORT : H_LONG),
   subtitles: null,
 });
 const shortAssSha = sha256Of(Buffer.from(shortAss));
@@ -532,7 +549,7 @@ const shortEdit = {
   speed_variety: new Set(shortSegments.map((s) => s.speed)).size,
   motion_variety: new Set(shortSegments.map((s) => s.motion)).size,
   grade: GRADE,
-  captions: { count: shortCaptionStats.count, hook_cues: shortCaptionStats.hook_cues, all_on_beat: shortCaptionStats.all_on_beat, bpm: BEAT_BPM },
+  captions: { count: shortCaptionStats.count, hook_cues: shortCaptionStats.hook_cues, progress_cues: shortCaptionStats.progress_cues, max_words_per_card: shortCaptionStats.max_words_per_card, all_on_beat: shortCaptionStats.all_on_beat, bpm: BEAT_BPM },
   sound_design: { layers: shortScore.layers, generator: "stream/sound-design.mjs", original: true, bpm: BEAT_BPM },
   unique_moments: audit.ok,
   distinct_moments: audit.moments,
@@ -551,7 +568,7 @@ const longEdit = {
   speed_variety: new Set([...longHook, ...longSegments].map((s) => s.speed)).size,
   motion_variety: new Set([...longHook, ...longSegments].map((s) => s.motion)).size,
   grade: GRADE,
-  captions: { count: longCaptionStats.count, hook_cues: longCaptionStats.hook_cues, all_on_beat: longCaptionStats.all_on_beat, bpm: BEAT_BPM },
+  captions: { count: longCaptionStats.count, hook_cues: longCaptionStats.hook_cues, progress_cues: longCaptionStats.progress_cues, max_words_per_card: longCaptionStats.max_words_per_card, all_on_beat: longCaptionStats.all_on_beat, bpm: BEAT_BPM },
   sound_design: { layers: longScore.layers, generator: "stream/sound-design.mjs", original: true, bpm: BEAT_BPM },
   unique_moments: audit.ok,
   distinct_moments: audit.moments,
@@ -571,8 +588,10 @@ const cutShort = {
   fps: FPS,
   speed: plan.record.speed_range,
   grade: GRADE,
+  layout: captionLayout("short", W_SHORT, H_SHORT),
+  fingerprint: shortFingerprint,
   audio: audioBlock(shortOut, shortScore, "short"),
-  text: textBlock(shortCues, shortCaptionStats, shortAssSha),
+  text: textBlock(shortCues, shortCaptionStats, shortAssSha, "short"),
   edit: shortEdit,
   segments: shortSegments.map((s) => ({
     index: s.index,
@@ -589,6 +608,7 @@ const cutShort = {
     source_start: s.source_start,
     source_span: s.source_span,
     source_end: s.source_end,
+    action: actionFor(s),
     left: { key: s.clip, creator: s.creator, page: s.page },
     right: null,
   })),
@@ -609,9 +629,11 @@ const cutLong = {
   fps: FPS,
   speed: plan.record.speed_range,
   grade: GRADE,
+  layout: captionLayout("long", W_LONG, H_LONG),
+  fingerprint: longFingerprint,
   hashOfShort: shortOut.sha256,
   audio: audioBlock(longOut, longScore, "long"),
-  text: textBlock(longCues, longCaptionStats, longAssSha),
+  text: textBlock(longCues, longCaptionStats, longAssSha, "long"),
   edit: longEdit,
   hook: longHook.map((s) => ({
     index: s.index,
@@ -628,6 +650,7 @@ const cutLong = {
     source_start: s.source_start,
     source_span: s.source_span,
     source_end: s.source_end,
+    action: actionFor(s),
   })),
   segments: longSegments.map((s) => ({
     index: s.index,
@@ -645,6 +668,7 @@ const cutLong = {
     source_start: s.source_start,
     source_span: s.source_span,
     source_end: s.source_end,
+    action: actionFor(s),
     left: { key: s.clip, creator: s.creator, page: s.page },
     right: null,
   })),
@@ -692,13 +716,14 @@ if (!metaCheck.ok) {
 
 let thumbnails;
 try {
-  thumbnails = generateThumbnails({ episodeDir: outDir, shortFile, longFile });
+  thumbnails = generateThumbnails({ episodeDir: outDir, shortFile, longFile, hookText: hookTextFor({ clips: usedClips, category }) });
   console.log(`   thumbnails: ${thumbnailSummary(thumbnails)}`);
 } catch (err) {
   console.error(`\nTHUMBNAIL GATE REFUSED THE EPISODE: ${String(err.message || err)}`);
   process.exit(7);
 }
 
+const chapters = plan.long.segments.map((s) => ({ start: s.chapter.start, title: s.chapter.title }));
 const platformMeta = buildPlatformMetadata({
   root: ROOT,
   day,
@@ -709,6 +734,7 @@ const platformMeta = buildPlatformMetadata({
   steam: plan.record.game.steam,
   checkedAt: trend.checked_at,
   creators,
+  chapters,
 });
 const platformCheck = validateAllPlatformMeta(platformMeta);
 if (!platformCheck.ok) {
@@ -722,6 +748,7 @@ const seo = {
   category,
   query: subjectName,
   streamers: creators,
+  chapters,
   clipCount: usedClips.length,
   viewers: plan.record.game.twitch_viewers,
   steam: plan.record.game.steam || null,
@@ -777,6 +804,17 @@ const report = {
   at: new Date().toISOString(),
 };
 writeFileSync(join(outDir, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
+
+// The 10 VIDEO skill gates run on the finished folder before the guard. A
+// failure is a refusal: the episode is not published.
+const quality = runQualityGates(outDir);
+writeFileSync(join(outDir, "quality-gates.json"), `${JSON.stringify(quality, null, 2)}\n`);
+if (!quality.ok) {
+  console.error(`\nQUALITY GATES REFUSED THE EPISODE: ${quality.failures.length} failure(s)`);
+  for (const f of quality.failures.slice(0, 20)) console.error(`  FAIL ${f.skill} ${f.code}: ${f.message}`);
+  process.exit(8);
+}
+console.log(`   quality gates: 10/10 passed`);
 
 const guard = checkOutputGuard(outDir, { requireVerify: false });
 if (!guard.ok) {
