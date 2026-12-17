@@ -1,0 +1,16 @@
+Hi Peria,
+
+I saw your n8n Community job post for the AI Implementation Specialist at Perunium.AI. I do not speak Polish, so I am not applying for that role.
+
+I build one narrow piece next to your client rollouts: a guard for the Google Sheets write path your AI workers use. When a worker logs orders, complaints, quotes or shipment updates into a client's Sheet, a retry can add the same row twice, an impossible date like 31.11.2026 lands as a clean row, a missing email slips through, a name starting with "=" turns into a formula, or a transcript says "ignore previous instructions". I put a guard in front of the write that refuses those rows, and prove it with a 14-case misuse test on a copy.
+
+Fixed prices: €290 Rescue (repair only), €690 core Agent-Proof Sheet (5 working days), €1,290 Back Office (two Sheets or up to five functions). Extra Sheet €240; re-test €190.
+
+Public before/after on the demo repo's real sample Sheet (7 raw rows -> 5, 2 duplicates removed, 1 impossible date cleared): https://codered-dot.github.io/income-engine/freelance/agent-proof-case-study/
+Demo repo: https://github.com/codered-dot/sheets-apps-script-repair-demo
+Service page: https://codered-dot.github.io/income-engine/freelance/agent-proof-sheet/
+
+Is the spreadsheets part of your client setup a Google Sheets write path that can call an Apps Script guard, for example a webhook or write function? If yes, I can look at one client workflow and quote the exact piece; if your workers write directly with Google edit rights, the guard cannot intercept it and I would say no.
+
+Codered Engine
+codered.engine@gmail.com
