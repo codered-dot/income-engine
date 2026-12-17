@@ -1,8 +1,8 @@
 {
   "schema": "income-engine/ad-sweep-v1",
-  "generatedAt": "2026-12-17T03:41:44.000Z",
+  "generatedAt": "2026-12-17T03:49:32.000Z",
   "windowDays": 7,
-  "cutoff": "2026-12-10T03:41:44.000Z",
+  "cutoff": "2026-12-10T03:49:32.000Z",
   "rules": {
     "listing": "posted in last 7 days AND client-side ad AND stated budget (number) AND invited contact channel (email, form, DM or apply link)",
     "buckets": "contactBuckets splits listed ads: apply_link = ad gives an apply link/form; platform_reply = reply/comment/DM through the platform account; invited_email = ad publishes and invites an email (not cold email); cold_email = no invited contact (never touched)",
@@ -41,7 +41,7 @@
       "status": "ok",
       "items": 17,
       "recentInWindow": 5,
-      "durationMs": 2124,
+      "durationMs": 2095,
       "note": "n8n Community Jobs category RSS + first post JSON per recent topic"
     },
     {
@@ -51,7 +51,7 @@
       "status": "ok",
       "items": 25,
       "recentInWindow": 25,
-      "durationMs": 1480,
+      "durationMs": 1482,
       "note": "Make Community Hire-a-Pro RSS; recent non-provider topics enriched from topic JSON"
     },
     {
@@ -61,7 +61,7 @@
       "status": "ok",
       "items": 25,
       "recentInWindow": 1,
-      "durationMs": 232,
+      "durationMs": 236,
       "note": "Bubble Forum Jobs / Freelance category RSS (Discourse); recent non-provider topics enriched from topic JSON. Public page, no login."
     },
     {
@@ -71,7 +71,7 @@
       "status": "ok",
       "items": 234,
       "recentInWindow": 37,
-      "durationMs": 986,
+      "durationMs": 877,
       "note": "Latest HN \"Who is hiring?\" thread comments (public Algolia API). Client reply by email only; no HN posting.",
       "thread": {
         "id": "50716606",
@@ -88,7 +88,7 @@
       "status": "ok",
       "items": 20,
       "recentInWindow": 0,
-      "durationMs": 524,
+      "durationMs": 509,
       "note": "Latest monthly HN \"Freelancer? Seeking freelancer?\" thread via Algolia story search (posted by community member jon_north, not author_whoishiring); comments are public. Client reply by email only; no HN posting.",
       "thread": {
         "id": "50716611",
@@ -103,9 +103,9 @@
       "label": "Hacker News \"Seeking freelancer\" comments (last 7 days)",
       "url": "https://hn.algolia.com/api/v1/search_by_date?tags=comment&query=seeking+freelancer",
       "status": "ok",
-      "items": 2,
+      "items": 0,
       "recentInWindow": 0,
-      "durationMs": 224,
+      "durationMs": 206,
       "note": "Algolia HN comment search for \"seeking freelancer\" in the last 7 days (public API). Catches client posts outside the monthly thread; no HN posting."
     },
     {
@@ -115,7 +115,7 @@
       "status": "ok",
       "items": 100,
       "recentInWindow": 100,
-      "durationMs": 507,
+      "durationMs": 499,
       "note": "RemoteOK public JSON API (remoteok.com/api)"
     },
     {
@@ -125,7 +125,7 @@
       "status": "ok",
       "items": 100,
       "recentInWindow": 48,
-      "durationMs": 91,
+      "durationMs": 77,
       "note": "We Work Remotely main RSS (remote-jobs.rss)"
     },
     {
@@ -135,7 +135,7 @@
       "status": "ok",
       "items": 100,
       "recentInWindow": 100,
-      "durationMs": 303,
+      "durationMs": 58,
       "note": "Jobicy public API (jobicy.com/api/v2/remote-jobs?count=100); credit Jobicy with the stored job URL. Full-time roles are penalised; contract/freelance roles are not."
     },
     {
@@ -145,7 +145,7 @@
       "status": "ok",
       "items": 40,
       "recentInWindow": 40,
-      "durationMs": 72,
+      "durationMs": 69,
       "note": "Himalayas public jobs API (himalayas.app/jobs/api, two cursor pages = 40 newest); link back to the stored listing. Full-time roles are penalised; contract/freelance roles are not."
     },
     {
@@ -155,7 +155,7 @@
       "status": "ok",
       "items": 42,
       "recentInWindow": 26,
-      "durationMs": 617,
+      "durationMs": 666,
       "note": "Working Nomads public JSON feed (workingnomads.com/api/exposed_jobs/); explicitly contract/freelance roles stay non-employment."
     },
     {
@@ -166,7 +166,7 @@
       "httpStatus": 403,
       "items": 0,
       "recentInWindow": 0,
-      "durationMs": 113,
+      "durationMs": 92,
       "note": "AgentOpsBoard returns HTTP 403 (Cloudflare bot wall) to this runner; pages are reachable only in a browser, so the sweep reports the block and does not bypass it."
     },
     {
@@ -176,7 +176,7 @@
       "status": "empty",
       "items": 0,
       "recentInWindow": 0,
-      "durationMs": 96,
+      "durationMs": 50,
       "note": "dev.to listings API returns [] and dev.to/listings says \"Listings have been removed\"; dev.to comments still work and are checked by reply-check."
     },
     {
@@ -186,7 +186,7 @@
       "status": "blocked",
       "items": 0,
       "recentInWindow": 0,
-      "durationMs": 181,
+      "durationMs": 202,
       "note": "Reddit returned an HTML wall instead of RSS from this runner; sweep reports the block and does not bypass it. r/forhire also asks for PM replies rather than email."
     }
   ],
@@ -1749,7 +1749,7 @@
       "title": "NielsenIQ: Campaign Planning Manager",
       "url": "https://weworkremotely.com/remote-jobs/nielseniq-campaign-planning-manager",
       "postedAt": "2026-12-16T19:20:06.000Z",
-      "ageDays": 0.3,
+      "ageDays": 0.4,
       "poster": null,
       "company": null,
       "budget": {
@@ -1788,7 +1788,7 @@
       "title": "TRM Labs: GTM AI Systems, Revenue Ops",
       "url": "https://weworkremotely.com/remote-jobs/trm-labs-gtm-ai-systems-revenue-ops",
       "postedAt": "2026-12-16T17:00:30.000Z",
-      "ageDays": 0.4,
+      "ageDays": 0.5,
       "poster": null,
       "company": null,
       "budget": {
@@ -3616,7 +3616,7 @@
       "title": "Reliable Robotics Corporation: Sr. Flight Control Law Engineer",
       "url": "https://jobicy.com/jobs/169347-sr-flight-control-law-engineer",
       "postedAt": "2026-12-16T09:48:58.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Reliable Robotics Corporation",
       "company": "Reliable Robotics Corporation",
       "budget": {
@@ -3654,7 +3654,7 @@
       "title": "Reliable Robotics Corporation: Sr. Flight Software Engineer",
       "url": "https://jobicy.com/jobs/169344-sr-flight-software-engineer",
       "postedAt": "2026-12-16T09:48:56.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Reliable Robotics Corporation",
       "company": "Reliable Robotics Corporation",
       "budget": {
@@ -3692,7 +3692,7 @@
       "title": "Reliable Robotics Corporation: Software Engineer, Mission Systems",
       "url": "https://jobicy.com/jobs/169341-software-engineer-mission-systems",
       "postedAt": "2026-12-16T09:48:53.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Reliable Robotics Corporation",
       "company": "Reliable Robotics Corporation",
       "budget": {
@@ -3731,7 +3731,7 @@
       "title": "Reliable Robotics Corporation: Radar Algorithms Engineer",
       "url": "https://jobicy.com/jobs/169338-radar-algorithms-engineer",
       "postedAt": "2026-12-16T09:48:09.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Reliable Robotics Corporation",
       "company": "Reliable Robotics Corporation",
       "budget": {
@@ -3769,7 +3769,7 @@
       "title": "Reliable Robotics Corporation: Flight Control Law Engineer",
       "url": "https://jobicy.com/jobs/169335-flight-control-law-engineer",
       "postedAt": "2026-12-16T09:48:07.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Reliable Robotics Corporation",
       "company": "Reliable Robotics Corporation",
       "budget": {
@@ -3807,7 +3807,7 @@
       "title": "Reliable Robotics Corporation: Sr. Systems Safety Engineer",
       "url": "https://jobicy.com/jobs/169332-sr-systems-safety-engineer",
       "postedAt": "2026-12-16T09:47:21.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Reliable Robotics Corporation",
       "company": "Reliable Robotics Corporation",
       "budget": {
@@ -3845,7 +3845,7 @@
       "title": "Reliable Robotics Corporation: Sr. Guidance Engineer",
       "url": "https://jobicy.com/jobs/169329-sr-guidance-engineer",
       "postedAt": "2026-12-16T09:47:18.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Reliable Robotics Corporation",
       "company": "Reliable Robotics Corporation",
       "budget": {
@@ -3883,7 +3883,7 @@
       "title": "Reliable Robotics Corporation: Systems Engineer - Mission Definition",
       "url": "https://jobicy.com/jobs/169325-systems-engineer-mission-definition",
       "postedAt": "2026-12-16T09:47:15.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Reliable Robotics Corporation",
       "company": "Reliable Robotics Corporation",
       "budget": {
@@ -3921,7 +3921,7 @@
       "title": "Reliable Robotics Corporation: Sr. GNC Engineer, Navigation",
       "url": "https://jobicy.com/jobs/169322-sr-gnc-engineer-navigation",
       "postedAt": "2026-12-16T09:46:28.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Reliable Robotics Corporation",
       "company": "Reliable Robotics Corporation",
       "budget": {
@@ -3959,7 +3959,7 @@
       "title": "FullStory: Account Executive, Strategic",
       "url": "https://jobicy.com/jobs/169320-account-executive-strategic",
       "postedAt": "2026-12-16T09:46:26.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "FullStory",
       "company": "FullStory",
       "budget": {
@@ -5086,7 +5086,7 @@
       "title": "ClickHouse: Regional Sales Director - Commercial, New York",
       "url": "https://remoteOK.com/remote-jobs/remote-regional-sales-director-commercial-new-york-clickhouse-1138908",
       "postedAt": "2026-12-13T17:00:09.000Z",
-      "ageDays": 3.4,
+      "ageDays": 3.5,
       "poster": "ClickHouse",
       "company": "ClickHouse",
       "budget": {
