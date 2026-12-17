@@ -11,6 +11,7 @@ import { buildToolPages } from "./lib/tool-pages.mjs";
 import { writeInbox } from "./lib/inbox.mjs";
 import { writeAgentProofSheet } from "./lib/agent-proof-sheet.mjs";
 import { writeAgentProofLeadSheet } from "./lib/agent-proof-lead-sheet.mjs";
+import { writeAgentProofCaseStudy } from "./lib/agent-proof-case-study.mjs";
 import { injectHitBeacons } from "./lib/hit-beacon.mjs";
 import { applyConversion } from "./lib/conversion.mjs";
 import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "./lib/indexnow.mjs";
@@ -63,6 +64,55 @@ const leadSheetPage = await writeAgentProofLeadSheet({
 });
 console.log(`niche offer page: /freelance/agent-proof-lead-sheet/ (sitemap ${leadSheetPage.sitemapAdded ? "added" : "present"})`);
 
+const caseStudyPage = await writeAgentProofCaseStudy({
+  outDir: join(ROOT, "public"),
+  origin: ORIGIN,
+  rootDir: ROOT,
+});
+console.log(`case study page: /freelance/agent-proof-case-study/ (sitemap ${caseStudyPage.sitemapAdded ? "added" : "present"})`);
+
+// Link the case study from both offer pages. The offer page templates stay
+// untouched; the links are written on every build, like the /tools/ note above.
+async function addCaseStudyLinks() {
+  const caseStudy = `${ORIGIN}/freelance/agent-proof-case-study/`;
+  const offerFile = join(ROOT, "public/freelance/agent-proof-sheet/index.html");
+  let offer = await readFile(offerFile, "utf8");
+  const card = `<div class="card" data-case-study="1">
+<h3>Before/after on the demo repo's real sample Sheet</h3>
+<p>The fixture <code>fixtures/leads-before.csv</code> runs through the repair code: 7 raw rows become 5, with 2 duplicates removed, an impossible date cleared and one row held for review. The page shows both tables, the exact repair notes and all 14 stored guard cases, and you can rerun it yourself.</p>
+<p><a href="${caseStudy}">Open the case study: one sample lead Sheet, before and after</a></p>
+</div>`;
+  if (!offer.includes('data-case-study="1"')) {
+    const proofAnchor = '<div class="card">\n<h3>Public demo repository</h3>';
+    const proofAt = offer.indexOf(proofAnchor);
+    if (proofAt === -1) throw new Error("agent-proof page: proof card anchor not found");
+    offer = offer.slice(0, proofAt) + card + "\n" + offer.slice(proofAt);
+    const ctaAnchor = '<a class="btn" href="#proof">Check the proof</a>';
+    if (offer.includes(ctaAnchor)) {
+      offer = offer.replace(ctaAnchor, `${ctaAnchor}\n<a class="btn" href="${caseStudy}">See before/after</a>`);
+    }
+    const footAnchor = `<a href="${ORIGIN}/tools/">Free tools</a>`;
+    if (offer.includes(footAnchor)) {
+      offer = offer.replace(footAnchor, `${footAnchor}\n<a href="${caseStudy}">Case study</a>`);
+    }
+    await writeFile(offerFile, offer);
+  }
+
+  const leadFile = join(ROOT, "public/freelance/agent-proof-lead-sheet/index.html");
+  let lead = await readFile(leadFile, "utf8");
+  if (!lead.includes('data-case-study="1"')) {
+    const anchor = '<p class="small">The demo is a lead-write guard:';
+    const at = lead.indexOf(anchor);
+    if (at === -1) throw new Error("agent-proof lead page: proof note anchor not found");
+    const note = `<p data-case-study="1">Before/after walk-through on the demo repo's sample lead Sheet: <a href="${caseStudy}">case study: one sample Sheet, before and after</a>.</p>\n`;
+    lead = lead.slice(0, at) + note + lead.slice(at);
+    await writeFile(leadFile, lead);
+  }
+  return { offer: offer.includes(caseStudy), lead: lead.includes(caseStudy) };
+}
+const caseStudyLinks = await addCaseStudyLinks();
+console.log(`case study links: offer page ${caseStudyLinks.offer ? "ok" : "missing"}, lead-sheet page ${caseStudyLinks.lead ? "ok" : "missing"}`);
+
 // The root sitemap must also list the German entry page and the hire section.
 const today = new Date().toISOString().slice(0, 10);
 async function addSitemapUrl(rel, sitePath) {
@@ -86,8 +136,9 @@ const sitemapAdded = {
 };
 const offerInRootSitemap = await addRootSitemap("/freelance/agent-proof-sheet/");
 const leadSheetInRootSitemap = await addRootSitemap("/freelance/agent-proof-lead-sheet/");
+const caseStudyInRootSitemap = await addRootSitemap("/freelance/agent-proof-case-study/");
 const statsInToolsSitemap = await addSitemapUrl("tools/sitemap.xml", "/tools/stats/");
-console.log(`root sitemap: /start/de/ ${sitemapAdded["/start/de/"] ? "added" : "present"}, /hire/ ${sitemapAdded["/hire/"] ? "added" : "present"}, /proof/llms-robots/ ${sitemapAdded["/proof/llms-robots/"] ? "added" : "present"}, /tools/stats/ ${sitemapAdded["/tools/stats/"] ? "added" : "present"}, /freelance/agent-proof-sheet/ ${offerInRootSitemap ? "added" : "present"}, /freelance/agent-proof-lead-sheet/ ${leadSheetInRootSitemap ? "added" : "present"}${statsInToolsSitemap ? " + added to tools sitemap" : " + present in tools sitemap"}`);
+console.log(`root sitemap: /start/de/ ${sitemapAdded["/start/de/"] ? "added" : "present"}, /hire/ ${sitemapAdded["/hire/"] ? "added" : "present"}, /proof/llms-robots/ ${sitemapAdded["/proof/llms-robots/"] ? "added" : "present"}, /tools/stats/ ${sitemapAdded["/tools/stats/"] ? "added" : "present"}, /freelance/agent-proof-sheet/ ${offerInRootSitemap ? "added" : "present"}, /freelance/agent-proof-lead-sheet/ ${leadSheetInRootSitemap ? "added" : "present"}, /freelance/agent-proof-case-study/ ${caseStudyInRootSitemap ? "added" : "present"}${statsInToolsSitemap ? " + added to tools sitemap" : " + present in tools sitemap"}`);
 
 await buildToolPages();
 await applyConversion({ outDir: join(ROOT, "public"), origin: ORIGIN });
