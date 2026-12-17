@@ -152,8 +152,10 @@ test('Stage 11: freelancermap widened pass records an honest no-send refusal wit
   assert.deepEqual(sentFiles, ['2026-12-16-D05.json']);
   const today = readJson('data/proposals/today.json');
   assert.equal(today.outcomes.sent, 1);
-  assert.equal((today.drafts || []).length, 5);
-  assert.equal((today.manualQueue || []).length, 2);
+  // today.json is rebuilt on every run; the 2026-12-16 slate is kept in the dated archive.
+  const archived = readJson('data/proposals/archive/2026-12-16.json');
+  assert.equal((archived.drafts || []).length, 5);
+  assert.equal((archived.manualQueue || []).length, 2);
 });
 
 test('Stage 11: D05 reply watcher sends the stored German €299 answer once and confirms it on the conversation', async () => {
