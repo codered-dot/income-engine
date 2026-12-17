@@ -1,0 +1,44 @@
+name: tmp-video-supercomputer-apply
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+      - name: Apply V1-V8 answer
+        env:
+          PATCH_URL: https://temp.sh/xhvFK/v1v8.patch.gz
+          PATCH_SHA256: 0af712cc1088fddb94233ef33ecb30c58079aa49d1480b8ec0144f70e7d47a66
+        run: |
+          set -euo pipefail
+          curl -fsSL -X POST --retry 5 --retry-delay 3 "$PATCH_URL" -o /tmp/apply.patch.gz
+          echo "$PATCH_SHA256  /tmp/apply.patch.gz" | sha256sum -c -
+          gunzip -c /tmp/apply.patch.gz > /tmp/apply.patch
+          git config user.name "CodeRed Bot"
+          git config user.email "codered-bot@users.noreply.github.com"
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            git fetch origin main
+            BASE=$(git rev-parse origin/main)
+            git checkout -B final "$BASE"
+            git reset --hard "$BASE"
+            git clean -fd
+            git apply --whitespace=nowarn /tmp/apply.patch
+            rm -f .github/workflows/tmp-video-supercomputer-apply.yml
+            git add -A
+            git commit -q -m "video: apply AI Studio V1-V8 supercomputer answer and remove legacy 50 MB Short cap"
+            test -f lib/upload/adapters/youtube.mjs
+            test -f tests/upload-resumable.test.mjs
+            test ! -e .github/workflows/tmp-video-supercomputer-apply.yml
+            if git push origin HEAD:main; then
+              echo "PUSHED $(git rev-parse HEAD)"
+              exit 0
+            fi
+            sleep 8
+          done
+          exit 1
