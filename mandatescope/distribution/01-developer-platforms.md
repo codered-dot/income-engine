@@ -11,7 +11,7 @@ Every block is exact copy plus exact steps. Replace `{SITE}`, `{API}`, `{REPO}`,
 **Exact copy (release title and body):**
 > **Title:** MandateScope v1.0.0 — prove what the human allowed when an AI agent buys
 >
-> **Body:** MandateScope is an open evidence standard and neutral scope verifier for agent-initiated purchases. It turns a signed spending mandate, a purchase, an optional signed approval and an optional signed agent receipt into a deterministic verdict: WITHIN_MANDATE, HUMAN_APPROVAL_REQUIRED, PARTIAL_EXCESS, OUTSIDE_MANDATE or INSUFFICIENT_EVIDENCE. Policy MS-POLICY-1 then maps a dispute to PRINCIPAL_BEARS, MERCHANT_BEARS, SPLIT or HUMAN_REVIEW. No model is called in the decision path. Zero runtime dependencies. Includes CLI, HTTP API, stdio MCP server, nine conformance vectors and 87 tests. Not legal advice; card-network rules prevail. Read the spec: {SPEC}. Try it: `npx -y mandatescope demo`.
+> **Body:** MandateScope is an open evidence standard and neutral scope verifier for agent-initiated purchases. It turns a signed spending mandate, a purchase, an optional signed approval and an optional signed agent receipt into a deterministic verdict: WITHIN_MANDATE, HUMAN_APPROVAL_REQUIRED, PARTIAL_EXCESS, OUTSIDE_MANDATE or INSUFFICIENT_EVIDENCE. Policy MS-POLICY-1 then maps a dispute to PRINCIPAL_BEARS, MERCHANT_BEARS, SPLIT or HUMAN_REVIEW. No model is called in the decision path. Zero runtime dependencies. Includes CLI, HTTP API, stdio MCP server, nine conformance vectors and 102 tests. Not legal advice; card-network rules prevail. Read the spec: {SPEC}. Try it: `npx -y mandatescope demo`.
 
 **Steps:** 1) Open `{REPO}` → Releases → Draft a new release. 2) Tag `v1.0.0` on `main`, use the copy above. 3) About → add topics: `ai-agents`, `agentic-commerce`, `agent-payments`, `mandates`, `disputes`, `chargebacks`, `open-standard`, `ed25519`, `mcp`, `x402`. 4) Pin the release in the repo description if Master wants.
 **Status:** READY. Code is on main; release and topics need Master.
@@ -25,7 +25,7 @@ Every block is exact copy plus exact steps. Replace `{SITE}`, `{API}`, `{REPO}`,
 **Exact copy (package description, already in package.json):**
 > Open evidence standard and neutral scope verifier for AI-agent purchases: signed mandates in, deterministic verdicts out.
 
-**Steps:** 1) From a clean checkout: `cd mandatescope && npm test` (expect 87 passing). 2) `npm pack --dry-run` (expect 22 files). 3) `npm publish --access public` with the CodeRed npm account. 4) Check `npx -y mandatescope demo` and `npx -y mandatescope mcp` on a clean machine. 5) Never publish with test keys or an evaluator private key in the package.
+**Steps:** 1) From a clean checkout: `cd mandatescope && npm test` (expect 102 passing). 2) `npm pack --dry-run` (expect 22 files). 3) `npm publish --access public` with the CodeRed npm account. 4) Check `npx -y mandatescope demo` and `npx -y mandatescope mcp` on a clean machine. 5) Never publish with test keys or an evaluator private key in the package.
 **Status:** NEEDS NPM (Master runs publish).
 
 ---
@@ -77,7 +77,7 @@ Every block is exact copy plus exact steps. Replace `{SITE}`, `{API}`, `{REPO}`,
 >
 > An AI agent buys running shoes for €94. The limit you signed was €80 without approval. Nobody approved it. The buyer disputes the charge. The merchant has a payment record and nothing else. Who pays?
 >
-> That question is now a live market: Forter's merchant network reports agentic orders up 9.4× in 90 days with an average order of $233. Anthemis calls "who pays when an authorized agent buys the wrong thing" one of the two open layers in agentic commerce.
+> That question is now a live market: Forter's merchant network reports agentic orders at 9.4× their first-week level in the latest 90-day window (17 Sep – 15 Dec 2026) with an average order of $233. Anthemis calls "who pays when an authorized agent buys the wrong thing" one of the two open layers in agentic commerce.
 >
 > MandateScope is my answer: an open standard (MS/1) and a zero-dependency Node engine. A human signs a mandate (merchants, caps, items, window, approval threshold). Plain code compares a purchase with it:
 >
@@ -123,7 +123,7 @@ Every block is exact copy plus exact steps. Replace `{SITE}`, `{API}`, `{REPO}`,
 **Exact copy:**
 > **Title:** When a shopping agent buys the wrong thing, who pays? I built an open evidence standard for it — would like your critique
 >
-> **Body:** We keep seeing the same failure: an agent buys outside what the human allowed, the buyer disputes, and the merchant has no proof of what was authorised. Merchant network data now shows agentic orders growing 9.4× in 90 days (Forter, Dec 2026), and Anthemis names "who pays when an authorized agent buys the wrong thing" as an open layer.
+> **Body:** We keep seeing the same failure: an agent buys outside what the human allowed, the buyer disputes, and the merchant has no proof of what was authorised. Merchant network data now shows agentic orders reaching 9.4× their first-week level in the latest 90-day window (Forter, Dec 2026), and Anthemis names "who pays when an authorized agent buys the wrong thing" as an open layer.
 >
 > I built MandateScope: a signed mandate (Ed25519), a deterministic evaluator with no LLM in the decision path, a sealed evidence bundle (SHA-256), and a policy (MS-POLICY-1) that maps a dispute to principal bears, merchant bears, split at the cap, or human review. It runs as a CLI, an MCP server (`npx -y mandatescope mcp`) and a library. Code and spec: {REPO}.
 >
@@ -143,7 +143,7 @@ Every block is exact copy plus exact steps. Replace `{SITE}`, `{API}`, `{REPO}`,
 > **Tagline:** Prove what the human allowed when an AI agent buys wrong.
 > **Description:** MandateScope is an open evidence standard and deterministic verifier for AI-agent purchases. A human signs a spending mandate; plain code decides whether one purchase is inside it; a sealed evidence bundle becomes a dispute determination: principal bears, merchant bears, split at the cap, or human review. Zero dependencies. No model in the decision path. Free open-source engine, CLI, API and MCP server for Claude, Cursor and other clients. Hosted dispute reviews: $2 via x402 or team API key. Not legal advice.
 > **Topics:** Developer Tools, Artificial Intelligence, Open Source, Payments, Fintech
-> **First comment:** Hi Product Hunt — I built MandateScope because agentic checkout has a liability hole: when an agent buys the wrong thing, neither side can prove what the human allowed. The repo ships a normative spec, nine conformance vectors and 87 tests, including a real x402 verify/settle flow. Try `npx -y mandatescope demo`. I would love feedback on the policy and on which evidence fields a merchant or PSP needs. Spec: {SPEC}. Code: {REPO}.
+> **First comment:** Hi Product Hunt — I built MandateScope because agentic checkout has a liability hole: when an agent buys the wrong thing, neither side can prove what the human allowed. The repo ships a normative spec, nine conformance vectors and 102 tests, including a real x402 verify/settle flow. Try `npx -y mandatescope demo`. I would love feedback on the policy and on which evidence fields a merchant or PSP needs. Spec: {SPEC}. Code: {REPO}.
 
 **Steps:** 1) Create logo (240×240) and 3 gallery images: hero text, the SPLIT verdict card from `{SITE}`, and the demo terminal. 2) Schedule a 12:01 a.m. PT launch on a weekday. 3) Post the first comment immediately. 4) Answer every comment; do not ask for upvotes.
 **Status:** NEEDS ASSET (logo, screenshots) + DEPLOY + ACCOUNT.
@@ -157,7 +157,7 @@ Every block is exact copy plus exact steps. Replace `{SITE}`, `{API}`, `{REPO}`,
 **Exact copy:**
 > **Title:** I shipped a neutral evidence standard for AI-agent purchase disputes (open source, zero deps)
 >
-> **Body:** I surveyed the agent-infrastructure market this week. Every easy layer has 3–15 entrants: mandate formats, merchant dispute tools, transparency logs, drift scanners. The layer nobody holds is neutral: an open policy and a verifier both sides can run. So I built MandateScope. A principal signs an Ed25519 mandate; a deterministic evaluator checks a purchase; a sealed bundle becomes a determination under MS-POLICY-1 (principal bears, merchant bears, split at the cap, human review). It has a CLI, a stdio MCP server, conformance vectors and a wired pay door (x402 USDC or Stripe link, $2 per hosted review) that is not published yet. Code: {REPO}. The hard part is not the code; it is becoming the policy merchants, PSPs and agent platforms cite. Feedback welcome, especially from anyone who has handled chargebacks.
+> **Body:** I surveyed the agent-infrastructure market this week. Every easy layer has 3–15 entrants: mandate formats, merchant dispute tools, transparency logs, drift scanners. Several tools sit near it now: ATDRP is an open ACP proposal with a deterministic per-line rule, TruceHQ mediates and People's Court arbitrates. None yet pairs an open evidence standard and sealed bundle with a runnable policy and an anonymised register. So I built MandateScope. A principal signs an Ed25519 mandate; a deterministic evaluator checks a purchase; a sealed bundle becomes a determination under MS-POLICY-1 (principal bears, merchant bears, split at the cap, human review). It has a CLI, a stdio MCP server, conformance vectors and a wired pay door (x402 USDC or Stripe link, $2 per hosted review) that is not published yet. Code: {REPO}. The hard part is not the code; it is becoming the policy merchants, PSPs and agent platforms cite. Feedback welcome, especially from anyone who has handled chargebacks.
 
 **Steps:** 1) Post in the relevant group (AI or Fintech). 2) Add the repo link. 3) Reply with specifics; do not pitch paid use.
 **Status:** NEEDS ACCOUNT.
@@ -171,7 +171,7 @@ Every block is exact copy plus exact steps. Replace `{SITE}`, `{API}`, `{REPO}`,
 **Exact copy:**
 > **Project name:** MandateScope
 > **Tagline:** Deterministic evidence for who pays when an AI agent buys wrong — open standard, CLI, MCP server.
-> **Description:** An AI agent spends outside what the human allowed. MandateScope verifies a signed mandate, seals the evidence bundle, and returns a dispute determination (principal bears / merchant bears / split at cap / human review) with plain code and no model in the loop. Zero dependencies, 87 tests, nine conformance vectors. Try `npx -y mandatescope demo`. Free and open source (MIT); hosted dispute review $2 via x402/API key when live. Not legal advice. Links: {REPO} · {SITE}.
+> **Description:** An AI agent spends outside what the human allowed. MandateScope verifies a signed mandate, seals the evidence bundle, and returns a dispute determination (principal bears / merchant bears / split at cap / human review) with plain code and no model in the loop. Zero dependencies, 102 tests, nine conformance vectors. Try `npx -y mandatescope demo`. Free and open source (MIT); hosted dispute review $2 via x402/API key when live. Not legal advice. Links: {REPO} · {SITE}.
 
 **Steps:** 1) Sign in, open Launchpad → New project. 2) Paste copy, add the repo and `{SITE}` links, upload the demo image. 3) Publish and reply to comments.
 **Status:** NEEDS ACCOUNT + DEPLOY.
