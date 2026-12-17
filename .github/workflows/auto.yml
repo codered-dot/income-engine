@@ -154,6 +154,13 @@ jobs:
               lines.push(`- links: ${(a.links || []).length}`);
               if (a.render && !a.render.ok) lines.push(`- render: ${a.render.reason} ${a.render.detail || ""}`);
               if (a.skip && a.skip.length) lines.push(`- retry cap: ${a.skip.join(", ")}`);
+              const ts = a.thumbnailSummary;
+              if (ts && (ts.total || ts.skipped || ts.failed || ts.verified)) {
+                const skippedReasons = Object.entries(ts.skippedReasons || {}).map(([key, count]) => `${key}=${count}`).join(", ");
+                const failedReasons = Object.entries(ts.failedReasons || {}).map(([key, count]) => `${key}=${count}`).join(", ");
+                lines.push(`- thumbnails: ${ts.verified || 0} verified, ${ts.skipped || 0} skipped${skippedReasons ? ` (${skippedReasons})` : ""}, ${ts.failed || 0} failed${failedReasons ? ` (${failedReasons})` : ""}${(ts.requiredScopes || []).length ? `; required scope: ${ts.requiredScopes.join(", ")}` : ""}`);
+              }
+              if (a.exitCode != null && a.exitCode !== 0) lines.push(`- exit code: ${a.exitCode}`);
             }
             if (fs.existsSync(broadcastPath)) {
               const r = JSON.parse(fs.readFileSync(broadcastPath, "utf8"));
@@ -172,10 +179,14 @@ jobs:
                 lines.push("");
                 lines.push(`- ${row.platform} ${row.kind}: RETRY_CAP; ${row.nextAction || "needs a person"}`);
               }
+              for (const row of (r.rows || []).filter((x) => x.scope === "thumbnail" && !x.ok && (x.unavailable || x.skipped === "THUMBNAIL_UNAVAILABLE"))) {
+                lines.push("");
+                lines.push(`- thumbnail skipped (${row.platform} ${row.kind}): ${row.reason || "THUMBNAIL_UNAVAILABLE"}${row.requiredScope ? `; required scope ${row.requiredScope}` : ""}${row.nextAction ? `; ${row.nextAction}` : ""}`);
+              }
             }
             if (fs.existsSync(autoPath)) {
               const a = JSON.parse(fs.readFileSync(autoPath, "utf8"));
-              const failed = (a.rows || []).filter((row) => !row.ok && row.skipped !== "PLATFORM_LIMIT" && row.skipped !== "RETRY_CAP");
+              const failed = (a.rows || []).filter((row) => !row.ok && row.skipped !== "PLATFORM_LIMIT" && row.skipped !== "RETRY_CAP" && row.skipped !== "THUMBNAIL_UNAVAILABLE" && row.unavailable !== true);
               if (failed.length) {
                 lines.push("");
                 lines.push("- failed rows (reported, retried on the next run when retryable):");
