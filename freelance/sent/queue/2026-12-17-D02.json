@@ -1,0 +1,49 @@
+{
+  "schema": "income-engine/manual-send-queue-v1",
+  "status": "awaiting_human_hand",
+  "platform": "freelancer_rss",
+  "platformName": "Freelancer.com public RSS",
+  "channel": "freelancer_logged_in_bid_form",
+  "listingUrl": "https://freelancer.com/projects/content-development/copywriting-for-client-projects",
+  "draftId": "D02",
+  "jobId": "job_b0eef91a5e14",
+  "title": "Copywriting for Client Projects",
+  "price": "$299 USD",
+  "amountEur": 299,
+  "currency": "USD",
+  "language": "en",
+  "tier": "middle",
+  "serviceId": "landing_page_copy",
+  "queuedAt": "2026-12-17T00:21:36.000Z",
+  "exactTextFile": "freelance/sent/queue/2026-12-17-D02.txt",
+  "exactTextSha256": "769ba475ec9b622c6f2bdc32c98553c6d1cd488af31384ac192e2701e9cc3d63",
+  "exactTextBytes": 974,
+  "exactTextChars": 972,
+  "exactText": "You wrote: \"I need engaging, clear copywriting for client projects\". I would write one landing page in clear English or German: one main promise, three benefit blocks, proof points from your facts, a short FAQ and one call to action. You get Markdown copy plus a simple section outline for your builder. I do not invent earnings, statistics or testimonials.\n\nMy bilingual site copy and walkthroughs are public: https://codered-dot.github.io/income-engine/\n\nFixed price: $299 USD, delivery in 4 days, one revision included.\n\nThis middle package adds the landing page plus a second page such as services or FAQ in the same language.\n\nCan you send the audience, the exact action you want, and three facts I may use on the page?\n\nThe next tier is the High package: it delivers the copy in a second language plus 30 days of small text fixes.\n\nIf you want a paid start today, book the small GEO audit (€149, 24-hour delivery) here: https://buy.stripe.com/7sY5kGdaigUM4iBcGc4ko1l",
+  "humanReview": {
+    "ok": true,
+    "code": null,
+    "reason": null,
+    "checks": [
+      "quote",
+      "language",
+      "fit",
+      "human_style",
+      "payment_link"
+    ]
+  },
+  "rule": {
+    "name": "Freelancer User Agreement §33 (Access and Interference)",
+    "url": "https://www.freelancer.com/about/terms",
+    "quote": "You agree that you will not use any robot, spider, scraper or other automated means to access the Website via any means, including for the avoidance of doubt access to our API or application programming interface, for any purpose without our express written permission."
+  },
+  "reason": "No automated access or bidding without express written permission. Public RSS is read only as a public feed; the bid form is queued for a human hand. No Freelancer session is used by the rail.",
+  "rulesUrl": "https://www.freelancer.com/about/terms",
+  "limits": null,
+  "instructions": [
+    "Open listingUrl while signed in as the account owner. Do not use an automated script or bot.",
+    "Paste the exact text from exactTextFile; do not edit it after sending.",
+    "After the platform confirms, save its response and screenshot text, then record the send like freelancermap D05."
+  ],
+  "operator": "Buffy freelance send rail (Stage 10 manual-safe queue)"
+}
