@@ -1,0 +1,146 @@
+{
+  "platform": "rumble",
+  "at": "2026-12-17T17:20:16.367Z",
+  "episode": "clip-2026-12-16-world-of-warcraft",
+  "studioHome": "https://studio.rumble.com/home",
+  "video": {
+    "file": "clip-2026-12-16-world-of-warcraft-long.mp4",
+    "kind": "long",
+    "bytes": 52627508,
+    "seconds": 564.2
+  },
+  "expected": {
+    "title": "World of Warcraft Top 30 Clips: Best Moments Today",
+    "descriptionChars": 808,
+    "tags": [
+      "worldofwarcraft",
+      "worldofwarcraftclips",
+      "WorldWarcraft",
+      "world",
+      "warcraft",
+      "gaming",
+      "gamingclips",
+      "gamer",
+      "gameplay",
+      "twitch"
+    ],
+    "category": "Gaming",
+    "visibility": "Public",
+    "licence": "Rumble Only (monetized, non-exclusive)"
+  },
+  "steps": [
+    {
+      "at": "2026-12-17T17:20:16.367Z",
+      "step": "start",
+      "url": "about:blank",
+      "detail": "Rumble Studio path starts at https://studio.rumble.com/home (Create -> Upload Video -> Select File); file clip-2026-12-16-world-of-warcraft-long.mp4, kind long"
+    },
+    {
+      "at": "2026-12-17T17:20:19.243Z",
+      "step": "studio-signed-in",
+      "url": "https://studio.rumble.com/home",
+      "detail": "opened https://studio.rumble.com/home signed in as @coderedengine (account control \"Open account menu, signed in as @coderedengine\")"
+    },
+    {
+      "at": "2026-12-17T17:20:19.313Z",
+      "step": "create-menu",
+      "url": "https://studio.rumble.com/home",
+      "detail": "clicked button \"Create\"; menu items [Upload Video Upload your video directly to Rumble | Canvas Stream New Go live directly from your browser with an improved streaming experience. | Direct RTMP Go live directly from OBS and other streaming software | Premiere Video Upload a video and schedule it as a live stream | Canvas Stream Legacy Access your existing templates and media files. This version will be phased out soon. | Scheduled Canvas Stream Legacy Schedule a Canvas stream for a later date (not Direct RTMP)]"
+    },
+    {
+      "at": "2026-12-17T17:20:19.431Z",
+      "step": "uploader-ready",
+      "url": "https://studio.rumble.com/home",
+      "detail": "modal heading \"Upload Video\"; button \"Select File\" enabled; video file input accept=\"video/*\" id=\"ci-rumble-video-upload-_r_7_\" aria=\"Choose video file to upload\" connected=true disabled=false"
+    },
+    {
+      "at": "2026-12-17T17:20:19.525Z",
+      "step": "select-file",
+      "url": "https://studio.rumble.com/home",
+      "detail": "pressed \"Select File\"; set clip-2026-12-16-world-of-warcraft-long.mp4 via Select File filechooser -> clip-2026-12-16-world-of-warcraft-long.mp4; details form appeared with field \"Title (required)\" and \"Description (required)\""
+    },
+    {
+      "at": "2026-12-17T17:20:21.537Z",
+      "step": "category",
+      "url": "https://studio.rumble.com/home",
+      "detail": "Primary category \"Gaming\" selected (from meta category \"Gaming\"); dropdown now \"Gaming\"; secondary category left blank (optional)"
+    },
+    {
+      "at": "2026-12-17T17:20:21.537Z",
+      "step": "details-filled",
+      "url": "https://studio.rumble.com/home",
+      "detail": "title \"World of Warcraft Top 30 Clips: Best Moments Today\" (50 chars, plain ASCII, no CHAPTERS, no view count); description 808 chars; tags \"worldofwarcraft, worldofwarcraftclips, WorldWarcraft, world, warcraft, gaming, gamingclips, gamer, gameplay, twitch\"; Video Author option matching \"codered\" selected (channel radio); Gaming; thumbnail left at Rumble default"
+    },
+    {
+      "at": "2026-12-17T17:20:23.056Z",
+      "step": "upload-done",
+      "url": "https://studio.rumble.com/home",
+      "detail": "upload finished: \"Checks complete. No issues found.\"; alerts [\"For best results, please use a thumbnail that's at least 1280x720 pixels and has an aspect ratio of 16:9.\"]"
+    },
+    {
+      "at": "2026-12-17T17:20:23.120Z",
+      "step": "next-to-settings",
+      "url": "https://studio.rumble.com/home",
+      "detail": "pressed Next (\"Go to next step\") once; moved to Visibility / Terms & Conditions step"
+    },
+    {
+      "at": "2026-12-17T17:20:24.287Z",
+      "step": "long-control-check",
+      "url": "https://studio.rumble.com/home",
+      "detail": "Long video: settings controls match the verified Short walk; Rumble Short toggle not shown"
+    },
+    {
+      "at": "2026-12-17T17:20:25.404Z",
+      "step": "settings",
+      "url": "https://studio.rumble.com/home",
+      "detail": "Monetization/licence=\"Rumble Only. Monetized, non-exclusive, similar to YouTube.\" (non-exclusive wording seen: \"Rumble Only (monetized, non-exclusive, similar to YouTube) Personal Use (not monetized, not searchable, available to all your subscribers)\"); Content Availability section not shown (default free); Visibility=\"Public\" [Public [checked], Scheduled, Unlisted, Private]; Rumble Short toggle not shown; terms checkboxes ticked with labels \"You have not signed an exclusive agreement with any other parties.\" and \"You have read and agree to the Rumble terms of service.\""
+    },
+    {
+      "at": "2026-12-17T17:20:25.450Z",
+      "step": "finish-clicked",
+      "url": "https://studio.rumble.com/home",
+      "detail": "pressed \"Finish\" once; waiting for the upload.php?form=1 finalization response"
+    },
+    {
+      "at": "2026-12-17T17:20:26.253Z",
+      "step": "finalize-accepted",
+      "url": "https://studio.rumble.com/home",
+      "detail": "POST https://web23.rumble.com/upload.php?form=1&api=1.3 -> 200 ; setSuccess url \"https://rumble.com/v7k337q-world-of-warcraft-top-30-clips-best-moments-today.html\" title \"World of Warcraft Top 30 Clips: Best Moments Today\""
+    },
+    {
+      "at": "2026-12-17T17:20:26.263Z",
+      "step": "published-toast",
+      "url": "https://studio.rumble.com/home",
+      "detail": "toast \"Upload finished successfully. + button \"View video\"\" visible"
+    },
+    {
+      "at": "2026-12-17T17:20:29.526Z",
+      "step": "readback",
+      "url": "https://rumble.com/v7k337q-world-of-warcraft-top-30-clips-best-moments-today.html",
+      "detail": "public page https://rumble.com/v7k337q-world-of-warcraft-top-30-clips-best-moments-today.html shows title \"World of Warcraft Top 30 Clips: Best Moments Today\" (title tag \"World of Warcraft Top 30 Clips: Best Moments Today\", og:title \"World of Warcraft Top 30 Clips: Best Moments Today\", channel coderedengine seen=true, attempt 1)"
+    },
+    {
+      "at": "2026-12-17T17:20:29.750Z",
+      "step": "published-scene",
+      "url": "https://rumble.com/v7k337q-world-of-warcraft-top-30-clips-best-moments-today.html",
+      "detail": "saved published page evidence loop/shots/rumble-published-1797528029750.json shot loop/shots/rumble-published-2026-12-17T17-20-29-526Z.png"
+    }
+  ],
+  "result": {
+    "verified": {
+      "url": "https://rumble.com/v7k337q-world-of-warcraft-top-30-clips-best-moments-today.html",
+      "title": "World of Warcraft Top 30 Clips: Best Moments Today",
+      "finalUrl": "https://rumble.com/v7k337q-world-of-warcraft-top-30-clips-best-moments-today.html",
+      "titleTag": "World of Warcraft Top 30 Clips: Best Moments Today",
+      "ogTitle": "World of Warcraft Top 30 Clips: Best Moments Today",
+      "channelSeen": true,
+      "attempts": 1,
+      "bodySnippet": "Please wait till your video finishes processing: 0% World of Warcraft Top 30 Clips: Best Moments Today Codered 2 followers Boost Video 0 0 Repost Comments Share just now worldofwarcraft worldofwarcraftclips WorldWarcraft world warcraft gaming gamingclips gamer gameplay twitch World of Warcraft: 30 top highlights from today's real trend, chaptered for the full watch. Show more 0 Comments Sort by li"
+    },
+    "finalization": {
+      "url": "https://rumble.com/v7k337q-world-of-warcraft-top-30-clips-best-moments-today.html",
+      "title": "World of Warcraft Top 30 Clips: Best Moments Today",
+      "fid": "453343760"
+    }
+  }
+}
