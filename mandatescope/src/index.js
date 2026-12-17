@@ -9,6 +9,7 @@ export * from './evaluator.js';
 export * from './bundle.js';
 export * from './dispute.js';
 export * from './precedent.js';
+export * from './payment-ledger.js';
 export * from './x402.js';
 export * from './server.js';
 export * from './mcp.js';
