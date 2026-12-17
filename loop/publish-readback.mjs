@@ -19,7 +19,7 @@
  * missing public proof stops the item with an exact reason. No number or link
  * is guessed.
  */
-import { Stop } from "./browser/session.mjs";
+import { Stop } from "./stop.mjs";
 
 const BROWSER_UA =
   "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
