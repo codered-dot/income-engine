@@ -5,9 +5,11 @@
  *
  *   node scripts/hit-counter.mjs --snapshot
  *
- * The beacons are six 1x1 GIFs attached to the release tagged "hits". Each
- * request for a beacon URL increments that asset's download_count. No third
- * party service and no database are involved: the counts live on GitHub.
+ * The beacons are seven 1x1 GIFs attached to the release tagged "hits". Each
+ * request for a beacon URL increments that asset's download_count. Six count
+ * page loads; hire-cta counts clicks on a checkout button on /hire/ or
+ * /hire/de/. No third party service and no database are involved: the counts
+ * live on GitHub.
  */
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -17,7 +19,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = "codered-dot/income-engine";
 const TAG = "hits";
-const NAMES = ["hire", "hire-de", "start", "start-de", "check", "ai-readiness-check"];
+const NAMES = ["hire", "hire-de", "hire-cta", "start", "start-de", "check", "ai-readiness-check"];
 
 export const HIT_KEYS = Object.freeze(NAMES);
 
@@ -40,7 +42,7 @@ export function countsFromRelease(release, generatedAt = new Date().toISOString(
     releaseUrl: `https://github.com/${REPO}/releases/tag/${TAG}`,
     counts,
     total: Object.values(counts).reduce((a, b) => a + b, 0),
-    note: "Counts are GitHub release asset download_count values for the six beacon GIFs. One page load sends one no-cors GET. GitHub updates the count after a delay of about ten minutes and may deduplicate rapid requests from the same IP. No cookie, IP address or user agent is stored.",
+    note: "Counts are GitHub release asset download_count values for the seven beacon GIFs. One page load sends one no-cors GET; hire-cta sends one GET when a checkout button on /hire/ or /hire/de/ is clicked. GitHub updates the count after a delay of about ten minutes and may deduplicate rapid requests from the same IP. No cookie, IP address or user agent is stored.",
     urls,
   };
 }

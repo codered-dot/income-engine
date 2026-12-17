@@ -1,9 +1,10 @@
 name: hit-counter
 
-# The hit counter is GitHub-only: six 1x1 GIF release assets count page loads
-# through GitHub's own asset download_count. This workflow creates the release
-# assets once and copies the counts into the repository and public/data.
-# No third party service, no database, no page cookie.
+# The hit counter is GitHub-only: seven 1x1 GIF release assets count page loads
+# (and checkout-button clicks for hire-cta) through GitHub's own asset
+# download_count. This workflow creates the release assets once and copies the
+# counts into the repository and public/data. No third party service, no
+# database, no page cookie.
 
 on:
   push:
@@ -31,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Publish the six beacon assets once
+      - name: Publish the seven beacon assets once
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -39,7 +40,7 @@ jobs:
           if ! gh release view hits >/dev/null 2>&1; then
             gh release create hits \
               --title "Hit counter beacons" \
-              --notes "Six 1x1 GIF assets used as page view beacons. Each download increments download_count, which the hit-counter workflow copies into traffic/hits/latest.json and public/data/hits.json. No cookie, IP address or user agent is stored."
+              --notes "Seven 1x1 GIF assets: six page-view beacons and one checkout-button click beacon (hire-cta). Each download increments download_count, which the hit-counter workflow copies into traffic/hits/latest.json and public/data/hits.json. No cookie, IP address or user agent is stored."
           fi
           existing="$(gh release view hits --json assets --jq '.assets[].name' || true)"
           for file in traffic/beacons/*.gif; do

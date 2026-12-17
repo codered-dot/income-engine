@@ -1,6 +1,6 @@
 # Hit counter beacons
 
-Six 1x1 GIF files. Each file is attached once to the GitHub release tagged `hits` by `.github/workflows/hit-counter.yml`. A page load on the matching money page or checker fetches the asset URL with `fetch(..., {mode: "no-cors"})`; GitHub increments the asset's `download_count`. The workflow copies the counts into `traffic/hits/latest.json` and `public/data/hits.json`.
+Seven 1x1 GIF files. Each file is attached once to the GitHub release tagged `hits` by `.github/workflows/hit-counter.yml`. A page load on the matching money page or checker fetches the asset URL with `fetch(..., {mode: "no-cors"})`; GitHub increments the asset's `download_count`. `hire-cta.gif` counts a click on a Stripe checkout button (an `a[data-hit-cta]` link) on `/hire/` or `/hire/de/`. The workflow copies the counts into `traffic/hits/latest.json` and `public/data/hits.json`.
 
 No cookie, IP address, user agent or referrer is stored. The beacon script is in `migrate/lib/hit-beacon.mjs`.
 
@@ -10,6 +10,7 @@ Limits, observed on 2026-12-16: GitHub updates the count about ten minutes after
 | --- | --- |
 | `hire.gif` | `/hire/` |
 | `hire-de.gif` | `/hire/de/` |
+| `hire-cta.gif` | click on a Stripe checkout button on `/hire/` or `/hire/de/` |
 | `start.gif` | `/start/` |
 | `start-de.gif` | `/start/de/` |
 | `check.gif` | `/tools/check/` |
