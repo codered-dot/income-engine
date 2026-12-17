@@ -13,6 +13,7 @@ const POSTS_READY = [
   "2026-12-16-llms-robots-exact-lines",
   "2026-12-16-from-84-to-95-same-site",
   "2026-12-16-github-release-hit-counter",
+  "2026-12-16-agent-misuse-14-cases",
 ];
 
 function readRecord(slug) {
@@ -163,6 +164,19 @@ describe("traffic post records", () => {
     }
   });
 
+  test("article 5 numbers match the stored agent-misuse run", () => {
+    const run = JSON.parse(readFileSync(join(ROOT, "traffic/studies/2026-12-16-agent-misuse/run.json"), "utf8"));
+    const article = readFileSync(join(POSTS, "2026-12-16-agent-misuse-14-cases", "article.md"), "utf8");
+    assert.equal(run.cases.length, 14);
+    assert.equal(run.misuseTests.passed, 14);
+    assert.equal(run.repairTests.passed, 3);
+    assert.equal(run.allTests.passed, 17);
+    assert.ok(run.cases.every((c) => c.passed));
+    assert.ok(article.includes(run.suiteSha256), "article quotes the stored suite hash");
+    assert.ok(article.includes("17 tests, 17 passed, 0 failed"), "article states the full test result");
+    for (const c of run.cases) assert.ok(article.includes(`| ${c.id} |`), `article has the ${c.id} table row`);
+  });
+
   test("drafts exist and name a stored data source", () => {
     const drafts = [
       "2026-12-16-from-84-to-95-same-site.md",
@@ -178,7 +192,7 @@ describe("traffic post records", () => {
     }
   });
 
-  test("RELEASE slugs parse, do not repeat and include all four posts", () => {
+  test("RELEASE slugs parse, do not repeat and include all ready posts", () => {
     assert.deepEqual(slugsFromRelease("# comment\nfoo\nfoo\n\nbar\n"), ["foo", "bar"]);
     const release = readFileSync(join(POSTS, "RELEASE"), "utf8");
     assert.deepEqual(slugsFromRelease(release), POSTS_READY);
