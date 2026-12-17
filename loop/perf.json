@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-17T21:49:34.167Z",
+  "updated_at": "2026-12-17T22:36:26.611Z",
   "items": {
     "odysee|long|clip-2026-12-15-counter-strike|clip-2026-12-15-counter-strike-long:1": {
       "platform": "odysee",
@@ -654,6 +654,18 @@
             "shares": null,
             "source": "api.odysee.com/file/view_count (ODYSEE_AUTH_TOKEN, resolved 40-char claim id)"
           }
+        },
+        {
+          "at": "2026-12-17T22:36:26.611Z",
+          "label": "publish+6h",
+          "metrics": {
+            "status": "ok",
+            "views": 0,
+            "likes": null,
+            "comments": null,
+            "shares": null,
+            "source": "api.odysee.com/file/view_count (ODYSEE_AUTH_TOKEN, resolved 40-char claim id)"
+          }
         }
       ],
       "metrics": {
@@ -664,7 +676,7 @@
         "shares": null,
         "source": "api.odysee.com/file/view_count (ODYSEE_AUTH_TOKEN, resolved 40-char claim id)"
       },
-      "next_check_at": "2026-12-17T22:08:56.076Z"
+      "next_check_at": null
     },
     "odysee|long|clip-2026-12-16-world-of-warcraft|clip-2026-12-16-world-of-warcraft-long:2": {
       "platform": "odysee",
@@ -1355,6 +1367,18 @@
             "shares": null,
             "source": "api.odysee.com/file/view_count (ODYSEE_AUTH_TOKEN, resolved 40-char claim id)"
           }
+        },
+        {
+          "at": "2026-12-17T22:36:26.611Z",
+          "label": "publish+6h",
+          "metrics": {
+            "status": "ok",
+            "views": 0,
+            "likes": null,
+            "comments": null,
+            "shares": null,
+            "source": "api.odysee.com/file/view_count (ODYSEE_AUTH_TOKEN, resolved 40-char claim id)"
+          }
         }
       ],
       "metrics": {
@@ -1365,7 +1389,7 @@
         "shares": null,
         "source": "api.odysee.com/file/view_count (ODYSEE_AUTH_TOKEN, resolved 40-char claim id)"
       },
-      "next_check_at": "2026-12-17T21:58:53.932Z"
+      "next_check_at": null
     },
     "odysee|short|clip-2026-12-16-world-of-warcraft|clip-2026-12-16-world-of-warcraft-short:c": {
       "platform": "odysee",
@@ -4862,18 +4886,29 @@
             "source": "YouTube public watch page fallback (views/likes embedded JSON)",
             "oauth_error": "videos.list unavailable: videos.list HTTP 403: {\"error\":{\"code\":403,\"message\":\"Request had insufficient authentication scopes.\",\"errors\":[{\"message\":\"Insufficient Permission\",\"domain\":\"global\",\"reason\":\"insufficientPermissions\"}],\"status\":\"PERMISSION_DENIED\",\"details\":[{\"@type\":\"type."
           }
+        },
+        {
+          "at": "2026-12-17T22:36:26.611Z",
+          "label": "publish+6h",
+          "metrics": {
+            "status": "unknown",
+            "views": null,
+            "likes": null,
+            "comments": null,
+            "source": null,
+            "reason": "youtube: OAuth videos.list failed (videos.list HTTP 403: {\"error\":{\"code\":403,\"message\":\"Request had insufficient authentication scopes.\",\"errors\":[{\"message\":\"Insufficient Permission\",\"domain\":\"global\",\"reason\":\"insufficientPermissions\"}],\"status\":\"PERMISSION_DENIED\",\"details\":[{\"@type\":\"type.googleapis.com/google.); public watch page returned no viewCount (HTTP 200)"
+          }
         }
       ],
       "metrics": {
-        "status": "ok",
-        "views": 0,
+        "status": "unknown",
+        "views": null,
         "likes": null,
         "comments": null,
-        "shares": null,
-        "source": "YouTube public watch page fallback (views/likes embedded JSON)",
-        "oauth_error": "videos.list unavailable: videos.list HTTP 403: {\"error\":{\"code\":403,\"message\":\"Request had insufficient authentication scopes.\",\"errors\":[{\"message\":\"Insufficient Permission\",\"domain\":\"global\",\"reason\":\"insufficientPermissions\"}],\"status\":\"PERMISSION_DENIED\",\"details\":[{\"@type\":\"type."
+        "source": null,
+        "reason": "youtube: OAuth videos.list failed (videos.list HTTP 403: {\"error\":{\"code\":403,\"message\":\"Request had insufficient authentication scopes.\",\"errors\":[{\"message\":\"Insufficient Permission\",\"domain\":\"global\",\"reason\":\"insufficientPermissions\"}],\"status\":\"PERMISSION_DENIED\",\"details\":[{\"@type\":\"type.googleapis.com/google.); public watch page returned no viewCount (HTTP 200)"
       },
-      "next_check_at": "2026-12-17T22:32:41.498Z"
+      "next_check_at": null
     },
     "youtube|short|2026-12-14-aurora|AKBudYYV4qE": {
       "platform": "youtube",
@@ -6554,6 +6589,19 @@
             "source": "YouTube public watch page fallback (views/likes embedded JSON)",
             "oauth_error": "videos.list unavailable: videos.list HTTP 403: {\"error\":{\"code\":403,\"message\":\"Request had insufficient authentication scopes.\",\"errors\":[{\"message\":\"Insufficient Permission\",\"domain\":\"global\",\"reason\":\"insufficientPermissions\"}],\"status\":\"PERMISSION_DENIED\",\"details\":[{\"@type\":\"type."
           }
+        },
+        {
+          "at": "2026-12-17T22:36:26.611Z",
+          "label": "publish+6h",
+          "metrics": {
+            "status": "ok",
+            "views": 1,
+            "likes": null,
+            "comments": null,
+            "shares": null,
+            "source": "YouTube public watch page fallback (views/likes embedded JSON)",
+            "oauth_error": "videos.list unavailable: videos.list HTTP 403: {\"error\":{\"code\":403,\"message\":\"Request had insufficient authentication scopes.\",\"errors\":[{\"message\":\"Insufficient Permission\",\"domain\":\"global\",\"reason\":\"insufficientPermissions\"}],\"status\":\"PERMISSION_DENIED\",\"details\":[{\"@type\":\"type."
+          }
         }
       ],
       "metrics": {
@@ -6565,7 +6613,7 @@
         "source": "YouTube public watch page fallback (views/likes embedded JSON)",
         "oauth_error": "videos.list unavailable: videos.list HTTP 403: {\"error\":{\"code\":403,\"message\":\"Request had insufficient authentication scopes.\",\"errors\":[{\"message\":\"Insufficient Permission\",\"domain\":\"global\",\"reason\":\"insufficientPermissions\"}],\"status\":\"PERMISSION_DENIED\",\"details\":[{\"@type\":\"type."
       },
-      "next_check_at": "2026-12-17T22:32:35.263Z"
+      "next_check_at": null
     },
     "youtube|short|guadalupe|pyABmoXnKlg": {
       "platform": "youtube",
