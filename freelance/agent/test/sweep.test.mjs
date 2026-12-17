@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  extractBudget, extractContact, extractEmails, detectProviderAd, scoreFit,
+  extractBudget, extractContact, extractEmails, detectProviderAd, scoreFit, classifyRawAd,
   assembleReport, parseRss, cleanText, suggestTier, SWEEP_SCHEMA
 } from '../sweep-ads.mjs';
 
@@ -31,6 +31,11 @@ test('extractBudget reads ranges, single amounts, hourly and salary; rejects rev
   const b5 = extractBudget('Compensation is a revenue-sharing model, not a fixed salary');
   assert.equal(b5.stated, false);
   assert.equal(extractBudget('We need a Google Sheets expert. Apply with your email.').stated, false);
+
+  const brl = extractBudget('Equity + R$ 30,000 (~US$ 5,280) contest prize');
+  assert.equal(brl.stated, true);
+  assert.equal(brl.currency, 'BRL');
+  assert.equal(brl.min, 30000);
 });
 
 test('extractContact finds published email first, then form/DM/link, and ignores privacy mailboxes', () => {
@@ -53,6 +58,29 @@ test('provider self-promo posts are separated from client ads', () => {
   assert.equal(detectProviderAd('Hiring: long-term Make + AI voice developer for a US agency', 'Hi, I am Evan and I run STL Sites. Reply to info@speedtoleadsites.com'), false);
   assert.equal(detectProviderAd('[HIRING] AI Implementation Specialist', 'Company: Perunium. Send your application to peria@eventai.fun'), false);
   assert.equal(detectProviderAd('Remote Work', 'We are looking for a dependable person to work directly with me on simple operational tasks.'), false);
+  assert.equal(detectProviderAd('SEEKING WORK | Berlin | Backend engineer', 'Available for contract work.'), true);
+});
+
+test('HN freelancer-thread posts are separated: SEEKING WORK is a provider, SEEKING FREELANCER is a client ad', () => {
+  const now = new Date('2026-12-17T03:00:00Z');
+  const worker = classifyRawAd({
+    source: 'hn_freelancer_thread', title: 'SEEKING WORK | Remote | Backend engineer',
+    url: 'https://news.ycombinator.com/item?id=1', postedAt: '2026-12-16T10:00:00Z',
+    text: 'SEEKING WORK | Remote | Backend engineer. Email me at worker@example.com with a budget.'
+  }, now);
+  assert.equal(worker.provider, true);
+  const client = classifyRawAd({
+    source: 'hn_seeking_freelancer_comments', title: 'SEEKING FREELANCER | Google Sheets guard',
+    url: 'https://news.ycombinator.com/item?id=2', postedAt: '2026-12-16T11:00:00Z',
+    text: 'SEEKING FREELANCER | Google Sheets guard. Budget $690 fixed. Email ops@example.com. We build automation for clients and need a guard for our lead sheet.',
+    providerOverride: false
+  }, now);
+  assert.equal(client.provider, false);
+  assert.equal(client.seeker, false);
+  assert.equal(client.budget.stated, true);
+  assert.equal(client.contactChannel, 'email');
+  assert.equal(client.employment, false);
+  assert.equal(client.fit.family, 'sheet_guard');
 });
 
 test('fit scoring favours spreadsheet/AI-readiness ads with email and budget; penalises full-time roles', () => {

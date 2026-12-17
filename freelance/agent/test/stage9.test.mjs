@@ -242,12 +242,16 @@ test('Stage 9: committed D05 send is confirmed, locked and wired into the schedu
 
 test('Stage 9: refusal gate writes failure record for machine-made or wrong-fit draft', async () => {
   const dir = tempDir();
-  // today.json is rebuilt on every pass and its D01 changes each day. Read the
-  // dated archive that holds the machine-made D01 so the test never depends on
-  // the mutable daily slate.
-  const archived = readJson('data/proposals/archive/2026-12-17.json');
-  const d01 = archived.drafts.find((d) => d.id === 'D01');
-  assert.ok(d01, 'archived D01 exists');
+  // Self-contained fixture: today.json and the dated archive are rebuilt on
+  // every autopilot run, so the test must not depend on a mutable daily draft.
+  const d01 = {
+    id: 'T-MACHINE', jobId: 'job_machine_made_fixture', source: 'freelancer_rss',
+    url: 'https://www.freelancer.com/projects/content-writing/machine-made-fixture',
+    title: 'AI Training Work Landing Page',
+    quote: 'I need a clear, persuasive landing page for our AI training work opportunity',
+    serviceId: 'landing_page_copy', price: '$499 USD', amountEur: 499, currency: 'USD', tier: 'high', language: 'en',
+    proposal: 'You wrote: "I need a clear, persuasive landing page for our AI training work opportunity". I would write one landing page in clear English: one main promise, three benefit blocks, proof points, a short FAQ and one call to action. Fixed price: $499 USD, delivery in 6 days, one revision included. This high package adds the landing page plus a second page such as services or FAQ in the same language and the copy in a second language plus 30 days of small text fixes. Can you send the audience and three facts I may use on the page?'
+  };
   const ledger = new Ledger(path.join(dir, 'state'));
   const fetchImpl = async () => mockResponse({ status: 200, body: '<html><body>Log In | Sign Up | Please enable JavaScript to continue using this application.</body></html>' });
   const summary = await runSendPass({
