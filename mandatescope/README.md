@@ -54,7 +54,7 @@ mandatescope mcp
 ```
 
 `check` exit codes: `0` WITHIN_MANDATE, `1` OUTSIDE_MANDATE, `2` HUMAN_APPROVAL_REQUIRED, `3` PARTIAL_EXCESS, `4` INSUFFICIENT_EVIDENCE.
-`review` exit codes: `0` PRINCIPAL_BEARRS, `1` MERCHANT_BEARS, `2` SPLIT, `3` HUMAN_REVIEW. `64` is a usage or file error.
+`review` exit codes: `0` PRINCIPAL_BEARS, `1` MERCHANT_BEARS, `2` SPLIT, `3` HUMAN_REVIEW. `64` is a usage or file error.
 
 ### Library
 
@@ -157,7 +157,7 @@ mandatescope/
   scripts/        vector generator
   test/           87 tests, node:test
   site/           static landing page (no scripts, no external requests)
-  distribution/   36-platform distribution kit and firing list
+  distribution/   39-platform distribution kit (+2 bonus channels) and firing list
 ```
 
 ## Tests
