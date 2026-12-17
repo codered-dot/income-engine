@@ -21,6 +21,7 @@ jobs:
           base64 -d /tmp/thumb-fix.patch.xz.b64 | xz -d > /tmp/thumb-fix.patch
           git apply --check /tmp/thumb-fix.patch
           git apply /tmp/thumb-fix.patch
+          git restore .github/workflows/auto.yml
           node --check loop/thumbnail-errors.mjs
           node --check loop/browser/youtube.mjs
           node --check loop/upload-queue.mjs
@@ -32,7 +33,7 @@ jobs:
           set -euo pipefail
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git rm --quiet .github/thumb-fix.patch.xz.b64.part1 .github/thumb-fix.patch.xz.b64.part2 .github/thumb-fix.patch.xz.b64.part3 .github/thumb-fix.patch.xz.b64.part4 .github/workflows/apply-thumb-fix.yml
+          git rm --quiet .github/thumb-fix.patch.xz.b64.part1 .github/thumb-fix.patch.xz.b64.part2 .github/thumb-fix.patch.xz.b64.part3 .github/thumb-fix.patch.xz.b64.part4
           git add -A
           git commit -m "fix(thumbnail): typed unavailable on permission errors, fatal on transient"
           git pull --rebase origin main
