@@ -1,12 +1,12 @@
 {
   "schema": "income-engine/refusals-v1",
-  "generatedAt": "2026-12-17T00:37:45.694Z",
+  "generatedAt": "2026-12-17T02:52:19.799Z",
   "date": "2026-12-17",
   "codes": [
     {
       "code": "fit_reject",
       "label": "Fit reject",
-      "count": 155
+      "count": 190
     },
     {
       "code": "below_floor",
@@ -16,7 +16,7 @@
     {
       "code": "too_old",
       "label": "Too old",
-      "count": 188
+      "count": 186
     },
     {
       "code": "closed",
@@ -26,12 +26,12 @@
     {
       "code": "duplicate",
       "label": "Duplicate",
-      "count": 597
+      "count": 565
     },
     {
       "code": "cap",
       "label": "Cap",
-      "count": 0
+      "count": 1
     },
     {
       "code": "other",
@@ -40,19 +40,35 @@
     }
   ],
   "byCode": {
-    "fit_reject": 155,
+    "fit_reject": 190,
     "below_floor": 4,
-    "too_old": 188,
+    "too_old": 186,
     "closed": 0,
-    "duplicate": 597,
-    "cap": 0,
+    "duplicate": 565,
+    "cap": 1,
     "other": 0
   },
-  "fitRejectTotal": 155,
+  "fitRejectTotal": 190,
   "topFitSubReasons": [
     {
+      "reason": "outside our delivery ability: no real service match",
+      "count": 21
+    },
+    {
+      "reason": "low fit score (below 65)",
+      "count": 12
+    },
+    {
       "reason": "STACK_NOT_OFFERED",
-      "count": 1
+      "count": 5
+    },
+    {
+      "reason": "creative scripted video or motion-graphics work is outside our pipeline",
+      "count": 4
+    },
+    {
+      "reason": "sales, commission or business-development role is outside our fixed-scope service model",
+      "count": 4
     }
   ],
   "refusedSources": [
@@ -67,13 +83,13 @@
       ]
     }
   ],
-  "otherFitRejects": 154,
-  "duplicatesWithinSource": 444,
+  "otherFitRejects": 144,
+  "duplicatesWithinSource": 442,
   "totals": {
-    "seen": 945,
-    "eligible": 1,
-    "drafts": 1,
-    "refused": 944
+    "seen": 948,
+    "eligible": 3,
+    "drafts": 2,
+    "refused": 946
   },
   "unusableSources": [
     {
@@ -207,19 +223,6 @@
       "detail": "dropped after two runs with nothing usable (2 runs with no usable job (4 runs checked))"
     },
     {
-      "id": "twine",
-      "name": "Twine public listings",
-      "seen": 60,
-      "eligible": 0,
-      "drafts": 0,
-      "historyDrafts": 4,
-      "status": "active",
-      "dropped": false,
-      "dead": false,
-      "dropReason": null,
-      "detail": "60 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
-    },
-    {
       "id": "contra_public",
       "name": "Contra public listings",
       "seen": 0,
@@ -310,26 +313,26 @@
       "status": "active",
       "dead": false,
       "dropped": false,
-      "seen": 700,
-      "fresh": 0,
-      "rawItems": 1144,
-      "duplicatesWithinSource": 444,
+      "seen": 701,
+      "fresh": 35,
+      "rawItems": 1143,
+      "duplicatesWithinSource": 442,
       "eligible": 1,
       "drafts": 1,
       "drafted": 1,
-      "refused": 699,
+      "refused": 700,
       "refusedByCode": {
-        "fit_reject": 5,
+        "fit_reject": 39,
         "below_floor": 4,
-        "too_old": 188,
+        "too_old": 186,
         "closed": 0,
-        "duplicate": 502,
+        "duplicate": 471,
         "cap": 0,
         "other": 0
       },
       "dedupeReasons": {
-        "already_seen_current_policy": 483,
-        "older_than_36_hours": 186,
+        "already_seen_current_policy": 452,
+        "older_than_36_hours": 183,
         "title_already_seen": 7,
         "content_hash_already_seen": 6,
         "below_floor": 4,
@@ -338,12 +341,12 @@
         "daily_cap_reached": 1,
         "proposal_check_failed": 1
       },
-      "lastFetchAt": "2026-12-17T00:37:45.694Z",
-      "lastJobAt": "2026-12-17T00:37:45.694Z",
+      "lastFetchAt": "2026-12-17T02:52:19.799Z",
+      "lastJobAt": "2026-12-17T02:52:19.799Z",
       "dropReason": null,
       "droppedAt": null,
       "consecutiveEmptyRuns": 0,
-      "runs": 4,
+      "runs": 5,
       "errors": []
     },
     {
@@ -377,12 +380,12 @@
         "proposal_check_failed": 1,
         "title_already_seen": 1
       },
-      "lastFetchAt": "2026-12-17T00:37:45.694Z",
-      "lastJobAt": "2026-12-17T00:37:45.694Z",
+      "lastFetchAt": "2026-12-17T02:52:19.799Z",
+      "lastJobAt": "2026-12-17T02:52:19.799Z",
       "dropReason": null,
       "droppedAt": null,
       "consecutiveEmptyRuns": 0,
-      "runs": 4,
+      "runs": 5,
       "errors": []
     },
     {
@@ -679,35 +682,36 @@
       "status": "active",
       "dead": false,
       "dropped": false,
-      "seen": 60,
-      "fresh": 0,
-      "rawItems": 60,
+      "seen": 62,
+      "fresh": 4,
+      "rawItems": 62,
       "duplicatesWithinSource": 0,
-      "eligible": 0,
-      "drafts": 0,
-      "drafted": 0,
-      "refused": 60,
+      "eligible": 2,
+      "drafts": 1,
+      "drafted": 1,
+      "refused": 61,
       "refusedByCode": {
-        "fit_reject": 10,
+        "fit_reject": 11,
         "below_floor": 0,
         "too_old": 0,
         "closed": 0,
-        "duplicate": 50,
-        "cap": 0,
+        "duplicate": 49,
+        "cap": 1,
         "other": 0
       },
       "dedupeReasons": {
-        "already_seen_current_policy": 49,
+        "already_seen_current_policy": 46,
         "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 5,
-        "NO_PROJECT_SIGNAL: listing has none of the project/fixed-price words (fixed price, budget, project, auf Anfrage, hourly rate); it does not ask for a fixed-scope deliverable": 5,
+        "NO_PROJECT_SIGNAL: listing has none of the project/fixed-price words (fixed price, budget, project, auf Anfrage, hourly rate); it does not ask for a fixed-scope deliverable": 4,
+        "title_already_seen": 2,
         "proposal_already_drafted": 1
       },
-      "lastFetchAt": "2026-12-17T00:37:45.694Z",
-      "lastJobAt": "2026-12-17T00:37:45.694Z",
+      "lastFetchAt": "2026-12-17T02:52:19.799Z",
+      "lastJobAt": "2026-12-17T02:52:19.799Z",
       "dropReason": null,
       "droppedAt": null,
       "consecutiveEmptyRuns": 0,
-      "runs": 4,
+      "runs": 5,
       "errors": []
     },
     {

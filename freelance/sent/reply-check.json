@@ -1,0 +1,68 @@
+{
+  "schema": "income-engine/reply-check-v1",
+  "checkedAt": "2026-12-17T02:52:49.000Z",
+  "overall": {
+    "ok": false,
+    "status": "failed",
+    "channelsOk": 1,
+    "channelsRequired": 2,
+    "failedChannels": [
+      "gmail"
+    ],
+    "unknownChannels": [
+      "freelancermap"
+    ],
+    "needsHuman": true,
+    "summary": "Reply check failed on: gmail."
+  },
+  "channels": {
+    "gmail": {
+      "channel": "gmail",
+      "status": "not_configured",
+      "ok": false,
+      "error": "GMAIL_USER or GMAIL_APP_PASSWORD is not set",
+      "checkedAt": "2026-12-17T02:52:49.000Z"
+    },
+    "devto": {
+      "channel": "devto",
+      "status": "ok",
+      "ok": true,
+      "articleId": 5288042,
+      "url": "https://dev.to/codered-engine/14-ways-an-ai-agent-can-break-a-google-sheets-workflow-and-the-guard-that-stops-each-one-pd2",
+      "comments": 0,
+      "reactions": 0,
+      "needsAttention": false,
+      "checkedAt": "2026-12-17T02:52:49.000Z",
+      "method": "dev.to public API: GET /api/articles/:id and /api/comments?a_id=:id"
+    },
+    "freelancermap": {
+      "channel": "freelancermap",
+      "draftId": "D05",
+      "independent": true,
+      "blocksRun": false,
+      "source": "freelance/sent/2026-12-16-D05-reply-check.json",
+      "reportCheckedAt": "2026-12-17T02:52:49.000Z",
+      "status": "unknown_session_dead",
+      "replied": null,
+      "ok": false,
+      "needsHuman": true,
+      "lastCheckAt": "2026-12-17T02:52:47.000Z",
+      "autoReplyStatus": null,
+      "reason": "freelancermap answered with HTML, not JSON: the session cookie is spent or the request hit a bot wall",
+      "note": "freelancermap reply state is UNKNOWN (session cookie spent or bot wall). This is its own independent status and does not fail the Gmail + dev.to reply check. Refresh FREELANCERMAP_COOKIE to restore it."
+    }
+  },
+  "sentReplies": [
+    {
+      "draftId": "D05",
+      "channel": "freelancermap",
+      "replied": null,
+      "status": "unknown_session_dead",
+      "checkedAt": "2026-12-17T02:52:47.000Z"
+    }
+  ],
+  "files": {
+    "sentDir": "freelance/sent",
+    "report": "freelance/sent/reply-check.json"
+  }
+}

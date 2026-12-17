@@ -1,0 +1,3120 @@
+{
+  "schema": "income-engine/ad-sweep-v1",
+  "generatedAt": "2026-12-17T02:52:50.000Z",
+  "windowDays": 7,
+  "cutoff": "2026-12-10T02:52:50.000Z",
+  "rules": {
+    "listing": "posted in last 7 days AND client-side ad AND stated budget (number) AND invited contact channel (email, form, DM or apply link)",
+    "ranking": "fit score 0-100: strong keyword family 40, related 24, second family 8, stated budget 15, email invite 10, recency up to 8, freelance/project wording 5, minus 35 full-time/salary, minus 60 provider self-promo",
+    "never": "no cold email; only ads that publish a contact channel; no posting where rules forbid it; no login or bot-wall bypass"
+  },
+  "summary": {
+    "sourcesChecked": 9,
+    "sourcesOk": 5,
+    "sourcesBlockedOrEmpty": 4,
+    "sourcesError": 0,
+    "recentAds": 215,
+    "recentClientAds": 138,
+    "listedAds": 68,
+    "nonEmploymentListed": 3,
+    "emailApplyCandidates": 0,
+    "excluded": {
+      "providerSelfPromo": 75,
+      "jobSeeker": 2,
+      "missingStatedBudget": 63,
+      "missingInvitedContact": 15,
+      "fullTimeOrSalary": 65
+    }
+  },
+  "sources": [
+    {
+      "id": "n8n_jobs",
+      "label": "n8n Community Jobs",
+      "url": "https://community.n8n.io/c/jobs/13.rss",
+      "status": "ok",
+      "items": 17,
+      "recentInWindow": 5,
+      "durationMs": 2237,
+      "note": "n8n Community Jobs category RSS + first post JSON per recent topic"
+    },
+    {
+      "id": "make_hire_a_pro",
+      "label": "Make Community Hire a Pro",
+      "url": "https://community.make.com/c/hire-a-pro/50.rss",
+      "status": "ok",
+      "items": 25,
+      "recentInWindow": 25,
+      "durationMs": 850,
+      "note": "Make Community Hire-a-Pro RSS; recent non-provider topics enriched from topic JSON"
+    },
+    {
+      "id": "hn_who_is_hiring",
+      "label": "Hacker News Who is Hiring",
+      "url": "https://news.ycombinator.com/item?id=50716606",
+      "status": "ok",
+      "items": 234,
+      "recentInWindow": 37,
+      "durationMs": 715,
+      "note": "Latest HN \"Who is hiring?\" thread comments (public Algolia API). Client reply by email only; no HN posting.",
+      "thread": {
+        "id": "50716606",
+        "title": "Ask HN: Who is hiring? (December 2026)",
+        "url": "https://news.ycombinator.com/item?id=50716606",
+        "postedAt": "2026-12-01T16:01:40.000Z"
+      }
+    },
+    {
+      "id": "hn_freelancer_thread",
+      "label": "Hacker News \"Freelancer? Seeking freelancer?\"",
+      "url": "https://news.ycombinator.com/submitted?id=whoishiring",
+      "status": "inactive",
+      "items": 0,
+      "recentInWindow": 0,
+      "durationMs": 349,
+      "note": "HN whoishiring \"Freelancer? Seeking freelancer?\" thread; inactive when no thread exists in the last 45 days. Latest matching thread is older than 45 days (2025-10-01); reported inactive, not refreshed.",
+      "thread": {
+        "id": "45438502",
+        "title": "Ask HN: Freelancer? Seeking freelancer? (October 2025)",
+        "url": "https://news.ycombinator.com/item?id=45438502",
+        "postedAt": "2025-10-01T15:01:06.000Z"
+      }
+    },
+    {
+      "id": "remoteok",
+      "label": "RemoteOK",
+      "url": "https://remoteok.com/api",
+      "status": "ok",
+      "items": 100,
+      "recentInWindow": 100,
+      "durationMs": 529,
+      "note": "RemoteOK public JSON API (remoteok.com/api)"
+    },
+    {
+      "id": "weworkremotely",
+      "label": "We Work Remotely",
+      "url": "https://weworkremotely.com/remote-jobs.rss",
+      "status": "ok",
+      "items": 100,
+      "recentInWindow": 48,
+      "durationMs": 96,
+      "note": "We Work Remotely main RSS (remote-jobs.rss)"
+    },
+    {
+      "id": "agentopsboard",
+      "label": "AgentOpsBoard",
+      "url": "https://agentopsboard.com/jobs/",
+      "status": "blocked",
+      "httpStatus": 403,
+      "items": 0,
+      "recentInWindow": 0,
+      "durationMs": 135,
+      "note": "AgentOpsBoard returns HTTP 403 (Cloudflare bot wall) to this runner; pages are reachable only in a browser, so the sweep reports the block and does not bypass it."
+    },
+    {
+      "id": "devto_listings",
+      "label": "dev.to listings",
+      "url": "https://dev.to/api/listings",
+      "status": "empty",
+      "items": 0,
+      "recentInWindow": 0,
+      "durationMs": 81,
+      "note": "dev.to listings API returns [] and dev.to/listings says \"Listings have been removed\"; dev.to comments still work and are checked by reply-check."
+    },
+    {
+      "id": "reddit_forhire",
+      "label": "Reddit r/forhire",
+      "url": "https://old.reddit.com/r/forhire/new/.rss",
+      "status": "blocked",
+      "items": 0,
+      "recentInWindow": 0,
+      "durationMs": 328,
+      "note": "Reddit returned an HTML wall instead of RSS from this runner; sweep reports the block and does not bypass it. r/forhire also asks for PM replies rather than email."
+    }
+  ],
+  "listedAds": [
+    {
+      "id": "67bacee155c9",
+      "source": "n8n_jobs",
+      "title": "[Hiring] Docker + Self-Hosted n8n + Playwright/Lighthouse Audit Microservice (Ubuntu 24.04 VPS) — Phase 1 Fixed Price ($200–$300) + Paid Phases 2–3",
+      "url": "https://community.n8n.io/t/hiring-docker-self-hosted-n8n-playwright-lighthouse-audit-microservice-ubuntu-24-04-vps-phase-1-fixed-price-200-300-paid-phases-2-3/336010",
+      "postedAt": "2026-12-14T01:08:53.949Z",
+      "ageDays": 3.1,
+      "poster": "Sash",
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 200,
+        "max": 300,
+        "basis": "fixed",
+        "raw": "$200–$300"
+      },
+      "budgetStated": true,
+      "contactChannel": "forum_dm",
+      "contactEmail": null,
+      "contactUrl": null,
+      "contactRaw": "direct message invited",
+      "employment": false,
+      "fit": {
+        "score": 51,
+        "band": "medium",
+        "family": "ai_readiness",
+        "label": "AI-readiness / llms.txt / GEO (audit from €290)",
+        "suggestedTier": "Extra sheet €240 (only as add-on to a live Agent-Proof Sheet)",
+        "reasons": [
+          "fit:ai_readiness (strong)",
+          "second family:automation",
+          "keywords:llm citation",
+          "budget:USD 200-300",
+          "contact:forum_dm",
+          "freelance/project wording",
+          "penalty: devops/infrastructure scope"
+        ]
+      },
+      "summary": "I need an experienced Linux/Docker + n8n developer to deploy **Phase 1** of an automated website audit and inbound lead-routing backend on an existing Ubuntu 24.04 VPS.\nI am deliberately scoping this post to **Phase 1 only** so we can verify architecture and reliability fast. Once Phase 1 passes acceptance testing, there are two immediate paid follow-on phases (overnight batch DataForSEO/Playwright lead scanning in P"
+    },
+    {
+      "id": "799f93f4ac3f",
+      "source": "remoteok",
+      "title": "Salesloft: Content Marketing Manager",
+      "url": "https://remoteOK.com/remote-jobs/remote-content-marketing-manager-salesloft-1138967",
+      "postedAt": "2026-12-15T01:00:23.000Z",
+      "ageDays": 2.1,
+      "poster": "Salesloft",
+      "company": "Salesloft",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 80000,
+        "max": 94000,
+        "basis": "fixed",
+        "raw": "$80,000 â $94,000"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-content-marketing-manager-salesloft-1138967",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 34,
+        "band": "low",
+        "family": "ai_readiness",
+        "label": "AI-readiness / llms.txt / GEO (audit from €290)",
+        "suggestedTier": "Back Office €1,290 (or Agent-Proof Sheet €690 if scope is one sheet + guard)",
+        "reasons": [
+          "fit:ai_readiness (strong)",
+          "second family:copy_web",
+          "keywords:answer engine",
+          "budget:USD 80000-94000",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Content Marketing Manager\nTitle: Content Marketing Manager\nLocation: United States, Remote\nThis is a fully remote opportunity and can be worked from any location in the United States.\nABOUT THE COMPANY\nRevenue is complex, and clarity is rare. Our mission at Salesloft is to transform revenue complexity into clear, decisive action for every team driving growth.\nWeâre building the industryâs first Predictive Revenue"
+    },
+    {
+      "id": "982dbf40a502",
+      "source": "hn_who_is_hiring",
+      "title": "CONTACT: ejajoqoke12@gmail.com. Remote (China), comfortable overlapping US East Coast afternoons/evenings. One",
+      "url": "https://news.ycombinator.com/item?id=50861456",
+      "postedAt": "2026-12-12T01:03:39.000Z",
+      "ageDays": 5.1,
+      "poster": "invoiceaudit92",
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 20000,
+        "max": 20000,
+        "basis": "fixed",
+        "raw": "$20k"
+      },
+      "budgetStated": true,
+      "contactChannel": "email",
+      "contactEmail": "ejajoqoke12@gmail.com",
+      "contactUrl": null,
+      "contactRaw": "CONTACT: ejajoqoke12@gmail.com. Remote (China), co",
+      "employment": false,
+      "fit": {
+        "score": 32,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Back Office €1,290 (or Agent-Proof Sheet €690 if scope is one sheet + guard)",
+        "reasons": [
+          "budget:USD 20000",
+          "email invite",
+          "freelance/project wording"
+        ]
+      },
+      "summary": "CONTACT: ejajoqoke12@gmail.com. Remote (China), comfortable overlapping US East Coast afternoons/evenings. One-person freight-invoice line-audit practice: I reconcile carrier invoices line by line against your signed rate agreement or tariff. What I flag and go after: lane rates that drifted off-contract, fuel surcharge above the contracted cap or on the wrong week's index, accessorials billed with no authorization r"
+    },
+    {
+      "id": "72c0b9f7ce1c",
+      "source": "hn_who_is_hiring",
+      "title": "Stealth AI agents startup (Brazil) | Technical Co-Founder | REMOTE | Equity + R$ 30,000 (~US$ 5,280) contest p",
+      "url": "https://news.ycombinator.com/item?id=50840520",
+      "postedAt": "2026-12-10T16:38:47.000Z",
+      "ageDays": 6.4,
+      "poster": "creatoragentsbr",
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 5280,
+        "max": 30000,
+        "basis": "fixed",
+        "raw": "$ 30,000 (~US$ 5,280"
+      },
+      "budgetStated": true,
+      "contactChannel": "email",
+      "contactEmail": "63dcx783@mail.grokbot.com",
+      "contactUrl": null,
+      "contactRaw": "cations close on 21/12/2026. Questions: 63dcx783@mail.grokbot.com",
+      "employment": false,
+      "fit": {
+        "score": 32,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Back Office €1,290 (or Agent-Proof Sheet €690 if scope is one sheet + guard)",
+        "reasons": [
+          "budget:USD 5280-30000",
+          "email invite",
+          "freelance/project wording"
+        ]
+      },
+      "summary": "Stealth AI agents startup (Brazil) | Technical Co-Founder | REMOTE | Equity + R$ 30,000 (~US$ 5,280) contest prize | https://muse.ai/s/concurso-agentes-de-ia-pagina-publica-xjh6... We're building a team of AI agents for creators and companies: diagnosing a profile and its niche, predicting which scripts will perform before they're posted, creating and editing content (image, carousel, video, digital twin) through con"
+    },
+    {
+      "id": "2607ea9a4921",
+      "source": "remoteok",
+      "title": "J.S. Held LLC: Talent Development Internship (Master's or PHD)",
+      "url": "https://remoteOK.com/remote-jobs/remote-talent-development-internship-masters-or-phd-j-s-held-llc-1139009",
+      "postedAt": "2026-12-15T14:20:07.000Z",
+      "ageDays": 1.5,
+      "poster": "J.S. Held LLC",
+      "company": "J.S. Held LLC",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 25,
+        "max": 25,
+        "basis": "hourly",
+        "raw": "$25"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-talent-development-internship-masters-or-phd-j-s-held-llc-1139009",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 26,
+        "band": "low",
+        "family": "sheet_guard",
+        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
+        "suggestedTier": "Hourly rate: not a fixed-tier fit",
+        "reasons": [
+          "fit:sheet_guard (strong)",
+          "keywords:excel",
+          "budget:USD 25/hourly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Talent Development Internship (Master's or PHD)\nCompany Description\nAre you looking to join an organization that is growing and dynamic? What about a high-energy, collaborative environment that rewards hard work?\nJ.S. Held is a global consulting firm that combines technical, scientific, financial, and strategic expertise to advise clients seeking to realize value and mitigate risk. Our professionals serve as trusted "
+    },
+    {
+      "id": "d62ca60cc70b",
+      "source": "remoteok",
+      "title": "Valsoft Corporation: Implementation Consultant",
+      "url": "https://remoteOK.com/remote-jobs/remote-implementation-consultant-valsoft-corporation-1138979",
+      "postedAt": "2026-12-15T04:40:20.000Z",
+      "ageDays": 1.9,
+      "poster": "Valsoft Corporation",
+      "company": "Valsoft Corporation",
+      "budget": {
+        "stated": true,
+        "currency": "GBP",
+        "min": 6.4,
+        "max": 6.4,
+        "basis": "fixed",
+        "raw": "£6.4"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-implementation-consultant-valsoft-corporation-1138979",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 26,
+        "band": "low",
+        "family": "sheet_guard",
+        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
+        "suggestedTier": "Below €240 floor (~€7): only if scope genuinely fits Rescue, else skip",
+        "reasons": [
+          "fit:sheet_guard (strong)",
+          "keywords:spreadsheet",
+          "budget:GBP 6.4",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Implementation Consultant\nFlexigrant is one of the specialist software businesses within a portfolio of Fluent Software Group, which is an operating group under Valsoft Corporation, an acquirer of specialist vertical-market software businesses with a long-term, buy-and-hold approach.\nÂ Being part of the wider group provides additional stability, expertise and opportunities to collaborate with other specialist softwar"
+    },
+    {
+      "id": "f74200ed79f8",
+      "source": "remoteok",
+      "title": "Guidewire: Principal Sales Compensation Consultant",
+      "url": "https://remoteOK.com/remote-jobs/remote-principal-sales-compensation-consultant-guidewire-1138957",
+      "postedAt": "2026-12-14T21:20:39.000Z",
+      "ageDays": 2.2,
+      "poster": "Guidewire",
+      "company": "Guidewire",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 172000,
+        "max": 258000,
+        "basis": "salary_or_monthly",
+        "raw": "$172,000 - $258,000"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-principal-sales-compensation-consultant-guidewire-1138957",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 26,
+        "band": "low",
+        "family": "sheet_guard",
+        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "fit:sheet_guard (strong)",
+          "keywords:excel",
+          "budget:USD 172000-258000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Principal Sales Compensation Consultant\nSummary\nGuidewire delivers a leading cloud platform for P&C insurers. This role designs and governs sales compensation programs that support our AI-powered, cloud-first go-to-market strategy while ensuring fair, transparent, and scalable rewards.\nJob Description\nYou will:\nDesign and refine sales commission and incentive plans for a complex, multi-product SaaS sales organization"
+    },
+    {
+      "id": "ceb479531d4f",
+      "source": "remoteok",
+      "title": "Transfr: Financial Analyst",
+      "url": "https://remoteOK.com/remote-jobs/remote-financial-analyst-transfr-1138847",
+      "postedAt": "2026-12-10T08:00:53.000Z",
+      "ageDays": 6.8,
+      "poster": "Transfr",
+      "company": "Transfr",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 80000,
+        "max": 100000,
+        "basis": "salary_or_monthly",
+        "raw": "$80000-$100000 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-financial-analyst-transfr-1138847",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 20,
+        "band": "low",
+        "family": "sheet_guard",
+        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "fit:sheet_guard (strong)",
+          "keywords:spreadsheet",
+          "budget:USD 80000-100000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Financial Analyst\nWe are seeking a detail-oriented, analytically minded Financial Analyst to join our FP&A and Commissions team at Transfr!\nThis is a unique opportunity to be part of a fast-growing team and have a direct impact on the companyâs financial planning, reporting, and revenue operations. In this role, you will help bring clarity to complex financial data, strengthen our forecasting processes, and ensure "
+    },
+    {
+      "id": "711f7037f7af",
+      "source": "remoteok",
+      "title": "Foodsmart: Referral Operations Representative (Bilingual - Spanish)",
+      "url": "https://remoteOK.com/remote-jobs/remote-referral-operations-representative-bilingual-spanish-foodsmart-1139017",
+      "postedAt": "2026-12-16T00:00:09.000Z",
+      "ageDays": 1.1,
+      "poster": "Foodsmart",
+      "company": "Foodsmart",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 48006,
+        "max": 48006,
+        "basis": "salary_or_monthly",
+        "raw": "$48006-$48006 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-referral-operations-representative-bilingual-spanish-foodsmart-1139017",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 10,
+        "band": "low",
+        "family": "sheet_guard",
+        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "fit:sheet_guard (related)",
+          "keywords:google workspace",
+          "budget:USD 48006/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Referral Operations Representative (Bilingual - Spanish)\nAbout Foodsmart:\nFoodsmart is the leading Foodcare platform in the U.S., built to deliver nutrition-driven healthcare at scale. Powered by a national network of Registered Dietitians, Foodsmart combines personalized clinical nutrition care, behavior change tools, and food benefits to improve member health outcomes while lowering healthcare costs.\nOur platform i"
+    },
+    {
+      "id": "217684fc8969",
+      "source": "remoteok",
+      "title": "UV Cyber: Splunk SOAR Engineer II",
+      "url": "https://remoteOK.com/remote-jobs/remote-splunk-soar-engineer-ii-uv-cyber-1138965",
+      "postedAt": "2026-12-15T00:20:23.000Z",
+      "ageDays": 2.1,
+      "poster": "UV Cyber",
+      "company": "UV Cyber",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 110000,
+        "max": 120000,
+        "basis": "salary_or_monthly",
+        "raw": "$110000-$120000 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-splunk-soar-engineer-ii-uv-cyber-1138965",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 10,
+        "band": "low",
+        "family": "automation",
+        "label": "n8n / Make / workflow automation with Sheets (core €690)",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "fit:automation (related)",
+          "keywords:api integration",
+          "budget:USD 110000-120000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Splunk SOAR Engineer II\nMake a difference here.\nUltraViolet Cyber is a leading platform-enabled unified security operations company providing a comprehensive suite of security operations solutions. Founded and operated by security practitioners with decades of experience, the UltraViolet Cyber security-as-code platform combines technology innovation and human expertise to make advanced real-time cybersecurity accessi"
+    },
+    {
+      "id": "588c904b56f4",
+      "source": "hn_who_is_hiring",
+      "title": "Alternative Funding Group (AFG) | Applied AI Engineer | Fort Lauderdale, FL (hybrid or onsite preferred) | REM",
+      "url": "https://news.ycombinator.com/item?id=50838670",
+      "postedAt": "2026-12-10T14:28:05.000Z",
+      "ageDays": 6.5,
+      "poster": "altfunding_hiri",
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 120000,
+        "max": 160000,
+        "basis": "fixed",
+        "raw": "$120k-$160k"
+      },
+      "budgetStated": true,
+      "contactChannel": "email",
+      "contactEmail": "roman@altfunding.com",
+      "contactUrl": null,
+      "contactRaw": "eed to hand-write code. To apply, email roman@altfunding.com with your resume, 2",
+      "employment": true,
+      "fit": {
+        "score": 6,
+        "band": "low",
+        "family": "sheet_guard",
+        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
+        "suggestedTier": "Back Office €1,290 (or Agent-Proof Sheet €690 if scope is one sheet + guard)",
+        "reasons": [
+          "fit:sheet_guard (related)",
+          "keywords:google workspace",
+          "budget:USD 120000-160000",
+          "email invite",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Alternative Funding Group (AFG) | Applied AI Engineer | Fort Lauderdale, FL (hybrid or onsite preferred) | REMOTE considered for exceptional candidates with 4+ hours of US Eastern overlap | Full-time | $120k-$160k base (US) plus milestone bonuses | AFG is a merchant cash advance lender, and we want one person to build the AI that runs our underwriting, internal agents, and CRM integrations. You build by directing AI "
+    },
+    {
+      "id": "796566acae74",
+      "source": "weworkremotely",
+      "title": "TRM Labs: Enterprise Security Engineer",
+      "url": "https://weworkremotely.com/remote-jobs/trm-labs-enterprise-security-engineer",
+      "postedAt": "2026-12-14T17:20:22.000Z",
+      "ageDays": 2.4,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 180000,
+        "max": 200000,
+        "basis": "salary_or_monthly",
+        "raw": "$180,000–$200,000"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/trm-labs-enterprise-security-engineer",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 4,
+        "band": "low",
+        "family": "automation",
+        "label": "n8n / Make / workflow automation with Sheets (core €690)",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "fit:automation (strong)",
+          "second family:sheet_guard",
+          "keywords:n8n",
+          "budget:USD 180000-200000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "TRM Labs: Enterprise Security Engineer\nHeadquarters: United States\nBuild a Safer World.\nTRM Labs provides AI-powered intelligence solutions that help public and private sector agencies investigate and disrupt crime. TRM's platforms enable investigators to trace illicit activity, build cases, and construct operating pictures of threat networks. Leading agencies and businesses worldwide rely on TRM to make the world sa"
+    },
+    {
+      "id": "83b4228669a0",
+      "source": "hn_who_is_hiring",
+      "title": "June (by BridgeMaker) | Tech Lead – Marketplace (Spryker/PHP) & Tech Lead – ERP (TypeScript/React/AWS Lambda)",
+      "url": "https://news.ycombinator.com/item?id=50906475",
+      "postedAt": "2026-12-15T15:56:26.000Z",
+      "ageDays": 1.5,
+      "poster": "afloh",
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "EUR",
+        "min": 90000,
+        "max": 90000,
+        "basis": "fixed",
+        "raw": "€90k"
+      },
+      "budgetStated": true,
+      "contactChannel": "email",
+      "contactEmail": "annafohl@bridgemaker.com",
+      "contactUrl": null,
+      "contactRaw": "Apply: email Anna Fohlmeister (CTO) at annafohl@bridgemaker.com with your CV, which",
+      "employment": true,
+      "fit": {
+        "score": 3,
+        "band": "low",
+        "family": "sheet_guard",
+        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
+        "suggestedTier": "Back Office €1,290 (or Agent-Proof Sheet €690 if scope is one sheet + guard)",
+        "reasons": [
+          "fit:sheet_guard (strong)",
+          "keywords:spreadsheet",
+          "budget:EUR 90000",
+          "email invite",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "June (by BridgeMaker) | Tech Lead – Marketplace (Spryker/PHP) & Tech Lead – ERP (TypeScript/React/AWS Lambda) | Berlin Mitte | HYBRID (3 days/week in office) | Full-time | €90k–110k + VSOP We're building June, the digital infrastructure for European horticulture. Growers, wholesalers, B2B buyers and marketers in the plant industry still run on phone calls, spreadsheets and fax. We're replacing that with two products:"
+    },
+    {
+      "id": "b03d5ce53932",
+      "source": "weworkremotely",
+      "title": "Working Solutions: Intuit TurboTax, Customer Support Representative (US-REMOTE)",
+      "url": "https://weworkremotely.com/remote-jobs/working-solutions-intuit-turbotax-customer-support-representative-us-remote",
+      "postedAt": "2026-12-17T00:32:23.000Z",
+      "ageDays": 0.1,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 0.3,
+        "max": 0.31,
+        "basis": "fixed",
+        "raw": "$0.30/talk minute ($0.31"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/working-solutions-intuit-turbotax-customer-support-representative-us-remote",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Below €240 floor (~€0): only if scope genuinely fits Rescue, else skip",
+        "reasons": [
+          "budget:USD 0.3-0.31",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Working Solutions: Intuit TurboTax, Customer Support Representative (US-REMOTE)\nHeadquarters: Texas\nURL: https://jobs.workingsolutions.com/\nResponsibilities\nNo tax experience required! Support TurboTax customers by guiding them through the software, answering account questions, and helping them find prior returns. You will assist customers via various support channels including phone support with video chat capabilit"
+    },
+    {
+      "id": "83b0b4170816",
+      "source": "weworkremotely",
+      "title": "NielsenIQ: Campaign Planning Manager",
+      "url": "https://weworkremotely.com/remote-jobs/nielseniq-campaign-planning-manager",
+      "postedAt": "2026-12-16T19:20:06.000Z",
+      "ageDays": 0.3,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 96300,
+        "max": 96300,
+        "basis": "salary_or_monthly",
+        "raw": "$96,300"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/nielseniq-campaign-planning-manager",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 96300/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "NielsenIQ: Campaign Planning Manager\nHeadquarters: New York, NY, United States\nCompany Description\nThis a REMOTE position for candidates currently based in the United States. Candidates must be physically located in the US to be considered.\nNIQ's North America Marketing team shapes and executes regional marketing strategies that build market awareness, generate demand, and contribute to pipeline growth.\nWe work close"
+    },
+    {
+      "id": "bb69c35ad9b3",
+      "source": "weworkremotely",
+      "title": "TRM Labs: GTM AI Systems, Revenue Ops",
+      "url": "https://weworkremotely.com/remote-jobs/trm-labs-gtm-ai-systems-revenue-ops",
+      "postedAt": "2026-12-16T17:00:30.000Z",
+      "ageDays": 0.4,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 220,
+        "max": 220,
+        "basis": "fixed",
+        "raw": "$220"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/trm-labs-gtm-ai-systems-revenue-ops",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "automation",
+        "label": "n8n / Make / workflow automation with Sheets (core €690)",
+        "suggestedTier": "Below €240 floor (~€202): only if scope genuinely fits Rescue, else skip",
+        "reasons": [
+          "fit:automation (strong)",
+          "keywords:n8n",
+          "budget:USD 220",
+          "contact:apply_link",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "TRM Labs: GTM AI Systems, Revenue Ops\nHeadquarters: São Paulo, Brazil\nBuild a Safer World.\nTRM Labs provides AI-powered intelligence solutions that help public and private sector agencies investigate and disrupt crime. TRM's platforms enable investigators to trace illicit activity, build cases, and construct operating pictures of threat networks. Leading agencies and businesses worldwide rely on TRM to make the world"
+    },
+    {
+      "id": "f96b46cc0370",
+      "source": "weworkremotely",
+      "title": "Acera: Remote Market Mentor (Training)",
+      "url": "https://weworkremotely.com/remote-jobs/acera-remote-market-mentor-training",
+      "postedAt": "2026-12-16T09:40:00.000Z",
+      "ageDays": 0.7,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 44000,
+        "max": 56000,
+        "basis": "salary_or_monthly",
+        "raw": "$44,000 to $56,000"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/acera-remote-market-mentor-training",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 44000-56000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Acera: Remote Market Mentor (Training)\nHeadquarters: Populierestraat 18/A,9550Herzele\nURL: https://aceragri.com\nApplication Link:\nhttps://aceragri.com/careers/defimaketmentor1\nACERA is a company operating in the field of digital assets and financial markets, specializing in decentralized finance (DeFi), blockchain technology, and market analysis.\nWe are looking for a DeFi Market Mentor to guide, support, and help onb"
+    },
+    {
+      "id": "8298434a9b0f",
+      "source": "hn_who_is_hiring",
+      "title": "SalesJack | Software Engineer, Senior Software Engineer, Staff Software Engineer | Toronto, ON | HYBRID (3 day",
+      "url": "https://news.ycombinator.com/item?id=50914156",
+      "postedAt": "2026-12-16T02:46:40.000Z",
+      "ageDays": 1,
+      "poster": "dempsry",
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "AUD",
+        "min": 130000,
+        "max": 240000,
+        "basis": "fixed",
+        "raw": "A$130K-CA$240K"
+      },
+      "budgetStated": true,
+      "contactChannel": "email",
+      "contactEmail": "ryan@salesjack.com",
+      "contactUrl": null,
+      "contactRaw": "y, use the links above or email Ryan at ryan@salesjack.com with your resume or",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Back Office €1,290 (or Agent-Proof Sheet €690 if scope is one sheet + guard)",
+        "reasons": [
+          "budget:AUD 130000-240000",
+          "email invite",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "SalesJack | Software Engineer, Senior Software Engineer, Staff Software Engineer | Toronto, ON | HYBRID (3 days/week in office) | CA$130K-CA$240K + equity SalesJack builds AI sales software for building-supply dealers: lumber yards, hardware stores, drywall and insulation dealers, millwork shops and more. It's an all-in-one platform (CRM, prospecting, quoting, project management, payments) that connects to their ERP."
+    },
+    {
+      "id": "a84ca77cea4b",
+      "source": "remoteok",
+      "title": "Saviynt: Senior Sales Engineer - Ohio",
+      "url": "https://remoteOK.com/remote-jobs/remote-senior-sales-engineer-ohio-saviynt-1139021",
+      "postedAt": "2026-12-16T01:20:07.000Z",
+      "ageDays": 1.1,
+      "poster": "Saviynt",
+      "company": "Saviynt",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 180000,
+        "max": 210000,
+        "basis": "salary_or_monthly",
+        "raw": "$180000-$210000 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-senior-sales-engineer-ohio-saviynt-1139021",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 180000-210000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior Sales Engineer - Ohio\nSaviynt's AI-powered identity platform manages and governs human and non-human access to all of an organization's applications, data, and business processes. Customers trust Saviynt to safeguard their digital assets, drive operational efficiency, and reduce compliance costs. Built for the AI age, Saviynt is today helping organizations safely accelerate their deployment and usage of AI. Sa"
+    },
+    {
+      "id": "9fc32aaeac54",
+      "source": "remoteok",
+      "title": "Lyra Health: Customer Marketing Lead",
+      "url": "https://remoteOK.com/remote-jobs/remote-customer-marketing-lead-lyra-health-1139019",
+      "postedAt": "2026-12-16T00:40:08.000Z",
+      "ageDays": 1.1,
+      "poster": "Lyra Health",
+      "company": "Lyra Health",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 95000,
+        "max": 131000,
+        "basis": "salary_or_monthly",
+        "raw": "$95000-$131000 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-customer-marketing-lead-lyra-health-1139019",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 95000-131000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Customer Marketing Lead\nAbout Lyra Health\nLyra Health is a leading provider of evidence-based mental health care, serving more than 20 million people globally in partnership with employers and more than 100 million through health plan and partner relationships. The company has delivered more than 15 million sessions of mental health care, published more than 35 peer-reviewed studies, and delivered unmatched outcomes "
+    },
+    {
+      "id": "25ac79517bea",
+      "source": "remoteok",
+      "title": "Magnals: Scheduling Coordinator",
+      "url": "https://remoteOK.com/remote-jobs/remote-scheduling-coordinator-magnals-1139018",
+      "postedAt": "2026-12-16T00:20:06.000Z",
+      "ageDays": 1.1,
+      "poster": "Magnals",
+      "company": "Magnals",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 50000,
+        "max": 55000,
+        "basis": "salary_or_monthly",
+        "raw": "$50000-$55000 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-scheduling-coordinator-magnals-1139018",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 50000-55000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Scheduling Coordinator\nPosition\nMagna Legal Services is seeking a reliable, detail-oriented Scheduling Coordinator to support our legal services team. In this role, youâll coordinate scheduling for court reporters, legal videographers, and interpreting services, while providing responsive, professional support to clients and attorneys. The ideal candidate is organized, communicates clearly, and can manage competing"
+    },
+    {
+      "id": "27a512bc553a",
+      "source": "weworkremotely",
+      "title": "The Copper River Family of Companies: RICE Object Developer/Oracle Database Administrator (System Programmer)",
+      "url": "https://weworkremotely.com/remote-jobs/the-copper-river-family-of-companies-rice-object-developer-oracle-database-administrator-system-programmer",
+      "postedAt": "2026-12-15T14:02:13.000Z",
+      "ageDays": 1.5,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 80000,
+        "max": 90000,
+        "basis": "salary_or_monthly",
+        "raw": "$80,000—$90,000"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/the-copper-river-family-of-companies-rice-object-developer-oracle-database-administrator-system-programmer",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 80000-90000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "The Copper River Family of Companies: RICE Object Developer/Oracle Database Administrator (System Programmer)\nHeadquarters: Dayton, Ohio\nJob Description\nJob Description Coho Technology Solutions is seeking a highly skilled RICE Object Developer / Oracle Database Administrator (DBA ) to support the maintenance, sustainment, enhancement, and database administration of the Commercial Asset Visibility Air Force (CAV AF) "
+    },
+    {
+      "id": "e9d93a753210",
+      "source": "hn_who_is_hiring",
+      "title": "Affiliate Group| Software Engineer & Data Analyst | Full-Time | REMOTE (US & Canada) | $90,000 - $150,000 USD",
+      "url": "https://news.ycombinator.com/item?id=50904562",
+      "postedAt": "2026-12-15T13:29:09.000Z",
+      "ageDays": 1.6,
+      "poster": "Paulyonewaytech",
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 90000,
+        "max": 150000,
+        "basis": "fixed",
+        "raw": "$90,000 - $150,000"
+      },
+      "budgetStated": true,
+      "contactChannel": "email",
+      "contactEmail": "pauly.devy@kaveronix.com",
+      "contactUrl": null,
+      "contactRaw": "you’re interested, send your resume to pauly.devy@kaveronix.com and mention which r",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Back Office €1,290 (or Agent-Proof Sheet €690 if scope is one sheet + guard)",
+        "reasons": [
+          "budget:USD 90000-150000",
+          "email invite",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Affiliate Group| Software Engineer & Data Analyst | Full-Time | REMOTE (US & Canada) | $90,000 - $150,000 USD We’re hiring for two roles: a strong generalist Software Engineer and a Data Analyst. For the Software Engineer role, we’re looking for someone with solid technical ability and strong computer science fundamentals. Experience building reliable systems, performance optimization, clean architecture, and solving"
+    },
+    {
+      "id": "1fc13e4d6f51",
+      "source": "remoteok",
+      "title": "BrowserStack: Senior SDE - Customer Engineering | Automation Testing - Selenium | Pre-sales & Post-sales |",
+      "url": "https://remoteOK.com/remote-jobs/remote-senior-sde-customer-engineering-automation-testing-selenium-pre-sales-post-sales-browserstack-1139002",
+      "postedAt": "2026-12-15T12:20:22.000Z",
+      "ageDays": 1.6,
+      "poster": "BrowserStack",
+      "company": "BrowserStack",
+      "budget": {
+        "stated": true,
+        "currency": "INR",
+        "min": 500000,
+        "max": 500000,
+        "basis": "salary_or_monthly",
+        "raw": "INR 5,00,000"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-senior-sde-customer-engineering-automation-testing-selenium-pre-sales-post-sales-browserstack-1139002",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:INR 500000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior SDE - Customer Engineering | Automation Testing - Selenium | Pre-sales & Post-sales |\nWho are we and what do we do?\nBrowserStack is the worldâs leading cloud-based software testing platform, empowering over 50,000 customersâincluding Amazon, Microsoft, Meta, and Googleâto deliver high-quality software at speed. Founded in 2011 by Ritesh Arora and Nakul Aggarwal, the company has grown to support more than"
+    },
+    {
+      "id": "72b4bdf95704",
+      "source": "remoteok",
+      "title": "BrowserStack: Lead Engineer - Customer Engineering | Automation Testing - Selenium | Pre-sales & Post-sales",
+      "url": "https://remoteOK.com/remote-jobs/remote-lead-engineer-customer-engineering-automation-testing-selenium-pre-sales-post-sales-browserstack-1138989",
+      "postedAt": "2026-12-15T08:00:22.000Z",
+      "ageDays": 1.8,
+      "poster": "BrowserStack",
+      "company": "BrowserStack",
+      "budget": {
+        "stated": true,
+        "currency": "INR",
+        "min": 500000,
+        "max": 500000,
+        "basis": "salary_or_monthly",
+        "raw": "INR 5,00,000"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-lead-engineer-customer-engineering-automation-testing-selenium-pre-sales-post-sales-browserstack-1138989",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:INR 500000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Lead Engineer - Customer Engineering | Automation Testing - Selenium | Pre-sales & Post-sales\nWho are we and what do we do?\nBrowserStack is the worldâs leading cloud-based software testing platform, empowering over 50,000 customersâincluding Amazon, Microsoft, Meta, and Googleâto deliver high-quality software at speed. Founded in 2011 by Ritesh Arora and Nakul Aggarwal, the company has grown to support more tha"
+    },
+    {
+      "id": "6ca8946818c7",
+      "source": "remoteok",
+      "title": "Workiva: Product Marketing Operations Director",
+      "url": "https://remoteOK.com/remote-jobs/remote-product-marketing-operations-director-workiva-1138985",
+      "postedAt": "2026-12-15T06:40:21.000Z",
+      "ageDays": 1.8,
+      "poster": "Workiva",
+      "company": "Workiva",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 154000,
+        "max": 265000,
+        "basis": "salary_or_monthly",
+        "raw": "$154,000.00 - $265,000.00"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-product-marketing-operations-director-workiva-1138985",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 154000-265000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Product Marketing Operations Director\nWe are seeking a highly organized, strategic, and execution-oriented Product Marketing Operations Director to serve as a strategic partner and operational right hand to the SVP of Product Marketing and GTM Marketing. Operating as a high-impact individual contributor at the center of the organization, this role will drive operational excellence, strategic planning, cross-functiona"
+    },
+    {
+      "id": "909bb34b2541",
+      "source": "remoteok",
+      "title": "ElevenLabs: Public Sector Partnerships - US",
+      "url": "https://remoteOK.com/remote-jobs/remote-public-sector-partnerships-us-elevenlabs-1138975",
+      "postedAt": "2026-12-15T03:20:20.000Z",
+      "ageDays": 2,
+      "poster": "ElevenLabs",
+      "company": "ElevenLabs",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 781,
+        "max": 781,
+        "basis": "salary_or_monthly",
+        "raw": "$781"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-public-sector-partnerships-us-elevenlabs-1138975",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 781/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Public Sector Partnerships - US\nAbout ElevenLabs\nElevenLabs is an AI research and product company transforming how we interact with technology.\nWe launched in January 2023 with the first human-like AI voice model. Today, we serve millions of users and thousands of businesses - from fast-growing startups to large enterprises like Deutsche Telekom and Meta. Our investors are some of the world's most prominent, includin"
+    },
+    {
+      "id": "613415db3a0b",
+      "source": "remoteok",
+      "title": "ElevenLabs: Safety Engineer (Backend Leaning)",
+      "url": "https://remoteOK.com/remote-jobs/remote-safety-engineer-backend-leaning-elevenlabs-1138972",
+      "postedAt": "2026-12-15T02:40:21.000Z",
+      "ageDays": 2,
+      "poster": "ElevenLabs",
+      "company": "ElevenLabs",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 781,
+        "max": 781,
+        "basis": "salary_or_monthly",
+        "raw": "$781"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-safety-engineer-backend-leaning-elevenlabs-1138972",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 781/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Safety Engineer (Backend Leaning)\nAbout ElevenLabs\nElevenLabs is an AI research and product company transforming how we interact with technology.\nWe launched in January 2023 with the first human-like AI voice model. Today, we serve millions of users and thousands of businesses - from fast-growing startups to large enterprises like Deutsche Telekom and Meta. Our investors are some of the world's most prominent, includ"
+    },
+    {
+      "id": "ffbcf795bc27",
+      "source": "remoteok",
+      "title": "Veeva Systems: Director of Marketing - Clinical Data",
+      "url": "https://remoteOK.com/remote-jobs/remote-director-of-marketing-clinical-data-veeva-systems-1138961",
+      "postedAt": "2026-12-14T22:40:20.000Z",
+      "ageDays": 2.2,
+      "poster": "Veeva Systems",
+      "company": "Veeva Systems",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 3,
+        "max": 3,
+        "basis": "salary_or_monthly",
+        "raw": "$3"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-director-of-marketing-clinical-data-veeva-systems-1138961",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 3/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Director of Marketing - Clinical Data\nVeeva Systems is a mission-driven organization and pioneer in industry cloud, helping life sciences companies bring therapies to patients faster. As one of the fastest-growing SaaS companies in history, we surpassed $3B in revenue in our last fiscal year with extensive growth potential ahead.\nÂ \nAt the heart of Veeva are our values: Do the Right Thing, Customer Success, Employee "
+    },
+    {
+      "id": "0cf04558d805",
+      "source": "remoteok",
+      "title": "Veeva Systems: Technical Support Manager - Clinical Research Sites",
+      "url": "https://remoteOK.com/remote-jobs/remote-technical-support-manager-clinical-research-sites-veeva-systems-1138960",
+      "postedAt": "2026-12-14T22:20:21.000Z",
+      "ageDays": 2.2,
+      "poster": "Veeva Systems",
+      "company": "Veeva Systems",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 3,
+        "max": 3,
+        "basis": "salary_or_monthly",
+        "raw": "$3"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-technical-support-manager-clinical-research-sites-veeva-systems-1138960",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 3/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Technical Support Manager - Clinical Research Sites\nVeeva Systems is a mission-driven organization and pioneer in industry cloud, helping life sciences companies bring therapies to patients faster. As one of the fastest-growing SaaS companies in history, we surpassed $3B in revenue in our last fiscal year with extensive growth potential ahead.\nÂ \nAt the heart of Veeva are our values: Do the Right Thing, Customer Succ"
+    },
+    {
+      "id": "4b408c441230",
+      "source": "remoteok",
+      "title": "Zoom: Account Executive - Midmarket VAST",
+      "url": "https://remoteOK.com/remote-jobs/remote-account-executive-midmarket-vast-zoom-1138956",
+      "postedAt": "2026-12-14T21:00:22.000Z",
+      "ageDays": 2.2,
+      "poster": "Zoom",
+      "company": "Zoom",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 80600,
+        "max": 161300,
+        "basis": "salary_or_monthly",
+        "raw": "$80,600.00 - $161,300.00"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-account-executive-midmarket-vast-zoom-1138956",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 80600-161300/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Account Executive - Midmarket VAST\nWhat You Can Expect\nAs an Account Executive on our Midmarket VAST team, you will own a defined geographic territory across the West and grow Zoomâs presence across new and existing accounts. You will engage VP and C-suite decision-makers, connect them to Zoom Workplace solutions that address their real communication challenges, and close complex deals that matter.\nThis is a consul"
+    },
+    {
+      "id": "0c197bb55dcb",
+      "source": "remoteok",
+      "title": "Coupa: Account Executive, Supplier Network - 11996",
+      "url": "https://remoteOK.com/remote-jobs/remote-account-executive-supplier-network-11996-coupa-1138949",
+      "postedAt": "2026-12-14T18:40:23.000Z",
+      "ageDays": 2.3,
+      "poster": "Coupa",
+      "company": "Coupa",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 100000,
+        "max": 113333,
+        "basis": "salary_or_monthly",
+        "raw": "$100000-$113333 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-account-executive-supplier-network-11996-coupa-1138949",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 100000-113333/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Account Executive, Supplier Network - 11996\nCoupa makes margins multiply through its community-generated AI and industry-leading total spend management platform for businesses large and small. Coupa AI is informed by trillions of dollars of direct and indirect spend data across a global network of 10M+ buyers and suppliers. We empower you with the ability to predict, prescribe, and automate smarter, more profitable b"
+    },
+    {
+      "id": "8274653ab6c9",
+      "source": "remoteok",
+      "title": "Think Ahead: Sales Enablement Manager",
+      "url": "https://remoteOK.com/remote-jobs/remote-sales-enablement-manager-think-ahead-1138948",
+      "postedAt": "2026-12-14T18:20:21.000Z",
+      "ageDays": 2.4,
+      "poster": "Think Ahead",
+      "company": "Think Ahead",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 325000,
+        "max": 375000,
+        "basis": "salary_or_monthly",
+        "raw": "$325000-$375000 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-sales-enablement-manager-think-ahead-1138948",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 325000-375000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Sales Enablement Manager\nThe Enablement Manager designs, delivers, and continuously improves the programs that equip sales teams and leaders to execute the go-to-market (GTM) strategy. This role translates GTM strategy into scalable curriculum, onboarding and ramp programs, sales methodology, playbooks, and measures impact on ramp time, productivity, and revenue outcomes. The Enablement Manager partners with sales le"
+    },
+    {
+      "id": "b904905399c5",
+      "source": "remoteok",
+      "title": "ONE: Marketing QA Specialist",
+      "url": "https://remoteOK.com/remote-jobs/remote-marketing-qa-specialist-one-1138946",
+      "postedAt": "2026-12-14T17:40:23.000Z",
+      "ageDays": 2.4,
+      "poster": "ONE",
+      "company": "ONE",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 130000,
+        "max": 150000,
+        "basis": "salary_or_monthly",
+        "raw": "$130000-$150000 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-marketing-qa-specialist-one-1138946",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 130000-150000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Marketing QA Specialist\nAbout OnePay\nOnePay is the consumer fintech trusted by millions of Americans to make money better.\nOur financial system is broken. High fees, low rates, and too few ways to actually grow your money. Weâre fixing it. And weâre moving fast.\nWeâre an all-in-one financial services platform that brings together banking, high-yield savings, credit cards, point-of-sale lending, investing, and c"
+    },
+    {
+      "id": "822767a3027b",
+      "source": "remoteok",
+      "title": "Paxos: Senior Technical Account Manager",
+      "url": "https://remoteOK.com/remote-jobs/remote-senior-technical-account-manager-paxos-1138942",
+      "postedAt": "2026-12-14T16:20:21.000Z",
+      "ageDays": 2.4,
+      "poster": "Paxos",
+      "company": "Paxos",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 181000,
+        "max": 207675,
+        "basis": "salary_or_monthly",
+        "raw": "$181000-$207675 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-senior-technical-account-manager-paxos-1138942",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "automation",
+        "label": "n8n / Make / workflow automation with Sheets (core €690)",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "fit:automation (related)",
+          "keywords:api integration",
+          "budget:USD 181000-207675/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior Technical Account Manager\nApplying to Paxos? Our only careers site is paxos.com/careers , and we only recruit via @ paxos.com email. Details below.\n___\nAbout Paxos\nTodayâs financial infrastructure is archaic, expensive, inefficient and risky â supporting a system that leaves out more people than it lets in. So weâre rebuilding it.\nWeâre on a mission to open the worldâs financial system to everyone by"
+    },
+    {
+      "id": "e98855940288",
+      "source": "remoteok",
+      "title": "Kagi: Platform Engineer",
+      "url": "https://remoteOK.com/remote-jobs/remote-platform-engineer-kagi-1138937",
+      "postedAt": "2026-12-14T15:17:14.000Z",
+      "ageDays": 2.5,
+      "poster": "Kagi",
+      "company": "Kagi",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 90000,
+        "max": 140000,
+        "basis": "salary_or_monthly",
+        "raw": "$90000-$140000 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-platform-engineer-kagi-1138937",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 90000-140000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Platform Engineer\nAbout Kagi\nKagi is your companion for a better web. We're building a friendly internet where you can explore, learn, and interact with confidence - free from ads, tracking, and distractions. Kagi builds advanced, user-centric technology to empower you, not replace you. Our products include Kagi Search, Kagi Assistant, Kagi Mail, Kagi News, Kagi Summarizer, and Kagi Translate. Every product reflects "
+    },
+    {
+      "id": "4ca2ca8b2478",
+      "source": "remoteok",
+      "title": "Syneos Health: Site Activation Specialist II - Sponsor Dedicated (Pfizer)",
+      "url": "https://remoteOK.com/remote-jobs/remote-site-activation-specialist-ii-sponsor-dedicated-pfizer-syneos-health-1138924",
+      "postedAt": "2026-12-14T11:00:23.000Z",
+      "ageDays": 2.7,
+      "poster": "Syneos Health",
+      "company": "Syneos Health",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 56400,
+        "max": 95900,
+        "basis": "salary_or_monthly",
+        "raw": "$56,400.00 - $95,900.00"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-site-activation-specialist-ii-sponsor-dedicated-pfizer-syneos-health-1138924",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 56400-95900/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Site Activation Specialist II - Sponsor Dedicated (Pfizer)\nSite Activation Specialist II - Sponsor Dedicated (Pfizer)\nSyneos HealthÂ® is a leading fully-integrated life sciences services organization built to accelerate customer success. We partner with innovators at every point across the drug development and commercialization continuum, helping them navigate complexity, anticipate change and accelerate progress.\nÂ "
+    },
+    {
+      "id": "abc779feaf0c",
+      "source": "weworkremotely",
+      "title": "Coinbase: Senior Engineering Manager, AI Foundations",
+      "url": "https://weworkremotely.com/remote-jobs/coinbase-senior-engineering-manager-ai-foundations",
+      "postedAt": "2026-12-13T18:33:50.000Z",
+      "ageDays": 3.3,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 253895,
+        "max": 298700,
+        "basis": "salary_or_monthly",
+        "raw": "$253,895 — $298,700"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/coinbase-senior-engineering-manager-ai-foundations",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 253895-298700/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Coinbase: Senior Engineering Manager, AI Foundations\nHeadquarters: Remote - USA\nReady to do the most impactful work of your career? Coinbase is building the future of finance for people, institutions and their agents, with one place to trade crypto, equities, derivatives and prediction markets, use stablecoins, and connect AI agents with clear controls. The bar is high and the pace is intense, and we like it that way"
+    },
+    {
+      "id": "789ad731dffc",
+      "source": "weworkremotely",
+      "title": "Coinbase: Senior Engineering Manager",
+      "url": "https://weworkremotely.com/remote-jobs/coinbase-senior-engineering-manager",
+      "postedAt": "2026-12-13T18:33:44.000Z",
+      "ageDays": 3.3,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "INR",
+        "min": 9424000,
+        "max": 9424500,
+        "basis": "salary_or_monthly",
+        "raw": "₹9,424,000 — ₹9,424,500"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/coinbase-senior-engineering-manager",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:INR 9424000-9424500/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Coinbase: Senior Engineering Manager\nHeadquarters: Remote - India\nReady to do the most impactful work of your career? Coinbase is building the future of finance for people, institutions and their agents, with one place to trade crypto, equities, derivatives and prediction markets, use stablecoins, and connect AI agents with clear controls. The bar is high and the pace is intense, and we like it that way. This isn’t a"
+    },
+    {
+      "id": "a47e7a971006",
+      "source": "weworkremotely",
+      "title": "Dropbox: Senior Atlassian Cloud Engineer, Confluence & AI Enablement",
+      "url": "https://weworkremotely.com/remote-jobs/dropbox-senior-atlassian-cloud-engineer-confluence-ai-enablement",
+      "postedAt": "2026-12-13T18:31:50.000Z",
+      "ageDays": 3.3,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 162200,
+        "max": 219400,
+        "basis": "fixed",
+        "raw": "$162,200 — $219,400"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/dropbox-senior-atlassian-cloud-engineer-confluence-ai-enablement",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Back Office €1,290 (or Agent-Proof Sheet €690 if scope is one sheet + guard)",
+        "reasons": [
+          "budget:USD 162200-219400",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Dropbox: Senior Atlassian Cloud Engineer, Confluence & AI Enablement\nHeadquarters: Remote - US: Select locations\nRole Description\nDropbox is looking for a Senior Atlassian Cloud Engineer to help shape the future of enterprise knowledge and collaboration. As part of our Corporate IT Productivity & Collaboration organization, you'll take a leading role in evolving Confluence Cloud into a well-structured, trusted and AI"
+    },
+    {
+      "id": "f18da0e6b0ed",
+      "source": "weworkremotely",
+      "title": "Pinterest: Staff Software Engineer, Infrastructure Data Engineering",
+      "url": "https://weworkremotely.com/remote-jobs/pinterest-staff-software-engineer-infrastructure-data-engineering",
+      "postedAt": "2026-12-13T18:31:35.000Z",
+      "ageDays": 3.3,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 177185,
+        "max": 364795,
+        "basis": "salary_or_monthly",
+        "raw": "$177,185 — $364,795"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/pinterest-staff-software-engineer-infrastructure-data-engineering",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "sheet_guard",
+        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "fit:sheet_guard (related)",
+          "keywords:data validation",
+          "budget:USD 177185-364795/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Pinterest: Staff Software Engineer, Infrastructure Data Engineering\nHeadquarters: New York, NY, US; Remote, US\nAbout Pinterest:\nMillions of people around the world come to our platform to find creative ideas, dream about new possibilities and plan for memories that will last a lifetime. At Pinterest, we’re on a mission to bring everyone the inspiration to create a life they love, and that starts with the people behin"
+    },
+    {
+      "id": "9ef9c09afd7a",
+      "source": "remoteok",
+      "title": "ClickHouse: Regional Sales Director - Commercial, New York",
+      "url": "https://remoteOK.com/remote-jobs/remote-regional-sales-director-commercial-new-york-clickhouse-1138908",
+      "postedAt": "2026-12-13T17:00:09.000Z",
+      "ageDays": 3.4,
+      "poster": "ClickHouse",
+      "company": "ClickHouse",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 290000,
+        "max": 330000,
+        "basis": "salary_or_monthly",
+        "raw": "$290000-$330000 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-regional-sales-director-commercial-new-york-clickhouse-1138908",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 290000-330000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Regional Sales Director - Commercial, New York\nRegional Sales Director - Commercial, New York\nLocation: New York, NY\nÂ \nThe Role\nOur commercial segment is one of the more technically demanding sales environments in the industry. Our buyers are data engineers, platform architects, and technical founders â and the AEs who succeed here do so because they can meet those buyers as peers, not vendors. Building and leadin"
+    },
+    {
+      "id": "aef2343ed2f8",
+      "source": "weworkremotely",
+      "title": "Okta: Staff Software Engineer (TS/SCI)",
+      "url": "https://weworkremotely.com/remote-jobs/okta-staff-software-engineer-ts-sci",
+      "postedAt": "2026-12-12T18:33:18.000Z",
+      "ageDays": 4.3,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 152000,
+        "max": 209000,
+        "basis": "salary_or_monthly",
+        "raw": "$152,000 — $209,000"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/okta-staff-software-engineer-ts-sci",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 152000-209000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Okta: Staff Software Engineer (TS/SCI)\nHeadquarters: Maryland Remote\nSecure Every Identity, from AI to Human\nIdentity is the key to unlocking the potential of AI. Okta secures AI by building the trusted, neutral infrastructure that enables organizations to safely embrace this new era. This work requires a relentless drive to solve complex challenges with real-world stakes. We are looking for builders and owners who o"
+    },
+    {
+      "id": "704b0eb4a57f",
+      "source": "weworkremotely",
+      "title": "Dropbox: Principal Product Manager, Tigris Agent Cloud",
+      "url": "https://weworkremotely.com/remote-jobs/dropbox-principal-product-manager-tigris-agent-cloud",
+      "postedAt": "2026-12-12T18:32:21.000Z",
+      "ageDays": 4.3,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 227000,
+        "max": 307100,
+        "basis": "fixed",
+        "raw": "$227,000 — $307,100"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/dropbox-principal-product-manager-tigris-agent-cloud",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Back Office €1,290 (or Agent-Proof Sheet €690 if scope is one sheet + guard)",
+        "reasons": [
+          "budget:USD 227000-307100",
+          "contact:apply_link",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Dropbox: Principal Product Manager, Tigris Agent Cloud\nHeadquarters: Remote - Canada: Select locations\nRole Description\nTigris Agent Cloud is the data foundation for companies building AI applications and agents. It is built on Tigris, the globally distributed, S3-compatible object storage platform Dropbox acquired in 2026, already used in production by AI-native companies, GPU clouds and developer platforms. Our the"
+    },
+    {
+      "id": "aab9d1441f0e",
+      "source": "weworkremotely",
+      "title": "Reddit: Senior Software Engineer, Ads",
+      "url": "https://weworkremotely.com/remote-jobs/reddit-senior-software-engineer-ads",
+      "postedAt": "2026-12-12T18:32:14.000Z",
+      "ageDays": 4.3,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 190800,
+        "max": 267100,
+        "basis": "salary_or_monthly",
+        "raw": "$190,800 — $267,100"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/reddit-senior-software-engineer-ads",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 190800-267100/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Reddit: Senior Software Engineer, Ads\nHeadquarters: Remote - United States\nReddit is a community of communities. It’s built on shared interests, passion, and trust, and is home to the most open and authentic conversations on the internet. Every day, Reddit users submit, vote, and comment on the topics they care most about. With 100,000+ active communities and approximately 130 million daily active unique visitors, Re"
+    },
+    {
+      "id": "d9469eae2c58",
+      "source": "weworkremotely",
+      "title": "Lattice: Staff AI Product Manager",
+      "url": "https://weworkremotely.com/remote-jobs/lattice-staff-ai-product-manager",
+      "postedAt": "2026-12-12T18:31:33.000Z",
+      "ageDays": 4.3,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 205000,
+        "max": 256000,
+        "basis": "salary_or_monthly",
+        "raw": "$205,000 - $256,000"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/lattice-staff-ai-product-manager",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 205000-256000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Lattice: Staff AI Product Manager\nHeadquarters: Remote - U.S.\nThis is Product at Lattice\nPeople + AI is the new way to work, and Lattice's Product team builds the platform that connects people performance to business outcomes for thousands of companies. Our mission is to make work meaningful. Right now, a small team here is building a new agentic product from the ground up, and it's one of the most important bets we'"
+    },
+    {
+      "id": "b3458f1a4197",
+      "source": "weworkremotely",
+      "title": "Databricks: Lakebase Associate Director, Public Sector",
+      "url": "https://weworkremotely.com/remote-jobs/databricks-lakebase-associate-director-public-sector",
+      "postedAt": "2026-12-12T18:31:09.000Z",
+      "ageDays": 4.3,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 292500,
+        "max": 402150,
+        "basis": "salary_or_monthly",
+        "raw": "$292,500 — $402,150"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/databricks-lakebase-associate-director-public-sector",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "sheet_guard",
+        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "fit:sheet_guard (strong)",
+          "keywords:excel",
+          "budget:USD 292500-402150/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Databricks: Lakebase Associate Director, Public Sector\nHeadquarters: Remote - Washington D.C.\nWhile candidates in the listed location(s) are encouraged for this role, candidates in other locations will be considered.\nDatabricks is seeking a Lakebase Associate Director to help customers modernize their operational data foundation with Databricks Lakebase, our fully-managed Postgres offering for intelligent application"
+    },
+    {
+      "id": "ed7015ee25b1",
+      "source": "weworkremotely",
+      "title": "Coinbase: Security Engineer, Infrastructure",
+      "url": "https://weworkremotely.com/remote-jobs/coinbase-security-engineer-infrastructure",
+      "postedAt": "2026-12-12T18:30:53.000Z",
+      "ageDays": 4.3,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 152405,
+        "max": 179300,
+        "basis": "salary_or_monthly",
+        "raw": "$152,405 — $179,300"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/coinbase-security-engineer-infrastructure",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 152405-179300/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Coinbase: Security Engineer, Infrastructure\nHeadquarters: Remote - USA\nReady to do the most impactful work of your career? Coinbase is building the future of finance for people, institutions and their agents, with one place to trade crypto, equities, derivatives and prediction markets, use stablecoins, and connect AI agents with clear controls. The bar is high and the pace is intense, and we like it that way. This is"
+    },
+    {
+      "id": "fb7febf4b004",
+      "source": "weworkremotely",
+      "title": "ClickHouse: Product Manager, Growth",
+      "url": "https://weworkremotely.com/remote-jobs/clickhouse-product-manager-growth",
+      "postedAt": "2026-12-12T10:20:08.000Z",
+      "ageDays": 4.7,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 500,
+        "max": 500,
+        "basis": "fixed",
+        "raw": "$500"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/clickhouse-product-manager-growth",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Agent-Proof Sheet Rescue €290",
+        "reasons": [
+          "budget:USD 500",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "ClickHouse: Product Manager, Growth\nHeadquarters: United States\nClickHouse is looking for a Growth Product Manager to be the advocate for our new users, human and agent alike. You'll own core areas of the first-time user experience and drive activation, with a focus on identifying and removing friction across the new-user journey. You want to build for a future where the agentic experience rivals the human one.\nThis "
+    },
+    {
+      "id": "96d855d5b7cf",
+      "source": "remoteok",
+      "title": "Paxos: Staff Software Engineer, Blockchain",
+      "url": "https://remoteOK.com/remote-jobs/remote-staff-software-engineer-blockchain-paxos-1138896",
+      "postedAt": "2026-12-12T03:20:08.000Z",
+      "ageDays": 5,
+      "poster": "Paxos",
+      "company": "Paxos",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 240000,
+        "max": 274950,
+        "basis": "salary_or_monthly",
+        "raw": "$240000-$274950 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-staff-software-engineer-blockchain-paxos-1138896",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 240000-274950/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Staff Software Engineer, Blockchain\nApplying to Paxos? Our only careers site is paxos.com/careers , and we only recruit via @ paxos.com email. Details below.\n___\nAbout Paxos\nTodayâs financial infrastructure is archaic, expensive, inefficient and risky â supporting a system that leaves out more people than it lets in. So weâre rebuilding it.\nWeâre on a mission to open the worldâs financial system to everyone"
+    },
+    {
+      "id": "0137a73cd069",
+      "source": "remoteok",
+      "title": "Salsify: Senior Product Marketing Manager (maternity leave coverage)",
+      "url": "https://remoteOK.com/remote-jobs/remote-senior-product-marketing-manager-maternity-leave-coverage-salsify-1138892",
+      "postedAt": "2026-12-12T02:00:09.000Z",
+      "ageDays": 5,
+      "poster": "Salsify",
+      "company": "Salsify",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 100,
+        "max": 500,
+        "basis": "salary_or_monthly",
+        "raw": "$100M to $500"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-senior-product-marketing-manager-maternity-leave-coverage-salsify-1138892",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 100-500/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior Product Marketing Manager (maternity leave coverage)\nCome join a company who is a key leader in the industry scaling the next core commerce infrastructure and on the path from $100M to $500M! Founded in 2012, Salsify helps brand manufacturers, distributors, and retailers in over 80 countries collaborate to win on the digital shelf. As the market leader globally, our products are shopper-centric, frictionless, "
+    },
+    {
+      "id": "c4dfa2e25685",
+      "source": "remoteok",
+      "title": "Qualtrics: Senior Product Marketing Manager, Retail",
+      "url": "https://remoteOK.com/remote-jobs/remote-senior-product-marketing-manager-retail-qualtrics-1138891",
+      "postedAt": "2026-12-12T01:40:09.000Z",
+      "ageDays": 5.1,
+      "poster": "Qualtrics",
+      "company": "Qualtrics",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 174500,
+        "max": 230500,
+        "basis": "salary_or_monthly",
+        "raw": "$174,500 â $230,500"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-senior-product-marketing-manager-retail-qualtrics-1138891",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 174500-230500/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior Product Marketing Manager, Retail\nAt Qualtrics, we create software the world's best brands use to deliver exceptional frontline experiences, build high-performing teams, and design products people love. But we are more than a platformâwe are the creators and stewards of the Experience Management category serving over 18K clients globally. Building a category takes grit, determination, and a disdain for conve"
+    },
+    {
+      "id": "6bc40115736b",
+      "source": "remoteok",
+      "title": "Lyra Health: Project Manager, Commercialization",
+      "url": "https://remoteOK.com/remote-jobs/remote-project-manager-commercialization-lyra-health-1138887",
+      "postedAt": "2026-12-12T00:20:07.000Z",
+      "ageDays": 5.1,
+      "poster": "Lyra Health",
+      "company": "Lyra Health",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 106000,
+        "max": 146000,
+        "basis": "salary_or_monthly",
+        "raw": "$106000-$146000 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-project-manager-commercialization-lyra-health-1138887",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 106000-146000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Project Manager, Commercialization\nAbout Lyra Health\nLyra Health is a leading provider of evidence-based mental health care, serving more than 20 million people globally in partnership with employers and more than 100 million through health plan and partner relationships. The company has delivered more than 15 million sessions of mental health care, published more than 35 peer-reviewed studies, and delivered unmatche"
+    },
+    {
+      "id": "64bf66de0517",
+      "source": "remoteok",
+      "title": "BETSOL: Staff Engineer - Contact Center Call Routing Engineer",
+      "url": "https://remoteOK.com/remote-jobs/remote-staff-engineer-contact-center-call-routing-engineer-betsol-1138881",
+      "postedAt": "2026-12-11T19:00:10.000Z",
+      "ageDays": 5.3,
+      "poster": "BETSOL",
+      "company": "BETSOL",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 120000,
+        "max": 140000,
+        "basis": "salary_or_monthly",
+        "raw": "$120000-$140000 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-staff-engineer-contact-center-call-routing-engineer-betsol-1138881",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 120000-140000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Staff Engineer - Contact Center Call Routing Engineer\nCompany Description\nEngineering the AI-powered enterprise. With AI and cloud-native solutions, BETSOL accelerates cloud transformation for enterprises across 17+ countries. BETSOL holds several engineering patents, and is recognized with industry awards. BETSOL maintains a net promoter score that is 2x the industry average. BETSOLâs open source backup and recove"
+    },
+    {
+      "id": "d475529c96bc",
+      "source": "remoteok",
+      "title": "Climavision: Senior Software Engineer (Backend, C#/.NET)",
+      "url": "https://remoteOK.com/remote-jobs/remote-senior-software-engineer-backend-c-net-climavision-1138880",
+      "postedAt": "2026-12-11T18:40:08.000Z",
+      "ageDays": 5.3,
+      "poster": "Climavision",
+      "company": "Climavision",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 115000,
+        "max": 160000,
+        "basis": "salary_or_monthly",
+        "raw": "$115000-$160000 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-senior-software-engineer-backend-c-net-climavision-1138880",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 115000-160000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior Software Engineer (Backend, C#/.NET)\nSenior Software Engineer (Backend, C#/.NET)\nRemote | United States\nAbout Climavision\nAt Climavision, weâre rebuilding climate technology from the ground up and changing the way we see weather. We merge the power of a proprietary, high-resolution weather radar network with advanced weather prediction modeling and decades of industry expertise to reduce existing coverage ga"
+    },
+    {
+      "id": "abc974ac2397",
+      "source": "weworkremotely",
+      "title": "Grafana Labs: AI Staff Application Security Engineer | UK | Remote",
+      "url": "https://weworkremotely.com/remote-jobs/grafana-labs-ai-staff-application-security-engineer-uk-remote",
+      "postedAt": "2026-12-11T18:34:43.000Z",
+      "ageDays": 5.3,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "GBP",
+        "min": 121000,
+        "max": 152000,
+        "basis": "salary_or_monthly",
+        "raw": "GBP 121,000 - GBP 152,000"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/grafana-labs-ai-staff-application-security-engineer-uk-remote",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:GBP 121000-152000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Grafana Labs: AI Staff Application Security Engineer | UK | Remote\nHeadquarters: United Kingdom (Remote)\nGrafana Labs is the company behind Grafana Cloud, the fully managed observability platform trusted by more than 10,000 organizations to ensure reliability, resolve incidents faster, and optimize telemetry at scale. Built on open source and open standards and designed for interoperability across any stack, Grafana "
+    },
+    {
+      "id": "14e282bb71c7",
+      "source": "weworkremotely",
+      "title": "Coinbase: Screening Manager",
+      "url": "https://weworkremotely.com/remote-jobs/coinbase-screening-manager",
+      "postedAt": "2026-12-11T18:34:25.000Z",
+      "ageDays": 5.3,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 162010,
+        "max": 190600,
+        "basis": "salary_or_monthly",
+        "raw": "$162,010 — $190,600"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/coinbase-screening-manager",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 162010-190600/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Coinbase: Screening Manager\nHeadquarters: Remote - USA\nReady to do the most impactful work of your career? Coinbase is building the future of finance for people, institutions and their agents, with one place to trade crypto, equities, derivatives and prediction markets, use stablecoins, and connect AI agents with clear controls. The bar is high and the pace is intense, and we like it that way. This isn’t a place for "
+    },
+    {
+      "id": "0ea8bfc049f0",
+      "source": "remoteok",
+      "title": "AppZen: Enterprise Account Executive - US",
+      "url": "https://remoteOK.com/remote-jobs/remote-enterprise-account-executive-us-appzen-1138877",
+      "postedAt": "2026-12-11T17:20:11.000Z",
+      "ageDays": 5.4,
+      "poster": "AppZen",
+      "company": "AppZen",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 130000,
+        "max": 150000,
+        "basis": "salary_or_monthly",
+        "raw": "$130000-$150000 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-enterprise-account-executive-us-appzen-1138877",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 130000-150000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Enterprise Account Executive - US\nAppZen is the leader in autonomous spend-to-pay software. Its patented artificial intelligence accurately and efficiently processes information from thousands of data sources so that organizations can better understand enterprise spend at scale to make smarter business decisions. It seamlessly integrates with existing accounts payable, expense, and card workflows to read, understand,"
+    },
+    {
+      "id": "1f7c8128198b",
+      "source": "remoteok",
+      "title": "Lucidworks: Client Success Engineer",
+      "url": "https://remoteOK.com/remote-jobs/remote-client-success-engineer-lucidworks-1138876",
+      "postedAt": "2026-12-11T16:20:11.000Z",
+      "ageDays": 5.4,
+      "poster": "Lucidworks",
+      "company": "Lucidworks",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 110000,
+        "max": 150000,
+        "basis": "salary_or_monthly",
+        "raw": "$110000-$150000 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-client-success-engineer-lucidworks-1138876",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 110000-150000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Client Success Engineer\nLucidworks is leading digital transformation for some of the world's biggest retailers, financial services firms, manufacturers, and B2B commerce organizations. We believe that the core to a great digital experience starts with search and browse. Our Deep Learning technology captures user behavior and utilizes machine learning to connect people with the products, content, and information they "
+    },
+    {
+      "id": "7ac3289a082d",
+      "source": "remoteok",
+      "title": "SentiLink: Account Executive, Gig Economy",
+      "url": "https://remoteOK.com/remote-jobs/remote-account-executive-gig-economy-sentilink-1138867",
+      "postedAt": "2026-12-11T03:20:19.000Z",
+      "ageDays": 6,
+      "poster": "SentiLink",
+      "company": "SentiLink",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 250000,
+        "max": 250000,
+        "basis": "salary_or_monthly",
+        "raw": "$250,000"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-account-executive-gig-economy-sentilink-1138867",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 250000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Account Executive, Gig Economy\nSentiLink helps institutions and protects customers by accurately resolving identities and flagging fraud risk. Each day, we verify more than 3 million identities, flagging 150k+ fraud attempts in the process. The problems we work on are challenging, and solving them takes deep domain expertise, rigorous analysis, and a willingness to dig into the details.\nAt SentiLink, you'll work alon"
+    },
+    {
+      "id": "efdade5dfb86",
+      "source": "remoteok",
+      "title": "SentiLink: Account Executive, Retail",
+      "url": "https://remoteOK.com/remote-jobs/remote-account-executive-retail-sentilink-1138866",
+      "postedAt": "2026-12-11T03:00:20.000Z",
+      "ageDays": 6,
+      "poster": "SentiLink",
+      "company": "SentiLink",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 250000,
+        "max": 250000,
+        "basis": "salary_or_monthly",
+        "raw": "$250,000"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-account-executive-retail-sentilink-1138866",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 250000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Account Executive, Retail\nSentiLink helps institutions and protects customers by accurately resolving identities and flagging fraud risk. Each day, we verify more than 3 million identities, flagging 150k+ fraud attempts in the process. The problems we work on are challenging, and solving them takes deep domain expertise, rigorous analysis, and a willingness to dig into the details.\nAt SentiLink, you'll work alongside"
+    },
+    {
+      "id": "5ad67e0f72c1",
+      "source": "remoteok",
+      "title": "SentiLink: Account Executive, Insurance",
+      "url": "https://remoteOK.com/remote-jobs/remote-account-executive-insurance-sentilink-1138865",
+      "postedAt": "2026-12-11T02:40:20.000Z",
+      "ageDays": 6,
+      "poster": "SentiLink",
+      "company": "SentiLink",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 250000,
+        "max": 250000,
+        "basis": "salary_or_monthly",
+        "raw": "$250,000"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-account-executive-insurance-sentilink-1138865",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 250000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Account Executive, Insurance\nSentiLink helps institutions and protects customers by accurately resolving identities and flagging fraud risk. Each day, we verify more than 3 million identities, flagging 150k+ fraud attempts in the process. The problems we work on are challenging, and solving them takes deep domain expertise, rigorous analysis, and a willingness to dig into the details.\nAt SentiLink, you'll work alongs"
+    },
+    {
+      "id": "aeea9b7a70d8",
+      "source": "remoteok",
+      "title": "Protective Life: Senior Internal Wholesaler- Protection & Retirement (Remote)",
+      "url": "https://remoteOK.com/remote-jobs/remote-senior-internal-wholesaler-protection-retirement-remote-protective-life-1138863",
+      "postedAt": "2026-12-11T02:00:20.000Z",
+      "ageDays": 6,
+      "poster": "Protective Life",
+      "company": "Protective Life",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 55000,
+        "max": 65000,
+        "basis": "salary_or_monthly",
+        "raw": "$55000-$65000 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-senior-internal-wholesaler-protection-retirement-remote-protective-life-1138863",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 55000-65000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior Internal Wholesaler- Protection & Retirement (Remote)\nThe work we do has an impact on millions of lives, and you can be a part of it.\nWeÂ help protect our customers against lifeâs uncertainties.Â Regardless ofÂ where you work within theÂ company, youâll beÂ helping provide protection and peace of mind when our customers need it most.\nThe Sr Internal Wholesaler works within the sales organization, partnerin"
+    },
+    {
+      "id": "66d35524b117",
+      "source": "remoteok",
+      "title": "Elation Health: Director, Customer Services",
+      "url": "https://remoteOK.com/remote-jobs/remote-director-customer-services-elation-health-1138858",
+      "postedAt": "2026-12-11T00:20:21.000Z",
+      "ageDays": 6.1,
+      "poster": "Elation Health",
+      "company": "Elation Health",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 190000,
+        "max": 190000,
+        "basis": "salary_or_monthly",
+        "raw": "$190,000"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-director-customer-services-elation-health-1138858",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 190000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Director, Customer Services\nOur team is committed to enhancing physician and patient quality of life through Elation Health, a SaaS cloud-based clinical platform. Since inception, weâve been focused on exceptional customer experience that delights our customers and enables physicians to deliver phenomenal care to patients.\nThe Director, Customer Services is the accountable executive for Elationâs Onboarding and P"
+    },
+    {
+      "id": "7d0e70080020",
+      "source": "weworkremotely",
+      "title": "Greenlight: Senior Product Designer",
+      "url": "https://weworkremotely.com/remote-jobs/greenlight-senior-product-designer",
+      "postedAt": "2026-12-10T20:20:23.000Z",
+      "ageDays": 6.3,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 140000,
+        "max": 140000,
+        "basis": "fixed",
+        "raw": "$140,000"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/greenlight-senior-product-designer",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Back Office €1,290 (or Agent-Proof Sheet €690 if scope is one sheet + guard)",
+        "reasons": [
+          "budget:USD 140000",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Greenlight: Senior Product Designer\nHeadquarters: Atlanta (Remote Friendly)\nGreenlight is a family technology company on a mission to help families raise financially smart kids and navigate life together. Its suite of products — including the Greenlight app, debit card, Safe Family GPS trackers, and Family Hub — brings together financial tools, safety features, and everyday family management in one connected experien"
+    },
+    {
+      "id": "da03bf56bf25",
+      "source": "hn_who_is_hiring",
+      "title": "Taskdesk | Software Engineer, Student Software Engineer (part-time), Open Source Developer Advocate (part-time",
+      "url": "https://news.ycombinator.com/item?id=50841946",
+      "postedAt": "2026-12-10T18:20:19.000Z",
+      "ageDays": 6.4,
+      "poster": "janik_sauerbier",
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 22,
+        "max": 76000,
+        "basis": "fixed",
+        "raw": "$76k-98k / $22"
+      },
+      "budgetStated": true,
+      "contactChannel": "email",
+      "contactEmail": "hiring@taskdesk.dev",
+      "contactUrl": null,
+      "contactRaw": "es: https://taskdesk.dev/careers Apply: hiring@taskdesk.dev with your CV and a",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Back Office €1,290 (or Agent-Proof Sheet €690 if scope is one sheet + guard)",
+        "reasons": [
+          "budget:USD 22-76000",
+          "email invite",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Taskdesk | Software Engineer, Student Software Engineer (part-time), Open Source Developer Advocate (part-time) | REMOTE (US or anywhere) | Full-time and part-time | $76k-98k / $22-27/h / $38-54/h Taskdesk is an open-source (MIT) app that runs software agents on your own server from start to finish, with web, desktop and phone apps so people stay in control: https://github.com/taskdeskdev/taskdesk Stack: TypeScript, "
+    },
+    {
+      "id": "9a6b3d11c3a7",
+      "source": "remoteok",
+      "title": "ClickHouse: Enterprise Account Executive - Midwest",
+      "url": "https://remoteOK.com/remote-jobs/remote-enterprise-account-executive-midwest-clickhouse-1138852",
+      "postedAt": "2026-12-10T15:40:16.000Z",
+      "ageDays": 6.5,
+      "poster": "ClickHouse",
+      "company": "ClickHouse",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 300000,
+        "max": 350000,
+        "basis": "salary_or_monthly",
+        "raw": "$300000-$350000 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-enterprise-account-executive-midwest-clickhouse-1138852",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 300000-350000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Enterprise Account Executive - Midwest\nThe Role\nYou'll own a mostly greenfield enterprise territory across the Midwest. The balance varies by territory and shifts over time. You're accountable for the full commercial relationship in those accounts: new business, expansion, and renewal.\nClickHouse is bought by technical buyers. Data platform teams, architects, and engineering leaders evaluate the product seriously bef"
+    },
+    {
+      "id": "aafcc31a1110",
+      "source": "remoteok",
+      "title": "Coder Technologies Inc.: Senior Design Engineer",
+      "url": "https://remoteOK.com/remote-jobs/remote-senior-design-engineer-coder-technologies-inc-1138851",
+      "postedAt": "2026-12-10T15:20:17.000Z",
+      "ageDays": 6.5,
+      "poster": "Coder Technologies Inc.",
+      "company": "Coder Technologies Inc.",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 165000,
+        "max": 178000,
+        "basis": "salary_or_monthly",
+        "raw": "$165000-$178000 (listed salary)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-senior-design-engineer-coder-technologies-inc-1138851",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 165000-178000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior Design Engineer\nWhat you'll do here\nMake our design system legible to AI: tokens, component docs and context that agents actually use\nBuild and maintain the skills, rules and context files that make agent-written UI follow that system by default\nEnable designers and engineers to ship simple UI changes on their own, with no other human in the loop without compromising quality\nReview AI-generated frontend code c"
+    }
+  ],
+  "emailApplyCandidates": [],
+  "notListedCommunity": [
+    {
+      "source": "n8n_jobs",
+      "title": "[HIRING] Founding Technical Lead – AI Automation (Remote, Anywhere in the World)",
+      "url": "https://community.n8n.io/t/hiring-founding-technical-lead-ai-automation-remote-anywhere-in-the-world/336813",
+      "postedAt": "2026-12-15T16:24:41.688Z",
+      "poster": "Md_Rakib_Babu",
+      "fitScore": 63,
+      "missing": [
+        "stated budget"
+      ],
+      "budgetRaw": null,
+      "contactChannel": "email",
+      "contactEmail": "babumdrakib10@gmail.com"
+    },
+    {
+      "source": "n8n_jobs",
+      "title": "Aguem apague o mey post de job",
+      "url": "https://community.n8n.io/t/aguem-apague-o-mey-post-de-job/336722",
+      "postedAt": "2026-12-15T10:46:17.911Z",
+      "poster": "Recrutamento_Zaen",
+      "fitScore": 11,
+      "missing": [
+        "stated budget"
+      ],
+      "budgetRaw": null,
+      "contactChannel": "forum_dm",
+      "contactEmail": null
+    },
+    {
+      "source": "n8n_jobs",
+      "title": "[HIRING] Long-term n8n + AI voice developer for a US home services agency (remote, freelance)",
+      "url": "https://community.n8n.io/t/hiring-long-term-n8n-ai-voice-developer-for-a-us-home-services-agency-remote-freelance/336171",
+      "postedAt": "2026-12-14T04:35:46.947Z",
+      "poster": "EvanSTLSites",
+      "fitScore": 63,
+      "missing": [
+        "stated budget"
+      ],
+      "budgetRaw": null,
+      "contactChannel": "email",
+      "contactEmail": "info@speedtoleadsites.com"
+    },
+    {
+      "source": "n8n_jobs",
+      "title": "[HIRING] AI Implementation Specialist — n8n / APIs / AI agents (remote, Poland, part-time)",
+      "url": "https://community.n8n.io/t/hiring-ai-implementation-specialist-n8n-apis-ai-agents-remote-poland-part-time/335386",
+      "postedAt": "2026-12-11T11:13:54.548Z",
+      "poster": "peria_perunium",
+      "fitScore": 65,
+      "missing": [
+        "stated budget"
+      ],
+      "budgetRaw": null,
+      "contactChannel": "email",
+      "contactEmail": "peria@eventai.fun"
+    },
+    {
+      "source": "make_hire_a_pro",
+      "title": "Remote Work",
+      "url": "https://community.make.com/t/remote-work/121987",
+      "postedAt": "2026-12-14T19:32:55.003Z",
+      "poster": "Richard_Ngametuaiu",
+      "fitScore": 8,
+      "missing": [
+        "stated budget",
+        "invited contact channel"
+      ],
+      "budgetRaw": null,
+      "contactChannel": "none",
+      "contactEmail": null
+    },
+    {
+      "source": "make_hire_a_pro",
+      "title": "Hiring: long-term Make + AI voice developer for a US agency (two packages to quote)",
+      "url": "https://community.make.com/t/hiring-long-term-make-ai-voice-developer-for-a-us-agency-two-packages-to-quote/121916",
+      "postedAt": "2026-12-14T07:41:49.403Z",
+      "poster": "EvanSTLSites",
+      "fitScore": 47,
+      "missing": [
+        "stated budget"
+      ],
+      "budgetRaw": null,
+      "contactChannel": "email",
+      "contactEmail": "info@speedtoleadsites.com"
+    },
+    {
+      "source": "hn_who_is_hiring",
+      "title": "Location: New Delhi, India",
+      "url": "https://news.ycombinator.com/item?id=50833268",
+      "postedAt": "2026-12-10T03:51:07.000Z",
+      "poster": "userBhuvi",
+      "fitScore": 0,
+      "missing": [
+        "stated budget"
+      ],
+      "budgetRaw": null,
+      "contactChannel": "email",
+      "contactEmail": "ranabhuvi98@gmail.com"
+    },
+    {
+      "source": "hn_who_is_hiring",
+      "title": "Location: Abuja, Nigeria (UTC+1)",
+      "url": "https://news.ycombinator.com/item?id=50835252",
+      "postedAt": "2026-12-10T08:26:22.000Z",
+      "poster": "paulcollins484",
+      "fitScore": 0,
+      "missing": [
+        "stated budget",
+        "invited contact channel"
+      ],
+      "budgetRaw": null,
+      "contactChannel": "none",
+      "contactEmail": null
+    },
+    {
+      "source": "hn_who_is_hiring",
+      "title": "Pango.ai (YC S26) | Founding Engineer (Full-stack) | Stockholm, Sweden | Hybrid | Full-time | Visa sponsorship",
+      "url": "https://news.ycombinator.com/item?id=50836431",
+      "postedAt": "2026-12-10T10:57:18.000Z",
+      "poster": "ManalMay",
+      "fitScore": 0,
+      "missing": [
+        "stated budget"
+      ],
+      "budgetRaw": null,
+      "contactChannel": "email",
+      "contactEmail": "steve@pango.ai"
+    },
+    {
+      "source": "hn_who_is_hiring",
+      "title": "Lucia Protocol | luciaprotocol.com | Remote (Worldwide)| Full Time Lucia Protocol is building the growth contr",
+      "url": "https://news.ycombinator.com/item?id=50837783",
+      "postedAt": "2026-12-10T13:13:54.000Z",
+      "poster": "lqm",
+      "fitScore": 0,
+      "missing": [
+        "stated budget",
+        "invited contact channel"
+      ],
+      "budgetRaw": null,
+      "contactChannel": "none",
+      "contactEmail": null
+    },
+    {
+      "source": "hn_who_is_hiring",
+      "title": "MLT Business Consulting | Commission-only Closer / Setter | REMOTE (worldwide) | Commission only, 40% per sale",
+      "url": "https://news.ycombinator.com/item?id=50838749",
+      "postedAt": "2026-12-10T14:33:52.000Z",
+      "poster": "mltbconsulting",
+      "fitScore": 7,
+      "missing": [
+        "stated budget",
+        "invited contact channel"
+      ],
+      "budgetRaw": null,
+      "contactChannel": "none",
+      "contactEmail": null
+    },
+    {
+      "source": "hn_who_is_hiring",
+      "title": "Footprint | onefootprint.com | San Francisco, CA (onsite, Presidio office) Footprint runs a B2B agentic AI pla",
+      "url": "https://news.ycombinator.com/item?id=50842596",
+      "postedAt": "2026-12-10T19:05:15.000Z",
+      "poster": "ericafootprint",
+      "fitScore": 0,
+      "missing": [
+        "invited contact channel"
+      ],
+      "budgetRaw": "$180k",
+      "contactChannel": "none",
+      "contactEmail": null
+    },
+    {
+      "source": "hn_who_is_hiring",
+      "title": "ALBERT | REMOTE, ALMOST ANYWHERE | New grads who’ve SHIPPED AI features (max 2 years out of school) + Principa",
+      "url": "https://news.ycombinator.com/item?id=50843259",
+      "postedAt": "2026-12-10T19:45:43.000Z",
+      "poster": "meetalbert",
+      "fitScore": 17,
+      "missing": [
+        "invited contact channel"
+      ],
+      "budgetRaw": "$750k",
+      "contactChannel": "none",
+      "contactEmail": null
+    },
+    {
+      "source": "hn_who_is_hiring",
+      "title": "Multifactor (YC F25) | San Francisco | ONSITE | Full-time | Senior Software Engineer, Agent Infrastructure; Se",
+      "url": "https://news.ycombinator.com/item?id=50844602",
+      "postedAt": "2026-12-10T21:15:19.000Z",
+      "poster": "multifactor",
+      "fitScore": 0,
+      "missing": [
+        "invited contact channel"
+      ],
+      "budgetRaw": "$160k–$230k",
+      "contactChannel": "none",
+      "contactEmail": null
+    },
+    {
+      "source": "hn_who_is_hiring",
+      "title": "Navi AI | San Francisco | Full-Time | On-Site What we do: we capture everything a pilot sees and hears and tur",
+      "url": "https://news.ycombinator.com/item?id=50846955",
+      "postedAt": "2026-12-11T00:38:40.000Z",
+      "poster": "flynavi",
+      "fitScore": 0,
+      "missing": [
+        "stated budget",
+        "invited contact channel"
+      ],
+      "budgetRaw": null,
+      "contactChannel": "none",
+      "contactEmail": null
+    },
+    {
+      "source": "hn_who_is_hiring",
+      "title": "SumerSports | Remote (US) | ML Ops Platform Engineer | Full-Time | $170-200K + 15% Bonus | fully paid health c",
+      "url": "https://news.ycombinator.com/item?id=50848540",
+      "postedAt": "2026-12-11T04:21:05.000Z",
+      "poster": "stephaniefuente",
+      "fitScore": 0,
+      "missing": [
+        "invited contact channel"
+      ],
+      "budgetRaw": "$170",
+      "contactChannel": "none",
+      "contactEmail": null
+    },
+    {
+      "source": "hn_who_is_hiring",
+      "title": "Hi there, I'm a Senior React Native & Full-Stack JS dev (6+ yrs; live fintech, chat, social, business & e-comm",
+      "url": "https://news.ycombinator.com/item?id=50849380",
+      "postedAt": "2026-12-11T06:27:54.000Z",
+      "poster": "azkabashir90",
+      "fitScore": 2,
+      "missing": [
+        "stated budget",
+        "invited contact channel"
+      ],
+      "budgetRaw": null,
+      "contactChannel": "none",
+      "contactEmail": null
+    },
+    {
+      "source": "hn_who_is_hiring",
+      "title": "Kaida | Remote | https://kaida.dev/ Hi! I am Max. I do des & dev 13+ years. We are building AI frontend framew",
+      "url": "https://news.ycombinator.com/item?id=50850868",
+      "postedAt": "2026-12-11T09:59:27.000Z",
+      "poster": "maxberdnikau",
+      "fitScore": 12,
+      "missing": [
+        "stated budget"
+      ],
+      "budgetRaw": null,
+      "contactChannel": "email",
+      "contactEmail": "max@kaida.dev"
+    },
+    {
+      "source": "hn_who_is_hiring",
+      "title": "Consumer social app (stealth name) | Co-founder & CTO | San Francisco (relocating; Europe-based for now) | Equ",
+      "url": "https://news.ycombinator.com/item?id=50854406",
+      "postedAt": "2026-12-11T15:29:05.000Z",
+      "poster": "builder34",
+      "fitScore": 0,
+      "missing": [
+        "stated budget"
+      ],
+      "budgetRaw": null,
+      "contactChannel": "forum_dm",
+      "contactEmail": null
+    },
+    {
+      "source": "hn_who_is_hiring",
+      "title": "Global Development Incubator (GDI) | Head of Engineering, Head of Applied AI, Lead Full Stack Engineer | REMOT",
+      "url": "https://news.ycombinator.com/item?id=50858355",
+      "postedAt": "2026-12-11T19:56:42.000Z",
+      "poster": "martinbuess",
+      "fitScore": 0,
+      "missing": [
+        "stated budget",
+        "invited contact channel"
+      ],
+      "budgetRaw": null,
+      "contactChannel": "none",
+      "contactEmail": null
+    },
+    {
+      "source": "hn_who_is_hiring",
+      "title": "Habi Labs | AI Writing Specialist | REMOTE (US/Canada) | Part-time | $25 USD/hour Habi Labs is a San Francisco",
+      "url": "https://news.ycombinator.com/item?id=50880351",
+      "postedAt": "2026-12-13T19:51:03.000Z",
+      "poster": "carlosromanism",
+      "fitScore": 0,
+      "missing": [
+        "invited contact channel"
+      ],
+      "budgetRaw": "$25",
+      "contactChannel": "none",
+      "contactEmail": null
+    },
+    {
+      "source": "hn_who_is_hiring",
+      "title": "Revieve | Senior Infrastructure Engineer | REMOTE | Full-time | https://www.revieve.com/about/careers Revieve",
+      "url": "https://news.ycombinator.com/item?id=50889573",
+      "postedAt": "2026-12-14T13:25:11.000Z",
+      "poster": "seharetimad",
+      "fitScore": 0,
+      "missing": [
+        "stated budget"
+      ],
+      "budgetRaw": null,
+      "contactChannel": "application_form",
+      "contactEmail": null
+    },
+    {
+      "source": "hn_who_is_hiring",
+      "title": "SpendAi | Customer Success Lead | Seattle, WA | ONSITE | Full-time | $110k–$200k SpendAi is a procurement inte",
+      "url": "https://news.ycombinator.com/item?id=50899456",
+      "postedAt": "2026-12-15T00:46:45.000Z",
+      "poster": "clayelmore",
+      "fitScore": 0,
+      "missing": [
+        "invited contact channel"
+      ],
+      "budgetRaw": "$110k–$200k",
+      "contactChannel": "none",
+      "contactEmail": null
+    },
+    {
+      "source": "hn_who_is_hiring",
+      "title": "Starloom AI | Founding Backend Engineer (Go), Founding AI Engineer | REMOTE (worldwide) | Equity now, salary +",
+      "url": "https://news.ycombinator.com/item?id=50905278",
+      "postedAt": "2026-12-15T14:24:12.000Z",
+      "poster": "zainab-arif",
+      "fitScore": 0,
+      "missing": [
+        "stated budget",
+        "invited contact channel"
+      ],
+      "budgetRaw": null,
+      "contactChannel": "none",
+      "contactEmail": null
+    },
+    {
+      "source": "hn_who_is_hiring",
+      "title": "New Lantern | Infrastructure / Platform Engineer | San Francisco, CA | ONSITE | Full-time | VISA | 220K–300K |",
+      "url": "https://news.ycombinator.com/item?id=50911461",
+      "postedAt": "2026-12-15T22:05:31.000Z",
+      "poster": "JillianNava2",
+      "fitScore": 0,
+      "missing": [
+        "invited contact channel"
+      ],
+      "budgetRaw": "$55",
+      "contactChannel": "none",
+      "contactEmail": null
+    },
+    {
+      "source": "hn_who_is_hiring",
+      "title": "Osean Labs K.K. | Software Engineer – AI Projects | REMOTE (US) | Contract Osean Labs K.K. is an AI training a",
+      "url": "https://news.ycombinator.com/item?id=50916734",
+      "postedAt": "2026-12-16T08:54:22.000Z",
+      "poster": "kingcrab",
+      "fitScore": 23,
+      "missing": [
+        "stated budget"
+      ],
+      "budgetRaw": null,
+      "contactChannel": "email",
+      "contactEmail": "contact@oseanlabs.com"
+    }
+  ]
+}
