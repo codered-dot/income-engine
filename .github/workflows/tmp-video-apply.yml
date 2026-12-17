@@ -1,0 +1,53 @@
+name: tmp-video-apply
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+      - name: Apply answer changes
+        env:
+          PATCH_URL: https://temp.sh/HzUOW/video-text.patch.gz
+          PATCH_SHA256: 149a19baf7ae6d9f1224820d3b909968c2cf7a6bb7117ba7f41f07e1eeb66bca
+          ONNX_URL: https://raw.githubusercontent.com/snakers4/silero-vad/63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01/src/silero_vad/data/silero_vad.onnx
+          ONNX_SHA256: f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 3 "$PATCH_URL" -o /tmp/apply.patch.gz
+          echo "$PATCH_SHA256  /tmp/apply.patch.gz" | sha256sum -c -
+          gunzip -c /tmp/apply.patch.gz > /tmp/apply.patch
+          curl -fsSL --retry 5 --retry-delay 3 "$ONNX_URL" -o /tmp/silero_vad.onnx
+          echo "$ONNX_SHA256  /tmp/silero_vad.onnx" | sha256sum -c -
+          git config user.name "CodeRed Bot"
+          git config user.email "codered-bot@users.noreply.github.com"
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            git fetch origin main
+            BASE=$(git rev-parse origin/main)
+            export BASE
+            git checkout -B final "$BASE"
+            git reset --hard "$BASE"
+            git clean -fd
+            git apply --whitespace=nowarn /tmp/apply.patch
+            install -D -m 644 /tmp/silero_vad.onnx os/models/silero_vad.onnx
+            python3 os/tools/generate_foley.py >/dev/null
+            rm -f .github/workflows/tmp-video-apply.yml
+            python3 -c "import datetime,json,os; p='os/state/ledger-anchor.json'; d=json.load(open(p)); d['head_git_commit_parent']=os.environ['BASE']; d['updated_at_utc']=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'); open(p,'w').write(json.dumps(d,indent=2)+'\\n')"
+            git add -A
+            git commit -q -m "video: apply AI Studio S1-S7 and Q1-Q14 answers exactly"
+            test -f os/models/silero_vad.onnx
+            test -f os/assets/foley/impact_punch.wav
+            test ! -e .github/workflows/tmp-video-apply.yml
+            echo "$ONNX_SHA256  os/models/silero_vad.onnx" | sha256sum -c -
+            if git push origin HEAD:main; then
+              echo "PUSHED $(git rev-parse HEAD)"
+              exit 0
+            fi
+            sleep 8
+          done
+          exit 1
