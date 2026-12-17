@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { sha256, slugsFromRelease } from "../scripts/publish-devto.mjs";
-import { HEADER_CHECKS } from "../migrate/lib/tool-runtime.js";
+import { HEADER_CHECKS, CHECK_LIST, letterGrade } from "../migrate/lib/tool-runtime.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const POSTS = join(ROOT, "traffic/posts");
@@ -16,6 +16,7 @@ const POSTS_READY = [
   "2026-12-16-github-release-hit-counter",
   "2026-12-17-free-five-checks-56-sites",
   "2026-12-17-security-headers-56-sites",
+  "2026-12-17-same-three-passes-92-vs-56",
 ];
 
 function readRecord(slug) {
@@ -244,6 +245,93 @@ describe("traffic post records", () => {
     }
   });
 
+  test("article 7 numbers match the stored 56-row leaderboard and the scoring code", () => {
+    const board = JSON.parse(readFileSync(join(ROOT, "migrate/snapshot/freetools/ai-readiness-leaderboard.json"), "utf8"));
+    const article = readFileSync(join(POSTS, "2026-12-17-same-three-passes-92-vs-56", "article.md"), "utf8");
+    const rows = board.rows;
+    const check = (row, id) => row.checks.find((c) => c.id === id);
+    const passes = (row) => row.checks.filter((c) => c.status === "pass").length;
+    assert.equal(rows.length, 56);
+    assert.equal(board.notMeasured.length, 4);
+    assert.equal(CHECK_LIST.length, 5);
+    assert.ok(CHECK_LIST.every((c) => c.weight === 20));
+    let fractional = 0;
+    for (const row of rows) {
+      assert.equal(row.checks.length, 5);
+      const sum = row.checks.reduce((n, c) => n + c.points, 0);
+      assert.equal(row.score, Math.round(sum / 5), `${row.domain} score is the rounded mean`);
+      assert.equal(row.grade, letterGrade(row.score), `${row.domain} grade matches the cutoffs`);
+      if (sum % 5 !== 0) fractional++;
+    }
+    assert.equal(fractional, 23);
+    assert.ok(article.includes("23 of the 56"));
+    const grades = ["A", "B", "C", "D", "F"];
+    const counts = new Map();
+    for (const row of rows) {
+      const n = passes(row);
+      if (!counts.has(n)) counts.set(n, Object.fromEntries(grades.map((g) => [g, 0])));
+      counts.get(n)[row.grade]++;
+    }
+    for (let n = 0; n <= 5; n++) {
+      const g = counts.get(n) || Object.fromEntries(grades.map((x) => [x, 0]));
+      const total = grades.reduce((sum, x) => sum + g[x], 0);
+      assert.ok(article.includes(`| ${n} | ${total} | ${grades.map((x) => g[x]).join(" | ")} |`), `article has the ${n}-pass row`);
+    }
+    const totals = Object.fromEntries(grades.map((g) => [g, rows.filter((r) => r.grade === g).length]));
+    assert.ok(article.includes(`| All | 56 | ${grades.map((g) => totals[g]).join(" | ")} |`));
+    assert.equal(rows.filter((r) => passes(r) === 5).length, 0);
+    assert.equal(rows.filter((r) => passes(r) === 4).map((r) => r.domain).join(","), "digitalocean.com");
+    assert.equal(rows.filter((r) => passes(r) >= 3).length, 19);
+    assert.equal(rows.filter((r) => passes(r) >= 3 && ["C", "D", "F"].includes(r.grade)).length, 13);
+    assert.equal(rows.filter((r) => passes(r) <= 1 && r.grade !== "F").length, 0);
+    assert.equal(rows.filter((r) => passes(r) === 2 && r.grade === "C").length, 5);
+    const labels = { llms: "`llms.txt`", robots: "AI crawler rules", headers: "Security headers", jsonld: "JSON-LD", sitemap: "XML sitemap" };
+    for (const [id, label] of Object.entries(labels)) {
+      const st = (s) => rows.filter((r) => check(r, id).status === s).length;
+      assert.ok(article.includes(`| ${label} | ${st("pass")} | ${st("warn")} | ${st("fail")} |`), `article has the ${id} status row`);
+    }
+    const ex = (domain) => rows.find((r) => r.domain === domain);
+    const line = (domain) => {
+      const r = ex(domain);
+      return `| \`${domain}\` | ${passes(r)} | ${["llms", "robots", "headers", "jsonld", "sitemap"].map((id) => check(r, id).points).join(" | ")} | ${r.score} | ${r.grade} |`;
+    };
+    for (const domain of ["cloudflare.com", "auth0.com", "pypi.org", "ruby-lang.org", "digitalocean.com"]) {
+      assert.ok(article.includes(line(domain)), `article has the ${domain} row`);
+    }
+    assert.equal(ex("cloudflare.com").score - ex("pypi.org").score, 36);
+    assert.equal(ex("cloudflare.com").checks.reduce((n, c) => n + c.points, 0), 460);
+    assert.equal(ex("pypi.org").checks.reduce((n, c) => n + c.points, 0), 280);
+    assert.equal(ex("ruby-lang.org").checks.reduce((n, c) => n + c.points, 0), 290);
+    assert.equal(ex("datadog.com").score, 71);
+    assert.equal(passes(ex("datadog.com")), 2);
+    assert.equal(ex("mongodb.com").score, 68);
+    assert.equal(passes(ex("mongodb.com")), 3);
+    const robotsWarn = rows.filter((r) => check(r, "robots").status === "warn");
+    assert.equal(robotsWarn.length, 6);
+    assert.ok(robotsWarn.every((r) => check(r, "robots").points === 0));
+    assert.ok(robotsWarn.every((r) => article.includes("`" + r.domain + "`")));
+    assert.equal(rows.filter((r) => check(r, "robots").status === "fail").length, 0);
+    assert.equal(rows.filter((r) => check(r, "headers").status === "pass").map((r) => r.domain).join(","), "pypi.org");
+    assert.equal(rows.filter((r) => check(r, "jsonld").status === "pass").map((r) => r.domain).join(","), "digitalocean.com");
+    assert.equal(rows.filter((r) => check(r, "headers").status === "pass" && check(r, "jsonld").status === "pass").length, 0);
+    assert.equal((100 * 4) / 5, 80);
+    assert.equal((100 * 3) / 5, 60);
+    assert.ok(article.includes("gives 80"));
+    assert.ok(article.includes("best possible total is 60"));
+    for (const row of rows) {
+      const p = (id) => check(row, id).points;
+      assert.equal(check(row, "llms").status, p("llms") === 0 ? "fail" : p("llms") >= 85 ? "pass" : "warn");
+      assert.equal(check(row, "robots").status, p("robots") === 0 ? "warn" : "pass");
+      assert.ok(row.crawlers.every((c) => c.ok));
+      assert.equal(check(row, "headers").status, p("headers") >= 85 ? "pass" : p("headers") >= 55 ? "warn" : "fail");
+      assert.equal(check(row, "jsonld").status, p("jsonld") === 100 ? "pass" : p("jsonld") >= 40 ? "warn" : "fail");
+      assert.equal(check(row, "sitemap").status, p("sitemap") >= 85 ? "pass" : p("sitemap") >= 40 ? "warn" : "fail");
+    }
+    for (const value of ["2026-12-13T02:36:02.180Z", "2026-12-13T02:37:29.663Z", "stackoverflow.com", "npmjs.com", "crates.io", "hashicorp.com", "460 ÷ 5 = 92", "280 ÷ 5 = 56", "290 ÷ 5 = 58"]) {
+      assert.ok(article.includes(value), `article 7 includes ${value}`);
+    }
+  });
+
   test("drafts exist and name a stored data source", () => {
     const drafts = [
       "2026-12-16-from-84-to-95-same-site.md",
@@ -259,7 +347,7 @@ describe("traffic post records", () => {
     }
   });
 
-  test("RELEASE slugs parse, do not repeat and include all six posts", () => {
+  test("RELEASE slugs parse, do not repeat and include all seven posts", () => {
     assert.deepEqual(slugsFromRelease("# comment\nfoo\nfoo\n\nbar\n"), ["foo", "bar"]);
     const release = readFileSync(join(POSTS, "RELEASE"), "utf8");
     assert.deepEqual(slugsFromRelease(release), POSTS_READY);
