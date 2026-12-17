@@ -4,12 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "probe or exchange"
+        description: "probe, device or exchange"
         required: true
         type: choice
-        options: [probe, exchange]
+        options: [probe, device, exchange]
       redirect_uri:
-        description: "OAuth redirect URI"
+        description: "OAuth redirect URI (exchange mode)"
         required: false
         default: "http://localhost:8765/"
         type: string
@@ -33,6 +33,11 @@ on:
         required: false
         default: ""
         type: string
+      wait_seconds:
+        description: "Device flow polling limit in seconds (device mode)"
+        required: false
+        default: "1500"
+        type: string
 
 permissions:
   contents: read
@@ -40,9 +45,9 @@ permissions:
 jobs:
   setup:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 35
     steps:
-      - name: Probe or exchange (no token values printed)
+      - name: Probe, device flow or exchange (no token values printed)
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -52,10 +57,12 @@ jobs:
           SCOPES: ${{ inputs.scopes }}
           REPO_PUBLIC_KEY: ${{ inputs.public_key }}
           REPO_KEY_ID: ${{ inputs.key_id }}
+          WAIT_SECONDS: ${{ inputs.wait_seconds }}
         run: |
           npm install --no-save --package-lock=false --no-audit --no-fund libsodium-wrappers >/dev/null 2>&1
           node <<'NODE'
           const sodium = require("libsodium-wrappers");
+          const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
           async function main() {
             await sodium.ready;
@@ -70,59 +77,102 @@ jobs:
             }
 
             if (mode === "probe") {
-              const candidates = [
-                "http://localhost:8765/",
-                "http://localhost:8080/",
-                "http://localhost/",
-                "https://developers.google.com/oauthplayground",
-              ];
-              const probes = [];
-              for (const candidate of candidates) {
-                const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
-                url.searchParams.set("client_id", clientId);
-                url.searchParams.set("redirect_uri", candidate);
-                url.searchParams.set("response_type", "code");
-                url.searchParams.set("scope", scopes.join(" "));
-                url.searchParams.set("access_type", "offline");
-                url.searchParams.set("prompt", "consent");
-                url.searchParams.set("include_granted_scopes", "true");
-                let result = { status: null, locationHost: null, mismatch: null, error: null };
-                try {
-                  const res = await fetch(url, { redirect: "manual", headers: { "user-agent": "Mozilla/5.0" } });
-                  const loc = res.headers.get("location") || "";
-                  const text = await res.text().catch(() => "");
-                  result = {
-                    status: res.status,
-                    locationHost: loc ? new URL(loc).host : null,
-                    mismatch: /redirect_uri_mismatch/i.test(text),
-                    invalidClient: /invalid_client/i.test(text),
-                  };
-                } catch (err) {
-                  result = { status: null, error: String(err && err.message || err) };
-                }
-                probes.push({ redirectUri: candidate, authUrl: url.toString(), result });
-              }
-              let device = { status: null, error: null, errorDescription: null, hasUserCode: false };
+              const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+              url.searchParams.set("client_id", clientId);
+              url.searchParams.set("redirect_uri", redirectUri);
+              url.searchParams.set("response_type", "code");
+              url.searchParams.set("scope", scopes.join(" "));
+              url.searchParams.set("access_type", "offline");
+              url.searchParams.set("prompt", "consent");
+              url.searchParams.set("include_granted_scopes", "true");
+              let result = { status: null, locationHost: null, mismatch: null };
               try {
-                const res = await fetch("https://oauth2.googleapis.com/device/code", {
-                  method: "POST",
-                  headers: { "content-type": "application/x-www-form-urlencoded" },
-                  body: new URLSearchParams({ client_id: clientId, scope: scopes.join(" ") }),
-                });
-                const j = await res.json().catch(() => ({}));
-                device = {
-                  status: res.status,
-                  ok: res.ok,
-                  error: j.error || null,
-                  errorDescription: j.error_description || null,
-                  hasUserCode: Boolean(j.user_code),
-                  verificationUrl: j.verification_url || j.verification_uri || null,
-                  expiresIn: Number.isFinite(Number(j.expires_in)) ? Number(j.expires_in) : null,
-                };
+                const res = await fetch(url, { redirect: "manual", headers: { "user-agent": "Mozilla/5.0" } });
+                const loc = res.headers.get("location") || "";
+                const text = await res.text().catch(() => "");
+                result = { status: res.status, locationHost: loc ? new URL(loc).host : null, mismatch: /redirect_uri_mismatch/i.test(text) };
               } catch (err) {
-                device = { status: null, error: String(err && err.message || err) };
+                result = { status: null, error: String(err && err.message || err) };
               }
-              console.log(JSON.stringify({ ok: true, mode, clientId, scopes, redirectUri, probes, device }, null, 2));
+              console.log(JSON.stringify({ ok: true, mode, scopes, redirectUri, result }, null, 2));
+              return;
+            }
+
+            if (mode === "device") {
+              const startRes = await fetch("https://oauth2.googleapis.com/device/code", {
+                method: "POST",
+                headers: { "content-type": "application/x-www-form-urlencoded" },
+                body: new URLSearchParams({ client_id: clientId, scope: scopes.join(" ") }),
+              });
+              const start = await startRes.json().catch(() => ({}));
+              if (!startRes.ok || !start.device_code || !start.user_code) {
+                console.log(JSON.stringify({ ok: false, error: start.error || "DEVICE_CODE_FAILED", errorDescription: start.error_description || null, status: startRes.status }));
+                return;
+              }
+              console.log("DEVICE_READY_JSON=" + JSON.stringify({ user_code: start.user_code, verification_url: start.verification_url || start.verification_uri || "https://www.google.com/device", expires_in: Number(start.expires_in) || null, interval: Number(start.interval) || 5 }));
+              const deadline = Date.now() + (Number(process.env.WAIT_SECONDS) || 1500) * 1000;
+              let interval = Number(start.interval) || 5;
+              let attempt = 0;
+              let lastNote = 0;
+              while (Date.now() < deadline) {
+                await sleep(interval * 1000);
+                attempt += 1;
+                let res = null;
+                let j = {};
+                try {
+                  res = await fetch("https://oauth2.googleapis.com/token", {
+                    method: "POST",
+                    headers: { "content-type": "application/x-www-form-urlencoded" },
+                    body: new URLSearchParams({
+                      client_id: clientId,
+                      client_secret: clientSecret,
+                      device_code: start.device_code,
+                      grant_type: "urn:ietf:params:oauth:grant-type:device_code",
+                    }),
+                  });
+                  j = await res.json().catch(() => ({}));
+                } catch (err) {
+                  if (Date.now() - lastNote > 20000) {
+                    console.log("DEVICE_WAIT attempt=" + attempt + " network_error=" + String(err && err.message || err).slice(0, 80));
+                    lastNote = Date.now();
+                  }
+                  continue;
+                }
+                if (res.ok && j.refresh_token) {
+                  const granted = String(j.scope || "").split(/\s+/).filter(Boolean);
+                  const missing = scopes.filter((s) => !granted.includes(s) && !granted.includes("https://www.googleapis.com/auth/youtube.force-ssl"));
+                  if (missing.length) {
+                    console.log("DEVICE_DONE_JSON=" + JSON.stringify({ ok: false, error: "SCOPE_MISSING", scope: granted, missing }));
+                    return;
+                  }
+                  const pub = (process.env.REPO_PUBLIC_KEY || "").trim();
+                  const keyId = (process.env.REPO_KEY_ID || "").trim();
+                  if (!pub || !keyId) {
+                    console.log("DEVICE_DONE_JSON=" + JSON.stringify({ ok: false, error: "NO_REPO_PUBLIC_KEY_INPUT", scope: granted }));
+                    return;
+                  }
+                  const sealed = sodium.crypto_box_seal(new Uint8Array(Buffer.from(String(j.refresh_token), "utf8")), sodium.from_base64(pub));
+                  console.log("DEVICE_DONE_JSON=" + JSON.stringify({ ok: true, scope: granted, key_id: keyId, encrypted_value: sodium.to_base64(sealed, sodium.base64_variants.ORIGINAL) }));
+                  return;
+                }
+                const err = j.error || "";
+                if (err === "authorization_pending") {
+                  if (Date.now() - lastNote > 20000) {
+                    console.log("DEVICE_WAIT attempt=" + attempt + " pending");
+                    lastNote = Date.now();
+                  }
+                  continue;
+                }
+                if (err === "slow_down") {
+                  interval += 5;
+                  continue;
+                }
+                if (err) {
+                  console.log("DEVICE_DONE_JSON=" + JSON.stringify({ ok: false, error: err, errorDescription: j.error_description || null, attempt }));
+                  return;
+                }
+              }
+              console.log("DEVICE_DONE_JSON=" + JSON.stringify({ ok: false, error: "WAIT_TIMEOUT", attempt }));
               return;
             }
 
