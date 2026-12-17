@@ -1,7 +1,7 @@
 {
   "schema": "income-engine/freelance-ledger-v1",
   "date": "2026-12-16",
-  "generatedAt": "2026-12-17T00:27:00Z",
+  "generatedAt": "2026-12-17T00:40:00Z",
   "operator": "RAIL-Q2 (takeover after RAIL-Q; campaign day 2026-12-16, takeover run after 2026-12-17T00:00Z UTC)",
   "ruleBasis": {
     "masterRules": "Send proposals, offers and applications autonomously with no approval; never spend money from any account; never cold email; never sell products; no Persian/Iranian market; English-speaking and European markets; codered usernames on public profiles (LinkedIn only real-name exception); nothing trivial or generic; read each platform's ToS and never risk a ban or spam.",
@@ -18,7 +18,9 @@
     "queuedManualSends": 2,
     "queuedManualValueUsd": 998,
     "newPaidOrders": 0,
-    "flagshipOffersPrepared": 1
+    "flagshipOffersLive": 1,
+    "devtoArticlesPublished": 1,
+    "indexNowUrlsAccepted": 450
   },
   "sent": [
     {
@@ -36,8 +38,10 @@
       "listingUrl": "https://www.freelancermap.de/projekt/seo-und-geo-content-freelancer-fuer-b2b-industrie-metall-kunststoff-maschinenbau-im-dach-raum",
       "record": "freelance/sent/2026-12-16-D05.json",
       "replyState": {
-        "status": "unknown_since_cookie_check",
-        "lastConfirmedCheck": "2026-12-17T00:21:35.000Z",
+        "status": "unknown_since_cookie_expired",
+        "latestCheck": "2026-12-17T00:37:59.000Z",
+        "latestCheckResult": "GET conversation 5360020 returned HTTP 200 with HTML (text/html), not JSON: session cookie is spent or the request hit a bot wall. replied=null, itemCount=null, needsHuman=true. No reply sent.",
+        "latestCheckRecord": "freelance/sent/2026-12-16-D05-reply-check.json",
         "lastConfirmedReplied": false,
         "lastKnownGoodCheck": {
           "at": "2026-12-16T13:30:58.000Z",
@@ -46,7 +50,6 @@
           "record": "freelance/sent/2026-12-16-D05-reply-check.json"
         },
         "sessionAliveEvidence": "research/2026-12-16-agent-data-product-research.md: GET conversation 5360020 returned HTTP 200 at 2026-12-16T15:29:33Z (replied:false).",
-        "latestCheck": "2026-12-17T00:21:35.000Z via workflow_dispatch run 49940201488: no JSON came back from freelancermap; replied=null, itemCount=null; reply state unknown. Refresh FREELANCERMAP_COOKIE with a live session.",
         "autoReplyArmed": "freelance/agent/replies/2026-12-16-D05.de.txt (not sent; no reply confirmed)"
       }
     }
@@ -91,7 +94,7 @@
       "proof": "freelance/sent/2026-12-16-D05.json",
       "sent": 1,
       "replied": null,
-      "note": "D05 confirmed HTTP 201 at 2026-12-16T09:38:53Z. Reply false at 13:30:58Z; session alive HTTP 200 at 15:29:33Z; manual workflow dispatch at 2026-12-17T00:19:30Z completed success but reply-watch got no JSON at 00:21:35Z, so reply state is unknown. Daily send cap 1 already used; no new send possible today."
+      "note": "D05 confirmed HTTP 201 at 2026-12-16T09:38:53Z. Reply false at 13:30:58Z; session alive HTTP 200 at 15:29:33Z. Inbox autopilot checks at 2026-12-17T00:21:35Z and 00:37:59Z both returned HTML instead of JSON, so the reply state is unknown and needs a human to refresh FREELANCERMAP_COOKIE. Daily send cap 1 already used by D05; autopilot runs continue on schedule."
     },
     {
       "id": "freelancer",
@@ -173,8 +176,18 @@
     {
       "id": "agent-proof-sheet",
       "name": "Agent-Proof Sheet",
-      "status": "built_committed_pending_live_verification",
+      "status": "live_and_published_verified",
       "canonicalPage": "https://codered-dot.github.io/income-engine/freelance/agent-proof-sheet/",
+      "liveCheck": {
+        "checkedAt": "2026-12-17T00:33:15Z",
+        "httpStatus": 200,
+        "bytes": 30885,
+        "markersFound": ["Agent-Proof Sheet", "€290", "€690", "€1,290", "The 14-case Agent Misuse Test", "mailto:codered.engine@gmail.com"],
+        "jsonLdGraph": ["WebPage", "BreadcrumbList", "Service", "FAQPage"],
+        "inRootSitemap": true,
+        "visualCheck": "Full-browser screenshot viewed 2026-12-17T00:34Z: headline, price badges, three CTA buttons and section layout render correctly; screenshot at out/offer-page.png in the chat workspace (not committed).",
+        "pagesWorkflowRun": "https://github.com/codered-dot/income-engine/actions/runs/49941947262 (completed success 2026-12-17T00:30:30Z on 63386e2b)"
+      },
       "pageSource": "migrate/lib/agent-proof-sheet.mjs",
       "offerDoc": "freelance/offers/2026-12-16-agent-proof-sheet.md",
       "listingPack": "freelance/queue/2026-12-16-agent-proof-sheet-listings.md",
@@ -200,12 +213,42 @@
       },
       "localChecks": "node migrate/build.mjs; node --test test/site.test.mjs test/inbox.test.mjs (32 pass); local smoke 73/73 URLs HTTP 200; test/traffic-posts.test.mjs (17 pass)",
       "distribution": {
-        "ownSite": "pending_live_verification",
+        "ownSite": "live_verified_http_200",
         "publicDemoRepo": "https://github.com/codered-dot/sheets-apps-script-repair-demo/commit/60f4a3299092dd1fad4c5b22fb35f53bdd981ece",
-        "devTo": "ready_not_published",
+        "devTo": {
+          "status": "published_verified_http_200",
+          "url": "https://dev.to/codered-engine/14-ways-an-ai-agent-can-break-a-google-sheets-workflow-and-the-guard-that-stops-each-one-pd2",
+          "devtoId": 5288042,
+          "publishedAt": "2026-12-17T00:29:56.967Z",
+          "httpStatusOnPublish": 201,
+          "liveCheck": "HTTP 200, 83,917 bytes, title matches, checked 2026-12-17T00:33:15Z",
+          "workflowRun": "https://github.com/codered-dot/income-engine/actions/runs/49941829571 (completed success 2026-12-17T00:29:49Z)",
+          "record": "traffic/posts/2026-12-16-agent-misuse-14-cases/record.json"
+        },
+        "indexNow": {
+          "status": "submitted_http_200",
+          "run": "https://github.com/codered-dot/income-engine/actions/runs/49942456209 (completed success 2026-12-17T00:36:59Z)",
+          "report": "traffic/indexnow/2026-12-17.json",
+          "reportCommit": "0124311243137b6bdd695fcb2a28fa8b2c3247d9",
+          "reportGeneratedAt": "2026-12-17T00:33:52.035Z",
+          "urlCount": 450,
+          "accepted": 450,
+          "failed": 0,
+          "offerUrlStatus": 200,
+          "offerUrlCheckedAt": "2026-12-17T00:34:30.505Z"
+        },
         "fiverr": "prepared_human_only",
         "contra": "prepared_writes_need_master_confirmation"
-      }
+      },
+      "incomeEngineCommits": [
+        "58c58fc413b2faa2f7d8d1119b9be870a0623e14",
+        "e124bb08eaf26a6d72013d43cfed72f3d8a5301b",
+        "c30ea9005aca3e76216c3dfbf4f71e357dc3d635",
+        "66ced352797b22f2fdb27b67aeca88d04ecc213f",
+        "63386e2b1896727c8c851c97f47de7947e9b234a",
+        "ff8e931886d21017809387396dc8f8448cfb947a",
+        "d95d3a060e85935e11aa31d4bdf236e2bd34f61c"
+      ]
     }
   ],
   "alerts": [
@@ -221,7 +264,7 @@
       "severity": "medium",
       "platform": "freelancermap",
       "type": "reply_state_unknown",
-      "observed": "reply-watch at 2026-12-17T00:21:35Z received no JSON from freelancermap (replied=null). The session was alive at 2026-12-16T15:29:33Z and last confirmed reply check was false at 13:30:58Z.",
+      "observed": "Reply checks at 2026-12-17T00:21:35Z and 00:37:59Z (inbox autopilot commit 76e64744) received HTML from GET conversation 5360020, not JSON (HTTP 200, text/html): cookie spent or bot wall. replied=null, needsHuman=true. Last confirmed false was 2026-12-16T13:30:58Z; session was alive at 15:29:33Z.",
       "actionTaken": "Recorded unknown state; no reply sent.",
       "masterAction": "Refresh FREELANCERMAP_COOKIE with a live session; then rerun reply-watch or answer a client reply manually with the stored German text."
     },
@@ -245,12 +288,12 @@
   ],
   "sources": [
     "README.md, PROTOCOL.md, STATE.json, plans/product-law.md, plans/freelance-agent-architecture.md",
-    "freelance/sent/2026-12-16-D05.json, D05-reply-check.json, queue/D06.json, queue/D07.json",
+    "freelance/sent/2026-12-16-D05.json, D05-reply-check.json (checkedAt 2026-12-17T00:37:59Z), queue/D06.json, queue/D07.json",
     "freelance/channels/2026-12-16.json (unchanged; test asserts exact key set)",
-    "data/proposals/today.json at 2026-12-17T00:20:33.914Z: sent 1, replied 0, revenueWonEur 0, pipelineValueEur 299, draftsReady 4",
+    "data/proposals/today.json at 2026-12-17T00:37:45Z: 1 confirmed sent record, platform confirmation freelancermap 1; autopilot commit 76e64744 at 00:38:02Z",
     "research/2026-12-16-agent-data-product-research.md (freelancermap session check 15:29:33Z; Contra profile URL)",
     "Gmail account tasdit44@gmail.com (Fiverr verification email 2026-12-14; Contra codes; suspicious Fiverr inbox messages)",
     "DOSS research 2026-05-14; Poon et al. 2024 DOI 10.1007/s11704-023-2384-6; PromptArmor 2026-06-03; Google Sheets API release notes 2026-11-24; InsightfulPipe 2026-11-14; SheetDB 2026-11-03",
-    "GitHub API: demo repo commit 60f4a3299092dd1fad4c5b22fb35f53bdd981ece; income-engine workflow run 49940201488 (completed success 2026-12-17T00:21:48Z)"
+    "GitHub API: demo repo commit 60f4a3299092dd1fad4c5b22fb35f53bdd981ece; income-engine runs 49940201488, 49941947262 (pages success), 49941829571 (dev.to success), 49942456209 (IndexNow success); live page and dev.to HTTP checks at 2026-12-17T00:33Z; traffic/indexnow/2026-12-17.json"
   ]
 }
