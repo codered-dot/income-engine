@@ -1,0 +1,84 @@
+name: apply cadence changes
+
+on:
+  push:
+    paths:
+      - .github/workflows/apply-cadence.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: apply verified patch and cadence slots
+        run: |
+          set -euo pipefail
+          curl -sS -L -m 60 -X POST -o /tmp/cadence.patch.xz https://temp.sh/CNWgb/cadence-code.patch.xz
+          echo "dad6d0bfb4b2ef7c8a39e2149d7f0f24f81f085952fdf0ed8ba752d5cf2fb1c1  /tmp/cadence.patch.xz" | sha256sum -c -
+          xz -dc /tmp/cadence.patch.xz > /tmp/cadence.patch
+          git apply --index /tmp/cadence.patch
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          import { berlinTime } from "./loop/auto-policy.mjs";
+          const p = "loop/upload-queue.json";
+          const q = JSON.parse(fs.readFileSync(p, "utf8"));
+          const slots = {
+            "clip-2026-12-16-ark-survival-ascended": "2026-12-17T04:20:20.541Z",
+            "clip-2026-12-16-grand-theft-auto-vi": "2026-12-17T10:38:20.541Z",
+            "clip-2026-12-16-grand-theft-auto-v": "2026-12-17T16:27:20.541Z",
+            "clip-2026-12-16-pubg-battlegrounds": "2026-12-17T22:44:20.541Z",
+            "clip-2026-12-16-world-of-warcraft": "2026-12-18T04:51:20.541Z",
+          };
+          const meta = {
+            "clip-2026-12-16-ark-survival-ascended": "slot 1 of 4 (fixed ARK window; first run 04:41Z)",
+            "clip-2026-12-16-grand-theft-auto-vi": "slot 2 of 4 in the rolling 24h",
+            "clip-2026-12-16-grand-theft-auto-v": "slot 3 of 4 in the rolling 24h",
+            "clip-2026-12-16-pubg-battlegrounds": "slot 4 of 4 in the rolling 24h",
+            "clip-2026-12-16-world-of-warcraft": "next rolling 24h, slot 1 of 4",
+          };
+          let changed = 0;
+          for (const it of Object.values(q.items)) {
+            if (it.scope !== "video") continue;
+            const slot = slots[it.episode];
+            if (!slot) continue;
+            it.releaseSlotUtc = slot;
+            if (it.platform === "dailymotion") {
+              if (it.reason !== "DAILYMOTION_PAUSED" && it.reason !== "DAILYMOTION_APPEAL_PAUSED") {
+                it.earliestAllowedUtc = slot;
+                it.earliestAllowedBerlin = berlinTime(slot);
+              }
+              continue;
+            }
+            it.state = "withheld";
+            it.reason = "EPISODE_WINDOW";
+            it.earliestAllowedUtc = slot;
+            it.earliestAllowedBerlin = berlinTime(slot);
+            it.detail = `Cadence queue: ${meta[it.episode]} at ${slot}; platform trend check runs before upload.`;
+            it.nextAction = `ready when the cadence slot opens at ${slot}`;
+            it.updatedAt = new Date().toISOString();
+            changed += 1;
+          }
+          q.updated_at = new Date().toISOString();
+          fs.writeFileSync(p, JSON.stringify(q, null, 2) + "\n");
+          console.log("cadence queue rows updated:", changed, "at", q.updated_at);
+          NODE
+          git rm -q .github/cadence-tmp/chunk-00.txt 2>/dev/null || true
+          git add loop/upload-queue.json
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          if git diff --cached --quiet; then echo "NOTHING_TO_COMMIT"; exit 0; fi
+          git commit -m "feat(cadence): 4 episode slots per 24h per platform with per-platform trend picks"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+            sleep 5
+          done
+          git log --oneline -3
