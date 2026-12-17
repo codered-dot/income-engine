@@ -306,13 +306,17 @@ export function createServer(config = {}) {
         sendJson(res, 400, { error: 'invalid_request', message: 'mandate_jws and purchase are required.' });
         return;
       }
+      if (body.now !== undefined && (typeof body.now !== 'string' || Number.isNaN(Date.parse(body.now)))) {
+        sendJson(res, 400, { error: 'invalid_request', message: 'now must be an ISO date string.' });
+        return;
+      }
       const evaluation = evaluatePurchase({
         mandateJws: body.mandate_jws,
         purchase: body.purchase,
         approvalJws: body.approval_jws,
         agentReceiptJws: body.agent_receipt_jws,
-        priorAuthorized: Array.isArray(body.prior_authorized) ? body.prior_authorized : [],
-        ...(typeof body.now === 'string' ? { now: body.now } : {}),
+        ...(body.prior_authorized !== undefined ? { priorAuthorized: body.prior_authorized } : {}),
+        ...(body.now !== undefined ? { now: body.now } : {}),
       });
       sendJson(res, 200, evaluation);
       return;
@@ -390,9 +394,13 @@ export function createServer(config = {}) {
         sendJson(res, 400, { error: 'invalid_request', message: 'bundle is required.' });
         return;
       }
+      if (body.now !== undefined && (typeof body.now !== 'string' || Number.isNaN(Date.parse(body.now)))) {
+        sendJson(res, 400, { error: 'invalid_request', message: 'now must be an ISO date string.' });
+        return;
+      }
       const determination = reviewDispute({
         bundle: body.bundle,
-        ...(typeof body.now === 'string' ? { now: body.now } : {}),
+        ...(body.now !== undefined ? { now: body.now } : {}),
       });
 
       const headers = {};
@@ -480,7 +488,13 @@ export function createServer(config = {}) {
     }
 
     if (pathname.startsWith('/v1/precedents/') && method === 'GET') {
-      const id = decodeURIComponent(pathname.slice('/v1/precedents/'.length));
+      let id;
+      try {
+        id = decodeURIComponent(pathname.slice('/v1/precedents/'.length));
+      } catch {
+        sendJson(res, 400, { error: 'invalid_request', message: 'Precedent id is not valid URL encoding.' });
+        return;
+      }
       const record = store ? store.get(id) : null;
       if (!record) {
         sendJson(res, 404, { error: 'not_found', message: 'No precedent with that id.' });
