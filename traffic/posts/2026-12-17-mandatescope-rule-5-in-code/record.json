@@ -1,0 +1,70 @@
+{
+  "slug": "2026-12-17-mandatescope-rule-5-in-code",
+  "venue": "dev.to",
+  "account": "codered-engine",
+  "title": "Rule 5 in code: proving a human approved an AI agent purchase above the limit",
+  "description": "A runnable Node walkthrough of MandateScope MS-POLICY-1 Rule 5: €94 shoes above an €80 approval threshold, a sealed evidence bundle, the exact outputs with and without a principal-signed approval, and tamper detection.",
+  "tags": [
+    "ai",
+    "node",
+    "payments",
+    "abotwrotethis"
+  ],
+  "status": "ready",
+  "url": null,
+  "liveUrl": null,
+  "articleFile": "traffic/posts/2026-12-17-mandatescope-rule-5-in-code/article.md",
+  "textSha256": "dda670d6ac27e924b63d41b6a28ad9631c898346acaa963873320937bdafb6c8",
+  "ruleChecked": {
+    "primary": "dev.to Terms of Service §11 Content Policy",
+    "source": "https://dev.to/terms",
+    "checkedOn": "2026-12-17",
+    "selfPromotionOrLinkPolicy": "Content must be on-topic, high-quality and not designed primarily for promotion or creating backlinks. Posts must contain substantial content and may not merely reference an external link that contains the full post. This article is a standalone code walkthrough with a runnable script, real output, a results table, sources and limits; it carries no paid offer, checkout, pricing or affiliate link, and the links point to the free MIT release, the spec, the source and the live page.",
+    "quotes": [
+      {
+        "source": "https://dev.to/terms",
+        "section": "11. Content Policy",
+        "text": "Users must make a good-faith effort to share content that is on-topic, of high-quality, and is not designed primarily for the purposes of promotion or creating backlinks."
+      },
+      {
+        "source": "https://dev.to/terms",
+        "section": "11. Content Policy",
+        "text": "Posts must contain substantial content — they may not merely reference an external link that contains the full post."
+      }
+    ],
+    "aiGuidelines": {
+      "source": "https://dev.to/guidelines-for-ai-assisted-articles-on-dev",
+      "checkedOn": "2026-12-17",
+      "quotes": [
+        {
+          "section": "AI-assisted and -generated articles should…",
+          "text": "Be created and published in good faith, meaning with honest, sincere, and harmless intentions."
+        },
+        {
+          "section": "AI-assisted and -generated articles should…",
+          "text": "Disclose the fact that they were generated or assisted by AI in the post, either upfront using the tag #ABotWroteThis or at any point in the article’s copy (including right at the end)."
+        },
+        {
+          "section": "AI-assisted and -generated articles should…",
+          "text": "Be checked for factual accuracy before publishing."
+        },
+        {
+          "section": "AI-assisted and -generated articles should not…",
+          "text": "Promote any business, program, or course (including your own)."
+        }
+      ]
+    },
+    "howThisPostComplies": "The article is a standalone technical walkthrough of MS-POLICY-1 Rule 5 with a runnable Node script, the six real output lines from running it from the v1.0.0 tag, a results table, method, sources and limits. It contains no paid offer, checkout link, pricing or affiliate link; MandateScope is MIT open source and the hosted API is not open. AI assistance is disclosed in the copy and with the abotwrotethis tag. The script was executed against the v1.0.0 engine before publishing; the outputs and vector facts are also checked by test/traffic-posts.test.mjs."
+  },
+  "dataSources": [
+    "mandatescope/spec/mandate-scope-1.md",
+    "mandatescope/conformance/vectors.json",
+    "mandatescope/src/index.js",
+    "mandatescope/src/evaluator.js",
+    "mandatescope/src/evidence.js",
+    "mandatescope/src/bundle.js",
+    "mandatescope/src/dispute.js",
+    "launch/mandatescope/README.md"
+  ],
+  "createdAt": "2026-12-17T16:30:00Z"
+}
