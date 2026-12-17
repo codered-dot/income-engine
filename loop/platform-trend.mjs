@@ -485,6 +485,15 @@ export async function planDuePlatformWork({
   const items = Object.values(queue?.items || {}).filter((item) => item?.scope === "video");
   const allEpisodesWithQueue = new Set(items.map((item) => item.episode));
   const scheduledEpisodes = new Set(items.filter((item) => item.releaseSlotUtc || item.reason === "EPISODE_WINDOW").map((item) => item.episode));
+  // A scheduled subject may not have an episode folder yet (it is rendered
+  // before its slot). Its game name comes from the trend queue so the
+  // per-platform trend check can still run before the upload.
+  const trendQueue = readJson(join(root, "stream/trends/queue.json"), null);
+  const subjectByEpisode = new Map();
+  for (const entry of trendQueue?.queue || []) {
+    const episode = entry?.episode_slug || (trendQueue?.day && entry?.slug ? `clip-${trendQueue.day}-${entry.slug}` : null);
+    if (episode && entry?.game) subjectByEpisode.set(episode, entry);
+  }
   const due = [];
   const futureSlots = [];
   for (const item of items) {
@@ -537,10 +546,11 @@ export async function planDuePlatformWork({
     for (const group of groups.values()) {
       const seoPath = join(root, "stream/episodes", group.episode, "seo.json");
       const seo = readJson(seoPath, null);
-      if (!seo) continue;
+      const subject = subjectByEpisode.get(group.episode) || null;
+      if (!seo && !subject) continue;
       candidates.push({
         episode: group.episode,
-        game: String(seo.game || seo.query || group.episode).trim(),
+        game: String(seo?.game || seo?.query || subject?.game || group.episode).trim(),
         kinds: [...group.kinds].sort((a, b) => (a === "short" ? -1 : b === "short" ? 1 : a.localeCompare(b))),
         earliestDue: group.earliestDue,
         order: order++,

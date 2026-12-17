@@ -4,9 +4,10 @@
  * Master order (2026-12-17): the old hard rule "one episode per rolling 24
  * hours" is replaced by the per-platform cadence policy in loop/cadence.mjs.
  * One episode is still one Short and one Long on every platform = ten links.
- * The loop now opens up to four episode slots per rolling 24 hours on the
- * active platforms (8 uploads per platform per 24 hours); Dailymotion keeps
- * its observed one-file-per-24h limit and stays paused until the appeal is
+ * The schedule now has ten randomised runs per rolling 24 hours. Each platform
+ * publishes up to its own checked ceiling (YouTube/TikTok 7 episodes = 14
+ * videos; Rumble/Odysee 10 episodes = 20 videos); Dailymotion keeps its
+ * observed one-file-per-24h limit and stays paused until the appeal is
  * answered. Unknown platforms are refused, never guessed.
  *
  * The old export names stay for old reports and logs. Every refusal is

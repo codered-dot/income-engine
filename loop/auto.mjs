@@ -30,6 +30,7 @@ import { processDueThumbnails, readUploadQueue } from "./upload-queue.mjs";
 import { checkEpisodeGate, logEpisodeRefusal, resolveEpisodeWindow, CADENCE_LIMIT } from "./episode-window.mjs";
 import { planDuePlatformWork } from "./platform-trend.mjs";
 import { allPlatformCapacity, CADENCE_CHECKED_AT, PLATFORM_CADENCE } from "./cadence.mjs";
+import { readSchedule, scheduleSummary } from "./cadence-schedule.mjs";
 import {
   acquireLock,
   dueBroadcastFilter,
@@ -46,6 +47,8 @@ const REPORTS = join(ROOT, "loop/reports");
 const RETRY = join(ROOT, "loop/retry-state.json");
 const LOCK = join(ROOT, "loop/auto.lock");
 const LAST = join(ROOT, "loop/last-auto.json");
+const PRERENDER_LEAD_MS = 3 * 60 * 60 * 1000;
+const episodeReady = (episode) => Boolean(episode) && existsSync(join(ROOT, "stream/episodes", episode, "seo.json"));
 
 const readJson = async (path, fallback) => {
   if (!existsSync(path)) return fallback;
@@ -363,6 +366,40 @@ async function main() {
         const futureWaiting = Object.values(queueSnapshot.items || {}).some((item) =>
           item.scope === "video" && item.state === "withheld" && item.reason === "EPISODE_WINDOW" && Date.parse(item.earliestAllowedUtc || "") > Date.now(),
         );
+        const nextSlotMs = Date.parse(trendPlan.nextSlotUtc || "");
+        const nextSlotEpisode = trendPlan.nextSlotEpisode || "";
+        // A queued subject has no episode folder yet. Render it before its
+        // random slot opens, so the slot can publish without waiting.
+        if (!args.noRender && !args.dryRun && futureWaiting && nextSlotEpisode && !episodeReady(nextSlotEpisode)
+          && Number.isFinite(nextSlotMs) && nextSlotMs - Date.now() <= PRERENDER_LEAD_MS) {
+          render = await renderNext();
+          const report = {
+            at: new Date().toISOString(),
+            episode: render.ok ? render.episode : null,
+            source: "prerender",
+            render,
+            skipped: render.ok ? "PRERENDERED" : render.reason || "RENDER_FAILED",
+            trendPlan,
+            schedule: scheduleSummary(readSchedule(ROOT)),
+            nextSlotUtc: trendPlan.nextSlotUtc,
+            nextSlotEpisode,
+            rows: [{
+              stage: "render",
+              ok: Boolean(render.ok),
+              skipped: render.ok ? "PRERENDERED" : render.reason || "RENDER_FAILED",
+              reason: render.ok ? null : render.reason || "RENDER_FAILED",
+              detail: render.ok
+                ? `rendered ${render.episode} before its slot ${trendPlan.nextSlotUtc}`
+                : render.detail || "render failed before the next slot",
+              nextAction: render.ok ? `wait until ${trendPlan.nextSlotUtc}` : render.nextAction || "inspect loop/render-state.json",
+            }],
+            links: [],
+          };
+          const path = await writeAutoReport(report);
+          console.log(`AUTO_PRERENDER ${render.ok ? render.episode : render.reason}: next slot ${trendPlan.nextSlotUtc} ${nextSlotEpisode}`);
+          console.log(`report: ${path}`);
+          return 0;
+        }
         if (!args.noRender && !futureWaiting) {
           render = await renderNext();
           if (render.ok) {
@@ -393,6 +430,7 @@ async function main() {
             source: "none",
             skipped: "WAITING_FOR_EPISODE_WINDOW",
             trendPlan,
+            schedule: scheduleSummary(readSchedule(ROOT)),
             nextSlotUtc: trendPlan.nextSlotUtc,
             nextSlotEpisode: trendPlan.nextSlotEpisode,
             rows: [{
@@ -436,6 +474,38 @@ async function main() {
       console.log(`AUTO_IDLE ${report.rows[0].reason}: ${report.rows[0].detail}`);
       console.log(`report: ${path}`);
       return 0;
+    }
+
+    // A due subject slot may arrive before the pre-render ran (for example
+    // after a workflow delay). Render it now, then publish the same episode.
+    if (episode && !args.noRender && !args.dryRun && !episodeReady(episode)) {
+      render = await renderNext();
+      if (!render.ok || render.episode !== episode) {
+        const report = {
+          at: new Date().toISOString(),
+          episode: null,
+          source: "render-before-upload",
+          render,
+          skipped: render.ok ? "PRERENDER_MISMATCH" : render.reason || "RENDER_FAILED",
+          trendPlan,
+          schedule: scheduleSummary(readSchedule(ROOT)),
+          rows: [{
+            stage: "render",
+            ok: false,
+            skipped: render.ok ? "PRERENDER_MISMATCH" : render.reason || "RENDER_FAILED",
+            reason: render.ok ? "PRERENDER_MISMATCH" : render.reason || "RENDER_FAILED",
+            detail: render.ok
+              ? `rendered ${render.episode} but the due slot is ${episode}; nothing was uploaded`
+              : render.detail || "render failed before upload",
+            nextAction: render.nextAction || "inspect loop/render-state.json",
+          }],
+          links: [],
+        };
+        const path = await writeAutoReport(report);
+        console.log(`AUTO_RENDER_BLOCKED ${episode}: ${report.rows[0].detail}`);
+        console.log(`report: ${path}`);
+        return 0;
+      }
     }
 
     let skip = [];
@@ -560,6 +630,7 @@ async function main() {
       episode,
       source,
       render,
+      schedule: scheduleSummary(readSchedule(ROOT)),
       skip,
       tried,
       thumbnailRetries,

@@ -493,8 +493,8 @@ export function queueHasActionableVideoWork(queue, episode, { now = Date.now() }
   return false;
 }
 
-/** Next scheduled auto loop run (minutes 11, 41, 51 and 56 every hour UTC) strictly after now. */
-export const LOOP_CRON_MINUTES = [11, 41, 51, 56];
+/** Next scheduled auto loop run (minutes 0, 15, 30 and 45 every hour UTC) strictly after now. */
+export const LOOP_CRON_MINUTES = [0, 15, 30, 45];
 export function nextLoopRunUtc(now = Date.now()) {
   const nowMs = now instanceof Date ? now.getTime() : Number(now);
   const date = new Date(Number.isFinite(nowMs) ? nowMs : Date.now());
