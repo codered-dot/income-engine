@@ -36,7 +36,11 @@ concurrency:
 jobs:
   inbox:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The random wait below is up to 35 min 59 s. Ingest, the reply watch and the
+    # reviewed send pass need up to about 15 more minutes. A 20-minute job
+    # timeout cancelled 3 of 3 scheduled runs during the wait on 2026-12-16
+    # (runs 49762675606, 49854284403, 49903585163) before ingest or send started.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -74,6 +78,10 @@ jobs:
         run: node freelance/agent/run-live.mjs --autopilot
 
       - name: Watch D05 client reply
+        # The reply watch never sends a proposal. It records its own state as a
+        # soft failure, but a bug or crash here must not skip the reviewed send
+        # pass, the commit and the publish that follow.
+        continue-on-error: true
         env:
           FREELANCERMAP_COOKIE: ${{ secrets.FREELANCERMAP_COOKIE }}
         run: node freelance/agent/reply-watch.mjs --now "$(date -u +%FT%TZ)"

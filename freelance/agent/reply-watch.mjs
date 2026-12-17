@@ -39,6 +39,13 @@ const checkFile = path.resolve(takeOption(['--check-file'], path.join(repoRoot, 
 const templateFile = path.resolve(takeOption(['--template-file'], path.join(here, 'replies', '2026-12-16-D05.de.txt')));
 const apiBase = String(takeOption(['--api-base'], 'https://www.freelancermap.de')).replace(/\/$/, '');
 const conversationId = 5360020;
+const requestTimeoutMs = Number(process.env.REPLY_WATCH_TIMEOUT_MS || 30000);
+
+// A hung request must fail in seconds, not hang the whole job until the runner
+// timeout. undici's default headers timeout is 5 minutes.
+function fetchWithTimeout(url, options = {}) {
+  return fetch(url, { ...options, signal: AbortSignal.timeout(requestTimeoutMs) });
+}
 const templateRel = path.relative(repoRoot, templateFile).replace(/\\/g, '/');
 const policy = sendPolicyFor('freelancermap');
 const cookie = getCookieHeader(policy, { env: process.env, cookieFile });
@@ -88,7 +95,7 @@ function recordSessionProblem(problem) {
 }
 
 async function fetchConversation() {
-  const res = await fetch(`${apiBase}/api/conversations/${conversationId}`, {
+  const res = await fetchWithTimeout(`${apiBase}/api/conversations/${conversationId}`, {
     headers: { Cookie: cookie, Accept: 'application/json' }
   });
   const contentType = String(res.headers?.get?.('content-type') || '');
@@ -113,7 +120,7 @@ async function sendReply(text) {
   const form = new FormData();
   form.append('message', text);
   const startedAt = new Date().toISOString();
-  const res = await fetch(`${apiBase}/api/conversations/${conversationId}/reply`, {
+  const res = await fetchWithTimeout(`${apiBase}/api/conversations/${conversationId}/reply`, {
     method: 'POST',
     headers: {
       Cookie: cookie,
@@ -145,8 +152,15 @@ try {
   firstFetch = await fetchConversation();
 } catch (error) {
   if (error?.sessionProblem) recordSessionProblem(error.sessionProblem);
-  console.error(`reply-watch: ${error.message}`);
-  process.exit(1);
+  // A network error or timeout leaves the reply state unknown. Record that
+  // honestly and exit 0: the reviewed send pass later in the same job must not
+  // be skipped because the reply check could not reach freelancermap.
+  recordSessionProblem({
+    httpStatus: null,
+    contentType: null,
+    bodyStartsWith: '',
+    reason: `request failed before any response: ${String(error?.message || error).slice(0, 200)}`
+  });
 }
 const conv = firstFetch.conv;
 const previous = fs.existsSync(checkFile) ? JSON.parse(fs.readFileSync(checkFile, 'utf8')) : null;
