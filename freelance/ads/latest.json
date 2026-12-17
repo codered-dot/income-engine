@@ -1,29 +1,29 @@
 {
   "schema": "income-engine/ad-sweep-v1",
-  "generatedAt": "2026-12-17T02:57:31.000Z",
+  "generatedAt": "2026-12-17T03:13:59.000Z",
   "windowDays": 7,
-  "cutoff": "2026-12-10T02:57:31.000Z",
+  "cutoff": "2026-12-10T03:13:59.000Z",
   "rules": {
     "listing": "posted in last 7 days AND client-side ad AND stated budget (number) AND invited contact channel (email, form, DM or apply link)",
-    "ranking": "fit score 0-100: strong keyword family 40, related 24, second family 8, stated budget 15, email invite 10, recency up to 8, freelance/project wording 5, minus 35 full-time/salary, minus 60 provider self-promo",
+    "ranking": "fit score 0-100: strong keyword family 40, related 24, second family 8, stated budget 15, email invite 10, recency up to 8, freelance/project wording 5, minus 45 full-time/salary (capped at 34), minus 60 provider self-promo (capped at 10)",
     "never": "no cold email; only ads that publish a contact channel; no posting where rules forbid it; no login or bot-wall bypass"
   },
   "summary": {
-    "sourcesChecked": 9,
-    "sourcesOk": 5,
-    "sourcesBlockedOrEmpty": 4,
+    "sourcesChecked": 14,
+    "sourcesOk": 11,
+    "sourcesBlockedOrEmpty": 3,
     "sourcesError": 0,
-    "recentAds": 215,
-    "recentClientAds": 138,
-    "listedAds": 68,
-    "nonEmploymentListed": 3,
+    "recentAds": 382,
+    "recentClientAds": 274,
+    "listedAds": 152,
+    "nonEmploymentListed": 4,
     "emailApplyCandidates": 0,
     "excluded": {
-      "providerSelfPromo": 75,
+      "providerSelfPromo": 106,
       "jobSeeker": 2,
-      "missingStatedBudget": 63,
+      "missingStatedBudget": 115,
       "missingInvitedContact": 15,
-      "fullTimeOrSalary": 65
+      "fullTimeOrSalary": 148
     }
   },
   "sources": [
@@ -34,7 +34,7 @@
       "status": "ok",
       "items": 17,
       "recentInWindow": 5,
-      "durationMs": 1535,
+      "durationMs": 1552,
       "note": "n8n Community Jobs category RSS + first post JSON per recent topic"
     },
     {
@@ -44,8 +44,18 @@
       "status": "ok",
       "items": 25,
       "recentInWindow": 25,
-      "durationMs": 679,
+      "durationMs": 1051,
       "note": "Make Community Hire-a-Pro RSS; recent non-provider topics enriched from topic JSON"
+    },
+    {
+      "id": "bubble_jobs",
+      "label": "Bubble Forum Jobs / Freelance",
+      "url": "https://forum.bubble.io/c/jobs-freelance/13.rss",
+      "status": "ok",
+      "items": 25,
+      "recentInWindow": 1,
+      "durationMs": 852,
+      "note": "Bubble Forum Jobs / Freelance category RSS (Discourse); recent non-provider topics enriched from topic JSON. Public page, no login."
     },
     {
       "id": "hn_who_is_hiring",
@@ -54,11 +64,12 @@
       "status": "ok",
       "items": 234,
       "recentInWindow": 37,
-      "durationMs": 885,
+      "durationMs": 1125,
       "note": "Latest HN \"Who is hiring?\" thread comments (public Algolia API). Client reply by email only; no HN posting.",
       "thread": {
         "id": "50716606",
         "title": "Ask HN: Who is hiring? (December 2026)",
+        "author": "whoishiring",
         "url": "https://news.ycombinator.com/item?id=50716606",
         "postedAt": "2026-12-01T16:01:40.000Z"
       }
@@ -66,18 +77,29 @@
     {
       "id": "hn_freelancer_thread",
       "label": "Hacker News \"Freelancer? Seeking freelancer?\"",
-      "url": "https://news.ycombinator.com/submitted?id=whoishiring",
-      "status": "inactive",
-      "items": 0,
+      "url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&query=Freelancer%3F+Seeking+freelancer",
+      "status": "ok",
+      "items": 20,
       "recentInWindow": 0,
-      "durationMs": 367,
-      "note": "HN whoishiring \"Freelancer? Seeking freelancer?\" thread; inactive when no thread exists in the last 45 days. Latest matching thread is older than 45 days (2025-10-01); reported inactive, not refreshed.",
+      "durationMs": 532,
+      "note": "Latest monthly HN \"Freelancer? Seeking freelancer?\" thread via Algolia story search (posted by community member jon_north, not author_whoishiring); comments are public. Client reply by email only; no HN posting.",
       "thread": {
-        "id": "45438502",
-        "title": "Ask HN: Freelancer? Seeking freelancer? (October 2025)",
-        "url": "https://news.ycombinator.com/item?id=45438502",
-        "postedAt": "2025-10-01T15:01:06.000Z"
+        "id": "50716611",
+        "title": "Ask HN: Freelancer? Seeking freelancer? (December 2026)",
+        "author": "jon_north",
+        "url": "https://news.ycombinator.com/item?id=50716611",
+        "postedAt": "2026-12-01T16:01:59.000Z"
       }
+    },
+    {
+      "id": "hn_seeking_freelancer_comments",
+      "label": "Hacker News \"Seeking freelancer\" comments (last 7 days)",
+      "url": "https://hn.algolia.com/api/v1/search_by_date?tags=comment&query=seeking+freelancer",
+      "status": "ok",
+      "items": 2,
+      "recentInWindow": 0,
+      "durationMs": 249,
+      "note": "Algolia HN comment search for \"seeking freelancer\" in the last 7 days (public API). Catches client posts outside the monthly thread; no HN posting."
     },
     {
       "id": "remoteok",
@@ -86,7 +108,7 @@
       "status": "ok",
       "items": 100,
       "recentInWindow": 100,
-      "durationMs": 398,
+      "durationMs": 427,
       "note": "RemoteOK public JSON API (remoteok.com/api)"
     },
     {
@@ -96,8 +118,38 @@
       "status": "ok",
       "items": 100,
       "recentInWindow": 48,
-      "durationMs": 78,
+      "durationMs": 90,
       "note": "We Work Remotely main RSS (remote-jobs.rss)"
+    },
+    {
+      "id": "jobicy",
+      "label": "Jobicy",
+      "url": "https://jobicy.com/api/v2/remote-jobs?count=100",
+      "status": "ok",
+      "items": 100,
+      "recentInWindow": 100,
+      "durationMs": 87,
+      "note": "Jobicy public API (jobicy.com/api/v2/remote-jobs?count=100); credit Jobicy with the stored job URL. Full-time roles are penalised; contract/freelance roles are not."
+    },
+    {
+      "id": "himalayas",
+      "label": "Himalayas",
+      "url": "https://himalayas.app/jobs/api?limit=20",
+      "status": "ok",
+      "items": 40,
+      "recentInWindow": 40,
+      "durationMs": 72,
+      "note": "Himalayas public jobs API (himalayas.app/jobs/api, two cursor pages = 40 newest); link back to the stored listing. Full-time roles are penalised; contract/freelance roles are not."
+    },
+    {
+      "id": "workingnomads",
+      "label": "Working Nomads",
+      "url": "https://www.workingnomads.com/api/exposed_jobs/",
+      "status": "ok",
+      "items": 42,
+      "recentInWindow": 26,
+      "durationMs": 110,
+      "note": "Working Nomads public JSON feed (workingnomads.com/api/exposed_jobs/); explicitly contract/freelance roles stay non-employment."
     },
     {
       "id": "agentopsboard",
@@ -107,7 +159,7 @@
       "httpStatus": 403,
       "items": 0,
       "recentInWindow": 0,
-      "durationMs": 79,
+      "durationMs": 89,
       "note": "AgentOpsBoard returns HTTP 403 (Cloudflare bot wall) to this runner; pages are reachable only in a browser, so the sweep reports the block and does not bypass it."
     },
     {
@@ -117,7 +169,7 @@
       "status": "empty",
       "items": 0,
       "recentInWindow": 0,
-      "durationMs": 52,
+      "durationMs": 36,
       "note": "dev.to listings API returns [] and dev.to/listings says \"Listings have been removed\"; dev.to comments still work and are checked by reply-check."
     },
     {
@@ -127,7 +179,7 @@
       "status": "blocked",
       "items": 0,
       "recentInWindow": 0,
-      "durationMs": 161,
+      "durationMs": 105,
       "note": "Reddit returned an HTML wall instead of RSS from this runner; sweep reports the block and does not bypass it. r/forhire also asks for PM replies rather than email."
     }
   ],
@@ -172,6 +224,47 @@
         ]
       },
       "summary": "I need an experienced Linux/Docker + n8n developer to deploy **Phase 1** of an automated website audit and inbound lead-routing backend on an existing Ubuntu 24.04 VPS.\nI am deliberately scoping this post to **Phase 1 only** so we can verify architecture and reliability fast. Once Phase 1 passes acceptance testing, there are two immediate paid follow-on phases (overnight batch DataForSEO/Playwright lead scanning in P"
+    },
+    {
+      "id": "59bfa47cf927",
+      "source": "jobicy",
+      "title": "Outside: Creative Strategist",
+      "url": "https://jobicy.com/jobs/169391-creative-strategist-2",
+      "postedAt": "2026-12-16T09:56:39.000Z",
+      "ageDays": 0.7,
+      "poster": "Outside",
+      "company": "Outside",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 60000,
+        "max": 75000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 60000-75000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169391-creative-strategist-2",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 34,
+        "band": "low",
+        "family": "sheet_guard",
+        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "fit:sheet_guard (strong)",
+          "second family:copy_web",
+          "keywords:excel",
+          "budget:USD 60000-75000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Creative Strategist\nARE YOU READY TO TAKE YOUR CAREER TO NEW HEIGHTS? ARE YOU SEEKING A NEW CHALLENGE IN A DYNAMIC SECTOR? This is a very exciting and highly innovative time here at Outside. OUR TRUE NORTH:Outside Interactive, Inc., the premier hub for active lifestyle enthusiasts, offers best-in-class content and experiences to more than 70 million of&hellip;\nARE YOU READY TO TAKE YOUR CAREER TO NEW HEIGHTS? ARE YOU"
     },
     {
       "id": "799f93f4ac3f",
@@ -262,11 +355,11 @@
       "company": null,
       "budget": {
         "stated": true,
-        "currency": "USD",
-        "min": 5280,
+        "currency": "BRL",
+        "min": 30000,
         "max": 30000,
         "basis": "fixed",
-        "raw": "$ 30,000 (~US$ 5,280"
+        "raw": "$ 30,000"
       },
       "budgetStated": true,
       "contactChannel": "email",
@@ -281,12 +374,169 @@
         "label": "No direct fit keyword",
         "suggestedTier": "Back Office €1,290 (or Agent-Proof Sheet €690 if scope is one sheet + guard)",
         "reasons": [
-          "budget:USD 5280-30000",
+          "budget:BRL 30000",
           "email invite",
           "freelance/project wording"
         ]
       },
       "summary": "Stealth AI agents startup (Brazil) | Technical Co-Founder | REMOTE | Equity + R$ 30,000 (~US$ 5,280) contest prize | https://muse.ai/s/concurso-agentes-de-ia-pagina-publica-xjh6... We're building a team of AI agents for creators and companies: diagnosing a profile and its niche, predicting which scripts will perform before they're posted, creating and editing content (image, carousel, video, digital twin) through con"
+    },
+    {
+      "id": "36366d6fab8e",
+      "source": "himalayas",
+      "title": "Terac: Advanced STEM Experts (PhD Level): Scientific Reasoning For AI Training",
+      "url": "https://himalayas.app/companies/terac/jobs/advanced-stem-experts-phd-level-scientific-reasoning-for-ai-training",
+      "postedAt": "2026-12-17T03:00:07.000Z",
+      "ageDays": 0,
+      "poster": "Terac",
+      "company": "Terac",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 100,
+        "max": 100,
+        "basis": "fixed",
+        "raw": "$100"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/terac/jobs/advanced-stem-experts-phd-level-scientific-reasoning-for-ai-training?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": false,
+      "fit": {
+        "score": 31,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Below €240 floor (~€92): only if scope genuinely fits Rescue, else skip",
+        "reasons": [
+          "budget:USD 100",
+          "contact:apply_link",
+          "freelance/project wording"
+        ]
+      },
+      "summary": "Advanced STEM Experts (PhD Level): Scientific Reasoning For AI Training\nWhat We're Researching We're hiring advanced STEM experts to improve the scientific reasoning capabilities of sophisticated AI systems.\nWhat We're Researching\nWe're hiring advanced STEM experts to improve the scientific reasoning capabilities of sophisticated AI systems. This ongoing project focuses on generating highly complex, graduate-level ac"
+    },
+    {
+      "id": "6ab80ffd6748",
+      "source": "himalayas",
+      "title": "Keystone Bookkeepers: US Vacation Rental Tax Lead",
+      "url": "https://himalayas.app/companies/keystone-bookkeepers/jobs/us-vacation-rental-tax-lead-1668923626",
+      "postedAt": "2026-12-17T02:53:06.000Z",
+      "ageDays": 0,
+      "poster": "Keystone Bookkeepers",
+      "company": "Keystone Bookkeepers",
+      "budget": {
+        "stated": true,
+        "currency": "PHP",
+        "min": 1800,
+        "max": 1800,
+        "basis": "salary_or_monthly",
+        "raw": "PHP 1800-1800 (monthly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/keystone-bookkeepers/jobs/us-vacation-rental-tax-lead-1668923626?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 26,
+        "band": "low",
+        "family": "sheet_guard",
+        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "fit:sheet_guard (strong)",
+          "keywords:spreadsheet",
+          "budget:PHP 1800/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "US Vacation Rental Tax Lead\nUS Vacation Rental Tax Lead – Job Description About Keystone Bookkeepers Our mission is to allow entrepreneurs to focus on running their business while we empower them with financial management and meaningful insight to drive their bottom line.\nUS Vacation Rental Tax Lead – Job Description\nAbout Keystone Bookkeepers\nOur mission is to allow entrepreneurs to focus on running their business w"
+    },
+    {
+      "id": "1258a881c501",
+      "source": "himalayas",
+      "title": "GE Vernova: Senior BWRX-300 SRO Operations Training Instructor-2",
+      "url": "https://himalayas.app/companies/ge-vernova/jobs/senior-bwrx-300-sro-operations-training-instructor-2",
+      "postedAt": "2026-12-17T02:51:21.000Z",
+      "ageDays": 0,
+      "poster": "GE Vernova",
+      "company": "GE Vernova",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 118600,
+        "max": 197600,
+        "basis": "salary_or_monthly",
+        "raw": "USD 118600-197600 (annual)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/ge-vernova/jobs/senior-bwrx-300-sro-operations-training-instructor-2?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 26,
+        "band": "low",
+        "family": "sheet_guard",
+        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "fit:sheet_guard (strong)",
+          "keywords:excel",
+          "budget:USD 118600-197600/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior BWRX-300 SRO Operations Training Instructor-2\nJob Description Summary Provides expertise in analyzing technical learning needs for a business or function then designs and delivers training solutions.\nJob Description Summary\nProvides expertise in analyzing technical learning needs for a business or function then designs and delivers training solutions. Has in-depth knowledge of best practices and how own area i"
+    },
+    {
+      "id": "b35cbecabeb8",
+      "source": "jobicy",
+      "title": "Attain Talent: Case Resolution Analyst",
+      "url": "https://jobicy.com/jobs/169485-case-resolution-analyst",
+      "postedAt": "2026-12-16T15:23:28.000Z",
+      "ageDays": 0.5,
+      "poster": "Attain Talent",
+      "company": "Attain Talent",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 60000,
+        "max": 70000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 60000-70000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169485-case-resolution-analyst",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 26,
+        "band": "low",
+        "family": "sheet_guard",
+        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "fit:sheet_guard (strong)",
+          "keywords:excel",
+          "budget:USD 60000-70000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Case Resolution Analyst\nAttain Talent seeks a Case Resolution Analyst to support the review and resolution of passenger inquiries related to enrollment and vetting-related disqualifications, including the issuance of notifications and responses to requests for reconsideration. The Analyst will review case information, apply established guidance and procedures, and prepare accurate and timely correspondence to communi"
     },
     {
       "id": "2607ea9a4921",
@@ -409,44 +659,124 @@
       "summary": "Principal Sales Compensation Consultant\nSummary\nGuidewire delivers a leading cloud platform for P&C insurers. This role designs and governs sales compensation programs that support our AI-powered, cloud-first go-to-market strategy while ensuring fair, transparent, and scalable rewards.\nJob Description\nYou will:\nDesign and refine sales commission and incentive plans for a complex, multi-product SaaS sales organization"
     },
     {
-      "id": "ceb479531d4f",
-      "source": "remoteok",
-      "title": "Transfr: Financial Analyst",
-      "url": "https://remoteOK.com/remote-jobs/remote-financial-analyst-transfr-1138847",
-      "postedAt": "2026-12-10T08:00:53.000Z",
-      "ageDays": 6.8,
-      "poster": "Transfr",
-      "company": "Transfr",
+      "id": "396a03dbb2dd",
+      "source": "himalayas",
+      "title": "Jerry: Senior Conversion Copywriter, Growth",
+      "url": "https://himalayas.app/companies/jerry/jobs/senior-conversion-copywriter-growth-9523384719",
+      "postedAt": "2026-12-17T03:05:13.000Z",
+      "ageDays": 0,
+      "poster": "Jerry",
+      "company": "Jerry",
       "budget": {
         "stated": true,
         "currency": "USD",
-        "min": 80000,
-        "max": 100000,
+        "min": 120000,
+        "max": 165000,
         "basis": "salary_or_monthly",
-        "raw": "$80000-$100000 (listed salary)"
+        "raw": "USD 120000-165000 (annual)"
       },
       "budgetStated": true,
       "contactChannel": "apply_link",
       "contactEmail": null,
-      "contactUrl": "https://remoteOK.com/remote-jobs/remote-financial-analyst-transfr-1138847",
+      "contactUrl": "https://himalayas.app/companies/jerry/jobs/senior-conversion-copywriter-growth-9523384719?utm_source=api",
       "contactRaw": "apply via ad link",
       "employment": true,
       "fit": {
-        "score": 20,
+        "score": 10,
         "band": "low",
-        "family": "sheet_guard",
-        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
+        "family": "copy_web",
+        "label": "Landing page copy / static site rebuild (€290-€690)",
         "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
         "reasons": [
-          "fit:sheet_guard (strong)",
-          "keywords:spreadsheet",
-          "budget:USD 80000-100000/salary_or_monthly",
+          "fit:copy_web (related)",
+          "keywords:copywrit",
+          "budget:USD 120000-165000/salary_or_monthly",
           "contact:apply_link",
           "freelance/project wording",
           "penalty: full-time/salary role"
         ]
       },
-      "summary": "Financial Analyst\nWe are seeking a detail-oriented, analytically minded Financial Analyst to join our FP&A and Commissions team at Transfr!\nThis is a unique opportunity to be part of a fast-growing team and have a direct impact on the companyâs financial planning, reporting, and revenue operations. In this role, you will help bring clarity to complex financial data, strengthen our forecasting processes, and ensure "
+      "summary": "Senior Conversion Copywriter, Growth\nWhy should you join Jerry? Jerry. ai is a Series C, YC-backed tech startup with 5M+ customers and $240M in funding.\nWhy should you join Jerry ?\nJerry .ai is a Series C, YC-backed tech startup with 5M+ customers and $240M in funding. We’re building the first AI-powered advisor to manage all your physical assets. We started with the car in 2019, achieved profitability in 2024, and n"
+    },
+    {
+      "id": "0c757be02c70",
+      "source": "jobicy",
+      "title": "Attain Talent: Client Experience Director",
+      "url": "https://jobicy.com/jobs/169491-client-experience-director",
+      "postedAt": "2026-12-16T15:23:43.000Z",
+      "ageDays": 0.5,
+      "poster": "Attain Talent",
+      "company": "Attain Talent",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 100000,
+        "max": 130000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 100000-130000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169491-client-experience-director",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 10,
+        "band": "low",
+        "family": "sheet_guard",
+        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "fit:sheet_guard (related)",
+          "keywords:google workspace",
+          "budget:USD 100000-130000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Client Experience Director\nThe Client Experience Department is at the heart of our service delivery model. Acting as the command center for client engagement, event planning, and on-site execution, the team ensures that every project reflects standards of excellence. From initial consultation to post-event review, Client Experience owns the full lifecycle of project delivery – driving timelines, coordinating&hellip;\n"
+    },
+    {
+      "id": "4e33baefeaf7",
+      "source": "jobicy",
+      "title": "Outside: Creator Marketing Manager, Audience",
+      "url": "https://jobicy.com/jobs/169397-creator-marketing-manager-audience",
+      "postedAt": "2026-12-16T09:56:52.000Z",
+      "ageDays": 0.7,
+      "poster": "Outside",
+      "company": "Outside",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 65000,
+        "max": 85000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 65000-85000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169397-creator-marketing-manager-audience",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 10,
+        "band": "low",
+        "family": "sheet_guard",
+        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "fit:sheet_guard (related)",
+          "keywords:google workspace",
+          "budget:USD 65000-85000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Creator Marketing Manager, Audience\nARE YOU READY TO TAKE YOUR CAREER TO NEW HEIGHTS? ARE YOU SEEKING A NEW CHALLENGE IN A DYNAMIC SECTOR? This is a very exciting and highly innovative time here at Outside. OUR TRUE NORTH:Outside Interactive, Inc., the premier hub for active lifestyle enthusiasts, offers best-in-class content and experiences to more than 70 million of&hellip;\nARE YOU READY TO TAKE YOUR CAREER TO NEW "
     },
     {
       "id": "711f7037f7af",
@@ -568,6 +898,45 @@
       "summary": "Alternative Funding Group (AFG) | Applied AI Engineer | Fort Lauderdale, FL (hybrid or onsite preferred) | REMOTE considered for exceptional candidates with 4+ hours of US Eastern overlap | Full-time | $120k-$160k base (US) plus milestone bonuses | AFG is a merchant cash advance lender, and we want one person to build the AI that runs our underwriting, internal agents, and CRM integrations. You build by directing AI "
     },
     {
+      "id": "ead2a24a3039",
+      "source": "jobicy",
+      "title": "Goodleap: Director, Servicing AI & Strategic Projects",
+      "url": "https://jobicy.com/jobs/169406-director-servicing-ai-strategic-projects",
+      "postedAt": "2026-12-16T10:37:23.000Z",
+      "ageDays": 0.7,
+      "poster": "Goodleap",
+      "company": "Goodleap",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 145000,
+        "max": 155000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 145000-155000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169406-director-servicing-ai-strategic-projects",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 5,
+        "band": "low",
+        "family": "automation",
+        "label": "n8n / Make / workflow automation with Sheets (core €690)",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "fit:automation (related)",
+          "keywords:workflow automation",
+          "budget:USD 145000-155000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Director, Servicing AI & Strategic Projects\nAbout GoodLeap: GoodLeap is a technology company delivering best-in-class financing and software products for sustainable solutions, from solar panels and batteries to energy-efficient HVAC, heat pumps, roofing, windows, and more. Over 1.75 million homeowners have benefited from our simple, fast, and frictionless technology that makes the adoption of these products more aff"
+    },
+    {
       "id": "796566acae74",
       "source": "weworkremotely",
       "title": "TRM Labs: Enterprise Security Engineer",
@@ -647,6 +1016,575 @@
         ]
       },
       "summary": "June (by BridgeMaker) | Tech Lead – Marketplace (Spryker/PHP) & Tech Lead – ERP (TypeScript/React/AWS Lambda) | Berlin Mitte | HYBRID (3 days/week in office) | Full-time | €90k–110k + VSOP We're building June, the digital infrastructure for European horticulture. Growers, wholesalers, B2B buyers and marketers in the plant industry still run on phone calls, spreadsheets and fax. We're replacing that with two products:"
+    },
+    {
+      "id": "638c6d6ef711",
+      "source": "jobicy",
+      "title": "PolicyMe: Senior Software Engineer",
+      "url": "https://jobicy.com/jobs/169411-senior-software-engineer-38",
+      "postedAt": "2026-12-16T10:38:02.000Z",
+      "ageDays": 0.7,
+      "poster": "PolicyMe",
+      "company": "PolicyMe",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 1,
+        "max": 1,
+        "basis": "fixed",
+        "raw": "$1"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169411-senior-software-engineer-38",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 1,
+        "band": "low",
+        "family": "automation",
+        "label": "n8n / Make / workflow automation with Sheets (core €690)",
+        "suggestedTier": "Below €240 floor (~€1): only if scope genuinely fits Rescue, else skip",
+        "reasons": [
+          "fit:automation (strong)",
+          "keywords:n8n",
+          "budget:USD 1",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior Software Engineer\nOverview of the role We’re on a mission to modernize insurance, making it simpler, more accessible, and customer-first. The insurance industry is a $1T market that’s remained largely untouched by the digital revolution, and PolicyMe is here to change that. As a remote-first, Toronto-based startup with big ambitions, we’re building the future of insurance in&hellip;\nOverview of the role\nWe’re "
+    },
+    {
+      "id": "8d3d2e482120",
+      "source": "himalayas",
+      "title": "Humana: Associate Director, Quality Engineering",
+      "url": "https://himalayas.app/companies/humana/jobs/associate-director-quality-engineering",
+      "postedAt": "2026-12-17T03:04:24.000Z",
+      "ageDays": 0,
+      "poster": "Humana",
+      "company": "Humana",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 142300,
+        "max": 195700,
+        "basis": "salary_or_monthly",
+        "raw": "USD 142300-195700 (annual)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/humana/jobs/associate-director-quality-engineering?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 142300-195700/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Associate Director, Quality Engineering\nBecome a part of our caring community Humana is committed to helping people achieve their best health by delivering innovative technology solutions that enable exceptional member and provider experiences.\nBecome a part of our caring community\nHumana is committed to helping people achieve their best health by delivering innovative technology solutions that enable exceptional mem"
+    },
+    {
+      "id": "6ec8f389d54e",
+      "source": "himalayas",
+      "title": "Washington University in St. Louis: Grants Specialist II (Financial Team) - Financial Services",
+      "url": "https://himalayas.app/companies/washu/jobs/grants-specialist-ii-financial-team-financial-services",
+      "postedAt": "2026-12-17T03:04:10.000Z",
+      "ageDays": 0,
+      "poster": "Washington University in St. Louis",
+      "company": "Washington University in St. Louis",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 53100,
+        "max": 90600,
+        "basis": "salary_or_monthly",
+        "raw": "USD 53100-90600 (annual)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/washu/jobs/grants-specialist-ii-financial-team-financial-services?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 53100-90600/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Grants Specialist II (Financial Team) - Financial Services\nLocation Remote, US Scheduled Hours 40 Position Summary The Grants Specialist II – Financial Team provides post-award financial administration and reporting support for sponsored research activity across the University.\nLocation\nRemote, US\nScheduled Hours\n40\nPosition Summary\nThe Grants Specialist II – Financial Team provides post-award financial administratio"
+    },
+    {
+      "id": "7cd56cbf237a",
+      "source": "himalayas",
+      "title": "Partner Service SAC: ¡Trabaja desde casa con Claro!/AM/ Full time / Semi Full/ Asesor de Atención al",
+      "url": "https://himalayas.app/companies/partner-service-sac/jobs/trabaja-desde-casa-con-claro-am-full-time-semi-full-asesor-de-atencion-al",
+      "postedAt": "2026-12-17T03:03:31.000Z",
+      "ageDays": 0,
+      "poster": "Partner Service SAC",
+      "company": "Partner Service SAC",
+      "budget": {
+        "stated": true,
+        "currency": "PEN",
+        "min": 1230,
+        "max": 1500,
+        "basis": "salary_or_monthly",
+        "raw": "PEN 1230-1500 (monthly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/partner-service-sac/jobs/trabaja-desde-casa-con-claro-am-full-time-semi-full-asesor-de-atencion-al?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:PEN 1230-1500/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "¡Trabaja desde casa con Claro!/AM/ Full time / Semi Full/ Asesor de Atención al\nEstamos buscando un Asesor de Atención al Cliente para incorporarse en Partner Service.\nEstamos buscando un Asesor de Atención al Cliente para incorporarse en Partner Service . Tu rol será fundamental para asegurar una experiencia óptima a nuestros clientes.\nFunciones:\nGestionar las consultas y resolver problemas de los clientes.\nCoordina"
+    },
+    {
+      "id": "15a385d5247c",
+      "source": "himalayas",
+      "title": "Clera: Senior Account Executive",
+      "url": "https://himalayas.app/companies/clera/jobs/senior-account-executive",
+      "postedAt": "2026-12-17T03:02:22.000Z",
+      "ageDays": 0,
+      "poster": "Clera",
+      "company": "Clera",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 140000,
+        "max": 200000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 140000-200000 (annual)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/clera/jobs/senior-account-executive?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 140000-200000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior Account Executive\nAbout the Role A Series A/B AI sales technology company is hiring a US-based Senior Account Executive to manage growing inbound demand.\nAbout the Role\nA Series A/B AI sales technology company is hiring a US-based Senior Account Executive to manage growing inbound demand. You will run demos, close annual contracts, onboard customers, and help shape the sales motion.\nWhat You'll Do\nManage a hig"
+    },
+    {
+      "id": "5bf069728fe8",
+      "source": "himalayas",
+      "title": "Pager Health: Senior Recruiter",
+      "url": "https://himalayas.app/companies/pager-health/jobs/senior-recruiter",
+      "postedAt": "2026-12-17T03:01:58.000Z",
+      "ageDays": 0,
+      "poster": "Pager Health",
+      "company": "Pager Health",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 130000,
+        "max": 140000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 130000-140000 (annual)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/pager-health/jobs/senior-recruiter?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 130000-140000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior Recruiter\nPager Health℠ redefines how members navigate to care and wellness, validated by clinicians and powered by AI.\nPager Health ℠ redefines how members navigate to care and wellness, validated by clinicians and powered by AI.\nWe connect people to the right care at the right time, closing care gaps, reducing total cost of care, and improving health outcomes. Trusted by leading healthcare organizations sinc"
+    },
+    {
+      "id": "21f835b18641",
+      "source": "himalayas",
+      "title": "Jerry: Senior Associate, Business Operations (growth-stage startup)",
+      "url": "https://himalayas.app/companies/jerry/jobs/senior-associate-business-operations-growth-stage-startup-1416111250",
+      "postedAt": "2026-12-17T03:01:17.000Z",
+      "ageDays": 0,
+      "poster": "Jerry",
+      "company": "Jerry",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 140000,
+        "max": 160000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 140000-160000 (annual)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/jerry/jobs/senior-associate-business-operations-growth-stage-startup-1416111250?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 140000-160000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior Associate, Business Operations (growth-stage startup)\nAbout us Jerry. ai is a profitable, Series C, YC-backed startup with 5M+ customers and $240M in funding.\nAbout us\nJerry .ai is a profitable, Series C, YC-backed startup with 5M+ customers and $240M in funding. We’re building the first AI-powered advisor to manage all your physical assets. We started with the car in 2019, now we’re expanding into new vertica"
+    },
+    {
+      "id": "8923821e7768",
+      "source": "himalayas",
+      "title": "Nango: Developer Relations (Founding)",
+      "url": "https://himalayas.app/companies/nango/jobs/developer-relations-founding-4872058637",
+      "postedAt": "2026-12-17T02:57:14.000Z",
+      "ageDays": 0,
+      "poster": "Nango",
+      "company": "Nango",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 150000,
+        "max": 220000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 150000-220000 (annual)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/nango/jobs/developer-relations-founding-4872058637?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 150000-220000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Developer Relations (Founding)\nNango (YC W23) connects AI agents to the 1,000+ systems where work happens, providing a critical connectivity layer for the AI stack.\nNango (YC W23) connects AI agents to the 1,000+ systems where work happens, providing a critical connectivity layer for the AI stack.\nNango serves 700+ paying customers, including ServiceNow and Replit. We’re a YC-backed team of 20 from AWS, GitHub, Okta,"
+    },
+    {
+      "id": "63005ca01dc6",
+      "source": "himalayas",
+      "title": "Wintermeyer Ventures: Staff Backend Engineer",
+      "url": "https://himalayas.app/companies/wintermeyer-ventures/jobs/staff-backend-engineer",
+      "postedAt": "2026-12-17T02:57:00.000Z",
+      "ageDays": 0,
+      "poster": "Wintermeyer Ventures",
+      "company": "Wintermeyer Ventures",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 230000,
+        "max": 270000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 230000-270000 (annual)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/wintermeyer-ventures/jobs/staff-backend-engineer?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 230000-270000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Staff Backend Engineer\nAbout the Role Join a small healthtech engineering team building personalized health guidance that combines AI, human coaching, personal health data, and accountability.\nAbout the Role\nJoin a small healthtech engineering team building personalized health guidance that combines AI, human coaching, personal health data, and accountability. You will work across backend services and infrastructure "
+    },
+    {
+      "id": "e7ef75161282",
+      "source": "himalayas",
+      "title": "vCluster Labs: Enterprise Account Executive, Southern California",
+      "url": "https://himalayas.app/companies/vcluster-labs/jobs/enterprise-account-executive-southern-california",
+      "postedAt": "2026-12-17T02:56:52.000Z",
+      "ageDays": 0,
+      "poster": "vCluster Labs",
+      "company": "vCluster Labs",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 280000,
+        "max": 320000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 280000-320000 (annual)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/vcluster-labs/jobs/enterprise-account-executive-southern-california?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 280000-320000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Enterprise Account Executive, Southern California\nAs vCluster Labs’ Enterprise Account Executive, you aren’t just selling software; we are defining a category.\nAs vCluster Labs ’ Enterprise Account Executive , you aren’t just selling software; we are defining a category. In this role, you will be the CEO of your territory, tasked with identifying, navigating, and closing large-scale agreements with the world's leadin"
+    },
+    {
+      "id": "5db7f4c5c11c",
+      "source": "himalayas",
+      "title": "knowmad mood: Java Software Engineer + Inglés (100% teletrabajo)",
+      "url": "https://himalayas.app/companies/buzzmn/jobs/java-software-engineer-ingles-100-teletrabajo-5652075195",
+      "postedAt": "2026-12-17T02:56:35.000Z",
+      "ageDays": 0,
+      "poster": "knowmad mood",
+      "company": "knowmad mood",
+      "budget": {
+        "stated": true,
+        "currency": "EUR",
+        "min": 40000,
+        "max": 49000,
+        "basis": "salary_or_monthly",
+        "raw": "EUR 40000-49000 (annual)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/buzzmn/jobs/java-software-engineer-ingles-100-teletrabajo-5652075195?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:EUR 40000-49000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Java Software Engineer + Inglés (100% teletrabajo)\nWe are knowmad mood! Somos una compañía líder en transformación digital, en constante evolución y a la vanguardia de la tecnología.\nWe are knowmad mood !\nSomos una compañía líder en transformación digital, en constante evolución y a la vanguardia de la tecnología. Nacimos para provocar un cambio real a través de la innovación y el desarrollo sostenible, con la misión"
+    },
+    {
+      "id": "3d117760ce21",
+      "source": "himalayas",
+      "title": "Local Infusion: Full-time Nurse Practitioner (NP) - Float, Maine",
+      "url": "https://himalayas.app/companies/local-infusion/jobs/full-time-nurse-practitioner-np-float-maine",
+      "postedAt": "2026-12-17T02:56:24.000Z",
+      "ageDays": 0,
+      "poster": "Local Infusion",
+      "company": "Local Infusion",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 65,
+        "max": 70,
+        "basis": "hourly",
+        "raw": "USD 65-70 (hourly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/local-infusion/jobs/full-time-nurse-practitioner-np-float-maine?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Hourly rate: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 65-70/hourly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Full-time Nurse Practitioner (NP) - Float, Maine\nWe are Local Infusion. Local Infusion is the fastest growing infusion provider in the United States, with a mission to transform the specialty infusion industry, because patients deserve better.\nWe are Local Infusion .\nLocal Infusion is the fastest growing infusion provider in the United States, with a mission to transform the specialty infusion industry, because patie"
+    },
+    {
+      "id": "3df7a215cbad",
+      "source": "himalayas",
+      "title": "LanguageLine Solutions: Abkhaz Interpreter",
+      "url": "https://himalayas.app/companies/languageline-solutions/jobs/abkhaz-interpreter",
+      "postedAt": "2026-12-17T02:55:45.000Z",
+      "ageDays": 0,
+      "poster": "LanguageLine Solutions",
+      "company": "LanguageLine Solutions",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 45,
+        "max": 54,
+        "basis": "hourly",
+        "raw": "USD 45-54 (hourly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/languageline-solutions/jobs/abkhaz-interpreter?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Hourly rate: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 45-54/hourly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Abkhaz Interpreter\nLanguageLine Solutions is Hiring! At LanguageLine, we strive for a world in which language and cultural barriers no longer exist.\nLanguageLine Solutions is Hiring!\nAt LanguageLine, we strive for a world in which language and cultural barriers no longer exist. Use your language skills to dramatically improve the lives of limited-English speakers, as well as the Deaf and Hard-of-Hearing. Even better,"
+    },
+    {
+      "id": "d12b2fa19475",
+      "source": "himalayas",
+      "title": "vCluster Labs: Engineering Manager (vMetal)",
+      "url": "https://himalayas.app/companies/vcluster-labs/jobs/engineering-manager-vmetal",
+      "postedAt": "2026-12-17T02:51:48.000Z",
+      "ageDays": 0,
+      "poster": "vCluster Labs",
+      "company": "vCluster Labs",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 190000,
+        "max": 230000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 190000-230000 (annual)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/vcluster-labs/jobs/engineering-manager-vmetal?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 190000-230000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Engineering Manager (vMetal)\nAs an Engineering Manager at vCluster Labs, you'll lead the team building vMetal.\nAs an Engineering Manager at vCluster Labs , you'll lead the team building vMetal. vMetal orchestrates the machine layer under every cluster, provisioning bare metal and VMs through one API. You are a technical leader as well as a people manager. You will shape the architecture of vMetal and lead a team of h"
+    },
+    {
+      "id": "e10659702e8d",
+      "source": "himalayas",
+      "title": "Clera: Founding Harness Engineer",
+      "url": "https://himalayas.app/companies/clera/jobs/founding-harness-engineer-2870614690",
+      "postedAt": "2026-12-17T02:49:39.000Z",
+      "ageDays": 0,
+      "poster": "Clera",
+      "company": "Clera",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 60000,
+        "max": 60000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 60000-60000 (annual)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/clera/jobs/founding-harness-engineer-2870614690?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 60000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Founding Harness Engineer\nAbout the Role Join an early-stage AI company building an AI coworker for teams.\nAbout the Role\nJoin an early-stage AI company building an AI coworker for teams. As Founding Harness Engineer, you will create the runtime and safeguards that help tool-using agents take useful initiative and reliably complete real work.\nWhat You'll Do\nDesign and build the agent runtime, including how it uses co"
     },
     {
       "id": "b03d5ce53932",
@@ -765,6 +1703,2234 @@
       "summary": "TRM Labs: GTM AI Systems, Revenue Ops\nHeadquarters: São Paulo, Brazil\nBuild a Safer World.\nTRM Labs provides AI-powered intelligence solutions that help public and private sector agencies investigate and disrupt crime. TRM's platforms enable investigators to trace illicit activity, build cases, and construct operating pictures of threat networks. Leading agencies and businesses worldwide rely on TRM to make the world"
     },
     {
+      "id": "49a70de5d500",
+      "source": "jobicy",
+      "title": "Attain Talent: Medicare Investigator II",
+      "url": "https://jobicy.com/jobs/169500-medicare-investigator-ii",
+      "postedAt": "2026-12-16T15:25:00.000Z",
+      "ageDays": 0.5,
+      "poster": "Attain Talent",
+      "company": "Attain Talent",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 70000,
+        "max": 85000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 70000-85000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169500-medicare-investigator-ii",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 70000-85000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Medicare Investigator II\nAttain Talent seeks an Investigator to support investigative operations related to the Medicare Drug Price Negotiation Program, ensuring compliance with applicable program requirements and federal guidelines. This role is responsible for conducting complex investigations, evaluating complaints, analyzing documentation and data, and identifying potential risks or violations involving dispenser"
+    },
+    {
+      "id": "521538fbae94",
+      "source": "jobicy",
+      "title": "Motive: Enterprise Account Executive- Western Canada",
+      "url": "https://jobicy.com/jobs/169498-enterprise-account-executive-western-canada",
+      "postedAt": "2026-12-16T15:24:42.000Z",
+      "ageDays": 0.5,
+      "poster": "Motive",
+      "company": "Motive",
+      "budget": {
+        "stated": true,
+        "currency": "CAD",
+        "min": 293000,
+        "max": 293000,
+        "basis": "salary_or_monthly",
+        "raw": "CAD 293000-293000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169498-enterprise-account-executive-western-canada",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:CAD 293000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Enterprise Account Executive- Western Canada\nWho we are: Motive empowers the people who run physical operations with tools to make their work safer, more productive, and more profitable. For the first time ever, safety, operations and finance teams can manage their drivers, vehicles, equipment, and fleet related spend in a single system. Combined with industry leading AI, the Motive platform&hellip;\nWho we are:\nMotiv"
+    },
+    {
+      "id": "e1dd51e7348a",
+      "source": "jobicy",
+      "title": "1Password: Senior Director, Product Security",
+      "url": "https://jobicy.com/jobs/169497-senior-director-product-security",
+      "postedAt": "2026-12-16T15:24:19.000Z",
+      "ageDays": 0.5,
+      "poster": "1Password",
+      "company": "1Password",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 272000,
+        "max": 408000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 272000-408000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169497-senior-director-product-security",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 272000-408000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior Director, Product Security\n1Password is growing. We’ve surpassed $500M in ARR and we’re continuing to accelerate, earning a spot on the Forbes Cloud 100 for four years in a row and teaming up with iconic partners like Oracle Red Bull Racing. About 1Password At 1Password, we’re building the foundation for a safe, productive digital future. Our mission is&hellip;\n1Password is growing. We’ve surpassed $500M in AR"
+    },
+    {
+      "id": "7f14036a09d5",
+      "source": "jobicy",
+      "title": "Motive: Enterprise Account Executive- Quebec",
+      "url": "https://jobicy.com/jobs/169494-enterprise-account-executive-quebec",
+      "postedAt": "2026-12-16T15:23:51.000Z",
+      "ageDays": 0.5,
+      "poster": "Motive",
+      "company": "Motive",
+      "budget": {
+        "stated": true,
+        "currency": "CAD",
+        "min": 293000,
+        "max": 304000,
+        "basis": "salary_or_monthly",
+        "raw": "CAD 293000-304000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169494-enterprise-account-executive-quebec",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:CAD 293000-304000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Enterprise Account Executive- Quebec\nWho we are: Motive empowers the people who run physical operations with tools to make their work safer, more productive, and more profitable. For the first time ever, safety, operations and finance teams can manage their drivers, vehicles, equipment, and fleet related spend in a single system. Combined with industry leading AI, the Motive platform&hellip;\nWho we are:\nMotive empowe"
+    },
+    {
+      "id": "fe364a054884",
+      "source": "jobicy",
+      "title": "1Password: Senior Self-Serve Campaigns Manager",
+      "url": "https://jobicy.com/jobs/169492-senior-self-serve-campaigns-manager",
+      "postedAt": "2026-12-16T15:23:47.000Z",
+      "ageDays": 0.5,
+      "poster": "1Password",
+      "company": "1Password",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 121000,
+        "max": 161500,
+        "basis": "salary_or_monthly",
+        "raw": "USD 121000-161500 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169492-senior-self-serve-campaigns-manager",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 121000-161500/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior Self-Serve Campaigns Manager\n1Password is growing. We’ve surpassed $500M in ARR and we’re continuing to accelerate, earning a spot on the Forbes Cloud 100 for four years in a row and teaming up with iconic partners like Oracle Red Bull Racing. About 1Password At 1Password, we’re building the foundation for a safe, productive digital future. Our mission is&hellip;\n1Password is growing. We’ve surpassed $500M in "
+    },
+    {
+      "id": "3222f7f011d6",
+      "source": "jobicy",
+      "title": "Motive: Director, Enterprise and Strategic Implementation",
+      "url": "https://jobicy.com/jobs/169489-director-enterprise-and-strategic-implementation",
+      "postedAt": "2026-12-16T15:23:39.000Z",
+      "ageDays": 0.5,
+      "poster": "Motive",
+      "company": "Motive",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 170000,
+        "max": 210000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 170000-210000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169489-director-enterprise-and-strategic-implementation",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 170000-210000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Director, Enterprise and Strategic Implementation\nWho we are: Motive empowers the people who run physical operations with tools to make their work safer, more productive, and more profitable. For the first time ever, safety, operations and finance teams can manage their drivers, vehicles, equipment, and fleet related spend in a single system. Combined with industry leading AI, the Motive platform&hellip;\nWho we are:\n"
+    },
+    {
+      "id": "de7269a1957c",
+      "source": "jobicy",
+      "title": "1Password: Senior Developer, Device Trust",
+      "url": "https://jobicy.com/jobs/169486-senior-developer-device-trust",
+      "postedAt": "2026-12-16T15:23:32.000Z",
+      "ageDays": 0.5,
+      "poster": "1Password",
+      "company": "1Password",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 153000,
+        "max": 214000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 153000-214000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169486-senior-developer-device-trust",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 153000-214000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior Developer, Device Trust\n1Password is growing. We’ve surpassed $500M in ARR and we’re continuing to accelerate, earning a spot on the Forbes Cloud 100 for four years in a row and teaming up with iconic partners like Oracle Red Bull Racing. About 1Password At 1Password, we’re building the foundation for a safe, productive digital future. Our mission is&hellip;\n1Password is growing. We’ve surpassed $500M in ARR a"
+    },
+    {
+      "id": "14b2815e0f0c",
+      "source": "jobicy",
+      "title": "Lexroom: Field Account Executive | Italian Market (Verona/Padova)",
+      "url": "https://jobicy.com/jobs/169481-field-account-executive-italian-market-verona-padova",
+      "postedAt": "2026-12-16T10:48:37.000Z",
+      "ageDays": 0.7,
+      "poster": "Lexroom",
+      "company": "Lexroom",
+      "budget": {
+        "stated": true,
+        "currency": "EUR",
+        "min": 40000,
+        "max": 65000,
+        "basis": "salary_or_monthly",
+        "raw": "EUR 40000-65000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169481-field-account-executive-italian-market-verona-padova",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:EUR 40000-65000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Field Account Executive | Italian Market (Verona/Padova)\nLexroom is building the AI platform where legal work gets done. In just over two years, we've grown from zero to €25M ARR, and today more than 20,000 legal professionals across Italy, Spain, Germany, France, and Bulgaria rely on Lexroom. We're backed by $73M from Left Lane Capital, Base10 Partners, and Eurazeo, and we're a&hellip;\nLexroom is building the AI pla"
+    },
+    {
+      "id": "b8263213238c",
+      "source": "jobicy",
+      "title": "Elevenlabs: Full-Stack Engineer - Poland",
+      "url": "https://jobicy.com/jobs/169478-full-stack-engineer-poland",
+      "postedAt": "2026-12-16T10:47:41.000Z",
+      "ageDays": 0.7,
+      "poster": "Elevenlabs",
+      "company": "Elevenlabs",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 781,
+        "max": 781,
+        "basis": "salary_or_monthly",
+        "raw": "$781"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169478-full-stack-engineer-poland",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 781/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Full-Stack Engineer - Poland\nElevenLabs was founded by two Poles, and we're now building our strongest engineering teams in Poland. Teams here own products used by millions and some of the hardest problems in AI, with the autonomy to set direction and ship fast. We back our people in becoming recognised technical pioneers whose work is seen worldwide. If&hellip;\nElevenLabs was founded by two Poles, and we're now buil"
+    },
+    {
+      "id": "543a1f35ca2b",
+      "source": "jobicy",
+      "title": "Elevenlabs: Full-Stack Engineer (Frontend Leaning) - ElevenAI",
+      "url": "https://jobicy.com/jobs/169475-full-stack-engineer-frontend-leaning-elevenai",
+      "postedAt": "2026-12-16T10:47:36.000Z",
+      "ageDays": 0.7,
+      "poster": "Elevenlabs",
+      "company": "Elevenlabs",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 781,
+        "max": 781,
+        "basis": "salary_or_monthly",
+        "raw": "$781"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169475-full-stack-engineer-frontend-leaning-elevenai",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 781/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Full-Stack Engineer (Frontend Leaning) - ElevenAI\nAbout ElevenLabs ElevenLabs is an AI research and product company transforming how we interact with technology. We launched in January 2023 with the first human-like AI voice model. Today, we serve millions of users and thousands of businesses - from fast-growing startups to large enterprises like Deutsche Telekom and Meta. Our investors are some of&hellip;\nAbout Elev"
+    },
+    {
+      "id": "c9a5d77ab391",
+      "source": "jobicy",
+      "title": "Elevenlabs: Full-Stack Engineer (Front-End Leaning) - Poland",
+      "url": "https://jobicy.com/jobs/169473-full-stack-engineer-front-end-leaning-poland",
+      "postedAt": "2026-12-16T10:47:32.000Z",
+      "ageDays": 0.7,
+      "poster": "Elevenlabs",
+      "company": "Elevenlabs",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 781,
+        "max": 781,
+        "basis": "salary_or_monthly",
+        "raw": "$781"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169473-full-stack-engineer-front-end-leaning-poland",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 781/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Full-Stack Engineer (Front-End Leaning) - Poland\nElevenLabs was founded by two Poles, and we're now building our strongest engineering teams in Poland. Teams here own products used by millions and some of the hardest problems in AI, with the autonomy to set direction and ship fast. We back our people in becoming recognised technical pioneers whose work is seen worldwide. If&hellip;\nElevenLabs was founded by two Poles"
+    },
+    {
+      "id": "60d7b0cfb08a",
+      "source": "jobicy",
+      "title": "Elevenlabs: Full-Stack Engineer (Backend Leaning) - Poland",
+      "url": "https://jobicy.com/jobs/169469-full-stack-engineer-backend-leaning-poland",
+      "postedAt": "2026-12-16T10:46:50.000Z",
+      "ageDays": 0.7,
+      "poster": "Elevenlabs",
+      "company": "Elevenlabs",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 781,
+        "max": 781,
+        "basis": "salary_or_monthly",
+        "raw": "$781"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169469-full-stack-engineer-backend-leaning-poland",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 781/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Full-Stack Engineer (Backend Leaning) - Poland\nElevenLabs was founded by two Poles, and we're now building our strongest engineering teams in Poland. Teams here own products used by millions and some of the hardest problems in AI, with the autonomy to set direction and ship fast. We back our people in becoming recognised technical pioneers whose work is seen worldwide. If&hellip;\nElevenLabs was founded by two Poles, "
+    },
+    {
+      "id": "eacff1b41d01",
+      "source": "jobicy",
+      "title": "Elevenlabs: Public Sector Partnerships - Australia",
+      "url": "https://jobicy.com/jobs/169464-public-sector-partnerships-australia-3",
+      "postedAt": "2026-12-16T10:46:11.000Z",
+      "ageDays": 0.7,
+      "poster": "Elevenlabs",
+      "company": "Elevenlabs",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 781,
+        "max": 781,
+        "basis": "salary_or_monthly",
+        "raw": "$781"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169464-public-sector-partnerships-australia-3",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 781/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Public Sector Partnerships - Australia\nAbout ElevenLabs ElevenLabs is an AI research and product company transforming how we interact with technology. We launched in January 2023 with the first human-like AI voice model. Today, we serve millions of users and thousands of businesses - from fast-growing startups to large enterprises like Deutsche Telekom and Meta. Our investors are some of&hellip;\nAbout ElevenLabs\nElev"
+    },
+    {
+      "id": "2b72697572ca",
+      "source": "jobicy",
+      "title": "Kayzen: Business Development Lead - Media Buyers (m/f/d)",
+      "url": "https://jobicy.com/jobs/169460-business-development-lead-media-buyers-m-f-d-2",
+      "postedAt": "2026-12-16T10:45:29.000Z",
+      "ageDays": 0.7,
+      "poster": "Kayzen",
+      "company": "Kayzen",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 500,
+        "max": 1000,
+        "basis": "salary_or_monthly",
+        "raw": "$500 home-office setup budget. A $1,000"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169460-business-development-lead-media-buyers-m-f-d-2",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 500-1000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Business Development Lead - Media Buyers (m/f/d)\nRemote · US preferred.Candidates based in LATAM or the EU with working hours aligned with the US market are also welcome. ________________________ HelloI am Joaquin - Revenue & Growth Lead at Kayzen, and I am now looking for a Business Development Lead - Media Buyers to join our team You will take the lead&hellip;\nRemote · US preferred.\nCandidates based in LATAM or the"
+    },
+    {
+      "id": "2188ee49b739",
+      "source": "jobicy",
+      "title": "Pigment: Technical Solutions Consultant (x/f/m)",
+      "url": "https://jobicy.com/jobs/169454-technical-solutions-consultant-x-f-m",
+      "postedAt": "2026-12-16T10:44:47.000Z",
+      "ageDays": 0.7,
+      "poster": "Pigment",
+      "company": "Pigment",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 100,
+        "max": 100,
+        "basis": "fixed",
+        "raw": "$100"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169454-technical-solutions-consultant-x-f-m",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Below €240 floor (~€92): only if scope genuinely fits Rescue, else skip",
+        "reasons": [
+          "budget:USD 100",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Technical Solutions Consultant (x/f/m)\nJoin Pigment: The AI Platform Redefining Business Planning Pigment is the AI-powered business planning and performance management platform built for agility and scale. We connect people, data, and processes in one intuitive platform, with AI agents that work alongside every team, from Finance to HR, to build, adapt, and align strategic plans in real time.&hellip;\nJoin Pigment : "
+    },
+    {
+      "id": "2e5bdf950cde",
+      "source": "jobicy",
+      "title": "Elevenlabs: B2B Marketing - France",
+      "url": "https://jobicy.com/jobs/169453-b2b-marketing-france-2",
+      "postedAt": "2026-12-16T10:44:45.000Z",
+      "ageDays": 0.7,
+      "poster": "Elevenlabs",
+      "company": "Elevenlabs",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 781,
+        "max": 781,
+        "basis": "salary_or_monthly",
+        "raw": "$781"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169453-b2b-marketing-france-2",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 781/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "B2B Marketing - France\nAbout ElevenLabs ElevenLabs is an AI research and product company transforming how we interact with technology. We launched in January 2023 with the first human-like AI voice model. Today, we serve millions of users and thousands of businesses - from fast-growing startups to large enterprises like Deutsche Telekom and Meta. Our investors are some of&hellip;\nAbout ElevenLabs\nElevenLabs is an AI "
+    },
+    {
+      "id": "3fd9fdcdbc9b",
+      "source": "jobicy",
+      "title": "Headway.co: Director, Clinical Product (Payer & Outcomes)",
+      "url": "https://jobicy.com/jobs/169444-director-clinical-product-payer-outcomes",
+      "postedAt": "2026-12-16T10:40:50.000Z",
+      "ageDays": 0.7,
+      "poster": "Headway.co",
+      "company": "Headway.co",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 200000,
+        "max": 330000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 200000-330000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169444-director-clinical-product-payer-outcomes",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 200000-330000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Director, Clinical Product (Payer & Outcomes)\n1 in 4 people in the US have a treatable mental health condition, but most providers don't accept insurance, making therapy too expensive for most people. Headway’s mission is to fix this by building a new mental healthcare system everyone can access. We started by solving the biggest barrier to care: insurance. The admin work&hellip;\n1 in 4 people in the US have a treata"
+    },
+    {
+      "id": "a514e4ab0660",
+      "source": "jobicy",
+      "title": "Headway.co: Principal, Clinical Product",
+      "url": "https://jobicy.com/jobs/169443-principal-clinical-product",
+      "postedAt": "2026-12-16T10:40:48.000Z",
+      "ageDays": 0.7,
+      "poster": "Headway.co",
+      "company": "Headway.co",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 170000,
+        "max": 280000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 170000-280000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169443-principal-clinical-product",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 170000-280000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Principal, Clinical Product\n1 in 4 people in the US have a treatable mental health condition, but most providers don't accept insurance, making therapy too expensive for most people. Headway’s mission is to fix this by building a new mental healthcare system everyone can access. We started by solving the biggest barrier to care: insurance. The admin work&hellip;\n1 in 4 people in the US have a treatable mental health "
+    },
+    {
+      "id": "fbdbe4734a6d",
+      "source": "jobicy",
+      "title": "Headway.co: Security Engineer (Product)",
+      "url": "https://jobicy.com/jobs/169440-security-engineer-product",
+      "postedAt": "2026-12-16T10:40:42.000Z",
+      "ageDays": 0.7,
+      "poster": "Headway.co",
+      "company": "Headway.co",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 182750,
+        "max": 204000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 182750-204000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169440-security-engineer-product",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 182750-204000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Security Engineer (Product)\n1 in 4 people in the US have a treatable mental health condition, but most providers don't accept insurance, making therapy too expensive for most people. Headway’s mission is to fix this by building a new mental healthcare system everyone can access. We started by solving the biggest barrier to care: insurance. The admin work&hellip;\n1 in 4 people in the US have a treatable mental health "
+    },
+    {
+      "id": "8b6593de2e13",
+      "source": "jobicy",
+      "title": "Headway.co: BDA Team Lead, Care Partnerships",
+      "url": "https://jobicy.com/jobs/169439-bda-team-lead-care-partnerships",
+      "postedAt": "2026-12-16T10:40:40.000Z",
+      "ageDays": 0.7,
+      "poster": "Headway.co",
+      "company": "Headway.co",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 78200,
+        "max": 115000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 78200-115000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169439-bda-team-lead-care-partnerships",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 78200-115000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "BDA Team Lead, Care Partnerships\n1 in 4 people in the US have a treatable mental health condition, but most providers don't accept insurance, making therapy too expensive for most people. Headway’s mission is to fix this by building a new mental healthcare system everyone can access. We started by solving the biggest barrier to care: insurance. The admin work&hellip;\n1 in 4 people in the US have a treatable mental he"
+    },
+    {
+      "id": "4a70f3b0a2e5",
+      "source": "jobicy",
+      "title": "Headway.co: Staff Product Manager, Growth Automation & Sales Effectiveness",
+      "url": "https://jobicy.com/jobs/169437-staff-product-manager-growth-automation-sales-effectiveness",
+      "postedAt": "2026-12-16T10:40:36.000Z",
+      "ageDays": 0.7,
+      "poster": "Headway.co",
+      "company": "Headway.co",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 265000,
+        "max": 331500,
+        "basis": "salary_or_monthly",
+        "raw": "USD 265000-331500 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169437-staff-product-manager-growth-automation-sales-effectiveness",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 265000-331500/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Staff Product Manager, Growth Automation & Sales Effectiveness\n1 in 4 people in the US have a treatable mental health condition, but most providers don't accept insurance, making therapy too expensive for most people. Headway’s mission is to fix this by building a new mental healthcare system everyone can access. We started by solving the biggest barrier to care: insurance. The admin work&hellip;\n1 in 4 people in the"
+    },
+    {
+      "id": "54a622183c20",
+      "source": "jobicy",
+      "title": "Headway.co: Accounting Manager",
+      "url": "https://jobicy.com/jobs/169436-accounting-manager-5",
+      "postedAt": "2026-12-16T10:39:51.000Z",
+      "ageDays": 0.7,
+      "poster": "Headway.co",
+      "company": "Headway.co",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 110400,
+        "max": 172500,
+        "basis": "salary_or_monthly",
+        "raw": "USD 110400-172500 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169436-accounting-manager-5",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 110400-172500/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Accounting Manager\n1 in 4 people in the US have a treatable mental health condition, but most providers don't accept insurance, making therapy too expensive for most people. Headway’s mission is to fix this by building a new mental healthcare system everyone can access. We started by solving the biggest barrier to care: insurance. The admin work&hellip;\n1 in 4 people in the US have a treatable mental health condition"
+    },
+    {
+      "id": "b340ad58ede5",
+      "source": "jobicy",
+      "title": "Headway.co: Accounts Payable Manager",
+      "url": "https://jobicy.com/jobs/169435-accounts-payable-manager",
+      "postedAt": "2026-12-16T10:39:49.000Z",
+      "ageDays": 0.7,
+      "poster": "Headway.co",
+      "company": "Headway.co",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 110400,
+        "max": 172500,
+        "basis": "salary_or_monthly",
+        "raw": "USD 110400-172500 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169435-accounts-payable-manager",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 110400-172500/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Accounts Payable Manager\n1 in 4 people in the US have a treatable mental health condition, but most providers don't accept insurance, making therapy too expensive for most people. Headway’s mission is to fix this by building a new mental healthcare system everyone can access. We started by solving the biggest barrier to care: insurance. The admin work&hellip;\n1 in 4 people in the US have a treatable mental health con"
+    },
+    {
+      "id": "0f4819982cfd",
+      "source": "jobicy",
+      "title": "Headway.co: Director, Talent Intelligence and Early Careers",
+      "url": "https://jobicy.com/jobs/169434-director-talent-intelligence-and-early-careers",
+      "postedAt": "2026-12-16T10:39:47.000Z",
+      "ageDays": 0.7,
+      "poster": "Headway.co",
+      "company": "Headway.co",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 212000,
+        "max": 265000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 212000-265000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169434-director-talent-intelligence-and-early-careers",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 212000-265000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Director, Talent Intelligence and Early Careers\n1 in 4 people in the US have a treatable mental health condition, but most providers don't accept insurance, making therapy too expensive for most people. Headway’s mission is to fix this by building a new mental healthcare system everyone can access. We started by solving the biggest barrier to care: insurance. The admin work&hellip;\n1 in 4 people in the US have a trea"
+    },
+    {
+      "id": "f75385229694",
+      "source": "jobicy",
+      "title": "Headway.co: Senior Security Engineer (Infrastructure)",
+      "url": "https://jobicy.com/jobs/169433-senior-security-engineer-infrastructure",
+      "postedAt": "2026-12-16T10:39:45.000Z",
+      "ageDays": 0.7,
+      "poster": "Headway.co",
+      "company": "Headway.co",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 222800,
+        "max": 265000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 222800-265000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169433-senior-security-engineer-infrastructure",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 222800-265000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior Security Engineer (Infrastructure)\n1 in 4 people in the US have a treatable mental health condition, but most providers don't accept insurance, making therapy too expensive for most people. Headway’s mission is to fix this by building a new mental healthcare system everyone can access. We started by solving the biggest barrier to care: insurance. The admin work&hellip;\n1 in 4 people in the US have a treatable "
+    },
+    {
+      "id": "7ed7ab4b8782",
+      "source": "jobicy",
+      "title": "Headway.co: Staff Product Manager, Provider Activation",
+      "url": "https://jobicy.com/jobs/169429-staff-product-manager-provider-activation",
+      "postedAt": "2026-12-16T10:39:40.000Z",
+      "ageDays": 0.7,
+      "poster": "Headway.co",
+      "company": "Headway.co",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 265200,
+        "max": 331500,
+        "basis": "salary_or_monthly",
+        "raw": "USD 265200-331500 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169429-staff-product-manager-provider-activation",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 265200-331500/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Staff Product Manager, Provider Activation\n1 in 4 people in the US have a treatable mental health condition, but most providers don't accept insurance, making therapy too expensive for most people. Headway’s mission is to fix this by building a new mental healthcare system everyone can access. We started by solving the biggest barrier to care: insurance. The admin work&hellip;\n1 in 4 people in the US have a treatable"
+    },
+    {
+      "id": "dfd79580f87b",
+      "source": "jobicy",
+      "title": "Headway.co: Senior Strategic Finance Manager",
+      "url": "https://jobicy.com/jobs/169427-senior-strategic-finance-manager-2",
+      "postedAt": "2026-12-16T10:39:37.000Z",
+      "ageDays": 0.7,
+      "poster": "Headway.co",
+      "company": "Headway.co",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 180000,
+        "max": 225000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 180000-225000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169427-senior-strategic-finance-manager-2",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 180000-225000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior Strategic Finance Manager\n1 in 4 people in the US have a treatable mental health condition, but most providers don't accept insurance, making therapy too expensive for most people. Headway’s mission is to fix this by building a new mental healthcare system everyone can access. We started by solving the biggest barrier to care: insurance. The admin work&hellip;\n1 in 4 people in the US have a treatable mental he"
+    },
+    {
+      "id": "9a7199ebf605",
+      "source": "jobicy",
+      "title": "Headway.co: Strategic Finance Manager",
+      "url": "https://jobicy.com/jobs/169425-strategic-finance-manager-4",
+      "postedAt": "2026-12-16T10:38:54.000Z",
+      "ageDays": 0.7,
+      "poster": "Headway.co",
+      "company": "Headway.co",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 152000,
+        "max": 200000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 152000-200000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169425-strategic-finance-manager-4",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 152000-200000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Strategic Finance Manager\n1 in 4 people in the US have a treatable mental health condition, but most providers don't accept insurance, making therapy too expensive for most people. Headway’s mission is to fix this by building a new mental healthcare system everyone can access. We started by solving the biggest barrier to care: insurance. The admin work&hellip;\n1 in 4 people in the US have a treatable mental health co"
+    },
+    {
+      "id": "202f7cddd2d4",
+      "source": "jobicy",
+      "title": "Headway.co: Business Development Lead, Care Partnerships",
+      "url": "https://jobicy.com/jobs/169421-business-development-lead-care-partnerships",
+      "postedAt": "2026-12-16T10:38:49.000Z",
+      "ageDays": 0.7,
+      "poster": "Headway.co",
+      "company": "Headway.co",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 111520,
+        "max": 164000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 111520-164000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169421-business-development-lead-care-partnerships",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 111520-164000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Business Development Lead, Care Partnerships\n1 in 4 people in the US have a treatable mental health condition, but most providers don't accept insurance, making therapy too expensive for most people. Headway’s mission is to fix this by building a new mental healthcare system everyone can access. We started by solving the biggest barrier to care: insurance. The admin work&hellip;\n1 in 4 people in the US have a treatab"
+    },
+    {
+      "id": "79fd9073634f",
+      "source": "jobicy",
+      "title": "Headway.co: Principal, Safety and Risk Management",
+      "url": "https://jobicy.com/jobs/169418-principal-safety-and-risk-management",
+      "postedAt": "2026-12-16T10:38:47.000Z",
+      "ageDays": 0.7,
+      "poster": "Headway.co",
+      "company": "Headway.co",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 144000,
+        "max": 280000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 144000-280000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169418-principal-safety-and-risk-management",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 144000-280000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Principal, Safety and Risk Management\n1 in 4 people in the US have a treatable mental health condition, but most providers don't accept insurance, making therapy too expensive for most people. Headway’s mission is to fix this by building a new mental healthcare system everyone can access. We started by solving the biggest barrier to care: insurance. The admin work&hellip;\n1 in 4 people in the US have a treatable ment"
+    },
+    {
+      "id": "a29eae8f1c04",
+      "source": "jobicy",
+      "title": "Headway.co: Lifecycle Marketing Manager, Provider Experience",
+      "url": "https://jobicy.com/jobs/169415-lifecycle-marketing-manager-provider-experience",
+      "postedAt": "2026-12-16T10:38:08.000Z",
+      "ageDays": 0.7,
+      "poster": "Headway.co",
+      "company": "Headway.co",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 152000,
+        "max": 190000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 152000-190000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169415-lifecycle-marketing-manager-provider-experience",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 152000-190000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Lifecycle Marketing Manager, Provider Experience\n1 in 4 people in the US have a treatable mental health condition, but most providers don't accept insurance, making therapy too expensive for most people. Headway’s mission is to fix this by building a new mental healthcare system everyone can access. We started by solving the biggest barrier to care: insurance. The admin work&hellip;\n1 in 4 people in the US have a tre"
+    },
+    {
+      "id": "b605b6e4932e",
+      "source": "jobicy",
+      "title": "Casa: Vendor Partnerships Lead",
+      "url": "https://jobicy.com/jobs/169414-vendor-partnerships-lead",
+      "postedAt": "2026-12-16T10:38:06.000Z",
+      "ageDays": 0.7,
+      "poster": "Casa",
+      "company": "Casa",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 25,
+        "max": 25,
+        "basis": "hourly",
+        "raw": "USD 25-25 (hourly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169414-vendor-partnerships-lead",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Hourly rate: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 25/hourly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Vendor Partnerships Lead\nAbout Casa Casa is building the future of autonomous home care. We make it effortless to maintain and improve your home with a deep, digital understanding of your home combined with the people to service it. Founded by some of Uber's earliest employees, we’re bringing deep technical and operational expertise to transform the homeownership experience.&hellip;\nAbout Casa\nCasa is building the fu"
+    },
+    {
+      "id": "68dcaf37ada1",
+      "source": "jobicy",
+      "title": "Headway.co: Counsel, Corporate & Risk",
+      "url": "https://jobicy.com/jobs/169410-counsel-corporate-risk",
+      "postedAt": "2026-12-16T10:37:30.000Z",
+      "ageDays": 0.7,
+      "poster": "Headway.co",
+      "company": "Headway.co",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 190000,
+        "max": 237500,
+        "basis": "salary_or_monthly",
+        "raw": "USD 190000-237500 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169410-counsel-corporate-risk",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 190000-237500/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Counsel, Corporate & Risk\n1 in 4 people in the US have a treatable mental health condition, but most providers don't accept insurance, making therapy too expensive for most people. Headway’s mission is to fix this by building a new mental healthcare system everyone can access. We started by solving the biggest barrier to care: insurance. The admin work&hellip;\n1 in 4 people in the US have a treatable mental health co"
+    },
+    {
+      "id": "9b973f58343a",
+      "source": "jobicy",
+      "title": "Casa: Concierge (US, remote)",
+      "url": "https://jobicy.com/jobs/169409-concierge-us-remote",
+      "postedAt": "2026-12-16T10:37:28.000Z",
+      "ageDays": 0.7,
+      "poster": "Casa",
+      "company": "Casa",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 25,
+        "max": 25,
+        "basis": "hourly",
+        "raw": "USD 25-25 (hourly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169409-concierge-us-remote",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Hourly rate: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 25/hourly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Concierge (US, remote)\nAbout Casa Casa is building the future of autonomous home care. We make it effortless to maintain and improve your home with a deep, digital understanding of your home combined with the people to service it. Founded by some of Uber's earliest employees, we’re bringing deep technical and operational expertise to transform the homeownership experience.&hellip;\nAbout Casa\nCasa is building the futu"
+    },
+    {
+      "id": "2f1d7f18a1d9",
+      "source": "jobicy",
+      "title": "Unison Infrastructure: Caller / Scheduler",
+      "url": "https://jobicy.com/jobs/169408-caller-scheduler-2",
+      "postedAt": "2026-12-16T10:37:26.000Z",
+      "ageDays": 0.7,
+      "poster": "Unison Infrastructure",
+      "company": "Unison Infrastructure",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 16,
+        "max": 17,
+        "basis": "hourly",
+        "raw": "USD 16-17 (hourly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169408-caller-scheduler-2",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Hourly rate: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 16-17/hourly",
+          "contact:apply_link",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Caller / Scheduler\nUnison is a telecom and renewables infrastructure investment firm funded in partnership with Ardian - the global investment house based in Paris with over $150 billion in assets under management. Unison commenced operations in 2003 and today invests in real estate and infrastructure hosting wireless and renewables tenants in the United States and Europe. The&hellip;\nUnison is a telecom and renewabl"
+    },
+    {
+      "id": "50d420364e2f",
+      "source": "jobicy",
+      "title": "iSpot: RVP, Brand Partnerships",
+      "url": "https://jobicy.com/jobs/169405-rvp-brand-partnerships",
+      "postedAt": "2026-12-16T10:37:20.000Z",
+      "ageDays": 0.7,
+      "poster": "iSpot",
+      "company": "iSpot",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 153007,
+        "max": 197379,
+        "basis": "salary_or_monthly",
+        "raw": "USD 153007-197379 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169405-rvp-brand-partnerships",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 153007-197379/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "RVP, Brand Partnerships\nImmigration / Work Authorization Notice: Applicants must be currently authorized to work in the United States. iSpot is not able to sponsor or take over sponsorship of an employment visa for this position at this time. iSpot competes for the best talent. Our compensation packages consist of salary and equity in one of Seattle’s hottest&hellip;\nImmigration / Work Authorization Notice: Applicant"
+    },
+    {
+      "id": "e913c9a2e17e",
+      "source": "jobicy",
+      "title": "PolicyMe: Home & Auto Insurance Broker",
+      "url": "https://jobicy.com/jobs/169404-home-auto-insurance-broker",
+      "postedAt": "2026-12-16T10:37:17.000Z",
+      "ageDays": 0.7,
+      "poster": "PolicyMe",
+      "company": "PolicyMe",
+      "budget": {
+        "stated": true,
+        "currency": "CAD",
+        "min": 80000,
+        "max": 90000,
+        "basis": "salary_or_monthly",
+        "raw": "CAD 80000-90000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169404-home-auto-insurance-broker",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:CAD 80000-90000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Home & Auto Insurance Broker\nOverview of the role We’re on a mission to modernize insurance, making it simpler, more accessible, and customer-first. The insurance industry is a $1T market that has remained largely untouched by the digital revolution, and PolicyMe is here to change that. As a remote-first, Toronto-based startup with big ambitions, we’re looking for a Home &&hellip;\nOverview of the role\nWe’re on a miss"
+    },
+    {
+      "id": "e76523f3d995",
+      "source": "jobicy",
+      "title": "Taptap Send: Lead Engineer, Security",
+      "url": "https://jobicy.com/jobs/169403-lead-engineer-security",
+      "postedAt": "2026-12-16T10:37:14.000Z",
+      "ageDays": 0.7,
+      "poster": "Taptap Send",
+      "company": "Taptap Send",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 300,
+        "max": 300,
+        "basis": "salary_or_monthly",
+        "raw": "$300"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169403-lead-engineer-security",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 300/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Lead Engineer, Security\nThe Role We are looking for a Lead Engineer, Security to join our Platform Engineering team. You will be the senior technical voice on security across both our infrastructure and our applications. You will set the direction, do the hardest remediation work yourself, and raise the security bar of every engineering team. This is still&hellip;\nThe Role\nWe are looking for a Lead Engineer, Security"
+    },
+    {
+      "id": "67f346fbcd7a",
+      "source": "jobicy",
+      "title": "Headway.co: Senior / Staff / Principal Product Manager",
+      "url": "https://jobicy.com/jobs/169402-senior-staff-principal-product-manager",
+      "postedAt": "2026-12-16T10:37:11.000Z",
+      "ageDays": 0.7,
+      "poster": "Headway.co",
+      "company": "Headway.co",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 262200,
+        "max": 375500,
+        "basis": "salary_or_monthly",
+        "raw": "USD 262200-375500 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169402-senior-staff-principal-product-manager",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 262200-375500/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior / Staff / Principal Product Manager\n1 in 4 people in the US have a treatable mental health condition, but most providers don't accept insurance, making therapy too expensive for most people. Headway’s mission is to fix this by building a new mental healthcare system everyone can access. We started by solving the biggest barrier to care: insurance. The admin work&hellip;\n1 in 4 people in the US have a treatable"
+    },
+    {
+      "id": "34b7da328919",
+      "source": "jobicy",
+      "title": "Flourish: Senior Account Executive",
+      "url": "https://jobicy.com/jobs/169392-senior-account-executive-21",
+      "postedAt": "2026-12-16T09:56:42.000Z",
+      "ageDays": 0.7,
+      "poster": "Flourish",
+      "company": "Flourish",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 150000,
+        "max": 180000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 150000-180000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169392-senior-account-executive-21",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 150000-180000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior Account Executive\nFlourish is the growth engine for RIAs that empowers advisors to give their clients a private-bank-like experience. Through high-yield cash accounts and exclusive home lending, Flourish helps RIAs unearth new assets, defend against asset loss, and better compete with wirehouses and banks. The platform has driven over $1 billion in net new flows to custodians&hellip;\nFlourish is the growth eng"
+    },
+    {
+      "id": "41b9b22b7a53",
+      "source": "jobicy",
+      "title": "Reliable Robotics Corporation: Systems Engineer - Mission Performance",
+      "url": "https://jobicy.com/jobs/169368-systems-engineer-mission-performance",
+      "postedAt": "2026-12-16T09:51:25.000Z",
+      "ageDays": 0.7,
+      "poster": "Reliable Robotics Corporation",
+      "company": "Reliable Robotics Corporation",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 190000,
+        "max": 300000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 190000-300000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169368-systems-engineer-mission-performance",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 190000-300000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Systems Engineer - Mission Performance\nWe're building safety-enhancing technology for aviation that will save lives. Automated aviation systems will enable a future where air transportation is safer, more convenient and fundamentally transformative to the way goods — and eventually people — move around the planet. We are a team of mission-driven engineers with experience across aerospace, robotics and self-driving ca"
+    },
+    {
+      "id": "12d1c00c56d0",
+      "source": "jobicy",
+      "title": "Reliable Robotics Corporation: Sr. Simulation Software Engineer",
+      "url": "https://jobicy.com/jobs/169366-sr-simulation-software-engineer",
+      "postedAt": "2026-12-16T09:51:23.000Z",
+      "ageDays": 0.7,
+      "poster": "Reliable Robotics Corporation",
+      "company": "Reliable Robotics Corporation",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 215000,
+        "max": 300000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 215000-300000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169366-sr-simulation-software-engineer",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 215000-300000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Sr. Simulation Software Engineer\nWe're building safety-enhancing technology for aviation that will save lives. Automated aviation systems will enable a future where air transportation is safer, more convenient and fundamentally transformative to the way goods — and eventually people — move around the planet. We are a team of mission-driven engineers with experience across aerospace, robotics and self-driving cars&hel"
+    },
+    {
+      "id": "5af8f731ce44",
+      "source": "jobicy",
+      "title": "Reliable Robotics Corporation: Sr. Systems Engineer (Flight Planning and Displays Systems)",
+      "url": "https://jobicy.com/jobs/169364-sr-systems-engineer-flight-planning-and-displays-systems",
+      "postedAt": "2026-12-16T09:51:20.000Z",
+      "ageDays": 0.7,
+      "poster": "Reliable Robotics Corporation",
+      "company": "Reliable Robotics Corporation",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 190000,
+        "max": 300000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 190000-300000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169364-sr-systems-engineer-flight-planning-and-displays-systems",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 190000-300000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Sr. Systems Engineer (Flight Planning and Displays Systems)\nWe're building safety-enhancing technology for aviation that will save lives. Automated aviation systems will enable a future where air transportation is safer, more convenient and fundamentally transformative to the way goods — and eventually people — move around the planet. We are a team of mission-driven engineers with experience across aerospace, robotic"
+    },
+    {
+      "id": "c4920ce67261",
+      "source": "jobicy",
+      "title": "Reliable Robotics Corporation: Sr. FPGA Engineer, Certification",
+      "url": "https://jobicy.com/jobs/169362-sr-fpga-engineer-certification",
+      "postedAt": "2026-12-16T09:50:36.000Z",
+      "ageDays": 0.7,
+      "poster": "Reliable Robotics Corporation",
+      "company": "Reliable Robotics Corporation",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 215000,
+        "max": 300000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 215000-300000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169362-sr-fpga-engineer-certification",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 215000-300000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Sr. FPGA Engineer, Certification\nWe're building safety-enhancing technology for aviation that will save lives. Automated aviation systems will enable a future where air transportation is safer, more convenient and fundamentally transformative to the way goods — and eventually people — move around the planet. We are a team of mission-driven engineers with experience across aerospace, robotics and self-driving cars&hel"
+    },
+    {
+      "id": "2fcf0e5a11fa",
+      "source": "jobicy",
+      "title": "Reliable Robotics Corporation: Sr. Systems Engineer",
+      "url": "https://jobicy.com/jobs/169360-sr-systems-engineer",
+      "postedAt": "2026-12-16T09:50:33.000Z",
+      "ageDays": 0.7,
+      "poster": "Reliable Robotics Corporation",
+      "company": "Reliable Robotics Corporation",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 190000,
+        "max": 300000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 190000-300000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169360-sr-systems-engineer",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 190000-300000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Sr. Systems Engineer\nWe're building safety-enhancing technology for aviation that will save lives. Automated aviation systems will enable a future where air transportation is safer, more convenient and fundamentally transformative to the way goods — and eventually people — move around the planet. We are a team of mission-driven engineers with experience across aerospace, robotics and self-driving cars&hellip;\nWe're b"
+    },
+    {
+      "id": "adca987f47cc",
+      "source": "jobicy",
+      "title": "Reliable Robotics Corporation: Sr. FPGA Verification Engineer, Radar",
+      "url": "https://jobicy.com/jobs/169358-sr-fpga-verification-engineer-radar",
+      "postedAt": "2026-12-16T09:50:31.000Z",
+      "ageDays": 0.7,
+      "poster": "Reliable Robotics Corporation",
+      "company": "Reliable Robotics Corporation",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 215000,
+        "max": 300000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 215000-300000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169358-sr-fpga-verification-engineer-radar",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 215000-300000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Sr. FPGA Verification Engineer, Radar\nWe're building safety-enhancing technology for aviation that will save lives. Automated aviation systems will enable a future where air transportation is safer, more convenient and fundamentally transformative to the way goods — and eventually people — move around the planet. We are a team of mission-driven engineers with experience across aerospace, robotics and self-driving car"
+    },
+    {
+      "id": "6344c7d9f01e",
+      "source": "jobicy",
+      "title": "Reliable Robotics Corporation: Sr. FPGA Design Engineer, Radar",
+      "url": "https://jobicy.com/jobs/169356-sr-fpga-design-engineer-radar",
+      "postedAt": "2026-12-16T09:49:49.000Z",
+      "ageDays": 0.7,
+      "poster": "Reliable Robotics Corporation",
+      "company": "Reliable Robotics Corporation",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 215000,
+        "max": 300000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 215000-300000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169356-sr-fpga-design-engineer-radar",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 215000-300000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Sr. FPGA Design Engineer, Radar\nWe're building safety-enhancing technology for aviation that will save lives. Automated aviation systems will enable a future where air transportation is safer, more convenient and fundamentally transformative to the way goods — and eventually people — move around the planet. We are a team of mission-driven engineers with experience across aerospace, robotics and self-driving cars&hell"
+    },
+    {
+      "id": "ab3616773d3b",
+      "source": "jobicy",
+      "title": "Reliable Robotics Corporation: Sr. Software Integration and Test Engineer",
+      "url": "https://jobicy.com/jobs/169354-sr-software-integration-and-test-engineer",
+      "postedAt": "2026-12-16T09:49:47.000Z",
+      "ageDays": 0.7,
+      "poster": "Reliable Robotics Corporation",
+      "company": "Reliable Robotics Corporation",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 185000,
+        "max": 230000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 185000-230000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169354-sr-software-integration-and-test-engineer",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 185000-230000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Sr. Software Integration and Test Engineer\nWe're building safety-enhancing technology for aviation that will save lives. Automated aviation systems will enable a future where air transportation is safer, more convenient and fundamentally transformative to the way goods — and eventually people — move around the planet. We are a team of mission-driven engineers with experience across aerospace, robotics and self-drivin"
+    },
+    {
+      "id": "e954926507f8",
+      "source": "jobicy",
+      "title": "Reliable Robotics Corporation: Build Software Engineer",
+      "url": "https://jobicy.com/jobs/169351-build-software-engineer",
+      "postedAt": "2026-12-16T09:49:44.000Z",
+      "ageDays": 0.7,
+      "poster": "Reliable Robotics Corporation",
+      "company": "Reliable Robotics Corporation",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 185000,
+        "max": 230000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 185000-230000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169351-build-software-engineer",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 185000-230000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Build Software Engineer\nWe're building safety-enhancing technology for aviation that will save lives. Automated aviation systems will enable a future where air transportation is safer, more convenient and fundamentally transformative to the way goods — and eventually people — move around the planet. We are a team of mission-driven engineers with experience across aerospace, robotics and self-driving cars&hellip;\nWe'r"
+    },
+    {
+      "id": "f4773d57f332",
+      "source": "jobicy",
+      "title": "Reliable Robotics Corporation: Sr. Flight Control Law Engineer",
+      "url": "https://jobicy.com/jobs/169347-sr-flight-control-law-engineer",
+      "postedAt": "2026-12-16T09:48:58.000Z",
+      "ageDays": 0.7,
+      "poster": "Reliable Robotics Corporation",
+      "company": "Reliable Robotics Corporation",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 215000,
+        "max": 300000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 215000-300000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169347-sr-flight-control-law-engineer",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 215000-300000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Sr. Flight Control Law Engineer\nWe're building safety-enhancing technology for aviation that will save lives. Automated aviation systems will enable a future where air transportation is safer, more convenient and fundamentally transformative to the way goods — and eventually people — move around the planet. We are a team of mission-driven engineers with experience across aerospace, robotics and self-driving cars&hell"
+    },
+    {
+      "id": "3dae48ab426b",
+      "source": "jobicy",
+      "title": "Reliable Robotics Corporation: Sr. Flight Software Engineer",
+      "url": "https://jobicy.com/jobs/169344-sr-flight-software-engineer",
+      "postedAt": "2026-12-16T09:48:56.000Z",
+      "ageDays": 0.7,
+      "poster": "Reliable Robotics Corporation",
+      "company": "Reliable Robotics Corporation",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 215000,
+        "max": 300000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 215000-300000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169344-sr-flight-software-engineer",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 215000-300000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Sr. Flight Software Engineer\nWe're building safety-enhancing technology for aviation that will save lives. Automated aviation systems will enable a future where air transportation is safer, more convenient and fundamentally transformative to the way goods — and eventually people — move around the planet. We are a team of mission-driven engineers with experience across aerospace, robotics and self-driving cars&hellip;"
+    },
+    {
+      "id": "498816500624",
+      "source": "jobicy",
+      "title": "Reliable Robotics Corporation: Software Engineer, Mission Systems",
+      "url": "https://jobicy.com/jobs/169341-software-engineer-mission-systems",
+      "postedAt": "2026-12-16T09:48:53.000Z",
+      "ageDays": 0.7,
+      "poster": "Reliable Robotics Corporation",
+      "company": "Reliable Robotics Corporation",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 160000,
+        "max": 200000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 160000-200000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169341-software-engineer-mission-systems",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 160000-200000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Software Engineer, Mission Systems\nWe're building safety-enhancing technology for aviation that will save lives. Automated aviation systems will enable a future where air transportation is safer, more convenient and fundamentally transformative to the way goods — and eventually people — move around the planet. We are a team of mission-driven engineers with experience across aerospace, robotics and self-driving cars&h"
+    },
+    {
+      "id": "c537e71672b4",
+      "source": "jobicy",
+      "title": "Reliable Robotics Corporation: Radar Algorithms Engineer",
+      "url": "https://jobicy.com/jobs/169338-radar-algorithms-engineer",
+      "postedAt": "2026-12-16T09:48:09.000Z",
+      "ageDays": 0.7,
+      "poster": "Reliable Robotics Corporation",
+      "company": "Reliable Robotics Corporation",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 180000,
+        "max": 260000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 180000-260000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169338-radar-algorithms-engineer",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 180000-260000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Radar Algorithms Engineer\nWe're building safety-enhancing technology for aviation that will save lives. Automated aviation systems will enable a future where air transportation is safer, more convenient and fundamentally transformative to the way goods — and eventually people — move around the planet. We are a team of mission-driven engineers with experience across aerospace, robotics and self-driving cars&hellip;\nWe"
+    },
+    {
+      "id": "b11013c0ec53",
+      "source": "jobicy",
+      "title": "Reliable Robotics Corporation: Flight Control Law Engineer",
+      "url": "https://jobicy.com/jobs/169335-flight-control-law-engineer",
+      "postedAt": "2026-12-16T09:48:07.000Z",
+      "ageDays": 0.7,
+      "poster": "Reliable Robotics Corporation",
+      "company": "Reliable Robotics Corporation",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 155000,
+        "max": 215000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 155000-215000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169335-flight-control-law-engineer",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 155000-215000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Flight Control Law Engineer\nWe're building safety-enhancing technology for aviation that will save lives. Automated aviation systems will enable a future where air transportation is safer, more convenient and fundamentally transformative to the way goods — and eventually people — move around the planet. We are a team of mission-driven engineers with experience across aerospace, robotics and self-driving cars&hellip;\n"
+    },
+    {
+      "id": "559de185b707",
+      "source": "jobicy",
+      "title": "Reliable Robotics Corporation: Sr. Systems Safety Engineer",
+      "url": "https://jobicy.com/jobs/169332-sr-systems-safety-engineer",
+      "postedAt": "2026-12-16T09:47:21.000Z",
+      "ageDays": 0.7,
+      "poster": "Reliable Robotics Corporation",
+      "company": "Reliable Robotics Corporation",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 190000,
+        "max": 300000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 190000-300000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169332-sr-systems-safety-engineer",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 190000-300000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Sr. Systems Safety Engineer\nWe're building safety-enhancing technology for aviation that will save lives. Automated aviation systems will enable a future where air transportation is safer, more convenient and fundamentally transformative to the way goods — and eventually people — move around the planet. We are a team of mission-driven engineers with experience across aerospace, robotics and self-driving cars&hellip;\n"
+    },
+    {
+      "id": "885db46d4141",
+      "source": "jobicy",
+      "title": "Reliable Robotics Corporation: Sr. Guidance Engineer",
+      "url": "https://jobicy.com/jobs/169329-sr-guidance-engineer",
+      "postedAt": "2026-12-16T09:47:18.000Z",
+      "ageDays": 0.7,
+      "poster": "Reliable Robotics Corporation",
+      "company": "Reliable Robotics Corporation",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 215000,
+        "max": 300000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 215000-300000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169329-sr-guidance-engineer",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 215000-300000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Sr. Guidance Engineer\nWe're building safety-enhancing technology for aviation that will save lives. Automated aviation systems will enable a future where air transportation is safer, more convenient and fundamentally transformative to the way goods — and eventually people — move around the planet. We are a team of mission-driven engineers with experience across aerospace, robotics and self-driving cars&hellip;\nWe're "
+    },
+    {
+      "id": "d63aff1b6e0f",
+      "source": "jobicy",
+      "title": "Reliable Robotics Corporation: Systems Engineer - Mission Definition",
+      "url": "https://jobicy.com/jobs/169325-systems-engineer-mission-definition",
+      "postedAt": "2026-12-16T09:47:15.000Z",
+      "ageDays": 0.7,
+      "poster": "Reliable Robotics Corporation",
+      "company": "Reliable Robotics Corporation",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 190000,
+        "max": 300000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 190000-300000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169325-systems-engineer-mission-definition",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 190000-300000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Systems Engineer - Mission Definition\nWe're building safety-enhancing technology for aviation that will save lives. Automated aviation systems will enable a future where air transportation is safer, more convenient and fundamentally transformative to the way goods — and eventually people — move around the planet. We are a team of mission-driven engineers with experience across aerospace, robotics and self-driving car"
+    },
+    {
+      "id": "7fcca1af70b6",
+      "source": "jobicy",
+      "title": "Reliable Robotics Corporation: Sr. GNC Engineer, Navigation",
+      "url": "https://jobicy.com/jobs/169322-sr-gnc-engineer-navigation",
+      "postedAt": "2026-12-16T09:46:28.000Z",
+      "ageDays": 0.7,
+      "poster": "Reliable Robotics Corporation",
+      "company": "Reliable Robotics Corporation",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 215000,
+        "max": 300000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 215000-300000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169322-sr-gnc-engineer-navigation",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 215000-300000/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Sr. GNC Engineer, Navigation\nWe're building safety-enhancing technology for aviation that will save lives. Automated aviation systems will enable a future where air transportation is safer, more convenient and fundamentally transformative to the way goods — and eventually people — move around the planet. We are a team of mission-driven engineers with experience across aerospace, robotics and self-driving cars&hellip;"
+    },
+    {
+      "id": "1db2b2752c5e",
+      "source": "jobicy",
+      "title": "FullStory: Account Executive, Strategic",
+      "url": "https://jobicy.com/jobs/169320-account-executive-strategic",
+      "postedAt": "2026-12-16T09:46:26.000Z",
+      "ageDays": 0.7,
+      "poster": "FullStory",
+      "company": "FullStory",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 145000,
+        "max": 165000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 145000-165000 (yearly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://jobicy.com/jobs/169320-account-executive-strategic",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 145000-165000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: devops/infrastructure scope",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Account Executive, Strategic\nFullstory's behavioral data is no longer just powering dashboards and session replay. It's becoming core infrastructure for how our customers build and debug AI-driven products. We're hiring a Strategic Account Executive who can sell both stories: the enterprise analytics value Fullstory has always delivered, and the more technical conversation about how that same data helps&hellip;\nFulls"
+    },
+    {
       "id": "f96b46cc0370",
       "source": "weworkremotely",
       "title": "Acera: Remote Market Mentor (Training)",
@@ -800,6 +3966,82 @@
         ]
       },
       "summary": "Acera: Remote Market Mentor (Training)\nHeadquarters: Populierestraat 18/A,9550Herzele\nURL: https://aceragri.com\nApplication Link:\nhttps://aceragri.com/careers/defimaketmentor1\nACERA is a company operating in the field of digital assets and financial markets, specializing in decentralized finance (DeFi), blockchain technology, and market analysis.\nWe are looking for a DeFi Market Mentor to guide, support, and help onb"
+    },
+    {
+      "id": "269c0b175693",
+      "source": "workingnomads",
+      "title": "Sun Coast Sciences: Protocol Review Specialist",
+      "url": "https://www.workingnomads.com/job/go/2101778/",
+      "postedAt": "2026-12-16T07:51:56.000Z",
+      "ageDays": 0.8,
+      "poster": "Sun Coast Sciences",
+      "company": "Sun Coast Sciences",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 500,
+        "max": 1000,
+        "basis": "hourly",
+        "raw": "$500 to $1,000"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://www.workingnomads.com/job/go/2101778/",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Hourly rate: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 500-1000/hourly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Protocol Review Specialist\nTransform Lives. Earn Unlimited. Work Remote.\nAs a Protocol Review Specialist, you'll conduct 20-minute consultative appointments with customers who've purchased our skin care and wellness products. Your mission? Guide them through personalized protocols that optimize their results, and their lives.\nThe Role:\nYou'll walk customers step-by-step through science-backed wellness protocols tailo"
+    },
+    {
+      "id": "4432cfa13e39",
+      "source": "remoteok",
+      "title": "Salsify: Product Marketing Manager (B2B)",
+      "url": "https://remoteOK.com/remote-jobs/remote-product-marketing-manager-b2b-salsify-1139026",
+      "postedAt": "2026-12-16T03:00:08.000Z",
+      "ageDays": 1,
+      "poster": "Salsify",
+      "company": "Salsify",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 100,
+        "max": 500,
+        "basis": "salary_or_monthly",
+        "raw": "$100M to $500"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://remoteOK.com/remote-jobs/remote-product-marketing-manager-b2b-salsify-1139026",
+      "contactRaw": "apply via job link (not an email invite)",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 100-500/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Product Marketing Manager (B2B)\nCome join a company who is a key leader in the industry scaling the next core commerce infrastructure and on the path from $100M to $500M! Founded in 2012, Salsify helps brand manufacturers, distributors, and retailers in over 80 countries collaborate to win on the digital shelf. As the market leader globally, our products are shopper-centric, frictionless, and create memorable commerc"
     },
     {
       "id": "8298434a9b0f",
@@ -1108,7 +4350,7 @@
       "title": "Workiva: Product Marketing Operations Director",
       "url": "https://remoteOK.com/remote-jobs/remote-product-marketing-operations-director-workiva-1138985",
       "postedAt": "2026-12-15T06:40:21.000Z",
-      "ageDays": 1.8,
+      "ageDays": 1.9,
       "poster": "Workiva",
       "company": "Workiva",
       "budget": {
@@ -1297,7 +4539,7 @@
       "title": "Zoom: Account Executive - Midmarket VAST",
       "url": "https://remoteOK.com/remote-jobs/remote-account-executive-midmarket-vast-zoom-1138956",
       "postedAt": "2026-12-14T21:00:22.000Z",
-      "ageDays": 2.2,
+      "ageDays": 2.3,
       "poster": "Zoom",
       "company": "Zoom",
       "budget": {
@@ -1334,7 +4576,7 @@
       "title": "Coupa: Account Executive, Supplier Network - 11996",
       "url": "https://remoteOK.com/remote-jobs/remote-account-executive-supplier-network-11996-coupa-1138949",
       "postedAt": "2026-12-14T18:40:23.000Z",
-      "ageDays": 2.3,
+      "ageDays": 2.4,
       "poster": "Coupa",
       "company": "Coupa",
       "budget": {
@@ -1446,7 +4688,7 @@
       "title": "Paxos: Senior Technical Account Manager",
       "url": "https://remoteOK.com/remote-jobs/remote-senior-technical-account-manager-paxos-1138942",
       "postedAt": "2026-12-14T16:20:21.000Z",
-      "ageDays": 2.4,
+      "ageDays": 2.5,
       "poster": "Paxos",
       "company": "Paxos",
       "budget": {
@@ -1561,7 +4803,7 @@
       "title": "Coinbase: Senior Engineering Manager, AI Foundations",
       "url": "https://weworkremotely.com/remote-jobs/coinbase-senior-engineering-manager-ai-foundations",
       "postedAt": "2026-12-13T18:33:50.000Z",
-      "ageDays": 3.3,
+      "ageDays": 3.4,
       "poster": null,
       "company": null,
       "budget": {
@@ -1600,7 +4842,7 @@
       "title": "Coinbase: Senior Engineering Manager",
       "url": "https://weworkremotely.com/remote-jobs/coinbase-senior-engineering-manager",
       "postedAt": "2026-12-13T18:33:44.000Z",
-      "ageDays": 3.3,
+      "ageDays": 3.4,
       "poster": null,
       "company": null,
       "budget": {
@@ -2064,7 +5306,7 @@
       "title": "Salsify: Senior Product Marketing Manager (maternity leave coverage)",
       "url": "https://remoteOK.com/remote-jobs/remote-senior-product-marketing-manager-maternity-leave-coverage-salsify-1138892",
       "postedAt": "2026-12-12T02:00:09.000Z",
-      "ageDays": 5,
+      "ageDays": 5.1,
       "poster": "Salsify",
       "company": "Salsify",
       "budget": {
@@ -2215,7 +5457,7 @@
       "title": "Climavision: Senior Software Engineer (Backend, C#/.NET)",
       "url": "https://remoteOK.com/remote-jobs/remote-senior-software-engineer-backend-c-net-climavision-1138880",
       "postedAt": "2026-12-11T18:40:08.000Z",
-      "ageDays": 5.3,
+      "ageDays": 5.4,
       "poster": "Climavision",
       "company": "Climavision",
       "budget": {
@@ -2254,7 +5496,7 @@
       "title": "Grafana Labs: AI Staff Application Security Engineer | UK | Remote",
       "url": "https://weworkremotely.com/remote-jobs/grafana-labs-ai-staff-application-security-engineer-uk-remote",
       "postedAt": "2026-12-11T18:34:43.000Z",
-      "ageDays": 5.3,
+      "ageDays": 5.4,
       "poster": null,
       "company": null,
       "budget": {
@@ -2292,7 +5534,7 @@
       "title": "Coinbase: Screening Manager",
       "url": "https://weworkremotely.com/remote-jobs/coinbase-screening-manager",
       "postedAt": "2026-12-11T18:34:25.000Z",
-      "ageDays": 5.3,
+      "ageDays": 5.4,
       "poster": null,
       "company": null,
       "budget": {
@@ -2367,7 +5609,7 @@
       "title": "Lucidworks: Client Success Engineer",
       "url": "https://remoteOK.com/remote-jobs/remote-client-success-engineer-lucidworks-1138876",
       "postedAt": "2026-12-11T16:20:11.000Z",
-      "ageDays": 5.4,
+      "ageDays": 5.5,
       "poster": "Lucidworks",
       "company": "Lucidworks",
       "budget": {
@@ -2519,7 +5761,7 @@
       "title": "Protective Life: Senior Internal Wholesaler- Protection & Retirement (Remote)",
       "url": "https://remoteOK.com/remote-jobs/remote-senior-internal-wholesaler-protection-retirement-remote-protective-life-1138863",
       "postedAt": "2026-12-11T02:00:20.000Z",
-      "ageDays": 6,
+      "ageDays": 6.1,
       "poster": "Protective Life",
       "company": "Protective Life",
       "budget": {
@@ -2828,6 +6070,20 @@
       "budgetRaw": null,
       "contactChannel": "email",
       "contactEmail": "info@speedtoleadsites.com"
+    },
+    {
+      "source": "bubble_jobs",
+      "title": "Taking on 2 Bubble projects in December: rescues, finishing and App Store launch",
+      "url": "https://forum.bubble.io/t/taking-on-2-bubble-projects-in-december-rescues-finishing-and-app-store-launch/404197",
+      "postedAt": "2026-12-10T15:22:46.005Z",
+      "poster": "jetbuildstudios",
+      "fitScore": 10,
+      "missing": [
+        "stated budget"
+      ],
+      "budgetRaw": null,
+      "contactChannel": "forum_dm",
+      "contactEmail": null
     },
     {
       "source": "hn_who_is_hiring",
