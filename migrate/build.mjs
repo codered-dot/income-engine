@@ -9,10 +9,10 @@ import { fileURLToPath } from "node:url";
 import { writeStartSite } from "./lib/start.mjs";
 import { buildToolPages } from "./lib/tool-pages.mjs";
 import { writeInbox } from "./lib/inbox.mjs";
+import { writeAgentProofSheet } from "./lib/agent-proof-sheet.mjs";
 import { injectHitBeacons } from "./lib/hit-beacon.mjs";
 import { applyConversion } from "./lib/conversion.mjs";
 import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "./lib/indexnow.mjs";
-import { writeAgentFiles } from "./lib/agent-files.mjs";
 
 await import("./build-base.mjs");
 
@@ -48,6 +48,13 @@ const start = await writeStartSite({
 });
 console.log(`start pages: en sitemap ${start.en ? "added" : "present"}, de sitemap ${start.de ? "added" : "present"}`);
 
+const offerPage = await writeAgentProofSheet({
+  outDir: join(ROOT, "public"),
+  origin: ORIGIN,
+  rootDir: ROOT,
+});
+console.log(`offer page: /freelance/agent-proof-sheet/ (sitemap ${offerPage.sitemapAdded ? "added" : "present"})`);
+
 // The root sitemap must also list the German entry page and the hire section.
 const today = new Date().toISOString().slice(0, 10);
 async function addSitemapUrl(rel, sitePath) {
@@ -69,8 +76,9 @@ const sitemapAdded = {
   "/proof/llms-robots/": await addRootSitemap("/proof/llms-robots/"),
   "/tools/stats/": await addRootSitemap("/tools/stats/"),
 };
+const offerInRootSitemap = await addRootSitemap("/freelance/agent-proof-sheet/");
 const statsInToolsSitemap = await addSitemapUrl("tools/sitemap.xml", "/tools/stats/");
-console.log(`root sitemap: /start/de/ ${sitemapAdded["/start/de/"] ? "added" : "present"}, /hire/ ${sitemapAdded["/hire/"] ? "added" : "present"}, /proof/llms-robots/ ${sitemapAdded["/proof/llms-robots/"] ? "added" : "present"}, /tools/stats/ ${sitemapAdded["/tools/stats/"] ? "added" : "present"}${statsInToolsSitemap ? " + added to tools sitemap" : " + present in tools sitemap"}`);
+console.log(`root sitemap: /start/de/ ${sitemapAdded["/start/de/"] ? "added" : "present"}, /hire/ ${sitemapAdded["/hire/"] ? "added" : "present"}, /proof/llms-robots/ ${sitemapAdded["/proof/llms-robots/"] ? "added" : "present"}, /tools/stats/ ${sitemapAdded["/tools/stats/"] ? "added" : "present"}, /freelance/agent-proof-sheet/ ${offerInRootSitemap ? "added" : "present"}${statsInToolsSitemap ? " + added to tools sitemap" : " + present in tools sitemap"}`);
 
 await buildToolPages();
 await applyConversion({ outDir: join(ROOT, "public"), origin: ORIGIN });
@@ -83,6 +91,3 @@ console.log(`inbox page: /inbox/ (${inbox.drafts} drafts)`);
 
 const hits = await injectHitBeacons({ outDir: join(ROOT, "public") });
 console.log(`hit beacons: ${hits.added.length} added${hits.missing.length ? `, missing: ${hits.missing.join(", ")}` : ""}`);
-
-const agents = await writeAgentFiles({ outDir: join(ROOT, "public"), origin: ORIGIN });
-console.log(`agent files: llms-full.txt ${agents.bytes} bytes, ${agents.actors} public Actors, llms.txt Actors ${agents.actorsAdded ? "added" : "present"}, links ${agents.linked ? "added" : "present"}`);
