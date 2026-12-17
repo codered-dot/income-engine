@@ -1,8 +1,18 @@
 {
-  "at": "2026-12-17T05:29:13.903Z",
-  "episode": "clip-2026-12-16-ark-survival-ascended",
-  "source": "platform trend plan: odysee[short]",
-  "render": null,
+  "at": "2026-12-17T06:07:29.164Z",
+  "episode": null,
+  "source": "none",
+  "skipped": "WAITING_FOR_EPISODE_WINDOW",
+  "trendPlan": {
+    "checked_at": "2026-12-17T06:07:29.163Z",
+    "dueCount": 0,
+    "futureCount": 72,
+    "nextSlotUtc": "2026-12-17T08:15:57.451Z",
+    "nextSlotEpisode": "clip-2026-12-16-grand-theft-auto-vi",
+    "assignments": [],
+    "cadenceSkipped": [],
+    "picks": []
+  },
   "schedule": {
     "version": 1,
     "runs_per_day": 10,
@@ -105,95 +115,17 @@
       154.88
     ]
   },
-  "skip": [],
-  "tried": [
-    "clip-2026-12-16-ark-survival-ascended"
-  ],
-  "thumbnailRetries": [
-    {
-      "key": "clip-2026-12-16-ark-survival-ascended|youtube|short|thumbnail",
-      "episode": "clip-2026-12-16-ark-survival-ascended",
-      "platform": "youtube",
-      "kind": "short",
-      "scope": "thumbnail",
-      "ok": false,
-      "reason": "THUMBNAIL_NOT_VERIFIED",
-      "detail": "{\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"Request had insufficient authentication scopes.\",\n    \"errors\": [\n      {\n        \"message\": \"Insufficient Permission\",\n        \"domain\": \"global\",\n        \"reason\": \"insufficientPermissions\"\n      }\n    ],\n    \"status\": \"PERMISSION_DENIED\",\n    \"detai",
-      "state": "pending"
-    },
-    {
-      "key": "clip-2026-12-16-ark-survival-ascended|youtube|long|thumbnail",
-      "episode": "clip-2026-12-16-ark-survival-ascended",
-      "platform": "youtube",
-      "kind": "long",
-      "scope": "thumbnail",
-      "ok": false,
-      "reason": "THUMBNAIL_NOT_VERIFIED",
-      "detail": "{\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"Request had insufficient authentication scopes.\",\n    \"errors\": [\n      {\n        \"message\": \"Insufficient Permission\",\n        \"domain\": \"global\",\n        \"reason\": \"insufficientPermissions\"\n      }\n    ],\n    \"status\": \"PERMISSION_DENIED\",\n    \"detai",
-      "state": "pending"
-    }
-  ],
-  "broadcastExit": 0,
-  "broadcast": {
-    "episode": "clip-2026-12-16-ark-survival-ascended",
-    "at": "2026-12-17T05:29:13.887Z",
-    "dryRun": false,
-    "links": [
-      {
-        "platform": "odysee",
-        "kind": "short",
-        "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-ark-survival-ascended-short:c",
-        "state": "published"
-      }
-    ],
-    "rows": [
-      {
-        "platform": "odysee",
-        "kind": "short",
-        "ok": true,
-        "skipped": null,
-        "reason": null,
-        "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-ark-survival-ascended-short:c",
-        "id": "clip-2026-12-16-ark-survival-ascended-short:c",
-        "state": "published",
-        "nextAction": null,
-        "detail": null
-      }
-    ]
-  },
-  "retry": {
-    "version": 1,
-    "updatedAt": "2026-12-17T05:29:13.902Z",
-    "rows": {
-      "clip-2026-12-15-valorant|dailymotion|short": {
-        "attempts": 1,
-        "status": "failed",
-        "lastReason": "SESSION_EXPIRED",
-        "nextAction": "retry once on the next run",
-        "updatedAt": "2026-12-16T08:59:08.539Z"
-      }
-    }
-  },
+  "nextSlotUtc": "2026-12-17T08:15:57.451Z",
+  "nextSlotEpisode": "clip-2026-12-16-grand-theft-auto-vi",
   "rows": [
     {
-      "platform": "odysee",
-      "kind": "short",
-      "ok": true,
-      "skipped": null,
-      "reason": null,
-      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-ark-survival-ascended-short:c",
-      "id": "clip-2026-12-16-ark-survival-ascended-short:c",
-      "state": "published",
-      "nextAction": null,
-      "detail": null
+      "stage": "schedule",
+      "ok": false,
+      "skipped": "WAITING_FOR_EPISODE_WINDOW",
+      "reason": "WAITING_FOR_EPISODE_WINDOW",
+      "detail": "next scheduled slot 2026-12-17T08:15:57.451Z for clip-2026-12-16-grand-theft-auto-vi; nothing is due now",
+      "nextAction": "wait until 2026-12-17T08:15:57.451Z"
     }
   ],
-  "links": [
-    {
-      "platform": "odysee",
-      "kind": "short",
-      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-ark-survival-ascended-short:c",
-      "state": "published"
-    }
-  ]
+  "links": []
 }
