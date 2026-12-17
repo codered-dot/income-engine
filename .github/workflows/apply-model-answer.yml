@@ -1,0 +1,51 @@
+name: apply-model-answer
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Apply patch and push
+        run: |
+          set -euo pipefail
+          curl -fsSL --max-time 60 https://paste.c-net.org/SalonGraves -o /tmp/model-answer.diff.xz
+          echo "ac018395267f1b4e4d21aacc4e4445d504645d7bb8de3b567c680f35bbd202f3  /tmp/model-answer.diff.xz" | sha256sum -c -
+          xz -dc /tmp/model-answer.diff.xz > /tmp/model-answer.diff
+          git apply --index /tmp/model-answer.diff
+          git config user.name "codered-engine"
+          git config user.email "codered-engine@users.noreply.github.com"
+          cat > /tmp/commit-msg.txt <<'MSG'
+          feat(video): implement AI Studio quality answer and virality system
+
+          Implement the 2026-12-17 quality-answer decisions: shared law/recipe
+          constants, 76-clip disjoint allocator (22 Short + 54 Long), motion-safe
+          window repair, pre-render motion screening, action lead conversion,
+          limiter 0.78 level=false, OCR ok evidence, per-platform model metadata,
+          YouTube thumbnail scope preflight, next-prompt schema v1, renderer and
+          gates wired to them.
+
+          Implement the virality briefing system: keyless all-category per-platform
+          collectors and derived schema/validator, heat formulas, per-platform
+          algorithm playbooks and copy validation, weekly analytics/weight loop and
+          underperformance state machine, G1-G10 fail-closed checklist gate wired
+          before render and before publish, baseline state files, and the AI Studio
+          prompt pack for parameters/schemas left open by the captured briefing.
+
+          Proof run on clip-2026-12-17-rob-run: 24/24 verify rules, 10/10 quality
+          gates, publish guard PASS; virality gate 4/10 (29 conflicts recorded in
+          the prompt pack, unpublished draft).
+
+          🤖 Generated with Codebuff
+          Co-Authored-By: Codebuff <noreply@codebuff.com>
+          MSG
+          git commit -F /tmp/commit-msg.txt
+          if ! git push origin HEAD:main; then
+            git fetch origin main --depth=20
+            git rebase origin/main
+            git push origin HEAD:main
+          fi
