@@ -19,7 +19,7 @@ const DAY_MS = 86400000;
 
 const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
 const EXCLUDED_EMAIL_RE = /^(?:privacy|dpo|dataprotection|gdpr|abuse|security|legal|press|unsubscribe|noreply|no-reply|accommodations?|accessibility|applicantsupport|talent|careers|recruiting)@|^accommodations-/i;
-const EUR_RATE = { USD: 0.92, EUR: 1, GBP: 1.17, CAD: 0.67, AUD: 0.61, INR: 0.011 };
+const EUR_RATE = { USD: 0.92, EUR: 1, GBP: 1.17, CAD: 0.67, AUD: 0.61, INR: 0.011, BRL: 0.16 };
 
 export function decodeEntities(value) {
   return String(value || '')
@@ -74,6 +74,7 @@ export function extractBudget(text) {
     let currency = cur;
     if (cur === 'USD' && /\bCAD\s*$/i.test(before)) currency = 'CAD';
     if (cur === 'USD' && /\bAUD\s*$/i.test(before)) currency = 'AUD';
+    if (cur === 'USD' && /\bR\s*$/i.test(before)) currency = 'BRL';
     found.push({ cur: currency, n, raw: m[0].trim(), index: m.index, length: m[0].length });
   }
   if (!found.length) {
@@ -119,6 +120,9 @@ export function extractContact(text, applyUrl) {
 export function detectProviderAd(title, text) {
   const titleText = String(title || '').trim();
   const t = `${titleText}\n${text || ''}`;
+  // Monthly HN freelancer threads use "SEEKING WORK" for providers and
+  // "SEEKING FREELANCER" for clients.
+  if (/^\s*(?:\*|-)?\s*seeking\s+work\b/i.test(titleText)) return true;
   if (/\[?\bfor hire\b\]?|\boffer(?:ing)? help\b|\bavailable for (?:work|projects|hire)\b|\bhire me\b/i.test(titleText)) return true;
   if (/\[(?:for hire|offering|offer|available)\]/i.test(t)) return true;
   if (/^(?:\[?(?:hiring|we are hiring|looking for|need(?:ed)?)\b)/i.test(titleText)) return false;
@@ -324,15 +328,21 @@ async function sourceMakeHireAPro({ cutoff }) {
   return { status: 'ok', ads, items: items.length, recent, note: 'Make Community Hire-a-Pro RSS; recent non-provider topics enriched from topic JSON' };
 }
 
-async function sourceHn({ titlePattern, source, note, ctx }) {
-  const list = await fetchJsonText('https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=40');
+async function sourceHn({ titlePattern, source, note, ctx, query = null }) {
+  // The monthly "Freelancer? Seeking freelancer?" thread is posted by community
+  // member jon_north, not by author_whoishiring, so that thread is found with
+  // an Algolia story search instead of the author tag.
+  const listUrl = query
+    ? `https://hn.algolia.com/api/v1/search_by_date?tags=story&query=${encodeURIComponent(query)}&hitsPerPage=30`
+    : 'https://hn.algolia.com/api/v1/search_by_date?tags=story,author_whoishiring&hitsPerPage=40';
+  const list = await fetchJsonText(listUrl);
   const stories = (list.hits || []).filter((h) => titlePattern.test(h.title || ''));
   if (!stories.length) return { status: 'inactive', ads: [], items: 0, recent: 0, note, lastThreadAt: null };
   stories.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
   const story = stories[0];
   const storyAt = toIso(story.created_at);
   const nowMs = ctx?.nowDate ? new Date(ctx.nowDate).getTime() : Date.now();
-  const threadInfo = { id: story.objectID, title: story.title, url: `https://news.ycombinator.com/item?id=${story.objectID}`, postedAt: storyAt };
+  const threadInfo = { id: story.objectID, title: story.title, author: story.author || null, url: `https://news.ycombinator.com/item?id=${story.objectID}`, postedAt: storyAt };
   if (nowMs - Date.parse(storyAt) > 45 * DAY_MS) {
     return { status: 'inactive', ads: [], items: 0, recent: 0, thread: threadInfo, lastThreadAt: storyAt, note: `${note} Latest matching thread is older than 45 days (${storyAt.slice(0, 10)}); reported inactive, not refreshed.` };
   }
@@ -349,6 +359,26 @@ async function sourceHn({ titlePattern, source, note, ctx }) {
     applyUrl: null
   })).filter((a) => a.postedAt);
   return { status: 'ok', ads, items: comments.length, recent: 0, thread: threadInfo, note };
+}
+
+async function sourceHnSeekingFreelancer({ nowDate }) {
+  const nowMs = nowDate ? new Date(nowDate).getTime() : Date.now();
+  const cutoffSec = Math.floor(nowMs / 1000) - SWEEP_DAYS * 86400;
+  const url = `https://hn.algolia.com/api/v1/search_by_date?tags=comment&query=${encodeURIComponent('seeking freelancer')}&numericFilters=created_at_i%3E${cutoffSec}&hitsPerPage=100`;
+  const data = await fetchJsonText(url);
+  const hits = Array.isArray(data?.hits) ? data.hits : [];
+  const ads = hits.filter((h) => h.objectID && /\bseeking\s+freelancer\b/i.test(cleanText(h.comment_text))).map((h) => ({
+    source: 'hn_seeking_freelancer_comments',
+    title: cleanText(h.comment_text).split('\n')[0].slice(0, 110) || `comment ${h.objectID}`,
+    url: `https://news.ycombinator.com/item?id=${h.objectID}`,
+    postedAt: toIso(h.created_at),
+    poster: h.author || null,
+    company: null,
+    text: cleanText(h.comment_text),
+    applyUrl: null,
+    providerOverride: false
+  })).filter((a) => a.postedAt);
+  return { status: 'ok', ads, items: hits.length, recent: 0, note: 'Algolia HN comment search for "seeking freelancer" in the last 7 days (public API). Catches client posts outside the monthly thread; no HN posting.' };
 }
 
 async function sourceRemoteOk() {
@@ -390,6 +420,111 @@ async function sourceWwr() {
     employmentOverride: !/\b(contract|freelanc|part[- ]time|hourly|temporary)\b/i.test(item.title)
   })).filter((a) => a.postedAt);
   return { status: 'ok', ads, items: items.length, recent: 0, note: 'We Work Remotely main RSS (remote-jobs.rss)' };
+}
+
+async function sourceJobicy() {
+  const data = await fetchJsonText('https://jobicy.com/api/v2/remote-jobs?count=100');
+  const jobs = Array.isArray(data?.jobs) ? data.jobs : [];
+  const ads = jobs.map((j) => {
+    const typeText = Array.isArray(j.jobType) ? j.jobType.join(', ') : String(j.jobType || '');
+    const isContract = /contract|freelanc|part[- ]time|temporary/i.test(typeText);
+    const min = Number(j.salaryMin || 0), max = Number(j.salaryMax || 0);
+    const period = String(j.salaryPeriod || '').toLowerCase();
+    return {
+      source: 'jobicy',
+      title: `${j.companyName || 'Unknown'}: ${j.jobTitle || 'Role'}`,
+      url: j.url || null,
+      postedAt: toIso(j.pubDate),
+      poster: j.companyName || null,
+      company: j.companyName || null,
+      text: `${j.jobTitle || ''}\n${j.jobExcerpt || ''}\n${cleanText(j.jobDescription || '')}\nType: ${typeText}${j.jobGeo ? `\nLocation: ${j.jobGeo}` : ''}`,
+      applyUrl: j.url || null,
+      budgetOverride: (min > 0 || max > 0) ? { stated: true, currency: j.salaryCurrency || 'USD', min: min || max, max: max || min, basis: /hour|day/i.test(period) ? 'hourly' : 'salary_or_monthly', raw: `${j.salaryCurrency || 'USD'} ${min || '?'}-${max || '?'} (${period || 'listed salary'})` } : null,
+      employmentOverride: !isContract
+    };
+  }).filter((a) => a.postedAt);
+  return { status: 'ok', ads, items: jobs.length, recent: 0, note: 'Jobicy public API (jobicy.com/api/v2/remote-jobs?count=100); credit Jobicy with the stored job URL. Full-time roles are penalised; contract/freelance roles are not.' };
+}
+
+async function sourceHimalayas() {
+  // Two cursor pages = 40 of the newest listings (the API returns 20 per page).
+  const first = await fetchJsonText('https://himalayas.app/jobs/api?limit=20');
+  const jobs = Array.isArray(first?.jobs) ? [...first.jobs] : [];
+  const cursor = first?.nextCursor;
+  if (cursor) {
+    try {
+      const second = await fetchJsonText(`https://himalayas.app/jobs/api?limit=20&cursor=${encodeURIComponent(cursor)}`);
+      if (Array.isArray(second?.jobs)) jobs.push(...second.jobs);
+    } catch { /* keep the first page if page 2 fails */ }
+  }
+  const ads = jobs.map((j) => {
+    const type = String(j.employmentType || '');
+    const contract = /contract|freelanc|part[- ]time|temporary/i.test(type);
+    const raw = j.pubDate;
+    const numeric = typeof raw === 'number' || /^\d+$/.test(String(raw || ''));
+    const postedAt = numeric ? toIso(Number(raw) * (Number(raw) > 1e12 ? 1 : 1000)) : toIso(raw);
+    const min = Number(j.minSalary || 0), max = Number(j.maxSalary || 0);
+    return {
+      source: 'himalayas',
+      title: `${j.companyName || 'Unknown'}: ${j.title || 'Role'}`,
+      url: j.guid || j.applicationLink || null,
+      postedAt,
+      poster: j.companyName || null,
+      company: j.companyName || null,
+      text: `${j.title || ''}\n${j.excerpt || ''}\n${cleanText(j.description || '')}\nType: ${type}\nLocation: ${(j.locationRestrictions || []).join(', ')}`,
+      applyUrl: j.applicationLink || j.guid || null,
+      budgetOverride: (min > 0 || max > 0) ? { stated: true, currency: j.currency || 'USD', min: min || max, max: max || min, basis: /hour/i.test(String(j.salaryPeriod || '')) ? 'hourly' : 'salary_or_monthly', raw: `${j.currency || 'USD'} ${min || '?'}-${max || '?'}${j.salaryPeriod ? ` (${j.salaryPeriod})` : ''}` } : null,
+      employmentOverride: !contract
+    };
+  }).filter((a) => a.postedAt);
+  return { status: 'ok', ads, items: jobs.length, recent: 0, note: 'Himalayas public jobs API (himalayas.app/jobs/api, two cursor pages = 40 newest); link back to the stored listing. Full-time roles are penalised; contract/freelance roles are not.' };
+}
+
+async function sourceWorkingNomads() {
+  const data = await fetchJsonText('https://www.workingnomads.com/api/exposed_jobs/');
+  const jobs = Array.isArray(data) ? data : [];
+  const ads = jobs.map((j) => {
+    const desc = cleanText(j.description || '');
+    const title = j.title || 'Role';
+    const contract = /\b(contract|contractor|freelanc\w*|part[- ]time|hourly|temporary)\b/i.test(`${title}\n${desc.slice(0, 500)}`);
+    return {
+      source: 'workingnomads',
+      title: `${j.company_name || 'Unknown'}: ${title}`,
+      url: j.url || null,
+      postedAt: toIso(j.pub_date || j.pubDate || j.date),
+      poster: j.company_name || null,
+      company: j.company_name || null,
+      text: `${title}\n${desc}\nCategory: ${j.category_name || ''}\nLocation: ${j.location || ''}\nTags: ${j.tags || ''}`,
+      applyUrl: j.url || null,
+      employmentOverride: !contract
+    };
+  }).filter((a) => a.postedAt);
+  return { status: 'ok', ads, items: jobs.length, recent: 0, note: 'Working Nomads public JSON feed (workingnomads.com/api/exposed_jobs/); explicitly contract/freelance roles stay non-employment.' };
+}
+
+async function sourceBubbleJobs({ cutoff }) {
+  const base = 'https://forum.bubble.io';
+  const rss = await fetchText(`${base}/c/jobs-freelance/13.rss`);
+  const items = parseRss(rss);
+  const ads = [];
+  let recent = 0;
+  for (const item of items) {
+    const postedAt = toIso(item.pubDate);
+    if (!postedAt) continue;
+    const topicId = topicIdFromLink(item.link);
+    const url = stripQuery(item.link);
+    let raw = {
+      source: 'bubble_jobs', title: item.title, url, postedAt, poster: item.creator || null,
+      company: null, text: item.description || item.title, applyUrl: null
+    };
+    if (topicId && new Date(postedAt) >= cutoff && !detectProviderAd(item.title, item.description)) {
+      recent += 1;
+      const full = await enrichDiscoursePost(base, topicId);
+      if (full) raw = { ...raw, ...full, title: full.title || raw.title, postedAt: full.postedAt || postedAt };
+    }
+    ads.push(raw);
+  }
+  return { status: 'ok', ads, items: items.length, recent, note: 'Bubble Forum Jobs / Freelance category RSS (Discourse); recent non-provider topics enriched from topic JSON. Public page, no login.' };
 }
 
 async function sourceAgentOpsBoard() {
@@ -467,6 +602,7 @@ async function sourceRedditForhire() {
 export const SOURCE_DEFS = [
   { id: 'n8n_jobs', label: 'n8n Community Jobs', url: 'https://community.n8n.io/c/jobs/13.rss', run: sourceN8nJobs },
   { id: 'make_hire_a_pro', label: 'Make Community Hire a Pro', url: 'https://community.make.com/c/hire-a-pro/50.rss', run: sourceMakeHireAPro },
+  { id: 'bubble_jobs', label: 'Bubble Forum Jobs / Freelance', url: 'https://forum.bubble.io/c/jobs-freelance/13.rss', run: sourceBubbleJobs },
   {
     id: 'hn_who_is_hiring', label: 'Hacker News Who is Hiring', url: 'https://news.ycombinator.com/item?id=50716606',
     run: (ctx) => sourceHn({
@@ -477,16 +613,24 @@ export const SOURCE_DEFS = [
     })
   },
   {
-    id: 'hn_freelancer_thread', label: 'Hacker News "Freelancer? Seeking freelancer?"', url: 'https://news.ycombinator.com/submitted?id=whoishiring',
+    id: 'hn_freelancer_thread', label: 'Hacker News "Freelancer? Seeking freelancer?"', url: 'https://hn.algolia.com/api/v1/search_by_date?tags=story&query=Freelancer%3F+Seeking+freelancer',
     run: (ctx) => sourceHn({
       source: 'hn_freelancer_thread',
       titlePattern: /Freelancer\?\s*Seeking freelancer/i,
-      note: 'HN whoishiring "Freelancer? Seeking freelancer?" thread; inactive when no thread exists in the last 45 days.',
+      query: 'Freelancer? Seeking freelancer',
+      note: 'Latest monthly HN "Freelancer? Seeking freelancer?" thread via Algolia story search (posted by community member jon_north, not author_whoishiring); comments are public. Client reply by email only; no HN posting.',
       ctx
     })
   },
+  {
+    id: 'hn_seeking_freelancer_comments', label: 'Hacker News "Seeking freelancer" comments (last 7 days)', url: 'https://hn.algolia.com/api/v1/search_by_date?tags=comment&query=seeking+freelancer',
+    run: sourceHnSeekingFreelancer
+  },
   { id: 'remoteok', label: 'RemoteOK', url: 'https://remoteok.com/api', run: sourceRemoteOk },
   { id: 'weworkremotely', label: 'We Work Remotely', url: 'https://weworkremotely.com/remote-jobs.rss', run: sourceWwr },
+  { id: 'jobicy', label: 'Jobicy', url: 'https://jobicy.com/api/v2/remote-jobs?count=100', run: sourceJobicy },
+  { id: 'himalayas', label: 'Himalayas', url: 'https://himalayas.app/jobs/api?limit=20', run: sourceHimalayas },
+  { id: 'workingnomads', label: 'Working Nomads', url: 'https://www.workingnomads.com/api/exposed_jobs/', run: sourceWorkingNomads },
   { id: 'agentopsboard', label: 'AgentOpsBoard', url: 'https://agentopsboard.com/jobs/', run: sourceAgentOpsBoard },
   { id: 'devto_listings', label: 'dev.to listings', url: 'https://dev.to/api/listings', run: sourceDevtoListings },
   { id: 'reddit_forhire', label: 'Reddit r/forhire', url: 'https://old.reddit.com/r/forhire/new/.rss', run: sourceRedditForhire }
@@ -501,7 +645,7 @@ export function classifyRawAd(raw, nowDate) {
   const ageDays = Math.max(0, Math.round(((nowDate.getTime() - postedMs) / DAY_MS) * 10) / 10);
   const budget = raw.budgetOverride || extractBudget(`${title}\n${text}`);
   let contact = extractContact(text, raw.applyUrl || null);
-  const jobBoard = raw.source === 'remoteok' || raw.source === 'weworkremotely';
+  const jobBoard = ['remoteok', 'weworkremotely', 'himalayas', 'workingnomads', 'jobicy'].includes(raw.source);
   if (jobBoard && contact.channel === 'email') {
     // Job-board descriptions often carry HR/compliance mailboxes, not an invite
     // to apply by email. Only keep email when the ad explicitly invites it.
@@ -510,8 +654,8 @@ export function classifyRawAd(raw, nowDate) {
       contact = { channel: raw.applyUrl || raw.url ? 'apply_link' : 'none', email: null, url: raw.applyUrl || raw.url || null, raw: 'apply via job link (not an email invite)' };
     }
   }
-  const provider = detectProviderAd(title, text);
-  const seeker = !provider && /\b(willing to relocate|remote: yes|open to (?:work|opportunities)|looking for (?:a )?(?:full[- ]time|new|remote) (?:role|position)|available immediately|for hire)\b/i.test(title) && !/\b(hiring|looking for a (?:freelancer|developer|expert|contractor)|we need|i need)\b/i.test(title);
+  const provider = raw.providerOverride === false ? false : detectProviderAd(title, text);
+  const seeker = !provider && /\b(willing to relocate|remote: yes|open to (?:work|opportunities)|looking for (?:a )?(?:full[- ]time|new|remote) (?:role|position)|available immediately|for hire|seeking work)\b/i.test(title) && !/\b(hiring|looking for a (?:freelancer|developer|expert|contractor)|we need|i need)\b/i.test(title);
   const employment = raw.employmentOverride === true || detectEmployment(title, text, budget);
   const fit = scoreFit({ title, text, budget, contact, employment, ageDays, provider });
   if (provider) fit.score = Math.min(fit.score, 10);
@@ -554,7 +698,7 @@ export function assembleReport(rawAds, sourceRuns, { nowDate, days = SWEEP_DAYS 
     .filter((a) => a.budgetStated && a.contactChannel !== 'none')
     .sort((a, b) => b.fit.score - a.fit.score || Date.parse(b.postedAt) - Date.parse(a.postedAt) || String(a.source).localeCompare(String(b.source)));
   const listedIds = new Set(listed.map((a) => a.id));
-  const communitySources = new Set(['n8n_jobs', 'make_hire_a_pro', 'hn_who_is_hiring', 'hn_freelancer_thread']);
+  const communitySources = new Set(['n8n_jobs', 'make_hire_a_pro', 'bubble_jobs', 'hn_who_is_hiring', 'hn_freelancer_thread', 'hn_seeking_freelancer_comments']);
   const notListedCommunity = recentClientAds
     .filter((a) => !listedIds.has(a.id) && communitySources.has(a.source))
     .map((a) => ({
@@ -587,7 +731,7 @@ export function assembleReport(rawAds, sourceRuns, { nowDate, days = SWEEP_DAYS 
     cutoff: cutoff.toISOString(),
     rules: {
       listing: 'posted in last 7 days AND client-side ad AND stated budget (number) AND invited contact channel (email, form, DM or apply link)',
-      ranking: 'fit score 0-100: strong keyword family 40, related 24, second family 8, stated budget 15, email invite 10, recency up to 8, freelance/project wording 5, minus 35 full-time/salary, minus 60 provider self-promo',
+      ranking: 'fit score 0-100: strong keyword family 40, related 24, second family 8, stated budget 15, email invite 10, recency up to 8, freelance/project wording 5, minus 45 full-time/salary (capped at 34), minus 60 provider self-promo (capped at 10)',
       never: 'no cold email; only ads that publish a contact channel; no posting where rules forbid it; no login or bot-wall bypass'
     },
     summary: {
