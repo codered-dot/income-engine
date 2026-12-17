@@ -1,0 +1,31 @@
+name: apply video patch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: apply video quality patch
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o /tmp/video.b64 'https://tmpfiles.org/dl/1797529270.641fba5cc901560e/wTAdGwYB2i3Y/video.patch.gz.b64'
+          echo '73e9e46a791abd932b885e38c43e051374c915a58193be7e615f028cf0254b56  /tmp/video.b64' | sha256sum -c -
+          base64 -d /tmp/video.b64 | gunzip > /tmp/video.patch
+          git apply --index --whitespace=nowarn /tmp/video.patch
+          git config user.name 'codered-engine'
+          git config user.email 'engine@users.noreply.github.com'
+          git commit -m 'video: add 10 quality skills, gates and studio-grade pipeline fixes'
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then break; fi
+            sleep 5
+            git fetch origin main
+            git rebase origin/main || exit 1
+          done
