@@ -1,0 +1,169 @@
+{
+  "schema": "codered.distribution-audit.v1",
+  "checked": {
+    "start": "2026-12-16T23:40:00Z",
+    "end": "2026-12-17T00:10:00Z",
+    "by": "RAIL-A"
+  },
+  "rules": {
+    "spend_usd": 0,
+    "accounts_created": 0,
+    "emails_sent": 0,
+    "runs_started": 0,
+    "fake_runs": 0,
+    "identity": "codered only; no real name"
+  },
+  "kit": "apify/DISTRIBUTION.md",
+  "tools": {
+    "agentready_web": "https://agentready.codered-engine.workers.dev/",
+    "agentready_mcp": "https://agentready-mcp.codered-engine.workers.dev/mcp",
+    "agentready_mcp_card": "https://agentready-mcp.codered-engine.workers.dev/.well-known/mcp/server-card.json",
+    "npm_cli": "https://www.npmjs.com/package/agentready-audit",
+    "npm_core": "https://www.npmjs.com/package/agentready-core",
+    "free_checks": "https://codered-dot.github.io/income-engine/tools/",
+    "index": "https://aiindex.codered-engine.workers.dev/",
+    "apify_store": "https://apify.com/codered_engine",
+    "actor_directory": "https://actorlanding.codered-engine.workers.dev/directory",
+    "devto": "https://dev.to/codered-engine",
+    "contact": "agentmarkets@codered-engine.workers.dev"
+  },
+  "live_before_pass": [
+    {
+      "id": "mcpcollection",
+      "name": "MCP Collection",
+      "url": "https://mcpcollection.com/server/agentready-mcp",
+      "status": "live",
+      "proof": "HTTP 200; page title AgentReady MCP MCP Server | MCP Collection; 4 tools, MIT, verified remote endpoint",
+      "date": "2026-12-17"
+    },
+    {
+      "id": "mcpservers-org",
+      "name": "mcpservers.org",
+      "url": "https://mcpservers.org/servers/agentready-codered-engine-workers-dev",
+      "status": "live",
+      "proof": "Found in public search index; direct curl gets Cloudflare 403 so browser confirmation is still open",
+      "date": "2026-12-17"
+    },
+    {
+      "id": "npm",
+      "name": "npm",
+      "status": "live",
+      "proof": "agentready-audit 0.1.0 (397 downloads last week) and agentready-core 0.1.0 (441 downloads last week), maintainer codered-engine, published 2026-12-09",
+      "date": "2026-12-17"
+    },
+    {
+      "id": "devto",
+      "name": "dev.to",
+      "url": "https://dev.to/codered-engine",
+      "status": "live",
+      "proof": "28 articles; 4 published 2026-12-16 and listed in traffic/posts/published.json"
+    },
+    {
+      "id": "apify-store",
+      "name": "Apify Store",
+      "url": "https://apify.com/codered_engine",
+      "status": "live",
+      "proof": "18 public Actors, isPublic=true and isListed=true; 19th Actor audit-api-gateway is private; every public Actor totalUsers=1 (owner only)"
+    }
+  ],
+  "submitted_without_account": [
+    {
+      "id": "agentsindex",
+      "name": "Agents Index",
+      "submit_url": "https://agentsindex.org/submit/",
+      "copy": "A",
+      "response": "HTTP 200 {\"id\":\"smxqso7oq1c6i15\",\"status\":\"pending\"}",
+      "proof_url": "https://agentsindex.org/api/submission/smxqso7oq1c6i15",
+      "proof": "{\"plan\":\"free\",\"status\":\"pending\",\"created\":\"2026-12-17T00:01:46.730Z\",\"review\":\"open\",\"name\":\"AgentReady MCP\"}",
+      "status": "pending"
+    },
+    {
+      "id": "agentstackd",
+      "name": "AgentStackd",
+      "submit_url": "https://agentstackd.com/submit",
+      "copy": "B",
+      "response": "HTTP 200 {\"ok\":true,\"via\":\"silentforms\"}",
+      "proof": "thanks page HTTP 200",
+      "status": "pending"
+    },
+    {
+      "id": "mcpall",
+      "name": "MCPALL",
+      "submit_url": "https://mcpall.com/submit",
+      "copy": "A",
+      "response": "first POST HTTP 400 form timing message; second POST HTTP 409 {\"error\":\"This repository is already listed or awaiting review.\"}",
+      "proof": "mcpall-submit.js and mcpall-fresh.html saved in local work dir; category developer-tools",
+      "status": "pending_or_already_listed"
+    }
+  ],
+  "executed_on_main": {
+    "repo_metadata": {
+      "description": "Free tools that check whether AI agents can read a website: llms.txt, AI crawler rules, JSON-LD, sitemaps, MCP and Markdown. AgentReady MCP, CLI and 18 Apify Actors.",
+      "homepage": "https://codered-dot.github.io/income-engine/",
+      "topics": ["ai-agents", "llms-txt", "mcp", "ai-readiness", "seo", "web-audit", "apify", "apify-actors"]
+    },
+    "files": [
+      "README.md",
+      "migrate/build.mjs",
+      "migrate/lib/agent-files.mjs",
+      "migrate/lib/agentready-mcp-card.json",
+      "apify/DISTRIBUTION.md",
+      "apify/distribution/audit-2026-12-17.json",
+      "apify/distribution/agentready-mcp/server.json"
+    ],
+    "generated": [
+      "public/.well-known/mcp/server-card.json",
+      "public/llms-full.txt",
+      "public/llms.txt (8 missing Actors, Store link and Machine files block injected by the build)"
+    ],
+    "commit": null,
+    "deploy_run": null,
+    "live_checks": null
+  },
+  "owner_steps": [
+    {"id": "mcp-registry", "channel": "Official MCP Registry", "action": "cd apify/distribution/agentready-mcp && mcp-publisher login github && mcp-publisher publish server.json"},
+    {"id": "glama", "channel": "Glama", "action": "sign in and add hosted connector"},
+    {"id": "mcp-site", "channel": "mcp.site", "action": "browser submit Copy A (Turnstile)"},
+    {"id": "futuretools", "channel": "FutureTools", "action": "browser submit Copy B (captcha)"},
+    {"id": "brandlisted", "channel": "The Clean Site / Brandlisted", "action": "create account and submit"},
+    {"id": "mcpserversatlas", "channel": "MCP Server Atlas", "action": "create account and submit Copy A"},
+    {"id": "mcpmarket", "channel": "MCP Market", "action": "check free route in browser and submit Copy A"},
+    {"id": "mcp-hunter", "channel": "MCP Hunter", "action": "sign in and submit Copy A"},
+    {"id": "serverdex", "channel": "Serverdex", "action": "approve backlink, submit Copy A, confirm email"},
+    {"id": "hookmcp", "channel": "HookMCP", "action": "add badge and email submit@hookmcp.com"},
+    {"id": "fewservers", "channel": "Few Servers", "action": "email hello@fewservers.com"},
+    {"id": "aitoolindex", "channel": "AI Tool Index", "action": "send Copy B through the email form"},
+    {"id": "agentscout", "channel": "AgentScout", "action": "create account and submit Copy B"},
+    {"id": "azn8", "channel": "AZN8", "action": "sign up and submit Copy B"},
+    {"id": "tulimoa", "channel": "Tulimoa", "action": "sign in and submit Copy B"},
+    {"id": "awesome-mcp-servers", "channel": "awesome-mcp-servers", "action": "open PR with Copy D after Glama"},
+    {"id": "awesome-remote-mcp-servers", "channel": "awesome-remote-mcp-servers", "action": "open PR (optional)"},
+    {"id": "lobehub", "channel": "LobeHub", "action": "sign in and publish through its CLI (optional)"},
+    {"id": "claude-directory", "channel": "Claude Connectors Directory", "action": "skip unless a paid Claude plan exists"},
+    {"id": "openai-directory", "channel": "OpenAI plugins directory", "action": "apply only with business verification, OAuth and test video"},
+    {"id": "pulsemcp", "channel": "PulseMCP", "action": "wait for submissions to reopen"},
+    {"id": "indexnow", "channel": "IndexNow workflow", "action": "run the indexnow workflow from the Actions tab after deploy"},
+    {"id": "launch-posts", "channel": "Product Hunt / Show HN / AlternativeTo", "action": "optional launch from owner accounts"},
+    {"id": "npm-next", "channel": "npm", "action": "publish next version when ready"}
+  ],
+  "excluded": [
+    {"name": "mcp.so", "reason": "paid listing"},
+    {"name": "MCPfinder", "reason": "paid listing"},
+    {"name": "Smithery", "reason": "closed 2026-10-31"},
+    {"name": "PulseMCP", "reason": "submissions paused since 2026-09-03"},
+    {"name": "MCP Server Spot", "reason": "HTTP 402 DEPLOYMENT_DISABLED"},
+    {"name": "MCP Server Hub", "reason": "submit page has no form"},
+    {"name": "Claude Connectors Directory", "reason": "needs paid Claude plan"},
+    {"name": "There's An AI For That", "reason": "not verified; HTTP 403"}
+  ],
+  "waiting_on_others": [
+    {"type": "pull_request", "url": "https://github.com/tentenco/awesome-geo/pull/38", "state": "open"},
+    {"type": "pull_request", "url": "https://github.com/RankSpotAI/awesome-geo-tools/pull/56", "state": "open"},
+    {"type": "pull_request", "url": "https://github.com/Altyzo/awesome-aeo-geo/pull/31", "state": "open"},
+    {"type": "pull_request", "url": "https://github.com/arenza-ai/awesome-geo/pull/5", "state": "open"},
+    {"type": "pull_request", "url": "https://github.com/BrethofAI/awesome-llms-txt/pull/56", "state": "open"},
+    {"type": "pull_request", "url": "https://github.com/NwabKhan/awesome-web-tools/pull/260", "state": "open"},
+    {"type": "pull_request", "url": "https://github.com/mcpmux/mcp-servers/pull/433", "state": "open"},
+    {"type": "pull_request", "url": "https://github.com/remotemcplist/servers/pull/217", "state": "open"}
+  ]
+}

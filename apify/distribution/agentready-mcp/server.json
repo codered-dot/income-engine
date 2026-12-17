@@ -1,0 +1,59 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.codered-dot/agentready",
+  "title": "AgentReady MCP",
+  "description": "Scores any public page for how well AI agents can read, cite and recommend it.",
+  "version": "0.1.0",
+  "websiteUrl": "https://agentready.codered-engine.workers.dev",
+  "repository": {
+    "url": "https://github.com/codered-dot/income-engine",
+    "source": "github",
+    "id": "1489013559",
+    "subfolder": "apify/distribution/agentready-mcp"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://agentready-mcp.codered-engine.workers.dev/mcp"
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "tools": [
+        {
+          "name": "audit_site",
+          "description": "Score a page out of 100, list the failed checks with evidence, and the fixes worth the most points.",
+          "required": ["url"],
+          "properties": ["url", "max_fixes", "include_code"]
+        },
+        {
+          "name": "check_llms_txt",
+          "description": "Report whether the site has an llms.txt file and what it is missing.",
+          "required": ["url"],
+          "properties": ["url"]
+        },
+        {
+          "name": "check_ai_crawlers",
+          "description": "Show which AI crawlers robots.txt allows or blocks.",
+          "required": ["url"],
+          "properties": ["url"]
+        },
+        {
+          "name": "compare_sites",
+          "description": "Benchmark two pages side by side.",
+          "required": ["site_a", "site_b"],
+          "properties": ["site_a", "site_b", "max_fixes"]
+        }
+      ],
+      "auth": "none for the free endpoint",
+      "pricing": {
+        "free": "one site per call, no key",
+        "paid": "0.03 USD per site on the Apify Actor and the audit API"
+      },
+      "transport": "streamable-http",
+      "server_card": "https://agentready-mcp.codered-engine.workers.dev/.well-known/mcp/server-card.json",
+      "contact": "agentmarkets@codered-engine.workers.dev",
+      "license": "MIT"
+    }
+  }
+}
