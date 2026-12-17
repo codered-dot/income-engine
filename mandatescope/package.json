@@ -1,0 +1,42 @@
+{
+  "name": "mandatescope",
+  "version": "1.0.0",
+  "description": "Open evidence standard and neutral scope verifier for AI-agent purchases: signed mandates in, deterministic verdicts out.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "mandatescope": "src/cli.js"
+  },
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./spec": "./spec/mandate-scope-1.md"
+  },
+  "files": [
+    "src",
+    "spec",
+    "site",
+    "conformance",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "demo": "node src/cli.js demo",
+    "vectors": "node scripts/make-vectors.mjs"
+  },
+  "keywords": [
+    "ai-agents",
+    "agentic-commerce",
+    "agent-payments",
+    "mandates",
+    "disputes",
+    "chargebacks",
+    "ed25519",
+    "mcp",
+    "x402"
+  ]
+}
