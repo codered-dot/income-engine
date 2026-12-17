@@ -2,7 +2,7 @@
   "version": 1,
   "platform": "rumble",
   "algorithm": "Gamma-Poisson empirical-Bayes bandit, posterior mean (1+views)/(24+exposure_hours), age-normalised views/hour; default kept when no measured views",
-  "updated_at": "2026-12-17T22:44:46.357Z",
+  "updated_at": "2026-12-17T23:14:37.066Z",
   "seeded_from": "loop/perf.json",
   "measured": {
     "measured_items": 0,
@@ -385,6 +385,19 @@
     },
     {
       "at": "2026-12-17T22:44:46.357Z",
+      "measured_items": 0,
+      "total_views": 0,
+      "preferred": {
+        "title": "platform_hook",
+        "hashtags": "platform_default",
+        "thumbnail": "best_score",
+        "publish_hour": null,
+        "publish_hour_utc": null
+      },
+      "why": "rumble: title=platform_hook (default; no measured views); hashtags=platform_default (default; no measured views); thumbnail=best_score (default; no measured views); publish_hour=none (no measured views); measured=0 item(s), views=0, unmeasured=20 skipped"
+    },
+    {
+      "at": "2026-12-17T23:14:37.066Z",
       "measured_items": 0,
       "total_views": 0,
       "preferred": {

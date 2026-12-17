@@ -2,7 +2,7 @@
   "version": 1,
   "platform": "youtube",
   "algorithm": "Gamma-Poisson empirical-Bayes bandit, posterior mean (1+views)/(24+exposure_hours), age-normalised views/hour; default kept when no measured views",
-  "updated_at": "2026-12-17T22:44:46.357Z",
+  "updated_at": "2026-12-17T23:14:37.066Z",
   "seeded_from": "loop/perf.json",
   "measured": {
     "measured_items": 26,
@@ -394,6 +394,19 @@
     },
     {
       "at": "2026-12-17T22:44:46.357Z",
+      "measured_items": 26,
+      "total_views": 3191,
+      "preferred": {
+        "title": "platform_hook",
+        "hashtags": "platform_default",
+        "thumbnail": "best_score",
+        "publish_hour": "06-11",
+        "publish_hour_utc": 6
+      },
+      "why": "youtube: title=platform_hook (0.596293 views/h, n=3); hashtags=platform_default (4.751661 views/h, n=23); thumbnail=best_score (4.640192 views/h, n=26); publish_hour=06-11 (9.171914 views/h, n=6); measured=26 item(s), views=3191, unmeasured=8 skipped"
+    },
+    {
+      "at": "2026-12-17T23:14:37.066Z",
       "measured_items": 26,
       "total_views": 3191,
       "preferred": {
