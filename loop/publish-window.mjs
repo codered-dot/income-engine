@@ -74,6 +74,22 @@ function writeLastReport(report) {
 const rawArgv = process.argv.slice(2);
 const args = parseArgs(rawArgv);
 
+// Virality briefing checklist gate (G1-G10): fail closed before any upload.
+// The collector writes stream/trends/virality-briefing.json in the workflow
+// before auto runs; any missing/stale briefing or failed check stops here.
+if (!args.dryRun && args.episode && !args.passthrough.includes("--allow-missing-verify")) {
+  const gate = spawnSync(process.execPath, [join(ROOT, "scripts/gates/verify-pipeline.mjs"), "--stage", "pre-publish", "--episode", args.episode], {
+    cwd: ROOT,
+    stdio: "inherit",
+    env: process.env,
+    timeout: 12 * 60 * 1000,
+  });
+  if ((gate.status ?? 1) !== 0) {
+    console.error(`VIRALITY_PRE_PUBLISH_GATE_REFUSED ${basename(args.episode)}: nothing was uploaded. Fix the failed checks or answer bridge/out/2026-12-17-virality-open-questions-prompt.md.`);
+    process.exit(1);
+  }
+}
+
 // Dry-run, test clips and runs without an explicit episode keep one call.
 if (args.dryRun || !args.episode || args.passthrough.includes("--allow-missing-verify")) {
   process.exit(runBroadcast(rawArgv));

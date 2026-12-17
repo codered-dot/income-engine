@@ -17,7 +17,7 @@
  * narration, voice-over or third-party music.
  */
 
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -35,15 +35,23 @@ import {
   LAW_VERSION,
   SHORT_HOOK_CUES,
   SHORT_HOOK_SECONDS,
+  LONG_HOOK_SECONDS,
+  LONG_CHAPTERS,
+  HOOK_PICK,
+  THUMBNAIL_HOOK,
 } from "./lib/law.mjs";
 import { buildAss, buildSpecCaptionCues, captionLayout, captionStats, cuesOnBeat } from "./captions.mjs";
 import { writeScoreWav } from "./sound-design.mjs";
 import { buildSeoMeta, checkSeoMeta } from "./seo.mjs";
 import { checkOutputGuard, guardSummary } from "./guard.mjs";
 import { buildPlatformMetadata, validateAllPlatformMeta } from "../loop/platform-meta.mjs";
-import { assertFirstFrameBright, generateThumbnails, hookTextFor, isFrameUsable, thumbnailSummary } from "../loop/thumbnails.mjs";
+import { assertFirstFrameBright, generateThumbnails, thumbnailSummary } from "../loop/thumbnails.mjs";
+import { buildNextPromptPayload, validateNextPromptPayload } from "./lib/next-prompt.mjs";
+import { MOTION_SCAN, scanClipStaticSpans, scanWindowStatic } from "./lib/motion.mjs";
+import { preflightYouTubeThumbnailScope } from "../loop/youtube-thumbnail-preflight.mjs";
 import { videoPHash } from "../skills/video/lib/media.mjs";
 import { runQualityGates } from "../skills/video/lib/run-gates.mjs";
+import { checkG1 } from "../scripts/gates/verify-pipeline.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -65,6 +73,18 @@ if (!existsSync(poolPath)) {
   console.error("give: --pool stream/pools/<day>-<game>.json");
   process.exit(1);
 }
+// Model answer gate F (pre-render): if YouTube OAuth credentials are present,
+// verify a thumbnails.set-capable scope before spending time on the render.
+// Missing credentials are left to the broadcaster, which also fails closed
+// before any YouTube upload when the scope is withheld or unverifiable.
+if (process.env.YOUTUBE_CLIENT_ID && process.env.YOUTUBE_CLIENT_SECRET && process.env.YOUTUBE_REFRESH_TOKEN) {
+  const ytThumbScope = await preflightYouTubeThumbnailScope({ env: process.env });
+  if (!ytThumbScope.ok) {
+    console.error(`YOUTUBE_THUMBNAIL_PREFLIGHT_REFUSED: ${ytThumbScope.detail}`);
+    process.exit(6);
+  }
+  console.log(`   youtube thumbnail scope: ${ytThumbScope.reason} (${ytThumbScope.source})`);
+}
 const pool = JSON.parse(readFileSync(poolPath, "utf8"));
 const day = flag("day", pool.day);
 if (!pool.ok) {
@@ -77,6 +97,22 @@ if (!existsSync(trendFile)) {
   process.exit(1);
 }
 const trend = JSON.parse(readFileSync(trendFile, "utf8"));
+// VIRALITY LAW: the completed per-platform briefing JSON and G1 fresh-evidence
+// gate must pass before any clip is cut or rendered. Fail closed.
+const viralityBriefPath = join(ROOT, "stream/trends/virality-briefing.json");
+let viralityBriefing = null;
+try {
+  viralityBriefing = existsSync(viralityBriefPath) ? JSON.parse(readFileSync(viralityBriefPath, "utf8")) : null;
+} catch {
+  viralityBriefing = null;
+}
+const viralityBriefGate = checkG1({ briefing: viralityBriefing, now: Date.now(), root: ROOT });
+if (!viralityBriefGate.ok) {
+  console.error(`VIRALITY_PRE_RENDER_GATE_REFUSED (G1): ${viralityBriefGate.failures.slice(0, 5).join("; ")}`);
+  console.error("  Run node scripts/briefing/collect-briefing.mjs and resolve bridge/out/2026-12-17-virality-open-questions-prompt.md. Nothing was cut or rendered.");
+  process.exit(9);
+}
+console.log(`   virality briefing G1: fresh all-category per-platform briefing passed (${viralityBriefing.candidates.length} candidates)`);
 const suffix = flag("suffix", "")
   ? String(flag("suffix", "")).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
   : "";
@@ -88,11 +124,8 @@ const H_LONG = 1080;
 const FPS = 30;
 const SHORT_LIMIT_BYTES = 50 * 1000 * 1000;
 const LONG_CAP_BYTES = 99 * 1024 * 1024;
-const SHORT_MOTIONS = [
-  "push_in", "pan_left", "pull_out", "pan_right", "snap_zoom", "drift_left",
-  "tilt_zoom", "pulse", "whip_right", "push_in", "pan_right", "drift_up",
-];
-const LONG_MOTIONS = ["push_in", "pan_right", "pull_out", "pan_left", "snap_zoom", "drift_up", "tilt_zoom", "pulse"];
+const SHORT_MOTIONS = ["slow_push_in", "lateral_pan_8pct", "micro_settle", "focal_lock_1.02"];
+const LONG_MOTIONS = ["slow_push_in", "lateral_pan_8pct", "focal_lock_1.02"];
 const run = (args, opts = {}) =>
   execFileSync(FFMPEG, args, { stdio: ["ignore", "ignore", "pipe"], maxBuffer: 1024 * 1024 * 1024, ...opts });
 const sha256Of = (buf) => createHash("sha256").update(buf).digest("hex");
@@ -146,7 +179,7 @@ function energyLevels(clip) {
 }
 
 /** Loudest measured 0.1 s frame inside a source window. */
-function actionForWindow(clipKey, start, end) {
+function actionForWindow(clipKey, start, end, speed = 1, seconds = null) {
   const clip = clipOf(clipKey);
   const levels = energyLevels(clip);
   const a = Math.max(0, Number(start));
@@ -166,7 +199,7 @@ function actionForWindow(clipKey, start, end) {
   return {
     anchor_used: true,
     anchor_at: round(bestAt),
-    lead_seconds: round(Math.max(0, bestAt - a)),
+    lead_seconds: round(seconds != null ? Math.min(Number(seconds), Math.max(0, bestAt - a) / Math.max(0.01, Number(speed) || 1)) : Math.max(0, bestAt - a)),
     state_change: "loud_peak",
     anchor_in_window: true,
     window_start: round(a),
@@ -199,8 +232,23 @@ try {
     poolPath,
     episodesDir: EPISODES_DIR,
     historyPath: HISTORY_PATH,
+    motionCheck: (clip, startSec, spanSec, kind) => {
+      const file = clip?.raw?.path || clip?.path;
+      if (!file) return true;
+      const scan = scanWindowStatic(file, startSec, spanSec, { ffmpeg: FFMPEG });
+      const limit = kind === "short" ? MOTION_SCAN.shortStaticLimitSec : MOTION_SCAN.longStaticLimitSec;
+      return scan.maxStaticSec <= limit;
+    },
+    clipScan: (clip) => {
+      const file = clip?.raw?.path || clip?.path;
+      if (!file) return [];
+      return scanClipStaticSpans(file, Number(clip.durationSec || clip.raw?.seconds || 0), { ffmpeg: FFMPEG });
+    },
   });
   planReport = planned.report;
+  if (planned.allocationStats) {
+    console.log(`   allocation: cleanPool=${planned.allocationStats.cleanPoolSize}, short=${planned.allocationStats.shortDistinctClips}, long=${planned.allocationStats.longDistinctSources}, motionRepaired=${planned.allocationStats.motionRepaired ?? 0}, shared=${planned.allocationStats.sharedClipCount}`);
+  }
 } catch (err) {
   console.error(`\nPLAN REFUSED ${err.code || ""}: ${err.message}`);
   if (err.report?.violations?.length) {
@@ -255,19 +303,22 @@ const shortSegments = plannedShort.segments.map((s, i) => {
   const seconds = round(s.durationSec);
   const outStart = round(shortClock);
   shortClock += seconds;
-  const sameClip = [...(s.right ? [s.right] : [])];
-  if (sameClip.length) throw new Error(`short segment ${i} must be single-pane in the disjoint-pool schema`);
+  if (s.right) throw new Error(`short segment ${i} must be single-pane`);
   return {
     index: i + 1,
     specIndex: s.index,
     id: `short-${String(i + 1).padStart(2, "0")}`,
-    section: i === 0 ? "hook" : "body",
+    section: s.section || (i < 3 ? "hook" : "body"),
+    state: s.state || null,
+    beat: s.beat || null,
+    progress: `[${String(i + 1).padStart(2, "0")}/22]`,
     clip: left.clipKey,
+    clipsUsed: [left.clipKey],
     creator: creatorOf(clip),
     page: clip.page,
     seconds,
     speed: Number(left.speed ?? 1),
-    motion: SHORT_MOTIONS[i % SHORT_MOTIONS.length],
+    motion: s.motion || SHORT_MOTIONS[i % SHORT_MOTIONS.length],
     source_start: round(left.start),
     source_end: round(left.end),
     source_span: round(Number(left.end) - Number(left.start)),
@@ -276,65 +327,44 @@ const shortSegments = plannedShort.segments.map((s, i) => {
     beat_end: shortBeats[i].end,
     left: { clipKey: left.clipKey, key: left.clipKey, start: round(left.start), end: round(left.end), speed: Number(left.speed ?? 1) },
     right: null,
-    action: actionForWindow(left.clipKey, left.start, left.end),
+    action: actionForWindow(left.clipKey, left.start, left.end, Number(left.speed ?? 1), seconds),
   };
 });
 
 let longClock = 0;
 const longSegments = plannedLong.segments.map((s, i) => {
   const L = s.left;
-  const R = s.right;
-  if (!L || !R) throw new Error(`long segment ${i} must be dual-pane in the disjoint-pool schema`);
+  if (!L || s.right) throw new Error(`long segment ${i} must be single-pane in the 54-cut model recipe`);
   const lc = clipOf(L.clipKey);
-  const rc = clipOf(R.clipKey);
   const seconds = round(s.durationSec);
   const outStart = round(longClock);
   longClock += seconds;
-  const actionL = actionForWindow(L.clipKey, L.start, L.end);
-  const actionR = actionForWindow(R.clipKey, R.start, R.end);
-  const actionUsed = [actionL, actionR].filter((a) => a.anchor_used);
-  const lead = actionUsed.length ? Math.min(...actionUsed.map((a) => a.lead_seconds)) : null;
-  const first = actionUsed.sort((a, b) => a.lead_seconds - b.lead_seconds)[0] || null;
-  const motionLeft = LONG_MOTIONS[i % LONG_MOTIONS.length];
-  const motionRight = LONG_MOTIONS[(i + 3) % LONG_MOTIONS.length];
+  const actionL = actionForWindow(L.clipKey, L.start, L.end, Number(L.speed ?? 1), seconds);
   return {
     index: i + 1,
     specIndex: s.index,
     id: `long-${String(i + 1).padStart(2, "0")}`,
-    section: i === 0 ? "hook" : "chapter",
+    section: s.section || (i < 3 ? "hook" : "act1"),
+    act: s.act || null,
+    state: s.state || null,
+    progress: `[${String(i + 1).padStart(2, "0")}/54]`,
     clip: L.clipKey,
-    clipsUsed: [L.clipKey, R.clipKey],
+    clipsUsed: [L.clipKey],
     creator: creatorOf(lc),
     page: lc.page,
     seconds,
     speed: Number(L.speed ?? 1),
-    motion: motionLeft,
-    motionLeft,
-    motionRight,
+    motion: s.motion || LONG_MOTIONS[i % LONG_MOTIONS.length],
     source_start: round(L.start),
     source_end: round(L.end),
     source_span: round(Number(L.end) - Number(L.start)),
-    source_start_right: round(R.start),
-    source_end_right: round(R.end),
-    source_span_right: round(Number(R.end) - Number(R.start)),
     out_start: outStart,
     beat_start: longBeats[i].start,
     beat_end: longBeats[i].end,
-    chapter: {
-      start: outStart,
-      title: `${creatorOf(lc)} x ${creatorOf(rc)}`,
-    },
+    chapter: { start: outStart, title: s.act || "Chapter" },
     left: { clipKey: L.clipKey, key: L.clipKey, start: round(L.start), end: round(L.end), speed: Number(L.speed ?? 1) },
-    right: { clipKey: R.clipKey, key: R.clipKey, start: round(R.start), end: round(R.end), speed: Number(R.speed ?? 1) },
-    action: {
-      anchor_used: actionUsed.length > 0,
-      anchor_at: first?.anchor_at ?? null,
-      lead_seconds: lead,
-      state_change: actionUsed.length ? "loud_peak" : null,
-      anchor_in_window: actionUsed.length > 0,
-      left: actionL,
-      right: actionR,
-    },
+    right: null,
+    action: actionL,
   };
 });
 
@@ -346,7 +376,7 @@ const shortAudit = {
   short_repeated_clips: [],
 };
 console.log(`   guard ${guardReport.status}: ${planReport.stats.shortSegments} short cuts (${planReport.stats.shortDurationSec}s), ${planReport.stats.longSegments} long cuts (${planReport.stats.longDurationSec}s)`);
-console.log(`   unique clips: short ${planReport.stats.shortUniqueClips}/12, long ${planReport.stats.longUniqueClips}/28, shared ${planReport.stats.sharedClipCount}, past overlap ${planReport.stats.pastEpisodeOverlapCount}`);
+console.log(`   unique clips: short ${planReport.stats.shortUniqueClips}/22, long ${planReport.stats.longUniqueClips}/54, shared ${planReport.stats.sharedClipCount}, past overlap ${planReport.stats.pastEpisodeOverlapCount}`);
 
 // ---- 4. captions, timed to the 120 BPM grid --------------------------------
 const shortCues = buildSpecCaptionCues({ kind: "short", segments: shortSegments, clips: pool.clips, name: subjectName, category });
@@ -372,52 +402,38 @@ const shortCaptionStats = captionStats(shortCues, BEAT_BPM);
 const longCaptionStats = captionStats(longCues, BEAT_BPM);
 console.log(`   captions: short ${shortCues.length} cues, long ${longCues.length} cues, all on the ${BEAT_BPM} BPM beat`);
 
-// ---- 5. segment renderers --------------------------------------------------
-const ZOOMS = {
-  push_in: (frames) => `1+0.12*min(on/${frames}*1.15,1)`,
-  punch_in: (frames) => `1+0.16*min(on/${Math.max(1, Math.round(frames * 0.55))},1)`,
-  pull_out: (frames) => `1.14-0.11*min(on/${frames}*1.1,1)`,
-  pulse: () => `1.06+0.045*sin(on/6)`,
-  snap_zoom: () => `1+0.10*min(on/8,1)+0.015*sin(on/3)`,
-  whip_right: () => `1.06+0.08*min(on/10,1)`,
-  drift_left: () => `1.07+0.025*sin(on/12)`,
-  drift_up: () => `1.06+0.04*sin(on/14)`,
-  tilt_zoom: (frames) => `1+0.09*min(on/${frames}*1.1,1)`,
+// ---- 5. segment renderers (single-pane Short + single-pane Long) ----------
+const STATE_MOTION_EXPR = {
+  slow_push_in: (frames) => ({
+    z: `1+0.06*min(on/${frames},1)`,
+    x: `iw/2-(iw/zoom/2)`,
+    y: `ih/2-(ih/zoom/2)`,
+  }),
+  lateral_pan_8pct: (frames) => ({
+    z: `1.08`,
+    x: `(iw-iw/zoom)*(0.1+0.8*on/${frames})`,
+    y: `ih/2-(ih/zoom/2)`,
+  }),
+  micro_settle: (frames) => ({
+    z: `1.04-0.04*min(on/${frames},1)`,
+    x: `iw/2-(iw/zoom/2)`,
+    y: `ih/2-(ih/zoom/2)`,
+  }),
+  "focal_lock_1.02": (frames) => ({
+    z: `1.02`,
+    x: `iw/2-(iw/zoom/2)+sin(on/12)*iw*0.004`,
+    y: `ih/2-(ih/zoom/2)+sin(on/15)*ih*0.003`,
+  }),
 };
+
 function motionGraph({ kind, motion, speed, seconds }) {
   const w = kind === "short" ? W_SHORT : W_LONG;
   const h = kind === "short" ? H_SHORT : H_LONG;
   const frames = Math.max(1, Math.round(seconds * FPS));
-  const dur = Number(seconds).toFixed(2);
-  let pre;
-  if (kind === "short") {
-    pre = `scale=3414:${h}:force_original_aspect_ratio=increase,crop=3414:${h},setsar=1,`;
-    const pans = {
-      pan_left: `(in_w-out_w)*(0.82-0.64*t/${dur})`,
-      pan_right: `(in_w-out_w)*(0.18+0.64*t/${dur})`,
-      drift_left: `(in_w-out_w)*(0.62-0.24*t/${dur})`,
-      crop_up: `(in_w-out_w)/2`,
-      pan_up: `(in_w-out_w)*(0.25+0.5*t/${dur})`,
-    };
-    const xExpr = pans[motion] || `(in_w-out_w)/2`;
-    const yExpr = motion === "pan_up" || motion === "tilt_zoom" ? `(in_h-out_h)*(0.7-0.4*t/${dur})` : "0";
-    pre += `crop=${w}:${h}:x='${xExpr}':y='${yExpr}',`;
-  } else {
-    pre = `scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h},setsar=1,`;
-  }
-  const zExpr = (ZOOMS[motion] || ((f) => `1+0.08*min(on/${f},1)`))(frames);
-  const xZoom = `iw/2-(iw/zoom/2)+sin(on/10)*iw*0.012`;
-  const yZoom = `ih/2-(ih/zoom/2)+sin(on/13)*ih*0.006`;
-  return `fps=${FPS},setpts=PTS/${speed},${pre}zoompan=z='${zExpr}':d=1:x='${xZoom}':y='${yZoom}':s=${w}x${h}:fps=${FPS},${GRADE}`;
-}
-
-function sideGraph({ motion, speed, seconds, w, h }) {
-  const frames = Math.max(1, Math.round(seconds * FPS));
+  // Full-bleed 9:16 or 16:9, setsar=1, zero black bars, zero split-screen.
   const pre = `scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h},setsar=1,`;
-  const zExpr = (ZOOMS[motion] || ((f) => `1+0.08*min(on/${f},1)`))(frames);
-  const xZoom = `iw/2-(iw/zoom/2)+sin(on/10)*iw*0.012`;
-  const yZoom = `ih/2-(ih/zoom/2)+sin(on/13)*ih*0.006`;
-  return `fps=${FPS},setpts=PTS/${speed},${pre}zoompan=z='${zExpr}':d=1:x='${xZoom}':y='${yZoom}':s=${w}x${h}:fps=${FPS},${GRADE}`;
+  const expr = (STATE_MOTION_EXPR[motion] || STATE_MOTION_EXPR.slow_push_in)(frames);
+  return `fps=${FPS},setpts=PTS/${speed},${pre}zoompan=z='${expr.z}':d=1:x='${expr.x}':y='${expr.y}':s=${w}x${h}:fps=${FPS},${GRADE}`;
 }
 
 function renderSegment(kind, seg, outFile) {
@@ -440,42 +456,43 @@ function renderSegment(kind, seg, outFile) {
   return { out: outFile, clip, seg };
 }
 
-function renderLongSegment(seg, outFile) {
-  const L = seg.left;
-  const R = seg.right;
-  const clipL = clipOf(L.clipKey);
-  const clipR = clipOf(R.clipKey);
-  const spanL = Number(L.end) - Number(L.start);
-  const spanR = Number(R.end) - Number(R.start);
-  const seconds = Number(seg.seconds);
-  const speed = Number(seg.speed);
-  const wSide = W_LONG / 2;
-  const vfL = sideGraph({ motion: seg.motionLeft, speed, seconds, w: wSide, h: H_LONG });
-  const vfR = sideGraph({ motion: seg.motionRight, speed, seconds, w: wSide, h: H_LONG });
-  const af = (i) => `[${i}:a]atempo=${speed},aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:${seconds},asetpts=PTS-STARTPTS[a${i}]`;
-  const graph = `[0:v]${vfL}[vl];[1:v]${vfR}[vr];[vl][vr]hstack=inputs=2[v];${af(0)};${af(1)};[a0][a1]amix=inputs=2:duration=first:normalize=0[a]`;
-  run([
-    "-y", "-hide_banner", "-loglevel", "error",
-    "-ss", String(round(L.start, 3)), "-t", String(round(spanL + 0.25, 3)), "-i", clipL.path,
-    "-ss", String(round(R.start, 3)), "-t", String(round(spanR + 0.25, 3)), "-i", clipR.path,
-    "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
-    "-t", String(seconds), "-r", String(FPS),
-    "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p",
-    "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2",
-    outFile,
-  ]);
-  return { out: outFile, clip: clipL, clipRight: clipR, seg };
+// ---- 6. final encode with burned captions and 5-layer mastered audio ------
+const AUDIO_PREMIX =
+  `[0:a]aresample=48000,aformat=channel_layouts=stereo,highpass=f=80,volume=1.45[raw];` +
+  `[1:a]aresample=48000,aformat=channel_layouts=stereo,volume=0.42[score];` +
+  `[raw][score]amix=inputs=2:duration=first:normalize=0,acompressor=threshold=0.125:ratio=2.5:attack=10:release=80[premix]`;
+const loudnormCache = new Map();
+function measureTwoPassLoudnorm(joined, scoreFile) {
+  const key = `${joined}|${scoreFile}`;
+  if (loudnormCache.has(key)) return loudnormCache.get(key);
+  const graph = `${AUDIO_PREMIX};[premix]loudnorm=I=-14.0:TP=-1.0:LRA=7.0:print_format=json[loud]`;
+  const res = spawnSync(FFMPEG, [
+    "-hide_banner", "-nostats", "-i", joined, "-i", scoreFile,
+    "-filter_complex", graph, "-map", "[loud]", "-f", "null", "-",
+  ], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 128 * 1024 * 1024 });
+  const stderr = String(res.stderr || "");
+  if (res.status !== 0) throw new Error(`LOUDNORM_PASS1_FAILED: ${stderr.slice(-500)}`);
+  const blocks = [...stderr.matchAll(/\{[\s\S]*?\}/g)].map((m) => m[0]).filter((s) => s.includes("input_i"));
+  if (!blocks.length) throw new Error(`LOUDNORM_PASS1_NO_JSON: ${stderr.slice(-500)}`);
+  const parsed = JSON.parse(blocks[blocks.length - 1]);
+  for (const f of ["input_i", "input_tp", "input_lra", "input_thresh", "target_offset"]) {
+    if (!Number.isFinite(Number(parsed[f]))) throw new Error(`LOUDNORM_PASS1_BAD_${f}: ${JSON.stringify(parsed)}`);
+  }
+  loudnormCache.set(key, parsed);
+  return parsed;
 }
 
-// ---- 6. final encode with burned captions and original score --------------
 function finish({ joined, total, file, width, height, videoKbps, maxKbps, audioKbps, preset, passes = 1, assFile, scoreFile, passlog }) {
   const assArg = assFile.replace(/\\/g, "/").replace(/'/g, "\\'");
   const fontArg = FONT_DIR.replace(/\\/g, "/").replace(/'/g, "\\'");
   const vGraph = `[0:v]ass=f='${assArg}':fontsdir='${fontArg}',format=yuv420p[v]`;
-  const aGraph =
-    `[0:a]aresample=48000,aformat=channel_layouts=stereo,volume=1.45[a0];` +
-    `[1:a]aresample=48000,aformat=channel_layouts=stereo,volume=0.42[a1];` +
-    `[a0][a1]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9,alimiter=limit=0.84[a]`;
+  // Two-pass loudnorm: pass 1 measures input; pass 2 uses measured values with linear=true.
+  const measured = measureTwoPassLoudnorm(joined, scoreFile);
+  const linearNorm =
+    `loudnorm=I=-14.0:TP=-1.0:LRA=7.0:linear=true` +
+    `:measured_I=${measured.input_i}:measured_TP=${measured.input_tp}:measured_LRA=${measured.input_lra}` +
+    `:measured_thresh=${measured.input_thresh}:offset=${measured.target_offset}`;
+  const aGraph = `${AUDIO_PREMIX};[premix]${linearNorm},alimiter=limit=0.78:attack=1:release=50:level=false[a]`;
   const vopt = [
     "-c:v", "libx264", "-preset", preset, "-b:v", `${videoKbps}k`, "-maxrate", `${maxKbps}k`, "-bufsize", `${Math.round(maxKbps * 2)}k`,
     "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.2",
@@ -505,6 +522,7 @@ function finish({ joined, total, file, width, height, videoKbps, maxKbps, audioK
     sha256: sha256Of(buf),
     seconds: Number(info.seconds.toFixed(3)),
     audioFingerprint: audioFingerprint(file),
+    loudnorm_pass1: { input_i: Number(measured.input_i), input_tp: Number(measured.input_tp), input_lra: Number(measured.input_lra), input_thresh: Number(measured.input_thresh), target_offset: Number(measured.target_offset) },
     videoKbps,
     maxKbps,
     audioKbps,
@@ -517,7 +535,7 @@ function concatParts(parts, listFile, joinedFile) {
 }
 
 // ======================= the Short ========================================
-console.log(`   short: 12 unique single-pane cuts, 3 s hook + 11 body cuts`);
+console.log(`   short: 22 unique single-pane cuts, 3 s hook + 19 body/payoff cuts`);
 const shortParts = [];
 for (const [i, seg] of shortSegments.entries()) {
   const out = join(work, "short", `seg-${String(seg.index).padStart(2, "0")}.mp4`);
@@ -549,13 +567,13 @@ if (shortOut.bytes > SHORT_LIMIT_BYTES) {
 console.log(`   short: ${shortOut.seconds}s ${(shortOut.bytes / 1e6).toFixed(2)} MB, ${Math.round((shortOut.bytes * 8) / shortOut.seconds / 1000)} kbps total, video target ${shortVideoKbps}k`);
 
 // ======================= the Long =========================================
-console.log(`   long: ${longSegments.length} unique dual-pane cuts (28 clips), ${longTotal}s planned`);
+console.log(`   long: ${longSegments.length} unique single-pane cuts (54 distinct sources), ${longTotal}s planned`);
 const longParts = [];
 for (const [i, seg] of longSegments.entries()) {
   const out = join(work, "long", `seg-${String(i + 1).padStart(2, "0")}.mp4`);
-  const part = renderLongSegment(seg, out);
+  const part = renderSegment("long", seg, out);
   longParts.push(part.out);
-  process.stdout.write(`   long cut ${i + 1}/${longSegments.length} ${seg.section} ${seg.creator}+${creatorOf(clipOf(seg.right.clipKey))} src ${seg.source_start}-${seg.source_end}s | ${seg.source_start_right}-${seg.source_end_right}s speed ${seg.speed}x\n`);
+  process.stdout.write(`   long cut ${i + 1}/${longSegments.length} ${seg.section} ${seg.creator} src ${seg.source_start}-${seg.source_end}s speed ${seg.speed}x ${seg.motion}\n`);
 }
 const longJoined = join(work, "long-joined.mp4");
 concatParts(longParts, join(work, "long-list.txt"), longJoined);
@@ -619,8 +637,8 @@ const record = {
     bpm: BEAT_BPM,
     treatment: "creators' clip audio mixed with original score and SFX synthesized in-repo, loudness normalised to -14 LUFS; no TTS, no narration, no third-party music",
   },
-  on_screen_text: "burned beat-timed captions generated in-repo from clip titles and trend hook words",
-  edit_law: { version: LAW_VERSION, tag: LAW_TAG, unique_moments: true, hook_seconds: SHORT_HOOK_SECONDS, hook_cuts: SHORT_HOOK_CUES, allocator: ALLOCATOR },
+  on_screen_text: "burned beat-timed captions from the model answer cue tables, [nn/NN] progress counter, and ZERO MARGIN thumbnail",
+  edit_law: { version: LAW_VERSION, tag: LAW_TAG, unique_moments: true, hook_seconds: SHORT_HOOK_SECONDS, hook_cuts: 3, hook: HOOK_PICK, allocator: ALLOCATOR },
   built_at: new Date().toISOString(),
   ledger: { path: "footage/used.json", gate: pool.gate || { ok: true, duplicates: [] } },
 };
@@ -641,7 +659,11 @@ const audioBlock = (out, score, label) => ({
     generator: "stream/sound-design.mjs",
     original: true,
     licence: "original, synthesized in-repo from oscillators and seeded noise; no samples",
-    layers: score.layers,
+    layers: score.sound_design_layers || score.layers,
+    generated_layers: score.layers,
+    mix_targets: score.mix_targets || null,
+    mastering: score.mastering || null,
+    loudnorm_pass1: out.loudnorm_pass1 || null,
     score_sha256: score.sha256,
     score_rms: score.rms,
     score_peak: score.peak,
@@ -678,14 +700,14 @@ const editBlock = (segs, cues, stats, score, label, hookCuts) => ({
   motion_variety: new Set(segs.map((s) => s.motion)).size,
   grade: GRADE,
   captions: { count: stats.count, hook_cues: stats.hook_cues, body_cues: stats.body_cues, chapter_cues: stats.chapter_cues, progress_cues: stats.progress_cues, max_words_per_card: stats.max_words_per_card, all_on_beat: stats.all_on_beat, bpm: BEAT_BPM },
-  sound_design: { layers: score.layers.length, generator: "stream/sound-design.mjs", original: true, bpm: BEAT_BPM },
+  sound_design: { layers: (score.sound_design_layers || score.layers).length, generator: "stream/sound-design.mjs", original: true, bpm: BEAT_BPM },
   unique_moments: true,
-  distinct_moments: 40,
+  distinct_moments: new Set(segs.map((s) => s.clip)).size,
   moments_unique_across_episode: true,
-  dual_pane: label === "long",
+  dual_pane: false,
 });
-const shortEdit = editBlock(shortSegments, shortCues, shortCaptionStats, shortScore, "short", 1);
-const longEdit = editBlock(longSegments, longCues, longCaptionStats, longScore, "long", 1);
+const shortEdit = editBlock(shortSegments, shortCues, shortCaptionStats, shortScore, "short", 3);
+const longEdit = editBlock(longSegments, longCues, longCaptionStats, longScore, "long", 3);
 
 function manifestFor(keys, plannedManifest) {
   const out = {};
@@ -742,8 +764,10 @@ const cutShort = {
     clipsUsed: [s.clip],
     speed: s.speed,
     motion: s.motion,
-    beat_start: s.beat_start,
+      beat_start: s.beat_start,
     beat_end: s.beat_end,
+    state: s.state,
+    progress: s.progress,
     source_start: s.source_start,
     source_span: s.source_span,
     source_end: s.source_end,
@@ -755,25 +779,24 @@ const cutShort = {
 const longManifestSegments = longSegments.map((s) => ({
   index: s.index,
   section: s.section,
-  start: s.chapter.start,
+  act: s.act,
+  state: s.state,
+  progress: s.progress,
+  start: s.out_start,
   seconds: s.seconds,
   chapter: s.chapter,
   clip: s.clip,
   clipsUsed: s.clipsUsed,
   speed: s.speed,
   motion: s.motion,
-  motionLeft: s.motionLeft,
-  motionRight: s.motionRight,
   beat_start: s.beat_start,
   beat_end: s.beat_end,
   source_start: s.source_start,
   source_span: s.source_span,
   source_end: s.source_end,
-  source_start_right: s.source_start_right,
-  source_end_right: s.source_end_right,
   action: s.action,
   left: { ...s.left, creator: creatorOf(clipOf(s.left.clipKey)), page: clipOf(s.left.clipKey).page, title: clipOf(s.left.clipKey).title ?? null },
-  right: { ...s.right, creator: creatorOf(clipOf(s.right.clipKey)), page: clipOf(s.right.clipKey).page, title: clipOf(s.right.clipKey).title ?? null },
+  right: null,
 }));
 const cutLong = {
   version: 2,
@@ -799,6 +822,7 @@ const cutLong = {
   audio: audioBlock(longOut, longScore, "long"),
   text: textBlock(longCues, longCaptionStats, longAssSha, "long"),
   edit: longEdit,
+  chapters: LONG_CHAPTERS.map((c) => ({ ...c })),
   clips: longManifest,
   segments: longManifestSegments,
 };
@@ -822,7 +846,7 @@ const steamBit = record.game.steam ? `; Steam rank ${record.game.steam.rank} thi
 writeFileSync(
   join(outDir, "credits.txt"),
   [
-    `Clips — ${usedClips.length} used across the Short (12) and Long (28); the two videos share zero clips and zero moments`,
+    `Clips — ${usedClips.length} used across the Short (22) and Long (54); the two videos share zero clips and zero moments and no clip repeats within a video`,
     ...creditLines,
     "",
     "Picture: every cut is trimmed, speed-ramped, moved with dynamic zoom/pan, colour-graded and joined on a 120 BPM beat. A 3-second hook opens each video. Burned captions are timed to the beat. No other overlay or text is drawn on the frame.",
@@ -849,15 +873,15 @@ if (!metaCheck.ok) {
 
 let thumbnails;
 try {
-  thumbnails = generateThumbnails({ episodeDir: outDir, shortFile, longFile, hookText: hookTextFor({ clips: usedClips, category }) });
+  thumbnails = generateThumbnails({ episodeDir: outDir, shortFile, longFile, hookText: THUMBNAIL_HOOK });
   console.log(`   thumbnails: ${thumbnailSummary(thumbnails)}`);
 } catch (err) {
   console.error(`\nTHUMBNAIL GATE REFUSED THE EPISODE: ${String(err.message || err)}`);
   process.exit(7);
 }
 
-const chapters = longSegments.map((s) => ({ start: s.chapter.start, title: s.chapter.title }));
-const platformMeta = buildPlatformMetadata({ root: ROOT, day, game: subjectName, category, clipCount: usedClips.length, viewers, steam: record.game.steam, checkedAt: trend.checked_at, creators, chapters });
+const chapters = LONG_CHAPTERS.map((c) => ({ ...c }));
+const platformMeta = buildPlatformMetadata({ root: ROOT, day, game: subjectName, category, clipCount: usedClips.length, shortClipCount: shortSegments.length, longClipCount: longSegments.length, viewers, steam: record.game.steam, checkedAt: trend.checked_at, creators, chapters });
 const platformCheck = validateAllPlatformMeta(platformMeta);
 if (!platformCheck.ok) {
   console.error(`platform metadata gate refused the episode: ${platformCheck.failures.join("; ")}`);
@@ -872,6 +896,7 @@ const seo = {
   streamers: creators,
   chapters,
   clipCount: usedClips.length,
+  clipCounts: { short: shortSegments.length, long: longSegments.length },
   viewers,
   steam: record.game.steam || null,
   title: meta.title,
@@ -889,9 +914,37 @@ const seo = {
   thumbnail: thumbnails.long?.path || thumbnails.short?.path || null,
   thumbnails,
   platforms: platformMeta.platforms,
-  metadata: { version: platformMeta.version, generated_at: platformMeta.generated_at, language: platformMeta.language, trends: platformMeta.trends, rules_file: "loop/platform-rules-2026.json" },
+  metadata: { version: platformMeta.version, model: platformMeta.model, generated_at: platformMeta.generated_at, language: platformMeta.language, trends: platformMeta.trends, placeholders: platformMeta.placeholders, rules_file: "loop/platform-rules-2026.json" },
 };
 writeFileSync(join(outDir, "seo.json"), `${JSON.stringify(seo, null, 2)}\n`);
+const nextPrompt = buildNextPromptPayload({
+  episodeId: slug,
+  game: subjectName,
+  category,
+  day,
+  trend,
+  pool,
+  allocationStats: {
+    cleanPoolSize: pool.clips.length,
+    shortDistinctClips: planReport.stats.shortUniqueClips,
+    longCuts: planReport.stats.longSegments,
+    longDistinctSources: planReport.stats.longUniqueClips,
+    longDurationSec: planReport.stats.longDurationSec,
+    sharedClipCount: planReport.stats.sharedClipCount,
+  },
+  platformMeta,
+  thumbnails,
+  flags: {
+    yt_custom_thumb_allowed: process.env.YT_CUSTOM_THUMB_ALLOWED === "true" ? true : process.env.YT_CUSTOM_THUMB_ALLOWED === "false" ? false : null,
+    dailymotion_paused: true,
+  },
+});
+const nextPromptCheck = validateNextPromptPayload(nextPrompt);
+if (!nextPromptCheck.ok) {
+  console.error(`NEXT-PROMPT SCHEMA REFUSED: ${nextPromptCheck.failures.join("; ")}`);
+  process.exit(5);
+}
+writeFileSync(join(outDir, "next-prompt.json"), `${JSON.stringify(nextPrompt, null, 2)}\n`);
 writeFileSync(join(outDir, "trend.json"), `${JSON.stringify(trend, null, 2)}\n`);
 const recordOut = { ...record, files: { short: shortFile, long: longFile }, ledger_policy: noLedger ? "not modified by this render (--no-ledger); the publisher owns footage/used.json" : "recorded by edit.mjs", written_at: new Date().toISOString() };
 writeFileSync(join(outDir, "record.json"), `${JSON.stringify(recordOut, null, 2)}\n`);
@@ -907,6 +960,7 @@ const report = {
   files: { short: { path: shortFile, bytes: shortOut.bytes, seconds: shortOut.seconds, sha256: shortOut.sha256 }, long: { path: longFile, bytes: longOut.bytes, seconds: longOut.seconds, sha256: longOut.sha256 }, thumbnails },
   audio: { short: shortOut.audioFingerprint, long: longOut.audioFingerprint, score_short: shortScore, score_long: longScore },
   text: { short: cutShort.text, long: cutLong.text },
+  next_prompt: nextPrompt,
   ledger: noLedger ? { written: false, reason: "--no-ledger: the publisher owns footage/used.json" } : { written: true },
   at: new Date().toISOString(),
 };
@@ -978,6 +1032,6 @@ rmSync(work, { recursive: true, force: true });
 console.log(`\n   ledger: ${noLedger ? `NOT written (--no-ledger); ${ledger.total} clips already recorded` : `${ledger.added.length} new clips (${ledger.total} total)`}`);
 console.log(`   short: ${shortOut.file}`);
 console.log(`   long:  ${longOut.file}`);
-console.log(`   unique moments: 40 clips (12 short + 28 long), 0 shared clips, 0 repeated moments`);
+console.log(`   unique moments: 76 clips (22 short + 54 long), 0 shared clips, 0 repeated moments, 0 repeated clip keys`);
 console.log(`   audio: clip audio + original score; fingerprint ${shortOut.audioFingerprint.slice(0, 16)}… / ${longOut.audioFingerprint.slice(0, 16)}…`);
 console.log(`   next: node stream/verify.mjs --episode ${outDir}`);

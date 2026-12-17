@@ -112,11 +112,12 @@ test("update writes per-platform JSON and the publisher uses the playbook winner
     creators: ["icebergdoto"],
   });
   const tiktokShort = all.platforms.tiktok.short;
-  assert.equal(tiktokShort.title, "Dota 2 top 31 moments you need to see");
+  assert.equal(tiktokShort.title, "ZERO MARGIN LEFT");
   assert.equal(tiktokShort.title_formula, "platform_hook");
   assert.equal(tiktokShort.hashtag_variant, "keyword_legacy");
-  assert.equal(tiktokShort.hashtags.length, 5);
+  assert.equal(tiktokShort.hashtags.length, 4);
   assert.ok(tiktokShort.hashtags.includes("#dota2"));
+  assert.ok(tiktokShort.caption.startsWith("31 distinct Dota 2 moments"));
   assert.equal(tiktokShort.thumbnail_variant, "mid_action");
   assert.equal(tiktokShort.publish_hour, "18-23");
   assert.equal(tiktokShort.publish_hour_utc, 18);

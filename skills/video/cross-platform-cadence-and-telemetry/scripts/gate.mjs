@@ -8,12 +8,17 @@
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fail, loadEpisode, readJson, result, runGate, SKILLS_ROOT } from "../../lib/gate.mjs";
+import { QUALITY_GATES } from "../../../../stream/lib/law.mjs";
 
 const SKILL = "cross-platform-cadence-and-telemetry";
 const MIN_SPACING_MS = 4 * 60 * 60 * 1000;
 const HOLD_MS = 48 * 60 * 60 * 1000;
 const MISS_LIMIT = 10;
-const THRESHOLDS = { short_3s_hold: 0.70, long_avd: 0.45, youtube_ctr: 0.05 };
+// Model answer 2026-12-17: sample >= 1,000 impressions uses normal bars
+// (70% / 45% / 5%); below 1,000 impressions uses stop-loss bars (65% / 35% / 4.0%).
+const MIN_IMPRESSIONS = QUALITY_GATES.telemetry.min_impressions;
+const THRESHOLDS = { ...QUALITY_GATES.telemetry.normal };
+const EARLY_STOP_THRESHOLDS = { ...QUALITY_GATES.telemetry.early_stop };
 
 const timeOf = (v) => {
   const t = Date.parse(v || "");
@@ -91,10 +96,13 @@ runGate(SKILL, (args) => {
         continue;
       }
       const format = `${u.platform}:${u.kind}`;
+      const impressions = Number(row.impressions);
+      const earlyStop = !(Number.isFinite(impressions) && impressions >= MIN_IMPRESSIONS);
+      const bars = earlyStop ? EARLY_STOP_THRESHOLDS : THRESHOLDS;
       const checks = [];
-      if ((u.kind === "short" || u.platform === "tiktok") && row.retention_3s !== undefined) checks.push({ metric: "3s_hold", value: Number(row.retention_3s), threshold: THRESHOLDS.short_3s_hold });
-      if (u.kind === "long" && row.avd !== undefined) checks.push({ metric: "AVD", value: Number(row.avd), threshold: THRESHOLDS.long_avd });
-      if (u.platform === "youtube" && row.ctr !== undefined) checks.push({ metric: "CTR", value: Number(row.ctr), threshold: THRESHOLDS.youtube_ctr });
+      if ((u.kind === "short" || u.platform === "tiktok") && row.retention_3s !== undefined) checks.push({ metric: "3s_hold", value: Number(row.retention_3s), threshold: bars.short_3s_hold, impressions: Number.isFinite(impressions) ? impressions : null, stop_loss: earlyStop });
+      if (u.kind === "long" && row.avd !== undefined) checks.push({ metric: "AVD", value: Number(row.avd), threshold: bars.long_avd, impressions: Number.isFinite(impressions) ? impressions : null, stop_loss: earlyStop });
+      if (u.platform === "youtube" && row.ctr !== undefined) checks.push({ metric: "CTR", value: Number(row.ctr), threshold: bars.youtube_ctr, impressions: Number.isFinite(impressions) ? impressions : null, stop_loss: earlyStop });
       if (checks.some((c) => c.value < c.threshold)) misses[format] = (misses[format] || 0) + 1;
       else if (checks.length) misses[format] = 0;
       for (const c of checks) {
@@ -111,6 +119,6 @@ runGate(SKILL, (args) => {
   return result(SKILL, errors, {
     spacing,
     schedule: schedule ? { runs_per_day: schedule.runs_per_day, min_gap_minutes: schedule.min_gap_minutes } : null,
-    telemetry: { file_present: Boolean(telemetry), pending_48h: pending.slice(0, 10), pending_count: pending.length, consecutive_misses: consecutive, thresholds: THRESHOLDS },
+    telemetry: { file_present: Boolean(telemetry), pending_48h: pending.slice(0, 10), pending_count: pending.length, consecutive_misses: consecutive, thresholds: THRESHOLDS, early_stop_thresholds: EARLY_STOP_THRESHOLDS, min_impressions: MIN_IMPRESSIONS },
   });
 });

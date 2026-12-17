@@ -19,6 +19,7 @@
  * A refused row carries its evidence: the page address, the picture, the text
  * the page showed and the fields it really has.
  */
+import { preflightYouTubeThumbnailScope } from "./youtube-thumbnail-preflight.mjs";
 import { existsSync } from "node:fs";
 import { readFile, stat, unlink, writeFile } from "node:fs/promises";
 import { basename, extname, join, relative, resolve } from "node:path";
@@ -956,6 +957,14 @@ async function main() {
       const started = Date.now();
       let uploadedId = null;
       try {
+        // Model answer gate F: verify thumbnails.set OAuth scope BEFORE any
+        // YouTube upload; fail closed and do not fall back to an auto frame.
+        if (platform === "youtube" && thumbPath && !thumbBlocked) {
+          const scopeCheck = await preflightYouTubeThumbnailScope({ env: process.env });
+          if (!scopeCheck.ok) {
+            throw new Stop("YOUTUBE_THUMBNAIL_PERMISSION_MISSING", `YouTube upload refused before start: ${scopeCheck.detail} (${scopeCheck.reason})`);
+          }
+        }
         const out = mod.transport === "api"
           ? await mod.upload({ video: { path: video.path, kind: video.kind, seconds: video.seconds, bytes: video.bytes }, meta, knownIds: knownIdsFor(), episode: episodeId })
           : await withPlatform(platform, (page, ctx) => mod.upload({ page, video: { path: video.path, kind: video.kind, seconds: video.seconds, bytes: video.bytes }, meta, box: ctx.box, knownIds: knownIdsFor(), net: ctx.net, attempt: ctx.attempt, episode: episodeId }), { box: {} });

@@ -17,7 +17,7 @@
  * Nothing here deletes, replaces or re-uploads a published video.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { basename, join, relative, resolve } from "node:path";
 import { ORDER } from "./browser/index.mjs";
@@ -34,6 +34,7 @@ import { allPlatformCapacity, CADENCE_CHECKED_AT, PLATFORM_CADENCE } from "./cad
 import { readSchedule, scheduleSummary } from "./cadence-schedule.mjs";
 import { recordEpisodeFingerprints } from "./fingerprints.mjs";
 import { verifyEpisode as guardVerifyEpisode } from "../stream/guard.mjs";
+import { checkG1 } from "../scripts/gates/verify-pipeline.mjs";
 import { appendEpisodeHistory } from "../stream/history.mjs";
 import {
   acquireLock,
@@ -174,6 +175,26 @@ async function writeRenderState(state) {
 }
 
 async function renderNext() {
+  // Virality briefing pre-render gate G1: a fresh, all-category, per-platform
+  // briefing must exist before any footage is rendered. Fail closed.
+  const briefPath = join(ROOT, "stream/trends/virality-briefing.json");
+  let briefing = null;
+  try {
+    briefing = existsSync(briefPath) ? JSON.parse(readFileSync(briefPath, "utf8")) : null;
+  } catch {
+    briefing = null;
+  }
+  const briefGate = checkG1({ briefing, now: Date.now(), root: ROOT });
+  if (!briefGate.ok) {
+    const detail = `G1 briefing gate failed: ${briefGate.failures.slice(0, 3).join("; ")}`;
+    await writeRenderState({ ok: false, reason: "VIRALITY_BRIEFING_GATE_FAILED", detail });
+    return {
+      ok: false,
+      reason: "VIRALITY_BRIEFING_GATE_FAILED",
+      detail,
+      nextAction: "run scripts/briefing/collect-briefing.mjs and resolve bridge/out/2026-12-17-virality-open-questions-prompt.md; nothing was rendered",
+    };
+  }
   let pool = await findRenderPool();
   let build = null;
   if (!pool) {
@@ -262,6 +283,27 @@ async function renderNext() {
       pool: pool.poolPath,
       trend: pool.trendPath,
       nextAction: "read the guard report; re-plan and re-render before publishing",
+    };
+  }
+  // Virality pre-render checklist G1-G5 on the finished plan, before any
+  // media leaves the runner. Fail closed.
+  const preRenderPath = join(ROOT, "stream/episodes", pool.slug, "virality-pre-render.json");
+  const preRender = spawnSync(process.execPath, ["scripts/gates/verify-pipeline.mjs", "--stage", "pre-render", "--episode", `stream/episodes/${pool.slug}`], {
+    cwd: ROOT,
+    stdio: "inherit",
+    env: process.env,
+    timeout: 15 * 60 * 1000,
+  });
+  if (preRender.status !== 0) {
+    const detail = `virality pre-render gate exited ${preRender.status ?? preRender.signal}; report ${preRenderPath}`;
+    await writeRenderState({ ok: false, reason: "VIRALITY_PRE_RENDER_FAILED", detail, pool: pool.poolPath, trend: pool.trendPath, episode: pool.slug });
+    return {
+      ok: false,
+      reason: "VIRALITY_PRE_RENDER_FAILED",
+      detail,
+      pool: pool.poolPath,
+      trend: pool.trendPath,
+      nextAction: "read virality-pre-render.json; do not publish this folder until every gate passes",
     };
   }
   // New masters go to GitHub Releases, never git history. The manifest is

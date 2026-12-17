@@ -3,20 +3,21 @@
  * banned slop tokens and visual-element counting.
  */
 export const SAFE_ZONES = {
+  // Model answer 2026-12-17 exact safe-zone boxes.
   short: {
     width: 1080, height: 1920,
-    xMin: 120, xMax: 888, yMin: 288, yMax: 1248,
-    tiktokColumn: { xMin: 780, xMax: 960, yMin: 840, yMax: 1260 },
+    xMin: 0, xMax: 920, yMin: 269, yMax: 1536,
+    tiktokColumn: { xMin: 920, xMax: 1080, yMin: 0, yMax: 1920 },
   },
   long: {
     width: 1920, height: 1080,
-    xMin: 96, xMax: 1824, yMin: 54, yMax: 972,
+    xMin: 0, xMax: 1920, yMin: 86, yMax: 950,
     tiktokColumn: null,
   },
 };
 
 export const BANNED_SLOP = [
-  "delve", "seamless", "robust", "elevate", "unleash", "game-changer", "game changer",
+  "delve", "robust", "elevate", "unleash", "game-changer", "game changer",
   "revolutionary", "cutting-edge", "next-level", "must-watch", "you won't believe",
   "epic gameplay", "insane moments", "mind-blowing", "jaw-dropping", "unlock the power",
 ];

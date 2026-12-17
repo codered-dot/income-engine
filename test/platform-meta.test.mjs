@@ -1,7 +1,7 @@
 /**
- * Browser-free tests for the per-platform metadata engine under
- * VIDEO-STUDIO-LAW 2026-12-17: more relevant hashtags, below each platform
- * ceiling, and trend-specific tags from fresh evidence.
+ * Per-platform metadata matrix from the 2026-12-17 model answer:
+ * exact templates with placeholders {GAME}, {GAME_TAG}, {CLIP_COUNT}, {HOOK},
+ * {CREATOR}, {ENTRY_PAGE_LINE}; exact title/hashtag/tag counts and lengths.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -14,165 +14,175 @@ import {
   START_COMPACT,
   buildPlatformMetadata,
   collectTrendTerms,
+  fillModelCopy,
   gameHashtags,
   validateAllPlatformMeta,
+  validateModelCopy,
   validatePlatformMeta,
 } from "../loop/platform-meta.mjs";
 import { START_LINE } from "../stream/seo.mjs";
+import { LONG_CHAPTERS } from "../stream/lib/law.mjs";
 
 const base = {
   root: "/tmp/no-such-trend-root",
-  day: "2026-12-15",
+  day: "2026-12-17",
   game: "Dota 2",
-  clipCount: 31,
+  clipCount: 76,
+  shortClipCount: 22,
+  longClipCount: 54,
   viewers: 50742,
   steam: { rank: 2, last_week_rank: 2 },
-  checkedAt: "2026-12-15T12:10:34.652Z",
+  checkedAt: "2026-12-17T12:10:34.652Z",
   creators: ["icebergdoto", "Gorgc", "ramzes"],
-  chapters: [{ start: 0, title: "Opening" }, { start: 12, title: "Fight" }, { start: 24, title: "Finale" }],
 };
 
-test("all five platforms and both kinds pass the metadata gate", () => {
+test("all five platforms and both kinds pass the metadata gate with exact model copy", () => {
   const all = buildPlatformMetadata(base);
   const check = validateAllPlatformMeta(all);
   assert.deepEqual(check.failures, []);
   assert.equal(check.ok, true);
+  assert.equal(all.model, "AI-STUDIO-VIDEO-QUALITY-ANSWER-2026-12-17");
+  assert.deepEqual(all.placeholders, {
+    game: "Dota 2",
+    game_tag: "dota2",
+    short_clip_count: 22,
+    long_clip_count: 54,
+    hook: "Zero Margin Left",
+    creator: "icebergdoto",
+    entry_page_line: START_LINE,
+  });
   for (const platform of PLATFORM_KEYS) {
     for (const kind of ["short", "long"]) {
       const m = all.platforms[platform][kind];
       assert.ok(m, `${platform}:${kind} exists`);
       assert.equal(m.language, "en");
-      assert.match(m.title, /^Dota 2\b/i, `${platform}:${kind} title leads with the keyword`);
-      assert.match(m.description.split("\n")[0], /^Dota 2\b/i, `${platform}:${kind} first line has the keyword`);
-      assert.match(m.description, /https?:\/\//, `${platform}:${kind} has evidence links`);
+      const copyFields = [m.title, m.description, m.caption_hook, ...m.hashtags, ...m.tags].filter((v) => typeof v === "string").join("\n");
+      assert.ok(!/\{[A-Z_]+\}/.test(copyFields), `${platform}:${kind} has no unfilled placeholder`);
+      if (kind === "short" || platform === "youtube" || platform === "tiktok") {
+        assert.ok(["A", "best_score"].includes(m.thumbnail_variant), "3-variant plan resolves best_score to A until a winner is chosen");
+      }
+      assert.equal(typeof m.title, "string");
+      assert.ok(m.title.startsWith("Dota 2") || platform === "tiktok");
     }
   }
+  assert.equal(all.platforms.youtube.short.title, "Dota 2: Zero Margin Left #Shorts");
+  assert.equal(all.platforms.youtube.long.title, "Dota 2 Raw Cuts: Zero Margin Left (54 Clips)");
+  assert.equal(all.platforms.rumble.short.title, "Dota 2 Short Cuts: Zero Margin Left Across 22 Rapid Clips");
+  assert.equal(all.platforms.rumble.long.title, "Dota 2 Full Sequence: Zero Margin Left Inside 54 Action Chapters");
+  assert.equal(all.platforms.odysee.short.title, "Dota 2 Fast Cut Reel: Zero Margin Left Through 22 Unique Clips");
+  assert.equal(all.platforms.odysee.long.title, "Dota 2 Extended Run: Zero Margin Left Over 54 Raw Gameplay Cuts");
+  assert.equal(all.platforms.dailymotion.short.title, "Dota 2 Rapid Reel: Zero Margin Left Across 22 Distinct Moments");
+  assert.equal(all.platforms.dailymotion.long.title, "Dota 2 Widescreen Edit: Zero Margin Left With 54 Action Cuts");
+  assert.equal(all.platforms.tiktok.short.caption_hook, "22 distinct Dota 2 moments, zero repeats, 120 BPM pace. Watch how fast the pressure climbs.");
+  assert.equal(all.platforms.tiktok.long.caption_hook, "54 distinct Dota 2 moments, zero repeats, 120 BPM pace. Watch how fast the pressure climbs.");
+  assert.equal(all.platforms.youtube.short.description.includes("22 distinct Dota 2 raw gameplay cuts"), true);
+  assert.equal(all.platforms.youtube.long.description.includes("54 non-repeating Dota 2 raw gameplay segments"), true);
+  assert.equal(all.platforms.youtube.short.description.length <= 500, true);
+  assert.equal(all.platforms.youtube.long.description.length <= 500, true);
+  assert.ok(all.platforms.youtube.short.description.endsWith(START_LINE));
+  assert.ok(all.platforms.youtube.long.description.endsWith(START_LINE));
+  assert.equal(all.platforms.dailymotion.short.paused, true);
+  assert.equal(all.platforms.dailymotion.long.paused, true);
 });
 
-test("hashtag sets follow the 2026-12-17 quality bar: TikTok 3-5, YouTube Short 3-5, YouTube Long 5-8, Dailymotion 5-8, Rumble/Odysee 0", () => {
+test("hashtag and tag counts follow the exact model matrix", () => {
   const all = buildPlatformMetadata(base);
   for (const kind of ["short", "long"]) {
-    assert.equal(all.platforms.tiktok[kind].hashtags.length, 5);
-    assert.ok(all.platforms.youtube.short.hashtags.length >= 3 && all.platforms.youtube.short.hashtags.length <= 5, "yt short 3-5");
-    assert.ok(all.platforms.youtube.long.hashtags.length >= 5 && all.platforms.youtube.long.hashtags.length <= 8, "yt long 5-8");
+    assert.equal(all.platforms.youtube.short.hashtags.length, 4, "YT Short 4 hashtags");
+    assert.equal(all.platforms.youtube.long.hashtags.length, 6, "YT Long 6 hashtags");
+    assert.equal(all.platforms.tiktok[kind].hashtags.length, 4, "TikTok 4 hashtags");
+    assert.deepEqual(all.platforms.rumble[kind].hashtags, []);
+    assert.deepEqual(all.platforms.odysee[kind].hashtags, []);
+    assert.equal(all.platforms.dailymotion[kind].hashtags.length, 6, "Dailymotion 6 hashtags");
+    assert.equal(all.platforms.dailymotion[kind].tags.length, 6);
+    assert.equal(all.platforms.rumble[kind].tags.length, kind === "short" ? 6 : 4);
+    assert.equal(all.platforms.odysee[kind].tags.length, kind === "short" ? 6 : 4);
     assert.ok(all.platforms.youtube[kind].hashtags.some((h) => /^#dota2$/i.test(h)));
-    assert.equal(all.platforms.rumble[kind].hashtags.length, 0);
-    assert.equal(all.platforms.odysee[kind].hashtags.length, 0);
-    assert.ok(all.platforms.dailymotion[kind].hashtags.length >= 5 && all.platforms.dailymotion[kind].hashtags.length <= 8, "dailymotion 5-8");
-    assert.equal(new Set(all.platforms.tiktok[kind].hashtags.map((h) => h.toLowerCase())).size, 5, "no duplicate hashtags");
-    for (const platform of PLATFORM_KEYS) {
-      const m = all.platforms[platform][kind];
-      for (const tag of m.hashtags) assert.match(tag, /^#[A-Za-z0-9]{2,25}$/, `${platform}:${kind} clean hashtag ${tag}`);
-    }
+    assert.ok(all.platforms.tiktok[kind].hashtags.some((h) => /^#dota2$/i.test(h)));
   }
-  assert.deepEqual(all.platforms.youtube.short.hashtags.slice(0, 3), ["#Shorts", "#dota2", "#dota2clips"]);
-  assert.ok(all.platforms.youtube.short.title.endsWith("#Shorts"));
-  assert.ok(all.platforms.youtube.short.description.includes("#Shorts #dota2 #dota2clips"));
-  assert.ok(all.platforms.youtube.long.tags.length <= 20 && all.platforms.youtube.long.tags.length >= 5);
-  assert.equal(all.platforms.rumble.short.tags.length, 10);
-  assert.equal(all.platforms.odysee.long.tags.length, 5);
-  assert.equal(all.platforms.dailymotion.short.tags.length, 8);
-  assert.ok(all.platforms.youtube.long.description.includes(all.platforms.youtube.long.hashtags.join(" ")));
-  assert.ok(all.platforms.dailymotion.short.description.includes(all.platforms.dailymotion.short.hashtags.join(" ")));
+  assert.equal(all.platforms.tiktok.short.hashtags.length, 4);
+  assert.ok(all.platforms.youtube.long.hashtags.includes("#NoCommentary"));
+  assert.ok(all.platforms.youtube.long.hashtags.includes("#HighTempo"));
+  assert.ok(all.platforms.dailymotion.short.hashtags.includes("#ShortForm"));
+  assert.ok(all.platforms.dailymotion.long.hashtags.includes("#Widescreen"));
+  assert.ok(all.platforms.rumble.short.description.includes("Dota 2"));
+  assert.ok(all.platforms.rumble.long.description.includes("08:39 - Final Payoff Sequence"));
+  assert.ok(all.platforms.odysee.long.description.includes("00:03 - Opening Drop Pressure"));
+  assert.ok(all.platforms.dailymotion.long.description.includes("Timeline:"));
 });
 
-test("descriptions are not one copy pasted to all platforms, and the /start/ line stays at the end", () => {
+test("descriptions differ per platform and follow their order/entry rules", () => {
   const all = buildPlatformMetadata(base);
-  const titles = new Set();
-  const descriptions = new Set();
-  for (const platform of PLATFORM_KEYS) {
-    for (const kind of ["short", "long"]) {
+  for (const kind of ["short", "long"]) {
+    const titles = new Set();
+    const descriptions = new Set();
+    for (const platform of PLATFORM_KEYS) {
       const m = all.platforms[platform][kind];
       titles.add(m.title);
       descriptions.add(m.description);
-      assert.match(m.description, /3-second hook/i, `${platform}:${kind} discloses the edit`);
-      assert.match(m.description, /original sound design/i);
-      assert.match(m.description, /burned beat-timed captions/i);
       if (platform === "tiktok") {
-        assert.ok(m.description.endsWith(START_COMPACT));
         assert.equal(m.caption, m.description);
+        assert.equal(m.description, `${m.caption_hook} ${m.hashtags.join(" ")}`);
         assert.ok(m.description.includes(m.hashtags.join(" ")));
-      } else {
-        assert.ok(m.description.endsWith(START_LINE), `${platform}:${kind} ends with full /start/ line`);
       }
-      if (platform === "youtube" || platform === "dailymotion") {
-        assert.ok(m.description.includes(m.hashtags.join(" ")), `${platform}:${kind} hashtags in description`);
+      if (platform === "youtube") {
+        assert.ok(!/narration|voice-over|tts/i.test(m.description.replace(/zero narration/gi, "")));
+        assert.ok(m.description.includes(m.hashtags.join(" ")));
       }
-      if (platform === "rumble" || platform === "odysee") {
+      if (["rumble", "odysee"].includes(platform)) {
         assert.ok(!m.description.includes("#"), `${platform}:${kind} uses tags, not hashtags`);
       }
+      if (platform === "dailymotion") {
+        assert.ok(m.description.includes(m.hashtags.join(" ")));
+      }
     }
+    assert.ok(titles.size >= 5, "platform titles differ");
+    assert.ok(descriptions.size >= 5, "platform descriptions differ");
   }
-  assert.ok(titles.size >= 5, "platform titles differ");
-  assert.ok(descriptions.size >= 5, "platform descriptions differ");
-  assert.notEqual(all.platforms.youtube.short.title, all.platforms.youtube.long.title);
+  assert.equal(all.platforms.youtube.short.description.includes("22 distinct"), true);
+  assert.equal(all.platforms.youtube.long.description.includes("54 non-repeating"), true);
+  assert.equal(all.platforms.tiktok.short.description.includes("22 distinct"), true);
+  assert.equal(all.platforms.tiktok.long.description.includes("54 distinct"), true);
+  assert.equal(all.platforms.rumble.short.description.includes("22 distinct"), true);
+  assert.equal(all.platforms.rumble.long.description.includes("54 non-repeating"), true);
+  assert.equal(all.platforms.dailymotion.short.description.includes("22 distinct"), true);
+  assert.equal(all.platforms.dailymotion.long.description.includes("54 non-overlapping"), true);
 });
 
-test("tools limits: long game names still fit under 100 characters and Shorts keep #Shorts", () => {
+test("long game names keep YouTube Short under 48 chars and use the short hook", () => {
   const all = buildPlatformMetadata({
     ...base,
     game: "ARK: Survival Ascended",
-    clipCount: 12,
+    clipCount: 46,
+    shortClipCount: 22,
+    longClipCount: 54,
   });
   const check = validateAllPlatformMeta(all);
   assert.equal(check.ok, true, check.failures.join("; "));
-  for (const platform of PLATFORM_KEYS) {
-    for (const kind of ["short", "long"]) {
-      const m = all.platforms[platform][kind];
-      assert.ok(m.title.length <= (platform === "dailymotion" ? 255 : 100), `${platform}:${kind} title length ${m.title.length}`);
-      assert.ok(m.description.length <= (platform === "dailymotion" ? 3000 : platform === "tiktok" ? 2200 : 5000));
-    }
-  }
+  assert.ok(all.platforms.youtube.short.title.length < 48);
   assert.ok(all.platforms.youtube.short.title.endsWith("#Shorts"));
+  assert.ok(all.platforms.youtube.short.title.includes("Zero Margin"));
+  assert.ok(all.platforms.youtube.long.title.length >= 42 && all.platforms.youtube.long.title.length <= 58);
 });
 
-test("trend terms refresh from the live queue, a scraped terms file and a radar snapshot", () => {
-  const root = mkdtempSync(join(tmpdir(), "trend-meta-"));
-  mkdirSync(join(root, "stream/trends"), { recursive: true });
-  writeFileSync(join(root, "stream/trends/queue.json"), JSON.stringify({
-    day: "2026-12-15",
-    queue: [{
-      game: "Dota 2",
-      why: ["hot right now #DotaPatch", "new #ClutchMoments"],
-      evidence: [{ source: "youtube", url: "https://www.youtube.com/results?search_query=Dota+2+clips" }],
-    }],
-    blocked_sources: [{ source: "tiktok", reason: "login wall" }],
-  }));
-  writeFileSync(join(root, "stream/trends/terms-2026-12-15.json"), JSON.stringify({
-    hashtags: ["DotaPatch", "ClutchMoments"],
-    tiktok: ["dota2clips", "DotaPatch"],
-    youtube: ["DotaPatch", "ClutchMoments"],
-  }));
-  writeFileSync(join(root, "stream/trends/radar-2026-12-15.json"), JSON.stringify({
-    day: "2026-12-15",
-    topics: {
-      gaming: [{ topic: "Dota 2", hashtags: ["Dota2Meta", "NewPatch"], keywords: ["dota patch"], evidence: { url: "https://virlo.ai/trending/gaming-tech" } }],
-    },
-    picks: [],
-  }));
-  const terms = collectTrendTerms(root, "2026-12-15", "Dota 2");
-  assert.ok(terms.general.includes("DotaPatch"));
-  assert.ok(terms.game.includes("dota2clips"));
-  assert.ok(terms.trend.includes("Dota2Meta"));
-  const all = buildPlatformMetadata({ ...base, root });
-  assert.ok(all.trends.sources.some((s) => s.includes("queue.json")));
-  assert.ok(all.trends.sources.some((s) => s.includes("terms-2026-12-15.json")));
-  assert.ok(all.trends.sources.some((s) => s.includes("radar-2026-12-15.json")));
-  assert.ok(all.platforms.youtube.long.hashtags.some((h) => /^#DotaPatch$/.test(h)), "fresh scraped tag is used");
-  assert.ok(all.platforms.youtube.long.hashtags.some((h) => /^#Dota2Meta$/.test(h)), "radar tag is used");
-  assert.ok(all.platforms.youtube.short.hashtags.some((h) => /^#Dota2Meta$/.test(h)));
-  assert.ok(all.platforms.tiktok.short.hashtags.some((h) => /^#DotaPatch$/.test(h)));
-  assert.ok(all.platforms.tiktok.short.hashtags.length === 5);
-  const check = validateAllPlatformMeta(all);
-  assert.equal(check.ok, true, check.failures.join("; "));
+test("the metadata gate refuses bad platform copy", () => {
+  const all = buildPlatformMetadata(base);
+  const bad = { ...all.platforms.tiktok.short, hashtags: ["#a", "#b", "#c", "#d", "#e", "#f"] };
+  const r = validateModelCopy(bad);
+  assert.ok(r.some((f) => /tiktok hashtags 6, need 4/.test(f)));
+  const noLink = { ...all.platforms.youtube.long, description: "Dota 2 highlights\n\nno link\nmusic" };
+  assert.equal(validatePlatformMeta(noLink).ok, false);
+  const overLong = { ...all.platforms.youtube.long, description: `${all.platforms.youtube.long.description} ${"x".repeat(500)}` };
+  assert.equal(validatePlatformMeta(overLong).ok, false);
+  const badRumbleTitle = { ...all.platforms.rumble.short, title: "Dota 2 " + "x".repeat(120) };
+  assert.equal(validateModelCopy(badRumbleTitle).length > 0, true);
+  const shuffled = { ...all.platforms.tiktok.short, hashtags: ["#dota2", "#Gaming", "#RawGameplay", "#Clutch"], caption_hook: "too short" };
+  assert.ok(validateModelCopy(shuffled).some((f) => /caption hook/.test(f)));
+  const missingPlaceholder = fillModelCopy({ platform: "rumble", kind: "short", game: "Dota 2", gameTag: "dota2", clipCount: 22, hookTitle: "Zero Margin Left", creator: "icebergdoto" });
+  assert.ok(validateModelCopy({ platform: "rumble", kind: "short", ...missingPlaceholder }).length === 0);
 });
 
-test("gameHashtags is compact and has no duplicate suffix variants", () => {
-  assert.deepEqual(gameHashtags("Dota 2"), ["dota2", "dota2clips"]);
-  assert.deepEqual(gameHashtags("PUBG: BATTLEGROUNDS"), ["pubg", "pubgclips"]);
-});
-
-test("non-gaming category gets category hashtags and no Twitch viewer claim", () => {
+test("non-gaming category uses plain placeholders and no Twitch claim", () => {
   const all = buildPlatformMetadata({
     ...base,
     game: "Avengers Doomsday",
@@ -186,21 +196,37 @@ test("non-gaming category gets category hashtags and no Twitch viewer claim", ()
   const m = all.platforms.youtube.short;
   assert.equal(m.category, "entertainment");
   assert.ok(m.hashtags.some((h) => /^#AvengersDoomsday$/i.test(h)));
-  assert.ok(m.hashtags.some((h) => /#entertainment|#movies|#popculture|#film/i.test(h)));
   assert.ok(!/viewers on Twitch/i.test(m.description));
 });
 
-test("the metadata gate refuses bad platform copy", () => {
+test("trend term collection stays clean and traceable even though the fixed model templates do not interpolate terms", () => {
+  const root = mkdtempSync(join(tmpdir(), "trend-meta-"));
+  mkdirSync(join(root, "stream/trends"), { recursive: true });
+  writeFileSync(join(root, "stream/trends/queue.json"), JSON.stringify({
+    day: "2026-12-17",
+    queue: [{ game: "Dota 2", why: ["hot right now #DotaPatch"], evidence: [{ source: "youtube", url: "https://www.youtube.com/results?search_query=Dota+2+clips" }] }],
+    blocked_sources: [{ source: "tiktok", reason: "login wall" }],
+  }));
+  const terms = collectTrendTerms(root, "2026-12-17", "Dota 2");
+  assert.ok(terms.general.includes("DotaPatch"));
+  assert.ok(terms.game.includes("dota2clips"));
+  const all = buildPlatformMetadata({ ...base, root, day: "2026-12-17" });
+  assert.ok(all.trends.sources.some((s) => s.includes("queue.json")));
+  assert.equal(validateAllPlatformMeta(all).ok, true);
+});
+
+test("gameHashtags is compact and has no duplicate suffix variants", () => {
+  assert.deepEqual(gameHashtags("Dota 2"), ["dota2", "dota2clips"]);
+  assert.deepEqual(gameHashtags("PUBG: BATTLEGROUNDS"), ["pubg", "pubgclips"]);
+});
+
+test("long timeline uses the exact five model chapters", () => {
+  assert.deepEqual(LONG_CHAPTERS.map((c) => c.start), [0, 3, 111, 327, 519]);
   const all = buildPlatformMetadata(base);
-  const bad = { ...all.platforms.tiktok.short, hashtags: ["#a", "#b", "#c", "#d", "#e", "#f"] };
-  const r = validatePlatformMeta(bad);
-  assert.equal(r.ok, false);
-  assert.ok(r.failures.some((f) => /hashtags 6/.test(f)));
-  const noLink = { ...all.platforms.youtube.long, description: "Dota 2 highlights\n\nno link\nmusic" };
-  assert.equal(validatePlatformMeta(noLink).ok, false);
-  const viewCount = { ...all.platforms.youtube.long, description: "Dota 2 highlights\n\nhttps://example.com\n\n1000 views\n\n" + START_LINE };
-  assert.equal(validatePlatformMeta(viewCount).ok, false);
-  assert.equal(validatePlatformMeta({ ...all.platforms.rumble.short, title: "Dota 2 " + "x".repeat(120) }).ok, false);
-  const overHashtags = { ...all.platforms.youtube.short, hashtags: Array.from({ length: 13 }, (_, i) => `#tag${i}`) };
-  assert.equal(validatePlatformMeta(overHashtags).ok, false);
+  for (const p of ["rumble", "odysee", "dailymotion"]) {
+    for (const c of LONG_CHAPTERS) {
+      const stamp = `${String(Math.floor(c.start / 60)).padStart(2, "0")}:${String(c.start % 60).padStart(2, "0")}`;
+      assert.ok(all.platforms[p].long.description.includes(`${stamp} - ${c.title}`), `${p} has ${stamp} ${c.title}`);
+    }
+  }
 });

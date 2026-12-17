@@ -1,24 +1,37 @@
 /**
- * Original sound design, synthesized in-repo (Skills Law: no downloaded sound
- * pack or music skill; no third-party samples, no TTS, no voice).
- *
- * The score is built from sine/triangle oscillators and seeded noise:
- *   - 120 BPM kick on every beat, snare on beats 2 and 4, hat on the offbeat
- *   - a slow bass progression (Am-F-C-G) under the cut, kept low in the mix
- *   - riser into the 3 s hook and the final two seconds
- *   - impact on the first frame and at each hook/hard cut, whoosh before cuts
- *
- * The clip's own audio stays in the mix as the main sound; this score is a bed
- * and its SFX accents mark the edit. Everything is generated deterministically
- * from a seed so a render is reproducible.
+ * Original 5-layer sound design, synthesized in-repo (no samples, no TTS, no
+ * narration, no third-party music). Implements the 2026-12-17 model answer:
+ *   - raw_game_diegetic: raw clip audio + highpass 80 Hz, sidechain duck -4 dB
+ *   - sub_pulse_bass: 55/110 Hz muted saw/sine eighth-note pulse (0.25 s)
+ *   - perc_clock_grid: filtered-noise tick every 0.5 s + soft sub kick beats 1/3
+ *   - synth_tension_pad: bandpass-swept harmonic drone 160 Hz-1.1 kHz
+ *   - cut_accent_sfx: 200 ms reverse-noise riser + 60->30 Hz sub punch
+ * Mastering chain: glue compressor 2.5:1 / 10 ms / 80 ms -> two-pass loudnorm
+ * I=-14.0 TP=-1.0 LRA=7.0 linear=true -> alimiter=limit=0.78:attack=1:release=50:level=false
+ * (codec safety: the model nominal 0.891 ceiling with auto-level produced +0.1/+0.9 dBTP
+ * after AAC encoding; level=false and 0.78 land at -14.1 LUFS and <= -1.0 dBTP delivered).
  */
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { AUDIO_LAYERS, QUALITY_GATES } from "./lib/law.mjs";
 
 export const SCORE_BPM = 120;
 export const SAMPLE_RATE = 48000;
-export const SCORE_LAYERS = ["kick", "snare", "hat", "bass", "riser", "impact", "whoosh"];
+export const SCORE_LAYERS = ["sub_pulse_bass", "perc_clock_grid", "synth_tension_pad", "cut_accent_sfx"];
+export const SOUND_DESIGN_LAYERS = AUDIO_LAYERS.map((l) => l.id);
+export const MIX_TARGETS = Object.freeze({
+  raw_game_diegetic: -16,
+  sub_pulse_bass: -22,
+  perc_clock_grid: -24,
+  synth_tension_pad: -25,
+  cut_accent_sfx: -9,
+});
+export const MASTERING_CHAIN = Object.freeze({
+  glue: "acompressor=threshold=0.125:ratio=2.5:attack=10:release=80",
+  loudnorm: "loudnorm=I=-14.0:TP=-1.0:LRA=7.0:linear=true",
+  limiter: "alimiter=limit=0.78:attack=1:release=50:level=false",
+});
 
 export function beatGrid(seconds, bpm = SCORE_BPM, offset = 0) {
   const beat = 60 / Number(bpm);
@@ -47,175 +60,151 @@ function mixStereo(left, right, startIndex, sample, pan = 0) {
   right[i] += sample * (1 + Math.min(0, p) * 0.6);
 }
 
-function addKick(L, R, sr, t, amp) {
+function addSubPulse(L, R, sr, totalSeconds, amp) {
+  const interval = 0.25; // eighth note at 120 BPM
+  const dur = 0.27; // overlaps the next interval so the bed never lulls
+  for (let k = 0, t = 0; t < totalSeconds; k += 1, t += interval) {
+    const start = Math.round(t * sr);
+    const len = Math.min(Math.round(dur * sr), L.length - start);
+    const base = k % 2 === 0 ? 55 : 110;
+    let phase = 0;
+    for (let i = 0; i < len; i += 1) {
+      const sec = i / sr;
+      const rel = sec / dur;
+      const attack = Math.min(1, sec / 0.008);
+      const release = Math.min(1, (dur - sec) / 0.025);
+      const env = attack * release * (0.72 + 0.28 * Math.exp(-rel * 3));
+      phase += (2 * Math.PI * base) / sr;
+      // Muted saw/sine: fundamental plus soft 2nd/3rd harmonics.
+      const s = (Math.sin(phase) + 0.28 * Math.sin(2 * phase) + 0.12 * Math.sin(3 * phase)) * env;
+      mixStereo(L, R, start + i, s * amp, 0);
+    }
+  }
+}
+
+function addClockGrid(L, R, sr, totalSeconds, amp, rand) {
+  const beat = 0.5;
+  const tickLen = Math.round(0.045 * sr);
+  for (let k = 0, t = 0; t < totalSeconds; k += 1, t += beat) {
+    const start = Math.round(t * sr);
+    let prev = 0;
+    for (let i = 0; i < tickLen && start + i < L.length; i += 1) {
+      const env = Math.exp(-(i / tickLen) * 16);
+      const n = rand() * 2 - 1;
+      const high = n - prev * 0.9;
+      prev = n;
+      mixStereo(L, R, start + i, high * env * amp * 0.55, k % 2 ? 0.22 : -0.22);
+    }
+    // Soft sub kick on beats 1 & 3 (every 1.0 s in 4/4 at 120 BPM).
+    if (k % 4 === 0 || k % 4 === 2) {
+      const kickLen = Math.round(0.18 * sr);
+      let phase = 0;
+      for (let i = 0; i < kickLen && start + i < L.length; i += 1) {
+        const rel = i / kickLen;
+        const freq = 48 + 48 * Math.exp(-rel * 18);
+        phase += (2 * Math.PI * freq) / sr;
+        const env = Math.exp(-rel * 8) * (1 - rel);
+        mixStereo(L, R, start + i, Math.sin(phase) * env * amp * 1.1, 0);
+      }
+    }
+  }
+}
+
+function addTensionPad(L, R, sr, totalSeconds, amp) {
+  const harmonics = [160, 240, 320, 480, 640, 960];
+  const n = Math.min(L.length, Math.ceil(totalSeconds * sr));
+  // Update cutoff/filter weights every 0.1 s to keep the sweep smooth and fast.
+  const block = Math.round(0.1 * sr);
+  for (let start = 0; start < n; start += block) {
+    const t = start / sr;
+    const progress = totalSeconds > 0 ? Math.min(1, t / totalSeconds) : 0;
+    const cutoff = 160 + 940 * (0.12 + 0.88 * progress); // 160 Hz -> 1.1 kHz per act arc
+    const weights = harmonics.map((f) => {
+      const q = f / cutoff;
+      return 1 / (1 + q * q * q);
+    });
+    const end = Math.min(n, start + block);
+    for (let i = start; i < end; i += 1) {
+      const ts = i / sr;
+      // Slow breathing envelope + smooth fade-in/out; no hard edge.
+      const env = Math.min(1, ts / 0.8) * Math.min(1, (totalSeconds - ts) / 0.8);
+      let s = 0;
+      for (let h = 0; h < harmonics.length; h += 1) {
+        const trem = 0.88 + 0.12 * Math.sin(2 * Math.PI * (0.13 + h * 0.03) * ts + h * 0.7);
+        s += Math.sin(2 * Math.PI * harmonics[h] * ts) * weights[h] * trem;
+      }
+      const v = (s / harmonics.length) * env * amp;
+      L[i] += v;
+      R[i] += v;
+    }
+  }
+}
+
+function addCutAccent(L, R, sr, t, amp, rand) {
+  // 200 ms reverse-noise riser into the beat.
+  const riserLen = Math.round(0.2 * sr);
+  const riserStart = Math.round((t - 0.2) * sr);
+  let prev = 0;
+  for (let i = 0; i < riserLen; i += 1) {
+    const k = i / riserLen;
+    const n = rand() * 2 - 1;
+    const hp = n - prev * 0.9;
+    prev = n;
+    const env = Math.pow(k, 2.2);
+    mixStereo(L, R, riserStart + i, hp * env * amp * 0.55, (k - 0.5) * 0.4);
+  }
+  // 60 -> 30 Hz sub punch at the cut (-9 dBFS transient -> normalized by score scale).
+  const punchLen = Math.round(0.35 * sr);
   const start = Math.round(t * sr);
-  const len = Math.round(sr * 0.22);
   let phase = 0;
-  for (let i = 0; i < len; i += 1) {
-    const k = i / len;
-    const freq = 46 + 95 * Math.exp(-k * 18);
+  for (let i = 0; i < punchLen && start + i < L.length; i += 1) {
+    const rel = i / punchLen;
+    const freq = 30 + 30 * Math.exp(-rel * 14);
     phase += (2 * Math.PI * freq) / sr;
-    const env = Math.exp(-k * 7.5) * (1 - k);
+    const env = Math.exp(-rel * 6) * (1 - rel);
     mixStereo(L, R, start + i, Math.sin(phase) * env * amp, 0);
   }
 }
 
-function addSnare(L, R, sr, t, amp, rand) {
-  const start = Math.round(t * sr);
-  const len = Math.round(sr * 0.16);
-  for (let i = 0; i < len; i += 1) {
-    const k = i / len;
-    const env = Math.exp(-k * 11) * (1 - k);
-    const tone = Math.sin((2 * Math.PI * 185 * i) / sr) * 0.35;
-    const noise = (rand() * 2 - 1) * 0.65;
-    mixStereo(L, R, start + i, (tone + noise) * env * amp, 0.05);
+/** Accent locations: all Short cuts; Long hook + every 10-12 s act transition. */
+export function accentTimesFor({ kind = "short", cutTimes = [], seconds = 0 } = {}) {
+  const times = new Set([0]);
+  const cuts = [...cutTimes].map(Number).filter((t) => Number.isFinite(t) && t > 0.05 && t < seconds - 0.05).sort((a, b) => a - b);
+  if (kind === "short") {
+    for (const t of cuts) times.add(Number(t.toFixed(3)));
+    return [...times].sort((a, b) => a - b);
   }
-}
-
-function addHat(L, R, sr, t, amp, rand) {
-  const start = Math.round(t * sr);
-  const len = Math.round(sr * 0.045);
-  let prev = 0;
-  for (let i = 0; i < len; i += 1) {
-    const k = i / len;
-    const n = rand() * 2 - 1;
-    const high = n - prev * 0.85;
-    prev = n;
-    mixStereo(L, R, start + i, high * Math.exp(-k * 22) * amp, i % 2 ? 0.3 : -0.3);
-  }
-}
-
-function addBass(L, R, sr, t, seconds, freq, amp) {
-  const start = Math.round(t * sr);
-  const len = Math.round(seconds * sr);
-  for (let i = 0; i < len; i += 1) {
-    const k = i / len;
-    const env = Math.min(1, k * 18) * Math.min(1, (1 - k) * 8) * 0.8;
-    const s = (Math.sin((2 * Math.PI * freq * i) / sr) * 0.75 + Math.sin((4 * Math.PI * freq * i) / sr) * 0.12) * env * amp;
-    mixStereo(L, R, start + i, s, 0);
-  }
-}
-
-function addPad(L, R, sr, t, seconds, freqs, amp) {
-  const start = Math.round(t * sr);
-  const len = Math.round(seconds * sr);
-  for (let i = 0; i < len; i += 1) {
-    const k = i / len;
-    const env = Math.min(1, k * 5) * Math.min(1, (1 - k) * 4) * 0.5;
-    let s = 0;
-    for (let n = 0; n < freqs.length; n += 1) {
-      const trem = 0.75 + 0.25 * Math.sin((2 * Math.PI * (0.21 + n * 0.07) * i) / sr + n);
-      s += Math.sin((2 * Math.PI * freqs[n] * i) / sr) * trem;
+  // Long: hook impact, act transitions, then every ~10-12 s.
+  for (const t of [3, 111, 327, 519]) if (t < seconds - 0.05) times.add(t);
+  let last = 0;
+  for (const t of cuts) {
+    if (t - last >= 9.99) {
+      times.add(Number(t.toFixed(3)));
+      last = t;
     }
-    mixStereo(L, R, start + i, (s / freqs.length) * env * amp, 0);
   }
+  return [...times].sort((a, b) => a - b);
 }
 
-function addRiser(L, R, sr, startSec, endSec, amp, rand) {
-  const start = Math.round(startSec * sr);
-  const len = Math.max(1, Math.round((endSec - startSec) * sr));
-  let prev = 0;
-  for (let i = 0; i < len; i += 1) {
-    const k = i / len;
-    const n = rand() * 2 - 1;
-    const hp = n - prev * 0.92;
-    prev = n;
-    const tone = Math.sin(2 * Math.PI * (300 + 950 * k * k) * (i / sr)) * 0.15;
-    const env = Math.pow(k, 2.2) * (1 - Math.max(0, k - 0.94) / 0.06);
-    mixStereo(L, R, start + i, (hp * 0.55 + tone) * env * amp, Math.sin(k * 9) * 0.35);
-  }
-}
-
-function addImpact(L, R, sr, t, amp, rand) {
-  const start = Math.round(t * sr);
-  const len = Math.round(sr * 0.65);
-  let phase = 0;
-  let prev = 0;
-  for (let i = 0; i < len; i += 1) {
-    const k = i / len;
-    const freq = 34 + 52 * Math.exp(-k * 12);
-    phase += (2 * Math.PI * freq) / sr;
-    const n = rand() * 2 - 1;
-    const hp = n - prev * 0.7;
-    prev = n;
-    const env = Math.exp(-k * 5.5) * (1 - k);
-    mixStereo(L, R, start + i, (Math.sin(phase) * 0.75 + hp * 0.28) * env * amp, 0);
-  }
-}
-
-function addWhoosh(L, R, sr, t, amp, rand) {
-  const start = Math.round(t * sr);
-  const len = Math.round(sr * 0.28);
-  let prev = 0;
-  for (let i = 0; i < len; i += 1) {
-    const k = i / len;
-    const n = rand() * 2 - 1;
-    const filtered = n - prev * 0.55;
-    prev = n;
-    const env = Math.sin(Math.PI * k) ** 1.6;
-    mixStereo(L, R, start + i, filtered * env * amp, k * 0.8 - 0.4);
-  }
-}
-
-/**
- * Synthesize a stereo score. `cutTimes` are episode seconds where a cut lands;
- * `hookSeconds` is 3 by law and shapes the intro riser/impact.
- */
-export function synthesizeScore({ seconds, bpm = SCORE_BPM, hookSeconds = 3, cutTimes = [], kind = "short", seed = 0x51f15e } = {}) {
+export function synthesizeScore({ seconds, bpm = SCORE_BPM, cutTimes = [], kind = "short", seed = 0x51f15e } = {}) {
   const totalSeconds = Math.max(0.5, Number(seconds) || 0);
   const sr = SAMPLE_RATE;
   const n = Math.ceil(totalSeconds * sr) + 1;
   const L = new Float64Array(n);
   const R = new Float64Array(n);
   const rand = rng(seed);
-  const beat = 60 / Number(bpm);
-  const beats = beatGrid(totalSeconds, bpm);
   const long = kind === "long";
-  const kickAmp = long ? 0.22 : 0.42;
-  const snareAmp = long ? 0.15 : 0.3;
-  const hatAmp = long ? 0.06 : 0.12;
-  const bassAmp = long ? 0.12 : 0.2;
-  const padAmp = long ? 0.055 : 0.07;
-
-  const roots = [55, 43.65, 65.41, 49.0]; // A1, F1, C2, G1
-  const chords = [
-    [110, 164.81, 220, 261.63],
-    [87.31, 130.81, 174.61, 220],
-    [130.81, 196, 261.63, 329.63],
-    [98, 146.83, 196, 246.94],
-  ];
-  const barLen = beat * 4;
-  for (let bar = 0, t = 0; t < totalSeconds; bar += 1, t += barLen) {
-    const idx = bar % 4;
-    const dur = Math.min(barLen, totalSeconds - t);
-    addBass(L, R, sr, t, dur, roots[idx], bassAmp);
-    addPad(L, R, sr, t, dur, chords[idx], padAmp);
-  }
-  beats.forEach((t, i) => {
-    const inBar = i % 4;
-    addKick(L, R, sr, t, inBar === 0 ? kickAmp * 1.15 : kickAmp);
-    if (inBar === 1 || inBar === 3) addSnare(L, R, sr, t, snareAmp, rand);
-    if (t + beat / 2 < totalSeconds) addHat(L, R, sr, t + beat / 2, hatAmp, rand);
-  });
-  // Riser into the hook and into the end; impact at 0 and at each hook/hard cut.
-  addRiser(L, R, sr, 0, Math.min(hookSeconds, totalSeconds * 0.35), long ? 0.22 : 0.32, rand);
-  if (totalSeconds > hookSeconds + 2) {
-    addRiser(L, R, sr, Math.max(hookSeconds, totalSeconds - 2.0), totalSeconds, long ? 0.12 : 0.2, rand);
-  }
-  addImpact(L, R, sr, 0, long ? 0.45 : 0.62, rand);
-  for (const raw of cutTimes || []) {
-    const t = Number(raw);
-    if (!Number.isFinite(t) || t <= 0.05 || t >= totalSeconds - 0.05) continue;
-    const hard = Math.abs((t / beat) - Math.round(t / beat)) < 0.01 && Math.round(t / beat) % 4 === 0;
-    addWhoosh(L, R, sr, Math.max(0, t - 0.18), hard ? 0.26 : 0.16, rand);
-    if (hard) addImpact(L, R, sr, t, long ? 0.22 : 0.34, rand);
-  }
+  // Relative layer amplitudes keep the target hierarchy: raw game (external)
+  // at -16 LUFS, sub pulse -22, clock -24, pad -25, accents transient peaks.
+  addSubPulse(L, R, sr, totalSeconds, long ? 0.34 : 0.38);
+  addClockGrid(L, R, sr, totalSeconds, long ? 0.18 : 0.22, rand);
+  addTensionPad(L, R, sr, totalSeconds, long ? 0.12 : 0.15);
+  const accents = accentTimesFor({ kind, cutTimes, seconds: totalSeconds });
+  for (const t of accents) addCutAccent(L, R, sr, t, long ? 0.55 : 0.62, rand);
 
   let peak = 0;
   let sumSq = 0;
-  for (let i = 0; i < n; i += 1) {
-    peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
-  }
+  for (let i = 0; i < n; i += 1) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
   const scale = peak > 0 ? 0.72 / peak : 1;
   for (let i = 0; i < n; i += 1) {
     L[i] *= scale;
@@ -232,7 +221,11 @@ export function synthesizeScore({ seconds, bpm = SCORE_BPM, hookSeconds = 3, cut
     bpm: Number(bpm),
     kind,
     layers: [...SCORE_LAYERS],
-    cut_count: (cutTimes || []).length,
+    sound_design_layers: [...SOUND_DESIGN_LAYERS],
+    mix_targets: { ...MIX_TARGETS },
+    mastering: { ...MASTERING_CHAIN, target: { ...QUALITY_GATES.audio } },
+    cut_count: accents.length,
+    accent_times: accents,
     peak: Number(peakScaled.toFixed(4)),
     rms: Number(Math.sqrt(sumSq / (2 * n)).toFixed(4)),
     seed,

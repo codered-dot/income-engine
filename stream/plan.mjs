@@ -18,6 +18,8 @@ export function planEpisode({
   episodesDir = 'stream/episodes',
   historyPath = 'stream/history/used-clips.json',
   toleranceSec = 0.5,
+  motionCheck = null,
+  clipScan = null,
 }) {
   if (!episode) throw new Error('planEpisode requires an episode identifier.');
   if (!fs.existsSync(poolPath)) throw new Error(`Missing pool file: ${poolPath}`);
@@ -39,6 +41,7 @@ export function planEpisode({
     episodeId: episode,
     rawPool,
     historyIndex,
+    config: { motionCheck, clipScan },
   });
 
   // Write to staging files first, validate via guard before atomic promotion

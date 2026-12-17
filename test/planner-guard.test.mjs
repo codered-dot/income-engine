@@ -16,9 +16,9 @@ function makeTempWorkspace() {
   return root;
 }
 
-function makePool(count = 40, prefix = 'clip', opts = {}) {
+function makePool(count = 84, prefix = 'clip', opts = {}) {
   return Array.from({ length: count }, (_, i) => ({
-    clipKey: `${prefix}_${String(i).padStart(2, '0')}`,
+    clipKey: `${prefix}_${String(i).padStart(3, '0')}`,
     durationSec: opts.durationFn ? opts.durationFn(i) : 38 + (i % 15),
     views: 50000 - i * 900,
     vodId: opts.sameVod ? 'vod_shared' : `vod_${prefix}_${i}`,
@@ -41,7 +41,6 @@ test('reproduces and blocks the exact 30-shared-key / 4x3 short bug', () => {
     left: { clipKey: `c_${i}`, start: 0, end: 36, speed: 1.0 },
     right: { clipKey: `c_${i + 15}`, start: 0, end: 36, speed: 1.0 },
   }));
-  // Short uses 4 source clips (c_0..c_3) each repeated 3 times = 12 segments
   const shortSegments = Array.from({ length: 12 }, (_, i) => {
     const k = `c_${i % 4}`;
     const win = Math.floor(i / 4) * 5;
@@ -72,10 +71,10 @@ test('reproduces and blocks the exact 30-shared-key / 4x3 short bug', () => {
   assert.ok(codes.has('SHORT_LONG_MOMENT_OVERLAP'));
 });
 
-test('plans 40-clip pool into 12 unique Short + 28 unique Long clips with zero overlap & balanced quality', () => {
+test('plans >=76 clip pool into 22 unique Short + 54 unique Long clips with zero overlap & balanced quality', () => {
   const root = makeTempWorkspace();
   const poolPath = path.join(root, 'pools', 'ep-001.json');
-  fs.writeFileSync(poolPath, JSON.stringify({ clips: makePool(40, 'ep1') }));
+  fs.writeFileSync(poolPath, JSON.stringify({ clips: makePool(84, 'ep1') }));
 
   const res = planEpisode({
     episode: 'ep-001',
@@ -85,23 +84,22 @@ test('plans 40-clip pool into 12 unique Short + 28 unique Long clips with zero o
   });
 
   assert.equal(res.report.ok, true);
-  assert.equal(res.report.stats.shortSegments, 12);
-  assert.equal(res.report.stats.shortUniqueClips, 12);
-  assert.equal(res.report.stats.shortManifestClips, 12);
-  assert.equal(res.report.stats.shortDurationSec, 39.0);
-  assert.equal(res.report.stats.longSegments, 14);
-  assert.equal(res.report.stats.longUniqueClips, 28);
-  assert.equal(res.report.stats.longManifestClips, 28);
+  assert.equal(res.report.stats.shortSegments, 22);
+  assert.equal(res.report.stats.shortUniqueClips, 22);
+  assert.equal(res.report.stats.shortManifestClips, 22);
+  assert.equal(res.report.stats.shortDurationSec, 40);
+  assert.equal(res.report.stats.longSegments, 54);
+  assert.equal(res.report.stats.longUniqueClips, 54);
+  assert.equal(res.report.stats.longManifestClips, 54);
   assert.equal(res.report.stats.sharedClipCount, 0);
-  assert.ok(res.report.stats.longDurationSec >= 510 && res.report.stats.longDurationSec <= 570);
-  // Both videos receive strong clips (mean quality gap bounded)
+  assert.equal(res.report.stats.longDurationSec, 576);
   assert.ok(Math.abs(res.allocationStats.shortMeanQuality - res.allocationStats.longMeanQuality) < 0.25);
 });
 
-test('fails closed when pool has < 40 clips or Long pairs lack duration', () => {
+test('fails closed when pool has < 76 clips or Long capacity is too low', () => {
   const root = makeTempWorkspace();
   const smallPool = path.join(root, 'pools', 'ep-small.json');
-  fs.writeFileSync(smallPool, JSON.stringify({ clips: makePool(39, 's') }));
+  fs.writeFileSync(smallPool, JSON.stringify({ clips: makePool(75, 's') }));
 
   assert.throws(
     () =>
@@ -117,7 +115,7 @@ test('fails closed when pool has < 40 clips or Long pairs lack duration', () => 
   const shortClipsPool = path.join(root, 'pools', 'ep-shortdur.json');
   fs.writeFileSync(
     shortClipsPool,
-    JSON.stringify({ clips: makePool(40, 'd', { durationFn: () => 20 }) })
+    JSON.stringify({ clips: makePool(84, 'd', { durationFn: () => 10 }) })
   );
   assert.throws(
     () =>
@@ -127,14 +125,14 @@ test('fails closed when pool has < 40 clips or Long pairs lack duration', () => 
         episodesDir: path.join(root, 'episodes'),
         historyPath: path.join(root, 'history', 'used-clips.json'),
       }),
-    /ERR_POOL_INSUFFICIENT_DURATION/
+    /ERR_POOL_INSUFFICIENT_DURATION|ERR_POOL_TOO_SMALL/
   );
 });
 
 test('blocks past-episode clip reappearance and VOD/timestamp overlap tolerance boundaries', () => {
   const root = makeTempWorkspace();
   const ep1Pool = path.join(root, 'pools', 'ep-001.json');
-  fs.writeFileSync(ep1Pool, JSON.stringify({ clips: makePool(40, 'ep1') }));
+  fs.writeFileSync(ep1Pool, JSON.stringify({ clips: makePool(84, 'ep1') }));
   planEpisode({
     episode: 'ep-001',
     poolPath: ep1Pool,
@@ -142,8 +140,8 @@ test('blocks past-episode clip reappearance and VOD/timestamp overlap tolerance 
     historyPath: path.join(root, 'history', 'used-clips.json'),
   });
 
-  // Reuse 1 clip from ep-001 in ep-002 -> pool drops to 39 clean clips -> fails closed
-  const ep2Clips = [...makePool(39, 'ep2'), { clipKey: 'ep1_00', durationSec: 45, views: 99999 }];
+  // Reuse 1 clip from ep-001 in a 76-clip ep-002 pool -> 75 clean clips, fails closed.
+  const ep2Clips = [...makePool(75, 'ep2'), { clipKey: 'ep1_000', durationSec: 45, views: 99999 }];
   const ep2Pool = path.join(root, 'pools', 'ep-002.json');
   fs.writeFileSync(ep2Pool, JSON.stringify({ clips: ep2Clips }));
 
@@ -158,7 +156,6 @@ test('blocks past-episode clip reappearance and VOD/timestamp overlap tolerance 
     /ERR_POOL_TOO_SMALL/
   );
 
-  // Direct guard check on tampered ep-002 cut file reusing ep1_00 -> PAST_EPISODE_CLIP_REAPPEARED
   const ep2Dir = path.join(root, 'episodes', 'ep-002');
   fs.cpSync(path.join(root, 'episodes', 'ep-001'), ep2Dir, { recursive: true });
   const r = verifyEpisode({
@@ -175,7 +172,7 @@ test('blocks past-episode clip reappearance and VOD/timestamp overlap tolerance 
 test('publish mode blocks stale renders when cut files change after render, and passes when hashes match', () => {
   const root = makeTempWorkspace();
   const poolPath = path.join(root, 'pools', 'ep-001.json');
-  fs.writeFileSync(poolPath, JSON.stringify({ clips: makePool(40, 'ep1') }));
+  fs.writeFileSync(poolPath, JSON.stringify({ clips: makePool(84, 'ep1') }));
   const { shortPath, longPath } = planEpisode({
     episode: 'ep-001',
     poolPath,
@@ -207,7 +204,6 @@ test('publish mode blocks stale renders when cut files change after render, and 
   assert.equal(okPublish.ok, true);
   assert.equal(okPublish.exitCode, EXIT_CODES.PASS);
 
-  // Tamper manifest hash -> exitCode 4
   fs.writeFileSync(
     path.join(epDir, 'render-manifest.json'),
     JSON.stringify({

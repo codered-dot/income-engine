@@ -22,7 +22,25 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { probe } from "../video/pipeline/lib/audio.mjs";
-import { ALLOCATOR, BEAT_BPM, LAW_TAG, LAW_VERSION, SHORT_HOOK_CUES, SHORT_HOOK_SECONDS } from "./lib/law.mjs";
+import {
+  ALLOCATOR,
+  BEAT_BPM,
+  SHORT_CLIP_COUNT,
+  SHORT_CUT_COUNT,
+  LONG_CUT_COUNT,
+  LONG_MIN_SECONDS,
+  LONG_MAX_SECONDS,
+  LONG_MIN_CUTS,
+  SHORT_MIN_SECONDS,
+  SHORT_MAX_SECONDS,
+  GRADE,
+  HOOK_CAPTION_CUES,
+  LAW_TAG,
+  LAW_VERSION,
+  SHORT_HOOK_CUES,
+  SHORT_HOOK_SECONDS,
+} from "./lib/law.mjs";
+import { validateAllPlatformMeta } from "../loop/platform-meta.mjs";
 import { verifyEpisode as runGuardVerify } from "./guard.mjs";
 import { cuesOnBeat } from "./captions.mjs";
 import { checkSeoMeta } from "./seo.mjs";
@@ -116,11 +134,13 @@ function audioRule(cut, file) {
   const sourceOk = String(declared.source || "").includes("clip") && /original/i.test(String(declared.source || ""));
   const mixed = declared.mixed === true && declared.original === true;
   const score = declared.sound_design && typeof declared.sound_design === "object" && declared.sound_design.original === true;
+  const layerCount = Array.isArray(declared.sound_design?.layers) ? declared.sound_design.layers.length : 0;
+  const scoreLayersOk = layerCount >= 5 && declared.sound_design?.bpm === undefined ? layerCount >= 5 : layerCount >= 5;
   const bpmOk = Number(declared.bpm) === BEAT_BPM;
   const measured = audioFingerprint(file);
   const same = measured === declared.fingerprint;
   return {
-    ok: allowed && !forbiddenSpeech && sourceOk && mixed && Boolean(score) && bpmOk && same,
+    ok: allowed && !forbiddenSpeech && sourceOk && mixed && Boolean(score) && scoreLayersOk && bpmOk && same,
     detail: `${declared.source}; ${generated.length} original layer(s); TTS/voice ${forbiddenSpeech ? "declared" : "none"}; ${bpmOk ? `${BEAT_BPM} BPM` : "wrong BPM"}; fingerprint ${measured.slice(0, 12)}… ${same ? "matches" : "does NOT match"} the cut`,
   };
 }
@@ -193,7 +213,7 @@ function momentsAudit() {
   }
   const distinctClips = new Set(all.map((s) => s.clipKey)).size;
   return {
-    ok: overlaps.length === 0 && repeatedClips.length === 0 && sharedClips.length === 0 && all.length === 40,
+    ok: overlaps.length === 0 && repeatedClips.length === 0 && sharedClips.length === 0 && all.length === SHORT_CUT_COUNT + LONG_CUT_COUNT,
     overlaps,
     moments: all.length,
     distinctClips,
@@ -207,18 +227,22 @@ function editChecks(cut, kind, audit) {
   const edit = cut?.edit || {};
   const speeds = new Set(segs.map((s) => Number(s.speed)).filter(Number.isFinite));
   const motions = new Set(segs.map((s) => s.motion).filter(Boolean));
-  const gradeOk = /eq=/.test(cut?.grade || "") && /colorbalance=/.test(cut?.grade || "") && /unsharp=/.test(cut?.grade || "");
+  const gradeOk = (cut?.grade || "") === GRADE || (/eq=contrast=1\.08:saturation=1\.14:brightness=0\.01/.test(cut?.grade || "") && /unsharp=5:5:0\.6/.test(cut?.grade || ""));
   const lawOk = Number(cut?.law_version) === LAW_VERSION && cut?.law === LAW_TAG && cut?.allocator === ALLOCATOR && edit.unique_moments === true && edit.moments_unique_across_episode === true;
-  const capsOk = edit.captions?.all_on_beat === true && Number(edit.captions?.count || 0) >= (kind === "short" ? 5 : 10) && Number(edit.captions?.hook_cues) === SHORT_HOOK_CUES;
-  const soundOk = edit.sound_design?.original === true && Number(edit.sound_design?.layers || 0) >= 4;
+  const cueCount = Number(edit.captions?.count || 0);
+  const capsOk = edit.captions?.all_on_beat === true && cueCount >= (kind === "short" ? 12 : 11) && Number(edit.captions?.hook_cues) === SHORT_HOOK_CUES && edit.captions?.hook_cues === HOOK_CAPTION_CUES;
+  const soundOk = edit.sound_design?.original === true && Number(edit.sound_design?.layers || 0) >= 5;
+  const hookSegs = segs.slice(0, 3);
+  const hookSeconds = hookSegs.reduce((sum, s) => sum + Number(s.seconds || 0), 0);
+  const hookDistinct = new Set(hookSegs.map((s) => s.clip)).size;
   const hookOk = kind === "short"
-    ? segs.length === 12 && Math.abs(Number(segs[0]?.seconds || 0) - SHORT_HOOK_SECONDS) <= 0.3
-    : segs.length >= 12 && Number(edit.hook?.caption_hook_cues || 0) === SHORT_HOOK_CUES && Number(edit.hook?.seconds || 0) >= 3;
-  const speedOk = speeds.size >= 1 && [...speeds].every((v) => v >= 0.8 && v <= 1.35);
-  const ok = lawOk && hookOk && speedOk && motions.size >= 4 && gradeOk && capsOk && soundOk && audit.ok && audit.overlaps.length === 0;
+    ? segs.length === SHORT_CUT_COUNT && Number(edit.hook?.cuts) === 3 && hookSeconds >= 2.7 && hookSeconds <= 3.3 && hookDistinct === 3
+    : segs.length >= LONG_MIN_CUTS && segs.length <= LONG_CUT_COUNT && Number(edit.hook?.cuts) === 3 && hookSeconds >= 2.7 && hookSeconds <= 3.3 && hookDistinct === 3 && Number(edit.hook?.caption_hook_cues || 0) === SHORT_HOOK_CUES;
+  const speedOk = speeds.size >= 1 && [...speeds].every((v) => v >= 0.9 && v <= 1.35);
+  const ok = lawOk && hookOk && speedOk && motions.size >= (kind === "short" ? 4 : 3) && gradeOk && capsOk && soundOk && audit.ok && audit.overlaps.length === 0;
   return {
     ok,
-    detail: `law ${cut?.law || "missing"}; allocator ${cut?.allocator || "missing"}; hook ${kind === "short" ? `${segs[0]?.seconds || 0}s segment[0]` : `${edit.hook?.seconds || 0}s captions`}; ${segs.length} cuts; ${audit.distinctClips} distinct clips; speeds ${speeds.size} (${[...speeds].join("/")}); motions ${motions.size}; grade ${gradeOk ? "yes" : "no"}; captions on beat ${capsOk ? "yes" : "no"}; sound design ${soundOk ? "original" : "missing"}; overlaps ${audit.overlaps.length}`,
+    detail: `law ${cut?.law || "missing"}; allocator ${cut?.allocator || "missing"}; hook ${hookSeconds.toFixed(2)}s / 3 cuts; ${segs.length} cuts; ${audit.distinctClips} distinct clips (episode); speeds ${speeds.size} (${[...speeds].join("/")}); motions ${motions.size}; grade ${gradeOk ? "exact" : "no"}; captions on beat ${capsOk ? "yes" : "no"}; sound design ${soundOk ? "5-layer original" : "missing"}; overlaps ${audit.overlaps.length}`,
   };
 }
 
@@ -255,7 +279,7 @@ if (!cutShort || !existsSync(cutShort.file)) {
     ok: info.width === 1080 && info.height === 1920 && info.codec === "h264" && info.audioCodec === "aac" && subs.length === 0,
     detail: `${info.width}x${info.height} ${info.fps.toFixed(0)}fps ${info.codec}/${info.profile} audio ${info.audioCodec}, ${subs.length} subtitle stream(s)`,
   }));
-  measure("S2", S_NAMES[1], () => ({ ok: info.seconds >= 36 && info.seconds <= 42, detail: `${info.seconds.toFixed(2)} s` }));
+  measure("S2", S_NAMES[1], () => ({ ok: info.seconds >= SHORT_MIN_SECONDS && info.seconds <= SHORT_MAX_SECONDS, detail: `${info.seconds.toFixed(2)} s` }));
   measure("S3", S_NAMES[2], () => audioRule(cutShort, cutShort.file));
   measure("S4", S_NAMES[3], () => {
     const r = textRule(cutShort);
@@ -266,7 +290,7 @@ if (!cutShort || !existsSync(cutShort.file)) {
     const keys = segs.map((s) => s.clip).filter(Boolean);
     const repeats = keys.filter((k, i) => keys.indexOf(k) !== i);
     return {
-      ok: segs.length === 12 && new Set(keys).size === 12 && repeats.length === 0 && audit.ok && audit.overlaps.length === 0 && audit.sharedClips.length === 0 && cutShort.edit?.unique_moments === true,
+      ok: segs.length === SHORT_CUT_COUNT && new Set(keys).size === SHORT_CLIP_COUNT && repeats.length === 0 && audit.ok && audit.overlaps.length === 0 && audit.sharedClips.length === 0 && cutShort.edit?.unique_moments === true,
       detail: `${segs.length} cuts, ${new Set(keys).size} distinct clips, repeated clips ${repeats.length}, source overlaps ${audit.overlaps.length}, unique moments ${cutShort.edit?.unique_moments === true ? "yes" : "no"}`,
     };
   });
@@ -306,11 +330,14 @@ if (!cutShort || !existsSync(cutShort.file)) {
   });
   measure("S10", S_NAMES[9], () => {
     if (!seo) return { ok: false, detail: "seo.json missing" };
-    const r = checkSeoMeta({ ...seo, game: seo.game ?? record?.game?.name ?? "" });
+    const platformCheck = seo.platforms ? validateAllPlatformMeta({ platforms: seo.platforms, placeholders: seo.metadata?.placeholders || {} }) : null;
+    const r = platformCheck ? { ok: platformCheck.ok, failures: platformCheck.failures } : checkSeoMeta({ ...seo, game: seo.game ?? record?.game?.name ?? "" });
+    const platformCount = seo.platforms ? Object.keys(seo.platforms).length : 0;
+    const kindCount = seo.platforms ? Object.values(seo.platforms).reduce((n, p) => n + Object.keys(p).length, 0) : 0;
     return {
       ok: r.ok,
       detail: r.ok
-        ? `title ${String(seo.title).length} chars ASCII; description ${String(seo.description).length} chars; ${(seo.tags ?? []).length} tags`
+        ? `per-platform model metadata: ${platformCount} platforms, ${kindCount} title/description/hashtag/tag/thumbnail entries pass the metadata gate`
         : r.failures.join("; "),
     };
   });
@@ -346,28 +373,33 @@ if (!cutLong || !existsSync(cutLong.file)) {
     ok: info.width === 1920 && info.height === 1080 && info.codec === "h264" && info.audioCodec === "aac" && subs.length === 0,
     detail: `${info.width}x${info.height} ${info.fps.toFixed(0)}fps ${info.codec}/${info.profile} audio ${info.audioCodec}, ${subs.length} subtitle stream(s)`,
   }));
-  measure("L2", L_NAMES[1], () => ({ ok: info.seconds >= 510 && info.seconds <= 570, detail: `${info.seconds.toFixed(2)} s (${(info.seconds / 60).toFixed(2)} min)` }));
+  measure("L2", L_NAMES[1], () => ({ ok: info.seconds >= LONG_MIN_SECONDS && info.seconds <= LONG_MAX_SECONDS, detail: `${info.seconds.toFixed(2)} s (${(info.seconds / 60).toFixed(2)} min)` }));
   measure("L3", L_NAMES[2], () => audioRule(cutLong, cutLong.file));
   measure("L4", L_NAMES[3], () => {
     const all = cutLong.segments || [];
-    const used = new Set(all.flatMap((s) => s.clipsUsed ?? (s.clip ? [s.clip] : [])));
+    const keys = all.flatMap((s) => s.clipsUsed ?? (s.clip ? [s.clip] : []));
+    const used = new Set(keys);
+    const repeats = keys.filter((k, i) => keys.indexOf(k) !== i);
     const foreign = [...used].filter((k) => known.size && !known.has(k));
     const capsOk = textRule(cutLong).ok && subs.length === 0;
-    const left = cutSlots(cutLong, "long").slots.filter((s) => s.video === "long");
+    const singlePane = all.every((s) => s.right == null && s.left?.clipKey && s.left?.start != null && s.left?.end != null);
     return {
-      ok: all.length >= 12 && used.size === 28 && left.length === 28 && foreign.length === 0 && audit.ok && audit.overlaps.length === 0 && audit.sharedClips.length === 0 && cutLong.edit?.unique_moments === true && capsOk,
-      detail: `${used.size} distinct clips across ${all.length} dual-pane cuts, ${foreign.length} not in record, overlaps ${audit.overlaps.length}, shared with Short ${audit.sharedClips.length}, unique moments ${cutLong.edit?.unique_moments === true ? "yes" : "no"}, captions ${capsOk ? "on beat" : "missing"}`,
+      ok: all.length === LONG_CUT_COUNT && used.size === LONG_CUT_COUNT && repeats.length === 0 && singlePane && foreign.length === 0 && audit.ok && audit.overlaps.length === 0 && audit.sharedClips.length === 0 && cutLong.edit?.unique_moments === true && capsOk,
+      detail: `${used.size} distinct clips across ${all.length} single-pane cuts, repeats ${repeats.length}, ${foreign.length} not in record, overlaps ${audit.overlaps.length}, shared with Short ${audit.sharedClips.length}, unique moments ${cutLong.edit?.unique_moments === true ? "yes" : "no"}, captions ${capsOk ? "on beat" : "missing"}`,
     };
   });
   measure("L5", L_NAMES[4], () => {
     const segs = cutLong.segments ?? [];
     let clock = 0;
     const bad = segs.filter((s) => {
-      const ok = s.chapter?.start != null && Math.abs(Number(s.chapter.start) - clock) <= 0.06 && String(s.chapter.title ?? "").trim().length > 0 && s.source_start != null && s.source_end != null && s.right?.start != null && s.right?.end != null;
+      const ok = s.chapter?.start != null && Math.abs(Number(s.chapter.start) - clock) <= 0.06 && String(s.chapter.title ?? "").trim().length > 0 && s.source_start != null && s.source_end != null;
       clock += Number(s.seconds || 0);
       return !ok;
     });
-    return { ok: segs.length === 14 && bad.length === 0, detail: `${segs.length} chaptered dual-pane cuts, ${bad.length} with a missing or wrong start` };
+    const chapters = Array.isArray(cutLong.chapters) ? cutLong.chapters : [];
+    const expectedStarts = [0, 3, 111, 327, 519];
+    const chaptersOk = chapters.length === 5 && expectedStarts.every((t, i) => Number(chapters[i]?.start) === t && String(chapters[i]?.title ?? "").trim().length > 0);
+    return { ok: segs.length === LONG_CUT_COUNT && bad.length === 0 && chaptersOk, detail: `${segs.length} single-pane cuts with continuous timestamps, ${bad.length} bad, ${chapters.length} model chapters ${chaptersOk ? "exact" : "missing/wrong"}` };
   });
   measure("L6", L_NAMES[5], () => {
     const declared = cutLong.sha256 ?? null;
@@ -378,7 +410,8 @@ if (!cutLong || !existsSync(cutLong.file)) {
   });
   measure("L7", L_NAMES[6], () => {
     if (!credits) return { ok: false, detail: "credits.txt missing" };
-    const creators = [...new Set((cutLong.clips ?? []).map((c) => c.creator).filter(Boolean))];
+    const longClipList = Array.isArray(cutLong.clips) ? cutLong.clips : Object.values(cutLong.clips ?? {});
+    const creators = [...new Set(longClipList.map((c) => c.creator).filter(Boolean))];
     const missing = creators.filter((c) => !credits.includes(c));
     return { ok: creators.length > 0 && missing.length === 0, detail: `${creators.length} creators, ${missing.length} missing from credits.txt` };
   });
@@ -406,15 +439,15 @@ const report = {
     short: cutShort?.edit ?? null,
     long: cutLong?.edit ?? null,
     hook_seconds: SHORT_HOOK_SECONDS,
-    hook_cuts: Number(cutShort?.edit?.hook_cuts ?? 1),
+    hook_cuts: Number(cutShort?.edit?.hook_cuts ?? 3),
     caption_hook_cues: SHORT_HOOK_CUES,
     captions_burned: Number(cutShort?.edit?.captions?.count || 0) + Number(cutLong?.edit?.captions?.count || 0),
     captions_all_on_beat: Boolean(cutShort?.edit?.captions?.all_on_beat && cutLong?.edit?.captions?.all_on_beat),
     grade: cutShort?.grade || null,
     speeds_distinct: new Set((cutShort?.segments ?? []).map((s) => Number(s.speed))).size,
     motions_distinct: new Set((cutShort?.segments ?? []).map((s) => s.motion)).size,
-    sound_design: ["original_synth_score", "original_sfx"],
-    dual_pane_spec: true,
+    sound_design: ["raw_game_diegetic", "sub_pulse_bass", "perc_clock_grid", "synth_tension_pad", "cut_accent_sfx"],
+    dual_pane_spec: false,
   },
   rules,
   ok: false,

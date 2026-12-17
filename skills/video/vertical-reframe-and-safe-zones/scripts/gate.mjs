@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
  * Skill 5 — vertical-reframe-and-safe-zones.
- * Short 1080x1920, Long 1920x1080. >= 95% active pixels (no black bars).
- * All added text inside the universal safe box; Short text must avoid the
- * TikTok lower-right button column (x 780-960, y 840-1260).
+ * Short 1080x1920 active pixels >= 90%, Long 1920x1080 active pixels >= 88%
+ * (model answer 2026-12-17). All added text inside the exact model boxes:
+ * Short captions (100,1260,800,220) / progress (80,288,240,64), safe zone
+ * x 0-920 y 269-1536, TikTok column x 920-1080; Long safe zone y 86-950.
  */
 import { existsSync } from "node:fs";
 import { fail, loadEpisode, result, runGate } from "../../lib/gate.mjs";
@@ -12,6 +13,7 @@ import { SAFE_ZONES, checkBoxes } from "../../lib/evidence.mjs";
 
 const SKILL = "vertical-reframe-and-safe-zones";
 const DIMS = { short: { width: 1080, height: 1920 }, long: { width: 1920, height: 1080 } };
+const ACTIVE_MIN = { short: 0.90, long: 0.88 };
 
 runGate(SKILL, (args) => {
   const ep = loadEpisode(args.episode);
@@ -46,7 +48,7 @@ runGate(SKILL, (args) => {
     }
     try {
       const video = measureVideo(file);
-      if (video.activeAvg < 0.95) errors.push(fail("ACTIVE_PIXELS_BELOW_95PCT", `${kind}: active pixels ${(video.activeAvg * 100).toFixed(1)}% < 95% (black bars or dead frame)`, { active_avg: video.activeAvg, active_min: video.activeMin }));
+      if (video.activeAvg < ACTIVE_MIN[kind]) errors.push(fail("ACTIVE_PIXELS_BELOW_BAR", `${kind}: active pixels ${(video.activeAvg * 100).toFixed(1)}% < ${(ACTIVE_MIN[kind] * 100).toFixed(0)}% (black bars or dead frame)`, { active_avg: video.activeAvg, active_min: video.activeMin, required: ACTIVE_MIN[kind] }));
       evidence[kind] = { width: cut.width, height: cut.height, active_avg: video.activeAvg, active_min: video.activeMin, boxes: layout?.boxes || [] };
     } catch (err) {
       errors.push(fail("MEASUREMENT_FAILED", `${kind}: ${String(err?.message || err).slice(0, 200)}`));

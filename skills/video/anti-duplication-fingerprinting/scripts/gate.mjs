@@ -2,9 +2,9 @@
 /**
  * Skill 9 — anti-duplication-fingerprinting.
  * Perceptual video hash must be Hamming distance > 12 from the last 100
- * published clips; at least 40% unique source frames vs any prior upload on
- * the same channel. Short needs >= 40% distinct source clips; both kinds need
- * >= 40% unique source time (no repeated source windows inside a video).
+ * published clips; Short needs >= 85% distinct source clips (model answer
+ * 2026-12-17; previous bar 40%); Long keeps >= 40% unique source time. Both
+ * kinds need >= 40% unique source frames vs any prior upload on the channel.
  */
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -14,7 +14,7 @@ import { clipKeysOf } from "../../lib/evidence.mjs";
 
 const SKILL = "anti-duplication-fingerprinting";
 const MIN_HAMMING = 12;
-const MIN_UNIQUE = 0.4;
+const MIN_UNIQUE = { short: 0.85, long: 0.4 };
 
 function windowsOf(cut, kind) {
   const segs = kind === "short" ? cut?.segments || [] : [...(cut?.hook || []), ...(cut?.segments || [])];
@@ -71,8 +71,8 @@ runGate(SKILL, (args) => {
     const segs = kind === "short" ? cut.segments || [] : [...(cut.hook || []), ...(cut.segments || [])];
     const distinct = new Set(segs.flatMap((s) => clipKeysOf(s))).size;
     const uniqueInternal = segs.length ? distinct / segs.length : 0;
-    if (kind === "short" && uniqueInternal < MIN_UNIQUE) {
-      errors.push(fail("UNIQUE_SOURCE_FRAMES_BELOW_40PCT", `${kind}: only ${distinct}/${segs.length} distinct source clips (${(uniqueInternal * 100).toFixed(1)}%)`, { distinct, segments: segs.length }));
+    if (kind === "short" && uniqueInternal < MIN_UNIQUE.short) {
+      errors.push(fail("UNIQUE_SOURCE_FRAMES_LOW", `${kind}: only ${distinct}/${segs.length} distinct source clips (${(uniqueInternal * 100).toFixed(1)}%), need ${(MIN_UNIQUE.short * 100).toFixed(0)}%`, { distinct, segments: segs.length }));
     }
     const windows = windowsOf(cut, kind);
     const totalSourceSeconds = totalSeconds(windows);
@@ -98,8 +98,8 @@ runGate(SKILL, (args) => {
       if (curStart !== null) unionSourceSeconds += curEnd - curStart;
     }
     const uniqueSourceRatio = totalSourceSeconds > 0 ? unionSourceSeconds / totalSourceSeconds : 0;
-    if (uniqueSourceRatio < MIN_UNIQUE) {
-      errors.push(fail("UNIQUE_SOURCE_FRAMES_BELOW_40PCT", `${kind}: only ${(uniqueSourceRatio * 100).toFixed(1)}% unique source time across cuts (need ${(MIN_UNIQUE * 100).toFixed(0)}%)`, { unique_source_ratio: Number(uniqueSourceRatio.toFixed(3)), distinct, segments: segs.length }));
+    if (uniqueSourceRatio < MIN_UNIQUE[kind]) {
+      errors.push(fail("UNIQUE_SOURCE_FRAMES_LOW", `${kind}: only ${(uniqueSourceRatio * 100).toFixed(1)}% unique source time across cuts (need ${(MIN_UNIQUE[kind] * 100).toFixed(0)}%)`, { unique_source_ratio: Number(uniqueSourceRatio.toFixed(3)), distinct, segments: segs.length }));
     }
     const file = ep.media[kind];
     if (!file || !existsSync(file)) {
@@ -126,7 +126,7 @@ runGate(SKILL, (args) => {
       if (total > 0 && priorWindows.length) {
         const overlap = overlapSeconds(windows, priorWindows);
         const uniqueRatio = Math.max(0, 1 - overlap / total);
-        if (uniqueRatio < MIN_UNIQUE) errors.push(fail("SOURCE_FRAME_OVERLAP", `${kind}: only ${(uniqueRatio * 100).toFixed(1)}% unique source frames vs ${old.episode || "prior upload"}`, { unique_ratio: Number(uniqueRatio.toFixed(3)), prior_episode: old.episode || null }));
+        if (uniqueRatio < MIN_UNIQUE[kind]) errors.push(fail("SOURCE_FRAME_OVERLAP", `${kind}: only ${(uniqueRatio * 100).toFixed(1)}% unique source frames vs ${old.episode || "prior upload"}`, { unique_ratio: Number(uniqueRatio.toFixed(3)), prior_episode: old.episode || null }));
       }
     }
     evidence.kinds[kind] = {

@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "schema": "channel-health-v1",
+  "updated_at": "2026-12-17T00:00:00.000Z",
+  "note": "Initial healthy state; no performance observations yet.",
+  "pipeline_mode": "normal",
+  "platforms": {
+    "youtube_shorts": {
+      "upload_enabled": true,
+      "pipeline_mode": "normal",
+      "remediation": {},
+      "streaks": {},
+      "near_zero_remediated_streak": 0,
+      "paused_until_utc": null,
+      "diagnostic_test": null,
+      "history": []
+    },
+    "youtube_long": {
+      "upload_enabled": true,
+      "pipeline_mode": "normal",
+      "remediation": {},
+      "streaks": {},
+      "near_zero_remediated_streak": 0,
+      "paused_until_utc": null,
+      "diagnostic_test": null,
+      "history": []
+    },
+    "tiktok": {
+      "upload_enabled": true,
+      "pipeline_mode": "normal",
+      "remediation": {},
+      "streaks": {},
+      "near_zero_remediated_streak": 0,
+      "paused_until_utc": null,
+      "diagnostic_test": null,
+      "history": []
+    },
+    "rumble": {
+      "upload_enabled": true,
+      "pipeline_mode": "normal",
+      "remediation": {},
+      "streaks": {},
+      "near_zero_remediated_streak": 0,
+      "paused_until_utc": null,
+      "diagnostic_test": null,
+      "history": []
+    },
+    "odysee": {
+      "upload_enabled": true,
+      "pipeline_mode": "normal",
+      "remediation": {},
+      "streaks": {},
+      "near_zero_remediated_streak": 0,
+      "paused_until_utc": null,
+      "diagnostic_test": null,
+      "history": []
+    },
+    "dailymotion": {
+      "upload_enabled": false,
+      "pipeline_mode": "normal",
+      "paused": true,
+      "reason": "Dailymotion stays paused until the three unpause gates in the briefing pass.",
+      "remediation": {},
+      "streaks": {},
+      "near_zero_remediated_streak": 0,
+      "paused_until_utc": null,
+      "diagnostic_test": null,
+      "history": []
+    }
+  }
+}

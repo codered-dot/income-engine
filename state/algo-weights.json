@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "schema": "algo-weights-v1",
+  "updated_at": "2026-12-17T00:00:00.000Z",
+  "week": null,
+  "note": "Initial weights from AI-STUDIO-VIRALITY-BRIEFING-2026-12-17.md sections 2 and 5. No performance observations yet.",
+  "source_weights": {
+    "twitch": 0.35,
+    "social": 0.3,
+    "search": 0.25,
+    "alt": 0.1
+  },
+  "source_bounds": {
+    "floor": 0.05,
+    "ceiling": 0.55
+  },
+  "platform_playbooks": {
+    "youtube_long": {
+      "weights": {
+        "ctr": 0.3,
+        "avd": 0.3,
+        "satisfaction": 0.2,
+        "originality": 0.15,
+        "relevance": 0.05
+      },
+      "baseline": {
+        "ctr": 0.3,
+        "avd": 0.3,
+        "satisfaction": 0.2,
+        "originality": 0.15,
+        "relevance": 0.05
+      },
+      "retention_shift": {
+        "rule": "if r_AVD - r_CTR > 0.25 shift +0.03 CTR->AVD, clamp +/-0.10 from baseline",
+        "applied": false,
+        "last_trigger": null
+      }
+    },
+    "youtube_shorts": {
+      "weights": {
+        "hold_3s": 0.35,
+        "average_percentage_viewed": 0.3,
+        "originality": 0.2,
+        "engagement": 0.1,
+        "topic_search": 0.05
+      },
+      "baseline": {
+        "hold_3s": 0.35,
+        "average_percentage_viewed": 0.3,
+        "originality": 0.2,
+        "engagement": 0.1,
+        "topic_search": 0.05
+      }
+    },
+    "tiktok": {
+      "weights": {
+        "completion_rewatch": 0.35,
+        "hold_3s_5s": 0.25,
+        "originality": 0.2,
+        "shares_saves_comments": 0.15,
+        "search_seo": 0.05
+      },
+      "baseline": {
+        "completion_rewatch": 0.35,
+        "hold_3s_5s": 0.25,
+        "originality": 0.2,
+        "shares_saves_comments": 0.15,
+        "search_seo": 0.05
+      }
+    },
+    "rumble": {
+      "weights": {
+        "early_watch_velocity_duration": 0.35,
+        "title_category_keyword": 0.25,
+        "likes_comments": 0.2,
+        "subscriber_feed_ctr": 0.1,
+        "freshness": 0.1
+      },
+      "baseline": {
+        "early_watch_velocity_duration": 0.35,
+        "title_category_keyword": 0.25,
+        "likes_comments": 0.2,
+        "subscriber_feed_ctr": 0.1,
+        "freshness": 0.1
+      }
+    },
+    "odysee": {
+      "weights": {
+        "exact_match_title_tags": 0.35,
+        "upload_freshness": 0.25,
+        "lbc_effective_amount": 0.2,
+        "view_velocity_fire_comment": 0.15,
+        "channel_authority": 0.05
+      },
+      "baseline": {
+        "exact_match_title_tags": 0.35,
+        "upload_freshness": 0.25,
+        "lbc_effective_amount": 0.2,
+        "view_velocity_fire_comment": 0.15,
+        "channel_authority": 0.05
+      }
+    },
+    "dailymotion": {
+      "weights": {
+        "search_tag_category_seo": 0.3,
+        "views_last_hour_day_completion": 0.3,
+        "publisher_trust_partner_originality": 0.2,
+        "hd_metadata": 0.15,
+        "playlist_embed_retention": 0.05
+      },
+      "baseline": {
+        "search_tag_category_seo": 0.3,
+        "views_last_hour_day_completion": 0.3,
+        "publisher_trust_partner_originality": 0.2,
+        "hd_metadata": 0.15,
+        "playlist_embed_retention": 0.05
+      },
+      "upload_enabled": false,
+      "paused": true
+    }
+  },
+  "archetype_bandit": {
+    "tau": 0.15,
+    "min_exploration": 0.1,
+    "dimensions": [
+      "narrative_angle",
+      "short_archetype",
+      "long_archetype",
+      "lut_id",
+      "caption_palette_id",
+      "target_duration_bucket"
+    ],
+    "arms": {
+      "narrative_angle": {},
+      "short_archetype": {},
+      "long_archetype": {},
+      "lut_id": {},
+      "caption_palette_id": {},
+      "target_duration_bucket": {}
+    },
+    "probabilities": {
+      "narrative_angle": {},
+      "short_archetype": {},
+      "long_archetype": {},
+      "lut_id": {},
+      "caption_palette_id": {},
+      "target_duration_bucket": {}
+    }
+  },
+  "history": []
+}

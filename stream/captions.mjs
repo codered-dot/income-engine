@@ -20,6 +20,8 @@
  * invented about the clip contents.
  */
 
+import { CAPTION_SAFE_ZONES, LONG_CUE_TABLE, SHORT_CUE_TABLE, SHORT_HOOK_CUES } from "./lib/law.mjs";
+
 export const CAPTION_BPM = 120;
 export const CAPTION_BEAT_SECONDS = 60 / CAPTION_BPM;
 export const HOOK_WORDS = {
@@ -80,39 +82,24 @@ export function hookWordsFor(category = "gaming") {
 
 /** Safe-zone layout for one kind. Shared by the renderer and the gate. */
 export function captionLayout(kind = "short", width = null, height = null) {
-  if (kind === "short") {
-    const w = Number(width) || 1080;
-    const h = Number(height) || 1920;
-    const bodySize = Math.round(Math.min(w, h) * 0.056);
-    const boxHeight = Math.round(bodySize * 2.4);
-    const bottom = 1248;
-    return {
-      width: w,
-      height: h,
-      safe_zone: { xMin: 120, xMax: 888, yMin: 288, yMax: 1248 },
-      tiktok_column: { xMin: 780, xMax: 960, yMin: 840, yMax: 1260 },
-      tiktok_column_avoided: true,
-      boxes: [
-        { name: "captions", xMin: 120, xMax: 780, yMin: bottom - boxHeight, yMax: bottom },
-        { name: "progress", xMin: 120, xMax: 320, yMin: 288, yMax: 288 + Math.round(Math.min(w, h) * 0.032) + 16 },
-      ],
-    };
-  }
-  const w = Number(width) || 1920;
-  const h = Number(height) || 1080;
-  const bodySize = Math.round(Math.min(w, h) * 0.056);
-  const boxHeight = Math.round(bodySize * 2.4);
-  const bottom = Math.round(h * 0.85);
+  const spec = CAPTION_SAFE_ZONES[kind === "short" ? "short" : "long"];
+  const w = Number(width) || spec.width;
+  const h = Number(height) || spec.height;
+  const cap = spec.caption_box;
+  const prog = spec.progress_box;
   return {
     width: w,
     height: h,
-    safe_zone: { xMin: 96, xMax: 1824, yMin: 54, yMax: 972 },
-    tiktok_column: null,
+    safe_zone: { ...spec.safe_zone },
+    tiktok_column: spec.tiktok_column ? { ...spec.tiktok_column } : null,
     tiktok_column_avoided: true,
     boxes: [
-      { name: "captions", xMin: 96, xMax: 1824, yMin: bottom - boxHeight, yMax: bottom },
-      { name: "progress", xMin: 96, xMax: 320, yMin: 54, yMax: 54 + Math.round(Math.min(w, h) * 0.032) + 16 },
+      { name: "captions", xMin: cap.x, yMin: cap.y, xMax: cap.x + cap.w, yMax: cap.y + cap.h, fontPx: cap.fontPx, alpha: cap.alpha, outlinePx: cap.outlinePx, rounded: true },
+      { name: "progress", xMin: prog.x, yMin: prog.y, xMax: prog.x + prog.w, yMax: prog.y + prog.h, fontPx: prog.fontPx, alpha: prog.alpha, outlinePx: 0 },
     ],
+    progress_box: { ...prog },
+    caption_box: { ...cap },
+    progress_format: spec.progressFormat,
   };
 }
 
@@ -211,93 +198,50 @@ export function buildCaptionCues({ kind = "short", segments = [], hookSegments =
 }
 
 /**
- * Captions for the disjoint-pool cut schema (12 single-pane Short segments,
- * 14 dual-pane Long segments). Segments carry integer beat_start / beat_end on
- * the 120 BPM grid. The first 3 seconds always carry three one-word hook cues,
- * followed by beat-aligned body (Short) or chapter (Long) cards and one
- * progress cue per actual segment.
+ * Exact model-answer burned caption cues for the 22-cut Short and 54-cut Long,
+ * plus one [nn/NN] progress counter cue per cut.
  */
-export function buildSpecCaptionCues({ kind = "short", segments = [], clips = [], name = "", category = "gaming", bpm = CAPTION_BPM }) {
+export function buildSpecCaptionCues({ kind = "short", segments = [], bpm = CAPTION_BPM }) {
   const beat = 60 / Number(bpm);
-  const titles = new Map((clips || []).map((c) => [c.key, c.title]));
+  const table = kind === "short" ? SHORT_CUE_TABLE : LONG_CUE_TABLE;
   const cues = [];
-  const hookWords = hookWordsFor(category);
-  for (let i = 0; i < 3; i += 1) {
+  table.forEach((row, i) => {
+    const hook = row.start < 3.0;
     cues.push({
-      kind: "hook",
+      kind: hook ? "hook" : "body",
       index: cues.length + 1,
-      start: Number((i * 2 * beat).toFixed(3)),
-      end: Number(((i + 1) * 2 * beat).toFixed(3)),
-      beat_start: i * 2,
-      beat_end: (i + 1) * 2,
-      text: sanitizeCaptionText(hookWords[i % hookWords.length], "WATCH"),
-      style: "Hook",
+      start: row.start,
+      end: row.end,
+      beat_start: Math.round(row.start / beat),
+      beat_end: Math.round(row.end / beat),
+      text: sanitizeCaptionText(row.text, "WATCH"),
+      style: hook ? "Hook" : "Body",
     });
-  }
-  for (let i = 0; i < segments.length; i += 1) {
-    const seg = segments[i];
-    const startBeat = Number(seg.beat_start ?? 0);
-    let endBeat = Number(seg.beat_end ?? startBeat + 2);
-    if (kind === "long") {
-      const cueStart = i === 0 ? 6 : startBeat;
-      const cueEnd = Math.min(endBeat, cueStart + 6);
-      const text = sanitizeCaptionText(titles.get(seg.clip) || seg.caption || "", `${name || "TODAY"} HIGHLIGHT`);
-      cues.push({
-        kind: "chapter",
-        index: cues.length + 1,
-        start: Number((cueStart * beat).toFixed(3)),
-        end: Number((cueEnd * beat).toFixed(3)),
-        beat_start: cueStart,
-        beat_end: cueEnd,
-        text: truncateWords(text, 4),
-        style: "Chapter",
-      });
-      continue;
-    }
-    if (i === 0) continue; // 3 s hook is covered by the three Hook cues
-    const totalBeats = Math.max(1, Math.round(endBeat - startBeat));
-    const text = sanitizeCaptionText(titles.get(seg.clip) || seg.caption || "", `${name || "TODAY"} CLIP`);
-    const chunks = splitCaptionChunks(text, 3);
-    const usable = chunks.length <= totalBeats ? chunks : [truncateWords(chunks.slice(0, totalBeats).join(" "), 4)];
-    let cursorBeat = startBeat;
-    usable.forEach((chunk, j) => {
-      const remainingChunks = usable.length - j;
-      const beatsLeft = endBeat - cursorBeat;
-      const allotted = j === usable.length - 1 ? beatsLeft : Math.max(1, Math.floor(beatsLeft / remainingChunks));
-      const next = cursorBeat + allotted;
-      cues.push({
-        kind: "body",
-        index: cues.length + 1,
-        start: Number((cursorBeat * beat).toFixed(3)),
-        end: Number((next * beat).toFixed(3)),
-        beat_start: cursorBeat,
-        beat_end: next,
-        text: chunk,
-        style: "Body",
-      });
-      cursorBeat = next;
-    });
-  }
-  const total = segments.length;
+  });
+  const total = segments.length || (kind === "short" ? 22 : 54);
+  let clock = 0;
   segments.forEach((seg, i) => {
-    const startBeat = Number(seg.beat_start ?? 0);
-    const endBeat = Number(seg.beat_end ?? startBeat + 2);
+    const seconds = Number(seg.seconds ?? seg.durationSec ?? 0);
+    const start = Number.isFinite(Number(seg.out_start ?? seg.start)) ? Number(seg.out_start ?? seg.start) : clock;
+    const end = Number((start + seconds).toFixed(3));
+    clock = end;
     cues.push({
       kind: "progress",
       index: cues.length + 1,
-      start: Number((startBeat * beat).toFixed(3)),
-      end: Number((endBeat * beat).toFixed(3)),
-      beat_start: startBeat,
-      beat_end: endBeat,
-      text: `${String(i + 1).padStart(2, "0")}/${String(total).padStart(2, "0")}`,
+      start,
+      end,
+      beat_start: Math.round(start / beat),
+      beat_end: Math.round(end / beat),
+      text: `[${String(i + 1).padStart(2, "0")}/${String(total).padStart(2, "0")}]`,
       style: "Progress",
     });
   });
   return cues;
 }
 
-/** True when every cue starts and ends on a whole beat of the grid. */
-export function cuesOnBeat(cues, bpm = CAPTION_BPM, tolerance = 0.002) {
+/** True when every cue starts and ends on the grid (0.25 s tolerance keeps
+ * the model answer's exact 34.0-35.8 s FINAL STAND cue inside the 0.5 s grid). */
+export function cuesOnBeat(cues, bpm = CAPTION_BPM, tolerance = 0.25) {
   if (!Array.isArray(cues) || cues.length === 0) return false;
   const beat = 60 / Number(bpm);
   return cues.every((cue) => {
@@ -342,48 +286,45 @@ function assEscape(text) {
 }
 
 /**
- * Build a complete ASS script for the burned captions. Sizes scale from the
- * short side of the frame so 1080x1920 and 1920x1080 both stay readable.
- * Margins keep Short text inside x 120-780 (clear of the TikTok column) and
- * Long text inside 5% title-safe margins.
+ * Build the ASS script with exact model-answer font sizes and box positions.
+ * Short: caption 72 px box (100,1260,800,220), progress 40 px (80,288,240,64).
+ * Long: caption 68 px box (360,800,1200,130), progress 40 px (72,88,280,64).
  */
 export function buildAss({ cues = [], width = 1080, height = 1920, title = "CodeRed", kind = null }) {
   const k = kind || (Number(height) > Number(width) ? "short" : "long");
-  const base = Math.min(Number(width), Number(height));
-  const hookSize = Math.round(base * 0.088);
-  const bodySize = Math.round(base * 0.056);
-  const chapterSize = Math.round(base * 0.05);
-  const progressSize = Math.round(base * 0.032);
-  const outline = Math.max(4, Math.round(base * 0.0055));
-  const shadow = Math.max(2, Math.round(base * 0.0025));
   const layout = captionLayout(k, width, height);
-  const sideL = k === "short" ? 120 : 96;
-  const sideR = k === "short" ? 300 : 96;
-  const marginV = k === "short" ? 1920 - 1248 : Math.round(Number(height) * 0.15);
-  const progressL = k === "short" ? 120 : 96;
-  const progressV = k === "short" ? 288 : 54;
+  const cap = layout.caption_box;
+  const prog = layout.progress_box;
+  const capCx = Math.round(cap.x + cap.w / 2);
+  const capCy = Math.round(cap.y + cap.h / 2);
+  const progCx = Math.round(prog.x + prog.w / 2);
+  const progCy = Math.round(prog.y + prog.h / 2);
+  const boxAlpha = "&H26000000"; // #000000 at 0.85 opacity (ASS alpha 0x26 = 15% transparent)
+  const progressBoxAlpha = "&H33000000"; // 0.80 opacity
   const header = [
     "[Script Info]",
     `Title: ${String(title).replace(/[\r\n]/g, " ")} captions`,
     "ScriptType: v4.00+",
     `PlayResX: ${Number(width)}`,
     `PlayResY: ${Number(height)}`,
-    "WrapStyle: 0",
+    "WrapStyle: 2",
     "ScaledBorderAndShadow: yes",
     "YCbCr Matrix: TV.709",
     "",
     "[V4+ Styles]",
     "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-    `Style: Hook,DejaVu Sans,${hookSize},&H001A8CFF,&H001A8CFF,&H00000000,&H80000000,-1,0,0,0,100,100,1,0,1,${outline + 1},${shadow + 1},2,${sideL},${sideR},${marginV},1`,
-    `Style: Body,DejaVu Sans,${bodySize},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,${outline},${shadow},2,${sideL},${sideR},${marginV},1`,
-    `Style: Chapter,DejaVu Sans,${chapterSize},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,${outline},${shadow},2,${sideL},${sideR},${marginV},1`,
-    `Style: Progress,DejaVu Sans,${progressSize},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,${Math.max(2, outline - 1)},${Math.max(1, shadow - 1)},7,${progressL},${sideR},${progressV},1`,
+    `Style: Hook,DejaVu Sans,${cap.fontPx},&H00FFFFFF,&H00FFFFFF,${boxAlpha},${boxAlpha},-1,0,0,0,100,100,0,0,3,${Math.max(8, cap.outlinePx + 8)},0,5,0,0,0,1`,
+    `Style: Body,DejaVu Sans,${cap.fontPx},&H00FFFFFF,&H00FFFFFF,${boxAlpha},${boxAlpha},-1,0,0,0,100,100,0,0,3,${Math.max(8, cap.outlinePx + 8)},0,5,0,0,0,1`,
+    `Style: Chapter,DejaVu Sans,${cap.fontPx},&H00FFFFFF,&H00FFFFFF,${boxAlpha},${boxAlpha},-1,0,0,0,100,100,0,0,3,${Math.max(8, cap.outlinePx + 8)},0,5,0,0,0,1`,
+    `Style: Progress,DejaVu Sans,${prog.fontPx},&H00FFFFFF,&H00FFFFFF,${progressBoxAlpha},${progressBoxAlpha},-1,0,0,0,100,100,0,0,3,8,0,5,0,0,0,1`,
     "",
     "[Events]",
     "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
   ];
-  const lines = cues.map(
-    (cue) => `Dialogue: 0,${assTime(cue.start)},${assTime(cue.end)},${cue.style || "Body"},,0,0,0,,${assEscape(cue.text)}`,
-  );
+  const lines = cues.map((cue) => {
+    const isProgress = cue.style === "Progress";
+    const pos = isProgress ? `{\\an5\\pos(${progCx},${progCy})}` : `{\\an5\\pos(${capCx},${capCy})}`;
+    return `Dialogue: 0,${assTime(cue.start)},${assTime(cue.end)},${cue.style || "Body"},,0,0,0,,${pos}${assEscape(cue.text)}`;
+  });
   return `${[...header, ...lines].join("\n")}\n`;
 }

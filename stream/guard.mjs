@@ -17,15 +17,23 @@ export const DEFAULTS = Object.freeze({
   toleranceSec: 0.5,
   vodToleranceSec: 2.0,
   shortMinDurationSec: 36.0,
-  shortMaxDurationSec: 42.0,
-  shortExpectedSegments: 12,
+  shortMaxDurationSec: 45.0,
+  shortExpectedSegments: 22,
+  shortMinSegments: 19,
+  shortMaxSegments: 22,
+  shortMaxCutSec: 3.5,
   shortDualPane: false,
   hookMinSec: 2.7,
   hookMaxSec: 3.3,
-  longMinDurationSec: 510.0,
-  longMaxDurationSec: 570.0,
-  longMinSegments: 12,
-  minSpeed: 0.80,
+  hookCutCount: 3,
+  longMinDurationSec: 555.0,
+  longMaxDurationSec: 600.0,
+  longMinSegments: 47,
+  longMaxSegments: 54,
+  longMaxCutSec: 12.0,
+  longMinDistinctSources: 22,
+  longMaxCutsPerSource: 8,
+  minSpeed: 0.90,
   maxSpeed: 1.35,
   maxSyncDriftSec: 0.10,
 });
@@ -889,102 +897,91 @@ function checkAgainstHistory(allSlots, historyIndex, options, violations) {
 }
 
 function checkFormatBounds(shortData, longData, shortDoc, longDoc, options, violations) {
-  if (shortData.segmentCount !== options.shortExpectedSegments) {
+  const add = (code, video, message, detail = {}, segmentIndex = null, slot = null, clipKey = null) =>
     violations.push({
-      code: 'DURATION_OUT_OF_BOUNDS',
+      code,
       severity: 'FATAL',
-      video: 'short',
-      segmentIndex: null,
-      slot: null,
-      clipKey: null,
+      video,
+      segmentIndex,
+      slot,
+      clipKey,
       relatedVideo: null,
       relatedEpisode: null,
       relatedSegmentIndex: null,
       overlapSec: null,
       toleranceSec: null,
-      message: `short expected ${options.shortExpectedSegments} segments, got ${shortData.segmentCount}.`,
-      detail: { expected: options.shortExpectedSegments, actual: shortData.segmentCount },
+      message,
+      detail,
     });
+
+  // Short: 22-cut recipe (19-22 allowed by model fallback, duration 36-45 s).
+  if (shortData.segmentCount < options.shortMinSegments || shortData.segmentCount > options.shortMaxSegments) {
+    add('DURATION_OUT_OF_BOUNDS', 'short', `short expected ${options.shortMinSegments}-${options.shortMaxSegments} segments, got ${shortData.segmentCount}.`, { min: options.shortMinSegments, max: options.shortMaxSegments, actual: shortData.segmentCount });
   }
   if (
     shortData.totalDurationSec < options.shortMinDurationSec ||
     shortData.totalDurationSec > options.shortMaxDurationSec
   ) {
-    violations.push({
-      code: 'DURATION_OUT_OF_BOUNDS',
-      severity: 'FATAL',
-      video: 'short',
-      segmentIndex: null,
-      slot: null,
-      clipKey: null,
-      relatedVideo: null,
-      relatedEpisode: null,
-      relatedSegmentIndex: null,
-      overlapSec: null,
-      toleranceSec: null,
-      message: `short total duration ${shortData.totalDurationSec}s outside [${options.shortMinDurationSec}, ${options.shortMaxDurationSec}]s.`,
-      detail: { totalDurationSec: shortData.totalDurationSec },
-    });
+    add('DURATION_OUT_OF_BOUNDS', 'short', `short total duration ${shortData.totalDurationSec}s outside [${options.shortMinDurationSec}, ${options.shortMaxDurationSec}]s.`, { totalDurationSec: shortData.totalDurationSec });
   }
-  const hookSlot = shortData.slots.find((s) => s.segmentIndex === 0);
-  if (
-    hookSlot &&
-    hookSlot.outDurSec !== null &&
-    (hookSlot.outDurSec < options.hookMinSec || hookSlot.outDurSec > options.hookMaxSec)
-  ) {
-    violations.push({
-      code: 'HOOK_DURATION_INVALID',
-      severity: 'FATAL',
-      video: 'short',
-      segmentIndex: 0,
-      slot: hookSlot.side,
-      clipKey: hookSlot.clipKey,
-      relatedVideo: null,
-      relatedEpisode: null,
-      relatedSegmentIndex: null,
-      overlapSec: null,
-      toleranceSec: null,
-      message: `short hook segment[0] duration ${hookSlot.outDurSec.toFixed(3)}s outside [${options.hookMinSec}, ${options.hookMaxSec}]s.`,
-      detail: { hookDurationSec: hookSlot.outDurSec },
-    });
+  for (const s of shortData.slots) {
+    if (s.outDurSec !== null && s.outDurSec > options.shortMaxCutSec + 0.001) {
+      add('CUT_TOO_LONG', 'short', `short segment[${s.segmentIndex}] cut ${s.outDurSec.toFixed(3)}s exceeds ${options.shortMaxCutSec}s.`, { cutSeconds: s.outDurSec, max: options.shortMaxCutSec }, s.segmentIndex, s.side, s.clipKey);
+    }
+  }
+  const shortUniqueRatio = shortData.segmentCount ? shortData.segmentKeys.size / shortData.segmentCount : 0;
+  if (shortUniqueRatio < 0.85) {
+    add('UNIQUE_SHORT_CLIPS_LOW', 'short', `short unique source clips ${shortData.segmentKeys.size}/${shortData.segmentCount} (${(shortUniqueRatio * 100).toFixed(1)}%) below 85%.`, { distinct: shortData.segmentKeys.size, segments: shortData.segmentCount });
+  }
+  // Hook is 3 x 1.0 s cuts for Short and Long.
+  const hookSegs = [];
+  for (let idx = 0; idx < Math.min(options.hookCutCount, shortData.segmentCount); idx += 1) {
+    const slot = shortData.slots.find((s) => s.segmentIndex === idx);
+    if (slot) hookSegs.push(slot);
+  }
+  const shortHookDur = hookSegs.reduce((sum, s) => sum + (s.outDurSec || 0), 0);
+  if (hookSegs.length && (shortHookDur < options.hookMinSec - 0.001 || shortHookDur > options.hookMaxSec + 0.001)) {
+    add('HOOK_DURATION_INVALID', 'short', `short hook first ${hookSegs.length} cuts total ${shortHookDur.toFixed(3)}s outside [${options.hookMinSec}, ${options.hookMaxSec}]s.`, { hookDurationSec: Number(shortHookDur.toFixed(3)) }, 0, hookSegs[0].side, hookSegs[0].clipKey);
   }
 
-  if (longData.segmentCount < options.longMinSegments) {
-    violations.push({
-      code: 'DURATION_OUT_OF_BOUNDS',
-      severity: 'FATAL',
-      video: 'long',
-      segmentIndex: null,
-      slot: null,
-      clipKey: null,
-      relatedVideo: null,
-      relatedEpisode: null,
-      relatedSegmentIndex: null,
-      overlapSec: null,
-      toleranceSec: null,
-      message: `long expected >= ${options.longMinSegments} segments, got ${longData.segmentCount}.`,
-      detail: { min: options.longMinSegments, actual: longData.segmentCount },
-    });
+  // Long: 47-54 cuts, each <= 12.0 s, >= 555 s, >= 22 distinct sources,
+  // zero repeated clip keys inside the video (strict law), <= 8 cuts/source.
+  if (longData.segmentCount < options.longMinSegments || longData.segmentCount > options.longMaxSegments) {
+    add('DURATION_OUT_OF_BOUNDS', 'long', `long expected ${options.longMinSegments}-${options.longMaxSegments} segments, got ${longData.segmentCount}.`, { min: options.longMinSegments, max: options.longMaxSegments, actual: longData.segmentCount });
   }
   if (
     longData.totalDurationSec < options.longMinDurationSec ||
     longData.totalDurationSec > options.longMaxDurationSec
   ) {
-    violations.push({
-      code: 'DURATION_OUT_OF_BOUNDS',
-      severity: 'FATAL',
-      video: 'long',
-      segmentIndex: null,
-      slot: null,
-      clipKey: null,
-      relatedVideo: null,
-      relatedEpisode: null,
-      relatedSegmentIndex: null,
-      overlapSec: null,
-      toleranceSec: null,
-      message: `long total duration ${longData.totalDurationSec}s outside [${options.longMinDurationSec}, ${options.longMaxDurationSec}]s.`,
-      detail: { totalDurationSec: longData.totalDurationSec },
-    });
+    add('DURATION_OUT_OF_BOUNDS', 'long', `long total duration ${longData.totalDurationSec}s outside [${options.longMinDurationSec}, ${options.longMaxDurationSec}]s.`, { totalDurationSec: longData.totalDurationSec });
+  }
+  for (const s of longData.slots) {
+    if (s.outDurSec !== null && s.outDurSec > options.longMaxCutSec + 0.001) {
+      add('CUT_TOO_LONG', 'long', `long segment[${s.segmentIndex}] cut ${s.outDurSec.toFixed(3)}s exceeds ${options.longMaxCutSec}s.`, { cutSeconds: s.outDurSec, max: options.longMaxCutSec }, s.segmentIndex, s.side, s.clipKey);
+    }
+  }
+  if (longData.segmentKeys.size < options.longMinDistinctSources) {
+    add('LONG_DISTINCT_SOURCES_LOW', 'long', `long has ${longData.segmentKeys.size} distinct sources, need >= ${options.longMinDistinctSources}.`, { distinct: longData.segmentKeys.size, required: options.longMinDistinctSources });
+  }
+  const perSource = new Map();
+  for (const s of longData.slots) {
+    const key = s.clipKey;
+    const row = perSource.get(key) || { cuts: new Set(), count: 0 };
+    row.cuts.add(s.segmentIndex);
+    row.count = row.cuts.size;
+    perSource.set(key, row);
+    if (row.count > options.longMaxCutsPerSource) {
+      add('LONG_CUTS_PER_SOURCE_HIGH', 'long', `long source "${key}" has ${row.count} cuts > ${options.longMaxCutsPerSource}.`, { cuts: row.count, max: options.longMaxCutsPerSource }, s.segmentIndex, s.side, key);
+    }
+  }
+  const longHookSegs = [];
+  for (let idx = 0; idx < Math.min(options.hookCutCount, longData.segmentCount); idx += 1) {
+    const slot = longData.slots.find((s) => s.segmentIndex === idx);
+    if (slot) longHookSegs.push(slot);
+  }
+  const longHookDur = longHookSegs.reduce((sum, s) => sum + (s.outDurSec || 0), 0);
+  if (longHookSegs.length && (longHookDur < options.hookMinSec - 0.001 || longHookDur > options.hookMaxSec + 0.001)) {
+    add('HOOK_DURATION_INVALID', 'long', `long hook first ${longHookSegs.length} cuts total ${longHookDur.toFixed(3)}s outside [${options.hookMinSec}, ${options.hookMaxSec}]s.`, { hookDurationSec: Number(longHookDur.toFixed(3)) }, 0, longHookSegs[0].side, longHookSegs[0].clipKey);
   }
 }
 

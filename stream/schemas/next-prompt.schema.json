@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codered-dot.github.io/income-engine/schemas/next-prompt.schema.json",
+  "title": "Next-Prompt Video Decision Payload",
+  "description": "Compact JSON emitted by the pipeline so the next render's final hooks, titles and thumbnails are selected with zero guesswork. Derived from plans/AI-STUDIO-VIDEO-QUALITY-ANSWER-2026-12-17.md (section G schema block was blank in the captured answer; fields are the concrete data the answer names).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "generated_at",
+    "subject",
+    "pool_viability",
+    "hooks",
+    "short_recipe",
+    "long_recipe",
+    "audio",
+    "metadata",
+    "thumbnails",
+    "gates",
+    "flags"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["episode_id", "game", "category", "day", "trend_checked_at"],
+      "properties": {
+        "episode_id": { "type": "string" },
+        "game": { "type": "string" },
+        "category": { "type": "string" },
+        "day": { "type": "string" },
+        "trend_checked_at": { "type": ["string", "null"] },
+        "viewers": { "type": ["number", "null"] },
+        "trend_evidence_url": { "type": ["string", "null"] }
+      }
+    },
+    "pool_viability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clean_pool_size",
+        "short_distinct_clips",
+        "long_cut_count",
+        "long_distinct_sources",
+        "total_long_seconds",
+        "min_long_seconds",
+        "zero_shared_clips",
+        "zero_shared_moments",
+        "no_clip_repeats_within_video",
+        "phash_hamming_min",
+        "passes"
+      ],
+      "properties": {
+        "clean_pool_size": { "type": "integer", "minimum": 0 },
+        "short_distinct_clips": { "type": "integer", "minimum": 0 },
+        "long_cut_count": { "type": "integer", "minimum": 0 },
+        "long_distinct_sources": { "type": "integer", "minimum": 0 },
+        "total_long_seconds": { "type": "number", "minimum": 0 },
+        "min_long_seconds": { "const": 555 },
+        "zero_shared_clips": { "type": "boolean" },
+        "zero_shared_moments": { "type": "boolean" },
+        "no_clip_repeats_within_video": { "type": "boolean" },
+        "phash_hamming_min": { "const": 12 },
+        "prior_uploads_checked": { "type": "integer", "minimum": 0 },
+        "criteria": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pool_viability": { "type": "boolean" },
+            "visual_clarity": { "type": ["boolean", "null"] },
+            "trend_cadence_readiness": { "type": ["boolean", "null"] }
+          }
+        },
+        "passes": { "type": "boolean" }
+      }
+    },
+    "hooks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pick_id", "pick", "options"],
+      "properties": {
+        "pick_id": { "const": "A" },
+        "pick": { "const": "ZERO MARGIN LEFT" },
+        "options": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "text", "words", "chars", "selected", "thumbnail_text"],
+            "properties": {
+              "id": { "enum": ["A", "B", "C"] },
+              "text": { "type": "string" },
+              "words": { "type": "integer" },
+              "chars": { "type": "integer" },
+              "selected": { "type": "boolean" },
+              "thumbnail_text": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "short_recipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seconds", "cuts", "distinct_clips", "min_cut_seconds", "max_cut_seconds", "progress_format", "caption_cues", "safe_zone", "grade"],
+      "properties": {
+        "seconds": { "const": 40 },
+        "cuts": { "const": 22 },
+        "distinct_clips": { "const": 22 },
+        "min_cut_seconds": { "type": "number" },
+        "max_cut_seconds": { "type": "number" },
+        "progress_format": { "const": "[01/22]" },
+        "caption_cues": { "type": "array", "minItems": 12, "maxItems": 12, "items": { "type": "object" } },
+        "safe_zone": { "type": "object" },
+        "grade": { "type": "string" }
+      }
+    },
+    "long_recipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seconds", "cuts", "min_distinct_sources", "max_cut_seconds", "progress_format", "acts", "chapters", "caption_cues", "safe_zone", "grade"],
+      "properties": {
+        "seconds": { "const": 576 },
+        "cuts": { "const": 54 },
+        "min_distinct_sources": { "const": 22 },
+        "max_cut_seconds": { "const": 12 },
+        "progress_format": { "const": "[01/54]" },
+        "acts": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "type": "object" } },
+        "chapters": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "type": "object" } },
+        "caption_cues": { "type": "array", "minItems": 11, "maxItems": 11, "items": { "type": "object" } },
+        "safe_zone": { "type": "object" },
+        "grade": { "type": "string" }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bpm", "layers", "targets", "mastering"],
+      "properties": {
+        "bpm": { "const": 120 },
+        "layers": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "type": "object" } },
+        "targets": { "type": "object" },
+        "mastering": { "type": "object" }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Filled platform copy for every platform x kind plus the placeholder values used.",
+      "additionalProperties": true,
+      "required": ["placeholders", "platforms"],
+      "properties": {
+        "placeholders": { "type": "object" },
+        "platforms": {
+          "type": "object",
+          "required": ["youtube", "tiktok", "rumble", "odysee", "dailymotion"],
+          "additionalProperties": {
+            "type": "object",
+            "required": ["short", "long"],
+            "additionalProperties": {
+              "type": "object",
+              "required": ["title", "description", "hashtags", "tags", "thumbnail"],
+              "properties": {
+                "title": { "type": "string" },
+                "description": { "type": "string" },
+                "hashtags": { "type": "array", "items": { "type": "string" } },
+                "tags": { "type": "array", "items": { "type": "string" } },
+                "caption_hook": { "type": "string" },
+                "thumbnail": { "type": "string" },
+                "paused": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "thumbnails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hook_text", "variants", "geometry", "legibility_gate"],
+      "properties": {
+        "hook_text": { "const": "ZERO MARGIN" },
+        "variants": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "required": ["id", "text", "color", "frame", "zoom"],
+            "properties": {
+              "id": { "enum": ["A", "B", "C"] },
+              "text": { "type": "string" },
+              "color": { "type": "string" },
+              "frame": { "type": "string" },
+              "zoom": { "type": "number" }
+            }
+          }
+        },
+        "geometry": { "type": "object" },
+        "legibility_gate": { "type": "object" }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["active_pixels", "static_span_seconds", "lull_seconds", "unique_ratio", "phash_hamming_min", "upload_spacing_minutes", "telemetry", "thumbnail"],
+      "properties": {
+        "active_pixels": { "type": "object" },
+        "static_span_seconds": { "type": "object" },
+        "lull_seconds": { "type": "number" },
+        "unique_ratio": { "type": "object" },
+        "phash_hamming_min": { "type": "number" },
+        "upload_spacing_minutes": { "type": "number" },
+        "telemetry": { "type": "object" },
+        "thumbnail": { "type": "object" }
+      }
+    },
+    "flags": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["yt_custom_thumb_allowed", "youtube_thumbnail_fail_closed", "dailymotion_paused"],
+      "properties": {
+        "yt_custom_thumb_allowed": { "type": ["boolean", "null"] },
+        "youtube_thumbnail_fail_closed": { "const": true },
+        "dailymotion_paused": { "const": true },
+        "pool_fallback_19_23_superseded_by_zero_clip_law": { "const": true }
+      }
+    }
+  }
+}

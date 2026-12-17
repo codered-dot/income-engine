@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "slug": "clip-2026-12-17-rob-run",
+  "generated_at_utc": "2026-12-17T21:23:58.427Z",
+  "status": "unpublished local proof draft; not committed to stream/episodes and not published",
+  "verify": {
+    "ok": true,
+    "rules_total": 24,
+    "rules_passed": 24,
+    "rule_ids": [
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "S8",
+      "S9",
+      "S10",
+      "S11",
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5",
+      "L6",
+      "L7",
+      "L8",
+      "A1",
+      "G1",
+      "G2",
+      "G3",
+      "Q1"
+    ]
+  },
+  "quality_gates": {
+    "ok": true,
+    "gates_total": 10,
+    "gates_passed": 10,
+    "failures": []
+  },
+  "publish_guard": {
+    "ok": true,
+    "status": "PASS",
+    "violations": 0
+  },
+  "allocator": "disjoint-76-22-54",
+  "pool": {
+    "path": "stream/pools/2026-12-17-rob-run.json",
+    "clips_total": 88,
+    "distinct_broadcasters": 36
+  },
+  "cuts": {
+    "short": {
+      "segments": 22,
+      "clips": 22,
+      "seconds": 40
+    },
+    "long": {
+      "segments": 54,
+      "clips": 54,
+      "seconds": 576
+    },
+    "shared_clips": 0,
+    "shared_moments": 0,
+    "repeated_clips": 0,
+    "past_overlap": 0
+  },
+  "files": {
+    "short": {
+      "bytes": 42049360,
+      "sha256": "cd5309b19294fa85d27d772be19bc219375dbd6b8e214bc97691025fac84971e",
+      "bitrate_mbps": 8.409872,
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "duration": 40
+    },
+    "long": {
+      "bytes": 94641222,
+      "sha256": "4d335a183c0670f793a484ecdcb17bd7ff4977dfe9409d5c7f5f0c4608f34867",
+      "bitrate_mbps": 1.314461,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "duration": 576
+    }
+  },
+  "audio": {
+    "short": {
+      "lufs": -14.1,
+      "true_peak_dbfs": -2,
+      "silences": 0,
+      "synth_rms_dbfs": -14.976973136492909
+    },
+    "long": {
+      "lufs": -14.3,
+      "true_peak_dbfs": -1,
+      "silences": 0,
+      "synth_rms_dbfs": -14.976973136492909
+    },
+    "loudnorm": "-14.0 LUFS, -1.0 dBTP target, limiter 0.78 level=false; 5-layer original score/SFX"
+  },
+  "hook": {
+    "short_cuts_in_3s": 3,
+    "long_cuts_in_3s": 3,
+    "scene_cut_proof": {
+      "short": {
+        "transitions": [
+          1.033333,
+          2.033333
+        ],
+        "count_including_entry": 3
+      },
+      "long": {
+        "transitions": [
+          1.033333,
+          2.033333
+        ],
+        "count_including_entry": 3
+      }
+    }
+  },
+  "captions": {
+    "short_cues": 34,
+    "long_cues": 65,
+    "max_words": 4,
+    "bpm": 120,
+    "all_on_beat": true
+  },
+  "metadata": {
+    "platforms": [
+      "tiktok",
+      "youtube",
+      "rumble",
+      "dailymotion",
+      "odysee"
+    ],
+    "counts": {
+      "tiktok": 2,
+      "youtube": 2,
+      "rumble": 2,
+      "dailymotion": 2,
+      "odysee": 2
+    }
+  },
+  "next_prompt": {
+    "schema_version": 1,
+    "validated": true
+  },
+  "virality_gate": {
+    "ok": false,
+    "gates_passed": 4,
+    "gates_run": 10,
+    "failure_count": 29,
+    "passed": [
+      "G4",
+      "G5",
+      "G7",
+      "G8"
+    ],
+    "failed": [
+      "G1",
+      "G2",
+      "G3",
+      "G6",
+      "G9",
+      "G10"
+    ],
+    "failures": [
+      "G1: no candidate topic meets heat >=62 or fallback >=52 with P_sat<=7 and 2 fresh non-Twitch sources >=25",
+      "G1: platforms.youtube_shorts has no selected topic from its own evidence",
+      "G1: platforms.youtube_long has no selected topic from its own evidence",
+      "G1: platforms.tiktok has no selected topic from its own evidence",
+      "G1: platforms.rumble has no selected topic from its own evidence",
+      "G1: platforms.odysee has no selected topic from its own evidence",
+      "G1: platforms.dailymotion has no selected topic from its own evidence",
+      "G1: briefing self-check failed: not ok",
+      "G2: 1 dHash pair(s) below Hamming 12 (e.g. twitch-884424692~twitch-3374859363 hamming=7)",
+      "G3: one broadcaster has 13 clips > 6",
+      "G3: safe_crop_rect missing/verified for 88/88 pool clips (need crop_area_ratio >=0.65)",
+      "G6: long bitrate 1.31 Mbps < 8 Mbps",
+      "G9: short: caption center y=1370 outside safe band 1080..1260 (ASS PlayRes)",
+      "G10: youtube/short: description hashtags 4, need 3",
+      "G10: youtube/long: title 45 chars outside 48-58",
+      "G10: youtube/long: description first two lines 224 chars > 150",
+      "G10: youtube/long: description has 0 chapter timestamps, need >=4",
+      "G10: youtube/long: description hashtags 6 outside 0-2",
+      "G10: youtube/long: tags chars 61 outside 350-450",
+      "G10: rumble/short: tags 6 outside 4-5",
+      "G10: dailymotion/short: title 63 chars > 60",
+      "G10: dailymotion/long: title 61 chars > 60",
+      "G10: odysee/short: tags 6 > 5",
+      "G10: odysee/short: Odysee tags 6, need the 5 required tag slots",
+      "G10: odysee/short: Odysee tags missing required gaming",
+      "G10: odysee/short: Odysee tags missing required gameplay",
+      "G10: odysee/long: Odysee tags 4, need the 5 required tag slots",
+      "G10: odysee/long: Odysee tags missing required gaming",
+      "G10: odysee/long: Odysee tags missing required gameplay"
+    ]
+  },
+  "live_briefing": {
+    "ok": false,
+    "accepted_candidates": 0,
+    "candidates": 64,
+    "requests": 24,
+    "failures": 13,
+    "selected_platforms": 0,
+    "reasons": [
+      "virlo: no SSR topic rows parsed",
+      "virlo: no SSR topic rows parsed",
+      "virlo: HTTP 404",
+      "twitch_clips: Twitch GQL game.clips.edges missing",
+      "twitch_clips: Twitch GQL game.clips.edges missing",
+      "rumble: HTTP 403",
+      "rumble: HTTP 403",
+      "rumble: HTTP 403",
+      "wikipedia: HTTP 404",
+      "tiktok: login wall: no item list in the page",
+      "tiktok: login wall: no item list in the page",
+      "odysee: Odysee search JSON has no items array",
+      "odysee: Odysee search JSON has no items array"
+    ]
+  },
+  "tests": {
+    "command": "PW_NO_BROWSER=1 npm test",
+    "tests": 383,
+    "pass": 340,
+    "fail": 0,
+    "skipped": 43
+  },
+  "open_questions_prompt": "bridge/out/2026-12-17-virality-open-questions-prompt.md"
+}

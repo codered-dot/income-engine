@@ -23,13 +23,14 @@ import { buildCommonsPool } from "../stream/commons.mjs";
 const GQL = "https://gql.twitch.tv/gql";
 const TWITCH_CLIENT_ID = "kimne78kx3ncx6brgo4mv6wki5h1ko";
 const UA = "Mozilla/5.0 (X11; Linux x86_64) codered-clipper/1.0";
-// Disjoint allocation (plans/AI-STUDIO-ANTIDUPE-2026-12-17.md) needs 40 clean
-// clips (12 Short + 28 Long). Pull more raw clips so history/dedup attrition
-// still leaves at least 40 for stream/plan.mjs.
-const MIN_CLIPS = 40;
-const LONG_SECONDS = 600;
-const TARGET_SECONDS = 640;
-const MAX_CLIPS = 55;
+// Disjoint allocation (model answer 2026-12-17, strict zero-clip law) needs 76
+// clean clips: 22 distinct Short clips + 54 distinct Long source clips with
+// zero shared keys/moments and no repeats. Pull more raw clips so history/dedup
+// attrition still leaves at least 76 for stream/plan.mjs.
+const MIN_CLIPS = 76;
+const LONG_SECONDS = 640;
+const TARGET_SECONDS = 680;
+const MAX_CLIPS = 90;
 
 export const slugify = (value) =>
   String(value ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -146,13 +147,13 @@ async function gql(query, variables, fetchImpl = fetch) {
 }
 
 /** Live 1080p Twitch clips from the last 24 h for one game name. */
-export async function twitchClipsForGame(gameName, { first = 40, fetchImpl = fetch } = {}) {
-  const data = await gql(clipQuery, { gameName, limit: Math.min(100, Math.max(1, Number(first) || 40)) }, fetchImpl);
+export async function twitchClipsForGame(gameName, { first = 90, fetchImpl = fetch } = {}) {
+  const data = await gql(clipQuery, { gameName, limit: Math.min(100, Math.max(1, Number(first) || 90)) }, fetchImpl);
   const nodes = (data?.game?.clips?.edges || []).map((edge) => edge.node).filter(Boolean);
   const candidates = nodes
     .filter((node) => node.slug && Number(node.duration) >= 5 && Number(node.duration) <= 90)
     .sort((a, b) => Number(b.viewCount) - Number(a.viewCount))
-    .slice(0, Math.min(55, Number(first) || 55));
+    .slice(0, Math.min(90, Number(first) || 90));
   const out = [];
   for (let i = 0; i < candidates.length; i += 4) {
     const batch = candidates.slice(i, i + 4);

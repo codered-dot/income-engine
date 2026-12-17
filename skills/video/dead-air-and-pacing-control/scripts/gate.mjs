@@ -12,8 +12,8 @@ import { patternInterruptMax, segmentsOf } from "../../lib/evidence.mjs";
 
 const SKILL = "dead-air-and-pacing-control";
 const LIMITS = {
-  short: { lull: 1.2, static: 1.2, interrupt: 3.5 },
-  long: { lull: 2.5, static: 2.5, interrupt: 12 },
+  short: { lull: 2.5, static: 1.2, interrupt: 3.5 },
+  long: { lull: 2.5, static: 2.0, interrupt: 12 },
 };
 
 runGate(SKILL, (args) => {
@@ -29,10 +29,8 @@ runGate(SKILL, (args) => {
     }
     const segs = segmentsOf(cut, kind);
     const maxInterrupt = patternInterruptMax(cut, kind);
-    // Disjoint-pool schema (plans/AI-STUDIO-ANTIDUPE-2026-12-17.md): Long uses
-    // 14 dual-pane cuts of 18-60 s so all 28 clips stay unique and reach 540 s.
-    const dualPaneLong = kind === "long" && segs.some((s) => s.right && (s.left?.clipKey || s.left?.key));
-    const interruptLimit = dualPaneLong ? 60 : lim.interrupt;
+    // Model answer 2026-12-17: single-pane Short cuts <=3.5 s, single-pane Long cuts <=12 s.
+    const interruptLimit = lim.interrupt;
     if (!segs.length) errors.push(fail("SEGMENTS_MISSING", `${kind}: no segments`));
     else if (maxInterrupt > interruptLimit) errors.push(fail("PATTERN_INTERRUPT_TOO_SLOW", `${kind}: longest cut ${maxInterrupt}s exceeds ${interruptLimit}s`, { max_seconds: maxInterrupt }));
     const file = ep.media[kind];

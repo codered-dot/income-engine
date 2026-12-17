@@ -25,6 +25,7 @@ import {
   scoreFrame,
   validateThumbStats,
 } from "../loop/thumbnails.mjs";
+import { THUMBNAIL_VARIANTS } from "../stream/lib/law.mjs";
 
 const SAMPLE = `
 lavfi.signalstats.YMIN=0
@@ -67,12 +68,12 @@ test("frame chooser prefers bright, high-contrast, saturated frames and avoids t
 test("thumbnail dimensions and sample times are per kind", () => {
   assert.deepEqual(dimensionsFor("short"), { width: 1080, height: 1920 });
   assert.deepEqual(dimensionsFor("long"), { width: 1280, height: 720 });
-  assert.deepEqual(dimensionsFor("long", "tiktok"), { width: 1080, height: 1920 });
+  assert.deepEqual(dimensionsFor("long", "tiktok"), { width: 1280, height: 720 });
   const shortTimes = sampleTimes("short", 39.6);
   assert.ok(shortTimes.every((t) => t >= 0.7 && t < 39.6));
-  const longTimes = sampleTimes("long", 555);
+  const longTimes = sampleTimes("long", 576);
   assert.ok(longTimes.length >= 8);
-  assert.ok(longTimes.every((t) => t >= 0.7 && t < 555));
+  assert.ok(longTimes.every((t) => t >= 0.7 && t < 576));
 });
 
 function findBinary(name) {
@@ -144,8 +145,27 @@ test("end-to-end: a fade-from-black first frame is refused, and generated thumbn
       assert.ok(existsSync(join(dir, thumbs[kind].platforms[platform])), `${kind} ${platform} copy exists`);
     }
   }
-  assert.deepEqual(jpegDimensions(join(dir, thumbs.long.platforms.tiktok)), { width: 1080, height: 1920 });
+  assert.deepEqual(jpegDimensions(join(dir, thumbs.long.platforms.tiktok)), { width: 1280, height: 720 });
   assert.deepEqual(jpegDimensions(join(dir, thumbs.long.platforms.youtube)), { width: 1280, height: 720 });
-  assert.equal(resolveThumbnail(dir, thumbs, "tiktok", "long", "best_score"), join(dir, thumbs.long.platforms.tiktok));
-  assert.equal(resolveThumbnail(dir, thumbs, "youtube", "long", "best_score"), join(dir, thumbs.long.platforms.youtube));
+  assert.equal(resolveThumbnail(dir, thumbs, "tiktok", "long", "best_score"), thumbs.long.variants.A.file);
+  assert.equal(resolveThumbnail(dir, thumbs, "youtube", "long", "best_score"), thumbs.long.variants.A.file);
+  for (const kind of ["short", "long"]) {
+    assert.deepEqual(Object.keys(thumbs[kind].variants).sort(), ["A", "B", "C"], `${kind} 3-variant test plan`);
+    for (const id of ["A", "B", "C"]) {
+      const v = thumbs[kind].variants[id];
+      assert.ok(existsSync(join(dir, v.path)), `${kind} variant ${id} exists`);
+      assert.equal(v.text.value, THUMBNAIL_VARIANTS[id].text, `${kind} variant ${id} exact hook text`);
+      assert.ok(v.text.words >= 1 && v.text.words <= 3, `${kind} variant ${id} 1-3 word ASCII hook`);
+      assert.match(v.text.value, /^[\x20-\x7E]+$/);
+      assert.equal(v.legible_at_168x94?.ok, true, `${kind} variant ${id} OCR legible at 168x94`);
+      assert.equal(v.legible_at_168x94?.ocr?.read?.toUpperCase(), THUMBNAIL_VARIANTS[id].text, `${kind} variant ${id} OCR read`);
+      assert.ok(v.legible_at_168x94?.text_box_height_ratio >= 0.22, `${kind} variant ${id} badge height >= 22%`);
+    }
+    assert.equal(thumbs[kind].platform_variant, "A");
+  }
+  assert.deepEqual(Object.keys(thumbs.short.variants), ["A", "B", "C"]);
+  assert.equal(thumbs.short.variants.A.text.value, THUMBNAIL_VARIANTS.A.text);
+  assert.equal(thumbs.long.variants.A.text.value, THUMBNAIL_VARIANTS.A.text);
+  assert.equal(resolveThumbnail(dir, thumbs, "tiktok", "long"), join(dir, thumbs.long.platforms.tiktok));
+  assert.equal(resolveThumbnail(dir, thumbs, "youtube", "long"), join(dir, thumbs.long.platforms.youtube));
 });

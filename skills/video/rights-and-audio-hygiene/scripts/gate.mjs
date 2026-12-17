@@ -94,7 +94,7 @@ runGate(SKILL, (args) => {
     }
   }
 
-  const metaText = JSON.stringify(ep.seo?.platforms || {});
+  const metaText = JSON.stringify(ep.seo?.platforms || {}).replace(/\b(zero|no|without)\s+(narration|voice[- ]?overs?|voiceovers?|tts|text[- ]?to[- ]?speech)\b/gi, " ");
   if (SPEECH_CLAIM.test(metaText)) errors.push(fail("METADATA_SPEECH_CLAIM", "platform metadata claims narration, voice-over or TTS"));
   const twitchCount = bases.platform_credited_highlight || 0;
   return result(SKILL, errors, {

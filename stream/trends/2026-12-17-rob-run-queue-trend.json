@@ -1,0 +1,318 @@
+{
+  "day": "2026-12-17",
+  "checked_at": "2026-12-17T00:35:38.147Z",
+  "source": "stream/trends/queue.json",
+  "queue_position": 1,
+  "readers": {
+    "twitch": {
+      "url": "https://www.twitch.tv/directory",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "how": "public web client id, no key, no login"
+    },
+    "steam": {
+      "url": "https://store.steampowered.com/charts/mostplayed",
+      "endpoint": "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/",
+      "how": "keyless chart endpoint"
+    },
+    "youtube": {
+      "url": "https://www.youtube.com/results?search_query=ROB%20RUN%20clips&hl=en&gl=US",
+      "how": "public results page, ytInitialData, no key",
+      "ok": true
+    },
+    "tiktok": {
+      "url": "https://www.tiktok.com/search?q=Rainbow%20Six%20Siege",
+      "ok": false,
+      "note": "login wall: the page asks for a login and carries no item list"
+    },
+    "instagram": {
+      "url": "https://www.instagram.com/explore/tags/rainbowsixsiege/",
+      "ok": false,
+      "note": "login wall: the page asks for a login and carries no media"
+    }
+  },
+  "top": [
+    {
+      "id": "1753787976",
+      "name": "ROB RUN",
+      "viewers": 40735,
+      "steam": {
+        "rank": 6,
+        "last_week_rank": 5,
+        "peak": 395980,
+        "jump": -1,
+        "appid": 4262460
+      },
+      "score": 0.5851,
+      "why": [
+        "40,735 viewers on Twitch now (read 2026-12-17T00:35:38.147Z)",
+        "95 downloadable 1080p Twitch clips in the last 24 h, 559.6 s of Long footage",
+        "Steam rank 6 this week (5 last week), peak 395,980",
+        "YouTube: 16 results, 4,183,712 views in total, 0 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "499973",
+      "name": "Always On",
+      "viewers": 30509,
+      "steam": null,
+      "score": 0.569,
+      "why": [
+        "30,509 viewers on Twitch now (read 2026-12-17T00:35:38.147Z)",
+        "86 downloadable 1080p Twitch clips in the last 24 h, 567.4 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 20 results, 3,731,234,039 views in total, 0 posted in the last 24 h",
+        "Hacker News: 1 matching stories in the last 24 h, 2 points",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "460630",
+      "name": "Rainbow Six Siege",
+      "viewers": 39460,
+      "steam": {
+        "rank": 10,
+        "last_week_rank": 10,
+        "peak": 77316,
+        "jump": 0,
+        "appid": 359550
+      },
+      "score": 0.5645,
+      "why": [
+        "39,460 viewers on Twitch now (read 2026-12-17T00:35:38.147Z)",
+        "90 downloadable 1080p Twitch clips in the last 24 h, 572.4 s of Long footage",
+        "Steam rank 10 this week (10 last week), peak 77,316",
+        "YouTube: 20 results, 18,583,383 views in total, 0 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "33214",
+      "name": "Fortnite",
+      "viewers": 69848,
+      "steam": null,
+      "score": 0.5542,
+      "why": [
+        "69,848 viewers on Twitch now (read 2026-12-17T00:35:38.147Z)",
+        "93 downloadable 1080p Twitch clips in the last 24 h, 558.2 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 20 results, 2,992,841 views in total, 0 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "515025",
+      "name": "Overwatch",
+      "viewers": 20533,
+      "steam": {
+        "rank": 18,
+        "last_week_rank": 15,
+        "peak": 54660,
+        "jump": -3,
+        "appid": 2357570
+      },
+      "score": 0.5432,
+      "why": [
+        "20,533 viewers on Twitch now (read 2026-12-17T00:35:38.147Z)",
+        "92 downloadable 1080p Twitch clips in the last 24 h, 558 s of Long footage",
+        "Steam rank 18 this week (15 last week), peak 54,660",
+        "YouTube: 20 results, 12,297,008 views in total, 0 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "27471",
+      "name": "Minecraft",
+      "viewers": 31253,
+      "steam": null,
+      "score": 0.5497,
+      "why": [
+        "31,253 viewers on Twitch now (read 2026-12-17T00:35:38.147Z)",
+        "89 downloadable 1080p Twitch clips in the last 24 h, 563.8 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 19 results, 219,317,396 views in total, 0 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "513143",
+      "name": "Teamfight Tactics",
+      "viewers": 15345,
+      "steam": null,
+      "score": 0.5359,
+      "why": [
+        "15,345 viewers on Twitch now (read 2026-12-17T00:35:38.147Z)",
+        "93 downloadable 1080p Twitch clips in the last 24 h, 574.4 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 19 results, 2,252,716 views in total, 2 posted in the last 24 h",
+        "Riot: live patch 16.24.1",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "491931",
+      "name": "Escape from Tarkov",
+      "viewers": 28032,
+      "steam": null,
+      "score": 0.5389,
+      "why": [
+        "28,032 viewers on Twitch now (read 2026-12-17T00:35:38.147Z)",
+        "85 downloadable 1080p Twitch clips in the last 24 h, 555.2 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 17 results, 6,127,968 views in total, 0 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "491487",
+      "name": "Dead by Daylight",
+      "viewers": 21961,
+      "steam": {
+        "rank": 16,
+        "last_week_rank": 14,
+        "peak": 52050,
+        "jump": -2,
+        "appid": 381210
+      },
+      "score": 0.5348,
+      "why": [
+        "21,961 viewers on Twitch now (read 2026-12-17T00:35:38.147Z)",
+        "88 downloadable 1080p Twitch clips in the last 24 h, 568.4 s of Long footage",
+        "Steam rank 16 this week (14 last week), peak 52,050",
+        "YouTube: 20 results, 5,228,815 views in total, 0 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    },
+    {
+      "id": "670138298",
+      "name": "Madden NFL 27",
+      "viewers": 21367,
+      "steam": null,
+      "score": 0.5283,
+      "why": [
+        "21,367 viewers on Twitch now (read 2026-12-17T00:35:38.147Z)",
+        "68 downloadable 1080p Twitch clips in the last 24 h, 573 s of Long footage",
+        "no Steam chart match",
+        "YouTube: 19 results, 5,137,644 views in total, 1 posted in the last 24 h",
+        "Hacker News: no matching story in the last 24 h",
+        "TikTok blocked: login wall: the page asks for a login and carries no item list",
+        "Instagram blocked: login wall: the page asks for a login and carries no media"
+      ]
+    }
+  ],
+  "pick": {
+    "id": "1753787976",
+    "name": "ROB RUN",
+    "viewers": 40735,
+    "steam": {
+      "rank": 6,
+      "last_week_rank": 5,
+      "peak": 395980,
+      "jump": -1,
+      "appid": 4262460
+    },
+    "score": 0.5851,
+    "why": [
+      "40,735 viewers on Twitch now (read 2026-12-17T00:35:38.147Z)",
+      "95 downloadable 1080p Twitch clips in the last 24 h, 559.6 s of Long footage",
+      "Steam rank 6 this week (5 last week), peak 395,980",
+      "YouTube: 16 results, 4,183,712 views in total, 0 posted in the last 24 h",
+      "Hacker News: no matching story in the last 24 h",
+      "TikTok blocked: login wall: the page asks for a login and carries no item list",
+      "Instagram blocked: login wall: the page asks for a login and carries no media"
+    ],
+    "evidence": [
+      {
+        "source": "twitch",
+        "number": "40,735 viewers now",
+        "url": "https://www.twitch.tv/directory",
+        "endpoint": "https://gql.twitch.tv/gql",
+        "checked_at": "2026-12-17T00:35:38.147Z"
+      },
+      {
+        "source": "twitch_clips",
+        "number": "95 downloadable 1080p clips in the last 24 h; top clips carry 559.6 s",
+        "url": "https://www.twitch.tv/directory/category/rob-run",
+        "endpoint": "https://gql.twitch.tv/gql",
+        "checked_at": "2026-12-17T00:35:38.147Z"
+      },
+      {
+        "source": "steam",
+        "number": "rank 6 this week (5 last week), peak 395980",
+        "url": "https://store.steampowered.com/charts/mostplayed",
+        "endpoint": "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/",
+        "checked_at": "2026-12-17T00:35:38.147Z"
+      },
+      {
+        "source": "youtube",
+        "number": "16 results, 4183712 total views, 0 posted in the last 24 h",
+        "url": "https://www.youtube.com/results?search_query=ROB%20RUN%20clips&hl=en&gl=US",
+        "checked_at": "2026-12-17T00:35:38.147Z"
+      }
+    ],
+    "source_mix": [
+      "steam",
+      "twitch",
+      "youtube"
+    ]
+  },
+  "evidence": [
+    {
+      "source": "twitch",
+      "number": "40,735 viewers now",
+      "url": "https://www.twitch.tv/directory",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "checked_at": "2026-12-17T00:35:38.147Z"
+    },
+    {
+      "source": "twitch_clips",
+      "number": "95 downloadable 1080p clips in the last 24 h; top clips carry 559.6 s",
+      "url": "https://www.twitch.tv/directory/category/rob-run",
+      "endpoint": "https://gql.twitch.tv/gql",
+      "checked_at": "2026-12-17T00:35:38.147Z"
+    },
+    {
+      "source": "steam",
+      "number": "rank 6 this week (5 last week), peak 395980",
+      "url": "https://store.steampowered.com/charts/mostplayed",
+      "endpoint": "https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/",
+      "checked_at": "2026-12-17T00:35:38.147Z"
+    },
+    {
+      "source": "youtube",
+      "number": "16 results, 4183712 total views, 0 posted in the last 24 h",
+      "url": "https://www.youtube.com/results?search_query=ROB%20RUN%20clips&hl=en&gl=US",
+      "checked_at": "2026-12-17T00:35:38.147Z"
+    }
+  ],
+  "blocked_sources": [
+    {
+      "source": "tiktok",
+      "url": "https://www.tiktok.com/search?q=Rainbow%20Six%20Siege",
+      "reason": "login wall: the page asks for a login and carries no item list"
+    },
+    {
+      "source": "instagram",
+      "url": "https://www.instagram.com/explore/tags/rainbowsixsiege/",
+      "reason": "login wall: the page asks for a login and carries no media"
+    }
+  ],
+  "trend_terms": []
+}

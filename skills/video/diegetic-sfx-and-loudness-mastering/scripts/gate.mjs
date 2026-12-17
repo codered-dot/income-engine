@@ -27,8 +27,19 @@ runGate(SKILL, (args) => {
     if (!generated.length || generated.some((g) => !/^original_/.test(String(g)))) {
       errors.push(fail("ORIGINAL_SFX_LAYERS_MISSING", `${kind}: generated layers must be original_synth_score/original_sfx only`, { generated }));
     }
-    if (!a.sound_design || a.sound_design.original !== true || !Array.isArray(a.sound_design.layers) || a.sound_design.layers.length < 4) {
-      errors.push(fail("SOUND_DESIGN_LAYERS_MISSING", `${kind}: original sound design needs at least 4 synthesized layers`));
+    const MODEL_LAYERS = ["raw_game_diegetic", "sub_pulse_bass", "perc_clock_grid", "synth_tension_pad", "cut_accent_sfx"];
+    const layers = Array.isArray(a.sound_design?.layers) ? a.sound_design.layers : [];
+    if (!a.sound_design || a.sound_design.original !== true || layers.length < 5 || MODEL_LAYERS.some((l) => !layers.includes(l))) {
+      errors.push(fail("SOUND_DESIGN_LAYERS_MISSING", `${kind}: original sound design needs the 5 model layers ${MODEL_LAYERS.join(", ")}`, { layers }));
+    }
+    if (a.sound_design?.mastering && !/2\.5/.test(String(a.sound_design.mastering.glue || ""))) {
+      errors.push(fail("MASTERING_CHAIN_MISMATCH", `${kind}: glue compressor must be 2.5:1 / 10 ms / 80 ms`));
+    }
+    if (a.sound_design?.mastering && !/linear=true/.test(String(a.sound_design.mastering.loudnorm || ""))) {
+      errors.push(fail("MASTERING_CHAIN_MISMATCH", `${kind}: loudnorm must be two-pass linear=true I=-14.0 TP=-1.0 LRA=7.0`));
+    }
+    if (a.sound_design?.mastering && !/alimiter=limit=(0\.891|0\.78):attack=1:release=50(:level=false)?/.test(String(a.sound_design.mastering.limiter || ""))) {
+      errors.push(fail("MASTERING_CHAIN_MISMATCH", `${kind}: limiter must be alimiter=limit=0.78:attack=1:release=50:level=false`));
     }
     for (const flag of ["tts", "narration", "voiceover", "voice", "music"]) {
       if (a[flag] === true) errors.push(fail("FORBIDDEN_AUDIO_FLAG", `${kind}: audio.${flag}=true`));

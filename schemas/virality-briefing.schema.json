@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/codered-dot/income-engine/schemas/virality-briefing.schema.json",
+  "$comment": "Q1 PROMPT-PACK NOTE: the exact section 3.1 Briefing JSON Schema body was stripped from plans/AI-STUDIO-VIRALITY-BRIEFING-2026-12-17.md when captured. This schema is derived strictly from the required fields named in the briefing text (section 1 sources/formulas, section 3.2 Gate G1). The exact model-authored schema body is question Q1 in the AI Studio prompt pack. Offline validation is implemented in scripts/briefing/collect-briefing.mjs validateBriefing() because the repo has no ajv dependency.",
+  "title": "codered per-platform virality briefing (derived from Gemini 4 Hydrogen briefing, 2026-12-17)",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "version",
+    "generated_at_utc",
+    "checked_at_utc",
+    "ok",
+    "policy",
+    "categories",
+    "source_weights",
+    "sources",
+    "candidates",
+    "platforms"
+  ],
+  "properties": {
+    "version": { "const": 1 },
+    "generated_at_utc": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "checked_at_utc": { "type": "string", "format": "date-time", "pattern": "Z$" },
+    "day": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "ok": { "type": "boolean" },
+    "policy": {
+      "type": "object",
+      "required": ["free_only", "keyless", "no_spend", "stale_after_hours", "min_heat", "fallback_min_heat", "min_non_twitch_sources", "min_source_score", "all_categories"],
+      "properties": {
+        "free_only": { "const": true },
+        "keyless": { "const": true },
+        "no_spend": { "const": true },
+        "stale_after_hours": { "const": 6 },
+        "min_heat": { "const": 62 },
+        "fallback_min_heat": { "const": 52 },
+        "min_non_twitch_sources": { "const": 2 },
+        "min_source_score": { "const": 25 },
+        "all_categories": { "const": true }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "minItems": 13,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["games", "news", "sports", "entertainment", "tech", "viral_moments", "seasonal", "movies_tv", "music", "lifestyle", "weird_funny", "science", "animals"]
+      }
+    },
+    "source_weights": {
+      "type": "object",
+      "required": ["twitch", "social", "search", "alt"],
+      "properties": {
+        "twitch": { "type": "number", "minimum": 0, "maximum": 1 },
+        "social": { "type": "number", "minimum": 0, "maximum": 1 },
+        "search": { "type": "number", "minimum": 0, "maximum": 1 },
+        "alt": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "sources": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["source", "url", "evidence_url", "http_status", "checked_at_utc", "ok", "reason", "raw"],
+        "properties": {
+          "source": { "type": "string" },
+          "url": { "type": ["string", "null"] },
+          "evidence_url": { "type": ["string", "null"] },
+          "http_status": { "type": ["integer", "null"] },
+          "checked_at_utc": { "type": "string", "format": "date-time", "pattern": "Z$" },
+          "ok": { "type": "boolean" },
+          "reason": { "type": ["string", "null"] },
+          "raw": { "type": "object" },
+          "evidence": { "type": "array", "items": { "type": "object" } }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "ok": { "const": false } } },
+            "then": { "properties": { "reason": { "type": "string", "minLength": 1 } } }
+          }
+        ]
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["topic", "slug", "category", "gaming", "heat_score", "components", "evidence", "accepted", "rejection_reasons"],
+        "properties": {
+          "topic": { "type": "string", "minLength": 1 },
+          "slug": { "type": "string", "minLength": 1 },
+          "category": {
+            "enum": ["games", "news", "sports", "entertainment", "tech", "viral_moments", "seasonal", "movies_tv", "music", "lifestyle", "weird_funny", "science", "animals"]
+          },
+          "gaming": { "type": "boolean" },
+          "non_gaming": { "type": "boolean" },
+          "heat_score": { "type": "number", "minimum": 0, "maximum": 100 },
+          "components": {
+            "type": "object",
+            "required": ["S_twitch", "S_social", "S_search", "S_alt", "P_sat", "P_cool"],
+            "properties": {
+              "S_twitch": { "type": "number", "minimum": 0, "maximum": 100 },
+              "S_social": { "type": "number", "minimum": 0, "maximum": 100 },
+              "S_search": { "type": "number", "minimum": 0, "maximum": 100 },
+              "S_alt": { "type": "number", "minimum": 0, "maximum": 100 },
+              "P_sat": { "type": "number", "minimum": 0, "maximum": 35 },
+              "P_cool": { "type": "number", "minimum": 0, "maximum": 100 }
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["source", "evidence_url", "checked_at_utc", "http_status", "score"],
+              "properties": {
+                "source": { "type": "string" },
+                "evidence_url": { "type": ["string", "null"], "pattern": "^https?://|^$" },
+                "checked_at_utc": { "type": "string", "format": "date-time", "pattern": "Z$" },
+                "http_status": { "type": ["integer", "null"] },
+                "score": { "type": "number", "minimum": 0 }
+              }
+            }
+          },
+          "non_twitch_evidence_count": { "type": "integer", "minimum": 0 },
+          "accepted": { "type": "boolean" },
+          "rejection_reasons": { "type": "array", "items": { "type": "string" } },
+          "narrative_angle": { "type": ["string", "null"] },
+          "short_archetype": { "type": ["string", "null"] },
+          "long_archetype": { "type": ["string", "null"] },
+          "raw_signals": { "type": "object" }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "accepted": { "const": true } } },
+            "then": {
+              "properties": {
+                "heat_score": { "minimum": 52 },
+                "rejection_reasons": { "maxItems": 0 }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "platforms": {
+      "type": "object",
+      "required": ["youtube_shorts", "youtube_long", "tiktok", "rumble", "odysee", "dailymotion"],
+      "additionalProperties": {
+        "type": "object",
+        "required": ["platform", "format", "selected", "candidates", "checked_at_utc"],
+        "properties": {
+          "platform": { "type": "string" },
+          "format": { "enum": ["short", "long", "short_and_long"] },
+          "selected": {
+            "type": ["object", "null"],
+            "required": ["topic", "slug", "category", "platform_score", "heat_score"],
+            "properties": {
+              "topic": { "type": "string" },
+              "slug": { "type": "string" },
+              "category": { "type": "string" },
+              "gaming": { "type": "boolean" },
+              "platform_score": { "type": "number" },
+              "heat_score": { "type": "number" },
+              "evidence_urls": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "candidates": { "type": "array" },
+          "gaming_leads": { "type": ["boolean", "null"] },
+          "checked_at_utc": { "type": "string", "format": "date-time", "pattern": "Z$" },
+          "reason": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "requests": { "type": "array", "items": { "type": "object" } },
+    "failures": { "type": "array", "items": { "type": "object" } },
+    "selected_platforms": { "type": "integer", "minimum": 0, "maximum": 6 },
+    "accepted_candidates": { "type": "integer", "minimum": 0 },
+    "non_gaming_accepted": { "type": "integer", "minimum": 0 },
+    "gaming_accepted": { "type": "integer", "minimum": 0 },
+    "non_gaming_first": { "type": "boolean" },
+    "validation": {
+      "type": "object",
+      "required": ["ok", "errors"],
+      "properties": { "ok": { "type": "boolean" }, "errors": { "type": "array" } }
+    }
+  }
+}
