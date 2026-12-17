@@ -139,6 +139,9 @@ async function addRootSitemap(sitePath) {
 const sitemapAdded = {
   "/start/de/": await addRootSitemap("/start/de/"),
   "/hire/": await addRootSitemap("/hire/"),
+  "/hire/de/": await addSitemapUrl("sitemap-de.xml", "/hire/de/"),
+  "/hire/de/terms/": await addSitemapUrl("sitemap-de.xml", "/hire/de/terms/"),
+  "/hire/de/privacy/": await addSitemapUrl("sitemap-de.xml", "/hire/de/privacy/"),
   "/proof/llms-robots/": await addRootSitemap("/proof/llms-robots/"),
   "/tools/stats/": await addRootSitemap("/tools/stats/"),
 };
@@ -148,6 +151,8 @@ const caseStudyInRootSitemap = await addRootSitemap("/freelance/agent-proof-case
 const mandatescopeInRootSitemap = await addRootSitemap("/mandatescope/");
 const statsInToolsSitemap = await addSitemapUrl("tools/sitemap.xml", "/tools/stats/");
 console.log(`root sitemap: /start/de/ ${sitemapAdded["/start/de/"] ? "added" : "present"}, /hire/ ${sitemapAdded["/hire/"] ? "added" : "present"}, /proof/llms-robots/ ${sitemapAdded["/proof/llms-robots/"] ? "added" : "present"}, /tools/stats/ ${sitemapAdded["/tools/stats/"] ? "added" : "present"}, /freelance/agent-proof-sheet/ ${offerInRootSitemap ? "added" : "present"}, /freelance/agent-proof-lead-sheet/ ${leadSheetInRootSitemap ? "added" : "present"}, /freelance/agent-proof-case-study/ ${caseStudyInRootSitemap ? "added" : "present"}, /mandatescope/ ${mandatescopeInRootSitemap ? "added" : "present"}${statsInToolsSitemap ? " + added to tools sitemap" : " + present in tools sitemap"}`);
+
+console.log(`german sitemap: /hire/de/ ${sitemapAdded["/hire/de/"] ? "added" : "present"}, /hire/de/terms/ ${sitemapAdded["/hire/de/terms/"] ? "added" : "present"}, /hire/de/privacy/ ${sitemapAdded["/hire/de/privacy/"] ? "added" : "present"}`);
 
 await buildToolPages();
 await applyConversion({ outDir: join(ROOT, "public"), origin: ORIGIN });

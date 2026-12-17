@@ -198,7 +198,7 @@ ${otherLanguage}
 ${hireBlock(lang, "page")}
 ${leaderboardLine(lang)}
 ${auditCta(lang)}
-<p class="meta" style="margin-top:2rem">${articles.length} ${isDe ? "Artikel" : "articles"}${isDe ? "" : ` · <a href="${AUDIT_PATH_EN}">Audit for one site, $149</a>`} · <a href="/llms.txt">llms.txt</a> · <a href="${isDe ? "/de/rss.xml" : "/rss.xml"}">RSS</a></p>`;
+<p class="meta" style="margin-top:2rem">${articles.length} ${isDe ? "Artikel" : "articles"}${isDe ? "" : ` · <a href="${HIRE_URL.en}">Audit for one site, €149</a>`} · <a href="/llms.txt">llms.txt</a> · <a href="${isDe ? "/de/rss.xml" : "/rss.xml"}">RSS</a></p>`;
 
   return page({
     lang,
@@ -578,7 +578,7 @@ function productsPage() {  const groups = [
     "Every product page in one place: Apify Actors for audits and monitoring, the audit API, the MCP server and the free browser tools.";
   const content = `<p class="crumbs"><a href="/">${t("en", "home")}</a> / Products</p>
 <h1>Product pages</h1>
-<p class="lead">These are the tools the articles describe. One of them can be bought today: the <a href="/audit/">$149 audit</a>. The rest are listed for what they do, without a price, because their checkouts are closed.</p>
+<p class="lead">These are the tools the articles describe. One of them can be bought today: the <a href="${HIRE_URL.en}">€149 audit</a>. The rest are listed for what they do, without a price, because their checkouts are closed.</p>
 ${groups
   .map(
     (group) => `<section class="block"><h2>${escapeHtml(group.label)}</h2><p>${escapeHtml(group.note)}</p>
@@ -590,7 +590,7 @@ ${groups
   )
   .join("\n")}
 <section class="block"><h2>What is for sale today</h2>
-<p>One thing: the <a href="/audit/">$149 audit of one site</a>, delivered as a PDF, with a written <code>llms.txt</code>, the exact <code>robots.txt</code> lines and a re-check within 7 days.</p>
+<p>One thing: the <a href="${HIRE_URL.en}">€149 audit of one site</a>, up to ten pages, with a written <code>llms.txt</code>, the exact <code>robots.txt</code> lines, a scored PDF report and one re-check within 7 days, delivered within 24 hours of payment and the site URL.</p>
 <p>The AI readiness API, the website change monitoring service and the EU tenders API are not available to buy. Their checkout hosts are closed, so this page lists no price and no plan tier for them. What remains on each product page is the description and the checks it runs.</p>
 <p>The <a href="/sample-report/">delivered sample report</a> shows exactly what the audit returns: a measured site, eleven checks with their points, every raw value and the fix order.</p>
 </section>
@@ -891,12 +891,12 @@ ${digestList
 
 ## The offer: the scored AI-search audit
 
-- [The $149 audit, ordered on the hire page](${HIRE_URL.en}): one site of up to ten pages, eleven checks in six parts, a score out of 100, the evidence behind every finding and a fix list in order, written by hand and delivered within 24 hours. German: ${HIRE_URL.de}
+- [The €149 audit, ordered on the hire page](${HIRE_URL.en}): one site of up to ten pages, eleven checks in six parts, a score out of 100, the evidence behind every finding and a fix list in order, written by hand and delivered within 24 hours. German: ${HIRE_URL.de}
 
 ## The paid audit: price and proof
 
-- [The $149 audit of one site](${PRICING_URL.en}): eleven checks, a score out of 100, every finding with its evidence and the fixes ordered by points. Written by hand, one payment, report within 24 hours.
-- [Das Audit für 149 US-Dollar](${PRICING_URL.de}): dieselben elf Prüfungen und derselbe Bericht auf Deutsch.
+- [The €149 audit of one site](${PRICING_URL.en}): eleven checks, a score out of 100, every finding with its evidence and the fixes ordered by points. Written by hand, one payment, report within 24 hours.
+- [Das Audit für 149 €](${PRICING_URL.de}): dieselben elf Prüfungen und derselbe Bericht auf Deutsch.
 - [Proof: three dated checks of public sites](${PROOF_URL.en}): raw output from the audit, for sites we do not work for.
 - [Belege: drei datierte Prüfungen](${PROOF_URL.de}): dieselben Prüfungen auf Deutsch.
 

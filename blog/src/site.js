@@ -90,8 +90,8 @@ export const INDEX_NOTE = `<p>We also score public sites for how well AI agents 
 // service and the data API. One sentence, three links, no promise beyond what
 // each product page states. Do not reword it.
 export const MONEY_LINE = {
-  en: `<p class="meta">Where to go next: the <a href="https://hire.codered-engine.workers.dev/">$149 audit for one site</a>, <a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> for uptime and change monitoring, or the <a href="https://data.codered-engine.workers.dev/">Data API</a> for the index as JSON.</p>`,
-  de: `<p class="meta">Weiter geht es hier: das <a href="https://hire.codered-engine.workers.dev/de/">Audit für eine Website, 149 US-Dollar</a>, <a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> für Verfügbarkeit und Änderungen, oder die <a href="https://data.codered-engine.workers.dev/">Data API</a> für den Index als JSON.</p>`,
+  en: `<p class="meta">Where to go next: the <a href="https://codered-dot.github.io/income-engine/hire/">€149 audit for one site</a>, <a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> for uptime and change monitoring, or the <a href="https://data.codered-engine.workers.dev/">Data API</a> for the index as JSON.</p>`,
+  de: `<p class="meta">Weiter geht es hier: das <a href="https://codered-dot.github.io/income-engine/hire/de/">Audit für eine Website, 149 €</a>, <a href="https://codered-watch.codered-engine.workers.dev/">Codered Watch</a> für Verfügbarkeit und Änderungen, oder die <a href="https://data.codered-engine.workers.dev/">Data API</a> für den Index als JSON.</p>`,
 };
 export const SCORE_NOTE = `<p class="score-note">Run the same checks on your own site: <a href="https://freetools.codered-engine.workers.dev/score">the free AI-readiness score</a> reads one URL and returns a number out of 100, with one line of evidence per check and no signup.</p>`;
 

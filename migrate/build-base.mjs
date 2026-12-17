@@ -368,6 +368,36 @@ function addBlogLink(html, lang) {
   return html.slice(0, at) + strip + html.slice(at);
 }
 
+// The captured pages carry the old audit CTA: a $149 price and links to the old
+// Worker hosts (audit-api pricing, tools scan). Replace that aside with the
+// current offer: the live /hire/ page in EUR and the free check on this site.
+const OFFER_CTA = {
+  en: `<aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">The scored AI-readiness audit</h2>
+<p>For your own site the audit covers up to ten pages: eleven checks, a score out of 100, the evidence behind every finding and a fix list in order. One payment of €149; the report arrives within 24 hours of payment and the site URL.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="HIRE">See the €149 audit and what the report includes</a></p>
+<p class="audit-cta-free">Not ready to pay? <a href="FREE">The free check</a> runs five checks on one domain in your browser and names each fix.</p>
+</aside>`,
+  de: `<aside class="audit-cta" aria-labelledby="audit-cta-heading">
+<h2 id="audit-cta-heading">Das bewertete Audit zur KI-Lesbarkeit</h2>
+<p>Für Ihre eigene Website prüft das Audit bis zu zehn Seiten: elf Prüfungen, eine Punktzahl von 100, den Beleg zu jedem Befund und eine Korrekturliste in der Reihenfolge der Arbeit. Einmalig 149 €; der Bericht kommt innerhalb von 24 Stunden nach Zahlung und Angabe der URL.</p>
+<p class="audit-cta-links"><a class="audit-cta-buy" href="HIRE">Das Audit für 149 € ansehen</a></p>
+<p class="audit-cta-free">Noch nicht bereit zu zahlen? <a href="FREE">Die kostenlose Prüfung</a> prüft eine Domain auf fünf Punkte in Ihrem Browser und nennt jede Korrektur.</p>
+</aside>`,
+};
+function offerCta(lang, pageSitePath) {
+  const hirePath = lang === "de" ? "/hire/de/" : "/hire/";
+  const freePath = lang === "de" ? "/tools/" : "/tools/check/";
+  return OFFER_CTA[lang === "de" ? "de" : "en"]
+    .replace('href="HIRE"', `href="${relLink(pageSitePath, hirePath)}"`)
+    .replace('href="FREE"', `href="${relLink(pageSitePath, freePath)}"`);
+}
+function rewriteOldOffer(html, pageSitePath) {
+  if (!html.includes('<aside class="audit-cta"')) return html;
+  const lang = pageSitePath === "/de/" || pageSitePath.startsWith("/de/") ? "de" : "en";
+  return html.replace(/<aside class="audit-cta"[\s\S]*?<\/aside>/g, () => offerCta(lang, pageSitePath));
+}
+
 async function clean() {
   if (!existsSync(OUT)) {
     await mkdir(OUT, { recursive: true });
@@ -395,6 +425,13 @@ files.add("/proof/llms-robots/robots.txt");
 for (const p of plan) {
   const raw = await readFile(join(SNAP, p.snapFile), "utf8");
   let html = rewrite(raw, p.host, p.sitePath, p.oldPath);
+  html = rewriteOldOffer(html, p.sitePath);
+  // The captured pages name the audit price in dollars. The live offer is in
+  // euro on /hire/; update the visible price everywhere except the old offer
+  // pages, which stay as published.
+  if (!/^\/audit(\/|$)/.test(p.sitePath)) {
+    html = html.split("$149").join("€149").split("149 US-Dollar").join("149 €");
+  }
   // The two home pages get the one link to the new blog.
   if (p.sitePath === "/" || p.sitePath === "/de/") html = addBlogLink(html, p.sitePath === "/de/" ? "de" : "en");
   if (p.sitePath === "/tools/check/" || p.sitePath === "/tools/stats/") {
@@ -498,7 +535,7 @@ async function passThrough(snapFile, sitePath, host, extraTail = "") {
 }
 
 await passThrough("blog/robots.txt", "robots.txt", "blog",
-  "\n# Private buyer reports: no listing, no crawling.\nDisallow: /reports/\n\nSitemap: " + absolute("/sitemap-index.xml") + "\nSitemap: " + absolute("/tools/sitemap.xml") + "\nSitemap: " + absolute("/blog/sitemap.xml") + "\n");
+  "\n# Private buyer reports: no listing, no crawling.\nDisallow: /reports/\n\nSitemap: " + absolute("/sitemap-index.xml") + "\nSitemap: " + absolute("/tools/sitemap.xml") + "\nSitemap: " + absolute("/blog/sitemap.xml") + "\nSitemap: " + absolute("/hire/sitemap.xml") + "\n");
 await passThrough("freetools/robots.txt", "tools/robots.txt", "freetools");
 await passThrough("hire/robots.txt", "hire/robots.txt", "hire");
 await passThrough("blog/llms.txt", "llms.txt", "blog");

@@ -122,6 +122,8 @@ describe("sitemaps and robots", () => {
     const txt = await readFile(join(PUB, "robots.txt"), "utf8");
     assert.match(txt, /Disallow:\s*\/reports\//);
     assert.match(txt, /Sitemap:/);
+    assert.ok(txt.includes(`Sitemap: ${ORIGIN}/hire/sitemap.xml`), "robots.txt lists the hire sitemap");
+    assert.ok(!txt.includes("sitemap-en.xml"), "robots.txt lists no dead sitemap");
   });
 
   test("every indexable local page is listed in a sitemap", { skip }, async () => {
@@ -313,6 +315,31 @@ describe("the move kept the old URLs", () => {
     }
   });
 
+  test("the homepage, /start/ pages and tool pages link the live /hire/ page", { skip }, async () => {
+    const home = await readFile(join(PUB, "index.html"), "utf8");
+    assert.ok(home.includes('href="hire/"'), "homepage links the English hire page");
+    assert.ok(home.includes("€149"), "homepage names the EUR price");
+    const homeDe = await readFile(join(PUB, "de/index.html"), "utf8");
+    assert.ok(homeDe.includes('href="../hire/de/"'), "German homepage links the German hire page");
+    assert.ok(homeDe.includes("149 €"), "German homepage names the EUR price");
+    for (const [file, lang] of [["index.html", "en"], ["de/index.html", "de"]]) {
+      const html = await readFile(join(PUB, file), "utf8");
+      const aside = (html.match(/<aside class="audit-cta"[\s\S]*?<\/aside>/) || [""])[0];
+      assert.ok(aside.includes(lang === "de" ? "149 €" : "€149"), `${file} audit CTA names the EUR price`);
+      assert.ok(aside.includes(lang === "de" ? 'href="../hire/de/"' : 'href="hire/"'), `${file} audit CTA links /hire/`);
+      assert.ok(!aside.includes("audit-api.codered-engine.workers.dev"), `${file} audit CTA leaves the old pricing host`);
+    }
+    for (const [file, href] of [["start/index.html", `${ORIGIN}/hire/`], ["start/de/index.html", `${ORIGIN}/hire/de/`]]) {
+      const html = await readFile(join(PUB, file), "utf8");
+      assert.ok(html.includes(`href="${href}"`), `${file} links ${href}`);
+      assert.ok(!html.includes(`${ORIGIN}/go/audit/`), `${file} links the hire page directly`);
+    }
+    const sitemapDe = await readFile(join(PUB, "sitemap-de.xml"), "utf8");
+    for (const loc of ["/hire/de/", "/hire/de/terms/", "/hire/de/privacy/"]) {
+      assert.ok(sitemapDe.includes(`<loc>${ORIGIN}${loc}</loc>`), `sitemap-de lists ${loc}`);
+    }
+  });
+
   test("the audit CTAs route to the new /hire/ page", { skip }, async () => {
     for (const file of ["/go/audit/index.html", "/tools/go/audit/index.html"]) {
       const html = await readFile(join(PUB, file), "utf8");
@@ -426,7 +453,8 @@ describe("the free-tools pack", () => {
       assert.match(html, /<meta name="description" content="[^"]{40,}"/, `${dir} has a meta description`);
       assert.match(html, /<title>[^<]{10,}<\/title>/, `${dir} has a title`);
       assert.ok(html.includes("Who it is for:"), `${dir} says who it is for`);
-      assert.ok(html.includes(`href="${ORIGIN}/go/audit/"`), `${dir} links the audit offer`);
+      const auditHref = dir === "tools/de/llms-txt-generator/" ? `${ORIGIN}/hire/de/` : `${ORIGIN}/hire/`;
+      assert.ok(html.includes(`href="${auditHref}"`), `${dir} links the audit offer`);
       assert.ok(html.includes(`href="${ORIGIN}/watch/"`), `${dir} links Watch Pro`);
       assert.ok(html.includes('id="next-step"'), `${dir} has a next step`);
       assert.doesNotMatch(html, /cached for 24 hours/, `${dir} does not claim server caching`);
@@ -510,7 +538,7 @@ describe("the free-tools pack", () => {
 
   test("the tools index lists every tool in its schema and links both offers", { skip }, async () => {
     const html = await readFile(join(PUB, "tools/index.html"), "utf8");
-    assert.ok(html.includes(`href="${ORIGIN}/go/audit/"`));
+    assert.ok(html.includes(`href="${ORIGIN}/hire/"`));
     assert.ok(html.includes(`href="${ORIGIN}/watch/"`));
     const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     assert.equal(ld["@type"], "CollectionPage");

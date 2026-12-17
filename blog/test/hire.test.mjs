@@ -57,7 +57,7 @@ test("every page that fits the offer carries one hire block with one descriptive
     assert.equal((block.match(/<a class="hire-link"/g) || []).length, 1, `${path}: the block must hold exactly one link`);
     assert.ok(block.includes(`href="${HIRE[lang]}" rel="noopener"`), `${path}: wrong target or language`);
     assert.ok(main.indexOf("<h1") < start, `${path}: the block sits above the heading`);
-    assert.ok(block.includes(lang === "de" ? "149 US-Dollar" : "$149"), `${path}: the price is missing`);
+    assert.ok(block.includes(lang === "de" ? "149 €" : "€149"), `${path}: the price is missing`);
     assert.ok(!block.includes("!"), `${path}: exclamation mark in the block`);
     assert.ok(!/click here/i.test(block), `${path}: "click here" anchor`);
     blocks += 1;
@@ -105,11 +105,11 @@ test("every post ends with one scored offer, its price and the hire page", () =>
     const start = html.indexOf('<aside class="audit-cta"');
     const block = html.slice(start, html.indexOf("</aside>", start));
     assert.ok(block.includes(`href="${HIRE[lang]}"`), `${label}: no hire link`);
-    assert.ok(block.includes(lang === "de" ? "149 US-Dollar" : "$149"), `${label}: no price`);
+    assert.ok(block.includes(lang === "de" ? "149 €" : "€149"), `${label}: no price`);
     assert.ok(block.includes(lang === "de" ? "24 Stunden" : "24 hours"), `${label}: no delivery time`);
     assert.ok(start > html.indexOf("</article>"), `${label}: the offer sits above the body`);
     const body = html.slice(0, html.indexOf("</article>"));
-    const bodyLinks = body.match(/href="(?:https:\/\/hire\.codered-engine\.workers\.dev\/|\/audit(?:\/de)?\/?)"/g) || [];
+    const bodyLinks = body.match(/href="(?:https:\/\/hire\.codered-engine\.workers\.dev\/|https:\/\/codered-dot\.github\.io\/income-engine\/hire\/(?:de\/)?|\/audit(?:\/de)?\/?)"/g) || [];
     assert.equal(bodyLinks.length, 1, `${label}: ${bodyLinks.length} offer links in the body`);
   }
 });

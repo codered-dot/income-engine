@@ -42,9 +42,9 @@ const COPY = {
     auditPrice: "€149",
     auditPer: "one-time, EUR",
     auditText:
-      "Eleven checks on one site of up to ten pages, a score out of 100, and a PDF report with the raw values and fixes in order. A written <code>llms.txt</code>, the exact <code>robots.txt</code> lines and the report are emailed within 24 hours of the site being reachable. The re-check within 7 days is free.",
+      "Eleven checks on one site of up to ten pages, a score out of 100, and a PDF report with the raw values and fixes in order. A written <code>llms.txt</code>, the exact <code>robots.txt</code> lines and the report are emailed within 24 hours of payment and the site URL. One re-check of your fixes within 7 days is included.",
     auditCta: "See the audit order page — €149",
-    auditHref: "/go/audit/",
+    auditHref: "/hire/",
     watchName: "Codered Watch",
     watchPrice: "$9",
     watchPer: "per month, Pro",
@@ -83,9 +83,9 @@ const COPY = {
     auditPrice: "149 €",
     auditPer: "einmalig, EUR",
     auditText:
-      "Elf Prüfungen an einer Website mit bis zu zehn Seiten, eine Punktzahl von 100 und ein PDF-Bericht mit den Rohwerten und den Korrekturen in der Reihenfolge der Arbeit. Eine geschriebene <code>llms.txt</code>, die genauen <code>robots.txt</code>-Zeilen und der Bericht kommen per E-Mail innerhalb von 24 Stunden, sobald die Website erreichbar ist. Die Nachprüfung innerhalb von 7 Tagen ist kostenlos.",
+      "Elf Prüfungen an einer Website mit bis zu zehn Seiten, eine Punktzahl von 100 und ein PDF-Bericht mit den Rohwerten und den Korrekturen in der Reihenfolge der Arbeit. Eine geschriebene <code>llms.txt</code>, die genauen <code>robots.txt</code>-Zeilen und der Bericht kommen per E-Mail innerhalb von 24 Stunden nach Zahlung und Angabe der URL. Eine Nachprüfung Ihrer Korrekturen innerhalb von 7 Tagen ist enthalten.",
     auditCta: "Zur Bestellseite des Audits — 149 €",
-    auditHref: "/go/audit/",
+    auditHref: "/hire/de/",
     watchName: "Codered Watch",
     watchPrice: "9 US-Dollar",
     watchPer: "pro Monat, Pro",

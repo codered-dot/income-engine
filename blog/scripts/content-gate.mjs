@@ -676,14 +676,14 @@ for (const article of ARTICLES) {
   );
   const block = (html.match(/<aside class="audit-cta"[\s\S]*?<\/aside>/) || [""])[0];
   check(block.includes(`href="${HIRE_URL[article.lang]}"`), `${label}: the offer block does not link the hire page`);
-  check(block.includes(article.lang === "de" ? "149 US-Dollar" : "$149"), `${label}: the offer block names no price`);
+  check(block.includes(article.lang === "de" ? "149 €" : "€149"), `${label}: the offer block names no price`);
   check(block.includes(article.lang === "de" ? "24 Stunden" : "24 hours"), `${label}: the offer block names no delivery time`);
   const closing = html.indexOf("</article>");
   check(closing !== -1, `${label}: no article body element`);
   const offerAt = html.indexOf('<aside class="audit-cta"');
   check(offerAt > closing, `${label}: the offer block sits above the article body`);
   const body = html.slice(0, closing);
-  const bodyLinks = body.match(/href="(?:https:\/\/hire\.codered-engine\.workers\.dev\/|\/audit(?:\/de)?\/?)"/g) || [];
+  const bodyLinks = body.match(/href="(?:https:\/\/hire\.codered-engine\.workers\.dev\/|https:\/\/codered-dot\.github\.io\/income-engine\/hire\/(?:de\/)?|\/audit(?:\/de)?\/?)"/g) || [];
   check(bodyLinks.length === 1, `${label}: ${bodyLinks.length} offer links in the body, expected 1`);
 }
 

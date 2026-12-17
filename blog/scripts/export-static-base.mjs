@@ -39,11 +39,11 @@ const AUDIT_PAGES = new Set([AUDIT_PATH_EN, AUDIT_PATH_DE]);
 // The Worker-only hosts, mapped to the static page that does the same job.
 // Longest path first, so /de/ and /sample/ are not caught by the root rule.
 const HOST_MAP = [
-  ["https://hire.codered-engine.workers.dev/de/", `${BASE}/audit/de/`],
+  ["https://hire.codered-engine.workers.dev/de/", "https://codered-dot.github.io/income-engine/hire/de/"],
   ["https://hire.codered-engine.workers.dev/sample/", `${BASE}/audit/sample/`],
-  ["https://hire.codered-engine.workers.dev/", `${BASE}/audit/`],
-  ["https://audit-api.codered-engine.workers.dev/pricing/de", `${BASE}/audit/de/`],
-  ["https://audit-api.codered-engine.workers.dev/pricing", `${BASE}/audit/`],
+  ["https://hire.codered-engine.workers.dev/", "https://codered-dot.github.io/income-engine/hire/"],
+  ["https://audit-api.codered-engine.workers.dev/pricing/de", "https://codered-dot.github.io/income-engine/hire/de/"],
+  ["https://audit-api.codered-engine.workers.dev/pricing", "https://codered-dot.github.io/income-engine/hire/"],
   ["https://audit-api.codered-engine.workers.dev/proof/de", `${BASE}/case-studies/`],
   ["https://audit-api.codered-engine.workers.dev/proof", `${BASE}/case-studies/`],
   // The Worker health endpoint has no equivalent without a server: it becomes
