@@ -12,7 +12,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from .base_adapter import PublishAdapter, guarded_transport
-from .quotas import LIMITS, check_quota, dailymotion_paused
+from .quotas import LIMITS, check_quota, dailymotion_paused, dailymotion_unpause_proof
 
 FILE_UPLOAD_URL = "https://api.dailymotion.com/file/upload"
 ME_VIDEOS_URL = "https://api.dailymotion.com/me/videos"
@@ -32,6 +32,7 @@ class DailymotionAdapter(PublishAdapter):
                 "upload_enabled": False,
                 "paused": True,
                 "reason": q.get("reason", "DAILYMOTION_APPEAL_PAUSED"),
+                "unpause_proof": dailymotion_unpause_proof(),
                 "flow": LIMITS["dailymotion"]["flow"],
                 "errors": [],
             }
@@ -92,7 +93,8 @@ class DailymotionAdapter(PublishAdapter):
             video_id=str(video_id),
             video_sha256=str(item["video_sha256"]),
             ledger_path=ledger_path,
-            url=f"https://www.dailymotion.com/video/{video_id}",
+            url=str(item.get("external_url") or f"https://www.dailymotion.com/video/{video_id}"),
             external_id=str(video_id),
+            item=item,
         )
         return {"ok": receipt["ok"], "platform": "dailymotion", "video_id": str(video_id), "receipt": receipt}

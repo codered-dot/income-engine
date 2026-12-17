@@ -81,6 +81,8 @@ class TikTokAdapter(PublishAdapter):
             video_id=str(publish_id),
             video_sha256=str(item["video_sha256"]),
             ledger_path=ledger_path,
+            url=item.get("external_url"),
             external_id=str(publish_id),
+            item=item,
         )
         return {"ok": receipt["ok"], "platform": "tiktok", "video_id": str(publish_id), "receipt": receipt}

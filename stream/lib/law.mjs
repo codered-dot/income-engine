@@ -7,8 +7,47 @@ export const LAW_VERSION = 2;
 export const LAW_TAG = "VIDEO-STUDIO-LAW-2026-12-17";
 export const BEAT_BPM = 120;
 export const BEAT_SECONDS = 60 / BEAT_BPM;
+// Q3 teal_amber_crisp default grade; stream/edit.mjs rotates across the exact
+// Q3 allowed_values.lut_id ffmpeg filter strings.
 export const GRADE =
-  "eq=contrast=1.08:saturation=1.14:brightness=0.01,unsharp=5:5:0.6:5:5:0.0";
+  "eq=contrast=1.08:saturation=1.14:brightness=0.01,colorbalance=rs=0.03:gs=0.0:bs=-0.03:rh=0.04:gh=0.01:bh=-0.02,unsharp=5:5:0.60";
+// Q3 allowed_values.lut_id: the only five legal grade filters for a run.
+export const Q3_LUT_FILTERS = Object.freeze([
+  "eq=contrast=1.08:saturation=1.14:brightness=0.01,colorbalance=rs=0.03:gs=0.0:bs=-0.03:rh=0.04:gh=0.01:bh=-0.02,unsharp=5:5:0.60",
+  "eq=contrast=1.10:saturation=1.12:gamma=0.98,colorbalance=rs=-0.03:gs=0.01:bs=0.04:rh=0.00:gh=0.02:bh=0.04,unsharp=5:5:0.70",
+  "eq=contrast=1.12:saturation=1.16:brightness=-0.01,colorbalance=rs=-0.02:gs=0.00:bs=0.05:rh=0.02:gh=0.02:bh=0.03,unsharp=5:5:0.75",
+  "eq=contrast=1.07:saturation=1.18:gamma=1.02,colorbalance=rs=0.04:gs=0.02:bs=-0.04:rh=0.05:gh=0.02:bh=-0.03,unsharp=5:5:0.55",
+  "eq=contrast=1.06:saturation=1.08:gamma=1.00,colorbalance=rs=0.00:gs=0.00:bs=0.00,unsharp=5:5:0.80",
+]);
+export const Q5_ENCODING = Object.freeze({
+  long_video_target_bps: 8500000,
+  long_video_minrate_bps: 7500000,
+  long_video_maxrate_bps: 11500000,
+  long_video_bufsize_bps: 17000000,
+  audio_aac_bps: 192000,
+  long_total_target_bps: 8692000,
+  short_video_target_bps: 6500000,
+  short_total_target_bps: 6692000,
+  long_expected_size_576s_mib: 597,
+  long_release_asset_max_bytes: 1610612736,
+  long_release_asset_max_mib: 1536,
+  short_release_asset_max_mib: 64,
+});
+export const Q9_LONG_DURATION = Object.freeze({
+  canonical_long_duration_s: 576.0,
+  tolerance_s: 2.0,
+  accepted_range_s: Object.freeze([574.0, 578.0]),
+  weekly_bandit_stretch_target_s: 618.0,
+  weekly_bandit_enabled_only_if: "YouTube Long 7d AVD >= 0.52 and YT Long represents >= 50% of channel views",
+});
+export const Q12_LONG_ZOOM = Object.freeze({
+  start_zoom: 1.0,
+  end_zoom: 1.12,
+  shake_amplitude_px: 0,
+  odysee_zoom_delta_multiplier: 0.6,
+  odysee_effective_zoom_range: Object.freeze([1.0, 1.072]),
+  odysee_shake_amplitude_px: 0,
+});
 
 export const SHORT_HOOK_SECONDS = 3;
 export const SHORT_HOOK_CUTS = 3;
@@ -33,8 +72,8 @@ export const SHORT_TARGET_SECONDS = 40.0;
 export const SHORT_MIN_SECONDS = 36.0;
 export const SHORT_MAX_SECONDS = 45.0;
 export const LONG_TARGET_SECONDS = 576.0;
-export const LONG_MIN_SECONDS = 555.0;
-export const LONG_MAX_SECONDS = 600.0;
+export const LONG_MIN_SECONDS = 574.0;
+export const LONG_MAX_SECONDS = 578.0;
 export const LONG_MIN_CUTS = 47;
 export const LONG_MAX_CUTS = 54;
 export const LONG_MAX_CUT_SECONDS = 12.0;
@@ -200,23 +239,32 @@ export const LONG_CUE_TABLE = Object.freeze([
   Object.freeze({ start: 572.0, end: 575.5, text: "LOCKED IN" }),
 ]);
 
+// Q6 conflict resolution: Short caption box x 90..880, y 1120..1280,
+// ASS Alignment 2 / MarginL 90 / MarginR 200 / MarginV 640 / FontSize 70 /
+// MaxLines 2; Long caption box x 180..1740, y 860..960, ASS Alignment 2 /
+// MarginL 180 / MarginR 180 / MarginV 120 / FontSize 60 / MaxLines 2.
 export const CAPTION_SAFE_ZONES = Object.freeze({
   short: Object.freeze({
     width: 1080,
     height: 1920,
-    safe_zone: Object.freeze({ xMin: 0, xMax: 920, yMin: 269, yMax: 1536 }),
-    tiktok_column: Object.freeze({ xMin: 920, xMax: 1080, yMin: 0, yMax: 1920 }),
-    progress_box: Object.freeze({ x: 80, y: 288, w: 240, h: 64, fontPx: 40, alpha: 0.8, color: "#FFFFFF", background: "#000000" }),
-    caption_box: Object.freeze({ x: 100, y: 1260, w: 800, h: 220, fontPx: 72, outlinePx: 3, alpha: 0.85, color: "#FFFFFF", background: "#000000" }),
+    safe_zone: Object.freeze({ xMin: 70, xMax: 880, yMin: 240, yMax: 1350 }),
+    tiktok_column: Object.freeze({ xMin: 880, xMax: 1080, yMin: 0, yMax: 1920 }),
+    excluded_ui_zones: Object.freeze({ top_bar_y_lt: 240, right_rail_x_gt: 880, bottom_overlay_y_gt: 1350, left_edge_x_lt: 70 }),
+    progress_box: Object.freeze({ x: 90, y: 250, w: 790, h: 80, fontPx: 40, alpha: 0.8, color: "#FFFFFF", background: "#000000" }),
+    caption_box: Object.freeze({ x: 90, y: 1120, w: 790, h: 160, fontPx: 70, outlinePx: 3, alpha: 0.85, color: "#FFFFFF", background: "#000000", maxLines: 2, alignment: 2, margins: Object.freeze({ MarginL: 90, MarginR: 200, MarginV: 640 }) }),
+    top_telemetry_badge_px: Object.freeze({ x_min: 90, x_max: 880, y_min: 250, y_max: 330 }),
+    g9_allowed_band: Object.freeze({ x: Object.freeze([70, 890]), y: Object.freeze([1080, 1320]) }),
     progressFormat: "[01/22]",
   }),
   long: Object.freeze({
     width: 1920,
     height: 1080,
-    safe_zone: Object.freeze({ xMin: 0, xMax: 1920, yMin: 86, yMax: 950 }),
+    safe_zone: Object.freeze({ xMin: 160, xMax: 1760, yMin: 840, yMax: 975 }),
     tiktok_column: null,
-    progress_box: Object.freeze({ x: 72, y: 88, w: 280, h: 64, fontPx: 40, alpha: 0.8, color: "#FFFFFF", background: "#000000" }),
-    caption_box: Object.freeze({ x: 360, y: 800, w: 1200, h: 130, fontPx: 68, outlinePx: 3, alpha: 0.85, color: "#FFFFFF", background: "#000000" }),
+    progress_box: Object.freeze({ x: 96, y: 56, w: 544, h: 64, fontPx: 40, alpha: 0.8, color: "#FFFFFF", background: "#000000" }),
+    caption_box: Object.freeze({ x: 180, y: 860, w: 1560, h: 100, fontPx: 60, outlinePx: 3, alpha: 0.85, color: "#FFFFFF", background: "#000000", maxLines: 2, alignment: 2, margins: Object.freeze({ MarginL: 180, MarginR: 180, MarginV: 120 }) }),
+    top_telemetry_badge_px: Object.freeze({ x_min: 96, x_max: 640, y_min: 56, y_max: 120 }),
+    g9_allowed_band: Object.freeze({ x: Object.freeze([160, 1760]), y: Object.freeze([840, 975]) }),
     progressFormat: "[01/54]",
   }),
 });

@@ -8,9 +8,10 @@
  *      per second; body cues start on each cut and split long titles across
  *      whole beats; Long chapter cues start on the chapter cut. A progress
  *      counter cue runs for every cut (a visual state change for muted viewers).
- *   2. Safe-zone layout: Short text stays inside x 120-888, y 288-1248 and
- *      never enters TikTok's lower-right button column (x 780-960, y 840-1260).
- *      Long text stays inside 5% title-safe margins.
+ *   2. Safe-zone layout (Q6): Short caption box x 90..880, y 1120..1280 with
+ *      top telemetry badge x 90..880, y 250..330 and excluded UI zones
+ *      y<240, x>880, y>1350, x<70. Long caption box x 180..1740, y 860..960
+ *      with top telemetry badge x 96..640, y 56..120.
  *   3. ASS script generation: bold, outlined white captions with an orange
  *      hook style, burned into the final encode with FFmpeg's libass filter.
  *      The script is written under work/ and deleted after the encode; the
@@ -93,12 +94,15 @@ export function captionLayout(kind = "short", width = null, height = null) {
     safe_zone: { ...spec.safe_zone },
     tiktok_column: spec.tiktok_column ? { ...spec.tiktok_column } : null,
     tiktok_column_avoided: true,
+    excluded_ui_zones: spec.excluded_ui_zones ? { ...spec.excluded_ui_zones } : null,
+    top_telemetry_badge_px: spec.top_telemetry_badge_px ? { ...spec.top_telemetry_badge_px } : null,
+    g9_allowed_band: spec.g9_allowed_band ? { x: [...spec.g9_allowed_band.x], y: [...spec.g9_allowed_band.y] } : null,
     boxes: [
-      { name: "captions", xMin: cap.x, yMin: cap.y, xMax: cap.x + cap.w, yMax: cap.y + cap.h, fontPx: cap.fontPx, alpha: cap.alpha, outlinePx: cap.outlinePx, rounded: true },
+      { name: "captions", xMin: cap.x, yMin: cap.y, xMax: cap.x + cap.w, yMax: cap.y + cap.h, fontPx: cap.fontPx, alpha: cap.alpha, outlinePx: cap.outlinePx, rounded: true, margins: cap.margins ? { ...cap.margins } : null, alignment: cap.alignment ?? 2, maxLines: cap.maxLines ?? 2 },
       { name: "progress", xMin: prog.x, yMin: prog.y, xMax: prog.x + prog.w, yMax: prog.y + prog.h, fontPx: prog.fontPx, alpha: prog.alpha, outlinePx: 0 },
     ],
     progress_box: { ...prog },
-    caption_box: { ...cap },
+    caption_box: { ...cap, margins: cap.margins ? { ...cap.margins } : null },
     progress_format: spec.progressFormat,
   };
 }
@@ -286,21 +290,34 @@ function assEscape(text) {
 }
 
 /**
- * Build the ASS script with exact model-answer font sizes and box positions.
- * Short: caption 72 px box (100,1260,800,220), progress 40 px (80,288,240,64).
- * Long: caption 68 px box (360,800,1200,130), progress 40 px (72,88,280,64).
+ * Build the ASS script with Q6 boxes/margins/font sizes and Q3 caption palette.
+ * Short: font 70 px, box (90,1120,790,160), Alignment 2, MarginL 90,
+ * MarginR 200, MarginV 640, MaxLines 2; progress 40 px at (90,250,790,80).
+ * Long: font 60 px, box (180,860,1560,100), Alignment 2, MarginL 180,
+ * MarginR 180, MarginV 120, MaxLines 2; progress 40 px at (96,56,544,64).
  */
-export function buildAss({ cues = [], width = 1080, height = 1920, title = "CodeRed", kind = null }) {
+export const DEFAULT_CAPTION_PALETTE = Object.freeze({
+  primary_ass: "&H00FFFFFF",
+  accent_ass: "&H00FFE500",
+  outline_ass: "&H0020120B",
+  back_ass: "&H80000000",
+});
+
+export function buildAss({ cues = [], width = 1080, height = 1920, title = "CodeRed", kind = null, palette = null }) {
   const k = kind || (Number(height) > Number(width) ? "short" : "long");
   const layout = captionLayout(k, width, height);
   const cap = layout.caption_box;
   const prog = layout.progress_box;
+  const pal = { ...DEFAULT_CAPTION_PALETTE, ...(palette || {}) };
+  const margins = cap.margins || { MarginL: k === "short" ? 90 : 180, MarginR: k === "short" ? 200 : 180, MarginV: k === "short" ? 640 : 120 };
+  const alignment = Number(cap.alignment ?? 2);
   const capCx = Math.round(cap.x + cap.w / 2);
   const capCy = Math.round(cap.y + cap.h / 2);
   const progCx = Math.round(prog.x + prog.w / 2);
   const progCy = Math.round(prog.y + prog.h / 2);
-  const boxAlpha = "&H26000000"; // #000000 at 0.85 opacity (ASS alpha 0x26 = 15% transparent)
-  const progressBoxAlpha = "&H33000000"; // 0.80 opacity
+  const outlinePx = Math.max(8, cap.outlinePx + 8);
+  const styleLine = (name, fontPx, primary, secondary, outline, back, border) =>
+    `Style: ${name},DejaVu Sans,${fontPx},${primary},${secondary},${outline},${back},-1,0,0,0,100,100,0,0,3,${border},0,${alignment},${margins.MarginL},${margins.MarginR},${margins.MarginV},1`;
   const header = [
     "[Script Info]",
     `Title: ${String(title).replace(/[\r\n]/g, " ")} captions`,
@@ -308,15 +325,16 @@ export function buildAss({ cues = [], width = 1080, height = 1920, title = "Code
     `PlayResX: ${Number(width)}`,
     `PlayResY: ${Number(height)}`,
     "WrapStyle: 2",
+    `MaxLines: ${Number(cap.maxLines ?? 2)}`,
     "ScaledBorderAndShadow: yes",
     "YCbCr Matrix: TV.709",
     "",
     "[V4+ Styles]",
     "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-    `Style: Hook,DejaVu Sans,${cap.fontPx},&H00FFFFFF,&H00FFFFFF,${boxAlpha},${boxAlpha},-1,0,0,0,100,100,0,0,3,${Math.max(8, cap.outlinePx + 8)},0,5,0,0,0,1`,
-    `Style: Body,DejaVu Sans,${cap.fontPx},&H00FFFFFF,&H00FFFFFF,${boxAlpha},${boxAlpha},-1,0,0,0,100,100,0,0,3,${Math.max(8, cap.outlinePx + 8)},0,5,0,0,0,1`,
-    `Style: Chapter,DejaVu Sans,${cap.fontPx},&H00FFFFFF,&H00FFFFFF,${boxAlpha},${boxAlpha},-1,0,0,0,100,100,0,0,3,${Math.max(8, cap.outlinePx + 8)},0,5,0,0,0,1`,
-    `Style: Progress,DejaVu Sans,${prog.fontPx},&H00FFFFFF,&H00FFFFFF,${progressBoxAlpha},${progressBoxAlpha},-1,0,0,0,100,100,0,0,3,8,0,5,0,0,0,1`,
+    styleLine("Hook", cap.fontPx, pal.accent_ass, pal.accent_ass, pal.outline_ass, pal.back_ass, outlinePx),
+    styleLine("Body", cap.fontPx, pal.primary_ass, pal.primary_ass, pal.outline_ass, pal.back_ass, outlinePx),
+    styleLine("Chapter", cap.fontPx, pal.primary_ass, pal.primary_ass, pal.outline_ass, pal.back_ass, outlinePx),
+    styleLine("Progress", prog.fontPx, pal.primary_ass, pal.primary_ass, pal.outline_ass, pal.back_ass, 8),
     "",
     "[Events]",
     "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",

@@ -75,6 +75,8 @@ class OdyseeAdapter(PublishAdapter):
             video_id=str(claim_id),
             video_sha256=str(item["video_sha256"]),
             ledger_path=ledger_path,
+            url=item.get("external_url"),
             external_id=str(claim_id),
+            item=item,
         )
         return {"ok": receipt["ok"], "platform": "odysee", "video_id": str(claim_id), "receipt": receipt}

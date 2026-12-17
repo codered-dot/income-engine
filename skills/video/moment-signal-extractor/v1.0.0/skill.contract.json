@@ -20,14 +20,41 @@
   "quality_bars": {
     "action_density_min": 0.75,
     "short_dead_air_max_sec": 1.5,
-    "short_sec_range": [
-      18,
-      55
-    ],
-    "long_min_sec_range": [
-      240,
-      720
-    ]
+    "short_duration_s": 40.0,
+    "short_clip_count": 22,
+    "short_min_window_s": 0.95,
+    "long_duration_s": 576.0,
+    "long_tolerance_s": 2.0,
+    "long_accepted_range_s": [574.0, 578.0],
+    "long_clip_count": 54,
+    "long_min_window_s": 1.6,
+    "long_chapter_count": 5,
+    "weekly_bandit_stretch_duration_s": 618.0,
+    "weekly_bandit_stretch_enabled_only_if": "Self-learning bandit selects avd_stretch_618s when YouTube Long 7d AVD >= 0.52 and YT Long represents >= 50% of channel views",
+    "per_platform_override_rule": "No re-cut per platform: one canonical 576.0 s Long master across all Long platforms",
+    "telemetry_fields": {
+      "identity_and_licence": ["clip_id", "source_url", "broadcaster_id", "broadcaster_name", "vod_id", "vod_offset_s", "title", "duration_s", "width", "height", "fps", "view_count", "age_hours", "source_license", "attribution_text"],
+      "astats": ["rms_level_db", "peak_level_db", "crest_factor_db", "dynamic_range_db", "dc_offset", "zero_crossings_rate", "silence_ratio", "audio_peak_sec"],
+      "scenedetect": ["scene_cuts_sec", "scene_cut_scores", "mean_shot_duration_s", "max_scene_delta"],
+      "signalstats": ["yavg_mean", "ymin_p05", "ymax_p95", "satavg_mean", "hue_median", "tvar_motion_mean", "is_black_frame_pct", "is_frozen_pct"],
+      "edge_crop_heuristics": ["corner_edge_density", "corner_temporal_diff", "static_corner_box_detected", "detected_hud_margin_px", "letterbox_bar_px", "watermark_suspect_corners"],
+      "peaks_crops_and_hashes": ["motion_peak_sec", "audio_peak_sec", "detected_facecam_rect", "facecam_mask_rect", "safe_crop_rect_16_9", "safe_crop_rect_9_16", "crop_area_ratio_16_9", "crop_area_ratio_9_16", "keyframe_dhash_hex", "entry_dhash_hex", "mid_dhash_hex", "exit_dhash_hex"]
+    },
+    "clip_pool_rules": {
+      "pool_size_min": 76,
+      "disjoint_short_clips": 22,
+      "disjoint_long_clips": 54,
+      "distinct_broadcasters_min": 12,
+      "short_distinct_broadcasters_min": 6,
+      "max_clips_per_broadcaster_episode": 11,
+      "max_clips_per_broadcaster_short": 4,
+      "elastic_cap_max": 15,
+      "elastic_entropy_min": 0.78,
+      "keyframe_dhash_hamming_min": 8,
+      "keyframe_pair_count_for_76": 2850,
+      "crop_area_ratio_min": 0.65,
+      "crop_area_ratio_basis": "maximum inscribed target-aspect rectangle (1920x1080 for 16:9; 608x1080 for 9:16 extracted from 1920x1080)"
+    }
   },
   "escalation_on_consecutive_fails": 2,
   "mapped_existing_skills": [

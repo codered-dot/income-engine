@@ -34,6 +34,7 @@ import {
   SHORT_MIN_SECONDS,
   SHORT_MAX_SECONDS,
   GRADE,
+  Q3_LUT_FILTERS,
   HOOK_CAPTION_CUES,
   LAW_TAG,
   LAW_VERSION,
@@ -227,7 +228,7 @@ function editChecks(cut, kind, audit) {
   const edit = cut?.edit || {};
   const speeds = new Set(segs.map((s) => Number(s.speed)).filter(Number.isFinite));
   const motions = new Set(segs.map((s) => s.motion).filter(Boolean));
-  const gradeOk = (cut?.grade || "") === GRADE || (/eq=contrast=1\.08:saturation=1\.14:brightness=0\.01/.test(cut?.grade || "") && /unsharp=5:5:0\.6/.test(cut?.grade || ""));
+  const gradeOk = Q3_LUT_FILTERS.includes(cut?.grade || "") || (cut?.grade || "") === GRADE;
   const lawOk = Number(cut?.law_version) === LAW_VERSION && cut?.law === LAW_TAG && cut?.allocator === ALLOCATOR && edit.unique_moments === true && edit.moments_unique_across_episode === true;
   const cueCount = Number(edit.captions?.count || 0);
   const capsOk = edit.captions?.all_on_beat === true && cueCount >= (kind === "short" ? 12 : 11) && Number(edit.captions?.hook_cues) === SHORT_HOOK_CUES && edit.captions?.hook_cues === HOOK_CAPTION_CUES;

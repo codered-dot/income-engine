@@ -5,8 +5,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import {
+  AVD_STRETCH_618_ARM,
+  CANONICAL_LONG_DURATION_S,
   advanceChannelHealth,
   asFraction,
+  avdStretch618Eligibility,
+  selectLongDurationArm,
   diagnosticTestEligibility,
   episodeSuccessScore,
   initialAlgoWeights,
@@ -20,7 +24,7 @@ import {
   updateYouTubeLongWeights,
   weeklyWeightUpdate,
 } from "../loop/virality-weights.mjs";
-import { collectMetrics, runSync } from "../scripts/analytics/sync-metrics.mjs";
+import { collectMetrics, readTikTokStudioImports, runSync, TIKTOK_STUDIO_HEADER_ALIASES } from "../scripts/analytics/sync-metrics.mjs";
 
 const NOW = Date.parse("2026-12-20T12:00:00.000Z"); // Sunday
 const HOUR = 3_600_000;
@@ -419,10 +423,87 @@ test("initial state files hold briefing baselines and no invented history", () =
   assert.equal(w.platform_playbooks.youtube_long.weights.relevance, 0.05);
   assert.equal(w.platform_playbooks.dailymotion.upload_enabled, false);
   assert.deepEqual(w.history, []);
+  assert.equal(w.long_duration.canonical_long_duration_s, 576);
+  assert.equal(w.long_duration.accepted_range_s[0], 574);
+  assert.equal(w.long_duration.accepted_range_s[1], 578);
+  assert.equal(w.long_duration.weekly_bandit_stretch_duration_s.target_s, 618);
+  assert.equal(w.archetype_bandit.arms.target_duration_bucket[AVD_STRETCH_618_ARM].target_s, 618);
   const h = initialChannelHealth();
   assert.equal(h.platforms.youtube_long.upload_enabled, true);
+  assert.equal(h.platforms.youtube_long.reused_or_inauthentic_warnings, 0);
   assert.equal(h.platforms.dailymotion.upload_enabled, false);
   for (const rec of Object.values(h.platforms)) assert.deepEqual(rec.history, []);
   assert.equal(asFraction(0.035), 0.035);
   assert.equal(asFraction(3.5), 0.035);
+});
+
+test("Q9 weekly bandit arm avd_stretch_618s enables only at YT Long 7d AVD >= 0.52 and view share >= 50%", () => {
+  assert.equal(CANONICAL_LONG_DURATION_S, 576);
+  assert.equal(AVD_STRETCH_618_ARM, "avd_stretch_618s");
+  const enabled = avdStretch618Eligibility({ youtubeLong7dAvd: 0.52, youtubeLongViewShare: 0.50 });
+  assert.equal(enabled.enabled, true);
+  assert.equal(enabled.target_s, 618);
+  assert.equal(enabled.accepted_range_s[0], 616);
+  assert.equal(enabled.accepted_range_s[1], 620);
+  assert.equal(avdStretch618Eligibility({ youtubeLong7dAvd: 55, youtubeLongViewShare: 60 }).enabled, true, "percent input accepted");
+  assert.equal(avdStretch618Eligibility({ youtubeLong7dAvd: 0.519, youtubeLongViewShare: 0.60 }).enabled, false);
+  assert.equal(avdStretch618Eligibility({ youtubeLong7dAvd: 0.60, youtubeLongViewShare: 0.499 }).enabled, false);
+  assert.equal(avdStretch618Eligibility({}).enabled, false, "missing metrics fail closed");
+  assert.equal(selectLongDurationArm({ youtubeLong7dAvd: 0.60, youtubeLongViewShare: 0.60 }).arm, AVD_STRETCH_618_ARM);
+  assert.equal(selectLongDurationArm({ youtubeLong7dAvd: 0.50, youtubeLongViewShare: 0.60 }).arm, "canonical_576s");
+});
+
+test("Q12 TikTok Studio CSV importer maps header aliases and canonical columns without inventing values", async () => {
+  const root = tmpRoot();
+  mkdirSync(join(root, "analytics/imports"), { recursive: true });
+  mkdirSync(join(root, "loop"), { recursive: true });
+  writeFileSync(join(root, "analytics/imports/tiktok-studio-posts-2026-12-17.csv"), [
+    "Post title,Post link,Post time,Total views,Likes,Comments,Shares,Favorites,Average watch time,Watched full video (%),Total viewers,Traffic source: For You",
+    '"One HP clutch, ranked",https://www.tiktok.com/@x/video/tt1,2026-12-17 10:00,1200,30,4,6,2,0:12,45.5,900,62.5',
+  ].join("\n"));
+  writeFileSync(join(root, "analytics/imports/tiktok-studio-overview-2026-12-16.csv"), [
+    "Date,Video views,Profile views,Likes,Comments,Shares",
+    "2026-12-16,5000,120,300,40,25",
+  ].join("\n"));
+  assert.equal(TIKTOK_STUDIO_HEADER_ALIASES.title.includes("Video title"), true);
+  assert.equal(TIKTOK_STUDIO_HEADER_ALIASES.saves.includes("Favorites"), true);
+  assert.equal(TIKTOK_STUDIO_HEADER_ALIASES.fyp_share_pct.includes("For You (%)"), true);
+  const rows = readTikTokStudioImports(root);
+  const post = rows.find((r) => r.kind === "post_level");
+  assert.equal(post.title, "One HP clutch, ranked");
+  assert.equal(post.id, "tt1");
+  assert.equal(post.views, 1200);
+  assert.equal(post.likes, 30);
+  assert.equal(post.comments, 4);
+  assert.equal(post.shares, 6);
+  assert.equal(post.saves, 2);
+  assert.equal(post.avg_watch_time_s, 12);
+  assert.equal(post.completion_pct, 45.5);
+  assert.equal(post.reached_audience, 900);
+  assert.equal(post.fyp_share_pct, 62.5);
+  const overview = rows.find((r) => r.kind === "overview_daily");
+  assert.equal(overview.date, "2026-12-16");
+  assert.equal(overview.views, 5000);
+  assert.equal(overview.profile_views, 120);
+  assert.equal(overview.likes, 300);
+  assert.equal(overview.comments, 40);
+  assert.equal(overview.shares, 25);
+
+  writeFileSync(join(root, "loop/published-meta.json"), JSON.stringify({ version: 1, items: {
+    a: { episode: "ep-tt", platform: "tiktok", kind: "short", id: "tt1", url: "https://www.tiktok.com/@x/video/tt1", publishedAt: new Date(NOW - 90 * HOUR).toISOString() },
+  } }));
+  writeFileSync(join(root, "loop/perf.json"), JSON.stringify({ version: 1, items: {} }));
+  const tiktokHtml = `<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">${JSON.stringify({ x: { stats: { playCount: 1000, diggCount: 10, commentCount: 1, shareCount: 2, collectCount: 1 } } })}</script>`;
+  const fetchImpl = async () => response(200, tiktokHtml);
+  const snapshot = await collectMetrics({ root, now: NOW, fetchImpl, env: {} });
+  const rec = snapshot.records.find((r) => r.episode === "ep-tt");
+  assert.equal(rec.metrics.avg_watch_time_s, 12);
+  assert.equal(rec.metrics.completion_pct, 45.5);
+  assert.equal(rec.metrics.completion_rate, 0.455);
+  assert.equal(rec.metrics.reached_audience, 900);
+  assert.equal(rec.metrics.fyp_share_pct, 62.5);
+  assert.equal(rec.metrics.views, 1200);
+  assert.equal(rec.metrics.saves, 2);
+  assert.equal(rec.csv_import.file, "analytics/imports/tiktok-studio-posts-2026-12-17.csv");
+  assert.equal(rec.csv_import.kind, "post_level");
 });

@@ -20,12 +20,15 @@ Status: mapped_extended. Original code in this repo; reverse-engineered patterns
 6. **S5 Receipt** — only a pass may feed the immutable append-only ledger / platform adapter.
 
 ## Quality bars (fail-closed)
-- First motion/luminance delta <= 350ms; hook text <= 7 words; zero slow fade-ins (0ms black lead).
+- First motion/luminance delta <= 350ms; hook text <= 7 words; zero slow fade-ins (0ms black lead); hook window 3.0 s with >= 3 cuts in 3.0 s (including the t=0 entry).
+- Q3 allowed `hook_cut_pattern_id` values (three-cut duration/zoom/speed tuples): `climax_first_3cut` durations [0.95, 1.00, 1.00] zooms [1.22, 1.08, 1.28] speeds [1.0, 1.15, 0.95]; `countdown_flash_3cut` [0.95, 1.00, 1.00] [1.14, 1.18, 1.26] [1.1, 1.05, 1.0]; `split_compare_3cut` [1.00, 0.95, 1.00] [1.24, 1.16, 1.30] [1.0, 1.1, 0.9]; `zoom_forensic_3cut` [0.95, 1.00, 1.00] [1.18, 1.12, 1.25] [0.75, 1.2, 1.0]; `escalating_rush_3cut` [1.05, 0.95, 0.95] [1.10, 1.20, 1.32] [1.0, 1.15, 1.25].
+- Q3 rotation: hook_cut_pattern_id rotates per run under the anti-template rules (differ in >= 3 of 4 attributes vs t-1 plus |BPM delta| >= 6; >= 2 of 4 vs t-2..t-5; exact tuple hash cooldown 0 in last 10 episodes).
+- Q8 watermark: final render fails if static-corner temporal persistence triggers outside the codered telemetry badge coords.
 
 Error codes: HOOK_DELTA_TOO_SLOW, HOOK_TEXT_WORDS, HOOK_BANNED_PHRASE, HOOK_BLACK_LEAD, HOOK_FADE_IN, HOOK_DURATION_INVALID, plus `SKILL_SCHEMA_INVALID` and `SKILL_GATE_CRASHED` on malformed input or gate failure.
 
 ## Edge cases / forbidden shortcuts
-A slow fade-in or 1 frame black lead fails. 350ms passes; 351ms fails. Clipped 8-word hook text fails.
+A slow fade-in or 1 frame black lead fails. 350ms passes; 351ms fails. Clipped 8-word hook text fails. A hook pattern outside the five Q3 enum values fails closed. Two cuts inside 3.0 s fail (entry cut counts only with >= 3 total).
 
 - No `try/except: pass`, no `|| true`, no silent default. No raw shell execution.
 - Standing laws: raw gameplay only; no voice-over, narration or music; in-repo synthesized non-musical foley/SFX only; CC BY-SA/publisher-cleared attribution; 1080p minimum; unique moments across Short/Long/runs; per-platform titles/captions/descriptions/hashtags/thumbnails; no black thumbnails; never delete or replace a published video; codered identity; never Master's real name; no botting; no spend; legal only.

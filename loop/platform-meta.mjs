@@ -15,9 +15,11 @@ import {
   ENTRY_PAGE_LINE,
   MODEL_HOOK_SHORT,
   MODEL_HOOK_TITLE,
+  Q4_LIMITS,
   fillModelCopy,
   validateModelCopy,
   YOUTUBE_DESCRIPTION_MAX_CHARS,
+  YOUTUBE_SHORT_DESCRIPTION_MAX_CHARS,
 } from "./platform-meta-model.mjs";
 
 export const RULES_PATH = fileURLToPath(new URL("./platform-rules-2026.json", import.meta.url));
@@ -243,9 +245,11 @@ function readableFirstCreator(creators) {
 }
 
 function titleFits(platform, kind, title) {
-  if (platform === "youtube" && kind === "short") return title.length < 48;
-  if (platform === "youtube" && kind === "long") return title.length >= 42 && title.length <= 58;
-  if (["rumble", "odysee", "dailymotion"].includes(platform)) return title.length >= 55 && title.length <= 75;
+  if (platform === "youtube" && kind === "short") return title.length >= Q4_LIMITS.youtube_shorts.title_min && title.length <= Q4_LIMITS.youtube_shorts.title_max;
+  if (platform === "youtube" && kind === "long") return title.length >= Q4_LIMITS.youtube_long.title_min && title.length <= Q4_LIMITS.youtube_long.title_max;
+  if (platform === "rumble") return title.length >= Q4_LIMITS.rumble.title_min && title.length <= Q4_LIMITS.rumble.title_max;
+  if (platform === "odysee") return title.length >= Q4_LIMITS.odysee.title_min && title.length <= Q4_LIMITS.odysee.title_max;
+  if (platform === "dailymotion") return title.length >= Q4_LIMITS.dailymotion.title_min && title.length <= Q4_LIMITS.dailymotion.title_max;
   return true;
 }
 
@@ -259,15 +263,18 @@ export function buildOne({
   const gameTag = gameHashtags(name)[0] || "Game";
   const creator = readableFirstCreator(creators);
   const pref = { ...DEFAULT_PREFERENCES, ...(playbook?.preferred || playbook || {}) };
-  const candidateHooks = platform === "youtube" && name.length > 19
-    ? [MODEL_HOOK_SHORT]
+  const candidateHooks = name.length > 19
+    ? [...new Set([MODEL_HOOK_SHORT, hookTitle])]
     : [...new Set([hookTitle, MODEL_HOOK_SHORT])];
+  const genre = String(category || "gaming").toLowerCase();
+  const attribution = (creators || []).map((c) => cleanText(c)).filter(Boolean).join(", ") || creator;
   let filled = null;
   let lastFailures = [];
   for (const hook of candidateHooks) {
     try {
-      const trial = fillModelCopy({ platform, kind, game: name, gameTag, clipCount: count, hookTitle: hook, creator });
-      const check = validateModelCopy({ platform, kind, ...trial });
+      const trial = fillModelCopy({ platform, kind, game: name, gameTag, clipCount: count, hookTitle: hook, creator, creators, genre, topicAngle: slugify(hook), attribution });
+      const trialMeta = { platform, kind, ...trial };
+      const check = validateModelCopy(trialMeta);
       if (check.length === 0 && titleFits(platform, kind, trial.title)) {
         filled = trial;
         break;
@@ -283,11 +290,15 @@ export function buildOne({
   const hashtags = filled.hashtags;
   const tags = filled.tags;
   const hashtag_tokens = hashtags.map((h) => h.replace(/^#/, ""));
+  const q4 = platform === "youtube" ? (kind === "short" ? Q4_LIMITS.youtube_shorts : Q4_LIMITS.youtube_long) : Q4_LIMITS[platform];
   return {
     platform,
     kind,
-    language: "en",
-    category: String(category || "gaming").toLowerCase(),
+    language: filled.language || "en",
+    category: filled.category || String(category || "gaming").toLowerCase(),
+    ...(filled.channel ? { channel: filled.channel } : {}),
+    ...(filled.licensing ? { licensing: filled.licensing } : {}),
+    ...(filled.claim_slug ? { claim_slug: filled.claim_slug } : {}),
     title: filled.title,
     description: filled.description,
     ...(platform === "tiktok" ? { caption: filled.caption, caption_hook: filled.caption_hook } : {}),
@@ -300,13 +311,13 @@ export function buildOne({
     publish_hour: pref.publish_hour || null,
     publish_hour_utc: pref.publish_hour_utc === null || pref.publish_hour_utc === undefined || pref.publish_hour_utc === "" || !Number.isFinite(Number(pref.publish_hour_utc)) ? null : Number(pref.publish_hour_utc),
     clip_count: count,
-    hook: kind === "short" || kind === "long" ? MODEL_HOOK_TITLE : MODEL_HOOK_TITLE,
+    hook: MODEL_HOOK_TITLE,
     paused: platform === "dailymotion" ? true : Boolean(filled.paused),
     limits: {
-      title: platform === "dailymotion" ? 255 : platform === "tiktok" ? null : 100,
-      description: platform === "dailymotion" ? 3000 : platform === "tiktok" ? 2200 : platform === "youtube" ? YOUTUBE_DESCRIPTION_MAX_CHARS : 5000,
-      hashtags: { min: hashtags.length, max: hashtags.length },
-      tags: platform === "rumble" ? 10 : platform === "odysee" ? 5 : platform === "dailymotion" ? 8 : platform === "youtube" ? 20 : 0,
+      title: { min: q4.title_min, max: q4.title_max },
+      description: q4.desc_max,
+      hashtags: { min: q4.hashtag_min, max: q4.hashtag_max },
+      tags: platform === "youtube" && kind === "short" ? { min: 5, max: 10 } : platform === "youtube" && kind === "long" ? { min: 10, max: 16, chars_min: 350, chars_max: 450 } : { min: q4.hashtag_min, max: q4.hashtag_max },
     },
     trend_checked_at: terms?.checked_at || checkedAt || null,
   };
@@ -378,8 +389,9 @@ export function validatePlatformMeta(meta, rules = loadPlatformRules()) {
   const description = String(meta.description ?? "");
   const hashtags = Array.isArray(meta.hashtags) ? meta.hashtags.map(String) : [];
   const tags = Array.isArray(meta.tags) ? meta.tags.map(String) : [];
-  const maxTitle = p === "tiktok" ? 100 : Number(limits.title ?? 255);
-  const maxDesc = p === "tiktok" ? Number(limits.caption ?? 2200) : p === "dailymotion" ? Number(limits.description ?? 3000) : p === "youtube" ? YOUTUBE_DESCRIPTION_MAX_CHARS : Number(limits.description ?? 5000);
+  const q4 = p === "youtube" ? (kind === "short" ? Q4_LIMITS.youtube_shorts : Q4_LIMITS.youtube_long) : Q4_LIMITS[p] || null;
+  const maxTitle = q4 ? q4.title_max : Number(limits.title ?? 255);
+  const maxDesc = q4 ? q4.desc_max : Number(limits.description ?? 5000);
   if (!title.trim()) failures.push("title is empty");
   if (title.length > maxTitle) failures.push(`title ${title.length} over ${maxTitle}`);
   if (!description.trim()) failures.push("description is empty");
@@ -390,9 +402,13 @@ export function validatePlatformMeta(meta, rules = loadPlatformRules()) {
   if (VIEW_COUNT.test(title)) failures.push(`title states a view count: ${title.match(VIEW_COUNT)[0]}`);
   if (VIEW_COUNT.test(description)) failures.push(`description states a view count: ${description.match(VIEW_COUNT)[0]}`);
   if (CHAPTERS.test(description)) failures.push("description has a CHAPTERS block");
-  const allowStamps = kind === "long" && ["rumble", "odysee", "dailymotion"].includes(p);
+  const allowStamps = kind === "long" && ["youtube", "rumble", "odysee", "dailymotion"].includes(p);
   if (!allowStamps && TIME_STAMP_LINE.test(description)) failures.push("description has timestamp lines");
-  if (allowStamps && (description.match(/^\s*\d{1,2}:\d{2}\b/gm) || []).length < 3) failures.push("long description needs at least 3 Timeline timestamps");
+  if (allowStamps) {
+    const stamps = (description.match(/^\s*\d{1,2}:\d{2}\b/gm) || []).length;
+    const needed = p === "youtube" ? 5 : 3;
+    if (stamps < needed) failures.push(`long description needs at least ${needed} Timeline timestamps`);
+  }
   if (SLOP.test(`${title}\n${description}`)) failures.push(`banned slop token: ${`${title}\n${description}`.match(SLOP)[0]}`);
   if (/[!?]{2,}/.test(title) || /[!?]{2,}/.test(String(meta.caption_hook || ""))) failures.push("clickbait punctuation (!! or ??) in title/hook");
   for (const tag of tags) {

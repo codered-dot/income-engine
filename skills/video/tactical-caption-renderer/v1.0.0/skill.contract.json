@@ -20,14 +20,24 @@
     "contrast_min": 7.0,
     "max_lines": 2,
     "frame_sync_ms": 60,
-    "short_safe_band_y": [
-      180,
-      1350
-    ],
-    "short_canvas_min": [
-      1080,
-      1920
-    ]
+    "caption_words_min": 1,
+    "caption_words_max": 4,
+    "short_canvas": [1080, 1920],
+    "short_caption_box_px": {"x_min": 90, "x_max": 880, "y_min": 1120, "y_max": 1280},
+    "short_ass_style_margins": {"Alignment": 2, "MarginL": 90, "MarginR": 200, "MarginV": 640, "FontSize": 70, "MaxLines": 2},
+    "short_top_telemetry_badge_px": {"x_min": 90, "x_max": 880, "y_min": 250, "y_max": 330},
+    "short_excluded_ui_zones": {"top_bar_y_lt": 240, "right_rail_x_gt": 880, "bottom_overlay_y_gt": 1350, "left_edge_x_lt": 70},
+    "long_canvas": [1920, 1080],
+    "long_caption_box_px": {"x_min": 180, "x_max": 1740, "y_min": 860, "y_max": 960},
+    "long_ass_style_margins": {"Alignment": 2, "MarginL": 180, "MarginR": 180, "MarginV": 120, "FontSize": 60, "MaxLines": 2},
+    "long_top_telemetry_badge_px": {"x_min": 96, "x_max": 640, "y_min": 56, "y_max": 120},
+    "g9_updated_bounds": {
+      "short_y_allowed_band": [1080, 1320],
+      "short_x_allowed_band": [70, 890],
+      "long_y_allowed_band": [840, 975],
+      "long_x_allowed_band": [160, 1760]
+    },
+    "ass_safe_zone_ast_gate": "Parse PlayResX/PlayResY, [V4+ Styles] MarginL/MarginR/MarginV/Alignment and all Dialogue \\pos()/\\an overrides; verify bounding box falls strictly within g9_updated_bounds."
   },
   "escalation_on_consecutive_fails": 2,
   "mapped_existing_skills": [

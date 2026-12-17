@@ -2,22 +2,30 @@
   "version": "1.0.0",
   "generated_at": "2026-12-17",
   "source": "plans/AI-STUDIO-SUPER-AGENTS-2026-12-17.md B1 + supplement",
+  "source_answers": [
+    "bridge/out/2026-12-17-super-agents-open-questions-answer.md",
+    "bridge/out/2026-12-17-virality-open-questions-answer.md"
+  ],
   "skills": [
     {
       "skill_id": "video.trend-radar-ingest",
       "version": "1.0.0",
       "folder": "skills/video/trend-radar-ingest/v1.0.0",
       "package_path": "skills/video/trend-radar-ingest/v1.0.0",
-      "mapped_existing_skills": [
-        "stream/trend-radar.mjs",
-        "scripts/briefing/collect-briefing.mjs"
-      ],
+      "mapped_existing_skills": ["stream/trend-radar.mjs", "scripts/briefing/collect-briefing.mjs"],
       "status": "mapped_extended",
       "quality_bars": {
         "min_free_sources_per_day": 4,
         "freshness_max_hours": 6,
         "velocity_z_min": 1.8,
-        "baseline_days_min": 14
+        "baseline_days_min": 14,
+        "operating_model": "hybrid_platform_gated_master",
+        "platform_heat_floors": {"youtube_shorts": 52.0, "youtube_long": 52.0, "tiktok": 52.0, "rumble": 35.0, "odysee": 32.0, "dailymotion": 35.0},
+        "min_platforms_to_run_episode": 1,
+        "min_clean_pool_clips": 76,
+        "episodes_per_day": {"default": 1, "max_burst": 2, "burst_min_gap_hours": 8, "burst_min_heat_score": 70.0},
+        "Q7_alt_formulas": "exact logarithmic S_rumble (0..40), S_dailymotion (0..30), S_odysee_gap (0..30), S_alt_total = min(100, sum)",
+        "Q1_briefing_schema": "schemas/virality-briefing.schema.json (schema_version 2026.12.2)"
       },
       "verify": "python3 skills/video/trend-radar-ingest/v1.0.0/verify.py --artifact <json>"
     },
@@ -26,21 +34,26 @@
       "version": "1.0.0",
       "folder": "skills/video/clip-provenance-audit/v1.0.0",
       "package_path": "skills/video/clip-provenance-audit/v1.0.0",
-      "mapped_existing_skills": [
-        "rights-and-audio-hygiene"
-      ],
+      "mapped_existing_skills": ["rights-and-audio-hygiene"],
       "status": "mapped",
       "quality_bars": {
         "provenance_registry_match_pct": 100,
-        "allowed_bases": [
-          "studio_capture",
-          "CC-BY",
-          "CC-BY-SA",
-          "CC0",
-          "publisher_commercial_clearance"
-        ],
+        "provenance_registry_path": "PROVENANCE_REGISTRY.jsonl",
+        "provenance_registry_schema": "os/schemas/provenance_registry.schema.json",
+        "provenance_registry_schema_version": "2026.12.1",
+        "allowed_bases": ["studio_capture", "CC-BY", "CC-BY-SA", "CC0", "publisher_commercial_clearance"],
+        "origin_platform_enum": ["studio_local", "youtube_cc", "wikimedia", "internet_archive", "peertube", "twitch_cc_verified", "publisher_press_kit"],
+        "commercial_use_allowed": true,
+        "derivatives_allowed": true,
+        "license_scope_verified": true,
         "music_prob_max_exclusive": 0.05,
-        "speech_prob_max_exclusive": 0.05
+        "speech_prob_max_exclusive": 0.05,
+        "vad_model": "silero-vad v6.3 commit 63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01",
+        "vad_onnx_path": "os/models/silero_vad.onnx",
+        "vad_onnx_sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+        "vad_runtime_download_allowed": false,
+        "vad_fallback": "deterministic spectral/VAD fields when ONNX artifact or onnxruntime absent; sha256 mismatch fails closed",
+        "rob_run_88_twitch_clips_verdict": "MUST_STAY_REJECTED"
       },
       "verify": "python3 skills/video/clip-provenance-audit/v1.0.0/verify.py --artifact <json>"
     },
@@ -49,22 +62,34 @@
       "version": "1.0.0",
       "folder": "skills/video/moment-signal-extractor/v1.0.0",
       "package_path": "skills/video/moment-signal-extractor/v1.0.0",
-      "mapped_existing_skills": [
-        "action-spike-segmentation",
-        "dead-air-and-pacing-control"
-      ],
+      "mapped_existing_skills": ["action-spike-segmentation", "dead-air-and-pacing-control"],
       "status": "mapped_extended",
       "quality_bars": {
         "action_density_min": 0.75,
         "short_dead_air_max_sec": 1.5,
-        "short_sec_range": [
-          18,
-          55
-        ],
-        "long_min_sec_range": [
-          240,
-          720
-        ]
+        "short_duration_s": 40.0,
+        "short_clip_count": 22,
+        "short_min_window_s": 0.95,
+        "long_duration_s": 576.0,
+        "long_tolerance_s": 2.0,
+        "long_accepted_range_s": [574.0, 578.0],
+        "long_clip_count": 54,
+        "long_min_window_s": 1.6,
+        "long_chapter_count": 5,
+        "weekly_bandit_stretch_duration_s": 618.0,
+        "weekly_bandit_condition": "YouTube Long 7d AVD >= 0.52 and YT Long >= 50% of channel views",
+        "q2_telemetry_fields": ["identity_and_licence", "astats", "scenedetect", "signalstats", "edge_crop_heuristics", "peaks_crops_and_hashes"],
+        "q13_keyframe_dhash_hamming_min": 8,
+        "q13_pairwise_count_for_76": 2850,
+        "q13_tiebreaker_pair_range": [8, 11],
+        "q13_tiebreaker_mean_hamming_min": 10,
+        "q14_distinct_broadcasters_min": 12,
+        "q14_short_distinct_broadcasters_min": 6,
+        "q14_max_clips_per_broadcaster_episode": 11,
+        "q14_max_clips_per_broadcaster_short": 4,
+        "q14_elastic_cap_max": 15,
+        "q14_elastic_entropy_min": 0.78,
+        "q14_crop_area_ratio_min": 0.65
       },
       "verify": "python3 skills/video/moment-signal-extractor/v1.0.0/verify.py --artifact <json>"
     },
@@ -73,22 +98,18 @@
       "version": "1.0.0",
       "folder": "skills/video/hook-3s-choreographer/v1.0.0",
       "package_path": "skills/video/hook-3s-choreographer/v1.0.0",
-      "mapped_existing_skills": [
-        "transformative-visual-storytelling",
-        "platform-native-title-and-hook-copy"
-      ],
+      "mapped_existing_skills": ["transformative-visual-storytelling", "platform-native-title-and-hook-copy"],
       "status": "mapped_extended",
       "quality_bars": {
         "max_time_to_first_motion_luminance_delta_ms": 350,
         "max_time_to_first_motion_spike_ms": 350,
+        "hook_window_s": 3.0,
+        "hook_min_cuts": 3,
         "hook_text_max_words": 7,
         "black_lead_ms": 0,
         "fade_in_ms": 0,
-        "banned_phrases": [
-          "wait for it",
-          "watch till the end",
-          "insane clip"
-        ]
+        "banned_phrases": ["wait for it", "watch till the end", "insane clip"],
+        "hook_cut_pattern_ids": ["climax_first_3cut", "countdown_flash_3cut", "split_compare_3cut", "zoom_forensic_3cut", "escalating_rush_3cut"]
       },
       "verify": "python3 skills/video/hook-3s-choreographer/v1.0.0/verify.py --artifact <json>"
     },
@@ -97,22 +118,24 @@
       "version": "1.0.0",
       "folder": "skills/video/tactical-caption-renderer/v1.0.0",
       "package_path": "skills/video/tactical-caption-renderer/v1.0.0",
-      "mapped_existing_skills": [
-        "vertical-reframe-and-safe-zones"
-      ],
+      "mapped_existing_skills": ["vertical-reframe-and-safe-zones"],
       "status": "mapped_extended",
       "quality_bars": {
         "contrast_min": 7.0,
         "max_lines": 2,
         "frame_sync_ms": 60,
-        "short_safe_band_y": [
-          180,
-          1350
-        ],
-        "short_canvas_min": [
-          1080,
-          1920
-        ]
+        "caption_words_range": [1, 4],
+        "short_canvas": [1080, 1920],
+        "short_caption_box_px": {"x_min": 90, "x_max": 880, "y_min": 1120, "y_max": 1280},
+        "short_ass_style_margins": {"Alignment": 2, "MarginL": 90, "MarginR": 200, "MarginV": 640, "FontSize": 70, "MaxLines": 2},
+        "short_top_telemetry_badge_px": {"x_min": 90, "x_max": 880, "y_min": 250, "y_max": 330},
+        "short_excluded_ui_zones": {"top_bar_y_lt": 240, "right_rail_x_gt": 880, "bottom_overlay_y_gt": 1350, "left_edge_x_lt": 70},
+        "long_canvas": [1920, 1080],
+        "long_caption_box_px": {"x_min": 180, "x_max": 1740, "y_min": 860, "y_max": 960},
+        "long_ass_style_margins": {"Alignment": 2, "MarginL": 180, "MarginR": 180, "MarginV": 120, "FontSize": 60, "MaxLines": 2},
+        "long_top_telemetry_badge_px": {"x_min": 96, "x_max": 640, "y_min": 56, "y_max": 120},
+        "g9_updated_bounds": {"short_y_allowed_band": [1080, 1320], "short_x_allowed_band": [70, 890], "long_y_allowed_band": [840, 975], "long_x_allowed_band": [160, 1760]},
+        "ass_safe_zone_ast_gate": true
       },
       "verify": "python3 skills/video/tactical-caption-renderer/v1.0.0/verify.py --artifact <json>"
     },
@@ -121,9 +144,7 @@
       "version": "1.0.0",
       "folder": "skills/video/foley-sfx-mastering/v1.0.0",
       "package_path": "skills/video/foley-sfx-mastering/v1.0.0",
-      "mapped_existing_skills": [
-        "diegetic-sfx-and-loudness-mastering"
-      ],
+      "mapped_existing_skills": ["diegetic-sfx-and-loudness-mastering"],
       "status": "mapped",
       "quality_bars": {
         "integrated_lufs": -14.0,
@@ -131,7 +152,24 @@
         "true_peak_max_dbtp": -1.0,
         "music_track_pct": 0.0,
         "vocal_track_pct": 0.0,
-        "foley_manifest": "os/foley_manifest.json"
+        "foley_manifest": "os/foley_manifest.json",
+        "foley_manifest_schema_version": "2026.12.1",
+        "foley_license": "CC0-1.0",
+        "foley_entries_allowed": ["impact_punch", "impact_thud", "riser_whoosh", "ui_click_tick", "hit_marker"],
+        "foley_origin": "in_repo_deterministic_synthesis",
+        "foley_duration_max_s": 2.5,
+        "foley_is_musical": false,
+        "foley_contains_vocals": false,
+        "foley_melodic_notes_count": 0,
+        "platform_loops_parameter": {
+          "youtube_shorts": {"seamless_loop_enabled": true, "loop_bridge_window_s": 0.45, "target_rewatch_multiplier": 1.15, "end_to_start_audio_crossfade_ms": 180},
+          "tiktok": {"seamless_loop_enabled": true, "loop_bridge_window_s": 0.55, "target_rewatch_multiplier": 1.25, "end_to_start_audio_crossfade_ms": 180},
+          "rumble_short": {"seamless_loop_enabled": true, "loop_bridge_window_s": 0.4, "target_rewatch_multiplier": 1.05, "end_to_start_audio_crossfade_ms": 150},
+          "rumble_long": {"seamless_loop_enabled": false, "loop_bridge_window_s": 0.0, "target_rewatch_multiplier": 1.0, "end_to_start_audio_crossfade_ms": 0},
+          "youtube_long": {"seamless_loop_enabled": false, "loop_bridge_window_s": 0.0, "target_rewatch_multiplier": 1.0, "end_to_start_audio_crossfade_ms": 0},
+          "odysee": {"seamless_loop_enabled": false, "loop_bridge_window_s": 0.0, "target_rewatch_multiplier": 1.0, "end_to_start_audio_crossfade_ms": 0},
+          "dailymotion": {"seamless_loop_enabled": false, "loop_bridge_window_s": 0.0, "target_rewatch_multiplier": 1.0, "end_to_start_audio_crossfade_ms": 0}
+        }
       },
       "verify": "python3 skills/video/foley-sfx-mastering/v1.0.0/verify.py --artifact <json>"
     },
@@ -140,28 +178,20 @@
       "version": "1.0.0",
       "folder": "skills/video/kinetic-edit-assembler/v1.0.0",
       "package_path": "skills/video/kinetic-edit-assembler/v1.0.0",
-      "mapped_existing_skills": [
-        "transformative-visual-storytelling",
-        "action-spike-segmentation"
-      ],
+      "mapped_existing_skills": ["transformative-visual-storytelling", "action-spike-segmentation"],
       "status": "mapped_extended",
       "quality_bars": {
-        "short_resolution": [
-          1080,
-          1920
-        ],
-        "long_resolution": [
-          1920,
-          1080
-        ],
+        "short_resolution": [1080, 1920],
+        "long_resolution": [1920, 1080],
         "fps_rule": "60fps or source-native >=30fps",
         "vmaf_min": 88,
+        "vmaf_model_version": "vmaf_v0.6.1",
+        "vmaf_proof_rule": "measured vmaf from FFmpeg libvmaf vs pre-encode lossless reference; never hardcoded or mocked; fail closed if <88.0 or libvmaf missing",
         "black_frames": 0,
         "corrupt_frames": 0,
-        "speed_ramps": {
-          "micro_slomo": 0.5,
-          "traversal": 1.4
-        }
+        "speed_ramps": {"micro_slomo": 0.5, "traversal": 1.4},
+        "encoding": {"long_video_target_bps": 8500000, "long_video_minrate_bps": 7500000, "long_video_maxrate_bps": 11500000, "long_video_bufsize_bps": 17000000, "audio_aac_bps": 192000, "long_total_target_bps": 8692000, "short_video_target_bps": 6500000, "short_total_target_bps": 6692000, "long_expected_size_576s_mib": 597, "long_release_asset_max_bytes": 1610612736, "long_release_asset_max_mib": 1536, "short_release_asset_max_mib": 64, "git_mp4_commit_allowed": false},
+        "long_zoom": {"start_zoom": 1.0, "end_zoom": 1.12, "shake_amplitude_px": 0, "odysee_override_zoom_delta_multiplier": 0.6, "odysee_effective_zoom_max": 1.072}
       },
       "verify": "python3 skills/video/kinetic-edit-assembler/v1.0.0/verify.py --artifact <json>"
     },
@@ -170,14 +200,23 @@
       "version": "1.0.0",
       "folder": "skills/video/anti-template-mutator/v1.0.0",
       "package_path": "skills/video/anti-template-mutator/v1.0.0",
-      "mapped_existing_skills": [
-        "anti-duplication-fingerprinting"
-      ],
+      "mapped_existing_skills": ["anti-duplication-fingerprinting"],
       "status": "mapped",
       "quality_bars": {
         "structural_cosine_max": 0.78,
         "phash_hamming_min": 12,
-        "history_window": 20
+        "history_window": 20,
+        "lut_id_allowed": ["teal_amber_crisp", "cyber_slate_punch", "high_contrast_cobalt", "warm_arcade_grade", "neutral_hdr_sharp"],
+        "caption_palette_id_allowed": ["white_cyan_impact", "yellow_red_alert", "lime_white_tactical", "ice_gold_clean", "coral_cream_sharp"],
+        "synth_key_allowed": ["C_minor", "D_minor", "E_minor", "F_minor", "G_minor", "A_minor"],
+        "synth_bpm_allowed": [114, 120, 126, 132, 138, 144],
+        "hook_cut_pattern_id_allowed": ["climax_first_3cut", "countdown_flash_3cut", "split_compare_3cut", "zoom_forensic_3cut", "escalating_rush_3cut"],
+        "rotation_vs_t_minus_1": "differ in >=3 of 4 attributes + |bpm delta| >=6",
+        "rotation_vs_t_minus_2_to_5": "differ in >=2 of 4 attributes",
+        "exact_tuple_cooldown_episodes": 10,
+        "q13_clip_pool_keyframe_dhash_min": 8,
+        "q13_clip_pool_tiebreaker_range": [8, 11],
+        "q13_clip_pool_tiebreaker_mean_hamming_min": 10
       },
       "verify": "python3 skills/video/anti-template-mutator/v1.0.0/verify.py --artifact <json>"
     },
@@ -186,24 +225,28 @@
       "version": "1.0.0",
       "folder": "skills/video/platform-packager-5x/v1.0.0",
       "package_path": "skills/video/platform-packager-5x/v1.0.0",
-      "mapped_existing_skills": [
-        "platform-native-title-and-hook-copy",
-        "high-ctr-thumbnail-engineering"
-      ],
+      "mapped_existing_skills": ["platform-native-title-and-hook-copy", "high-ctr-thumbnail-engineering"],
       "status": "mapped_extended",
       "quality_bars": {
         "title_jaccard_max": 0.35,
         "description_jaccard_max": 0.35,
-        "platforms": [
-          "youtube",
-          "tiktok",
-          "dailymotion",
-          "odysee",
-          "rumble"
-        ],
+        "platforms": ["youtube", "tiktok", "dailymotion", "odysee", "rumble"],
         "unique_thumbnails": 5,
         "ocr_width_px": 160,
-        "black_thumbnail": false
+        "black_thumbnail": false,
+        "unified_limit_table": {
+          "youtube_shorts": {"title_min": 28, "title_max": 50, "title_max_hashtags": 1, "desc_max": 1200, "hashtag_min": 3, "hashtag_max": 4, "tag_min": 5, "tag_max": 10, "chapters_required": false},
+          "youtube_long": {"title_min": 48, "title_max": 58, "title_max_hashtags": 0, "desc_first_2_lines_max": 150, "desc_max": 4800, "hashtag_min": 0, "hashtag_max": 2, "tags_chars_min": 350, "tags_chars_max": 450, "chapters_required": true},
+          "tiktok": {"title_min": 40, "title_max": 120, "desc_max": 2200, "hashtag_min": 4, "hashtag_max": 5, "banned_tags": ["#fyp", "#foryou", "#foryoupage", "#viral"]},
+          "rumble": {"title_min": 30, "title_max": 65, "desc_max": 2500, "hashtag_min": 4, "hashtag_max": 5, "category": "Gaming", "licensing": "non_exclusive"},
+          "odysee": {"title_min": 36, "title_max": 75, "desc_max": 3000, "hashtag_min": 5, "hashtag_max": 5, "required_tags": ["gaming", "gameplay", "{game_slug}", "{genre}", "{topic_angle}"]},
+          "dailymotion": {"title_min": 42, "title_max": 60, "desc_max": 2500, "hashtag_min": 6, "hashtag_max": 8, "channel": "videogames", "language": "en"}
+        },
+        "watermark_metadata_regex": "(\\btiktok\\b|\\bcapcut\\b|\\binstagram\\b|\\breels\\b|\\byoutu\\.?be\\b|\\bfunnymate\\b|\\binshot\\b|\\bkinemaster\\b|\\bwatermark\\b|\\brepost\\b|@[a-z0-9_.]{3,})",
+        "watermark_corner_temporal_diff_yavg_lt": 2.5,
+        "watermark_corner_sobel_edge_yavg_gt": 18.0,
+        "crop_area_ratio_min": 0.65,
+        "crop_area_ratio_basis": "maximum inscribed target-aspect rectangle (1920x1080 for 16:9; 608x1080 for 9:16)"
       },
       "verify": "python3 skills/video/platform-packager-5x/v1.0.0/verify.py --artifact <json>"
     },
@@ -212,16 +255,27 @@
       "version": "1.0.0",
       "folder": "skills/video/multi-platform-publisher/v1.0.0",
       "package_path": "skills/video/multi-platform-publisher/v1.0.0",
-      "mapped_existing_skills": [
-        "cross-platform-cadence-and-telemetry"
-      ],
+      "mapped_existing_skills": ["cross-platform-cadence-and-telemetry"],
       "status": "mapped_extended",
       "quality_bars": {
         "duplicate_uploads": 0,
         "quota_preflight_pct": 100,
-        "published_ledger": "append-only hash chain",
+        "published_ledger": "append-only JCS hash chain",
+        "published_ledger_path": "published_ledger.jsonl",
+        "published_ledger_schema": "os/schemas/published_ledger_entry.schema.json",
+        "published_ledger_schema_version": "2026.12.1",
+        "ledger_anchor_path": "os/state/ledger-anchor.json",
+        "ledger_concurrency_group": "codered-ledger-main",
+        "ledger_tag_prefix": "ledger-seq-",
         "hard_no_delete": true,
-        "adapters_dir": "agents/video/publishers"
+        "adapters_dir": "agents/video/publishers",
+        "human_publish_queue_path": "os/state/human-publish-queue.json",
+        "human_publish_queue_schema": "os/schemas/human_publish_queue_item.schema.json",
+        "human_handoff_status": "HANDED_OFF_TO_HUMAN_QUEUE",
+        "dailymotion_unpause_proof": "state/dailymotion-unpause-proof.json",
+        "dailymotion_unpause_command": "node scripts/gates/verify-dailymotion-unpause.mjs --write-proof",
+        "publish_modes": ["api_published", "rumble_studio_drop_bundle", "odysee_staged_human_upload"],
+        "standing_laws": "never delete or replace a published video; no botting; no spend; legal only"
       },
       "verify": "python3 skills/video/multi-platform-publisher/v1.0.0/verify.py --artifact <json>"
     }

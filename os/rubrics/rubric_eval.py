@@ -8,6 +8,14 @@ Blueprint section D:
 - No self-attested yes: every question needs a verifiable pointer to a tool
   output or artifact hash. Missing or mismatched evidence gives 0 points or a
   failed veto.
+
+Authoritative clarifications from the 2026-12-17 AI Studio answers (S1-S7 and
+Q1-Q14) are recorded in adversarial_15.yaml (VMAF vmaf_v0.6.1 proof, JCS ledger
+anchor, PROVENANCE_REGISTRY schema 2026.12.1, pinned Silero VAD v6.3 sha256,
+Q3 rotation vocabulary, Q4 metadata limits, Q6 caption safe boxes, Q8
+watermark checks, Q9 576 s / 618 s Long, Q13 dHash 8 + tiebreaker, Q14 cap 11,
+S7 human publish queue). Scoring and the VIDEO floor (>= 11/14, 0 vetoes,
+Q8 and Q9 >= 1 point) are unchanged.
 """
 from __future__ import annotations
 

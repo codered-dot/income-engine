@@ -21,7 +21,27 @@
     "min_free_sources_per_day": 4,
     "freshness_max_hours": 6,
     "velocity_z_min": 1.8,
-    "baseline_days_min": 14
+    "baseline_days_min": 14,
+    "operating_model": "hybrid_platform_gated_master",
+    "platform_heat_floors": {
+      "youtube_shorts": 52.0,
+      "youtube_long": 52.0,
+      "tiktok": 52.0,
+      "rumble": 35.0,
+      "odysee": 32.0,
+      "dailymotion": 35.0
+    },
+    "min_platforms_to_run_episode": 1,
+    "min_clean_pool_clips": 76,
+    "episodes_per_day": {
+      "default": 1,
+      "max_burst": 2,
+      "burst_min_gap_hours": 8,
+      "burst_condition": "A skipped major platform has an independent candidate with heat_score >= 70.0 AND a second completely disjoint 76-clip CC-BY-SA pool exists."
+    },
+    "per_platform_decision_rule": "If platform_briefings[p].heat_score >= floor[p] AND upload_enabled[p] === true, publish with platform_metadata[p] and platform thumbnail; else skip_publish[p] = true ('SKIP_NO_PLATFORM_TREND').",
+    "candidate_universe_rule": "Filter to topics with verifiable licence-clear gaming/stream pool >= 76 clips; fallback to Virlo/Twitch top CC-BY-SA gaming candidate when global news trends have 0 gaming clip overlap.",
+    "all_category_live_briefing_fix": "Calibrated per-platform floors (52.0 primary / 35.0 alt) replace the previous 0/64 deadlock; platform_briefings[p].heat_score is computed from platform p's own evidence."
   },
   "escalation_on_consecutive_fails": 2,
   "mapped_existing_skills": [

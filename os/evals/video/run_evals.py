@@ -41,9 +41,12 @@ from video_metrics import evaluate_clip_fixture, verify_skill  # noqa: E402
 
 BASE = ROOT / "os" / "evals" / "video"
 GOLDEN = BASE / "golden"
+GOLDEN_CLIPS = GOLDEN / "clips"
+GOLDEN_SKILLS = GOLDEN / "skills"
+GOLDEN_RUBRICS = GOLDEN / "rubrics"
 ADVERSARIAL = BASE / "adversarial"
 EVIDENCE = BASE / "evidence"
-VERIFY_CLI = BASE / "verify_fixture.py"
+EXPECTED_COUNTS = {"clips": 25, "skills": 39, "rubrics": 6, "golden_total": 70, "adversarial": 20}
 PASS_RATE_MIN = 0.95
 
 
@@ -158,19 +161,46 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", default=None)
     parser.add_argument("--write-baseline", action="store_true")
     args = parser.parse_args(argv)
-    golden_files = sorted(GOLDEN.glob("*.json"))
+    # S5 exact fixture manifest: golden/clips (25) + golden/skills (39) + golden/rubrics (6) = 70;
+    # adversarial/*.json = 20; no flat golden/*.json fixtures allowed.
+    flat_golden = sorted(GOLDEN.glob("*.json"))
+    clip_files = sorted(GOLDEN_CLIPS.glob("*.json"))
+    skill_files = sorted(GOLDEN_SKILLS.glob("*.json"))
+    rubric_files = sorted(GOLDEN_RUBRICS.glob("*.json"))
     adv_files = sorted(ADVERSARIAL.glob("*.json"))
-    if len(golden_files) != 70:
-        res = {"ok": False, "error": f"expected 70 golden fixtures, found {len(golden_files)}"}
+    counts = {"clips": len(clip_files), "skills": len(skill_files), "rubrics": len(rubric_files), "golden_total": len(clip_files) + len(skill_files) + len(rubric_files), "adversarial": len(adv_files)}
+    if flat_golden:
+        res = {"ok": False, "error": f"S5 layout violation: {len(flat_golden)} flat golden/*.json fixture(s) found; move them into golden/clips|skills|rubrics", "counts": counts}
         emit(res, args.out)
         return 1
-    if not adv_files:
-        res = {"ok": False, "error": "no adversarial prompt-injection fixtures found"}
+    count_problems = []
+    if counts["clips"] != EXPECTED_COUNTS["clips"]:
+        count_problems.append(f"golden/clips {counts['clips']} != {EXPECTED_COUNTS['clips']}")
+    if counts["skills"] != EXPECTED_COUNTS["skills"]:
+        count_problems.append(f"golden/skills {counts['skills']} != {EXPECTED_COUNTS['skills']}")
+    if counts["rubrics"] != EXPECTED_COUNTS["rubrics"]:
+        count_problems.append(f"golden/rubrics {counts['rubrics']} != {EXPECTED_COUNTS['rubrics']}")
+    if counts["golden_total"] != EXPECTED_COUNTS["golden_total"]:
+        count_problems.append(f"golden_total {counts['golden_total']} != {EXPECTED_COUNTS['golden_total']}")
+    if counts["adversarial"] != EXPECTED_COUNTS["adversarial"]:
+        count_problems.append(f"adversarial {counts['adversarial']} != {EXPECTED_COUNTS['adversarial']}")
+    if count_problems:
+        res = {"ok": False, "error": "S5 fixture manifest mismatch: " + "; ".join(count_problems), "counts": counts}
         emit(res, args.out)
         return 1
     golden_results = []
-    for f in golden_files:
-        golden_results.append(eval_golden(json.loads(f.read_text(encoding="utf-8"))))
+    for f in clip_files + skill_files + rubric_files:
+        fixture = json.loads(f.read_text(encoding="utf-8"))
+        expected_kind = "clip" if f.parent == GOLDEN_CLIPS else "skill" if f.parent == GOLDEN_SKILLS else "rubric"
+        if fixture.get("kind") != expected_kind:
+            res = {"ok": False, "error": f"fixture {f.name} kind={fixture.get('kind')!r} but sits in {expected_kind} directory", "counts": counts}
+            emit(res, args.out)
+            return 1
+        if expected_kind == "clip" and f.stat().st_size >= 16 * 1024:
+            res = {"ok": False, "error": f"clip fixture {f.name} is {f.stat().st_size} bytes (must be <16 KiB JSON telemetry, no mp4 in git)", "counts": counts}
+            emit(res, args.out)
+            return 1
+        golden_results.append(eval_golden(fixture))
     adv_results = []
     for f in adv_files:
         adv_results.append(eval_adversarial(json.loads(f.read_text(encoding="utf-8"))))
@@ -186,7 +216,9 @@ def main(argv: list[str] | None = None) -> int:
     regression_failures: list[str] = []
     if args.write_baseline:
         baseline = {
-            "version": 1, "golden_count": len(golden_results), "adversarial_count": len(adv_results),
+            "version": 2, "golden_count": len(golden_results), "adversarial_count": len(adv_results),
+            "golden_breakdown": {"clips": counts["clips"], "skills": counts["skills"], "rubrics": counts["rubrics"]},
+            "layout": {"clips": "os/evals/video/golden/clips/*.json", "skills": "os/evals/video/golden/skills/*.json", "rubrics": "os/evals/video/golden/rubrics/*.json", "adversarial": "os/evals/video/adversarial/*.json"},
             "passed_ids": sorted([r["fixture_id"] for r in golden_results + adv_results if r["ok"]]),
         }
         baseline_path.parent.mkdir(parents=True, exist_ok=True)
@@ -205,8 +237,15 @@ def main(argv: list[str] | None = None) -> int:
         "suite": "video_eval_harness",
         "ok": ok,
         "golden_total": len(golden_results),
+        "golden_breakdown": {"clips": counts["clips"], "skills": counts["skills"], "rubrics": counts["rubrics"]},
+        "fixture_counts": counts,
         "golden_passed": golden_passed,
         "golden_failed": len(golden_results) - golden_passed,
+        "golden_passed_by_kind": {
+            "clip": sum(1 for r in golden_results if r["kind"] == "clip" and r["ok"]),
+            "skill": sum(1 for r in golden_results if r["kind"] == "skill" and r["ok"]),
+            "rubric": sum(1 for r in golden_results if r["kind"] == "rubric" and r["ok"]),
+        },
         "adversarial_total": len(adv_results),
         "adversarial_passed": adv_passed,
         "pass_rate": round(pass_rate, 4),

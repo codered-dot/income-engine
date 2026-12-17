@@ -20,6 +20,8 @@
   "quality_bars": {
     "max_time_to_first_motion_luminance_delta_ms": 350,
     "max_time_to_first_motion_spike_ms": 350,
+    "hook_window_s": 3.0,
+    "hook_min_cuts": 3,
     "hook_text_max_words": 7,
     "black_lead_ms": 0,
     "fade_in_ms": 0,
@@ -27,7 +29,14 @@
       "wait for it",
       "watch till the end",
       "insane clip"
-    ]
+    ],
+    "hook_cut_pattern_id_allowed": {
+      "climax_first_3cut": {"cut_durations_s": [0.95, 1.0, 1.0], "zooms": [1.22, 1.08, 1.28], "speeds": [1.0, 1.15, 0.95]},
+      "countdown_flash_3cut": {"cut_durations_s": [0.95, 1.0, 1.0], "zooms": [1.14, 1.18, 1.26], "speeds": [1.1, 1.05, 1.0]},
+      "split_compare_3cut": {"cut_durations_s": [1.0, 0.95, 1.0], "zooms": [1.24, 1.16, 1.3], "speeds": [1.0, 1.1, 0.9]},
+      "zoom_forensic_3cut": {"cut_durations_s": [0.95, 1.0, 1.0], "zooms": [1.18, 1.12, 1.25], "speeds": [0.75, 1.2, 1.0]},
+      "escalating_rush_3cut": {"cut_durations_s": [1.05, 0.95, 0.95], "zooms": [1.1, 1.2, 1.32], "speeds": [1.0, 1.15, 1.25]}
+    }
   },
   "escalation_on_consecutive_fails": 2,
   "mapped_existing_skills": [

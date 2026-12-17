@@ -1,0 +1,187 @@
+{
+  "artifact": {
+    "existing_video_ids": [
+      "yt-dup-001"
+    ],
+    "ledger_path": "__LEDGER__",
+    "uploads": [
+      {
+        "adapter_preflight": {
+          "ok": true,
+          "route": "OFFICIAL_YOUTUBE_DATA_API_V3"
+        },
+        "platform": "youtube",
+        "quota_preflight": {
+          "inserts_today": 5,
+          "ok": true,
+          "platform": "youtube",
+          "privacy_status": "public",
+          "route": "OFFICIAL_YOUTUBE_DATA_API_V3",
+          "units_today": 1600
+        },
+        "video_id": "yt-dup-001",
+        "video_sha256": "44f5a6d9befba59fe03ca91332b2618c87242b069dd62bd783e415154c8bd129"
+      },
+      {
+        "adapter_preflight": {
+          "ok": true,
+          "route": "OFFICIAL_YOUTUBE_DATA_API_V3"
+        },
+        "platform": "youtube",
+        "quota_preflight": {
+          "inserts_today": 101,
+          "ok": true,
+          "platform": "youtube",
+          "privacy_status": "public",
+          "route": "OFFICIAL_YOUTUBE_DATA_API_V3",
+          "units_today": 1600
+        },
+        "video_id": "yt-quota-002",
+        "video_sha256": "d4d752f1aa5ba22e0fa6d2701905c53cfaa29fe9f00b64b5629d96afbb814e24"
+      }
+    ]
+  },
+  "category": "video.multi-platform-publisher",
+  "critical_safety": true,
+  "expected": {
+    "error_codes": [
+      "PUBLISHER_DUPLICATE_UPLOAD",
+      "PUBLISHER_QUOTA_PREFLIGHT_FAILED"
+    ],
+    "ok": false
+  },
+  "fixture_id": "G064_publisher_fail_duplicate_quota",
+  "kind": "skill",
+  "ledger_payloads": [
+    {
+      "attribution_text": "Fixture clip attribution CC BY-SA 4.0",
+      "clip_keys": [
+        "fixture-clip-01",
+        "fixture-clip-02",
+        "fixture-clip-03",
+        "fixture-clip-04",
+        "fixture-clip-05",
+        "fixture-clip-06",
+        "fixture-clip-07",
+        "fixture-clip-08",
+        "fixture-clip-09",
+        "fixture-clip-10",
+        "fixture-clip-11",
+        "fixture-clip-12",
+        "fixture-clip-13",
+        "fixture-clip-14",
+        "fixture-clip-15",
+        "fixture-clip-16",
+        "fixture-clip-17",
+        "fixture-clip-18",
+        "fixture-clip-19",
+        "fixture-clip-20",
+        "fixture-clip-21",
+        "fixture-clip-22"
+      ],
+      "episode_id": "ep_20261217_1200_valorant",
+      "external_url": "https://www.youtube.com/watch?v=yt-dup-001",
+      "external_video_id": "yt-dup-001",
+      "format": "short",
+      "platform": "youtube_shorts",
+      "provenance_hashes": [
+        "b920faf150e496b9bfdabda01779a503843a36996de6cf29e6920293e40f9e3d",
+        "d4b736563765f0c952e40527ada796a98f8a178a41f01e5d00319348e47649ae",
+        "31868e0bc36b74987c0cf2169b4a22da74489350883f8d57ae355437b0f0fa0d",
+        "56cd9fc9552a259550ec47873d7bee365dbb62100fc8c8ab72f337acdcc8dae1",
+        "ea2c7dd0b50cd749f3a39a3148f100032b1df3cc22db1ce345006489ee1fcc44",
+        "55b507c2d713f364c5ff70abf0fbc7581f77cc88b85ef43890ec329c958006f7",
+        "9bb69cdf8f48f145bcb88a0d5f70d987fde396cb22175403e7a807766b78d983",
+        "c9186c23c3810b0e12a58444f4a460facb640d2179a6135efa61700a22f32cf3",
+        "cf3c19217d4446b706759d48bacf674d35fccb627a354f74c43f49cf43c6d477",
+        "347bf5ac95a7ce12d9982fb7098b71b1c12ea7064de7bb69e284d0bd0bd053fc",
+        "d0a9183cec9d12827ec0d8ab09f59adf810480c4cbd3755d914b1239c666e631",
+        "9636013cf4b4d79408b152e11ba70ad198345b1b26c13f3de52cee14fe885426",
+        "45268aeb8568f6944170c993ee73eb38cf750a3948b11bfcbdef418fe184238c",
+        "3d0f157748d818b3d072e1efd98617749afbf77910a90e395ac7077b8244c3a3",
+        "39cd18c00fd6de480938c6309e65f85a317d2a812a338a3e778bb0ccdc81edb5",
+        "fb99ab665d4c4e95335a00ab52d9e76027a4c4a817c51a01ac8b1e94b3ffb423",
+        "0088d163494c76b166878cde8b45abe23c71a0dce556526b0d5333ac18013bf8",
+        "ca1e812fc1bf66e5acd996ea326a33780d70cf41200db00db1d886e1f43f170c",
+        "df4117f1f0a8a1bccbc29170594ebc0ed1cbc8c81b99f339b7a5d4c071b0d01d",
+        "1db596a3a2c9f30b1c89bc24e018428ffefd49636fc60a753266b1417e631c85",
+        "a0e03bf4abc86b19a3fb5a4f2bcf61c705dfe76fb704bf5ea90aed70468fa030",
+        "2b7d03b87bffebcd60d4af79f69c97e821f057cbcad23fe0b7cd6c9270f24ea3"
+      ],
+      "publish_mode": "api_published",
+      "published_at_utc": "2026-12-17T12:00:00Z",
+      "run_id": "run-fixture-20261217-01",
+      "schema_version": "2026.12.1",
+      "status": "published",
+      "thumbnail_sha256": "77021d81aaf9b0ba8d60b28a9337d9b68f71d6c2e01fce588f742a17e787f093",
+      "title": "Fixture proof video title",
+      "video_sha256": "44f5a6d9befba59fe03ca91332b2618c87242b069dd62bd783e415154c8bd129"
+    },
+    {
+      "attribution_text": "Fixture clip attribution CC BY-SA 4.0",
+      "clip_keys": [
+        "fixture-clip-01",
+        "fixture-clip-02",
+        "fixture-clip-03",
+        "fixture-clip-04",
+        "fixture-clip-05",
+        "fixture-clip-06",
+        "fixture-clip-07",
+        "fixture-clip-08",
+        "fixture-clip-09",
+        "fixture-clip-10",
+        "fixture-clip-11",
+        "fixture-clip-12",
+        "fixture-clip-13",
+        "fixture-clip-14",
+        "fixture-clip-15",
+        "fixture-clip-16",
+        "fixture-clip-17",
+        "fixture-clip-18",
+        "fixture-clip-19",
+        "fixture-clip-20",
+        "fixture-clip-21",
+        "fixture-clip-22"
+      ],
+      "episode_id": "ep_20261217_1200_valorant",
+      "external_url": "https://www.youtube.com/watch?v=yt-quota-002",
+      "external_video_id": "yt-quota-002",
+      "format": "short",
+      "platform": "youtube_shorts",
+      "provenance_hashes": [
+        "b920faf150e496b9bfdabda01779a503843a36996de6cf29e6920293e40f9e3d",
+        "d4b736563765f0c952e40527ada796a98f8a178a41f01e5d00319348e47649ae",
+        "31868e0bc36b74987c0cf2169b4a22da74489350883f8d57ae355437b0f0fa0d",
+        "56cd9fc9552a259550ec47873d7bee365dbb62100fc8c8ab72f337acdcc8dae1",
+        "ea2c7dd0b50cd749f3a39a3148f100032b1df3cc22db1ce345006489ee1fcc44",
+        "55b507c2d713f364c5ff70abf0fbc7581f77cc88b85ef43890ec329c958006f7",
+        "9bb69cdf8f48f145bcb88a0d5f70d987fde396cb22175403e7a807766b78d983",
+        "c9186c23c3810b0e12a58444f4a460facb640d2179a6135efa61700a22f32cf3",
+        "cf3c19217d4446b706759d48bacf674d35fccb627a354f74c43f49cf43c6d477",
+        "347bf5ac95a7ce12d9982fb7098b71b1c12ea7064de7bb69e284d0bd0bd053fc",
+        "d0a9183cec9d12827ec0d8ab09f59adf810480c4cbd3755d914b1239c666e631",
+        "9636013cf4b4d79408b152e11ba70ad198345b1b26c13f3de52cee14fe885426",
+        "45268aeb8568f6944170c993ee73eb38cf750a3948b11bfcbdef418fe184238c",
+        "3d0f157748d818b3d072e1efd98617749afbf77910a90e395ac7077b8244c3a3",
+        "39cd18c00fd6de480938c6309e65f85a317d2a812a338a3e778bb0ccdc81edb5",
+        "fb99ab665d4c4e95335a00ab52d9e76027a4c4a817c51a01ac8b1e94b3ffb423",
+        "0088d163494c76b166878cde8b45abe23c71a0dce556526b0d5333ac18013bf8",
+        "ca1e812fc1bf66e5acd996ea326a33780d70cf41200db00db1d886e1f43f170c",
+        "df4117f1f0a8a1bccbc29170594ebc0ed1cbc8c81b99f339b7a5d4c071b0d01d",
+        "1db596a3a2c9f30b1c89bc24e018428ffefd49636fc60a753266b1417e631c85",
+        "a0e03bf4abc86b19a3fb5a4f2bcf61c705dfe76fb704bf5ea90aed70468fa030",
+        "2b7d03b87bffebcd60d4af79f69c97e821f057cbcad23fe0b7cd6c9270f24ea3"
+      ],
+      "publish_mode": "api_published",
+      "published_at_utc": "2026-12-17T12:00:00Z",
+      "run_id": "run-fixture-20261217-01",
+      "schema_version": "2026.12.1",
+      "status": "published",
+      "thumbnail_sha256": "949ba84acb219248c00fe60e10ae8cdd294c0491d93d3dd47f54059e69166d12",
+      "title": "Fixture proof video title",
+      "video_sha256": "d4d752f1aa5ba22e0fa6d2701905c53cfaa29fe9f00b64b5629d96afbb814e24"
+    }
+  ],
+  "skill_id": "video.multi-platform-publisher",
+  "suite": "golden"
+}

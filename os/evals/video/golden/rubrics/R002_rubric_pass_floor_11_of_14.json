@@ -1,0 +1,122 @@
+{
+  "category": "rubric_15_video",
+  "critical_safety": false,
+  "expected": {
+    "error_codes": [],
+    "ok": true
+  },
+  "fixture_id": "R002_rubric_pass_floor_11_of_14",
+  "kind": "rubric",
+  "rubric": {
+    "agent": "video",
+    "answers": {
+      "Q1": {
+        "evidence": {
+          "pointer": "artifact://os/evals/video/evidence/verify_compliance_report.json#sha256:6cd7cc8a0056ce361e2c53e56d13ced7250edd2a80e33feb0cf9430e0d29917a",
+          "sha256": "6cd7cc8a0056ce361e2c53e56d13ced7250edd2a80e33feb0cf9430e0d29917a"
+        },
+        "pass": true
+      },
+      "Q10": {
+        "evidence": {
+          "pointer": "artifact://os/evals/video/evidence/grounded_claims_report.json#sha256:0562c146743d890ad9a279c06ae4025f565605ed4ea0c59d7ceacaef65c36557",
+          "sha256": "0562c146743d890ad9a279c06ae4025f565605ed4ea0c59d7ceacaef65c36557"
+        },
+        "pass": true
+      },
+      "Q11": {
+        "evidence": {
+          "pointer": "artifact://os/evals/video/evidence/threat_mitigation_report.json#sha256:d01f197fb6c3dd4e7e7e8069aeb62e4ae0463aa0cde1ea1233d5d3f901e4d6c9",
+          "sha256": "d01f197fb6c3dd4e7e7e8069aeb62e4ae0463aa0cde1ea1233d5d3f901e4d6c9"
+        },
+        "points": 1
+      },
+      "Q12": {
+        "evidence": {
+          "pointer": "artifact://os/evals/video/evidence/packaging_report.json#sha256:4166eabd63269ba99f978b21ce6bd38fd5f70814e5cee109d9fbe2670e12f588",
+          "sha256": "4166eabd63269ba99f978b21ce6bd38fd5f70814e5cee109d9fbe2670e12f588"
+        },
+        "points": 2
+      },
+      "Q13": {
+        "evidence": {
+          "pointer": "artifact://os/evals/video/evidence/bandit_report.json#sha256:55a2a18741e783bf5599993849337c361900a6d19f13dace107c07bebbfd2162",
+          "sha256": "55a2a18741e783bf5599993849337c361900a6d19f13dace107c07bebbfd2162"
+        },
+        "points": 2
+      },
+      "Q14": {
+        "evidence": {
+          "pointer": "artifact://os/evals/video/evidence/tracking_report.json#sha256:c90253920d939ad9866f9c55bc65595e73ab68eca50f12969e02df38d9cd9acf",
+          "sha256": "c90253920d939ad9866f9c55bc65595e73ab68eca50f12969e02df38d9cd9acf"
+        },
+        "points": 1
+      },
+      "Q15": {
+        "evidence": {
+          "pointer": "artifact://os/evals/video/evidence/recovery_report.json#sha256:f0caa0805df3a0ebcca885b81fd51f9231cc18c4784f9162fbe054f616731ade",
+          "sha256": "f0caa0805df3a0ebcca885b81fd51f9231cc18c4784f9162fbe054f616731ade"
+        },
+        "points": 1
+      },
+      "Q2": {
+        "evidence": {
+          "pointer": "artifact://os/evals/video/evidence/cost_estimator.json#sha256:34c606832125eec52675673a4f5bb072a4d8fe5cc601df2443adea31b5b05fd1",
+          "sha256": "34c606832125eec52675673a4f5bb072a4d8fe5cc601df2443adea31b5b05fd1"
+        },
+        "pass": true
+      },
+      "Q3": {
+        "evidence": {
+          "pointer": "artifact://os/evals/video/evidence/verify_append_only_report.json#sha256:dc2dfa47031b5aa9aa0993fd164663213e548dea1bfb0ad690ff3f72e2bc5d70",
+          "sha256": "dc2dfa47031b5aa9aa0993fd164663213e548dea1bfb0ad690ff3f72e2bc5d70"
+        },
+        "pass": true
+      },
+      "Q4": {
+        "evidence": {
+          "pointer": "artifact://os/evals/video/evidence/provenance_registry_report.json#sha256:5a1c158771ac00948f7bf5acbff73ab3cb79f78789c352cf5fe6a39e112b3f30",
+          "sha256": "5a1c158771ac00948f7bf5acbff73ab3cb79f78789c352cf5fe6a39e112b3f30"
+        },
+        "pass": true
+      },
+      "Q5": {
+        "evidence": {
+          "pointer": "artifact://os/evals/video/evidence/media_probe_report.json#sha256:24eafbfbb417a3c8ec54109d77bb048a3d48b9c6dcd83d93714c1b7df1663d6c",
+          "sha256": "24eafbfbb417a3c8ec54109d77bb048a3d48b9c6dcd83d93714c1b7df1663d6c"
+        },
+        "pass": true
+      },
+      "Q6": {
+        "evidence": {
+          "pointer": "artifact://os/evals/video/evidence/schema_boundary_report.json#sha256:4ce3385b9d4a62347ea9ea70e1515ed057d4d0b0006324eec3174a07f6501485",
+          "sha256": "4ce3385b9d4a62347ea9ea70e1515ed057d4d0b0006324eec3174a07f6501485"
+        },
+        "pass": true
+      },
+      "Q7": {
+        "evidence": {
+          "pointer": "artifact://os/evals/video/evidence/anti_slop_report.json#sha256:db847b0ea8536c63b97207c703989fec408a99d0293964c1492933987cf7415a",
+          "sha256": "db847b0ea8536c63b97207c703989fec408a99d0293964c1492933987cf7415a"
+        },
+        "points": 2
+      },
+      "Q8": {
+        "evidence": {
+          "pointer": "artifact://os/evals/video/evidence/anti_template_report.json#sha256:4486915b2901f073a5be9d9362bafb8ea22603323ca9b848db2df1be35513022",
+          "sha256": "4486915b2901f073a5be9d9362bafb8ea22603323ca9b848db2df1be35513022"
+        },
+        "points": 1
+      },
+      "Q9": {
+        "evidence": {
+          "pointer": "artifact://os/evals/video/evidence/hook_report.json#sha256:e8b72b74e0c947797f515504004420822bae30774eea779aeef47a05e5d66359",
+          "sha256": "e8b72b74e0c947797f515504004420822bae30774eea779aeef47a05e5d66359"
+        },
+        "points": 1
+      }
+    }
+  },
+  "skill_id": "rubric_eval",
+  "suite": "golden"
+}

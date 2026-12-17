@@ -23,8 +23,53 @@
     "duplicate_uploads": 0,
     "quota_preflight_pct": 100,
     "published_ledger": "append-only hash chain",
+    "published_ledger_path": "published_ledger.jsonl",
+    "published_ledger_schema": "os/schemas/published_ledger_entry.schema.json",
+    "published_ledger_schema_version": "2026.12.1",
+    "genesis_prev_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "hash_canonicalization": {
+      "algorithm": "JCS-compatible deterministic canonical JSON",
+      "steps": [
+        "Copy entry object and omit 'entry_hash'.",
+        "Recursively sort all object dictionary keys in ascending ASCII/UTF-16 code-unit order while keeping array element order intact.",
+        "Serialize with zero whitespace and reject NaN/Infinity/undefined.",
+        "Compute 'sha256:' + sha256_hex(utf8(canonical_string))."
+      ]
+    },
+    "ledger_anchor_path": "os/state/ledger-anchor.json",
+    "ledger_anchor_schema_version": "2026.12.1",
+    "safe_git_anchor_protocol": [
+      "Always append to published_ledger.jsonl; never rewrite existing lines.",
+      "CI gate checks git diff origin/main -- published_ledger.jsonl and FAILS CLOSED if deleted/modified lines (-) > 0.",
+      "Gate verifies contiguous seq 1..N, contiguous prev_hash links, and recomputes every entry_hash.",
+      "Anchor update only commits if new_head_seq >= old_head_seq AND line old_head_seq in published_ledger.jsonl still equals old_head_entry_hash.",
+      "Serialize writes via GitHub Actions concurrency group 'codered-ledger-main' (cancel-in-progress: false) + pull --rebase before commit, and tag immutable release/git tag 'ledger-seq-{head_seq}' as an external tamper anchor."
+    ],
+    "ledger_concurrency_group": "codered-ledger-main",
+    "ledger_tag_prefix": "ledger-seq-",
+    "publish_modes": ["api_published", "rumble_studio_drop_bundle", "odysee_staged_human_upload"],
+    "published_statuses": ["published", "staged_human", "verified_live"],
+    "platforms": ["youtube_shorts", "youtube_long", "tiktok", "rumble", "odysee", "dailymotion"],
     "hard_no_delete": true,
-    "adapters_dir": "agents/video/publishers"
+    "adapters_dir": "agents/video/publishers",
+    "human_publish_queue": {
+      "path": "os/state/human-publish-queue.json",
+      "schema": "os/schemas/human_publish_queue_item.schema.json",
+      "upload_queue": "loop/upload-queue.json remains strictly for automated retry/window scheduling",
+      "handoff_status": "HANDED_OFF_TO_HUMAN_QUEUE",
+      "trigger_reasons": ["persistent_dns_failure", "bot_guard_403", "cloudflare_challenge", "captcha_required", "api_upload_lock"],
+      "fallback_modes": {"rumble": "RUMBLE_STUDIO_DROP_BUNDLE", "odysee": "ODYSEE_STAGED_HUMAN_UPLOAD"},
+      "one_tap_upload_urls": {"rumble": "https://rumble.com/upload.php", "odysee": "https://odysee.com/$/upload"},
+      "queue_statuses": ["PENDING_HUMAN", "COMPLETED_BY_HUMAN", "EXPIRED"]
+    },
+    "dailymotion_unpause_gate": {
+      "proof_file_path": "state/dailymotion-unpause-proof.json",
+      "verification_command": "node scripts/gates/verify-dailymotion-unpause.mjs --write-proof",
+      "flag_rule": "platform_playbooks.dailymotion.upload_enabled MUST stay false unless verify-dailymotion-unpause.mjs exits 0 AND state/dailymotion-unpause-proof.json exists, has unpause_approved === true, verified_at_utc age <= 24 hours, and episode_streak_sha256 matches state/episode-history.json.",
+      "gate_1": "Last 10 consecutive youtube_long episodes in state/episode-history.json + state/channel-health.json must have mean averageViewPercentage >= 0.50 (AVD >= 288 s on 576 s) AND reused_or_inauthentic_warnings === 0.",
+      "gate_2": "OAuth call to GET https://api.dailymotion.com/me?fields=id,status,limits and GET https://api.dailymotion.com/file/upload returns HTTP 200 with valid upload_url and zero 401/403 partner lock.",
+      "gate_3": "Live GET https://api.dailymotion.com/videos?channel=videogames&sort=trending returns HTTP 200 with top-10 max views_last_hour >= 50."
+    }
   },
   "escalation_on_consecutive_fails": 2,
   "mapped_existing_skills": [

@@ -20,16 +20,42 @@
   "quality_bars": {
     "title_jaccard_max": 0.35,
     "description_jaccard_max": 0.35,
-    "platforms": [
-      "youtube",
-      "tiktok",
-      "dailymotion",
-      "odysee",
-      "rumble"
-    ],
+    "platforms": ["youtube", "tiktok", "dailymotion", "odysee", "rumble"],
     "unique_thumbnails": 5,
     "ocr_width_px": 160,
-    "black_thumbnail": false
+    "black_thumbnail": false,
+    "unified_limit_table": {
+      "youtube_shorts": {"title_min": 28, "title_max": 50, "title_max_hashtags": 1, "desc_max": 1200, "hashtag_min": 3, "hashtag_max": 4, "tag_min": 5, "tag_max": 10, "chapters_required": false},
+      "youtube_long": {"title_min": 48, "title_max": 58, "title_max_hashtags": 0, "desc_first_2_lines_max": 150, "desc_max": 4800, "hashtag_min": 0, "hashtag_max": 2, "tags_chars_min": 350, "tags_chars_max": 450, "chapters_required": true},
+      "tiktok": {"title_min": 40, "title_max": 120, "desc_max": 2200, "hashtag_min": 4, "hashtag_max": 5, "banned_tags": ["#fyp", "#foryou", "#foryoupage", "#viral"]},
+      "rumble": {"title_min": 30, "title_max": 65, "desc_max": 2500, "hashtag_min": 4, "hashtag_max": 5, "category": "Gaming", "licensing": "non_exclusive"},
+      "odysee": {"title_min": 36, "title_max": 75, "desc_max": 3000, "hashtag_min": 5, "hashtag_max": 5, "required_tags": ["gaming", "gameplay", "{game_slug}", "{genre}", "{topic_angle}"]},
+      "dailymotion": {"title_min": 42, "title_max": 60, "desc_max": 2500, "hashtag_min": 6, "hashtag_max": 8, "channel": "videogames", "language": "en"}
+    },
+    "authoritative_metadata_decisions": {
+      "youtube_shorts": "Title 30-50 chars (optional #Shorts at end ONLY if total length <= 50 chars; zero other title hashtags); exactly 3 hashtags in description footer (#{GameTag}, #{TopicTag}, #Shorts), max 4; banned #fyp, #foryou, #viral.",
+      "youtube_long": "Title 48-58 chars; first 2 lines <=150 chars hook + mandatory 5 chapter timestamps (00:00...) + CC BY-SA 4.0 clip attribution list + exactly 2 footer hashtags (range 0-2); max description 4800 chars; tags 350-450 chars across 10-16 search tags.",
+      "rumble": "Exactly 4-5 tags for BOTH Short and Long; title 30-65 chars; category Gaming; licensing non_exclusive.",
+      "odysee": "Exactly 5 tags for BOTH Short and Long ['gaming', 'gameplay', '{game_slug}', '{genre}', '{topic_angle}']; title 36-75 chars with exact-match search phrase first; claim_slug kebab-case max 60 chars.",
+      "dailymotion": "Title 42-60 chars; exactly 6 plain tags without '#' prefix (satisfies quality=6 and briefing=6-8); channel videogames; language en."
+    },
+    "watermark_gate": {
+      "pre_render_metadata_reject_regex_case_insensitive": "(\\btiktok\\b|\\bcapcut\\b|\\binstagram\\b|\\breels\\b|\\byoutu\\.?be\\b|\\bfunnymate\\b|\\binshot\\b|\\bkinemaster\\b|\\bwatermark\\b|\\brepost\\b|@[a-z0-9_.]{3,})",
+      "checked_fields": ["title", "url", "broadcaster_name", "description", "tags"],
+      "ffmpeg_black_border_gate": "ffmpeg -ss {t} -i {video_path} -t 3 -vf cropdetect=limit=24:round=2:skip=0 -f null - at 2.0s, 0.5*duration, duration-5.0s; pass cropped_w >= target_w - 8 && cropped_h >= target_h - 8 (black_border_pct <= 1.0%)",
+      "static_watermark_gate": "4 corner patches (18%w x 10%h TL/TR/BL/BR excluding top_telemetry_badge_px): tblend=all_mode=difference128 + signalstats YAVG and sobel + signalstats YAVG across 5 timestamps [0.10,0.30,0.50,0.70,0.90]*dur; trigger temporal_diff_yavg < 2.5 && sobel_edge_yavg > 18.0; crop out via safe_crop_rect if crop_area_ratio >= 0.65 else reject clip."
+    },
+    "crop_rule": {
+      "min_crop_area_ratio": 0.65,
+      "aspect_normalization": "crop_area_ratio is relative to the maximum inscribed target-aspect rectangle (1920x1080 for 16:9 Long; 608x1080 for 9:16 Short extracted from 1920x1080), NOT raw 16:9 frame area. Both crop_area_ratio_16_9 and crop_area_ratio_9_16 must be >= 0.65.",
+      "geometry_fallback": "Gate G3 deterministically derives fallback values from cut geometry and clip dimensions when raw pool records omit safe_crop_rect_* / facecam_mask_rect / crop_area_ratio_*."
+    },
+    "video_duration_rules": {
+      "canonical_long_duration_s": 576.0,
+      "tolerance_s": 2.0,
+      "accepted_range_s": [574.0, 578.0],
+      "weekly_bandit_stretch_duration_s": 618.0
+    }
   },
   "escalation_on_consecutive_fails": 2,
   "mapped_existing_skills": [

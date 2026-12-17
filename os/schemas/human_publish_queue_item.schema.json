@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codered.local/schemas/human_publish_queue_item.schema.json",
+  "title": "HumanPublishQueueItem",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "queue_id",
+    "episode_id",
+    "platform",
+    "format",
+    "fallback_mode",
+    "trigger_reason",
+    "status",
+    "created_at_utc",
+    "expires_at_utc",
+    "one_tap_upload_url",
+    "bundle_assets",
+    "copy_paste_metadata",
+    "post_window_utc",
+    "human_completion_receipt"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "const": "2026.12.1" },
+    "queue_id": { "type": "string", "pattern": "^hpq_[0-9]{8}_[a-z0-9_-]+$" },
+    "episode_id": { "type": "string" },
+    "platform": { "type": "string", "enum": ["rumble", "odysee"] },
+    "format": { "type": "string", "enum": ["short", "long"] },
+    "fallback_mode": { "type": "string", "enum": ["RUMBLE_STUDIO_DROP_BUNDLE", "ODYSEE_STAGED_HUMAN_UPLOAD"] },
+    "trigger_reason": { "type": "string", "enum": ["persistent_dns_failure", "bot_guard_403", "cloudflare_challenge", "captcha_required", "api_upload_lock"] },
+    "status": { "type": "string", "enum": ["PENDING_HUMAN", "COMPLETED_BY_HUMAN", "EXPIRED"] },
+    "created_at_utc": { "type": "string", "format": "date-time" },
+    "expires_at_utc": { "type": "string", "format": "date-time" },
+    "one_tap_upload_url": {
+      "type": "string",
+      "enum": ["https://rumble.com/upload.php", "https://odysee.com/$/upload"]
+    },
+    "bundle_assets": {
+      "type": "object",
+      "required": ["release_tag", "video_download_url", "video_local_path", "video_sha256", "thumbnail_download_url", "thumbnail_local_path", "thumbnail_sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "release_tag": { "type": "string" },
+        "video_download_url": { "type": "string", "format": "uri" },
+        "video_local_path": { "type": "string" },
+        "video_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "thumbnail_download_url": { "type": "string", "format": "uri" },
+        "thumbnail_local_path": { "type": "string" },
+        "thumbnail_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "copy_paste_metadata": {
+      "type": "object",
+      "required": ["title", "description", "tags", "hashtags", "category", "licensing", "claim_slug", "attribution_text"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "hashtags": { "type": "array", "items": { "type": "string" } },
+        "category": { "type": "string" },
+        "licensing": { "type": "string" },
+        "claim_slug": { "type": ["string", "null"] },
+        "attribution_text": { "type": "string" }
+      }
+    },
+    "post_window_utc": { "type": "string" },
+    "human_completion_receipt": {
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["external_video_id", "external_url", "confirmed_at_utc"],
+          "additionalProperties": false,
+          "properties": {
+            "external_video_id": { "type": "string" },
+            "external_url": { "type": "string", "format": "uri" },
+            "confirmed_at_utc": { "type": "string", "format": "date-time" }
+          }
+        }
+      ]
+    }
+  }
+}

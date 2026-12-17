@@ -66,43 +66,53 @@ test("all five platforms and both kinds pass the metadata gate with exact model 
     }
   }
   assert.equal(all.platforms.youtube.short.title, "Dota 2: Zero Margin Left #Shorts");
-  assert.equal(all.platforms.youtube.long.title, "Dota 2 Raw Cuts: Zero Margin Left (54 Clips)");
-  assert.equal(all.platforms.rumble.short.title, "Dota 2 Short Cuts: Zero Margin Left Across 22 Rapid Clips");
-  assert.equal(all.platforms.rumble.long.title, "Dota 2 Full Sequence: Zero Margin Left Inside 54 Action Chapters");
+  assert.equal(all.platforms.youtube.long.title, "Dota 2 Raw Cuts: Zero Margin Left (54 Clips) 2026");
+  assert.equal(all.platforms.rumble.short.title, "Dota 2 Short Cuts: Zero Margin Left (22 Clips)");
+  assert.equal(all.platforms.rumble.long.title, "Dota 2 Full Sequence: Zero Margin Left (54 Cuts)");
   assert.equal(all.platforms.odysee.short.title, "Dota 2 Fast Cut Reel: Zero Margin Left Through 22 Unique Clips");
   assert.equal(all.platforms.odysee.long.title, "Dota 2 Extended Run: Zero Margin Left Over 54 Raw Gameplay Cuts");
-  assert.equal(all.platforms.dailymotion.short.title, "Dota 2 Rapid Reel: Zero Margin Left Across 22 Distinct Moments");
-  assert.equal(all.platforms.dailymotion.long.title, "Dota 2 Widescreen Edit: Zero Margin Left With 54 Action Cuts");
+  assert.equal(all.platforms.dailymotion.short.title, "Dota 2 Rapid Reel: Zero Margin Left in 22 Moments");
+  assert.equal(all.platforms.dailymotion.long.title, "Dota 2 Long Edit: Zero Margin Left | 54 Cuts");
   assert.equal(all.platforms.tiktok.short.caption_hook, "22 distinct Dota 2 moments, zero repeats, 120 BPM pace. Watch how fast the pressure climbs.");
   assert.equal(all.platforms.tiktok.long.caption_hook, "54 distinct Dota 2 moments, zero repeats, 120 BPM pace. Watch how fast the pressure climbs.");
   assert.equal(all.platforms.youtube.short.description.includes("22 distinct Dota 2 raw gameplay cuts"), true);
-  assert.equal(all.platforms.youtube.long.description.includes("54 non-repeating Dota 2 raw gameplay segments"), true);
-  assert.equal(all.platforms.youtube.short.description.length <= 500, true);
-  assert.equal(all.platforms.youtube.long.description.length <= 500, true);
+  assert.equal(all.platforms.youtube.long.description.includes("54 non-repeating Dota 2 raw cuts"), true);
+  assert.equal(all.platforms.youtube.short.description.length <= 1200, true);
+  assert.equal(all.platforms.youtube.long.description.length <= 4800, true);
+  assert.ok(all.platforms.youtube.long.description.includes("CC BY-SA 4.0"));
+  assert.equal((all.platforms.youtube.long.description.match(/^\s*\d{1,2}:\d{2}\b/gm) || []).length, 5);
   assert.ok(all.platforms.youtube.short.description.endsWith(START_LINE));
   assert.ok(all.platforms.youtube.long.description.endsWith(START_LINE));
   assert.equal(all.platforms.dailymotion.short.paused, true);
   assert.equal(all.platforms.dailymotion.long.paused, true);
 });
 
-test("hashtag and tag counts follow the exact model matrix", () => {
+test("hashtag and tag counts follow the exact Q4 unified limit table", () => {
   const all = buildPlatformMetadata(base);
   for (const kind of ["short", "long"]) {
-    assert.equal(all.platforms.youtube.short.hashtags.length, 4, "YT Short 4 hashtags");
-    assert.equal(all.platforms.youtube.long.hashtags.length, 6, "YT Long 6 hashtags");
+    const ytKey = kind === "short" ? "youtube_shorts" : "youtube_long";
+    assert.equal(all.platforms.youtube[kind].hashtags.length, kind === "short" ? 3 : 2, "YT hashtags within Q4 range");
+    assert.ok(all.platforms.youtube[kind].tags.length >= (kind === "short" ? 5 : 10));
+    if (kind === "long") {
+      assert.ok(all.platforms.youtube.long.tags.length <= 16);
+      const chars = all.platforms.youtube.long.tags.join(",").length;
+      assert.ok(chars >= 350 && chars <= 450, `YT Long tag chars ${chars}`);
+    }
     assert.equal(all.platforms.tiktok[kind].hashtags.length, 4, "TikTok 4 hashtags");
     assert.deepEqual(all.platforms.rumble[kind].hashtags, []);
     assert.deepEqual(all.platforms.odysee[kind].hashtags, []);
     assert.equal(all.platforms.dailymotion[kind].hashtags.length, 6, "Dailymotion 6 hashtags");
     assert.equal(all.platforms.dailymotion[kind].tags.length, 6);
-    assert.equal(all.platforms.rumble[kind].tags.length, kind === "short" ? 6 : 4);
-    assert.equal(all.platforms.odysee[kind].tags.length, kind === "short" ? 6 : 4);
+    assert.ok(all.platforms.rumble[kind].tags.length >= 4 && all.platforms.rumble[kind].tags.length <= 5);
+    assert.equal(all.platforms.odysee[kind].tags.length, 5);
+    assert.equal(all.platforms.rumble[kind].category, "Gaming");
+    assert.equal(all.platforms.rumble[kind].licensing, "non_exclusive");
+    assert.equal(all.platforms.dailymotion[kind].channel, "videogames");
     assert.ok(all.platforms.youtube[kind].hashtags.some((h) => /^#dota2$/i.test(h)));
     assert.ok(all.platforms.tiktok[kind].hashtags.some((h) => /^#dota2$/i.test(h)));
   }
   assert.equal(all.platforms.tiktok.short.hashtags.length, 4);
-  assert.ok(all.platforms.youtube.long.hashtags.includes("#NoCommentary"));
-  assert.ok(all.platforms.youtube.long.hashtags.includes("#HighTempo"));
+  assert.deepEqual(all.platforms.youtube.long.hashtags, ["#dota2", "#Gaming"]);
   assert.ok(all.platforms.dailymotion.short.hashtags.includes("#ShortForm"));
   assert.ok(all.platforms.dailymotion.long.hashtags.includes("#Widescreen"));
   assert.ok(all.platforms.rumble.short.description.includes("Dota 2"));
@@ -159,17 +169,17 @@ test("long game names keep YouTube Short under 48 chars and use the short hook",
   });
   const check = validateAllPlatformMeta(all);
   assert.equal(check.ok, true, check.failures.join("; "));
-  assert.ok(all.platforms.youtube.short.title.length < 48);
+  assert.ok(all.platforms.youtube.short.title.length >= 28 && all.platforms.youtube.short.title.length <= 50);
   assert.ok(all.platforms.youtube.short.title.endsWith("#Shorts"));
   assert.ok(all.platforms.youtube.short.title.includes("Zero Margin"));
-  assert.ok(all.platforms.youtube.long.title.length >= 42 && all.platforms.youtube.long.title.length <= 58);
+  assert.ok(all.platforms.youtube.long.title.length >= 48 && all.platforms.youtube.long.title.length <= 58);
 });
 
 test("the metadata gate refuses bad platform copy", () => {
   const all = buildPlatformMetadata(base);
   const bad = { ...all.platforms.tiktok.short, hashtags: ["#a", "#b", "#c", "#d", "#e", "#f"] };
   const r = validateModelCopy(bad);
-  assert.ok(r.some((f) => /tiktok hashtags 6, need 4/.test(f)));
+  assert.ok(r.some((f) => /tiktok hashtags 6, need 4-5/.test(f)));
   const noLink = { ...all.platforms.youtube.long, description: "Dota 2 highlights\n\nno link\nmusic" };
   assert.equal(validatePlatformMeta(noLink).ok, false);
   const overLong = { ...all.platforms.youtube.long, description: `${all.platforms.youtube.long.description} ${"x".repeat(500)}` };

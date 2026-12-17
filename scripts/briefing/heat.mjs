@@ -284,32 +284,82 @@ export function searchScore({
   };
 }
 
+const clampNonNeg = (value) => Math.max(0, Number(value) || 0);
+const round2 = (value) => Math.round((Number(value) || 0) * 100) / 100;
+
 /**
- * S_alt from section 1.2. The briefing gives the three bounded bands
- * (Rumble 0..40, Dailymotion 0..30, Odysee 0..30) but not the scaling curve.
- * The linear-log curve below is a deterministic, monotone interpolation
- * within those stated bands. It is recorded in the briefing formula notes.
+ * Q7 exact deterministic S_alt equations (AI Studio answer 2026-12-17).
+ * Bands: S_rumble 0..40, S_dailymotion 0..30, S_odysee_gap 0..30, total 0..100.
  */
 export function altScore({
-  rumble_views_24h = 0,
-  dailymotion_views_last_hour = 0,
-  odysee_result_count_today = null,
+  rumble_topic_views_24h = 0,
+  rumble_matches_24h = 0,
+  dm_vph_sum_top10 = 0,
+  dm_views_24h_sum_top10 = 0,
   s_twitch = 0,
+  s_search = 0,
+  odysee_today_count = 0,
+  odysee_top_views_24h = 0,
 } = {}) {
-  const rumble = 40 * Math.min(1, Math.log1p(Math.max(0, Number(rumble_views_24h) || 0)) / Math.log1p(1_000_000));
-  const dm = 30 * Math.min(1, Math.log1p(Math.max(0, Number(dailymotion_views_last_hour) || 0)) / Math.log1p(1000));
-  const gap = Number.isFinite(Number(odysee_result_count_today))
-    && Number(s_twitch) >= 50
-    && Number(odysee_result_count_today) < 5;
-  const odysee = gap ? 30 : 0;
-  const S_alt = Math.min(100, rumble + dm + odysee);
+  const rv = clampNonNeg(rumble_topic_views_24h);
+  const rm = clampNonNeg(rumble_matches_24h);
+  const s_rumble = Math.min(40, 28 * Math.min(1, Math.log1p(rv) / Math.log1p(25000)) + 12 * Math.min(1, rm / 5));
+
+  const dv = clampNonNeg(dm_vph_sum_top10);
+  const d24 = clampNonNeg(dm_views_24h_sum_top10);
+  const s_dailymotion = Math.min(30, 18 * Math.min(1, Math.log1p(dv) / Math.log1p(150)) + 12 * Math.min(1, Math.log1p(d24) / Math.log1p(5000)));
+
+  const demand = (Number(s_twitch) + Number(s_search)) / 200;
+  const odysee_demand_bonus = 0.7 * demand + 0.3 * Math.min(1, Math.log1p(clampNonNeg(odysee_top_views_24h)) / Math.log1p(1500));
+  const supply_saturation = Math.min(1, clampNonNeg(odysee_today_count) / 8);
+  const s_odysee_gap = Math.min(30, round2(30 * odysee_demand_bonus * (1 - 0.80 * supply_saturation)));
+
+  const s_alt_total = Math.min(100, s_rumble + s_dailymotion + s_odysee_gap);
   return {
-    score: round(S_alt, 4),
-    S_alt: round(S_alt, 4),
-    rumble_component: round(rumble, 4),
-    dailymotion_component: round(dm, 4),
-    odysee_component: odysee,
-    odysee_supply_gap: gap,
+    score: round(s_alt_total, 4),
+    S_alt: round(s_alt_total, 4),
+    s_alt_total: round(s_alt_total, 4),
+    s_rumble: round(s_rumble, 4),
+    s_dailymotion: round(s_dailymotion, 4),
+    s_odysee_gap,
+    demand: round(demand, 6),
+    odysee_demand_bonus: round(odysee_demand_bonus, 6),
+    supply_saturation: round(supply_saturation, 6),
+    rumble_component: round(s_rumble, 4),
+    dailymotion_component: round(s_dailymotion, 4),
+    odysee_component: s_odysee_gap,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Q10 hybrid_platform_gated_master dispatch model (exact AI Studio answer).
+// ---------------------------------------------------------------------------
+export const OPERATING_MODEL = "hybrid_platform_gated_master";
+export const MIN_CLEAN_POOL = 76;
+export const MIN_PLATFORMS_TO_RUN_EPISODE = 1;
+export const PLATFORM_FLOORS = Object.freeze({
+  youtube_shorts: 52.0,
+  youtube_long: 52.0,
+  tiktok: 52.0,
+  rumble: 35.0,
+  odysee: 32.0,
+  dailymotion: 35.0,
+});
+export const PRIMARY_PLATFORM_FLOORS = Object.freeze({ youtube_shorts: 52.0, youtube_long: 52.0, tiktok: 52.0 });
+export const ALT_PLATFORM_FLOORS = Object.freeze({ rumble: 35.0, odysee: 32.0, dailymotion: 35.0 });
+export const EPISODES_PER_DAY = Object.freeze({ default: 1, max_burst: 2, burst_min_gap_hours: 8, burst_candidate_heat_min: 70.0, burst_requires_second_disjoint_pool: true });
+
+export function platformDispatch({ platform, heat_score = 0, upload_enabled = false } = {}) {
+  const floor = PLATFORM_FLOORS[platform];
+  if (floor === undefined) return { platform, publish: false, skip_publish: true, reason: "SKIP_NO_PLATFORM_TREND", floor: null };
+  const publish = upload_enabled === true && Number(heat_score) >= floor;
+  return {
+    platform,
+    publish,
+    skip_publish: !publish,
+    reason: publish ? null : "SKIP_NO_PLATFORM_TREND",
+    floor,
+    heat_score: Number(heat_score),
   };
 }
 

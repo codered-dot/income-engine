@@ -18,7 +18,28 @@
   "quality_bars": {
     "structural_cosine_max": 0.78,
     "phash_hamming_min": 12,
-    "history_window": 20
+    "history_window": 20,
+    "allowed_values": {
+      "lut_id": ["teal_amber_crisp", "cyber_slate_punch", "high_contrast_cobalt", "warm_arcade_grade", "neutral_hdr_sharp"],
+      "caption_palette_id": ["white_cyan_impact", "yellow_red_alert", "lime_white_tactical", "ice_gold_clean", "coral_cream_sharp"],
+      "synth_key": ["C_minor", "D_minor", "E_minor", "F_minor", "G_minor", "A_minor"],
+      "hook_cut_pattern_id": ["climax_first_3cut", "countdown_flash_3cut", "split_compare_3cut", "zoom_forensic_3cut", "escalating_rush_3cut"],
+      "synth_bpm_allowed": [114, 120, 126, 132, 138, 144]
+    },
+    "lut_implementation_rule": "No binary .cube LUT files; lut_id maps deterministically to subtle ffmpeg eq+colorbalance+unsharp presets keeping raw gameplay visually truthful (contrast 1.06-1.12, saturation 1.08-1.18, colorbalance <= +-0.05).",
+    "rotation_rule": {
+      "vs_t_minus_1": "Must differ in >= 3 of 4 attributes [lut_id, caption_palette_id, synth_key, hook_cut_pattern_id], plus |synth_bpm_t - synth_bpm_t1| >= 6.",
+      "vs_t_minus_2_to_5": "Must differ in >= 2 of 4 attributes against every run in episode[t-2..t-5].",
+      "exact_tuple_cooldown": "Exact sha256(lut_id|caption_palette_id|synth_key|hook_cut_pattern_id) must have 0 occurrences in last 10 episodes."
+    },
+    "episode_history_record_fields": ["episode_id", "published_at_utc", "game_id", "game_slug", "narrative_angle", "short_archetype", "long_archetype", "anti_template_fingerprint", "short_clip_ids", "long_clip_ids", "used_vod_intervals", "keyframe_dhashes", "published_platforms"],
+    "clip_pool_keyframe_dhash": {
+      "min_hamming": 8,
+      "all_76_keyframes_must_meet": true,
+      "pairwise_count_for_76": 2850,
+      "multi_keyframe_tiebreaker": "Any pair in [8..11] MUST additionally pass (vod_id_a !== vod_id_b OR |vod_offset_a - vod_offset_b| >= 15.0s) AND mean_hamming([entry_dhash, mid_dhash, exit_dhash]) >= 10.",
+      "note": "This clip-pool keyframe dHash floor (Q13) is distinct from the anti-template prior-video pHash Hamming floor of 12 above."
+    }
   },
   "escalation_on_consecutive_fails": 2,
   "mapped_existing_skills": [

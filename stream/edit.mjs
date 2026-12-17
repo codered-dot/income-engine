@@ -39,7 +39,10 @@ import {
   LONG_CHAPTERS,
   HOOK_PICK,
   THUMBNAIL_HOOK,
+  Q5_ENCODING,
+  Q12_LONG_ZOOM,
 } from "./lib/law.mjs";
+import { loadViralityPlaybooks, selectAntiTemplateFingerprint, validateAntiTemplateRotation } from "../loop/virality-playbook.mjs";
 import { buildAss, buildSpecCaptionCues, captionLayout, captionStats, cuesOnBeat } from "./captions.mjs";
 import { writeScoreWav } from "./sound-design.mjs";
 import { buildSeoMeta, checkSeoMeta } from "./seo.mjs";
@@ -122,8 +125,16 @@ const H_SHORT = 1920;
 const W_LONG = 1920;
 const H_LONG = 1080;
 const FPS = 30;
-const SHORT_LIMIT_BYTES = 50 * 1000 * 1000;
-const LONG_CAP_BYTES = 99 * 1024 * 1024;
+// Q5 release-asset caps: Short 64 MiB, Long 1536 MiB. Rendered .mp4 binaries
+// are never committed to git; they go to GitHub Releases or runner artifacts.
+const SHORT_LIMIT_BYTES = Q5_ENCODING.short_release_asset_max_mib * 1024 * 1024; // 67,108,864
+const LONG_CAP_BYTES = Q5_ENCODING.long_release_asset_max_bytes; // 1,610,612,736 (1536 MiB)
+const Q5_LONG_VIDEO_KBPS = Math.round(Q5_ENCODING.long_video_target_bps / 1000); // 8500
+const Q5_LONG_MINRATE_KBPS = Math.round(Q5_ENCODING.long_video_minrate_bps / 1000); // 7500
+const Q5_LONG_MAXRATE_KBPS = Math.round(Q5_ENCODING.long_video_maxrate_bps / 1000); // 11500
+const Q5_LONG_BUFSIZE_KBPS = Math.round(Q5_ENCODING.long_video_bufsize_bps / 1000); // 17000
+const Q5_AUDIO_KBPS = Math.round(Q5_ENCODING.audio_aac_bps / 1000); // 192
+const Q5_SHORT_VIDEO_KBPS = Math.round(Q5_ENCODING.short_video_target_bps / 1000); // 6500
 const SHORT_MOTIONS = ["slow_push_in", "lateral_pan_8pct", "micro_settle", "focal_lock_1.02"];
 const LONG_MOTIONS = ["slow_push_in", "lateral_pan_8pct", "focal_lock_1.02"];
 const run = (args, opts = {}) =>
@@ -217,6 +228,32 @@ const category = String(pool.category || subject.category || pool.game?.category
 const viewers = Number(subject.twitch_viewers ?? pool.game?.twitch_viewers ?? 0);
 const slug = `clip-${day}-${slugOf(subjectName)}${suffix ? `-${suffix}` : ""}`;
 const outDir = join(EPISODES_DIR, slug);
+
+// Q3 anti-template rotation: choose the next valid tuple from
+// state/episode-history.json and fail closed if rotation is impossible.
+const playbooks = loadViralityPlaybooks(ROOT);
+let episodeHistory = [];
+try {
+  const historyPath = join(ROOT, "state/episode-history.json");
+  if (existsSync(historyPath)) {
+    const raw = JSON.parse(readFileSync(historyPath, "utf8"));
+    episodeHistory = Array.isArray(raw?.episodes) ? raw.episodes : [];
+  }
+} catch {
+  episodeHistory = [];
+}
+const priorHistory = episodeHistory.filter((e) => e && e.episode_id !== slug && e.slug !== slug);
+const antiTemplate = selectAntiTemplateFingerprint(priorHistory, { seed: slug, playbooks });
+const antiCheck = validateAntiTemplateRotation(antiTemplate, priorHistory, playbooks);
+if (!antiCheck.ok) {
+  console.error(`ANTI_TEMPLATE_ROTATION_REFUSED: ${antiCheck.failures.join("; ")}`);
+  process.exit(4);
+}
+const gradeFilter = antiTemplate.lut_filter;
+const captionPalette = antiTemplate.palette;
+const hookPattern = antiTemplate.hook_pattern;
+const synthBpm = antiTemplate.synth_bpm;
+console.log(`   anti-template: ${antiTemplate.lut_id} / ${antiTemplate.caption_palette_id} / ${antiTemplate.synth_key} @ ${synthBpm} BPM / ${antiTemplate.hook_cut_pattern_id}`);
 
 if (existsSync(join(outDir, "cut-short.json")) && !rerender) {
   console.error(`EPISODE_ALREADY_EXISTS ${slug}: cut files already exist; this render will not replace them (use --rerender only for an unpublished draft)`);
@@ -368,6 +405,21 @@ const longSegments = plannedLong.segments.map((s, i) => {
   };
 });
 
+// Q3 hook cut pattern: apply the selected pattern's exact hook speeds/zooms
+// and record the three cut durations. Long keeps Q12 zoom <=1.12 / shake 0.
+for (const [kind, segs] of [["short", shortSegments], ["long", longSegments]]) {
+  for (let i = 0; i < Math.min(3, segs.length); i += 1) {
+    const patSpeed = Number(hookPattern?.speeds?.[i]);
+    if (Number.isFinite(patSpeed) && patSpeed > 0) {
+      segs[i].speed = patSpeed;
+      if (segs[i].left) segs[i].left.speed = patSpeed;
+    }
+    const patZoom = Number(hookPattern?.zooms?.[i]);
+    segs[i].hook_zoom = kind === "short" && Number.isFinite(patZoom) ? Math.min(patZoom, 1.35) : 1;
+    segs[i].hook_cut_duration_s = Number(hookPattern?.cut_durations_s?.[i] ?? segs[i].seconds);
+  }
+}
+
 const shortAudit = {
   ok: true,
   moments: planReport.stats.shortUniqueClips + planReport.stats.longUniqueClips,
@@ -392,8 +444,8 @@ for (const [label, cues] of [["short", shortCues], ["long", longCues]]) {
     process.exit(4);
   }
 }
-const shortAss = buildAss({ cues: shortCues, width: W_SHORT, height: H_SHORT, title: `${subjectName} short`, kind: "short" });
-const longAss = buildAss({ cues: longCues, width: W_LONG, height: H_LONG, title: `${subjectName} long`, kind: "long" });
+const shortAss = buildAss({ cues: shortCues, width: W_SHORT, height: H_SHORT, title: `${subjectName} short`, kind: "short", palette: captionPalette });
+const longAss = buildAss({ cues: longCues, width: W_LONG, height: H_LONG, title: `${subjectName} long`, kind: "long", palette: captionPalette });
 const shortAssPath = join(work, "captions-short.ass");
 const longAssPath = join(work, "captions-long.ass");
 writeFileSync(shortAssPath, shortAss);
@@ -426,14 +478,40 @@ const STATE_MOTION_EXPR = {
   }),
 };
 
-function motionGraph({ kind, motion, speed, seconds }) {
+// Q12: Long master zoom stays inside [1.0, 1.12] with shake_amplitude_px = 0.
+const LONG_STATE_MOTION_EXPR = {
+  slow_push_in: (frames) => ({
+    z: `1+${(Q12_LONG_ZOOM.end_zoom - Q12_LONG_ZOOM.start_zoom).toFixed(2)}*min(on/${frames},1)`,
+    x: `iw/2-(iw/zoom/2)`,
+    y: `ih/2-(ih/zoom/2)`,
+  }),
+  lateral_pan_8pct: () => ({
+    z: `${Q12_LONG_ZOOM.end_zoom.toFixed(2)}`,
+    x: `(iw-iw/zoom)*(0.1+0.8*on/frames)`,
+    y: `ih/2-(ih/zoom/2)`,
+  }),
+  micro_settle: (frames) => ({
+    z: `${Q12_LONG_ZOOM.end_zoom.toFixed(2)}-${(Q12_LONG_ZOOM.end_zoom - Q12_LONG_ZOOM.start_zoom - 0.02).toFixed(2)}*min(on/${frames},1)`,
+    x: `iw/2-(iw/zoom/2)`,
+    y: `ih/2-(ih/zoom/2)`,
+  }),
+  "focal_lock_1.02": () => ({
+    z: `1.02`,
+    x: `iw/2-(iw/zoom/2)`,
+    y: `ih/2-(ih/zoom/2)`,
+  }),
+};
+
+function motionGraph({ kind, motion, speed, seconds, hookZoom = 1 }) {
   const w = kind === "short" ? W_SHORT : W_LONG;
   const h = kind === "short" ? H_SHORT : H_LONG;
   const frames = Math.max(1, Math.round(seconds * FPS));
   // Full-bleed 9:16 or 16:9, setsar=1, zero black bars, zero split-screen.
   const pre = `scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h},setsar=1,`;
-  const expr = (STATE_MOTION_EXPR[motion] || STATE_MOTION_EXPR.slow_push_in)(frames);
-  return `fps=${FPS},setpts=PTS/${speed},${pre}zoompan=z='${expr.z}':d=1:x='${expr.x}':y='${expr.y}':s=${w}x${h}:fps=${FPS},${GRADE}`;
+  const table = kind === "long" ? LONG_STATE_MOTION_EXPR : STATE_MOTION_EXPR;
+  const expr = (table[motion] || table.slow_push_in)(frames);
+  const z = kind === "long" ? expr.z : (Number(hookZoom) > 1.0001 ? `(${expr.z})*${Number(hookZoom).toFixed(2)}` : expr.z);
+  return `fps=${FPS},setpts=PTS/${speed},${pre}zoompan=z='${z}':d=1:x='${expr.x}':y='${expr.y}':s=${w}x${h}:fps=${FPS},${gradeFilter}`;
 }
 
 function renderSegment(kind, seg, outFile) {
@@ -441,7 +519,7 @@ function renderSegment(kind, seg, outFile) {
   const span = Number(seg.source_span);
   const seconds = Number(seg.seconds);
   const speed = Number(seg.speed);
-  const vf = motionGraph({ kind, motion: seg.motion, speed, seconds });
+  const vf = motionGraph({ kind, motion: seg.motion, speed, seconds, hookZoom: seg.hook_zoom });
   const af = `atempo=${speed},aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:${seconds},asetpts=PTS-STARTPTS`;
   const graph = `[0:v]${vf}[v];[0:a]${af}[a]`;
   run([
@@ -482,7 +560,7 @@ function measureTwoPassLoudnorm(joined, scoreFile) {
   return parsed;
 }
 
-function finish({ joined, total, file, width, height, videoKbps, maxKbps, audioKbps, preset, passes = 1, assFile, scoreFile, passlog }) {
+function finish({ joined, total, file, width, height, videoKbps, maxKbps = null, minrateKbps = null, bufsizeKbps = null, audioKbps, preset, passes = 1, assFile, scoreFile, passlog }) {
   const assArg = assFile.replace(/\\/g, "/").replace(/'/g, "\\'");
   const fontArg = FONT_DIR.replace(/\\/g, "/").replace(/'/g, "\\'");
   const vGraph = `[0:v]ass=f='${assArg}':fontsdir='${fontArg}',format=yuv420p[v]`;
@@ -493,11 +571,15 @@ function finish({ joined, total, file, width, height, videoKbps, maxKbps, audioK
     `:measured_I=${measured.input_i}:measured_TP=${measured.input_tp}:measured_LRA=${measured.input_lra}` +
     `:measured_thresh=${measured.input_thresh}:offset=${measured.target_offset}`;
   const aGraph = `${AUDIO_PREMIX};[premix]${linearNorm},alimiter=limit=0.78:attack=1:release=50:level=false[a]`;
-  const vopt = [
-    "-c:v", "libx264", "-preset", preset, "-b:v", `${videoKbps}k`, "-maxrate", `${maxKbps}k`, "-bufsize", `${Math.round(maxKbps * 2)}k`,
+  const vopt = ["-c:v", "libx264", "-preset", preset, "-b:v", `${videoKbps}k`];
+  if (minrateKbps) vopt.push("-minrate", `${minrateKbps}k`);
+  if (maxKbps) vopt.push("-maxrate", `${maxKbps}k`);
+  const bufKbps = bufsizeKbps || (maxKbps ? Math.round(maxKbps * 2) : null);
+  if (bufKbps) vopt.push("-bufsize", `${bufKbps}k`);
+  vopt.push(
     "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.2",
     "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
-  ];
+  );
   const aopt = ["-c:a", "aac", "-b:a", `${audioKbps}k`, "-ar", "48000", "-ac", "2"];
   if (passes === 2) {
     run(["-y", "-hide_banner", "-loglevel", "error", "-i", joined, "-filter_complex", vGraph, "-map", "[v]", "-pass", "1", "-passlogfile", passlog, ...vopt, "-an", "-f", "null", "/dev/null"]);
@@ -525,7 +607,10 @@ function finish({ joined, total, file, width, height, videoKbps, maxKbps, audioK
     loudnorm_pass1: { input_i: Number(measured.input_i), input_tp: Number(measured.input_tp), input_lra: Number(measured.input_lra), input_thresh: Number(measured.input_thresh), target_offset: Number(measured.target_offset) },
     videoKbps,
     maxKbps,
+    minrateKbps,
+    bufsizeKbps: bufKbps,
     audioKbps,
+    totalTargetBps: (videoKbps + audioKbps) * 1000,
   };
 }
 
@@ -546,25 +631,17 @@ for (const [i, seg] of shortSegments.entries()) {
 const shortJoined = join(work, "short-joined.mp4");
 concatParts(shortParts, join(work, "short-list.txt"), shortJoined);
 const shortCuts = shortSegments.map((s) => round(s.out_start)).filter((t) => t > 0.05);
-const shortScore = writeScoreWav(join(work, "score-short.wav"), { seconds: shortTotal, bpm: BEAT_BPM, hookSeconds: SHORT_HOOK_SECONDS, cutTimes: shortCuts, kind: "short" });
-console.log(`   sound design: short original score ${shortScore.seconds}s, ${shortScore.layers.length} layers, rms ${shortScore.rms}, peak ${shortScore.peak}`);
+const shortScore = writeScoreWav(join(work, "score-short.wav"), { seconds: shortTotal, bpm: synthBpm, hookSeconds: SHORT_HOOK_SECONDS, cutTimes: shortCuts, kind: "short", synthKey: antiTemplate.synth_key, rootHz: antiTemplate.synth_key_spec?.root_hz });
+console.log(`   sound design: short original score ${shortScore.seconds}s, ${shortScore.layers.length} layers, ${synthBpm} BPM (${antiTemplate.synth_key}), rms ${shortScore.rms}, peak ${shortScore.peak}`);
 
 const shortFile = join(outDir, `${slug}-short.mp4`);
-let shortVideoKbps = 8200;
-let shortMaxKbps = 12000;
-let shortOut = finish({ joined: shortJoined, total: shortTotal, file: shortFile, width: W_SHORT, height: H_SHORT, videoKbps: shortVideoKbps, maxKbps: shortMaxKbps, audioKbps: 192, preset: "slow", passes: 2, assFile: shortAssPath, scoreFile: shortScore.file, passlog: join(work, "short-x264pass") });
-for (let guard = 0; guard < 4 && shortOut.bytes > SHORT_LIMIT_BYTES; guard += 1) {
-  const nextKbps = Math.max(3500, Math.floor((shortVideoKbps * (SHORT_LIMIT_BYTES * 0.92)) / shortOut.bytes));
-  shortVideoKbps = Math.min(shortVideoKbps - 50, nextKbps);
-  shortMaxKbps = Math.round(shortVideoKbps * 1.45);
-  console.log(`   short: ${(shortOut.bytes / 1e6).toFixed(1)} MB is over 50 MB, encoding again at ${shortVideoKbps}k`);
-  shortOut = finish({ joined: shortJoined, total: shortTotal, file: shortFile, width: W_SHORT, height: H_SHORT, videoKbps: shortVideoKbps, maxKbps: shortMaxKbps, audioKbps: 192, preset: "slow", passes: 2, assFile: shortAssPath, scoreFile: shortScore.file, passlog: join(work, "short-x264pass") });
-}
+const shortVideoKbps = Q5_SHORT_VIDEO_KBPS;
+const shortOut = finish({ joined: shortJoined, total: shortTotal, file: shortFile, width: W_SHORT, height: H_SHORT, videoKbps: shortVideoKbps, maxKbps: null, audioKbps: Q5_AUDIO_KBPS, preset: "slow", passes: 2, assFile: shortAssPath, scoreFile: shortScore.file, passlog: join(work, "short-x264pass") });
 if (shortOut.bytes > SHORT_LIMIT_BYTES) {
-  console.error(`\nSHORT MASTER REFUSED: ${shortOut.bytes} bytes is over 50 MB after 5 encodes`);
+  console.error(`\nSHORT MASTER REFUSED: ${shortOut.bytes} bytes is over the Q5 64 MiB release-asset cap (${SHORT_LIMIT_BYTES})`);
   process.exit(5);
 }
-console.log(`   short: ${shortOut.seconds}s ${(shortOut.bytes / 1e6).toFixed(2)} MB, ${Math.round((shortOut.bytes * 8) / shortOut.seconds / 1000)} kbps total, video target ${shortVideoKbps}k`);
+console.log(`   short: ${shortOut.seconds}s ${(shortOut.bytes / 1e6).toFixed(2)} MB, ${Math.round((shortOut.bytes * 8) / shortOut.seconds / 1000)} kbps total, video target ${shortVideoKbps}k + ${Q5_AUDIO_KBPS}k audio (target total ${Q5_ENCODING.short_total_target_bps} bps)`);
 
 // ======================= the Long =========================================
 console.log(`   long: ${longSegments.length} unique single-pane cuts (54 distinct sources), ${longTotal}s planned`);
@@ -578,24 +655,17 @@ for (const [i, seg] of longSegments.entries()) {
 const longJoined = join(work, "long-joined.mp4");
 concatParts(longParts, join(work, "long-list.txt"), longJoined);
 const longCuts = longSegments.map((s) => round(s.out_start)).filter((t) => t > 0.05);
-const longScore = writeScoreWav(join(work, "score-long.wav"), { seconds: longTotal, bpm: BEAT_BPM, hookSeconds: SHORT_HOOK_SECONDS, cutTimes: longCuts, kind: "long" });
-console.log(`   sound design: long original score ${longScore.seconds}s, ${longScore.layers.length} layers, rms ${longScore.rms}, peak ${longScore.peak}`);
+const longScore = writeScoreWav(join(work, "score-long.wav"), { seconds: longTotal, bpm: synthBpm, hookSeconds: SHORT_HOOK_SECONDS, cutTimes: longCuts, kind: "long", synthKey: antiTemplate.synth_key, rootHz: antiTemplate.synth_key_spec?.root_hz });
+console.log(`   sound design: long original score ${longScore.seconds}s, ${longScore.layers.length} layers, ${synthBpm} BPM (${antiTemplate.synth_key}), rms ${longScore.rms}, peak ${longScore.peak}`);
 
 const longFile = join(outDir, `${slug}-long.mp4`);
-let longVideoKbps = 1200;
-let longMaxKbps = 1800;
-let longOut = finish({ joined: longJoined, total: longTotal, file: longFile, width: W_LONG, height: H_LONG, videoKbps: longVideoKbps, maxKbps: longMaxKbps, audioKbps: 128, preset: "medium", passes: 1, assFile: longAssPath, scoreFile: longScore.file, passlog: join(work, "long-x264pass") });
-for (let guard = 0; guard < 3 && longOut.bytes > LONG_CAP_BYTES; guard += 1) {
-  longVideoKbps = Math.floor(longVideoKbps * 0.85);
-  longMaxKbps = Math.round(longVideoKbps * 1.5);
-  console.log(`   long: ${(longOut.bytes / 1e6).toFixed(1)} MB is over the 99 MiB cap, encoding again at ${longVideoKbps}k`);
-  longOut = finish({ joined: longJoined, total: longTotal, file: longFile, width: W_LONG, height: H_LONG, videoKbps: longVideoKbps, maxKbps: longMaxKbps, audioKbps: 128, preset: "medium", passes: 1, assFile: longAssPath, scoreFile: longScore.file, passlog: join(work, "long-x264pass") });
-}
+const longVideoKbps = Q5_LONG_VIDEO_KBPS;
+const longOut = finish({ joined: longJoined, total: longTotal, file: longFile, width: W_LONG, height: H_LONG, videoKbps: longVideoKbps, minrateKbps: Q5_LONG_MINRATE_KBPS, maxKbps: Q5_LONG_MAXRATE_KBPS, bufsizeKbps: Q5_LONG_BUFSIZE_KBPS, audioKbps: Q5_AUDIO_KBPS, preset: "medium", passes: 1, assFile: longAssPath, scoreFile: longScore.file, passlog: join(work, "long-x264pass") });
 if (longOut.bytes > LONG_CAP_BYTES) {
-  console.error(`\nLONG MASTER REFUSED: ${longOut.bytes} bytes is over the 99 MiB cap`);
+  console.error(`\nLONG MASTER REFUSED: ${longOut.bytes} bytes is over the Q5 1536 MiB release-asset cap (${LONG_CAP_BYTES})`);
   process.exit(5);
 }
-console.log(`   long: ${longOut.seconds}s ${(longOut.bytes / 1e6).toFixed(1)} MB, ${Math.round((longOut.bytes * 8) / longOut.seconds / 1000)} kbps total, video target ${longVideoKbps}k`);
+console.log(`   long: ${longOut.seconds}s ${(longOut.bytes / 1e6).toFixed(1)} MB, ${Math.round((longOut.bytes * 8) / longOut.seconds / 1000)} kbps total, video target ${longVideoKbps}k (${Q5_LONG_MINRATE_KBPS}-${Q5_LONG_MAXRATE_KBPS}k VBR, bufsize ${Q5_LONG_BUFSIZE_KBPS}k) + ${Q5_AUDIO_KBPS}k audio (target total ${Q5_ENCODING.long_total_target_bps} bps)`);
 
 // The first frame is what several platforms default to as cover.
 try {
@@ -628,13 +698,30 @@ const record = {
   clips: usedClips,
   beat_bpm: BEAT_BPM,
   speed_range: { min: Math.min(...[...shortSegments, ...longSegments].map((s) => s.speed)), max: Math.max(...[...shortSegments, ...longSegments].map((s) => s.speed)) },
-  grade: GRADE,
+  grade: gradeFilter,
+  lut_id: antiTemplate.lut_id,
+  caption_palette_id: antiTemplate.caption_palette_id,
+  synth_key: antiTemplate.synth_key,
+  synth_bpm: synthBpm,
+  hook_cut_pattern_id: antiTemplate.hook_cut_pattern_id,
+  anti_template_fingerprint: {
+    lut_id: antiTemplate.lut_id,
+    caption_palette_id: antiTemplate.caption_palette_id,
+    synth_key: antiTemplate.synth_key,
+    synth_bpm: synthBpm,
+    hook_cut_pattern_id: antiTemplate.hook_cut_pattern_id,
+    tuple_hash: antiTemplate.tuple_hash,
+  },
+  loops: playbooks?.global?.loops_parameter_per_platform || null,
   audio: {
     source: "clip + original score",
     generated: ["original_synth_score", "original_sfx"],
     original: true,
     mixed: true,
     bpm: BEAT_BPM,
+    synth_bpm: synthBpm,
+    synth_key: antiTemplate.synth_key,
+    synth_key_root_hz: antiTemplate.synth_key_spec?.root_hz ?? null,
     treatment: "creators' clip audio mixed with original score and SFX synthesized in-repo, loudness normalised to -14 LUFS; no TTS, no narration, no third-party music",
   },
   on_screen_text: "burned beat-timed captions from the model answer cue tables, [nn/NN] progress counter, and ZERO MARGIN thumbnail",
@@ -654,6 +741,9 @@ const audioBlock = (out, score, label) => ({
   pitch: "kept (atempo keeps the creators' track pitch while speed changes)",
   streams: 1,
   bpm: BEAT_BPM,
+  synth_bpm: synthBpm,
+  synth_key: antiTemplate.synth_key,
+  synth_key_root_hz: antiTemplate.synth_key_spec?.root_hz ?? null,
   fingerprint: out.audioFingerprint,
   sound_design: {
     generator: "stream/sound-design.mjs",
@@ -675,7 +765,7 @@ const audioBlock = (out, score, label) => ({
 const textBlock = (cues, stats, assSha, kind) => ({
   burned_in: ["beat-timed captions (ASS burned into the final encode)", "progress counter (ASS burned into the final encode)"],
   on_screen: "burned beat-timed captions and a progress counter only; no other overlay",
-  captions: { ...stats, bpm: BEAT_BPM, generator: "stream/captions.mjs", ass_sha256: assSha },
+  captions: { ...stats, bpm: BEAT_BPM, generator: "stream/captions.mjs", ass_sha256: assSha, palette_id: antiTemplate.caption_palette_id },
   caption_cards: cues.filter((c) => c.style !== "Progress").map((c) => ({ text: c.text, style: c.style, start: c.start, end: c.end })),
   layout: captionLayout(kind, kind === "short" ? W_SHORT : W_LONG, kind === "short" ? H_SHORT : H_LONG),
   subtitles: null,
@@ -698,7 +788,13 @@ const editBlock = (segs, cues, stats, score, label, hookCuts) => ({
   motions: [...new Set(segs.map((s) => s.motion))],
   speed_variety: new Set(segs.map((s) => s.speed)).size,
   motion_variety: new Set(segs.map((s) => s.motion)).size,
-  grade: GRADE,
+  grade: gradeFilter,
+  lut_id: antiTemplate.lut_id,
+  caption_palette_id: antiTemplate.caption_palette_id,
+  synth_key: antiTemplate.synth_key,
+  synth_bpm: synthBpm,
+  hook_cut_pattern_id: antiTemplate.hook_cut_pattern_id,
+  anti_template_tuple_hash: antiTemplate.tuple_hash,
   captions: { count: stats.count, hook_cues: stats.hook_cues, body_cues: stats.body_cues, chapter_cues: stats.chapter_cues, progress_cues: stats.progress_cues, max_words_per_card: stats.max_words_per_card, all_on_beat: stats.all_on_beat, bpm: BEAT_BPM },
   sound_design: { layers: (score.sound_design_layers || score.layers).length, generator: "stream/sound-design.mjs", original: true, bpm: BEAT_BPM },
   unique_moments: true,
@@ -748,7 +844,8 @@ const cutShort = {
   height: H_SHORT,
   fps: FPS,
   speed: record.speed_range,
-  grade: GRADE,
+  grade: gradeFilter,
+  anti_template_fingerprint: record.anti_template_fingerprint,
   layout: captionLayout("short", W_SHORT, H_SHORT),
   fingerprint: shortFingerprint,
   audio: audioBlock(shortOut, shortScore, "short"),
@@ -815,7 +912,8 @@ const cutLong = {
   height: H_LONG,
   fps: FPS,
   speed: record.speed_range,
-  grade: GRADE,
+  grade: gradeFilter,
+  anti_template_fingerprint: record.anti_template_fingerprint,
   layout: captionLayout("long", W_LONG, H_LONG),
   fingerprint: longFingerprint,
   hashOfShort: shortOut.sha256,

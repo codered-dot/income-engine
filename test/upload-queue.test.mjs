@@ -10,8 +10,11 @@ import { join } from "node:path";
 
 import {
   DAY_MS,
+  HANDED_OFF_TO_HUMAN_QUEUE,
+  HUMAN_PUBLISH_QUEUE_FILE,
   UPLOAD_QUEUE_FILE,
   applyPlatformLimit,
+  readHumanPublishQueue,
   claimQueueItem,
   emptyQueue,
   ensureEpisodeQueue,
@@ -505,4 +508,89 @@ test("queueHasActionableVideoWork is false while every item is future-withheld o
   assert.equal(queueHasActionableVideoWork(queue, VALORANT, { now: Date.parse("2026-12-16T03:53:57.923Z") }), true);
   const root = tempRoot();
   assert.equal(existsSync(join(root, UPLOAD_QUEUE_FILE)), false);
+});
+
+test("S7: persistent bot guard / Cloudflare / CAPTCHA on Rumble or Odysee hands off to os/state/human-publish-queue.json", async () => {
+  const root = tempRoot();
+  const queue = seedQueue(root);
+  const key = queueKey(VALORANT, "odysee", "long");
+  const item = queue.items[key];
+  item.metadata = {
+    title: "ROB RUN Long Meta Breakdown",
+    description: "CC BY-SA 4.0 attribution list",
+    tags: ["gaming", "gameplay", "rob-run", "fps", "clutch"],
+    hashtags: [],
+    attribution_text: "Created with CC BY-SA 4.0 clips",
+  };
+  item.thumbPath = "stream/episodes/valorant/thumbs/odysee-long.jpg";
+  item.thumbnailDownloadUrl = "https://github.com/codered-dot/income-engine/releases/download/ep-1/odysee-long.jpg";
+  item.filePath = "stream/episodes/valorant/odysee-long.mp4";
+  item.videoDownloadUrl = "https://github.com/codered-dot/income-engine/releases/download/ep-1/odysee-long.mp4";
+  await writeUploadQueue(root, queue);
+  const claim = await claimQueueItem(root, key, { now: NOW, claimId: "human-c1" });
+  assert.equal(claim.ok, true);
+  const handed = await failQueueItem(root, key, {
+    now: NOW + 1000,
+    reason: "ODYSEE_UPLOAD_BLOCKED",
+    detail: "Cloudflare challenge forced a human click",
+    humanQueue: {
+      postWindowUtc: "14:00-20:00",
+      bundleAssets: {
+        release_tag: "ep-1",
+        thumbnail_sha256: "c".repeat(64),
+      },
+      copyPasteMetadata: {
+        category: "Gaming",
+        licensing: "",
+        claim_slug: "rob-run-long-meta-breakdown",
+        attribution_text: "Created with CC BY-SA 4.0 clips from creators",
+      },
+    },
+  });
+  assert.equal(handed.state, HANDED_OFF_TO_HUMAN_QUEUE);
+  assert.equal(handed.reason, "cloudflare_challenge");
+  assert.equal(handed.needsHuman, true);
+  assert.equal(handed.nextAction.includes("https://odysee.com/$/upload"), true);
+  const saved = await readUploadQueue(root);
+  assert.equal(saved.items[key].state, HANDED_OFF_TO_HUMAN_QUEUE);
+  const human = await readHumanPublishQueue(root);
+  assert.equal(human.length, 1);
+  const rec = human[0];
+  assert.equal(rec.schema_version, "2026.12.1");
+  assert.match(rec.queue_id, /^hpq_[0-9]{8}_[a-z0-9_-]+$/);
+  assert.equal(rec.episode_id, VALORANT);
+  assert.equal(rec.platform, "odysee");
+  assert.equal(rec.format, "long");
+  assert.equal(rec.fallback_mode, "ODYSEE_STAGED_HUMAN_UPLOAD");
+  assert.equal(rec.trigger_reason, "cloudflare_challenge");
+  assert.equal(rec.status, "PENDING_HUMAN");
+  assert.equal(rec.one_tap_upload_url, "https://odysee.com/$/upload");
+  assert.equal(rec.bundle_assets.video_sha256, HASH_LONG);
+  assert.equal(rec.bundle_assets.thumbnail_sha256, "c".repeat(64));
+  assert.equal(rec.copy_paste_metadata.claim_slug, "rob-run-long-meta-breakdown");
+  assert.equal(rec.copy_paste_metadata.category, "Gaming");
+  assert.equal(rec.human_completion_receipt, null);
+  assert.ok(Date.parse(rec.expires_at_utc) > Date.parse(rec.created_at_utc));
+  // The automated worker cannot claim or retry a handed-off item.
+  const again = await claimQueueItem(root, key, { now: NOW + 5000, claimId: "human-c2" });
+  assert.equal(again.ok, false);
+  assert.equal(again.reason, HANDED_OFF_TO_HUMAN_QUEUE);
+  const plan = planQueue(saved, { now: NOW + 6000, episodes: [VALORANT] });
+  const row = plan.find((r) => r.key === key);
+  assert.ok(row, "plan includes the handed-off row");
+  assert.equal(row.action, "handed_off_to_human");
+  assert.equal(existsSync(join(root, HUMAN_PUBLISH_QUEUE_FILE)), true);
+  // Rumble bot guard 403 maps to the Rumble Studio drop bundle.
+  const rQueue = seedQueue(root);
+  const rKey = queueKey(VALORANT, "rumble", "short");
+  await writeUploadQueue(root, rQueue);
+  await claimQueueItem(root, rKey, { now: NOW + 7000, claimId: "rumble-c1" });
+  const rHanded = await failQueueItem(root, rKey, { now: NOW + 8000, reason: "RUMBLE_403", detail: "Cloudflare bot guard 403", humanQueue: { bundleAssets: { video_sha256: HASH_SHORT, thumbnail_sha256: "d".repeat(64) } } });
+  assert.equal(rHanded.state, HANDED_OFF_TO_HUMAN_QUEUE);
+  const all = await readHumanPublishQueue(root);
+  const rumbleRec = all.find((r) => r.platform === "rumble");
+  assert.ok(rumbleRec);
+  assert.equal(rumbleRec.fallback_mode, "RUMBLE_STUDIO_DROP_BUNDLE");
+  assert.equal(rumbleRec.one_tap_upload_url, "https://rumble.com/upload.php");
+  assert.equal(rumbleRec.copy_paste_metadata.licensing, "non_exclusive");
 });

@@ -56,12 +56,12 @@ def published_video_ids(ledger_path: str | Path = ROOT / "published_ledger.jsonl
         raise ValueError(f"published_ledger unreadable: {errors[0]['message']}")
     ids: set[str] = set()
     for entry in entries:
-        for key in ("video_id", "external_id", "platform_id", "id", "receipt_id"):
+        for key in ("video_id", "external_video_id", "external_id", "platform_id", "id", "receipt_id"):
             val = entry.get(key)
             if isinstance(val, str) and val:
                 ids.add(val)
         if isinstance(entry.get("receipt"), dict):
-            for key in ("video_id", "external_id", "platform_id", "id"):
+            for key in ("video_id", "external_video_id", "external_id", "platform_id", "id"):
                 val = entry["receipt"].get(key)
                 if isinstance(val, str) and val:
                     ids.add(val)

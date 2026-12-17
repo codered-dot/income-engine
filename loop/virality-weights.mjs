@@ -24,6 +24,18 @@ export const ARCHETYPE_DIMENSIONS = Object.freeze([
   "target_duration_bucket",
 ]);
 
+// Q9 canonical Long duration and weekly bandit stretch arm.
+export const CANONICAL_LONG_DURATION_S = 576.0;
+export const LONG_DURATION_TOLERANCE_S = 2.0;
+export const LONG_DURATION_ACCEPTED_RANGE_S = Object.freeze([574.0, 578.0]);
+export const AVD_STRETCH_618_ARM = "avd_stretch_618s";
+export const AVD_STRETCH_618_DURATION_S = 618.0;
+export const AVD_STRETCH_618_ACCEPTED_RANGE_S = Object.freeze([616.0, 620.0]);
+export const AVD_STRETCH_618_ENABLED_ONLY_IF = Object.freeze({
+  youtube_long_7d_avd_min: 0.52,
+  youtube_long_channel_view_share_min: 0.50,
+});
+
 export const YOUTUBE_LONG_WEIGHT_KEYS = Object.freeze([
   "ctr",
   "avd",
@@ -300,17 +312,70 @@ export function initialSourceWeights() {
  * Initial state/algo-weights.json content. Every number is a briefing baseline;
  * no performance data is invented.
  */
+/**
+ * Q9 weekly bandit stretch arm. Enabled only when YouTube Long 7d AVD >= 0.52
+ * AND YouTube Long represents >= 50% of channel views.
+ */
+export function avdStretch618Eligibility({ youtubeLong7dAvd = null, youtubeLongViewShare = null } = {}) {
+  const avd = asFraction(youtubeLong7dAvd);
+  const share = asFraction(youtubeLongViewShare);
+  const avdOk = avd !== null && avd >= AVD_STRETCH_618_ENABLED_ONLY_IF.youtube_long_7d_avd_min;
+  const shareOk = share !== null && share >= AVD_STRETCH_618_ENABLED_ONLY_IF.youtube_long_channel_view_share_min;
+  return {
+    enabled: avdOk && shareOk,
+    arm: AVD_STRETCH_618_ARM,
+    target_s: AVD_STRETCH_618_DURATION_S,
+    accepted_range_s: [...AVD_STRETCH_618_ACCEPTED_RANGE_S],
+    youtube_long_7d_avd: avd,
+    youtube_long_view_share: share,
+    reasons: [
+      ...(avdOk ? [] : [`youtube_long_7d_avd ${avd} < ${AVD_STRETCH_618_ENABLED_ONLY_IF.youtube_long_7d_avd_min}`]),
+      ...(shareOk ? [] : [`youtube_long_view_share ${share} < ${AVD_STRETCH_618_ENABLED_ONLY_IF.youtube_long_channel_view_share_min}`]),
+    ],
+  };
+}
+
+/** Pick the canonical 576 s Long master or the enabled 618 s bandit stretch. */
+export function selectLongDurationArm({ youtubeLong7dAvd = null, youtubeLongViewShare = null } = {}) {
+  const stretch = avdStretch618Eligibility({ youtubeLong7dAvd, youtubeLongViewShare });
+  if (stretch.enabled) {
+    return { arm: AVD_STRETCH_618_ARM, target_s: AVD_STRETCH_618_DURATION_S, accepted_range_s: [...AVD_STRETCH_618_ACCEPTED_RANGE_S], stretch };
+  }
+  return { arm: "canonical_576s", target_s: CANONICAL_LONG_DURATION_S, accepted_range_s: [...LONG_DURATION_ACCEPTED_RANGE_S], stretch };
+}
+
 export function initialAlgoWeights({ now = "2026-12-17T00:00:00.000Z" } = {}) {
   const ytLongBase = { ctr: 0.30, avd: 0.30, satisfaction: 0.20, originality: 0.15, relevance: 0.05 };
   const arms = Object.fromEntries(ARCHETYPE_DIMENSIONS.map((dim) => [dim, {}]));
+  arms.target_duration_bucket = {
+    canonical_576s: { mean: 0, trials: 0, active: true, target_s: CANONICAL_LONG_DURATION_S },
+    [AVD_STRETCH_618_ARM]: {
+      mean: 0,
+      trials: 0,
+      active: true,
+      target_s: AVD_STRETCH_618_DURATION_S,
+      enabled_only_if: { ...AVD_STRETCH_618_ENABLED_ONLY_IF },
+    },
+  };
   return {
     version: 1,
     schema: "algo-weights-v1",
     updated_at: now,
     week: null,
-    note: "Initial weights from AI-STUDIO-VIRALITY-BRIEFING-2026-12-17.md sections 2 and 5. No performance observations yet.",
+    note: "Initial weights from AI-STUDIO-VIRALITY-BRIEFING-2026-12-17.md sections 2 and 5 plus AI Studio Q9/Q3 answers. No performance observations yet.",
     source_weights: initialSourceWeights(),
     source_bounds: { floor: SOURCE_FLOOR, ceiling: SOURCE_CEILING },
+    long_duration: {
+      canonical_long_duration_s: CANONICAL_LONG_DURATION_S,
+      tolerance_s: LONG_DURATION_TOLERANCE_S,
+      accepted_range_s: [...LONG_DURATION_ACCEPTED_RANGE_S],
+      per_platform_override_rule: "one canonical 576.0 s Long master across all Long platforms",
+      weekly_bandit_stretch_duration_s: {
+        arm: AVD_STRETCH_618_ARM,
+        target_s: AVD_STRETCH_618_DURATION_S,
+        enabled_only_if: { ...AVD_STRETCH_618_ENABLED_ONLY_IF },
+      },
+    },
     platform_playbooks: {
       youtube_long: {
         weights: ytLongBase,
@@ -360,6 +425,7 @@ export function initialChannelHealth({ now = "2026-12-17T00:00:00.000Z" } = {}) 
     near_zero_remediated_streak: 0,
     paused_until_utc: null,
     diagnostic_test: null,
+    reused_or_inauthentic_warnings: 0,
     history: [],
   });
   return {
@@ -395,7 +461,7 @@ export function initialEpisodeHistory({ now = "2026-12-17T00:00:00.000Z" } = {})
     version: 1,
     schema: "episode-history-v1",
     updated_at: now,
-    note: "No episodes recorded yet; fill only from real published episode observations.",
+    note: "No episodes recorded yet; fill only from real published episode observations. Record format follows AI Studio Q3 episode_history_record_format.",
     episodes: [],
   };
 }

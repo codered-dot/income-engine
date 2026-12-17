@@ -11,7 +11,8 @@
  * CLI:
  *   node scripts/briefing/collect-briefing.mjs [--out path] [--now ISO] [--help]
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -24,6 +25,14 @@ import {
   STALE_AFTER_HOURS,
   altScore,
   classifyCategory,
+  OPERATING_MODEL,
+  MIN_CLEAN_POOL,
+  MIN_PLATFORMS_TO_RUN_EPISODE,
+  PLATFORM_FLOORS,
+  PRIMARY_PLATFORM_FLOORS,
+  ALT_PLATFORM_FLOORS,
+  EPISODES_PER_DAY,
+  platformDispatch,
   cooldownPenaltyForTopic,
   evaluateAcceptance,
   freshnessProblems,
@@ -679,10 +688,10 @@ function addCandidate(map, { topic, category = null, source, evidence = {}, now 
 
 function extractHooks(text) {
   const rules = [
-    { pattern: /\b(patch|nerf|buff|bug|exploit|broken)\b/i, angle: "Forensic Meta / Patch-Break Breakdown", short_archetype: "patch_bug_expose", long_archetype: "4_act_meta_evolution" },
-    { pattern: /\b(rage|fail|throw|karma)\b/i, angle: "3-Tier Escalating Disaster / Instant Karma Arc", short_archetype: "3_tier_escalation", long_archetype: "ranked_chaos_countdown" },
-    { pattern: /\b(tournament|esports|clutch|final|championship|playoff)\b/i, angle: "0.1% Reaction / Clutch Forensics", short_archetype: "impossible_clutch_countdown", long_archetype: "tournament_clutch_chronicle" },
-    { pattern: /\b(indie|new release|secret|strategy|mechanic|update)\b/i, angle: "Secret Strat / Unseen Mechanic Discovery", short_archetype: "secret_mechanic_reveal", long_archetype: "mechanic_deep_dive_compendium" },
+    { pattern: /\b(patch|nerf|buff|bug|exploit|broken)\b/i, angle: "patch_meta_forensics", short_archetype: "patch_bug_expose", long_archetype: "4_act_meta_evolution" },
+    { pattern: /\b(rage|fail|throw|karma)\b/i, angle: "escalating_rage_karma", short_archetype: "3_tier_escalation", long_archetype: "ranked_chaos_countdown" },
+    { pattern: /\b(tournament|esports|clutch|final|championship|playoff)\b/i, angle: "impossible_clutch_analysis", short_archetype: "impossible_clutch_countdown", long_archetype: "tournament_clutch_chronicle" },
+    { pattern: /\b(indie|new release|secret|strategy|mechanic|update)\b/i, angle: "secret_mechanic_reveal", short_archetype: "secret_mechanic_reveal", long_archetype: "mechanic_deep_dive_compendium" },
   ];
   for (const rule of rules) if (rule.pattern.test(text)) return rule;
   return null;
@@ -703,10 +712,14 @@ function scoreCandidate(cand, { weights, now, history }) {
     hn_points_48h: raw.hacker_news?.points_48h ?? 0,
   });
   const alt = altScore({
-    rumble_views_24h: raw.rumble?.top_views_24h ?? 0,
-    dailymotion_views_last_hour: raw.dailymotion?.views_last_hour ?? 0,
-    odysee_result_count_today: raw.odysee?.result_count_today ?? null,
+    rumble_topic_views_24h: raw.rumble?.top_views_24h ?? 0,
+    rumble_matches_24h: raw.rumble?.items?.length ?? 0,
+    dm_vph_sum_top10: raw.dailymotion?.views_last_hour ?? raw.dailymotion?.views_last_hour_total ?? 0,
+    dm_views_24h_sum_top10: raw.dailymotion?.views_last_day ?? raw.dailymotion?.views_last_day_total ?? 0,
     s_twitch: tw.S_twitch,
+    s_search: se.S_search,
+    odysee_today_count: raw.odysee?.result_count_today ?? 0,
+    odysee_top_views_24h: raw.odysee?.views_24h ?? 0,
   });
   const P_sat = saturationPenalty(raw.youtube?.saturation_count ?? 0);
   const P_cool = cooldownPenaltyForTopic(cand.topic, { history, now });
@@ -744,9 +757,11 @@ function scoreCandidate(cand, { weights, now, history }) {
     non_twitch_evidence_count: nonTwitch.length,
     accepted: acceptance.accepted,
     rejection_reasons: acceptance.reasons,
-    narrative_angle: hook?.angle || null,
-    short_archetype: hook?.short_archetype || null,
-    long_archetype: hook?.long_archetype || null,
+    narrative_angle: hook?.angle || "patch_meta_forensics",
+    short_archetype: hook?.short_archetype || "patch_bug_expose",
+    long_archetype: hook?.long_archetype || "4_act_meta_evolution",
+    twitch_game: cand.twitch_game || null,
+    game_id: cand.twitch_game?.id || null,
   };
 }
 
@@ -760,11 +775,13 @@ export function platformScore(candidate, platform) {
   return round(score, 4);
 }
 
-/** Pick one subject per platform from that platform's own evidence. */
-export function buildPlatformPicks(candidates, { now = Date.now() } = {}) {
+/** Pick one subject per platform from that platform's own evidence (Q10 floors). */
+export function buildPlatformPicks(candidates, { now = Date.now(), uploadEnabled = null } = {}) {
   const list = Array.isArray(candidates) ? candidates : [];
   const platforms = {};
   for (const platform of PLATFORMS) {
+    const floor = PLATFORM_FLOORS[platform];
+    const enabled = platform === "dailymotion" ? uploadEnabled?.dailymotion === true : uploadEnabled?.[platform] !== false;
     const supported = list.filter((cand) => {
       if (!cand.accepted) return false;
       const allowed = SOURCE_EVIDENCE_NAMES[platform];
@@ -776,17 +793,23 @@ export function buildPlatformPicks(candidates, { now = Date.now() } = {}) {
     const ranked = supported
       .map((cand) => ({ topic: cand.topic, slug: cand.slug, category: cand.category, gaming: cand.gaming, platform_score: platformScore(cand, platform), heat_score: cand.heat_score, evidence_urls: cand.evidence.filter((e) => SOURCE_EVIDENCE_NAMES[platform].includes(e.source)).map((e) => e.evidence_url) }))
       .sort((a, b) => b.platform_score - a.platform_score
-        || Number(a.gaming) - Number(b.gaming)
         || b.heat_score - a.heat_score
         || a.topic.localeCompare(b.topic));
+    const top = ranked[0] || null;
+    const heat = top ? clampScore(top.platform_score) : 0;
+    const dispatch = platformDispatch({ platform, heat_score: heat, upload_enabled: enabled });
     platforms[platform] = {
       platform: platform.split("_")[0],
       format: platform.endsWith("_shorts") ? "short" : platform.endsWith("_long") ? "long" : "short_and_long",
-      selected: ranked[0] || null,
+      selected: dispatch.publish ? top : null,
       candidates: ranked,
+      heat_score: heat,
+      floor,
+      upload_enabled: enabled,
+      skip_publish: dispatch.skip_publish,
       gaming_leads: ranked.length ? Boolean(ranked[0].gaming) : null,
       checked_at_utc: new Date(now).toISOString(),
-      reason: ranked.length ? null : `no accepted candidate with fresh ${SOURCE_EVIDENCE_NAMES[platform].join("/")} evidence and HTTP 200 URL`,
+      reason: dispatch.publish ? null : ("SKIP_NO_PLATFORM_TREND"),
     };
   }
   return platforms;
@@ -803,6 +826,14 @@ export async function collectBriefing({
   outPath = null,
   write = true,
   maxTopics = 6,
+  episodeId = null,
+  pipelineMode = "standard",
+  clipPool = null,
+  clipPoolCounts = null,
+  clipAllocation = null,
+  antiTemplateFingerprint = null,
+  uploadEnabled = null,
+  poolPath = null,
 } = {}) {
   const session = new EvidenceSession({ fetchImpl, now, timeoutMs });
   const generated_at_utc = new Date(now).toISOString();
@@ -811,8 +842,19 @@ export async function collectBriefing({
   let history = null;
   try {
     const path = join(root, "state/episode-history.json");
-    history = JSON.parse(await import("node:fs").then((fs) => fs.existsSync(path) ? fs.readFileSync(path, "utf8") : "null"));
+    history = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
   } catch { history = null; }
+  let effectiveClipPool = Array.isArray(clipPool) ? clipPool : null;
+  if (!effectiveClipPool && poolPath) {
+    try {
+      const poolFile = isAbsolute(poolPath) ? poolPath : resolve(root, poolPath);
+      if (existsSync(poolFile)) {
+        const rawPool = JSON.parse(readFileSync(poolFile, "utf8"));
+        const slug = rawPool.slug || slugifyTopic(rawPool.game || "");
+        effectiveClipPool = (rawPool.clips || []).map((c) => ({ ...c, game_slug: c.game_slug || slug, game: c.game || rawPool.game || null }));
+      }
+    } catch { effectiveClipPool = null; }
+  }
   const candidates = new Map();
   const sources = {};
   const failures = [];
@@ -1185,50 +1227,28 @@ export async function collectBriefing({
     }
   }
 
-  // 11) Score every candidate and build per-platform picks.
+  // 11) Score every candidate and assemble the Q1 schema-exact briefing.
   const scored = [...candidates.values()].map((cand) => scoreCandidate(cand, { weights, now, history }));
   scored.sort((a, b) => b.heat_score - a.heat_score || Number(a.gaming) - Number(b.gaming) || a.topic.localeCompare(b.topic));
-  const platforms = buildPlatformPicks(scored, { now });
-  const accepted = scored.filter((c) => c.accepted);
-  const platformsSelected = Object.values(platforms).filter((p) => p.selected).length;
-  const ok = accepted.length > 0 && platformsSelected > 0;
-  const briefing = {
-    version: 1,
-    generated_at_utc,
-    checked_at_utc: generated_at_utc,
-    day,
-    ok,
-    policy: {
-      free_only: true,
-      keyless: true,
-      no_spend: true,
-      stale_after_hours: STALE_AFTER_HOURS,
-      min_heat: MIN_HEAT,
-      fallback_min_heat: FALLBACK_MIN_HEAT,
-      min_non_twitch_sources: MIN_NON_TWITCH_SOURCES,
-      min_source_score: MIN_SOURCE_SCORE,
-      all_categories: true,
-    },
-    categories: CATEGORIES,
-    source_weights: weights,
-    source_weights_used: { path: "state/algo-weights.json", coefficients: weights },
-    formula_notes: "S_twitch, S_social, S_search and H_total are exact section 1.2 formulas. S_alt uses the stated 0..40/0..30/0..30 bands with a monotone log interpolation because the briefing does not give the exact scaling curve. Section 3.1 schema body was absent; fields derive from the briefing text and question Q1 is in the prompt pack.",
+  const briefing = assembleBriefing({
+    now,
+    weights,
     sources,
+    scored,
+    history,
+    options: {
+      episodeId,
+      pipelineMode,
+      clipPool: effectiveClipPool,
+      clipPoolCounts,
+      clipAllocation,
+      antiTemplateFingerprint,
+      uploadEnabled,
+      root,
+    },
     requests: session.requests.map((r) => ({ source: r.source, url: r.url, method: r.method, http_status: r.http_status, checked_at_utc: r.checked_at_utc, ok: r.ok, error: r.error || null, skipped: Boolean(r.skipped) })),
-    candidates: scored,
-    platforms,
-    selected_platforms: platformsSelected,
-    accepted_candidates: accepted.length,
-    non_gaming_accepted: accepted.filter((c) => !c.gaming).length,
-    gaming_accepted: accepted.filter((c) => c.gaming).length,
-    non_gaming_first: scored.length ? !scored[0].gaming || scored.filter((c) => !c.gaming).length > 0 : true,
     failures,
-  };
-  const validation = validateBriefing(briefing, { now, requireFresh: false });
-  briefing.validation = validation;
-  if (!validation.ok) {
-    briefing.ok = false;
-  }
+  });
   if (write && outPath) {
     const target = isAbsolute(outPath) ? outPath : resolve(root, outPath);
     mkdirSync(dirname(target), { recursive: true });
@@ -1238,7 +1258,562 @@ export async function collectBriefing({
 }
 
 // ---------------------------------------------------------------------------
-// Pure schema validator (no external dependency)
+// Q1 2026.12.2 exact briefing assembly helpers
+// ---------------------------------------------------------------------------
+export const BRIEFING_SCHEMA_VERSION = "2026.12.2";
+export const PROMPT_PACK_PROTOCOL_VERSION = "2026.12.2";
+const SCHEMA_URL = new URL("../../schemas/virality-briefing.schema.json", import.meta.url);
+
+export const PLATFORM_PLAYBOOK = Object.freeze({
+  youtube_shorts: {
+    format: "short_9_16", target_duration_s: 40, min_title_chars: 28, max_title_chars: 50,
+    hashtag_min: 3, hashtag_max: 4, banned_tags: ["#fyp", "#foryou", "#viral"], post_window_utc: "15:00-17:00",
+    loops: { seamless_loop_enabled: true, loop_bridge_window_s: 0.45, target_rewatch_multiplier: 1.15, end_to_start_audio_crossfade_ms: 180 },
+  },
+  youtube_long: {
+    format: "long_16_9", target_duration_s: 576, min_title_chars: 48, max_title_chars: 58,
+    hashtag_min: 0, hashtag_max: 2, banned_tags: ["#fyp", "#foryou", "#viral"], post_window_utc: "15:00-17:00",
+    loops: { seamless_loop_enabled: false, loop_bridge_window_s: 0.0, target_rewatch_multiplier: 1.0, end_to_start_audio_crossfade_ms: 0 },
+  },
+  tiktok: {
+    // Q1 schema caps playbook.max_title_chars at 100; Q4 TikTok copy limit (120) is enforced in loop/virality-playbook.mjs.
+    format: "short_9_16", target_duration_s: 40, min_title_chars: 40, max_title_chars: 100,
+    hashtag_min: 4, hashtag_max: 5, banned_tags: ["#fyp", "#foryou", "#foryoupage", "#viral"], post_window_utc: "22:00-02:00",
+    loops: { seamless_loop_enabled: true, loop_bridge_window_s: 0.55, target_rewatch_multiplier: 1.25, end_to_start_audio_crossfade_ms: 180 },
+  },
+  rumble: {
+    format: "dual", target_duration_s: 576, min_title_chars: 30, max_title_chars: 65,
+    hashtag_min: 4, hashtag_max: 5, banned_tags: ["#fyp", "#foryou", "#viral"], post_window_utc: "18:00-23:00",
+    loops: { seamless_loop_enabled: true, loop_bridge_window_s: 0.40, target_rewatch_multiplier: 1.05, end_to_start_audio_crossfade_ms: 150 },
+  },
+  odysee: {
+    format: "dual", target_duration_s: 576, min_title_chars: 36, max_title_chars: 75,
+    hashtag_min: 5, hashtag_max: 5, banned_tags: ["#fyp", "#foryou", "#viral"], post_window_utc: "14:00-20:00",
+    loops: { seamless_loop_enabled: false, loop_bridge_window_s: 0.0, target_rewatch_multiplier: 1.0, end_to_start_audio_crossfade_ms: 0 },
+  },
+  dailymotion: {
+    format: "long_16_9", target_duration_s: 576, min_title_chars: 42, max_title_chars: 60,
+    hashtag_min: 6, hashtag_max: 8, banned_tags: ["#fyp", "#foryou", "#viral"], post_window_utc: "16:00-19:30",
+    loops: { seamless_loop_enabled: false, loop_bridge_window_s: 0.0, target_rewatch_multiplier: 1.0, end_to_start_audio_crossfade_ms: 0 },
+  },
+});
+
+export const PRE_PUBLISH_GATES = Object.freeze({
+  required_thresholds: {
+    short_duration_min_s: 36.0, short_duration_max_s: 45.0, short_clip_count: 22,
+    long_duration_min_s: 540.0, long_clip_count: 54,
+    long_min_bitrate_bps: 8000000, short_min_bitrate_bps: 6000000,
+    long_max_release_bytes: 1610612736,
+    hook_window_s: 3.0, hook_min_cuts: 3,
+    caption_min_words: 1, caption_max_words: 4,
+    short_caption_y_min: 1080, short_caption_y_max: 1320,
+    long_caption_y_min: 860, long_caption_y_max: 960,
+    lufs_min: -15.5, lufs_max: -12.5, true_peak_max_db: -1.0,
+    min_dhash_hamming: 8, min_crop_area_ratio: 0.65, webcam_crop_verified: true,
+  },
+});
+
+const Q3_LUT_IDS = ["teal_amber_crisp", "cyber_slate_punch", "high_contrast_cobalt", "warm_arcade_grade", "neutral_hdr_sharp"];
+const Q3_PALETTE_IDS = ["white_cyan_impact", "yellow_red_alert", "lime_white_tactical", "ice_gold_clean", "coral_cream_sharp"];
+const Q3_SYNTH_KEYS = ["C_minor", "D_minor", "E_minor", "F_minor", "G_minor", "A_minor"];
+const Q3_BPMS = [114, 120, 126, 132, 138, 144];
+const Q3_HOOK_PATTERNS = ["climax_first_3cut", "countdown_flash_3cut", "split_compare_3cut", "zoom_forensic_3cut", "escalating_rush_3cut"];
+
+const Q1_SOURCE_ENUM = ["virlo", "google_trends", "wikipedia", "hacker_news", "youtube_search", "youtube_suggest", "twitch_clips", "tiktok_web", "rumble", "odysee", "dailymotion"];
+const Q1_PLATFORM_EVIDENCE = {
+  youtube_shorts: ["youtube_suggest", "youtube_search", "google_trends"],
+  youtube_long: ["youtube_suggest", "youtube_search", "google_trends"],
+  tiktok: ["tiktok_web", "virlo"],
+  rumble: ["rumble"],
+  odysee: ["odysee"],
+  dailymotion: ["dailymotion"],
+};
+
+const isObj = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+const clampScore = (v) => Math.round(Math.max(0, Math.min(100, Number(v) || 0)) * 100) / 100;
+const sha256Hex = (text) => createHash("sha256").update(text).digest("hex");
+
+function q1SourceName(source, url = "") {
+  if (source === "twitch" || source === "twitch_games" || source === "twitch_clips") return "twitch_clips";
+  if (source === "youtube") return /suggestqueries\.google\.com|complete\/search/.test(String(url)) ? "youtube_suggest" : "youtube_search";
+  if (source === "youtube_suggest") return "youtube_suggest";
+  if (source === "youtube_search") return "youtube_search";
+  if (source === "tiktok" || source === "tiktok_web") return "tiktok_web";
+  return Q1_SOURCE_ENUM.includes(source) ? source : null;
+}
+
+function mapEvidenceItem(raw) {
+  if (!isObj(raw)) return null;
+  const url = raw.evidence_url || raw.url;
+  const source_name = q1SourceName(raw.source, url);
+  const status = Number(raw.http_status);
+  const checkedMs = Date.parse(raw.checked_at_utc || "");
+  if (!source_name || !/^https?:\/\//.test(String(url || ""))) return null;
+  if (!Number.isInteger(status) || status < 200 || status > 599) return null;
+  if (!Number.isFinite(checkedMs)) return null;
+  return {
+    source_name,
+    evidence_url: String(url),
+    checked_at_utc: new Date(checkedMs).toISOString(),
+    http_status: status,
+    normalized_score: clampScore(raw.score ?? raw.normalized_score ?? 0),
+    raw_metrics: isObj(raw.metrics) ? raw.metrics : isObj(raw.raw_metrics) ? raw.raw_metrics : {},
+  };
+}
+
+function mappedEvidence(cand) {
+  const out = [];
+  const seen = new Set();
+  for (const e of cand?.evidence || []) {
+    const item = mapEvidenceItem(e);
+    if (!item) continue;
+    const key = `${item.source_name}|${item.evidence_url}|${item.checked_at_utc}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(item);
+  }
+  return out;
+}
+
+function globalEvidenceFromSources(sources) {
+  const out = [];
+  const seen = new Set();
+  for (const rec of Object.values(sources || {})) {
+    if (!isObj(rec) || rec.ok !== true) continue;
+    const url = rec.evidence_url || rec.url;
+    const source_name = q1SourceName(rec.source, url);
+    const status = Number(rec.http_status);
+    const checkedMs = Date.parse(rec.checked_at_utc || "");
+    if (!source_name || !/^https?:\/\//.test(String(url || ""))) continue;
+    if (!Number.isInteger(status) || status < 200 || status > 599) continue;
+    if (!Number.isFinite(checkedMs)) continue;
+    const key = `${source_name}|${url}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const scores = (rec.evidence || []).map((e) => Number(e?.score)).filter(Number.isFinite);
+    const normalized = scores.length ? Math.max(...scores) : 0;
+    out.push({
+      source_name,
+      evidence_url: String(url),
+      checked_at_utc: new Date(checkedMs).toISOString(),
+      http_status: status,
+      normalized_score: clampScore(normalized),
+      raw_metrics: isObj(rec.raw) ? rec.raw : {},
+    });
+  }
+  return out;
+}
+
+function clipKey(clip) {
+  return String(clip?.key ?? clip?.clip_id ?? clip?.clipId ?? clip?.id ?? "").trim();
+}
+function clipBroadcaster(clip) {
+  return String(clip?.broadcaster_id ?? clip?.broadcaster_name ?? clip?.creator ?? clip?.author ?? clip?.channel ?? clip?.broadcaster ?? "").trim();
+}
+function clipLicence(clip) {
+  return String(clip?.source_license ?? clip?.license ?? clip?.licence ?? clip?.license_basis ?? "").trim();
+}
+function isCcBySaClip(clip) {
+  const lic = clipLicence(clip);
+  if (/twitch highlight/i.test(lic)) return false;
+  return /CC[- ]BY[- ]SA/i.test(lic);
+}
+function clipAgeHours(clip, now) {
+  const direct = Number(clip?.age_hours);
+  if (Number.isFinite(direct)) return direct;
+  const raw = clip?.posted_at ?? clip?.postedAt ?? clip?.created_at ?? clip?.createdAt ?? clip?.published_at;
+  const ms = Date.parse(raw || "");
+  if (Number.isFinite(ms)) return (now - ms) / HOUR_MS;
+  return null;
+}
+function cleanCcBySaPool(clips, now) {
+  const seen = new Set();
+  const out = [];
+  for (const clip of Array.isArray(clips) ? clips : []) {
+    if (!isObj(clip)) continue;
+    const key = clipKey(clip);
+    if (!key || seen.has(key)) continue;
+    if (!isCcBySaClip(clip)) continue;
+    const w = Number(clip.width), h = Number(clip.height);
+    if (!(Number.isFinite(w) && Number.isFinite(h) && w >= 1920 && h >= 1080)) continue;
+    const age = clipAgeHours(clip, now);
+    if (age === null || !Number.isFinite(age) || age < 0 || age > 168) continue;
+    if (!clipBroadcaster(clip)) continue;
+    seen.add(key);
+    out.push({ ...clip, _key: key, _broadcaster: clipBroadcaster(clip), _age_hours: age });
+  }
+  return out;
+}
+
+function poolForCandidate(clipPool, cand, now) {
+  if (!Array.isArray(clipPool) || !clipPool.length) return [];
+  const clean = cleanCcBySaPool(clipPool, now);
+  const withGame = clean.some((c) => c.game_slug || c.slug || c.game || c.topic);
+  if (!withGame) return clean;
+  const slug = cand?.slug;
+  const name = String(cand?.topic || "").toLowerCase();
+  return clean.filter((c) => {
+    const gs = String(c.game_slug ?? c.slug ?? "").toLowerCase();
+    const game = String(c.game ?? c.topic ?? "").toLowerCase();
+    return gs === slug || game === name || slugifyTopic(game) === slug;
+  });
+}
+
+/**
+ * Q14-aware allocation: >=76 unique CC-BY-SA 1080p clips in the last 168 h,
+ * >=12 distinct broadcasters, cap 11 per broadcaster, 22 Short + 54 Long
+ * disjoint, Short max 4 per broadcaster and >=6 distinct broadcasters.
+ */
+export function buildClipAllocationPlan(clipPool, cand, now) {
+  const clean = poolForCandidate(clipPool, cand, now);
+  const allBroadcasters = [...new Set(clean.map((c) => c._broadcaster))];
+  const groups = new Map();
+  for (const clip of clean) {
+    if (!groups.has(clip._broadcaster)) groups.set(clip._broadcaster, []);
+    groups.get(clip._broadcaster).push(clip);
+  }
+  for (const list of groups.values()) list.sort((a, b) => a._key.localeCompare(b._key));
+  const broadcasters = [...groups.keys()].sort();
+  const episodeCounts = new Map(broadcasters.map((b) => [b, 0]));
+  const shortCounts = new Map(broadcasters.map((b) => [b, 0]));
+  const selected = [];
+  let progress = true;
+  while (progress && selected.length < 76) {
+    progress = false;
+    for (const b of broadcasters) {
+      if (selected.length >= 76) break;
+      const list = groups.get(b);
+      const idx = episodeCounts.get(b);
+      if (idx >= 11 || idx >= list.length) continue;
+      const clip = list[idx];
+      const isShortWindow = selected.length < 22;
+      if (isShortWindow && shortCounts.get(b) >= 4) continue;
+      if (selected.some((c) => c._key === clip._key)) continue;
+      selected.push(clip);
+      episodeCounts.set(b, idx + 1);
+      if (isShortWindow) shortCounts.set(b, shortCounts.get(b) + 1);
+      progress = true;
+    }
+  }
+  const shortClips = selected.slice(0, 22);
+  const longClips = selected.slice(22, 76);
+  const shortBroadcasters = new Set(shortClips.map((c) => c._broadcaster));
+  const shortCountMap = new Map();
+  for (const c of shortClips) shortCountMap.set(c._broadcaster, (shortCountMap.get(c._broadcaster) || 0) + 1);
+  const shortMax = Math.max(0, ...shortCountMap.values());
+  const maxPer = Math.max(0, ...episodeCounts.values());
+  const maxAge = selected.length ? Math.max(...selected.map((c) => c._age_hours)) : 0;
+  const complete = shortClips.length === 22 && longClips.length === 54;
+  const valid = complete
+    && clean.length >= 76
+    && allBroadcasters.length >= 12
+    && maxPer >= 1 && maxPer <= 11
+    && shortBroadcasters.size >= 6 && shortMax <= 4
+    && maxAge <= 168;
+  return {
+    pool_size: clean.length,
+    distinct_broadcasters: allBroadcasters.length,
+    max_clips_per_broadcaster: maxPer,
+    max_clip_age_hours: Math.round(maxAge * 1000) / 1000,
+    short_clip_ids: shortClips.map((c) => c._key),
+    long_clip_ids: longClips.map((c) => c._key),
+    disjoint_verified: complete && !shortClips.some((s) => longClips.some((l) => l._key === s._key)),
+    cc_by_sa_verified: valid && selected.length > 0 && selected.every(isCcBySaClip),
+  };
+}
+
+function memoryClipAllocation(plan) {
+  const numeric = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+  return {
+    pool_size: numeric(plan.pool_size),
+    distinct_broadcasters: numeric(plan.distinct_broadcasters),
+    max_clips_per_broadcaster: numeric(plan.max_clips_per_broadcaster),
+    max_clip_age_hours: numeric(plan.max_clip_age_hours),
+    short_clip_ids: Array.isArray(plan.short_clip_ids) ? plan.short_clip_ids.map(String) : [],
+    long_clip_ids: Array.isArray(plan.long_clip_ids) ? plan.long_clip_ids.map(String) : [],
+    disjoint_verified: plan.disjoint_verified === true,
+    cc_by_sa_verified: plan.cc_by_sa_verified === true,
+  };
+}
+
+function dailymotionUnpaused(root, now) {
+  try {
+    if (!root) return false;
+    const proofPath = join(root, "state/dailymotion-unpause-proof.json");
+    const histPath = join(root, "state/episode-history.json");
+    if (!existsSync(proofPath) || !existsSync(histPath)) return false;
+    const proof = JSON.parse(readFileSync(proofPath, "utf8"));
+    if (proof.unpause_approved !== true) return false;
+    const at = Date.parse(proof.verified_at_utc || "");
+    if (!Number.isFinite(at)) return false;
+    const ageH = (now - at) / HOUR_MS;
+    if (ageH < -0.1 || ageH > 24) return false;
+    const histHash = createHash("sha256").update(readFileSync(histPath)).digest("hex");
+    return proof.episode_streak_sha256 === histHash;
+  } catch {
+    return false;
+  }
+}
+
+function antiTemplateFingerprint(now, provided, history) {
+  const dayIndex = Math.floor(now / DAY_MS);
+  const base = {
+    lut_id: provided?.lut_id ?? Q3_LUT_IDS[((dayIndex % 5) + 5) % 5],
+    caption_palette_id: provided?.caption_palette_id ?? Q3_PALETTE_IDS[((dayIndex % 5) + 5) % 5],
+    synth_key: provided?.synth_key ?? Q3_SYNTH_KEYS[((dayIndex % 6) + 6) % 6],
+    synth_bpm: provided?.synth_bpm ?? Q3_BPMS[((dayIndex % 6) + 6) % 6],
+    hook_cut_pattern_id: provided?.hook_cut_pattern_id ?? Q3_HOOK_PATTERNS[((dayIndex % 5) + 5) % 5],
+  };
+  const tuple_hash = sha256Hex(`${base.lut_id}|${base.caption_palette_id}|${base.synth_key}|${base.hook_cut_pattern_id}`);
+  let recent = Array.isArray(provided?.recent_5_hashes) ? provided.recent_5_hashes.map(String) : null;
+  if (!recent) {
+    const episodes = Array.isArray(history?.episodes) ? history.episodes : Array.isArray(history) ? history : [];
+    recent = episodes
+      .map((e) => e?.anti_template_fingerprint?.tuple_hash ?? e?.tuple_hash)
+      .filter((h) => typeof h === "string" && /^[a-f0-9]{64}$/.test(h))
+      .slice(-5);
+  }
+  return { ...base, tuple_hash, recent_5_hashes: recent };
+}
+
+function candidateRejectionReasons(cand, poolCount) {
+  const reasons = [];
+  if (!cand.gaming) reasons.push("NOT_GAMING_TOPIC");
+  if (!(poolCount >= MIN_CLEAN_POOL)) reasons.push("POOL_TOO_SMALL");
+  if (!(Number(cand.heat_score) >= 32)) reasons.push("HEAT_BELOW_ALT_FLOOR");
+  if (!mappedEvidence(cand).length) reasons.push("NO_SCHEMA_VALID_EVIDENCE");
+  return reasons;
+}
+
+function mapCandidateTopic(cand, poolCount) {
+  const reasons = candidateRejectionReasons(cand, poolCount);
+  const sub = cand.components || {};
+  const rawCooldown = Number(sub.P_cool);
+  return {
+    subject_id: String(cand.twitch_game?.id ?? cand.game_id ?? cand.slug ?? cand.topic),
+    subject_name: String(cand.topic),
+    subject_slug: String(cand.slug),
+    category: String(cand.category || "games"),
+    heat_score: clampScore(cand.heat_score),
+    sub_scores: {
+      s_twitch: clampScore(sub.S_twitch),
+      s_social: clampScore(sub.S_social),
+      s_search: clampScore(sub.S_search),
+      s_alt: clampScore(sub.S_alt),
+    },
+    penalties: {
+      p_saturation: Math.max(0, Math.min(35, Number(sub.P_sat) || 0)),
+      p_cooldown: [0, 25, 100].includes(rawCooldown) ? rawCooldown : (rawCooldown || 0),
+    },
+    pool_clean_count: Math.max(0, Math.round(Number(poolCount) || 0)),
+    accepted: reasons.length === 0,
+    rejection_reasons: reasons,
+    evidence: mappedEvidence(cand),
+  };
+}
+
+/**
+ * Build a Q1-schema exact briefing from scored candidates and recorded sources.
+ * No metric is invented: missing pools/sources produce empty or zero values and
+ * fail schema validation (fail closed).
+ */
+export function assembleBriefing({
+  now = Date.now(),
+  weights = DEFAULT_SOURCE_WEIGHTS,
+  sources = {},
+  scored = [],
+  history = null,
+  options = {},
+  requests = [],
+  failures = [],
+} = {}) {
+  const checkedIso = new Date(now).toISOString();
+  const freshUntilIso = new Date(now + STALE_AFTER_HOURS * HOUR_MS).toISOString();
+  const root = options.root || ROOT_DEFAULT;
+  const clipPool = Array.isArray(options.clipPool) ? options.clipPool : null;
+  const poolCounts = isObj(options.clipPoolCounts) ? options.clipPoolCounts : {};
+  const poolCountFor = (cand) => {
+    if (Number.isFinite(Number(poolCounts[cand.slug]))) return Number(poolCounts[cand.slug]);
+    if (clipPool) return poolForCandidate(clipPool, cand, now).length;
+    return 0;
+  };
+  const candidatePool = new Map();
+  for (const cand of scored) candidatePool.set(cand.slug ?? cand.topic, poolCountFor(cand));
+  const q1Candidates = scored
+    .map((cand) => ({ cand, poolCount: candidatePool.get(cand.slug ?? cand.topic) || 0, evidence: mappedEvidence(cand) }))
+    .filter((row) => row.evidence.length > 0 && row.poolCount >= MIN_CLEAN_POOL)
+    .map((row) => ({ ...row, mapped: mapCandidateTopic(row.cand, row.poolCount) }));
+
+  const uploadEnabled = {};
+  for (const platform of PLATFORMS) {
+    if (platform === "dailymotion") uploadEnabled[platform] = dailymotionUnpaused(root, now) && options.uploadEnabled?.dailymotion !== false;
+    else uploadEnabled[platform] = options.uploadEnabled?.[platform] !== false;
+  }
+
+  const transformedGlobalEvidence = globalEvidenceFromSources(sources);
+  const platformBriefings = {};
+  const selectedByPlatform = {};
+  for (const platform of PLATFORMS) {
+    const ranked = q1Candidates
+      .slice()
+      .sort((a, b) => platformScore(b.cand, platform) - platformScore(a.cand, platform)
+        || b.cand.heat_score - a.cand.heat_score
+        || a.cand.topic.localeCompare(b.cand.topic));
+    const ownNames = Q1_PLATFORM_EVIDENCE[platform] || [];
+    const supported = ranked.find((row) => row.evidence.some((e) => ownNames.includes(e.source_name)));
+    const chosen = supported || ranked[0] || null;
+    const heat = chosen ? clampScore(platformScore(chosen.cand, platform)) : 0;
+    const floor = PLATFORM_FLOORS[platform];
+    const supportedHeat = supported ? clampScore(platformScore(supported.cand, platform)) : 0;
+    const trendSupported = Boolean(supported && supportedHeat >= floor && uploadEnabled[platform]);
+    const selectedSubject = trendSupported
+      ? {
+          subject_id: supported.mapped.subject_id,
+          subject_name: supported.mapped.subject_name,
+          subject_slug: supported.mapped.subject_slug,
+          heat_score: supportedHeat,
+          platform_trend_supported: true,
+        }
+      : null;
+    selectedByPlatform[platform] = { publish: Boolean(selectedSubject), heat_score: supported ? supportedHeat : heat, floor, uploadEnabled: uploadEnabled[platform] };
+    let evidenceItems = supported ? supported.evidence.filter((e) => ownNames.includes(e.source_name)) : [];
+    if (!evidenceItems.length && chosen) evidenceItems = chosen.evidence;
+    platformBriefings[platform] = {
+      platform,
+      upload_enabled: uploadEnabled[platform],
+      category: chosen ? chosen.mapped.category : "games",
+      checked_at_utc: checkedIso,
+      timestamps: { collected_at_utc: checkedIso, fresh_until_utc: freshUntilIso, max_age_hours: STALE_AFTER_HOURS },
+      http_status: evidenceItems[0]?.http_status ?? 200,
+      heat_score: selectedSubject ? selectedSubject.heat_score : heat,
+      weights: {
+        source_weights: {
+          w_twitch: Number(weights.twitch) || 0,
+          w_social: Number(weights.social) || 0,
+          w_search: Number(weights.search) || 0,
+          w_alt: Number(weights.alt) || 0,
+        },
+        signal_weights: {
+          twitch: PLATFORM_WEIGHTS[platform].twitch,
+          social: PLATFORM_WEIGHTS[platform].social,
+          search: PLATFORM_WEIGHTS[platform].search,
+          alt: PLATFORM_WEIGHTS[platform].alt,
+        },
+      },
+      candidates: ranked.slice(0, 12).map((row) => row.mapped),
+      evidence: evidenceItems,
+      selected_subject: selectedSubject,
+      playbook: PLATFORM_PLAYBOOK[platform],
+    };
+  }
+
+  const dispatch = PLATFORMS.map((platform) => platformDispatch({ platform, heat_score: selectedByPlatform[platform].heat_score, upload_enabled: uploadEnabled[platform] }));
+  const enabledPlatforms = dispatch.filter((d) => d.publish).map((d) => d.platform);
+  const skippedPlatforms = dispatch.filter((d) => !d.publish).map((d) => ({ platform: d.platform, reason: "SKIP_NO_PLATFORM_TREND" }));
+
+  const gamingAccepted = q1Candidates
+    .filter((row) => row.cand.gaming && row.cand.heat_score >= 52 && row.mapped.accepted)
+    .sort((a, b) => b.cand.heat_score - a.cand.heat_score || a.cand.topic.localeCompare(b.cand.topic));
+  const masterRow = gamingAccepted[0] || null;
+  const masterValid = Boolean(masterRow && enabledPlatforms.length >= MIN_PLATFORMS_TO_RUN_EPISODE && masterRow.cand.heat_score >= 52);
+  const masterDecision = masterValid
+    ? {
+        game_id: String(masterRow.cand.twitch_game?.id ?? masterRow.cand.game_id ?? masterRow.cand.slug),
+        game_name: String(masterRow.cand.topic),
+        game_slug: String(masterRow.cand.slug),
+        genre: "gaming",
+        narrative_angle: masterRow.cand.narrative_angle,
+        short_archetype: masterRow.cand.short_archetype,
+        long_archetype: masterRow.cand.long_archetype,
+        heat_score: clampScore(masterRow.cand.heat_score),
+        enabled_target_platforms: enabledPlatforms,
+        skipped_platforms: skippedPlatforms,
+        pass_evidence_gate: true,
+        rejection_reasons: [],
+      }
+    : {
+        game_id: String(masterRow?.cand?.twitch_game?.id ?? masterRow?.cand?.game_id ?? "none"),
+        game_name: String(masterRow?.cand?.topic ?? "NO SUBJECT"),
+        game_slug: String(masterRow?.cand?.slug ?? "none"),
+        genre: "gaming",
+        narrative_angle: masterRow?.cand?.narrative_angle ?? "patch_meta_forensics",
+        short_archetype: masterRow?.cand?.short_archetype ?? "patch_bug_expose",
+        long_archetype: masterRow?.cand?.long_archetype ?? "4_act_meta_evolution",
+        heat_score: clampScore(masterRow?.cand?.heat_score ?? 0),
+        enabled_target_platforms: enabledPlatforms,
+        skipped_platforms: skippedPlatforms,
+        pass_evidence_gate: false,
+        rejection_reasons: [masterRow ? "NO_PLATFORM_TREND_PASS" : "NO_ACCEPTED_GAMING_SUBJECT"],
+      };
+
+  let clipAllocation;
+  if (isObj(options.clipAllocation)) {
+    clipAllocation = memoryClipAllocation(options.clipAllocation);
+  } else if (masterRow && clipPool) {
+    clipAllocation = buildClipAllocationPlan(clipPool, masterRow.cand, now);
+  } else {
+    clipAllocation = {
+      pool_size: 0, distinct_broadcasters: 0, max_clips_per_broadcaster: 0, max_clip_age_hours: 0,
+      short_clip_ids: [], long_clip_ids: [], disjoint_verified: false, cc_by_sa_verified: false,
+    };
+  }
+
+  const day = checkedIso.slice(0, 10);
+  const defaultEpisodeId = `ep_${day.replace(/-/g, "")}_${checkedIso.slice(11, 13)}${checkedIso.slice(14, 16)}_${masterRow?.cand?.slug || "gaming"}`;
+  const briefing = {
+    schema_version: BRIEFING_SCHEMA_VERSION,
+    run_meta: {
+      episode_id: options.episodeId || defaultEpisodeId,
+      checked_at_utc: checkedIso,
+      fresh_until_utc: freshUntilIso,
+      max_evidence_age_hours: STALE_AFTER_HOURS,
+      pipeline_mode: options.pipelineMode || "standard",
+      operating_model: OPERATING_MODEL,
+    },
+    weights: {
+      w_twitch: Number(weights.twitch) || 0,
+      w_social: Number(weights.social) || 0,
+      w_search: Number(weights.search) || 0,
+      w_alt: Number(weights.alt) || 0,
+      updated_at_utc: checkedIso,
+    },
+    global_evidence_sources: transformedGlobalEvidence,
+    platform_briefings: platformBriefings,
+    master_broadcast_decision: masterDecision,
+    clip_allocation_plan: clipAllocation,
+    anti_template_fingerprint: antiTemplateFingerprint(now, options.antiTemplateFingerprint, history),
+    pre_publish_gates: PRE_PUBLISH_GATES,
+  };
+  const validation = validateBriefing(briefing, { now, requireFresh: true });
+  const ok = validation.ok && masterDecision.pass_evidence_gate === true && masterDecision.enabled_target_platforms.length >= MIN_PLATFORMS_TO_RUN_EPISODE;
+  Object.defineProperties(briefing, {
+    ok: { value: ok, enumerable: false, configurable: true },
+    validation: { value: validation, enumerable: false, configurable: true },
+    failures: { value: failures, enumerable: false, configurable: true },
+    requests: { value: requests, enumerable: false, configurable: true },
+    sources: { value: sources, enumerable: false, configurable: true },
+    candidates: { value: scored, enumerable: false, configurable: true },
+    dispatch: { value: dispatch, enumerable: false, configurable: true },
+    selected_platforms: { value: enabledPlatforms.length, enumerable: false, configurable: true },
+    accepted_candidates: { value: q1Candidates.filter((r) => r.mapped.accepted).length, enumerable: false, configurable: true },
+    day: { value: day, enumerable: false, configurable: true },
+    rule: { value: Q10_RULE, enumerable: false, configurable: true },
+  });
+  return briefing;
+}
+
+export const Q10_RULE = Object.freeze({
+  operating_model: OPERATING_MODEL,
+  primary_platforms_floor: PRIMARY_PLATFORM_FLOORS,
+  alt_platforms_floor: ALT_PLATFORM_FLOORS,
+  min_platforms_to_run_episode: MIN_PLATFORMS_TO_RUN_EPISODE,
+  episodes_per_day: EPISODES_PER_DAY,
+  min_clean_pool_clips: MIN_CLEAN_POOL,
+  skip_reason: "SKIP_NO_PLATFORM_TREND",
+});
+
+// ---------------------------------------------------------------------------
+// Q1 Draft 2020-12 subset schema validator (no external dependency)
 // ---------------------------------------------------------------------------
 function isIsoDate(value) {
   if (typeof value !== "string") return false;
@@ -1246,82 +1821,133 @@ function isIsoDate(value) {
   return Number.isFinite(ms) && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(value);
 }
 
+function jsonTypeOk(value, type) {
+  if (type === "object") return isObj(value);
+  if (type === "array") return Array.isArray(value);
+  if (type === "string") return typeof value === "string";
+  if (type === "integer") return Number.isInteger(value);
+  if (type === "number") return typeof value === "number" && Number.isFinite(value);
+  if (type === "boolean") return typeof value === "boolean";
+  if (type === "null") return value === null;
+  return false;
+}
+
+function resolveRef(ref, root) {
+  if (!String(ref).startsWith("#/")) return null;
+  let node = root;
+  for (const part of String(ref).slice(2).split("/")) {
+    if (!isObj(node) || !(part in node)) return null;
+    node = node[part];
+  }
+  return isObj(node) ? node : null;
+}
+
+function validateAgainstSchema(instance, schema, root, path, errors) {
+  if (!isObj(schema)) return;
+  if (schema.$ref) {
+    const target = resolveRef(schema.$ref, root);
+    if (!target) { errors.push(`${path}: unresolved $ref ${schema.$ref}`); return; }
+    validateAgainstSchema(instance, target, root, path, errors);
+    return;
+  }
+  if (schema.type !== undefined) {
+    const types = Array.isArray(schema.type) ? schema.type : [schema.type];
+    if (!types.some((t) => jsonTypeOk(instance, t))) {
+      errors.push(`${path}: expected type ${schema.type}, got ${Array.isArray(instance) ? "array" : instance === null ? "null" : typeof instance}`);
+      return;
+    }
+  }
+  if ("const" in schema && instance !== schema.const) errors.push(`${path}: must equal ${JSON.stringify(schema.const)}`);
+  if (Array.isArray(schema.enum) && !schema.enum.includes(instance)) errors.push(`${path}: ${JSON.stringify(instance)} not in enum`);
+  if (typeof instance === "string") {
+    if (schema.pattern && !(new RegExp(schema.pattern)).test(instance)) errors.push(`${path}: does not match pattern ${schema.pattern}`);
+    if (Number.isInteger(schema.minLength) && instance.length < schema.minLength) errors.push(`${path}: length ${instance.length} < minLength ${schema.minLength}`);
+    if (Number.isInteger(schema.maxLength) && instance.length > schema.maxLength) errors.push(`${path}: length ${instance.length} > maxLength ${schema.maxLength}`);
+  }
+  if (typeof instance === "number" && Number.isFinite(instance)) {
+    if (typeof schema.minimum === "number" && instance < schema.minimum) errors.push(`${path}: ${instance} < minimum ${schema.minimum}`);
+    if (typeof schema.maximum === "number" && instance > schema.maximum) errors.push(`${path}: ${instance} > maximum ${schema.maximum}`);
+  }
+  if (Array.isArray(instance)) {
+    if (Number.isInteger(schema.minItems) && instance.length < schema.minItems) errors.push(`${path}: ${instance.length} items < minItems ${schema.minItems}`);
+    if (Number.isInteger(schema.maxItems) && instance.length > schema.maxItems) errors.push(`${path}: ${instance.length} items > maxItems ${schema.maxItems}`);
+    if (schema.uniqueItems === true) {
+      const seen = new Set(instance.map((x) => JSON.stringify(x)));
+      if (seen.size !== instance.length) errors.push(`${path}: items are not unique`);
+    }
+    if (schema.items && isObj(schema.items)) {
+      instance.forEach((item, i) => validateAgainstSchema(item, schema.items, root, `${path}[${i}]`, errors));
+    }
+  }
+  if (isObj(instance)) {
+    for (const key of schema.required || []) {
+      if (!(key in instance)) errors.push(`${path}: missing required property ${key}`);
+    }
+    const props = schema.properties || {};
+    for (const [key, value] of Object.entries(instance)) {
+      if (key in props) validateAgainstSchema(value, props[key], root, `${path}.${key}`, errors);
+      else if (schema.additionalProperties === false) errors.push(`${path}: additional property ${key} is not allowed`);
+      else if (isObj(schema.additionalProperties)) validateAgainstSchema(value, schema.additionalProperties, root, `${path}.${key}`, errors);
+    }
+  }
+  if (Array.isArray(schema.anyOf)) {
+    const branchErrors = schema.anyOf.map((sub) => {
+      const local = [];
+      validateAgainstSchema(instance, sub, root, path, local);
+      return local;
+    });
+    if (!branchErrors.some((errs) => errs.length === 0)) errors.push(`${path}: must match at least one anyOf branch`);
+  }
+}
+
+let cachedBriefingSchema = null;
+function briefingSchema() {
+  if (!cachedBriefingSchema) cachedBriefingSchema = JSON.parse(readFileSync(SCHEMA_URL, "utf8"));
+  return cachedBriefingSchema;
+}
+
 export function validateBriefing(briefing, { now = Date.now(), requireFresh = true } = {}) {
   const errors = [];
   const err = (code, detail) => errors.push({ code, detail });
-  if (!briefing || typeof briefing !== "object" || Array.isArray(briefing)) {
-    return { ok: false, errors: [{ code: "SCHEMA", detail: "briefing must be an object" }] };
-  }
-  if (Number(briefing.version) !== 1) err("SCHEMA", "version must be 1");
-  if (!isIsoDate(briefing.generated_at_utc)) err("SCHEMA", "generated_at_utc must be ISO-8601 UTC");
-  if (!isIsoDate(briefing.checked_at_utc)) err("SCHEMA", "checked_at_utc must be ISO-8601 UTC");
-  if (!briefing.policy || briefing.policy.free_only !== true || briefing.policy.keyless !== true || briefing.policy.no_spend !== true) {
-    err("SCHEMA", "policy must set free_only, keyless and no_spend to true");
-  }
-  if (!Array.isArray(briefing.categories) || briefing.categories.length < CATEGORIES.length) err("SCHEMA", "categories must list the full category taxonomy");
-  if (!briefing.sources || typeof briefing.sources !== "object") err("SCHEMA", "sources object is required");
-  if (!Array.isArray(briefing.candidates)) err("SCHEMA", "candidates array is required");
-  if (!briefing.platforms || typeof briefing.platforms !== "object") err("SCHEMA", "platforms object is required");
-  if (isIsoDate(briefing.checked_at_utc)) {
-    const checked = Date.parse(briefing.checked_at_utc);
-    const ageHours = (now - checked) / HOUR_MS;
+  if (!isObj(briefing)) return { ok: false, errors: [{ code: "SCHEMA", detail: "briefing must be an object" }] };
+  const schema = briefingSchema();
+  const schemaErrors = [];
+  validateAgainstSchema(briefing, schema, schema, "$", schemaErrors);
+  for (const detail of schemaErrors) err("SCHEMA", detail);
+  const checked = briefing.run_meta?.checked_at_utc;
+  if (isIsoDate(checked)) {
+    const checkedMs = Date.parse(checked);
+    const ageHours = (now - checkedMs) / HOUR_MS;
     if (ageHours > STALE_AFTER_HOURS) err("STALE_SIGNAL", `briefing is ${round(ageHours, 2)}h old; max ${STALE_AFTER_HOURS}h`);
     if (ageHours < -0.1) err("STALE_SIGNAL", "briefing checked_at_utc is in the future");
-  }
-  for (const [name, src] of Object.entries(briefing.sources || {})) {
-    if (!src || typeof src !== "object") { err("SCHEMA", `sources.${name} must be an object`); continue; }
-    if (src.evidence_url !== null && typeof src.evidence_url !== "string") err("SCHEMA", `sources.${name}.evidence_url must be string or null`);
-    if (src.http_status !== null && src.http_status !== undefined && !Number.isInteger(src.http_status)) err("SCHEMA", `sources.${name}.http_status must be integer or null`);
-    if (!isIsoDate(src.checked_at_utc)) err("SCHEMA", `sources.${name}.checked_at_utc must be ISO-8601 UTC`);
-    if (typeof src.ok !== "boolean") err("SCHEMA", `sources.${name}.ok must be boolean`);
-    if (src.ok === false && src.reason === null) err("SCHEMA", `sources.${name} failed and must record a reason`);
-  }
-  (briefing.candidates || []).forEach((cand, i) => {
-    const prefix = `candidates[${i}]`;
-    if (!cand || typeof cand !== "object") { err("SCHEMA", `${prefix} must be an object`); return; }
-    if (typeof cand.topic !== "string" || !cand.topic.trim()) err("SCHEMA", `${prefix}.topic is required`);
-    if (typeof cand.category !== "string" || !CATEGORIES.includes(cand.category)) err("SCHEMA", `${prefix}.category must be one of the taxonomy`);
-    if (typeof cand.gaming !== "boolean") err("SCHEMA", `${prefix}.gaming must be boolean`);
-    if (typeof cand.heat_score !== "number" || !Number.isFinite(cand.heat_score) || cand.heat_score < 0 || cand.heat_score > 100) err("SCHEMA", `${prefix}.heat_score must be 0..100`);
-    if (!cand.components || typeof cand.components !== "object") err("SCHEMA", `${prefix}.components is required`);
-    else {
-      for (const k of ["S_twitch", "S_social", "S_search", "S_alt", "P_sat", "P_cool"]) {
-        if (typeof cand.components[k] !== "number" || cand.components[k] < 0) err("SCHEMA", `${prefix}.components.${k} must be a non-negative number`);
-      }
+  } else err("SCHEMA", "run_meta.checked_at_utc must be ISO-8601 UTC");
+  if (isIsoDate(briefing.run_meta?.fresh_until_utc) && isIsoDate(checked)) {
+    if (Date.parse(briefing.run_meta.fresh_until_utc) <= Date.parse(checked)) {
+      err("SCHEMA", "run_meta.fresh_until_utc must be after checked_at_utc");
     }
-    if (!Array.isArray(cand.evidence)) err("SCHEMA", `${prefix}.evidence must be array`);
-    else {
-      for (const [j, e] of cand.evidence.entries()) {
-        if (!e || typeof e !== "object") { err("SCHEMA", `${prefix}.evidence[${j}] must be object`); continue; }
-        if (!isIsoDate(e.checked_at_utc)) err("SCHEMA", `${prefix}.evidence[${j}].checked_at_utc must be ISO-8601 UTC`);
-        if (e.http_status !== null && !Number.isInteger(e.http_status)) err("SCHEMA", `${prefix}.evidence[${j}].http_status must be integer or null`);
-        if (e.evidence_url !== null && !/^https?:\/\//.test(String(e.evidence_url || ""))) err("SCHEMA", `${prefix}.evidence[${j}].evidence_url must be http(s) or null`);
-        if (typeof e.score !== "number" || e.score < 0) err("SCHEMA", `${prefix}.evidence[${j}].score must be non-negative`);
-        if (requireFresh) {
-          const probs = freshnessProblems([e], now, `${prefix}.evidence[${j}]`);
-          for (const p of probs) err("STALE_SIGNAL", p);
-        }
-      }
-    }
+  }
+  (briefing.global_evidence_sources || []).forEach((e, i) => {
+    if (!isIsoDate(e?.checked_at_utc)) { err("SCHEMA", `global_evidence_sources[${i}].checked_at_utc must be ISO-8601 UTC`); return; }
+    if (!/^https?:\/\//.test(String(e.evidence_url || ""))) err("SCHEMA", `global_evidence_sources[${i}].evidence_url must be a URI`);
     if (requireFresh) {
-      for (const [sname, sig] of Object.entries(cand.raw_signals || {})) {
-        if (sig?.checked_at_utc && freshnessProblems([sig], now, `${prefix}.raw_signals.${sname}`).length) {
-          err("STALE_SIGNAL", freshnessProblems([sig], now, `${prefix}.raw_signals.${sname}`).join("; "));
-        }
-      }
+      const ageH = (now - Date.parse(e.checked_at_utc)) / HOUR_MS;
+      if (ageH > STALE_AFTER_HOURS) err("STALE_SIGNAL", `global_evidence_sources[${i}] is stale: ${round(ageH, 2)}h old (max ${STALE_AFTER_HOURS}h)`);
+      if (ageH < -0.1) err("STALE_SIGNAL", `global_evidence_sources[${i}] checked_at_utc is in the future`);
     }
   });
-  for (const platform of PLATFORMS) {
-    const p = briefing.platforms?.[platform];
-    if (!p || typeof p !== "object") { err("SCHEMA", `platforms.${platform} is required`); continue; }
-    if (!("selected" in p)) err("SCHEMA", `platforms.${platform}.selected is required`);
-    if (!Array.isArray(p.candidates)) err("SCHEMA", `platforms.${platform}.candidates must be array`);
-  }
-  if (briefing.ok === true) {
-    const accepted = (briefing.candidates || []).filter((c) => c.accepted);
-    if (!accepted.length) err("GATE", "briefing.ok is true but no candidate is accepted");
-    const picked = Object.values(briefing.platforms || {}).filter((p) => p?.selected);
-    if (!picked.length) err("GATE", "briefing.ok is true but no platform has a selected subject");
+  if (requireFresh) {
+    for (const platform of PLATFORMS) {
+      const p = briefing.platform_briefings?.[platform];
+      if (!isObj(p)) continue;
+      p.candidates?.forEach((cand, i) => {
+        cand.evidence?.forEach((e, j) => {
+          const ageH = (now - Date.parse(e?.checked_at_utc || "")) / HOUR_MS;
+          if (Number.isFinite(ageH) && ageH > STALE_AFTER_HOURS) {
+            err("STALE_SIGNAL", `platform_briefings.${platform}.candidates[${i}].evidence[${j}] is stale: ${round(ageH, 2)}h old`);
+          }
+        });
+      });
+    }
   }
   return { ok: errors.length === 0, errors };
 }
@@ -1356,14 +1982,16 @@ async function main() {
   }
   const out = args.out || join(ROOT_DEFAULT, "stream/trends/virality-briefing.json");
   const briefing = await collectBriefing({ root: ROOT_DEFAULT, now, outPath: out, write: true });
-  console.log(`VIRALITY BRIEFING ${briefing.day}: ok=${briefing.ok} accepted=${briefing.accepted_candidates} platforms=${briefing.selected_platforms}/6 requests=${briefing.requests.length} failures=${briefing.failures.length}`);
+  const master = briefing.master_broadcast_decision;
+  console.log(`VIRALITY BRIEFING ${briefing.run_meta.checked_at_utc.slice(0, 10)}: ok=${briefing.ok} schema=${briefing.validation.ok} master=${master.game_name} platforms=${master.enabled_target_platforms.length}/6 requests=${briefing.requests.length} failures=${briefing.failures.length}`);
   for (const platform of PLATFORMS) {
-    const pick = briefing.platforms[platform].selected;
-    console.log(`  ${platform}: ${pick ? `${pick.topic} [${pick.category}] score=${pick.platform_score}` : `NO PICK (${briefing.platforms[platform].reason})`}`);
+    const p = briefing.platform_briefings[platform];
+    const pick = p.selected_subject;
+    console.log(`  ${platform}: ${pick ? `${pick.subject_name} [${p.category}] heat=${p.heat_score} floor=${Q10_RULE.primary_platforms_floor[platform] ?? Q10_RULE.alt_platforms_floor[platform]}` : `SKIP_NO_PLATFORM_TREND (heat=${p.heat_score}, upload_enabled=${p.upload_enabled})`}`);
   }
   if (!briefing.ok || !briefing.validation?.ok) {
     const errs = briefing.validation?.errors || [];
-    console.error(`VIRALITY BRIEFING FAILED CLOSED: ${briefing.accepted_candidates} accepted candidate(s); ${errs.slice(0, 5).map((e) => `${e.code}: ${e.detail}`).join("; ") || "no per-platform subject"}`);
+    console.error(`VIRALITY BRIEFING FAILED CLOSED: ${errs.slice(0, 5).map((e) => `${e.code}: ${e.detail}`).join("; ") || master.rejection_reasons.join("; ") || "no per-platform subject"}`);
     return 1;
   }
   return 0;

@@ -12,26 +12,48 @@
   "forbidden_tools": [
     "youtube_delete",
     "shell_arbitrary",
-    "paid_render_cloud"
+    "paid_render_cloud",
+    "hardcoded_vmaf",
+    "mock_vmaf"
   ],
   "input_schema": "os/schemas/kinetic.schema.json",
   "output_schema": "os/schemas/skill_result.schema.json",
   "quality_bars": {
-    "short_resolution": [
-      1080,
-      1920
-    ],
-    "long_resolution": [
-      1920,
-      1080
-    ],
+    "short_resolution": [1080, 1920],
+    "long_resolution": [1920, 1080],
     "fps_rule": "60fps or source-native >=30fps",
     "vmaf_min": 88,
+    "vmaf_model_version": "vmaf_v0.6.1",
+    "vmaf_fallback_system_model_path": "/usr/local/share/model/vmaf_v0.6.1.json",
+    "vmaf_proof_rule": "The fail-closed measured 'vmaf' field (>= 88.0) IS the approved proof input and MUST be populated exclusively by running FFmpeg libvmaf against the pre-encode lossless timeline reference (never hardcoded or mocked); extract pooled_metrics.vmaf.mean and fail closed if < 88.0 or if libvmaf is missing.",
+    "vmaf_runner_command": "ffmpeg -hide_banner -r {fps} -i \"{encoded_output_mp4}\" -r {fps} -i \"{lossless_reference_mkv}\" -an -sn -lavfi \"[0:v]setpts=PTS-STARTPTS,format=yuv420p[dist];[1:v]setpts=PTS-STARTPTS,format=yuv420p[ref];[dist][ref]libvmaf=model=version=vmaf_v0.6.1:n_threads=4:log_fmt=json:log_path={vmaf_json_out}\" -f null -",
+    "reference_source_rule": "Tap the exact assembled FFmpeg filtergraph output (after crop, scale, grade, captions) simultaneously to a temporary lossless FFV1/yuv420p reference stream and compare the final H.264 encode against that exact same resolution and frame-aligned reference.",
     "black_frames": 0,
     "corrupt_frames": 0,
     "speed_ramps": {
       "micro_slomo": 0.5,
       "traversal": 1.4
+    },
+    "encoding": {
+      "long_video_target_bps": 8500000,
+      "long_video_minrate_bps": 7500000,
+      "long_video_maxrate_bps": 11500000,
+      "long_video_bufsize_bps": 17000000,
+      "audio_aac_bps": 192000,
+      "long_total_target_bps": 8692000,
+      "short_video_target_bps": 6500000,
+      "short_total_target_bps": 6692000,
+      "long_expected_size_576s_mib": 597,
+      "long_release_asset_max_bytes": 1610612736,
+      "long_release_asset_max_mib": 1536,
+      "short_release_asset_max_mib": 64,
+      "git_mp4_commit_allowed": false,
+      "gate_g6_bitrate_floor_unchanged": "Long >= 8000000 bps and Short >= 6000000 bps",
+      "git_repo_commit_cap_rule": "Never commit rendered .mp4 binaries to git; upload MP4s strictly to GitHub Releases or ephemeral runner artifact paths."
+    },
+    "long_zoom": {
+      "shared_canonical_long_master": {"start_zoom": 1.0, "end_zoom": 1.12, "shake_amplitude_px": 0},
+      "odysee_dedicated_override_if_enabled": {"zoom_delta_multiplier": 0.6, "effective_zoom_range": [1.0, 1.072], "shake_amplitude_px": 0}
     }
   },
   "escalation_on_consecutive_fails": 2,

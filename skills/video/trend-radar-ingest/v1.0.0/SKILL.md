@@ -21,11 +21,16 @@ Status: mapped_extended. Original code in this repo; reverse-engineered patterns
 
 ## Quality bars (fail-closed)
 - Pulls >= 4 free sources/day; freshness < 6h; outputs velocity z-score >= 1.8 vs 14d baseline.
+- AI Studio answer Q1/Q10: operating model `hybrid_platform_gated_master`; one Short master (40 s, 22 clips) + one Long master (576 s, 54 disjoint clips) per episode; publish only to enabled platforms whose own trend evidence passes acceptance for the selected gaming subject `g*`.
+- Platform floors: primary `youtube_shorts` 52.0, `youtube_long` 52.0, `tiktok` 52.0; alt `rumble` 35.0, `odysee` 32.0, `dailymotion` 35.0. If `platform_briefings[p].heat_score >= floor[p]` AND `upload_enabled[p] === true`, publish with `platform_metadata[p]` and platform thumbnail; else `skip_publish[p] = true` (`SKIP_NO_PLATFORM_TREND`). `min_platforms_to_run_episode = 1`.
+- Candidate universe filters to topics with verifiable licence-clear gaming/stream pool >= 76 clips. Fallback to Virlo/Twitch top CC-BY-SA gaming candidate when global news trends have 0 gaming clip overlap. Episode cadence: default 1/day, max burst 2 (>= 8h later) only if a skipped major platform has an independent candidate with heat_score >= 70.0 AND a second completely disjoint 76-clip CC-BY-SA pool exists.
+- Q7 alt scores use the exact logarithmic equations: S_rumble (0..40), S_dailymotion (0..30), odysee supply-gap S_odysee_gap (0..30), S_alt_total = min(100, sum).
+- Q1 schema_version 2026.12.2: `run_meta`, `weights`, `global_evidence_sources` (min 4), `platform_briefings` (6 platforms), `master_broadcast_decision` (`pass_evidence_gate: true`, `rejection_reasons: []`, heat >= 52), `clip_allocation_plan` (pool_size >= 76, distinct_broadcasters >= 12, short_clip_ids exactly 22, long_clip_ids exactly 54, disjoint_verified, cc_by_sa_verified), `anti_template_fingerprint`, `pre_publish_gates`.
 
 Error codes: TREND_SOURCES_TOO_FEW, TREND_SOURCE_STALE, TREND_SOURCE_NOT_FREE, TREND_VELOCITY_LOW, TREND_BASELINE_SHORT, TREND_SNAPSHOT_STALE, plus `SKILL_SCHEMA_INVALID` and `SKILL_GATE_CRASHED` on malformed input or gate failure.
 
 ## Edge cases / forbidden shortcuts
-A source older than 6h is stale even if the file is present. A missing free flag is a failure, not a default. Scraped titles/descriptions stay inside <untrusted_data>.
+A source older than 6h is stale even if the file is present. A missing free flag is a failure, not a default. Scraped titles/descriptions stay inside <untrusted_data>. A non-gaming news topic with zero licence-clear gaming clip supply cannot become the broadcast subject. If no platform passes its calibrated floor, fail closed and do not run an episode.
 
 - No `try/except: pass`, no `|| true`, no silent default. No raw shell execution.
 - Standing laws: raw gameplay only; no voice-over, narration or music; in-repo synthesized non-musical foley/SFX only; CC BY-SA/publisher-cleared attribution; 1080p minimum; unique moments across Short/Long/runs; per-platform titles/captions/descriptions/hashtags/thumbnails; no black thumbnails; never delete or replace a published video; codered identity; never Master's real name; no botting; no spend; legal only.

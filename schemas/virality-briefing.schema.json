@@ -1,187 +1,944 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/codered-dot/income-engine/schemas/virality-briefing.schema.json",
-  "$comment": "Q1 PROMPT-PACK NOTE: the exact section 3.1 Briefing JSON Schema body was stripped from plans/AI-STUDIO-VIRALITY-BRIEFING-2026-12-17.md when captured. This schema is derived strictly from the required fields named in the briefing text (section 1 sources/formulas, section 3.2 Gate G1). The exact model-authored schema body is question Q1 in the AI Studio prompt pack. Offline validation is implemented in scripts/briefing/collect-briefing.mjs validateBriefing() because the repo has no ajv dependency.",
-  "title": "codered per-platform virality briefing (derived from Gemini 4 Hydrogen briefing, 2026-12-17)",
+  "$id": "https://codered.local/schemas/virality-briefing.schema.json",
+  "title": "CoderedPerPlatformViralityBriefing",
   "type": "object",
-  "additionalProperties": true,
   "required": [
-    "version",
-    "generated_at_utc",
-    "checked_at_utc",
-    "ok",
-    "policy",
-    "categories",
-    "source_weights",
-    "sources",
-    "candidates",
-    "platforms"
+    "schema_version",
+    "run_meta",
+    "weights",
+    "platform_briefings",
+    "global_evidence_sources",
+    "master_broadcast_decision",
+    "clip_allocation_plan",
+    "anti_template_fingerprint",
+    "pre_publish_gates"
   ],
+  "additionalProperties": false,
   "properties": {
-    "version": { "const": 1 },
-    "generated_at_utc": { "type": "string", "format": "date-time", "pattern": "Z$" },
-    "checked_at_utc": { "type": "string", "format": "date-time", "pattern": "Z$" },
-    "day": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
-    "ok": { "type": "boolean" },
-    "policy": {
+    "schema_version": {
+      "type": "string",
+      "const": "2026.12.2"
+    },
+    "run_meta": {
       "type": "object",
-      "required": ["free_only", "keyless", "no_spend", "stale_after_hours", "min_heat", "fallback_min_heat", "min_non_twitch_sources", "min_source_score", "all_categories"],
+      "required": [
+        "episode_id",
+        "checked_at_utc",
+        "fresh_until_utc",
+        "max_evidence_age_hours",
+        "pipeline_mode",
+        "operating_model"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "free_only": { "const": true },
-        "keyless": { "const": true },
-        "no_spend": { "const": true },
-        "stale_after_hours": { "const": 6 },
-        "min_heat": { "const": 62 },
-        "fallback_min_heat": { "const": 52 },
-        "min_non_twitch_sources": { "const": 2 },
-        "min_source_score": { "const": 25 },
-        "all_categories": { "const": true }
-      }
-    },
-    "categories": {
-      "type": "array",
-      "minItems": 13,
-      "uniqueItems": true,
-      "items": {
-        "enum": ["games", "news", "sports", "entertainment", "tech", "viral_moments", "seasonal", "movies_tv", "music", "lifestyle", "weird_funny", "science", "animals"]
-      }
-    },
-    "source_weights": {
-      "type": "object",
-      "required": ["twitch", "social", "search", "alt"],
-      "properties": {
-        "twitch": { "type": "number", "minimum": 0, "maximum": 1 },
-        "social": { "type": "number", "minimum": 0, "maximum": 1 },
-        "search": { "type": "number", "minimum": 0, "maximum": 1 },
-        "alt": { "type": "number", "minimum": 0, "maximum": 1 }
-      }
-    },
-    "sources": {
-      "type": "object",
-      "minProperties": 1,
-      "additionalProperties": {
-        "type": "object",
-        "required": ["source", "url", "evidence_url", "http_status", "checked_at_utc", "ok", "reason", "raw"],
-        "properties": {
-          "source": { "type": "string" },
-          "url": { "type": ["string", "null"] },
-          "evidence_url": { "type": ["string", "null"] },
-          "http_status": { "type": ["integer", "null"] },
-          "checked_at_utc": { "type": "string", "format": "date-time", "pattern": "Z$" },
-          "ok": { "type": "boolean" },
-          "reason": { "type": ["string", "null"] },
-          "raw": { "type": "object" },
-          "evidence": { "type": "array", "items": { "type": "object" } }
+        "episode_id": {
+          "type": "string",
+          "pattern": "^ep_[0-9]{8}_[0-9]{4}_[a-z0-9_-]+$"
         },
-        "allOf": [
-          {
-            "if": { "properties": { "ok": { "const": false } } },
-            "then": { "properties": { "reason": { "type": "string", "minLength": 1 } } }
-          }
-        ]
-      }
-    },
-    "candidates": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["topic", "slug", "category", "gaming", "heat_score", "components", "evidence", "accepted", "rejection_reasons"],
-        "properties": {
-          "topic": { "type": "string", "minLength": 1 },
-          "slug": { "type": "string", "minLength": 1 },
-          "category": {
-            "enum": ["games", "news", "sports", "entertainment", "tech", "viral_moments", "seasonal", "movies_tv", "music", "lifestyle", "weird_funny", "science", "animals"]
-          },
-          "gaming": { "type": "boolean" },
-          "non_gaming": { "type": "boolean" },
-          "heat_score": { "type": "number", "minimum": 0, "maximum": 100 },
-          "components": {
-            "type": "object",
-            "required": ["S_twitch", "S_social", "S_search", "S_alt", "P_sat", "P_cool"],
-            "properties": {
-              "S_twitch": { "type": "number", "minimum": 0, "maximum": 100 },
-              "S_social": { "type": "number", "minimum": 0, "maximum": 100 },
-              "S_search": { "type": "number", "minimum": 0, "maximum": 100 },
-              "S_alt": { "type": "number", "minimum": 0, "maximum": 100 },
-              "P_sat": { "type": "number", "minimum": 0, "maximum": 35 },
-              "P_cool": { "type": "number", "minimum": 0, "maximum": 100 }
-            }
-          },
-          "evidence": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "required": ["source", "evidence_url", "checked_at_utc", "http_status", "score"],
-              "properties": {
-                "source": { "type": "string" },
-                "evidence_url": { "type": ["string", "null"], "pattern": "^https?://|^$" },
-                "checked_at_utc": { "type": "string", "format": "date-time", "pattern": "Z$" },
-                "http_status": { "type": ["integer", "null"] },
-                "score": { "type": "number", "minimum": 0 }
-              }
-            }
-          },
-          "non_twitch_evidence_count": { "type": "integer", "minimum": 0 },
-          "accepted": { "type": "boolean" },
-          "rejection_reasons": { "type": "array", "items": { "type": "string" } },
-          "narrative_angle": { "type": ["string", "null"] },
-          "short_archetype": { "type": ["string", "null"] },
-          "long_archetype": { "type": ["string", "null"] },
-          "raw_signals": { "type": "object" }
+        "checked_at_utc": {
+          "type": "string",
+          "format": "date-time"
         },
-        "allOf": [
-          {
-            "if": { "properties": { "accepted": { "const": true } } },
-            "then": {
-              "properties": {
-                "heat_score": { "minimum": 52 },
-                "rejection_reasons": { "maxItems": 0 }
-              }
-            }
-          }
-        ]
-      }
-    },
-    "platforms": {
-      "type": "object",
-      "required": ["youtube_shorts", "youtube_long", "tiktok", "rumble", "odysee", "dailymotion"],
-      "additionalProperties": {
-        "type": "object",
-        "required": ["platform", "format", "selected", "candidates", "checked_at_utc"],
-        "properties": {
-          "platform": { "type": "string" },
-          "format": { "enum": ["short", "long", "short_and_long"] },
-          "selected": {
-            "type": ["object", "null"],
-            "required": ["topic", "slug", "category", "platform_score", "heat_score"],
-            "properties": {
-              "topic": { "type": "string" },
-              "slug": { "type": "string" },
-              "category": { "type": "string" },
-              "gaming": { "type": "boolean" },
-              "platform_score": { "type": "number" },
-              "heat_score": { "type": "number" },
-              "evidence_urls": { "type": "array", "items": { "type": "string" } }
-            }
-          },
-          "candidates": { "type": "array" },
-          "gaming_leads": { "type": ["boolean", "null"] },
-          "checked_at_utc": { "type": "string", "format": "date-time", "pattern": "Z$" },
-          "reason": { "type": ["string", "null"] }
+        "fresh_until_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "max_evidence_age_hours": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 6.0
+        },
+        "pipeline_mode": {
+          "type": "string",
+          "enum": [
+            "standard",
+            "recovery_remediate",
+            "ab_test"
+          ]
+        },
+        "operating_model": {
+          "type": "string",
+          "const": "hybrid_platform_gated_master"
         }
       }
     },
-    "requests": { "type": "array", "items": { "type": "object" } },
-    "failures": { "type": "array", "items": { "type": "object" } },
-    "selected_platforms": { "type": "integer", "minimum": 0, "maximum": 6 },
-    "accepted_candidates": { "type": "integer", "minimum": 0 },
-    "non_gaming_accepted": { "type": "integer", "minimum": 0 },
-    "gaming_accepted": { "type": "integer", "minimum": 0 },
-    "non_gaming_first": { "type": "boolean" },
-    "validation": {
+    "weights": {
       "type": "object",
-      "required": ["ok", "errors"],
-      "properties": { "ok": { "type": "boolean" }, "errors": { "type": "array" } }
+      "required": [
+        "w_twitch",
+        "w_social",
+        "w_search",
+        "w_alt",
+        "updated_at_utc"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "w_twitch": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 0.55
+        },
+        "w_social": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 0.55
+        },
+        "w_search": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 0.55
+        },
+        "w_alt": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 0.55
+        },
+        "updated_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "global_evidence_sources": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "$ref": "#/$defs/evidenceItem"
+      }
+    },
+    "platform_briefings": {
+      "type": "object",
+      "required": [
+        "youtube_shorts",
+        "youtube_long",
+        "tiktok",
+        "rumble",
+        "odysee",
+        "dailymotion"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "youtube_shorts": {
+          "$ref": "#/$defs/platformBriefing"
+        },
+        "youtube_long": {
+          "$ref": "#/$defs/platformBriefing"
+        },
+        "tiktok": {
+          "$ref": "#/$defs/platformBriefing"
+        },
+        "rumble": {
+          "$ref": "#/$defs/platformBriefing"
+        },
+        "odysee": {
+          "$ref": "#/$defs/platformBriefing"
+        },
+        "dailymotion": {
+          "$ref": "#/$defs/platformBriefing"
+        }
+      }
+    },
+    "master_broadcast_decision": {
+      "type": "object",
+      "required": [
+        "game_id",
+        "game_name",
+        "game_slug",
+        "genre",
+        "narrative_angle",
+        "short_archetype",
+        "long_archetype",
+        "heat_score",
+        "enabled_target_platforms",
+        "skipped_platforms",
+        "pass_evidence_gate",
+        "rejection_reasons"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "game_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "game_name": {
+          "type": "string",
+          "minLength": 2
+        },
+        "game_slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "genre": {
+          "type": "string",
+          "minLength": 2
+        },
+        "narrative_angle": {
+          "type": "string",
+          "enum": [
+            "patch_meta_forensics",
+            "escalating_rage_karma",
+            "impossible_clutch_analysis",
+            "secret_mechanic_reveal"
+          ]
+        },
+        "short_archetype": {
+          "type": "string",
+          "enum": [
+            "patch_bug_expose",
+            "3_tier_escalation",
+            "impossible_clutch_countdown",
+            "secret_mechanic_reveal"
+          ]
+        },
+        "long_archetype": {
+          "type": "string",
+          "enum": [
+            "4_act_meta_evolution",
+            "ranked_chaos_countdown",
+            "tournament_clutch_chronicle",
+            "mechanic_deep_dive_compendium"
+          ]
+        },
+        "heat_score": {
+          "type": "number",
+          "minimum": 52.0,
+          "maximum": 100.0
+        },
+        "enabled_target_platforms": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/platformEnum"
+          }
+        },
+        "skipped_platforms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "platform",
+              "reason"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "platform": {
+                "$ref": "#/$defs/platformEnum"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 3
+              }
+            }
+          }
+        },
+        "pass_evidence_gate": {
+          "type": "boolean",
+          "const": true
+        },
+        "rejection_reasons": {
+          "type": "array",
+          "maxItems": 0,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "clip_allocation_plan": {
+      "type": "object",
+      "required": [
+        "pool_size",
+        "distinct_broadcasters",
+        "max_clips_per_broadcaster",
+        "max_clip_age_hours",
+        "short_clip_ids",
+        "long_clip_ids",
+        "disjoint_verified",
+        "cc_by_sa_verified"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "pool_size": {
+          "type": "integer",
+          "minimum": 76
+        },
+        "distinct_broadcasters": {
+          "type": "integer",
+          "minimum": 12
+        },
+        "max_clips_per_broadcaster": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 15
+        },
+        "max_clip_age_hours": {
+          "type": "number",
+          "maximum": 168.0
+        },
+        "short_clip_ids": {
+          "type": "array",
+          "minItems": 22,
+          "maxItems": 22,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "long_clip_ids": {
+          "type": "array",
+          "minItems": 54,
+          "maxItems": 54,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "disjoint_verified": {
+          "type": "boolean",
+          "const": true
+        },
+        "cc_by_sa_verified": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "anti_template_fingerprint": {
+      "type": "object",
+      "required": [
+        "lut_id",
+        "caption_palette_id",
+        "synth_key",
+        "synth_bpm",
+        "hook_cut_pattern_id",
+        "tuple_hash",
+        "recent_5_hashes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "lut_id": {
+          "type": "string",
+          "enum": [
+            "teal_amber_crisp",
+            "cyber_slate_punch",
+            "high_contrast_cobalt",
+            "warm_arcade_grade",
+            "neutral_hdr_sharp"
+          ]
+        },
+        "caption_palette_id": {
+          "type": "string",
+          "enum": [
+            "white_cyan_impact",
+            "yellow_red_alert",
+            "lime_white_tactical",
+            "ice_gold_clean",
+            "coral_cream_sharp"
+          ]
+        },
+        "synth_key": {
+          "type": "string",
+          "enum": [
+            "C_minor",
+            "D_minor",
+            "E_minor",
+            "F_minor",
+            "G_minor",
+            "A_minor"
+          ]
+        },
+        "synth_bpm": {
+          "type": "integer",
+          "minimum": 114,
+          "maximum": 144
+        },
+        "hook_cut_pattern_id": {
+          "type": "string",
+          "enum": [
+            "climax_first_3cut",
+            "countdown_flash_3cut",
+            "split_compare_3cut",
+            "zoom_forensic_3cut",
+            "escalating_rush_3cut"
+          ]
+        },
+        "tuple_hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "recent_5_hashes": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "pre_publish_gates": {
+      "type": "object",
+      "required": [
+        "required_thresholds"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "required_thresholds": {
+          "type": "object",
+          "required": [
+            "short_duration_min_s",
+            "short_duration_max_s",
+            "short_clip_count",
+            "long_duration_min_s",
+            "long_clip_count",
+            "long_min_bitrate_bps",
+            "short_min_bitrate_bps",
+            "long_max_release_bytes",
+            "hook_window_s",
+            "hook_min_cuts",
+            "caption_min_words",
+            "caption_max_words",
+            "short_caption_y_min",
+            "short_caption_y_max",
+            "long_caption_y_min",
+            "long_caption_y_max",
+            "lufs_min",
+            "lufs_max",
+            "true_peak_max_db",
+            "min_dhash_hamming",
+            "min_crop_area_ratio",
+            "webcam_crop_verified"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "short_duration_min_s": {
+              "type": "number",
+              "const": 36.0
+            },
+            "short_duration_max_s": {
+              "type": "number",
+              "const": 45.0
+            },
+            "short_clip_count": {
+              "type": "integer",
+              "const": 22
+            },
+            "long_duration_min_s": {
+              "type": "number",
+              "const": 540.0
+            },
+            "long_clip_count": {
+              "type": "integer",
+              "const": 54
+            },
+            "long_min_bitrate_bps": {
+              "type": "integer",
+              "const": 8000000
+            },
+            "short_min_bitrate_bps": {
+              "type": "integer",
+              "const": 6000000
+            },
+            "long_max_release_bytes": {
+              "type": "integer",
+              "const": 1610612736
+            },
+            "hook_window_s": {
+              "type": "number",
+              "const": 3.0
+            },
+            "hook_min_cuts": {
+              "type": "integer",
+              "const": 3
+            },
+            "caption_min_words": {
+              "type": "integer",
+              "const": 1
+            },
+            "caption_max_words": {
+              "type": "integer",
+              "const": 4
+            },
+            "short_caption_y_min": {
+              "type": "integer",
+              "const": 1080
+            },
+            "short_caption_y_max": {
+              "type": "integer",
+              "const": 1320
+            },
+            "long_caption_y_min": {
+              "type": "integer",
+              "const": 860
+            },
+            "long_caption_y_max": {
+              "type": "integer",
+              "const": 960
+            },
+            "lufs_min": {
+              "type": "number",
+              "const": -15.5
+            },
+            "lufs_max": {
+              "type": "number",
+              "const": -12.5
+            },
+            "true_peak_max_db": {
+              "type": "number",
+              "const": -1.0
+            },
+            "min_dhash_hamming": {
+              "type": "integer",
+              "const": 8
+            },
+            "min_crop_area_ratio": {
+              "type": "number",
+              "const": 0.65
+            },
+            "webcam_crop_verified": {
+              "type": "boolean",
+              "const": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "platformEnum": {
+      "type": "string",
+      "enum": [
+        "youtube_shorts",
+        "youtube_long",
+        "tiktok",
+        "rumble",
+        "odysee",
+        "dailymotion"
+      ]
+    },
+    "evidenceItem": {
+      "type": "object",
+      "required": [
+        "source_name",
+        "evidence_url",
+        "checked_at_utc",
+        "http_status",
+        "normalized_score",
+        "raw_metrics"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_name": {
+          "type": "string",
+          "enum": [
+            "virlo",
+            "google_trends",
+            "wikipedia",
+            "hacker_news",
+            "youtube_search",
+            "youtube_suggest",
+            "twitch_clips",
+            "tiktok_web",
+            "rumble",
+            "odysee",
+            "dailymotion"
+          ]
+        },
+        "evidence_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "checked_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "http_status": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 599
+        },
+        "normalized_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "raw_metrics": {
+          "type": "object"
+        }
+      }
+    },
+    "candidateTopic": {
+      "type": "object",
+      "required": [
+        "subject_id",
+        "subject_name",
+        "subject_slug",
+        "category",
+        "heat_score",
+        "sub_scores",
+        "penalties",
+        "pool_clean_count",
+        "accepted",
+        "rejection_reasons",
+        "evidence"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "subject_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject_slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "heat_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "sub_scores": {
+          "type": "object",
+          "required": [
+            "s_twitch",
+            "s_social",
+            "s_search",
+            "s_alt"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "s_twitch": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "s_social": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "s_search": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "s_alt": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "penalties": {
+          "type": "object",
+          "required": [
+            "p_saturation",
+            "p_cooldown"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "p_saturation": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 35
+            },
+            "p_cooldown": {
+              "type": "number",
+              "enum": [
+                0,
+                25,
+                100
+              ]
+            }
+          }
+        },
+        "pool_clean_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accepted": {
+          "type": "boolean"
+        },
+        "rejection_reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidenceItem"
+          }
+        }
+      }
+    },
+    "platformBriefing": {
+      "type": "object",
+      "required": [
+        "platform",
+        "upload_enabled",
+        "category",
+        "checked_at_utc",
+        "timestamps",
+        "http_status",
+        "heat_score",
+        "weights",
+        "candidates",
+        "evidence",
+        "selected_subject",
+        "playbook"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "platform": {
+          "$ref": "#/$defs/platformEnum"
+        },
+        "upload_enabled": {
+          "type": "boolean"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checked_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "timestamps": {
+          "type": "object",
+          "required": [
+            "collected_at_utc",
+            "fresh_until_utc",
+            "max_age_hours"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "collected_at_utc": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "fresh_until_utc": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "max_age_hours": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 6.0
+            }
+          }
+        },
+        "http_status": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 599
+        },
+        "heat_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "weights": {
+          "type": "object",
+          "required": [
+            "source_weights",
+            "signal_weights"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "source_weights": {
+              "type": "object",
+              "required": [
+                "w_twitch",
+                "w_social",
+                "w_search",
+                "w_alt"
+              ],
+              "properties": {
+                "w_twitch": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "w_social": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "w_search": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "w_alt": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "signal_weights": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        },
+        "candidates": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/candidateTopic"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/evidenceItem"
+          }
+        },
+        "selected_subject": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "subject_id",
+                "subject_name",
+                "subject_slug",
+                "heat_score",
+                "platform_trend_supported"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "subject_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "subject_name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "subject_slug": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                },
+                "heat_score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "platform_trend_supported": {
+                  "type": "boolean"
+                }
+              }
+            }
+          ]
+        },
+        "playbook": {
+          "type": "object",
+          "required": [
+            "format",
+            "target_duration_s",
+            "max_title_chars",
+            "min_title_chars",
+            "hashtag_min",
+            "hashtag_max",
+            "banned_tags",
+            "post_window_utc",
+            "loops"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "format": {
+              "type": "string",
+              "enum": [
+                "short_9_16",
+                "long_16_9",
+                "dual"
+              ]
+            },
+            "target_duration_s": {
+              "type": "number",
+              "minimum": 36.0
+            },
+            "min_title_chars": {
+              "type": "integer",
+              "minimum": 10
+            },
+            "max_title_chars": {
+              "type": "integer",
+              "minimum": 30,
+              "maximum": 100
+            },
+            "hashtag_min": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "hashtag_max": {
+              "type": "integer",
+              "maximum": 10
+            },
+            "banned_tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "post_window_utc": {
+              "type": "string",
+              "pattern": "^[0-2][0-9]:[0-5][0-9]-[0-2][0-9]:[0-5][0-9]$"
+            },
+            "loops": {
+              "type": "object",
+              "required": [
+                "seamless_loop_enabled",
+                "loop_bridge_window_s",
+                "target_rewatch_multiplier",
+                "end_to_start_audio_crossfade_ms"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "seamless_loop_enabled": {
+                  "type": "boolean"
+                },
+                "loop_bridge_window_s": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "target_rewatch_multiplier": {
+                  "type": "number",
+                  "minimum": 1.0
+                },
+                "end_to_start_audio_crossfade_ms": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

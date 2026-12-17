@@ -3,7 +3,7 @@
   "schema": "algo-weights-v1",
   "updated_at": "2026-12-17T00:00:00.000Z",
   "week": null,
-  "note": "Initial weights from AI-STUDIO-VIRALITY-BRIEFING-2026-12-17.md sections 2 and 5. No performance observations yet.",
+  "note": "Initial weights from AI-STUDIO-VIRALITY-BRIEFING-2026-12-17.md sections 2 and 5 plus AI Studio Q9/Q3 answers. No performance observations yet.",
   "source_weights": {
     "twitch": 0.35,
     "social": 0.3,
@@ -13,6 +13,23 @@
   "source_bounds": {
     "floor": 0.05,
     "ceiling": 0.55
+  },
+  "long_duration": {
+    "canonical_long_duration_s": 576,
+    "tolerance_s": 2,
+    "accepted_range_s": [
+      574,
+      578
+    ],
+    "per_platform_override_rule": "one canonical 576.0 s Long master across all Long platforms",
+    "weekly_bandit_stretch_duration_s": {
+      "arm": "avd_stretch_618s",
+      "target_s": 618,
+      "enabled_only_if": {
+        "youtube_long_7d_avd_min": 0.52,
+        "youtube_long_channel_view_share_min": 0.5
+      }
+    }
   },
   "platform_playbooks": {
     "youtube_long": {
@@ -136,7 +153,24 @@
       "long_archetype": {},
       "lut_id": {},
       "caption_palette_id": {},
-      "target_duration_bucket": {}
+      "target_duration_bucket": {
+        "canonical_576s": {
+          "mean": 0,
+          "trials": 0,
+          "active": true,
+          "target_s": 576
+        },
+        "avd_stretch_618s": {
+          "mean": 0,
+          "trials": 0,
+          "active": true,
+          "target_s": 618,
+          "enabled_only_if": {
+            "youtube_long_7d_avd_min": 0.52,
+            "youtube_long_channel_view_share_min": 0.5
+          }
+        }
+      }
     },
     "probabilities": {
       "narrative_angle": {},
@@ -144,7 +178,24 @@
       "long_archetype": {},
       "lut_id": {},
       "caption_palette_id": {},
-      "target_duration_bucket": {}
+      "target_duration_bucket": {
+        "canonical_576s": {
+          "mean": 0,
+          "trials": 0,
+          "active": true,
+          "target_s": 576
+        },
+        "avd_stretch_618s": {
+          "mean": 0,
+          "trials": 0,
+          "active": true,
+          "target_s": 618,
+          "enabled_only_if": {
+            "youtube_long_7d_avd_min": 0.52,
+            "youtube_long_channel_view_share_min": 0.5
+          }
+        }
+      }
     }
   },
   "history": []

@@ -16,20 +16,56 @@
  *   node scripts/gates/verify-pipeline.mjs --stage pre-publish --episode <dir> \
  *        --briefing stream/trends/virality-briefing.json
  */
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { validateBriefing } from "../briefing/collect-briefing.mjs";
-import { evaluateAcceptance, freshnessProblems, STALE_AFTER_HOURS } from "../briefing/heat.mjs";
+import { broadcasterEntropy, evaluateAcceptance, freshnessProblems, STALE_AFTER_HOURS } from "../briefing/heat.mjs";
 import { checkEpisodePlaybook, loadViralityPlaybooks, validatePlatformCopy } from "../../loop/virality-playbook.mjs";
 import { loadSourceWeights } from "../briefing/heat.mjs";
+import { avdStretch618Eligibility, AVD_STRETCH_618_ARM, CANONICAL_LONG_DURATION_S, LONG_DURATION_TOLERANCE_S } from "../../loop/virality-weights.mjs";
+import { verifyDailymotionUnpauseProof } from "./verify-dailymotion-unpause.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT_DEFAULT = resolve(HERE, "../..");
 const FFMPEG = process.env.FFMPEG_BIN || process.env.FFMPEG || (existsSync("/tmp/bin/ffmpeg") ? "/tmp/bin/ffmpeg" : "ffmpeg");
 const FFPROBE = process.env.FFPROBE_BIN || process.env.FFPROBE || (existsSync("/tmp/bin/ffprobe") ? "/tmp/bin/ffprobe" : "ffprobe");
 const BANNED_CAPTION_WORDS = ["fuck", "fucking", "shit", "bitch", "asshole", "nigger", "cunt"];
+
+// AI Studio 2026-12-17 answers: Q4/Q6/Q8/Q10/Q13/Q14 exact constants.
+export const Q10_PLATFORM_FLOORS = Object.freeze({
+  youtube_shorts: 52.0,
+  youtube_long: 52.0,
+  tiktok: 52.0,
+  rumble: 35.0,
+  odysee: 32.0,
+  dailymotion: 35.0,
+});
+export const Q8_WATERMARK_METADATA_RE = /(\btiktok\b|\bcapcut\b|\binstagram\b|\breels\b|\byoutu\.?be\b|\bfunnymate\b|\binshot\b|\bkinemaster\b|\bwatermark\b|\brepost\b|@[a-z0-9_.]{3,})/i;
+export const Q13_MIN_KEYFRAME_HAMMING = 8;
+export const Q13_TIEBREAK_MIN_MEAN_HAMMING = 10;
+export const Q14_MAX_CLIPS_PER_BROADCASTER = 11;
+export const Q14_MIN_DISTINCT_BROADCASTERS = 12;
+export const Q14_SHORT_DISTINCT_BROADCASTERS_MIN = 6;
+export const Q14_SHORT_MAX_CLIPS_PER_BROADCASTER = 4;
+export const Q14_ELASTIC_MAX_PER_BROADCASTER = 15;
+export const Q14_ELASTIC_ENTROPY_MIN = 0.78;
+export const Q14_MIN_CROP_AREA_RATIO = 0.65;
+export const Q8_STATIC_WATERMARK_TEMPORAL_MAX = 2.5;
+export const Q8_STATIC_WATERMARK_SOBEL_MIN = 18.0;
+export const Q6_G9_BOUNDS = Object.freeze({
+  short: Object.freeze({ xMin: 70, xMax: 890, yMin: 1080, yMax: 1320 }),
+  long: Object.freeze({ xMin: 160, xMax: 1760, yMin: 840, yMax: 975 }),
+});
+export const Q6_TELEMETRY_BADGE_PX = Object.freeze({
+  short: Object.freeze({ xMin: 90, xMax: 880, yMin: 250, yMax: 330 }),
+  long: Object.freeze({ xMin: 96, xMax: 640, yMin: 56, yMax: 120 }),
+});
+export const Q5_LONG_RELEASE_ASSET_MAX_BYTES = 1610612736; // 1536 MiB
+export const Q5_SHORT_RELEASE_ASSET_MAX_BYTES = 64 * 1024 * 1024; // 64 MiB
+export const Q9_STRETCH_LONG_ACCEPTED_RANGE_S = [616.0, 620.0];
 
 const readJson = (file, fallback = null) => {
   try {
@@ -88,12 +124,231 @@ export function probeHookCuts(file) {
   return { transitions: times, count_including_entry: 1 + times.length };
 }
 
-export function probeCrop(file) {
-  const r = run(FFMPEG, ["-hide_banner", "-nostats", "-ss", "1", "-i", file, "-t", "2", "-vf", "cropdetect=24:2:0", "-an", "-f", "null", "-"], { timeout: 60000 });
+export function probeCrop(file, seconds = 1) {
+  const r = run(FFMPEG, ["-hide_banner", "-nostats", "-ss", String(seconds), "-i", file, "-t", "3", "-vf", "cropdetect=limit=24:round=2:skip=0", "-an", "-f", "null", "-"], { timeout: 60000 });
   const matches = [...r.stderr.matchAll(/crop=(\d+):(\d+):(\d+):(\d+)/g)];
   if (!matches.length) return null;
   const [, w, h, x, y] = matches[matches.length - 1].map(Number);
   return { w, h, x, y };
+}
+
+/** Q8 cropdetect black-border check at 2.0s, 0.5*duration, duration-5.0s. */
+export function probeCropSamples(file, duration, cropProbe = null) {
+  const dur = Number(duration) || 0;
+  const points = [2.0, Math.max(0, dur * 0.5), Math.max(0, dur - 5.0)];
+  const runs = [];
+  for (const t of points) {
+    let crop = null;
+    try {
+      crop = cropProbe ? cropProbe(file, t) : probeCrop(file, t);
+    } catch {
+      crop = null;
+    }
+    if (Array.isArray(crop)) crop = crop[crop.length - 1] || null;
+    runs.push({ t: Number(t.toFixed(2)), crop });
+  }
+  return runs;
+}
+
+/** Q8 pre-render metadata watermark regex check on the five named fields. */
+export function watermarkMetadataViolations(clips = []) {
+  const failures = [];
+  for (const [idx, clip] of (clips || []).entries()) {
+    if (!clip || typeof clip !== "object") continue;
+    const fields = {
+      title: clip.title,
+      url: clip.url ?? clip.page,
+      broadcaster_name: clip.broadcaster_name ?? clip.broadcasterName ?? clip.creator,
+      description: clip.description,
+      tags: Array.isArray(clip.tags) ? clip.tags.join(" ") : clip.tags,
+    };
+    for (const [field, value] of Object.entries(fields)) {
+      if (value === undefined || value === null) continue;
+      const m = Q8_WATERMARK_METADATA_RE.exec(String(value));
+      if (m) failures.push(`clip[${idx}] ${clip.key || clip.clip_id || clip.clip_key || "?"}: metadata ${field} matches banned watermark/repost pattern ${JSON.stringify(m[0])}`);
+    }
+  }
+  return failures;
+}
+
+/** Q6/Q8 ASS safe-zone AST check over PlayRes, styles and Dialogue overrides. */
+export function assSafeZoneViolations(assText, kind) {
+  const bounds = Q6_G9_BOUNDS[kind];
+  const failures = [];
+  if (!bounds) return ["unknown ASS kind"];
+  const text = String(assText || "");
+  const px = Number((/PlayResX:\s*(\d+)/i.exec(text) || [])[1]);
+  const py = Number((/PlayResY:\s*(\d+)/i.exec(text) || [])[1]);
+  if (!Number.isFinite(px) || !Number.isFinite(py) || !px || !py) {
+    failures.push(`${kind}: ASS missing PlayResX/PlayResY`);
+    return failures;
+  }
+  const styles = new Map();
+  const styleLines = text.split(/\r?\n/).filter((line) => /^Style:/i.test(line.trim()));
+  for (const line of styleLines) {
+    const parts = line.slice(line.indexOf(":") + 1).split(",").map((s) => s.trim());
+    if (parts.length < 22) continue;
+    // V4+ Styles Format: Name,Fontname,Fontsize,...,Alignment(18),MarginL(19),MarginR(20),MarginV(21),Encoding(22)
+    const name = parts[0];
+    const fontSize = Number(parts[2]) || 0;
+    const alignment = Number(parts[18]) || 2;
+    const marginL = Number(parts[19]) || 0;
+    const marginR = Number(parts[20]) || 0;
+    const marginV = Number(parts[21]) || 0;
+    styles.set(name, { fontName: parts[1], fontSize, marginL, marginR, marginV, alignment });
+  }
+  const dialogueLines = text.split(/\r?\n/).filter((line) => /^Dialogue:/i.test(line.trim()));
+  if (!dialogueLines.length) failures.push(`${kind}: ASS has no Dialogue lines`);
+  for (const [idx, line] of dialogueLines.entries()) {
+    const parts = line.slice(line.indexOf(":") + 1).split(",");
+    if (parts.length < 10) continue;
+    const styleName = (parts[3] || "Default").trim();
+    const st = styles.get(styleName) || { fontSize: 60, marginL: bounds.xMin, marginR: px - bounds.xMax, marginV: 0, alignment: 2 };
+    const rawText = parts.slice(9).join(",");
+    const override = /\{([^}]*)\}/.exec(rawText)?.[1] || "";
+    const body = rawText.replace(/\{[^}]*\}/g, "").trim();
+    const pos = /\\pos\(\s*(-?[0-9.]+)\s*,\s*(-?[0-9.]+)\s*\)/.exec(override);
+    const an = /\\an(\d)/.exec(override)?.[1];
+    const estWidth = Math.max(1, body.length) * Math.max(st.fontSize, 1) * 0.55;
+    const lineH = Math.max(st.fontSize, 1) * 1.2;
+    let x0, x1, y0, y1;
+    if (pos) {
+      const cx = Number(pos[1]);
+      const cy = Number(pos[2]);
+      const align = Number(an || st.alignment || 5);
+      const halfW = Math.min(estWidth / 2, (px - st.marginL - st.marginR) / 2 || estWidth / 2);
+      const halfH = lineH / 2;
+      if (align === 1 || align === 4 || align === 7) { x0 = cx; x1 = cx + estWidth; } else if (align === 3 || align === 6 || align === 9) { x0 = cx - estWidth; x1 = cx; } else { x0 = cx - halfW; x1 = cx + halfW; }
+      if (align === 1 || align === 2 || align === 3) { y0 = cy - lineH; y1 = cy; } else if (align === 4 || align === 5 || align === 6) { y0 = cy - halfH; y1 = cy + halfH; } else { y0 = cy; y1 = cy + lineH; }
+    } else {
+      x0 = st.marginL;
+      x1 = px - st.marginR;
+      const base = py - st.marginV;
+      y1 = base;
+      y0 = base - lineH * 2;
+    }
+    if (x0 < bounds.xMin - 0.01 || x1 > bounds.xMax + 0.01 || y0 < bounds.yMin - 0.01 || y1 > bounds.yMax + 0.01) {
+      failures.push(`${kind}: ASS dialogue[${idx}] box x=${x0.toFixed(1)}..${x1.toFixed(1)} y=${y0.toFixed(1)}..${y1.toFixed(1)} outside Q6 bounds x=${bounds.xMin}..${bounds.xMax} y=${bounds.yMin}..${bounds.yMax}`);
+    }
+  }
+  return failures;
+}
+
+function inscribedArea(width, height, aspectNum, aspectDen) {
+  const W = Math.max(1, Number(width) || 1920);
+  const H = Math.max(1, Number(height) || 1080);
+  const ar = aspectNum / aspectDen;
+  let w;
+  let h;
+  if (W / H > ar) { h = H; w = Math.max(1, Math.round(h * ar)); }
+  else { w = W; h = Math.max(1, Math.round(w / ar)); }
+  return { w, h, area: w * h };
+}
+
+function rectOf(value) {
+  if (!value || typeof value !== "object") return null;
+  const w = Number(value.w ?? value.width);
+  const h = Number(value.h ?? value.height);
+  if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return null;
+  return { x: Number(value.x ?? 0) || 0, y: Number(value.y ?? 0) || 0, w, h };
+}
+
+/**
+ * Q14 safe crop geometry. Ratios are relative to the maximum inscribed
+ * target-aspect rectangle (16:9 or 9:16), not the raw frame area.
+ * Missing rects get a deterministic centered fallback from clip dimensions.
+ */
+export function deriveCropGeometry(clip = {}) {
+  const W = Number(clip.width ?? clip.video_width ?? 1920) || 1920;
+  const H = Number(clip.height ?? clip.video_height ?? 1080) || 1080;
+  const bar = clip.letterbox_bar_px && typeof clip.letterbox_bar_px === "object" ? clip.letterbox_bar_px : {};
+  const top = Number(bar.top ?? bar.y ?? bar.y_top ?? 0) || 0;
+  const bottom = Number(bar.bottom ?? bar.y_bottom ?? 0) || 0;
+  const left = Number(bar.left ?? bar.x_left ?? 0) || 0;
+  const right = Number(bar.right ?? bar.x_right ?? 0) || 0;
+  const usableW = Math.max(1, W - left - right);
+  const usableH = Math.max(1, H - top - bottom);
+  const fallbackRect = (num, den) => {
+    const ar = num / den;
+    let w; let h;
+    if (usableW / usableH > ar) { h = usableH; w = Math.max(1, Math.round(h * ar)); }
+    else { w = usableW; h = Math.max(1, Math.round(w / ar)); }
+    return { x: Math.round(left + (usableW - w) / 2), y: Math.round(top + (usableH - h) / 2), w, h };
+  };
+  const c169 = rectOf(clip.safe_crop_rect_16_9) || rectOf(clip.safe_crop_rect && !clip.safe_crop_rect_9_16 ? clip.safe_crop_rect : null) || fallbackRect(16, 9);
+  const c916 = rectOf(clip.safe_crop_rect_9_16) || fallbackRect(9, 16);
+  const max169 = inscribedArea(W, H, 16, 9);
+  const max916 = inscribedArea(W, H, 9, 16);
+  const clampRatio = (v) => Math.max(0, Math.min(1, v));
+  const computed169 = clampRatio((c169.w * c169.h) / max169.area);
+  const computed916 = clampRatio((c916.w * c916.h) / max916.area);
+  const stored169 = Number(clip.crop_area_ratio_16_9);
+  const stored916 = Number(clip.crop_area_ratio_9_16);
+  const ratio169 = rectOf(clip.safe_crop_rect_16_9) || rectOf(clip.safe_crop_rect) ? computed169 : (Number.isFinite(stored169) ? stored169 : computed169);
+  const ratio916 = rectOf(clip.safe_crop_rect_9_16) ? computed916 : (Number.isFinite(stored916) ? stored916 : computed916);
+  return {
+    rect_16_9: c169, rect_9_16: c916,
+    crop_area_ratio_16_9: Number(ratio169.toFixed(4)),
+    crop_area_ratio_9_16: Number(ratio916.toFixed(4)),
+    max_inscribed_16_9_px: `${max169.w}x${max169.h}`,
+    max_inscribed_9_16_px: `${max916.w}x${max916.h}`,
+  };
+}
+
+/** Normalize and validate a 64-bit dHash hex string. */
+export function normDHash(value) {
+  const s = String(value ?? "").toLowerCase().trim();
+  return /^[0-9a-f]{16}$/.test(s) ? s : null;
+}
+
+/** Mean Hamming across entry/mid/exit 4-point dHash telemetry (Q13 tiebreaker). */
+export function meanPointHamming(a, b) {
+  const phases = ["entry", "mid", "exit"];
+  const distances = [];
+  for (const phase of phases) {
+    const ha = normDHash(a?.[phase]);
+    const hb = normDHash(b?.[phase]);
+    if (!ha || !hb) return { ok: false, mean: null, missing: phases.filter((_, i) => !normDHash(a?.[phases[i]]) || !normDHash(b?.[phases[i]])) };
+    distances.push(hammingHex(ha, hb));
+  }
+  return { ok: true, mean: distances.reduce((s, n) => s + n, 0) / distances.length, distances };
+}
+
+/** Q8 static-corner watermark probe over the four 18%w x 10%h corners. */
+export function probeStaticWatermark(file, duration, kind, { badge = Q6_TELEMETRY_BADGE_PX[kind] || null, ffmpeg = FFMPEG } = {}) {
+  const dims = kind === "short" ? { w: 1080, h: 1920 } : { w: 1920, h: 1080 };
+  const cw = Math.round(dims.w * 0.18);
+  const ch = Math.round(dims.h * 0.10);
+  const corners = [
+    { id: "TL", x: 0, y: 0 }, { id: "TR", x: dims.w - cw, y: 0 },
+    { id: "BL", x: 0, y: dims.h - ch }, { id: "BR", x: dims.w - cw, y: dims.h - ch },
+  ].filter((c) => {
+    if (!badge) return true;
+    const overlapX = c.x < badge.xMax && badge.xMin < c.x + cw;
+    const overlapY = c.y < badge.yMax && badge.yMin < c.y + ch;
+    return !(overlapX && overlapY);
+  });
+  const dur = Number(duration) || 0;
+  const stamps = [0.10, 0.30, 0.50, 0.70, 0.90].map((r) => Number((dur * r).toFixed(2)));
+  const rows = [];
+  let triggered = false;
+  const parseYavg = (text) => {
+    const vals = [...String(text).matchAll(/lavfi\.signalstats\.YAVG=([0-9.]+)/g)].map((m) => Number(m[1])).filter(Number.isFinite);
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+  };
+  for (const corner of corners) {
+    for (const t of stamps) {
+      const crop = `crop=${cw}:${ch}:${corner.x}:${corner.y}`;
+      const temp = run(ffmpeg, ["-hide_banner", "-nostats", "-ss", String(t), "-i", file, "-frames:v", "5", "-vf", `${crop},tblend=all_mode=difference128,signalstats,metadata=print`, "-an", "-f", "null", "-"], { timeout: 30000 });
+      const edge = run(ffmpeg, ["-hide_banner", "-nostats", "-ss", String(t), "-i", file, "-frames:v", "1", "-vf", `${crop},sobel,signalstats,metadata=print`, "-an", "-f", "null", "-"], { timeout: 30000 });
+      const temporal = parseYavg(temp.stderr);
+      const sobel = parseYavg(edge.stderr);
+      const hit = temporal !== null && sobel !== null && temporal < Q8_STATIC_WATERMARK_TEMPORAL_MAX && sobel > Q8_STATIC_WATERMARK_SOBEL_MIN;
+      if (hit) triggered = true;
+      rows.push({ corner: corner.id, t, temporal_diff_yavg: temporal, sobel_edge_yavg: sobel, triggered: hit });
+    }
+  }
+  return { triggered, corners_checked: corners.map((c) => c.id), timestamps: stamps, rows };
 }
 
 export async function measureGateAudio(file, report) {
@@ -176,8 +431,69 @@ function checkG1({ briefing, now, root }) {
   if (!schema.ok) for (const e of schema.errors) failures.push(`${e.code}: ${e.detail}`);
   const weights = loadSourceWeights(root);
   details.source_weights = weights;
+
+  // Q1/Q10 hybrid_platform_gated_master briefing shape.
+  if (briefing.platform_briefings && typeof briefing.platform_briefings === "object") {
+    const meta = briefing.run_meta || {};
+    const checkedMs = Date.parse(meta.checked_at_utc || briefing.checked_at_utc || "");
+    if (!Number.isFinite(checkedMs)) failures.push("run_meta.checked_at_utc missing/invalid");
+    else {
+      const ageHours = (now - checkedMs) / 3_600_000;
+      if (ageHours > STALE_AFTER_HOURS) failures.push(`briefing stale: ${round(ageHours, 2)}h > ${STALE_AFTER_HOURS}h`);
+    }
+    let maxAge = 0;
+    let maxAgeSource = null;
+    const visitEvidence = (list, label) => {
+      for (const e of list || []) {
+        const at = Date.parse(e?.checked_at_utc || "");
+        if (!Number.isFinite(at)) { failures.push(`${label}: evidence missing checked_at_utc`); continue; }
+        const age = (now - at) / 3_600_000;
+        if (age > maxAge) { maxAge = age; maxAgeSource = label; }
+        if (age > STALE_AFTER_HOURS) failures.push(`${label}: evidence stale ${round(age, 2)}h > ${STALE_AFTER_HOURS}h`);
+        if (age < 0) failures.push(`${label}: evidence checked_at_utc is in the future`);
+      }
+    };
+    const globalEvidence = Array.isArray(briefing.global_evidence_sources) ? briefing.global_evidence_sources : [];
+    if (globalEvidence.length < 4) failures.push(`global_evidence_sources ${globalEvidence.length} < 4 free sources/day`);
+    const freshGlobal = new Set(globalEvidence.filter((e) => e && e.http_status >= 200 && e.http_status < 400 && !freshnessProblems([e], now).length).map((e) => e.source_name));
+    if (freshGlobal.size < 4) failures.push(`only ${freshGlobal.size} fresh free global source(s); need >=4`);
+    visitEvidence(globalEvidence, "global_evidence_sources");
+    const enabled = [];
+    const skipped = [];
+    for (const platform of Object.keys(Q10_PLATFORM_FLOORS)) {
+      const pb = briefing.platform_briefings?.[platform];
+      if (!pb) { failures.push(`platform_briefings.${platform} missing`); continue; }
+      visitEvidence(pb.evidence || [], `platform_briefings.${platform}.evidence`);
+      const floor = Q10_PLATFORM_FLOORS[platform];
+      const heat = Number(pb.heat_score);
+      const dispatch = Number.isFinite(heat) && heat >= floor && pb.upload_enabled === true;
+      if (dispatch) {
+        enabled.push(platform);
+        if (!pb.selected_subject) failures.push(`platform_briefings.${platform}: enabled platform has no selected_subject`);
+        else if (pb.selected_subject.platform_trend_supported !== true) failures.push(`platform_briefings.${platform}: selected_subject.platform_trend_supported is not true`);
+        if (!(pb.candidates || []).some((c) => c && c.accepted === true)) failures.push(`platform_briefings.${platform}: no accepted candidate`);
+      } else {
+        skipped.push(platform);
+      }
+      details[platform] = { heat_score: heat, floor, upload_enabled: pb.upload_enabled, dispatch };
+    }
+    if (enabled.length < 1) failures.push("SKIP_NO_PLATFORM_TREND: no platform passes its Q10 floor with upload_enabled=true (minimum 1 platform)");
+    details.platforms_dispatch_enabled = enabled;
+    details.platforms_skipped = skipped;
+    details.max_signal_age_hours = round(maxAge, 3);
+    details.max_signal_age_source = maxAgeSource;
+    const decision = briefing.master_broadcast_decision || {};
+    if (decision.pass_evidence_gate !== true) failures.push("master_broadcast_decision.pass_evidence_gate is not true");
+    const plan = briefing.clip_allocation_plan || {};
+    if (Number(plan.pool_size) < 76) failures.push(`clip_allocation_plan.pool_size ${plan.pool_size} < 76`);
+    if (Number(plan.distinct_broadcasters) < Q14_MIN_DISTINCT_BROADCASTERS) failures.push(`clip_allocation_plan.distinct_broadcasters ${plan.distinct_broadcasters} < ${Q14_MIN_DISTINCT_BROADCASTERS}`);
+    if (plan.disjoint_verified !== true) failures.push("clip_allocation_plan.disjoint_verified is not true");
+    if (plan.cc_by_sa_verified !== true) failures.push("clip_allocation_plan.cc_by_sa_verified is not true");
+    return gate("G1", "Evidence & Freshness Audit", failures, details);
+  }
+
+  // Legacy briefing shape fallback (pre-Q1 fixtures).
   const candidates = Array.isArray(briefing.candidates) ? briefing.candidates : [];
-  const accepted = candidates.filter((c) => c && c.accepted !== false);
   const eligible = candidates.filter((c) => {
     const acc = evaluateAcceptance({
       heat_score: c.heat_score,
@@ -188,7 +504,7 @@ function checkG1({ briefing, now, root }) {
     return acc.accepted;
   });
   if (!candidates.length) failures.push("no candidate topics in briefing");
-  else if (!eligible.length && !accepted.some((c) => c.accepted === true)) failures.push("no candidate topic meets heat >=62 or fallback >=52 with P_sat<=7 and 2 fresh non-Twitch sources >=25");
+  else if (!eligible.length && !candidates.some((c) => c.accepted === true)) failures.push("no candidate topic meets heat >=62 or fallback >=52 with P_sat<=7 and 2 fresh non-Twitch sources >=25");
   let maxAge = 0;
   for (const c of candidates) {
     for (const e of c.evidence || []) {
@@ -198,17 +514,13 @@ function checkG1({ briefing, now, root }) {
   }
   details.max_signal_age_hours = round(maxAge, 3);
   if (maxAge > STALE_AFTER_HOURS) failures.push(`oldest evidence ${round(maxAge, 2)}h > ${STALE_AFTER_HOURS}h`);
-  for (const platform of ["youtube_shorts", "youtube_long", "tiktok", "rumble", "odysee", "dailymotion"]) {
+  for (const platform of Object.keys(Q10_PLATFORM_FLOORS)) {
     const p = briefing.platforms?.[platform];
     if (!p) continue;
     if (!p.selected) failures.push(`platforms.${platform} has no selected topic from its own evidence`);
     const fresh = (p.candidates || []).filter((c) => !(c.evidence || []).some((e) => freshnessProblems([e], now).length));
     if (p.selected && !fresh.length && (p.candidates || []).length) failures.push(`platforms.${platform} selected topic has no fresh evidence`);
   }
-  const categories = [...new Set(candidates.map((c) => c.category).filter(Boolean))];
-  details.categories_present = categories;
-  const nonGaming = candidates.some((c) => c.gaming !== true || c.category !== "games");
-  if (!nonGaming) failures.push("briefing has no non-gaming candidate; VIRALITY LAW forbids gaming-only briefings");
   if (briefing.ok === false) failures.push(`briefing self-check failed: ${briefing.reason || "not ok"}`);
   return gate("G1", "Evidence & Freshness Audit", failures, details);
 }
@@ -231,8 +543,10 @@ function checkG2({ episodeDir, pool, options }) {
   for (const [name, segs, keys] of [["short", ss, shortKeys], ["long", sl, longKeys]]) {
     if (keys.length !== segs.length) failures.push(`${name}: ${segs.length - keys.length} segments without clip id`);
     if (new Set(keys).size !== keys.length) failures.push(`${name}: repeated clip id inside ${name}`);
-    if (keys.length !== segs.length && segs.length === 0) failures.push(`${name}: no segments`);
+    if (segs.length === 0) failures.push(`${name}: no segments`);
   }
+  if (shortKeys.length !== 22) failures.push(`short cuts ${shortKeys.length} != 22 (Q1/Q14 22 Short clips)`);
+  if (longKeys.length !== 54) failures.push(`long cuts ${longKeys.length} != 54 (Q1/Q14 54 Long clips)`);
   details.short_segments = ss.length;
   details.long_segments = sl.length;
   details.distinct_short = new Set(shortKeys).size;
@@ -255,43 +569,92 @@ function checkG2({ episodeDir, pool, options }) {
   }
   if (overlaps.length) failures.push(...overlaps.slice(0, 5).map((o) => `vod interval overlap: ${o}`));
   details.vod_interval_overlap = overlaps.length;
-  // 64-bit dHash keyframe distance (>=12).
-  const poolClips = new Map((pool?.clips || []).map((c) => [c.key, c]));
-  const dhashFor = options.dhashFor || ((seg) => {
-    const clip = pool?.clips?.find((c) => c.key === seg._key);
+
+  const poolClips = new Map((pool?.clips || []).map((c) => [c.key ?? c.clip_id ?? c.clip_key, c]));
+  const clipOf = (seg) => poolClips.get(seg._key) || (pool?.clips || []).find((c) => c.key === seg._key || c.clip_id === seg._key || c.clip_key === seg._key) || null;
+  const segTimes = (seg) => {
+    const start = Number(seg.source_start ?? seg.left?.start ?? seg.start ?? 0);
+    const span = Math.max(0.05, Number(seg.source_span ?? seg.seconds ?? seg.durationSec ?? 1));
+    return { start, mid: start + span / 2, end: start + span };
+  };
+  const computeAt = (clip, seg, phase) => {
     const path = clip?.path;
     if (!path || !isFile(path)) return null;
-    const t = Number(seg.source_start ?? seg.left?.start ?? 0) + Math.max(0, Number(seg.source_span ?? seg.seconds ?? 1)) / 2;
-    return computeDHash(path, t);
-  });
+    const times = segTimes(seg);
+    const t = phase === "entry" ? times.start : phase === "exit" ? Math.max(0, times.end - 0.05) : times.mid;
+    try { return normDHash(computeDHash(path, t)); } catch { return null; }
+  };
+  const hashFor = (seg, phase) => {
+    const clip = clipOf(seg);
+    try {
+      if (phase === "keyframe" && typeof options?.dhashFor === "function") {
+        const v = normDHash(options.dhashFor(seg));
+        if (v) return v;
+      }
+      if (phase !== "keyframe" && typeof options?.dhashForPhase === "function") {
+        const v = normDHash(options.dhashForPhase(seg, phase));
+        if (v) return v;
+      }
+    } catch { /* fall through to telemetry */ }
+    const field = phase === "keyframe" ? ["keyframe_dhash_hex", "dhash_hex"] : phase === "entry" ? ["entry_dhash_hex"] : phase === "mid" ? ["mid_dhash_hex"] : ["exit_dhash_hex"];
+    for (const f of field) {
+      const v = normDHash(clip?.[f]);
+      if (v) return v;
+    }
+    if (phase === "keyframe" && typeof options?.dhashFor === "function") return null;
+    return computeAt(clip, seg, phase);
+  };
   const hashes = [];
   for (const seg of [...ss, ...sl]) {
-    let hash = null;
-    try {
-      hash = dhashFor(seg);
-    } catch {
-      hash = null;
-    }
-    if (!hash) continue;
-    hashes.push({ key: seg._key, hash });
+    const keyframe = hashFor(seg, "keyframe");
+    const points = {
+      entry: hashFor(seg, "entry"),
+      mid: hashFor(seg, "mid"),
+      exit: hashFor(seg, "exit"),
+    };
+    hashes.push({ key: seg._key, kind: shortKeys.includes(seg._key) ? "short" : "long", seg, clip: clipOf(seg), hash: keyframe, points });
   }
-  details.dhash_computed = hashes.length;
-  details.dhash_needed = ss.length + sl.length;
-  if (hashes.length) {
-    let minDist = 64;
-    const collisions = [];
-    for (let i = 0; i < hashes.length; i += 1) {
-      for (let j = i + 1; j < hashes.length; j += 1) {
-        const d = hammingHex(hashes[i].hash, hashes[j].hash);
-        if (d === null) continue;
-        minDist = Math.min(minDist, d);
-        if (d < 12) collisions.push(`${hashes[i].key}~${hashes[j].key} hamming=${d}`);
+  const withHash = hashes.filter((h) => h.hash);
+  details.dhash_computed = withHash.length;
+  details.dhash_needed = hashes.length;
+  details.dhash_min_hamming_floor = Q13_MIN_KEYFRAME_HAMMING;
+  if (withHash.length < hashes.length) failures.push(`dHash unavailable for ${hashes.length - withHash.length}/${hashes.length} selected cuts; cannot prove Hamming >=${Q13_MIN_KEYFRAME_HAMMING}`);
+  let minDist = 64;
+  let below = 0;
+  let tiebreakChecked = 0;
+  let tiebreakFailed = 0;
+  for (let i = 0; i < withHash.length; i += 1) {
+    for (let j = i + 1; j < withHash.length; j += 1) {
+      const a = withHash[i];
+      const b = withHash[j];
+      const d = hammingHex(a.hash, b.hash);
+      if (d === null) continue;
+      minDist = Math.min(minDist, d);
+      if (d < Q13_MIN_KEYFRAME_HAMMING) {
+        below += 1;
+        if (below <= 5) failures.push(`${a.key}~${b.key} keyframe dHash Hamming ${d} < ${Q13_MIN_KEYFRAME_HAMMING}`);
+      } else if (d <= 11) {
+        tiebreakChecked += 1;
+        const vodA = String(a.clip?.vod_id ?? a.clip?.vodId ?? a.seg?.vod_id ?? "").trim();
+        const vodB = String(b.clip?.vod_id ?? b.clip?.vodId ?? b.seg?.vod_id ?? "").trim();
+        const offA = Number(a.clip?.vod_offset_s ?? a.clip?.vod_offset ?? a.seg?.vod_offset_s ?? segTimes(a.seg).start);
+        const offB = Number(b.clip?.vod_offset_s ?? b.clip?.vod_offset ?? b.seg?.vod_offset_s ?? segTimes(b.seg).start);
+        const separated = Boolean(vodA && vodB && vodA !== vodB) || (Number.isFinite(offA) && Number.isFinite(offB) && Math.abs(offA - offB) >= 15.0);
+        const mean = meanPointHamming(a.points, b.points);
+        const pass = separated && mean.ok && mean.mean >= Q13_TIEBREAK_MIN_MEAN_HAMMING;
+        if (!pass) {
+          tiebreakFailed += 1;
+          if (tiebreakFailed <= 5) failures.push(`${a.key}~${b.key} Hamming ${d} in 8..11 fails Q13 tiebreaker (vod_separated=${separated}, mean_entry_mid_exit=${mean.mean ?? "missing"}, need >=${Q13_TIEBREAK_MIN_MEAN_HAMMING})`);
+        }
       }
     }
-    details.dhash_min_hamming = minDist;
-    if (collisions.length) failures.push(`${collisions.length} dHash pair(s) below Hamming 12 (e.g. ${collisions.slice(0, 3).join(", ")})`);
   }
-  if (hashes.length < ss.length + sl.length) failures.push(`dHash unavailable for ${ss.length + sl.length - hashes.length}/${ss.length + sl.length} selected cuts; cannot prove Hamming >=12`);
+  details.dhash_pairs_checked = (withHash.length * (withHash.length - 1)) / 2;
+  details.dhash_min_hamming = withHash.length ? minDist : null;
+  details.dhash_below_floor_pairs = below;
+  details.tiebreak_pairs = tiebreakChecked;
+  details.tiebreak_failed = tiebreakFailed;
+  if (below > 5) failures.push(`... ${below - 5} more keyframe dHash pair(s) below Hamming ${Q13_MIN_KEYFRAME_HAMMING}`);
   details.using_pool_clips = poolClips.size;
   return gate("G2", "Strict Disjoint & Zero-Repeat Check", failures, details);
 }
@@ -302,50 +665,89 @@ function checkG3({ episodeDir, pool, briefing }) {
   const cs = readJson(join(episodeDir, "cut-short.json"), null);
   const cl = readJson(join(episodeDir, "cut-long.json"), null);
   if (!pool && !cs && !cl) failures.push("no pool or cuts available for diversity check");
-  const clips = pool?.clips || [];
-  const creators = clips.map((c) => String(c.creator || c.author || "").trim()).filter(Boolean);
-  const counts = new Map();
-  for (const c of creators) counts.set(c, (counts.get(c) || 0) + 1);
-  const distinct = counts.size;
-  const maxClips = Math.max(0, ...counts.values());
-  const top = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const clips = Array.isArray(pool?.clips) ? pool.clips : [];
+  const broadcasterOf = (c) => String(c?.broadcaster_id ?? c?.broadcaster_name ?? c?.creator ?? c?.author ?? c?.channel ?? "").trim();
+  const countBy = (rows) => {
+    const m = new Map();
+    for (const row of rows) {
+      const b = broadcasterOf(row);
+      if (!b) continue;
+      m.set(b, (m.get(b) || 0) + 1);
+    }
+    return m;
+  };
+  const clipMap = new Map(clips.map((c) => [c.key ?? c.clip_id ?? c.clip_key, c]));
+  const ss = segmentsOf(cs);
+  const sl = segmentsOf(cl);
+  const selected = [...ss.map((s) => ({ seg: s, kind: "short" })), ...sl.map((s) => ({ seg: s, kind: "long" }))]
+    .map(({ seg, kind }) => {
+      const clip = clipMap.get(seg._key) || { key: seg._key, creator: seg.left?.creator || seg.creator, broadcaster_name: seg.left?.broadcaster_name || seg.left?.creator || seg.creator };
+      return { ...clip, key: seg._key, kind, seg };
+    });
+  const selectedCounts = countBy(selected);
+  const selectedShort = selected.filter((s) => s.kind === "short");
+  const shortCounts = countBy(selectedShort);
+  const distinctSelected = selectedCounts.size;
+  const maxSelected = Math.max(0, ...selectedCounts.values());
+  const maxShort = Math.max(0, ...shortCounts.values());
   details.pool_clips = clips.length;
-  details.distinct_broadcasters = distinct;
-  details.max_clips_per_broadcaster = maxClips;
-  details.top_broadcasters = top.slice(0, 5);
+  details.selected_clips = selected.length;
+  details.distinct_broadcasters = distinctSelected;
+  details.distinct_broadcasters_short = shortCounts.size;
+  details.max_clips_per_broadcaster = maxSelected;
+  details.max_clips_per_broadcaster_short = maxShort;
+  details.top_broadcasters = [...selectedCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  if (selected.length) {
+    if (distinctSelected < Q14_MIN_DISTINCT_BROADCASTERS) failures.push(`distinct broadcasters ${distinctSelected} < ${Q14_MIN_DISTINCT_BROADCASTERS}`);
+    if (maxSelected > Q14_MAX_CLIPS_PER_BROADCASTER) failures.push(`one broadcaster has ${maxSelected} selected clips > ${Q14_MAX_CLIPS_PER_BROADCASTER}`);
+    if (shortCounts.size < Q14_SHORT_DISTINCT_BROADCASTERS_MIN) failures.push(`short distinct broadcasters ${shortCounts.size} < ${Q14_SHORT_DISTINCT_BROADCASTERS_MIN}`);
+    if (maxShort > Q14_SHORT_MAX_CLIPS_PER_BROADCASTER) failures.push(`one broadcaster has ${maxShort} selected short clips > ${Q14_SHORT_MAX_CLIPS_PER_BROADCASTER}`);
+  }
+  // Q14 pool capacity with cap=11 and bounded elasticity.
+  const poolCounts = countBy(clips);
+  const distinctPool = poolCounts.size;
+  const capSum = (cap) => [...poolCounts.values()].reduce((sum, n) => sum + Math.min(n, cap), 0);
+  const capacityCap11 = capSum(Q14_MAX_CLIPS_PER_BROADCASTER);
+  const entropy = clips.length ? broadcasterEntropy(clips) : 0;
+  let elasticityAllowed = false;
+  let capacityUsed = capacityCap11;
+  details.pool_distinct_broadcasters = distinctPool;
+  details.pool_capacity_cap_11 = capacityCap11;
+  details.pool_broadcaster_entropy = entropy;
   if (clips.length) {
-    if (distinct < 10) failures.push(`distinct broadcasters ${distinct} < 10`);
-    if (maxClips > 6) failures.push(`one broadcaster has ${maxClips} clips > 6`);
-  } else if (cs || cl) {
-    const all = [...segmentsOf(cs), ...segmentsOf(cl)];
-    const cset = new Set(all.map((s) => s.left?.creator || s.creator).filter(Boolean));
-    details.distinct_broadcasters = cset.size;
-    if (cset.size < 10) failures.push(`distinct broadcasters ${cset.size} < 10`);
+    if (capacityCap11 < 76) {
+      const elasticCap = Math.min(Q14_ELASTIC_MAX_PER_BROADCASTER, Math.ceil(0.20 * 76));
+      if (distinctPool >= Q14_MIN_DISTINCT_BROADCASTERS && entropy >= Q14_ELASTIC_ENTROPY_MIN) {
+        elasticityAllowed = true;
+        capacityUsed = capSum(elasticCap);
+        details.elastic_cap = elasticCap;
+        if (capacityUsed < 76) failures.push(`ERR_POOL_TOO_SMALL: clean pool capacity ${capacityUsed} < 76 even with elastic cap ${elasticCap} (entropy ${entropy} >= ${Q14_ELASTIC_ENTROPY_MIN})`);
+      } else {
+        failures.push(`ERR_POOL_TOO_SMALL: clean pool capacity ${capacityCap11} < 76 at cap ${Q14_MAX_CLIPS_PER_BROADCASTER} (distinct ${distinctPool}, entropy ${entropy}); widen window 48h->72h->168h or merge secondary CC-BY-SA tag query`);
+      }
+    }
+    if (distinctPool < Q14_MIN_DISTINCT_BROADCASTERS) failures.push(`pool distinct broadcasters ${distinctPool} < ${Q14_MIN_DISTINCT_BROADCASTERS}`);
   }
-  const checked = [];
-  for (const c of clips) {
-    const rect = c.safe_crop_rect || c.crop_rect || null;
-    if (!rect) continue;
-    const ratio = Number(rect.area_ratio ?? rect.crop_area_ratio ?? ((Number(rect.w || rect.width) * Number(rect.h || rect.height)) / Math.max(1, Number(c.width) * Number(c.height))));
-    if (Number.isFinite(ratio)) checked.push({ key: c.key, ratio });
-  }
-  details.safe_crop_verified = checked.length;
-  if (clips.length && checked.length < clips.length) {
-    failures.push(`safe_crop_rect missing/verified for ${clips.length - checked.length}/${clips.length} pool clips (need crop_area_ratio >=0.65)`);
-  }
-  const badCrops = checked.filter((r) => !(r.ratio >= 0.65));
-  if (badCrops.length) failures.push(`${badCrops.length} clips have crop_area_ratio < 0.65`);
-  const repostRe = /\b(?:tiktok|instagram\s*reels|reels|youtube\s*shorts|shorts)\b.*\b(?:repost|reupload|compilation)\b|\b(?:repost|reupload|compilation)\b.*\b(?:tiktok|reels|shorts)\b/i;
-  const repost = clips.filter((c) => repostRe.test(`${c.title || ""} ${c.page || ""}`));
-  if (repost.length) failures.push(`${repost.length} clip title(s) carry repost/competing-platform markers: ${repost.slice(0, 3).map((c) => c.key).join(", ")}`);
-  details.repost_marked = repost.length;
+  details.pool_capacity_used = capacityUsed;
+  details.pool_elasticity_allowed = elasticityAllowed;
+  // Q14 aspect-normalized crop ratio with deterministic geometry fallback.
+  const cropRows = (clips.length ? clips : selected).map((c) => {
+    const geom = deriveCropGeometry(c);
+    return { key: c.key, ...geom };
+  });
+  details.safe_crop_verified = cropRows.length;
+  const badCrops = cropRows.filter((r) => !(r.crop_area_ratio_16_9 >= Q14_MIN_CROP_AREA_RATIO && r.crop_area_ratio_9_16 >= Q14_MIN_CROP_AREA_RATIO));
+  if (badCrops.length) failures.push(`${badCrops.length} clip(s) have aspect-normalized crop_area_ratio < ${Q14_MIN_CROP_AREA_RATIO}: ${badCrops.slice(0, 5).map((r) => `${r.key} (16:9=${r.crop_area_ratio_16_9}, 9:16=${r.crop_area_ratio_9_16})`).join(", ")}`);
+  details.crop_ratio_min_16_9 = cropRows.length ? Math.min(...cropRows.map((r) => r.crop_area_ratio_16_9)) : null;
+  details.crop_ratio_min_9_16 = cropRows.length ? Math.min(...cropRows.map((r) => r.crop_area_ratio_9_16)) : null;
   if (briefing?.platforms) details.briefing_platforms = Object.keys(briefing.platforms);
+  if (briefing?.platform_briefings) details.briefing_platforms = Object.keys(briefing.platform_briefings);
   return gate("G3", "Broadcaster Diversity & Anti-Facecam Verification", failures, details);
 }
 
 function attrVector(record, seo, report) {
   const grade = record?.grade && typeof record.grade === "object" ? record.grade : {};
-  const anti = record?.anti_template || report?.anti_template || {};
+  const anti = record?.anti_template_fingerprint || record?.anti_template || report?.anti_template_fingerprint || report?.anti_template || {};
   return {
     lut_id: grade.lut_id ?? record?.lut_id ?? anti.lut_id ?? null,
     caption_palette_id: anti.caption_palette_id ?? record?.caption_palette_id ?? report?.text?.short?.captions?.palette ?? null,
@@ -363,27 +765,61 @@ function checkG4({ root, episodeDir, now }) {
   const seo = readJson(join(episodeDir, "seo.json"), null);
   const report = readJson(join(episodeDir, "report.json"), null);
   const attrs = attrVector(record, seo, report);
+  const anti = record?.anti_template_fingerprint || record?.anti_template || report?.anti_template_fingerprint || report?.anti_template || {};
+  const synthBpm = Number(anti.synth_bpm ?? record?.synth_bpm ?? record?.grade?.synth_bpm ?? report?.audio?.score_short?.synth_bpm ?? report?.audio?.score_long?.synth_bpm);
   details.current_attrs = attrs;
+  details.current_synth_bpm = Number.isFinite(synthBpm) ? synthBpm : null;
   const missing = Object.entries(attrs).filter(([, v]) => !v).map(([k]) => k);
+  if (!Number.isFinite(synthBpm)) missing.push("synth_bpm");
   if (missing.length) details.missing_attrs = missing;
+  const episodeName = basename(episodeDir);
   const prior = episodes
-    .filter((e) => e && e.slug !== basename(episodeDir))
-    .sort((a, b) => Date.parse(b.checked_at_utc || b.at || 0) - Date.parse(a.checked_at_utc || a.at || 0))
-    .slice(0, 5);
+    .filter((e) => e && e.slug !== episodeName && e.episode_id !== episodeName && e.episode !== episodeName)
+    .sort((a, b) => Date.parse(b.published_at_utc || b.checked_at_utc || b.published_at || b.at || 0) - Date.parse(a.published_at_utc || a.checked_at_utc || a.published_at || a.at || 0))
+    .slice(0, 10);
   details.history_compared = prior.length;
+  const tupleHashOf = (a) => createHash("sha256").update(`${a.lut_id}|${a.caption_palette_id}|${a.synth_key}|${a.hook_cut_pattern_id}`).digest("hex");
+  details.current_tuple_hash = missing.length ? null : tupleHashOf(attrs);
   if (!prior.length) return gate("G4", "Anti-Template Diversity Gate", failures, { ...details, note: "no prior episodes in state/episode-history.json" });
-  if (missing.length) failures.push(`current episode lacks anti-template attrs: ${missing.join(", ")}`);
-  const attrsOf = (e) => e.attrs || { lut_id: e.lut_id, caption_palette_id: e.caption_palette_id, synth_key: e.synth_key, hook_cut_pattern_id: e.hook_cut_pattern_id };
-  const diffCount = (a, b) => Object.keys(a).filter((k) => a[k] && a[k] !== b[k]).length;
-  if (!missing.length) {
-    const d1 = diffCount(attrs, attrsOf(prior[0]));
-    details.diff_from_last = d1;
-    if (d1 < 3) failures.push(`differs in ${d1}/4 attrs from last episode; need >=3`);
-    prior.slice(1).forEach((e, i) => {
-      const d = diffCount(attrs, attrsOf(e));
-      if (d < 2) failures.push(`differs in ${d}/4 attrs from episode t-${i + 2}; need >=2`);
-    });
+  if (missing.length) {
+    failures.push(`current episode lacks Q3 anti-template attrs: ${missing.join(", ")}`);
+    return gate("G4", "Anti-Template Diversity Gate", failures, details);
   }
+  const attrsOf = (e) => {
+    const f = e.anti_template_fingerprint || e.anti_template || {};
+    const a = e.attrs || {
+      lut_id: f.lut_id ?? e.lut_id,
+      caption_palette_id: f.caption_palette_id ?? e.caption_palette_id,
+      synth_key: f.synth_key ?? e.synth_key,
+      hook_cut_pattern_id: f.hook_cut_pattern_id ?? e.hook_cut_pattern_id,
+    };
+    const bpm = Number(f.synth_bpm ?? e.synth_bpm ?? e.attrs?.synth_bpm);
+    return { ...a, synth_bpm: Number.isFinite(bpm) ? bpm : null, tuple_hash: f.tuple_hash ?? e.tuple_hash ?? null };
+  };
+  const diffCount = (a, b) => Object.keys(attrs).filter((k) => a[k] && a[k] !== b[k]).length;
+  const last = attrsOf(prior[0]);
+  const d1 = diffCount(attrs, last);
+  details.diff_from_last = d1;
+  if (d1 < 3) failures.push(`differs in ${d1}/4 attrs from last episode; need >=3`);
+  if (last.synth_bpm === null) failures.push("last episode lacks synth_bpm; cannot prove |bpm diff| >= 6");
+  else if (Math.abs(synthBpm - last.synth_bpm) < 6) failures.push(`|synth_bpm diff| ${Math.abs(synthBpm - last.synth_bpm)} < 6 vs last episode`);
+  details.diff_from_t_minus_1 = d1;
+  details.bpm_diff_from_last = last.synth_bpm === null ? null : Math.abs(synthBpm - last.synth_bpm);
+  prior.slice(1, 5).forEach((e, i) => {
+    const p = attrsOf(e);
+    const d = diffCount(attrs, p);
+    details[`diff_from_t_minus_${i + 2}`] = d;
+    if (d < 2) failures.push(`differs in ${d}/4 attrs from episode t-${i + 2}; need >=2`);
+  });
+  const currentTuple = tupleHashOf(attrs);
+  const cooldown = prior.slice(0, 10).filter((e) => {
+    const p = attrsOf(e);
+    const stored = /^[a-f0-9]{64}$/.test(String(p.tuple_hash || "")) ? p.tuple_hash : null;
+    const tuple = stored || (Object.values(p).slice(0, 4).every(Boolean) ? tupleHashOf(p) : null);
+    return tuple === currentTuple;
+  });
+  details.tuple_cooldown_occurrences = cooldown.length;
+  if (cooldown.length) failures.push(`exact Q3 tuple lut|captions|key|pattern occurs ${cooldown.length} time(s) in last ${Math.min(prior.length, 10)} episodes (need 0)`);
   return gate("G4", "Anti-Template Diversity Gate", failures, details);
 }
 
@@ -428,7 +864,7 @@ function checkG5({ episodeDir }) {
   if (hookCuts(ss) < 3) failures.push(`short hook cuts inside [0,3.00]s = ${hookCuts(ss)}, need >=3`);
   if (hookCuts(sl) < 3) failures.push(`long hook cuts inside [0,3.00]s = ${hookCuts(sl)}, need >=3`);
   const chapters = Array.isArray(seo?.chapters) ? seo.chapters : [];
-  if (chapters.length < 4) failures.push(`long chapter markers ${chapters.length} < 4`);
+  if (chapters.length !== 5) failures.push(`long chapter markers ${chapters.length} != 5 (Q2/Q4 5 chapters required)`);
   details.short_hook_cuts = hookCuts(ss);
   details.long_hook_cuts = hookCuts(sl);
   details.short_cues = report?.text?.short?.caption_cards?.length ?? 0;
@@ -437,13 +873,14 @@ function checkG5({ episodeDir }) {
   return gate("G5", "Caption & Prompt Plan AST Validation", failures, details);
 }
 
-function checkG6({ episodeDir, slug, options }) {
+function checkG6({ episodeDir, slug, options = {} }) {
   const failures = [];
   const details = {};
   const files = episodeFiles(episodeDir, slug);
   if (!files.short) failures.push("short mp4 not found");
   if (!files.long) failures.push("long mp4 not found");
   const probe = options.mediaProbe || probeMedia;
+  const stretchEnabled = options.banditArm === AVD_STRETCH_618_ARM || options.bandit_arm === AVD_STRETCH_618_ARM;
   for (const [kind, file] of [["short", files.short], ["long", files.long]]) {
     if (!file) continue;
     let p;
@@ -453,19 +890,31 @@ function checkG6({ episodeDir, slug, options }) {
       failures.push(`${kind}: media probe failed: ${String(err.message || err).slice(0, 160)}`);
       continue;
     }
-    details[kind] = p;
+    const bytes = existsSync(file) ? statSync(file).size : 0;
+    details[kind] = { ...p, bytes };
     if (kind === "short") {
       if (p.width !== 1080 || p.height !== 1920) failures.push(`short resolution ${p.width}x${p.height}, need 1080x1920`);
       if (!(p.fps >= 59.94 || Math.abs(p.fps - 30) < 0.5 || Math.abs(p.fps - 60) < 0.5 || p.fps >= 29.5 && p.fps < 30.5)) failures.push(`short fps ${round(p.fps, 2)} not 30/60/>=59.94`);
       if (p.duration < 36 || p.duration > 45) failures.push(`short duration ${round(p.duration, 2)}s outside 36-45s`);
       if (p.bitrateMbps < 6) failures.push(`short bitrate ${round(p.bitrateMbps, 2)} Mbps < 6 Mbps`);
+      if (bytes > Q5_SHORT_RELEASE_ASSET_MAX_BYTES) failures.push(`short file ${bytes} bytes > 64 MiB release asset cap (${Q5_SHORT_RELEASE_ASSET_MAX_BYTES})`);
     } else {
       if (p.width < 1920 || p.height < 1080) failures.push(`long resolution ${p.width}x${p.height} below 1920x1080`);
-      if (p.duration < 540 || p.duration > 900) failures.push(`long duration ${round(p.duration, 2)}s outside 540-900s`);
+      const stdMin = CANONICAL_LONG_DURATION_S - LONG_DURATION_TOLERANCE_S;
+      const stdMax = CANONICAL_LONG_DURATION_S + LONG_DURATION_TOLERANCE_S;
+      const inStd = p.duration >= stdMin && p.duration <= stdMax;
+      const inStretch = stretchEnabled && p.duration >= Q9_STRETCH_LONG_ACCEPTED_RANGE_S[0] && p.duration <= Q9_STRETCH_LONG_ACCEPTED_RANGE_S[1];
+      if (!inStd && !inStretch) {
+        failures.push(`long duration ${round(p.duration, 2)}s outside canonical ${CANONICAL_LONG_DURATION_S}s +/-${LONG_DURATION_TOLERANCE_S}s (574-578)${stretchEnabled ? " or enabled 618s bandit arm (616-620)" : ""}`);
+      }
       if (p.bitrateMbps < 8) failures.push(`long bitrate ${round(p.bitrateMbps, 2)} Mbps < 8 Mbps`);
+      if (bytes > Q5_LONG_RELEASE_ASSET_MAX_BYTES) failures.push(`long file ${bytes} bytes > 1536 MiB release asset cap (${Q5_LONG_RELEASE_ASSET_MAX_BYTES})`);
     }
-    if (p.freezeHits > 0) failures.push(`${kind}: freezedetect hits ${p.freezeHits} (must be 0 at 1.5s)`.replace("0 at 1.5s", "0 for >=1.5s"));
+    if (p.freezeHits > 0) failures.push(`${kind}: freezedetect hits ${p.freezeHits} (must be 0 for >=1.5s)`);
   }
+  details.q9_stretch_arm_enabled = stretchEnabled;
+  details.q9_bandit_arm = stretchEnabled ? AVD_STRETCH_618_ARM : "canonical_576s";
+  details.q9_bandit_eligibility = avdStretch618Eligibility({ youtubeLong7dAvd: options.youtubeLong7dAvd, youtubeLongViewShare: options.youtubeLongViewShare });
   return gate("G6", "Container, Resolution, FPS & Duration Probe", failures, details);
 }
 
@@ -515,58 +964,117 @@ async function checkG8({ episodeDir, slug, options }) {
   return gate("G8", "Audio Integrity & Originality Mix", failures, details);
 }
 
-function checkG9({ episodeDir, slug, pool, options }) {
+function checkG9({ episodeDir, slug, pool, options = {} }) {
   const failures = [];
   const details = {};
   const files = episodeFiles(episodeDir, slug);
   const report = readJson(join(episodeDir, "report.json"), null);
-  const cropProbe = options.cropProbe || probeCrop;
+  const seo = readJson(join(episodeDir, "seo.json"), null);
   for (const [kind, file, needW, needH] of [["short", files.short, 1080, 1920], ["long", files.long, 1920, 1080]]) {
+    const bounds = Q6_G9_BOUNDS[kind];
+    const row = { bounds };
+    details[kind] = row;
     if (!file) {
       failures.push(`${kind} mp4 not found`);
       continue;
     }
-    const rec = readJson(join(episodeDir, "record.json"), null);
     let dims = null;
     try {
       dims = options.mediaProbe ? options.mediaProbe(file) : probeMedia(file);
     } catch { /* crop below catches missing */ }
-    let crop = null;
-    try {
-      crop = cropProbe(file);
-    } catch {
-      crop = null;
-    }
-    details[kind] = { dims: dims ? { width: dims.width, height: dims.height } : null, crop };
-    if (!crop) failures.push(`${kind}: cropdetect produced no crop (cannot prove black border <=1%)`);
-    else {
+    const duration = Number(dims?.duration) || 0;
+    row.dims = dims ? { width: dims.width, height: dims.height, duration } : null;
+    // Q8 cropdetect black-border check at 2.0s, 0.5*duration, duration-5.0s.
+    const samples = probeCropSamples(file, duration, options.cropProbe || null);
+    row.crop_samples = samples;
+    for (const sample of samples) {
+      const crop = sample.crop;
+      if (!crop) {
+        failures.push(`${kind}: cropdetect produced no crop at t=${sample.t}s cannot prove black border <=1%`);
+        continue;
+      }
       const w = dims?.width || needW;
       const h = dims?.height || needH;
       const borderPct = ((w * h - crop.w * crop.h) / Math.max(1, w * h)) * 100;
-      details[kind].black_border_pct = round(borderPct, 3);
-      if (borderPct > 1.0) failures.push(`${kind}: black border ${round(borderPct, 3)}% > 1.0%`);
-      if (crop.w !== needW || crop.h !== needH) failures.push(`${kind}: cropdetect ${crop.w}x${crop.h} != ${needW}x${needH}`);
+      sample.black_border_pct = round(borderPct, 3);
+      if (borderPct > 1.0) failures.push(`${kind}: black border ${round(borderPct, 3)}% > 1.0% at t=${sample.t}s`);
+      if (!(crop.w >= needW - 8 && crop.h >= needH - 8)) {
+        failures.push(`${kind}: cropdetect ${crop.w}x${crop.h} at t=${sample.t}s below ${needW - 8}x${needH - 8} (Q8 black border)`);
+      }
     }
+    // Q6 caption safe-zone box bounds (report layout or ASS AST).
     const layout = report?.text?.[kind]?.layout || null;
-    const box = layout?.caption_box || null;
-    if (!box) failures.push(`${kind}: caption layout box missing; cannot verify ASS safe margin`);
-    else {
-      const cy = Number(box.y) + Number(box.h) / 2;
-      const band = kind === "short" ? [1080, 1260] : [860, 940];
-      details[kind].caption_box = box;
-      details[kind].caption_center_y = round(cy, 2);
-      if (!(cy >= band[0] && cy <= band[1])) failures.push(`${kind}: caption center y=${round(cy, 1)} outside safe band ${band[0]}..${band[1]} (ASS PlayRes)`);
+    const box = layout?.caption_box || report?.text?.[kind]?.caption_box || null;
+    if (box) {
+      const bx = Number(box.x);
+      const by = Number(box.y);
+      const bw = Number(box.w ?? box.width);
+      const bh = Number(box.h ?? box.height);
+      row.caption_box = { x: bx, y: by, w: bw, h: bh };
+      if (![bx, by, bw, bh].every(Number.isFinite)) failures.push(`${kind}: caption box has non-numeric geometry`);
+      else if (bx < bounds.xMin || bx + bw > bounds.xMax || by < bounds.yMin || by + bh > bounds.yMax) {
+        failures.push(`${kind}: caption box x=${bx}..${bx + bw} y=${by}..${by + bh} outside Q6 bounds x=${bounds.xMin}..${bounds.xMax} y=${bounds.yMin}..${bounds.yMax}`);
+      }
+    } else {
+      let assFound = false;
+      try {
+        const assFiles = readdirSync(episodeDir).filter((f) => /\.ass$/i.test(f));
+        for (const f of assFiles) {
+          if (!new RegExp(kind === "short" ? "short|9x16|vertical" : "long|16x9|horizontal", "i").test(f) && assFiles.length > 1) continue;
+          assFound = true;
+        }
+      } catch { /* fail below */ }
+      if (!assFound) failures.push(`${kind}: caption layout box missing and no ASS file for safe-zone AST`);
+    }
+    // Parse any ASS file present even when a report box exists.
+    try {
+      for (const f of readdirSync(episodeDir).filter((n) => /\.ass$/i.test(n))) {
+        if (!new RegExp(kind === "short" ? "short|9x16|vertical" : "long|16x9|horizontal", "i").test(f)) continue;
+        for (const v of assSafeZoneViolations(readFileSync(join(episodeDir, f), "utf8"), kind)) failures.push(`${kind}: ${f}: ${v}`);
+      }
+    } catch { /* none */ }
+    // Q8 static-corner temporal persistence / edge watermark check on final render.
+    try {
+      const probeResult = typeof options.watermarkProbe === "function"
+        ? options.watermarkProbe(file, kind, duration, dims)
+        : probeStaticWatermark(file, duration, kind);
+      const triggered = typeof probeResult === "boolean" ? probeResult : Boolean(probeResult?.triggered);
+      row.static_watermark = typeof probeResult === "object" ? probeResult : { triggered };
+      if (triggered) failures.push(`${kind}: static corner watermark detected outside codered telemetry badge coords (temporal_diff_yavg < ${Q8_STATIC_WATERMARK_TEMPORAL_MAX} && sobel_edge_yavg > ${Q8_STATIC_WATERMARK_SOBEL_MIN})`);
+    } catch (err) {
+      failures.push(`${kind}: static watermark probe failed closed: ${String(err?.message || err).slice(0, 160)}`);
     }
   }
-  const wmRe = /\b(?:tiktok|instagram\s*reels|reels|youtube\s*shorts)\b.*\b(?:repost|reupload|compilation)\b/i;
-  const flagged = (pool?.clips || []).filter((c) => wmRe.test(`${c.title || ""} ${c.page || ""}`));
-  if (flagged.length) failures.push(`${flagged.length} source clip(s) flagged for competing watermark/repost template`);
-  details.watermark_flagged = flagged.length;
-  details.watermark_check = "pool metadata markers only; frame-border OCR is not available in this repo (open question Q-open-ocr)";
+  // Q8 pre-render metadata watermark regex over source pool clips.
+  const metadataClips = [...(Array.isArray(pool?.clips) ? pool.clips : [])];
+  if (seo && typeof seo === "object" && Array.isArray(seo.source_clips)) metadataClips.push(...seo.source_clips);
+  const metaFailures = watermarkMetadataViolations(metadataClips);
+  failures.push(...metaFailures);
+  details.watermark_metadata_flagged = metaFailures.length;
+  // Q8 input pool clips: isolate/crop out static corner watermark via safe_crop_rect if ratio >= 0.65 else reject.
+  const suspect = [];
+  const isolated = [];
+  for (const clip of Array.isArray(pool?.clips) ? pool.clips : []) {
+    const heur = clip.edge_crop_heuristics || {};
+    const flagged = clip.static_corner_box_detected === true || heur.static_corner_box_detected === true
+      || (Array.isArray(clip.watermark_suspect_corners) && clip.watermark_suspect_corners.length > 0)
+      || (Array.isArray(heur.watermark_suspect_corners) && heur.watermark_suspect_corners.length > 0);
+    if (!flagged) continue;
+    const geom = deriveCropGeometry(clip);
+    const ok = geom.crop_area_ratio_16_9 >= Q14_MIN_CROP_AREA_RATIO && geom.crop_area_ratio_9_16 >= Q14_MIN_CROP_AREA_RATIO;
+    if (ok) isolated.push({ key: clip.key ?? clip.clip_id ?? clip.clip_key, geom });
+    else {
+      suspect.push({ key: clip.key ?? clip.clip_id ?? clip.clip_key, geom });
+      failures.push(`clip ${(clip.key ?? clip.clip_id ?? clip.clip_key) || "?"}: static corner watermark suspected and safe crop ratio < ${Q14_MIN_CROP_AREA_RATIO} (16:9=${geom.crop_area_ratio_16_9}, 9:16=${geom.crop_area_ratio_9_16}); reject clip`);
+    }
+  }
+  details.watermark_corner_suspects = suspect.length;
+  details.watermark_corner_isolated = isolated.length;
+  details.watermark_check = "Q8: metadata regex + ffmpeg cropdetect samples + ASS safe-zone AST + corner temporal-persistence/edge probe";
   return gate("G9", "Safe-Zone & Watermark / Black-Bar Audit", failures, details);
 }
 
-function checkG10({ episodeDir, root }) {
+function checkG10({ episodeDir, root, now = Date.now() }) {
   const failures = [];
   const details = {};
   const playbooks = loadViralityPlaybooks(root);
@@ -592,9 +1100,16 @@ function checkG10({ episodeDir, root }) {
   const dmPause = readJson(join(root, "loop/dailymotion-pause.json"), null);
   const dmCopy = seo?.platforms?.dailymotion;
   const dmUploadEnabled = seo?.upload_enabled?.dailymotion === true || dmCopy?.short?.upload_enabled === true || dmCopy?.long?.upload_enabled === true;
-  if (dmUploadEnabled) failures.push("Dailymotion upload_enabled=true while paused; only an explicit verified unpause may change this");
-  details.dailymotion_paused = dmPause?.paused === true || dmCopy?.short?.paused === true || dmCopy?.long?.paused === true;
-  if (!details.dailymotion_paused && !dmUploadEnabled) failures.push("Dailymotion pause state missing; fail closed");
+  // Q11: upload_enabled stays false unless verify-dailymotion-unpause proof is valid
+  // (unpause_approved true, verified_at_utc <=24h, episode_streak_sha256 matches history).
+  const dmProof = verifyDailymotionUnpauseProof({ root, now });
+  details.dailymotion_unpause_proof = { ok: dmProof.ok, failures: dmProof.failures };
+  if (dmUploadEnabled && !dmProof.ok) {
+    failures.push(`Dailymotion upload_enabled=true without valid Q11 unpause proof: ${dmProof.failures.join("; ")}`);
+  }
+  details.dailymotion_paused = !dmProof.ok || dmPause?.paused === true || dmCopy?.short?.paused === true || dmCopy?.long?.paused === true;
+  if (!dmProof.ok && dmUploadEnabled) { /* already failed above */ }
+  if (dmUploadEnabled && dmCopy?.short?.paused === true) failures.push("Dailymotion copy is paused while upload_enabled=true; fail closed");
   // Explicit per-platform copy validation (already included via checkEpisodePlaybook,
   // kept here so G10 never depends on a future refactor of that helper).
   if (seo?.platforms) {
@@ -654,7 +1169,7 @@ export async function runPipelineGate(options = {}) {
     gates.push(checkG7({ episodeDir, slug, options: probeOptions }));
     gates.push(await checkG8({ episodeDir, slug, options: probeOptions }));
     gates.push(checkG9({ episodeDir, slug, pool, options: probeOptions }));
-    gates.push(checkG10({ episodeDir, root }));
+    gates.push(checkG10({ episodeDir, root, now }));
   }
   const failures = [];
   for (const g of gates) for (const f of g.failures) failures.push(`${g.id}: ${f}`);
@@ -664,7 +1179,7 @@ export async function runPipelineGate(options = {}) {
     episode: slug,
     checked_at_utc: new Date(now).toISOString(),
     briefing: briefingPath ? briefingPath.replace(`${root}/`, "") : null,
-    note: "Derived from plans/AI-STUDIO-VIRALITY-BRIEFING-2026-12-17.md section 3.2. Missing schema bodies and open parameters are in bridge/out/2026-12-17-virality-open-questions-prompt.md.",
+    note: "Updated from AI Studio answers 2026-12-17 (Q1-Q14 + S1-S7): Q4 limits, Q5 8.5/6.5 Mbps + 1536 MiB release cap, Q6 caption bounds, Q8 3-check watermark audit, Q9 576/618 s Long, Q10 hybrid dispatch, Q11 Dailymotion unpause proof, Q13 Hamming >=8 + tiebreaker, Q14 cap 11 + aspect-normalized crop ratio.",
     ok: failures.length === 0,
     gates_run: gates.length,
     gates_passed: gates.filter((g) => g.ok).length,
@@ -673,7 +1188,7 @@ export async function runPipelineGate(options = {}) {
     gates,
     warnings: [
       "AJV is not a repo dependency; validation is the deterministic validateBriefing() implementation.",
-      "G9 frame-border OCR is not available; watermark check uses source metadata markers.",
+      "G9 implements the approved Q8 deterministic 3-check watermark audit (metadata regex, cropdetect + ASS AST, corner temporal-persistence/edge probe); no external OCR.",
     ],
   };
   return result;

@@ -70,7 +70,8 @@ class YouTubeAdapter(PublishAdapter):
             video_id=str(video_id),
             video_sha256=str(item["video_sha256"]),
             ledger_path=ledger_path,
-            url=f"https://www.youtube.com/watch?v={video_id}",
+            url=str(item.get("external_url") or f"https://www.youtube.com/watch?v={video_id}"),
             external_id=str(video_id),
+            item=item,
         )
         return {"ok": receipt["ok"], "platform": "youtube", "video_id": str(video_id), "receipt": receipt}

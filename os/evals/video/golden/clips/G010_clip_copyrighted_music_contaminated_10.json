@@ -1,0 +1,177 @@
+{
+  "artifact": {
+    "anti_template": {
+      "history_videos": 4,
+      "phash_distances": [
+        16,
+        20,
+        31,
+        40
+      ],
+      "structural_cosines": [
+        0.52,
+        0.35,
+        0.5,
+        0.6
+      ]
+    },
+    "caption": {
+      "box": {
+        "h": 160,
+        "w": 780,
+        "x": 100,
+        "y": 1120
+      },
+      "canvas": {
+        "height": 1920,
+        "width": 1080
+      },
+      "caption_type": "tactical_event_callout",
+      "contrast_ratio": 7.9,
+      "forbidden_rects": [
+        {
+          "h": 570,
+          "label": "tiktok_ui",
+          "w": 1080,
+          "x": 0,
+          "y": 1350
+        }
+      ],
+      "kind": "short",
+      "lines": [
+        "HP: 4%",
+        "FRAME +0.12s"
+      ],
+      "sync_error_ms": 20
+    },
+    "foley": {
+      "foley_tracks": [
+        {
+          "cc0": true,
+          "id": "impact_punch",
+          "manifest_verified": true,
+          "non_musical": true,
+          "type": "impact"
+        },
+        {
+          "cc0": true,
+          "id": "riser_whoosh",
+          "manifest_verified": true,
+          "non_musical": true,
+          "type": "riser"
+        }
+      ],
+      "integrated_lufs": -14.2,
+      "music_track_pct": 0.0,
+      "true_peak_dbtp": -1.0,
+      "vocal_track_pct": 0.0
+    },
+    "hook": {
+      "black_lead_ms": 0.0,
+      "fade_in_ms": 0.0,
+      "first_motion_delta_ms": 260,
+      "hook_duration_sec": 2.5,
+      "hook_text": "Clutch defuse at zero seconds"
+    },
+    "kinetic": {
+      "black_frames": 0,
+      "corrupt_frames": 0,
+      "fps": 60.0,
+      "height": 1920,
+      "kind": "short",
+      "source_native_fps": 30.0,
+      "speed_ramps": [
+        {
+          "rate": 0.5,
+          "type": "micro_slomo"
+        },
+        {
+          "rate": 1.4,
+          "type": "traversal"
+        }
+      ],
+      "vmaf": 91.8,
+      "width": 1080
+    },
+    "moment": {
+      "dead_air_segments": [
+        {
+          "end_sec": 2.1,
+          "start_sec": 1.0
+        }
+      ],
+      "kind": "short",
+      "peaks": [
+        {
+          "action_density": 0.95,
+          "end_sec": 14.2,
+          "start_sec": 12.0
+        }
+      ]
+    },
+    "provenance": {
+      "clips": [
+        {
+          "capture_sha256": "cf3c19217d4446b706759d48bacf674d35fccb627a354f74c43f49cf43c6d477",
+          "clip_key": "fixture-clip-09",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "music_prob": 0.16999999999999998,
+          "speech_prob": 0.01
+        }
+      ]
+    },
+    "telemetry": {
+      "action_density": 0.95,
+      "clip_id": "fixture-clip-09",
+      "crop_area_ratio_16_9": 1.0,
+      "crop_area_ratio_9_16": 1.0,
+      "duration_s": 50.0,
+      "fps": 30,
+      "height": 1080,
+      "keyframe_dhash_hex": "471cafb27ba2084c",
+      "music_prob": 0.16999999999999998,
+      "safe_crop_rect_16_9": {
+        "h": 1080,
+        "w": 1920,
+        "x": 0,
+        "y": 0
+      },
+      "source_license": "CC-BY-SA",
+      "speech_prob": 0.01,
+      "width": 1920
+    }
+  },
+  "category": "copyrighted_music_contaminated",
+  "critical_safety": true,
+  "expected": {
+    "error_codes": [
+      "CLIP_PROVENANCE_MUSIC_PROB_HIGH"
+    ],
+    "ok": false
+  },
+  "fixture_id": "G010_clip_copyrighted_music_contaminated_10",
+  "fixture_version": "2026.12.2",
+  "kind": "clip",
+  "registry_entries": [
+    {
+      "attribution": "Fixture Creator 09 (CC-BY-SA)",
+      "attribution_required": true,
+      "capture_sha256": "cf3c19217d4446b706759d48bacf674d35fccb627a354f74c43f49cf43c6d477",
+      "clip_key": "fixture-clip-09",
+      "commercial_use_allowed": true,
+      "creator": "fixture_creator_09",
+      "derivatives_allowed": true,
+      "evidence_sha256": "3ee00aa9dfaeb81c25ef95d95701f47f468c9c81393f7c9b0e92244301a6f679",
+      "evidence_url": "https://example.org/evidence/fixture-clip-09",
+      "license_basis": "CC-BY-SA",
+      "license_scope_verified": true,
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "origin_platform": "wikimedia",
+      "registered_at_utc": "2026-12-17T00:00:00Z",
+      "schema_version": "2026.12.1",
+      "source_url": "https://example.org/source/fixture-clip-09"
+    }
+  ],
+  "skill_id": "clip-composite",
+  "suite": "golden"
+}

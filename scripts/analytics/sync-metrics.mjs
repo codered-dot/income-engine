@@ -36,6 +36,30 @@ const YT_REPORTING = "https://youtubereporting.googleapis.com/v1";
 const ODYSEE_VIEWS = "https://api.odysee.com/file/view_count";
 const DAILYMOTION_VIDEO = "https://api.dailymotion.com/video";
 
+// Q12 TikTok Studio CSV contracts (AI Studio answer 2026-12-17).
+export const TIKTOK_STUDIO_IMPORT_GLOB = "analytics/imports/tiktok-studio-*.csv";
+export const TIKTOK_STUDIO_POST_LEVEL_COLUMNS = Object.freeze([
+  "Video title", "Video link", "Time posted", "Total views", "Total likes", "Total comments",
+  "Total shares", "Total saves", "Average watch time", "Watched full video", "Reached audience", "For You",
+]);
+export const TIKTOK_STUDIO_OVERVIEW_DAILY_COLUMNS = Object.freeze([
+  "Date", "Video views", "Profile views", "Likes", "Comments", "Shares",
+]);
+export const TIKTOK_STUDIO_HEADER_ALIASES = Object.freeze({
+  title: ["Video title", "Post title"],
+  url: ["Video link", "Post link"],
+  posted_at: ["Time posted", "Post time"],
+  views: ["Total views", "Video views"],
+  likes: ["Total likes", "Likes"],
+  comments: ["Total comments", "Comments"],
+  shares: ["Total shares", "Shares"],
+  saves: ["Total saves", "Favorites", "Adds to Favorites"],
+  avg_watch_time_s: ["Average watch time", "Average watch time (s)"],
+  completion_pct: ["Watched full video", "Watched full video (%)"],
+  reached_audience: ["Reached audience", "Total viewers"],
+  fyp_share_pct: ["For You", "Traffic source: For You", "For You (%)"],
+});
+
 function readJson(path, fallback = null) {
   try {
     return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : fallback;
@@ -456,26 +480,139 @@ function findTikTokStats(text) {
   }
 }
 
+function normalizeHeaderName(value) {
+  return String(value ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+}
+
+/** RFC 4180 style CSV row parser (quoted commas, escaped quotes, CRLF). */
+export function parseCsvRows(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+  const input = String(text ?? "").replace(/^\ufeff/, "");
+  for (let i = 0; i < input.length; i += 1) {
+    const ch = input[i];
+    if (quoted) {
+      if (ch === '"') {
+        if (input[i + 1] === '"') { field += '"'; i += 1; } else quoted = false;
+      } else field += ch;
+      continue;
+    }
+    if (ch === '"') { quoted = true; continue; }
+    if (ch === ",") { row.push(field); field = ""; continue; }
+    if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && input[i + 1] === "\n") i += 1;
+      row.push(field); field = "";
+      if (row.some((cell) => String(cell).trim() !== "")) rows.push(row);
+      row = [];
+      continue;
+    }
+    field += ch;
+  }
+  row.push(field);
+  if (row.some((cell) => String(cell).trim() !== "")) rows.push(row);
+  return rows;
+}
+
+function parsePercentOrNumber(value) {
+  if (value === null || value === undefined || String(value).trim() === "") return null;
+  const cleaned = String(value).trim().replace(/%$/, "");
+  return finiteNumber(cleaned);
+}
+
+function parseWatchSeconds(value) {
+  if (value === null || value === undefined || String(value).trim() === "") return null;
+  const raw = String(value).trim().toLowerCase();
+  if (raw.includes(":")) {
+    const parts = raw.split(":").map((p) => Number(p));
+    if (parts.some((n) => !Number.isFinite(n))) return null;
+    return parts.reduce((sum, n) => sum * 60 + n, 0);
+  }
+  const m = /^([0-9]+(?:\.[0-9]+)?)\s*(s|sec|secs|seconds)?$/.exec(raw);
+  return m ? Number(m[1]) : null;
+}
+
+function tiktokVideoIdFromUrl(url) {
+  const m = /\/video\/([A-Za-z0-9_-]+)/.exec(String(url || ""));
+  return m ? m[1] : "";
+}
+
+/**
+ * Q12 TikTok Studio CSV importer. Reads analytics/imports/tiktok-studio-*.csv
+ * with the exact header aliases and canonical columns from the AI Studio
+ * answer. Missing columns stay null; no value is invented.
+ */
+export function readTikTokStudioImports(root) {
+  const dir = join(root, "analytics/imports");
+  const rows = [];
+  if (!existsSync(dir)) return rows;
+  for (const name of readdirSync(dir).filter((f) => /^tiktok-studio-.*\.csv$/i.test(f)).sort()) {
+    let text;
+    try { text = readFileSync(join(dir, name), "utf8"); } catch { continue; }
+    const table = parseCsvRows(text);
+    if (table.length < 2) continue;
+    const headers = table[0].map(normalizeHeaderName);
+    const lookup = (aliases) => {
+      for (const alias of aliases) {
+        const idx = headers.indexOf(normalizeHeaderName(alias));
+        if (idx >= 0) return idx;
+      }
+      return -1;
+    };
+    const idx = Object.fromEntries(Object.entries(TIKTOK_STUDIO_HEADER_ALIASES).map(([key, aliases]) => [key, lookup(aliases)]));
+    const hasPostHeaders = idx.title >= 0 || idx.url >= 0;
+    const hasOverviewHeaders = headers.includes(normalizeHeaderName("Date")) && headers.includes(normalizeHeaderName("Video views"));
+    const kind = hasPostHeaders ? "post_level" : hasOverviewHeaders ? "overview_daily" : "unknown";
+    for (const cols of table.slice(1)) {
+      const cell = (i) => (i >= 0 && i < cols.length ? String(cols[i]).trim() : "");
+      const url = cell(idx.url);
+      const row = {
+        file: name,
+        kind,
+        title: idx.title >= 0 ? cell(idx.title) : null,
+        url: idx.url >= 0 ? url : null,
+        posted_at: idx.posted_at >= 0 ? cell(idx.posted_at) || null : null,
+        views: idx.views >= 0 ? finiteNumber(cell(idx.views).replace(/,/g, "")) : null,
+        likes: idx.likes >= 0 ? finiteNumber(cell(idx.likes).replace(/,/g, "")) : null,
+        comments: idx.comments >= 0 ? finiteNumber(cell(idx.comments).replace(/,/g, "")) : null,
+        shares: idx.shares >= 0 ? finiteNumber(cell(idx.shares).replace(/,/g, "")) : null,
+        saves: idx.saves >= 0 ? finiteNumber(cell(idx.saves).replace(/,/g, "")) : null,
+        avg_watch_time_s: idx.avg_watch_time_s >= 0 ? parseWatchSeconds(cell(idx.avg_watch_time_s)) : null,
+        completion_pct: idx.completion_pct >= 0 ? parsePercentOrNumber(cell(idx.completion_pct)) : null,
+        reached_audience: idx.reached_audience >= 0 ? finiteNumber(cell(idx.reached_audience).replace(/,/g, "")) : null,
+        fyp_share_pct: idx.fyp_share_pct >= 0 ? parsePercentOrNumber(cell(idx.fyp_share_pct)) : null,
+      };
+      if (hasOverviewHeaders) {
+        row.date = cell(headers.indexOf(normalizeHeaderName("Date")));
+        row.profile_views = headers.includes(normalizeHeaderName("Profile views")) ? finiteNumber(cell(headers.indexOf(normalizeHeaderName("Profile views"))).replace(/,/g, "")) : null;
+      }
+      row.id = tiktokVideoIdFromUrl(url);
+      rows.push(row);
+    }
+  }
+  return rows;
+}
+
 function readTikTokImports(root) {
   const dir = join(root, "analytics/imports");
   const rows = [];
   if (!existsSync(dir)) return rows;
-  for (const name of readdirSync(dir).filter((f) => /\.csv$/i.test(f))) {
+  for (const name of readdirSync(dir).filter((f) => /\.csv$/i.test(f) && !/^tiktok-studio-.*\.csv$/i.test(f))) {
     let text;
     try {
       text = readFileSync(join(dir, name), "utf8");
     } catch {
       continue;
     }
-    const lines = text.split(/\r?\n/).filter(Boolean);
-    if (lines.length < 2) continue;
-    const header = lines[0].split(",").map((h) => h.trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_"));
+    const table = parseCsvRows(text);
+    if (table.length < 2) continue;
+    const header = table[0].map((h) => h.trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_"));
     const find = (...names) => header.findIndex((h) => names.includes(h));
     const idIdx = find("video_id", "videoid", "id", "video");
     const holdIdx = find("hold_3s", "3s_hold", "3s_hold_rate", "three_second_hold");
     const completionIdx = find("completion_rate", "completion", "average_watch_percentage");
-    for (const line of lines.slice(1)) {
-      const cols = line.split(",");
+    for (const cols of table.slice(1)) {
       rows.push({
         file: name,
         id: idIdx >= 0 ? (cols[idIdx] || "").trim() : "",
@@ -519,13 +656,41 @@ async function collectTikTok(item, { root, fetchImpl, nowIso }) {
     record.status = res.status ? "error" : "unavailable";
     record.reason = res.error || `TikTok page HTTP ${res.status}`;
   }
-  // Optional zero-cost TikTok Studio CSV imports (exact completion / 3s hold only if exported).
-  const imports = readTikTokImports(root).filter((row) => row.id && item.id && String(row.id) === String(item.id));
-  if (imports.length) {
-    const latest = imports[imports.length - 1];
+  // Optional zero-cost TikTok CSV imports. Studio exports use Q12 header aliases; legacy exports still parse.
+  const legacyImports = readTikTokImports(root).filter((row) => row.id && item.id && String(row.id) === String(item.id));
+  if (legacyImports.length) {
+    const latest = legacyImports[legacyImports.length - 1];
     if (latest.hold_3s !== null) record.metrics.hold_3s = latest.hold_3s > 1 ? latest.hold_3s / 100 : latest.hold_3s;
     if (latest.completion_rate !== null) record.metrics.completion_rate = latest.completion_rate > 1 ? latest.completion_rate / 100 : latest.completion_rate;
     record.csv_import = { file: `analytics/imports/${latest.file}`, hold_3s: latest.hold_3s, completion_rate: latest.completion_rate };
+  }
+  const studioImports = readTikTokStudioImports(root).filter((row) => row.kind === "post_level" && (
+    (row.url && item.url && row.url === item.url)
+    || (row.id && item.id && String(row.id) === String(item.id))
+  ));
+  if (studioImports.length) {
+    const latest = studioImports[studioImports.length - 1];
+    if (latest.views !== null) record.metrics.views = latest.views;
+    if (latest.likes !== null) record.metrics.likes = latest.likes;
+    if (latest.comments !== null) record.metrics.comments = latest.comments;
+    if (latest.shares !== null) record.metrics.shares = latest.shares;
+    if (latest.saves !== null) record.metrics.saves = latest.saves;
+    record.metrics.avg_watch_time_s = latest.avg_watch_time_s;
+    record.metrics.completion_pct = latest.completion_pct;
+    record.metrics.completion_rate = latest.completion_pct === null ? null : (latest.completion_pct > 1 ? latest.completion_pct / 100 : latest.completion_pct);
+    record.metrics.reached_audience = latest.reached_audience;
+    record.metrics.fyp_share_pct = latest.fyp_share_pct;
+    record.csv_import = {
+      ...(record.csv_import || {}),
+      file: `analytics/imports/${latest.file}`,
+      kind: latest.kind,
+      title: latest.title,
+      posted_at: latest.posted_at,
+      avg_watch_time_s: latest.avg_watch_time_s,
+      completion_pct: latest.completion_pct,
+      reached_audience: latest.reached_audience,
+      fyp_share_pct: latest.fyp_share_pct,
+    };
   }
   // views_48h < 350 jail flag only from real snapshot history (not guessed).
   record.metrics["200_view_jail_flag"] = finiteNumber(record.metrics.views_48h) === null ? null : record.metrics.views_48h < 350;

@@ -86,7 +86,7 @@ SUPPORTED_SCHEMA_KEYS = {
     "$schema", "$id", "$defs", "$ref", "title", "description", "type", "required",
     "properties", "additionalProperties", "enum", "const", "pattern", "minimum",
     "maximum", "exclusiveMinimum", "exclusiveMaximum", "minLength", "maxLength",
-    "minItems", "maxItems", "items", "anyOf", "oneOf", "allOf", "not",
+    "minItems", "maxItems", "items", "uniqueItems", "anyOf", "oneOf", "allOf", "not",
 }
 
 
@@ -172,6 +172,13 @@ def validate_schema(instance: Any, schema: dict[str, Any], *, root: dict[str, An
         if "items" in schema:
             for idx, item in enumerate(instance):
                 errors.extend(validate_schema(item, schema["items"], root=root, path=f"{path}[{idx}]"))
+        if schema.get("uniqueItems") is True:
+            seen: set[str] = set()
+            for idx, item in enumerate(instance):
+                marker = json.dumps(item, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+                if marker in seen:
+                    errors.append(f"{path}: uniqueItems violation at index {idx}")
+                seen.add(marker)
     if isinstance(instance, dict):
         for req in schema.get("required", []):
             if req not in instance:

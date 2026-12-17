@@ -4,9 +4,9 @@
   "purpose": "Per-platform limits and title/hashtag strategy. Hashtags are numerous but never above the platform ceiling; every token is tied to the exact trend, subject or category. See plans/PLATFORM-ALGORITHM-2026-12.md and plans/TREND-PLAN-2026-12-17.md.",
   "limits": {
     "tiktok": {
-      "title": null,
+      "title": 120,
       "caption": 2200,
-      "hashtags_min": 3,
+      "hashtags_min": 4,
       "hashtags_max": 5,
       "tags_field": false,
       "language": "en",
@@ -21,14 +21,22 @@
           1920
         ]
       },
-      "notes": "No separate title field. Caption first line is the hook and keyword. Max 5 hashtags; use 3-5 specific ones (first 3 seconds decide the watch decision; captions/sound/hashtags are read as content labels). Default cover is the first frame if no cover is set, so the first frame must never be black."
+      "notes": "Q4 unified limit table: title/caption 40-120 chars, description max 2200, 4-5 hashtags, banned #fyp #foryou #foryoupage #viral.",
+      "title_min": 40,
+      "desc_max": 2200,
+      "banned_tags": [
+        "#fyp",
+        "#foryou",
+        "#foryoupage",
+        "#viral"
+      ]
     },
     "youtube": {
-      "title": 100,
-      "description": 5000,
-      "tags_chars": 500,
-      "hashtags_long_min": 5,
-      "hashtags_long_max": 8,
+      "title": 58,
+      "description": 4800,
+      "tags_chars": 450,
+      "hashtags_long_min": 0,
+      "hashtags_long_max": 2,
       "language": "en",
       "start_line": "full",
       "thumbnail": {
@@ -41,15 +49,25 @@
           1080
         ]
       },
-      "notes": "Shorts: up to 12 hashtags in the description, first 3 visible above the title, #Shorts first; more than 60 hashtags makes YouTube ignore all of them. Long: up to 15 hashtags, 12 targeted. Tags up to 20. Titles lead with the subject and promise a clear outcome. Shorts and Longs use separate titles, descriptions and hashtag sets. Custom Shorts thumbnails are 9:16 and set through the Data API after processing.",
-      "tags_max": 20,
-      "hashtags_max_short": 5,
-      "hashtags_max_long": 8
+      "notes": "Q4 unified limits: Short title 28-50 (optional #Shorts at end only), desc max 1200, 3-4 footer hashtags, 5-10 tags; Long title 48-58, desc max 4800 with first 2 lines <=150, 5 chapter timestamps, CC BY-SA 4.0 attribution, 0-2 footer hashtags, 10-16 tags 350-450 chars.",
+      "tags_max": 16,
+      "hashtags_max_short": 4,
+      "hashtags_max_long": 8,
+      "title_short": 50,
+      "title_long": 58,
+      "title_min_short": 28,
+      "title_min_long": 48,
+      "desc_max": 4800,
+      "tags_chars_min": 350,
+      "tags_chars_max": 450,
+      "tags_min": 10,
+      "hashtags_min_short": 3,
+      "chapters_required_long": 5
     },
     "rumble": {
-      "title": 100,
-      "description": 5000,
-      "tags_max": 10,
+      "title": 65,
+      "description": 2500,
+      "tags_max": 5,
       "hashtags_max": 0,
       "language": "en",
       "start_line": "full",
@@ -63,11 +81,16 @@
           1080
         ]
       },
-      "notes": "No hashtag system: use up to 10 literal search tags. Titles and tags must be literal search phrases (subject + highlight/trend + today/week); early view velocity matters."
+      "notes": "Q4 unified limits: title 30-65, description max 2500, exactly 4-5 tags for Short and Long, category Gaming, licensing non_exclusive.",
+      "title_min": 30,
+      "desc_max": 2500,
+      "tags_min": 4,
+      "category": "Gaming",
+      "licensing": "non_exclusive"
     },
     "dailymotion": {
-      "title": 255,
-      "description": 3000,
+      "title": 60,
+      "description": 2500,
       "tags_field": "only when visible (Edge accounts)",
       "hashtags_min": 5,
       "hashtags_max": 8,
@@ -83,14 +106,20 @@
           1080
         ]
       },
-      "notes": "Up to 15 hashtags (word/sentence form, 2-25 chars). Use 10 relevant hashtags in the description. Tags up to 8.",
-      "tags_max": 8
+      "notes": "Q4 unified limits: title 42-60, description max 2500, exactly 6 plain tags without #, 6-8 hashtags, channel videogames, language en.",
+      "tags_max": 6,
+      "title_min": 42,
+      "desc_max": 2500,
+      "tags_min": 6,
+      "hashtag_min": 6,
+      "hashtag_max": 8,
+      "channel": "videogames"
     },
     "odysee": {
-      "title": 100,
-      "description": 5000,
+      "title": 75,
+      "description": 3000,
       "tags_max": 5,
-      "hashtags_max": 0,
+      "hashtags_max": 5,
       "language": "en",
       "start_line": "full",
       "thumbnail": {
@@ -103,7 +132,19 @@
           1080
         ]
       },
-      "notes": "No hashtag field: 5 specific tags control search. Trending follows tips/support and early watch engagement."
+      "notes": "Q4 unified limits: title 36-75, description max 3000, exactly 5 tags [gaming, gameplay, {game_slug}, {genre}, {topic_angle}], claim slug kebab-case max 60.",
+      "title_min": 36,
+      "desc_max": 3000,
+      "tags_min": 5,
+      "hashtags_min": 5,
+      "required_tags": [
+        "gaming",
+        "gameplay",
+        "{game_slug}",
+        "{genre}",
+        "{topic_angle}"
+      ],
+      "claim_slug_rule": "kebab-case max 60 chars"
     }
   },
   "trends": {

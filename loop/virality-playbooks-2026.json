@@ -2,7 +2,11 @@
   "version": "2026-12-17",
   "source": "plans/AI-STUDIO-VIRALITY-BRIEFING-2026-12-17.md sections 1.2-1.4 and 2.1-2.6",
   "global": {
-    "banned_tags": ["#fyp", "#foryou", "#viral"],
+    "banned_tags": [
+      "#fyp",
+      "#foryou",
+      "#viral"
+    ],
     "title_jaccard_max_exclusive": 0.75,
     "thumbnail_max_bytes_gate_g10": 2000000,
     "audio": {
@@ -10,14 +14,17 @@
       "integrated_lufs_tolerance": 0.5,
       "true_peak_dbtp_max": -1.0
     },
-    "caption_word_range": { "min": 1, "max": 4 },
+    "caption_word_range": {
+      "min": 1,
+      "max": 4
+    },
     "dailymotion_upload_enabled": false,
     "heat": {
       "weights_default": {
         "twitch": 0.35,
-        "social": 0.30,
+        "social": 0.3,
         "search": 0.25,
-        "alt": 0.10
+        "alt": 0.1
       },
       "accept_heat_min": 62.0,
       "fallback_heat_min": 52.0,
@@ -29,28 +36,395 @@
       "saturation_penalty_cap": 35,
       "cooldown_penalty_48h": 100,
       "cooldown_penalty_5d": 25,
-      "cooldown_5d_hours": 120
+      "cooldown_5d_hours": 120,
+      "per_platform_floors": {
+        "primary_platforms_floor": {
+          "youtube_shorts": 52.0,
+          "youtube_long": 52.0,
+          "tiktok": 52.0
+        },
+        "alt_platforms_floor": {
+          "rumble": 35.0,
+          "odysee": 32.0,
+          "dailymotion": 35.0
+        },
+        "dispatch_rule": "If platform_briefings[p].heat_score >= floor[p] AND upload_enabled[p] === true, publish episode using platform_metadata[p] and platform thumbnail. Else set skip_publish[p] = true ('SKIP_NO_PLATFORM_TREND').",
+        "min_platforms_to_run_episode": 1
+      }
     },
     "topic_acceptance": {
-      "raw_clips_min": 48,
-      "clean_clips_surviving": 40,
+      "raw_clips_min": 76,
+      "clean_clips_surviving": 76,
       "clip_age_max_hours": 48,
       "clip_age_max_hours_non_daily": 72,
-      "clip_duration_seconds": { "min": 8, "max": 60 },
+      "clip_duration_seconds": {
+        "min": 8,
+        "max": 60
+      },
       "clip_resolution_min_height": 1080,
-      "short_clips": { "min": 3, "max": 6, "seconds_min": 36, "seconds_max": 45 },
-      "long_clips": { "min": 24, "max": 34, "seconds_min": 540 },
-      "dhash_hamming_min": 12,
-      "broadcasters_min": 10,
+      "short_clips": {
+        "min": 22,
+        "max": 22,
+        "seconds_min": 36,
+        "seconds_max": 45
+      },
+      "long_clips": {
+        "min": 54,
+        "max": 54,
+        "seconds_min": 540
+      },
+      "dhash_hamming_min": 8,
+      "broadcasters_min": 12,
       "broadcaster_max_share": 0.15,
-      "max_clips_per_broadcaster": 6,
+      "max_clips_per_broadcaster": 11,
       "cooldown_upload_hours": 48,
-      "cooldown_same_angle_days": 14
+      "cooldown_same_angle_days": 14,
+      "clip_age_max_hours_widened_max": 168,
+      "dhash_hamming_tiebreaker": "pairs in [8..11] require different vod_id OR |vod_offset diff| >= 15.0s AND mean_hamming(entry,mid,exit) >= 10",
+      "short_distinct_broadcasters_min": 6,
+      "max_clips_per_broadcaster_short": 4,
+      "elastic_cap_max": 15,
+      "elastic_cap_condition": "only if still <76 after widen to 168h and distinct_broadcasters>=12 and normalized_broadcaster_entropy>=0.78; cap up to min(15, ceil(0.20*76))",
+      "crop_area_ratio_min": 0.65,
+      "crop_area_ratio_basis": "relative to maximum inscribed target-aspect rectangle (1920x1080 for 16:9; 608x1080 for 9:16), not raw 16:9 frame area"
+    },
+    "operating_model": {
+      "operating_model": "hybrid_platform_gated_master",
+      "definition": "Pull independent per-platform trend evidence every run, pick the highest-scoring gaming subject g* supported by >= 76 clean CC-BY-SA pool clips, render 1 Short master (40 s, 22 clips) + 1 Long master (576 s, 54 disjoint clips), and publish ONLY to enabled platforms whose own trend evidence passes acceptance for g*.",
+      "why_not_separate_masters_per_platform": "5 separate platform episodes/day would require 5 x 76 = 380 unique CC-BY-SA clips/day, causing immediate ERR_POOL_TOO_SMALL failures and blowing GitHub Actions free compute limits.",
+      "per_platform_subject_gating": {
+        "primary_platforms_floor": {
+          "youtube_shorts": 52.0,
+          "youtube_long": 52.0,
+          "tiktok": 52.0
+        },
+        "alt_platforms_floor": {
+          "rumble": 35.0,
+          "odysee": 32.0,
+          "dailymotion": 35.0
+        },
+        "dispatch_rule": "If platform_briefings[p].heat_score >= floor[p] AND upload_enabled[p] === true, publish episode using platform_metadata[p] and platform thumbnail. Else set skip_publish[p] = true ('SKIP_NO_PLATFORM_TREND').",
+        "min_platforms_to_run_episode": 1
+      },
+      "episodes_per_day": {
+        "default": 1,
+        "max_burst": 2,
+        "burst_condition": "Only trigger Episode 2 (>= 8h later) if a skipped major platform has an independent candidate with heat_score >= 70.0 AND a second completely disjoint 76-clip CC-BY-SA pool exists."
+      },
+      "encoding_and_packaging_per_platform": {
+        "video_renders_per_episode": 2,
+        "masters": [
+          "short_master_1080x1920.mp4",
+          "long_master_1920x1080.mp4"
+        ],
+        "per_platform_packaging": "Distinct per-platform thumbnail JPEG, distinct title/description/hashtags/tags/category, optional container metadata strip + subtle audio-fingerprint variance (EQ +-0.4 dB / -14 LUFS preserved) ONLY during recovery_remediate mode."
+      },
+      "all_category_live_briefing_fix": {
+        "root_cause_of_0_of_64": "collect-briefing.mjs pulled all-category topics (news/politics/non-gaming) and required every platform or high static thresholds without matching against CC-BY-SA gaming supply.",
+        "fix": "Filter candidate universe to topics with verifiable licence-clear gaming/stream pool >= 76 clips, compute heat_score per platform independently using calibrated floors (52.0 primary / 35.0 alt), and fallback to Virlo/Twitch top CC-BY-SA gaming candidate when global news trends have 0 gaming clip overlap."
+      }
+    },
+    "metadata_limits": {
+      "youtube_shorts": {
+        "title_min": 28,
+        "title_max": 50,
+        "title_max_hashtags": 1,
+        "desc_max": 1200,
+        "hashtag_min": 3,
+        "hashtag_max": 4,
+        "tag_min": 5,
+        "tag_max": 10,
+        "chapters_required": false
+      },
+      "youtube_long": {
+        "title_min": 48,
+        "title_max": 58,
+        "title_max_hashtags": 0,
+        "desc_first_2_lines_max": 150,
+        "desc_max": 4800,
+        "hashtag_min": 0,
+        "hashtag_max": 2,
+        "tags_chars_min": 350,
+        "tags_chars_max": 450,
+        "chapters_required": true
+      },
+      "tiktok": {
+        "title_min": 40,
+        "title_max": 120,
+        "desc_max": 2200,
+        "hashtag_min": 4,
+        "hashtag_max": 5,
+        "banned_tags": [
+          "#fyp",
+          "#foryou",
+          "#foryoupage",
+          "#viral"
+        ]
+      },
+      "rumble": {
+        "title_min": 30,
+        "title_max": 65,
+        "desc_max": 2500,
+        "hashtag_min": 4,
+        "hashtag_max": 5,
+        "category": "Gaming",
+        "licensing": "non_exclusive"
+      },
+      "odysee": {
+        "title_min": 36,
+        "title_max": 75,
+        "desc_max": 3000,
+        "hashtag_min": 5,
+        "hashtag_max": 5,
+        "required_tags": [
+          "gaming",
+          "gameplay",
+          "{game_slug}",
+          "{genre}",
+          "{topic_angle}"
+        ]
+      },
+      "dailymotion": {
+        "title_min": 42,
+        "title_max": 60,
+        "desc_max": 2500,
+        "hashtag_min": 6,
+        "hashtag_max": 8,
+        "channel": "videogames",
+        "language": "en"
+      }
+    },
+    "metadata_decisions": {
+      "a_youtube_shorts": {
+        "winner": "virality_briefing_harmonized",
+        "title_rule": "30-50 chars (optional #Shorts at end ONLY if total length <= 50 chars; zero other title hashtags)",
+        "description_hashtags": "Exactly 3 hashtags in description footer (#{GameTag}, #{TopicTag}, #Shorts); max 4 if needed, banned: #fyp, #foryou, #viral"
+      },
+      "b_youtube_long": {
+        "winner": "virality_briefing_plus_cc_by_sa_law",
+        "title_chars": "48-58 chars (exact intersection)",
+        "description_chars": "First 2 lines <= 150 chars hook + mandatory 5 chapter timestamps (00:00 ..) + CC BY-SA 4.0 clip attribution list + 2 footer hashtags; max description 4800 chars (500 chars cannot hold 5 timestamps + CC BY-SA legal attribution)",
+        "footer_hashtags": "Exactly 2 hashtags (allowed range 0-2)",
+        "tags_total_chars": "350-450 chars across 10-16 search tags"
+      },
+      "c_rumble": {
+        "winner": "virality_briefing_harmonized",
+        "tags_count": "Exactly 4-5 tags for BOTH Short and Long (satisfies Long=4 and briefing=4-5)",
+        "title_chars": "30-65 chars",
+        "category": "Gaming",
+        "licensing": "non_exclusive"
+      },
+      "d_odysee": {
+        "winner": "virality_briefing",
+        "tags_count": "Exactly 5 tags for BOTH Short and Long (protocol limit): ['gaming', 'gameplay', '{game_slug}', '{genre}', '{topic_angle}']",
+        "title_chars": "36-75 chars (exact-match search phrase first)",
+        "claim_slug": "kebab-case max 60 chars"
+      },
+      "e_dailymotion": {
+        "winner": "virality_briefing",
+        "title_chars": "42-60 chars",
+        "tags_count": "Exactly 6 plain tags without '#' prefix (satisfies quality=6 and briefing=6-8)",
+        "category_channel": "videogames",
+        "language": "en"
+      }
+    },
+    "long_duration": {
+      "canonical_long_duration_s": 576.0,
+      "tolerance_s": 2.0,
+      "accepted_range_s": [
+        574.0,
+        578.0
+      ],
+      "per_platform_override_rule": "Do NOT re-cut or render separate Long durations per platform in standard runs: 576.0 s already sits inside Rumble (570-720 s), Odysee (545-690 s), and Dailymotion (545-630 s), and clears YouTube Long's >= 540 s law and >= 480 s mid-roll ad gate. Use one canonical 576.0 s Long master across all Long platforms.",
+      "weekly_bandit_stretch_duration_s": {
+        "enabled_only_if": "Self-learning bandit selects avd_stretch_618s when YouTube Long 7d AVD >= 0.52 and YT Long represents >= 50% of channel views",
+        "target_s": 618.0,
+        "why": "618.0 s (10m 18s across the same 54 unique clips) satisfies ALL four platforms simultaneously: YT Long (615-765), Rumble (570-720), Odysee (545-690), and Dailymotion (545-630)."
+      }
+    },
+    "loops_parameter_per_platform": {
+      "youtube_shorts": {
+        "seamless_loop_enabled": true,
+        "loop_bridge_window_s": 0.45,
+        "target_rewatch_multiplier": 1.15,
+        "end_to_start_audio_crossfade_ms": 180
+      },
+      "tiktok": {
+        "seamless_loop_enabled": true,
+        "loop_bridge_window_s": 0.55,
+        "target_rewatch_multiplier": 1.25,
+        "end_to_start_audio_crossfade_ms": 180
+      },
+      "rumble_short": {
+        "seamless_loop_enabled": true,
+        "loop_bridge_window_s": 0.4,
+        "target_rewatch_multiplier": 1.05,
+        "end_to_start_audio_crossfade_ms": 150
+      },
+      "rumble_long": {
+        "seamless_loop_enabled": false,
+        "loop_bridge_window_s": 0.0,
+        "target_rewatch_multiplier": 1.0,
+        "end_to_start_audio_crossfade_ms": 0
+      },
+      "youtube_long": {
+        "seamless_loop_enabled": false,
+        "loop_bridge_window_s": 0.0,
+        "target_rewatch_multiplier": 1.0,
+        "end_to_start_audio_crossfade_ms": 0
+      },
+      "odysee": {
+        "seamless_loop_enabled": false,
+        "loop_bridge_window_s": 0.0,
+        "target_rewatch_multiplier": 1.0,
+        "end_to_start_audio_crossfade_ms": 0
+      },
+      "dailymotion": {
+        "seamless_loop_enabled": false,
+        "loop_bridge_window_s": 0.0,
+        "target_rewatch_multiplier": 1.0,
+        "end_to_start_audio_crossfade_ms": 0
+      }
+    },
+    "long_zoom_shake": {
+      "shared_canonical_long_master": {
+        "start_zoom": 1.0,
+        "end_zoom": 1.12,
+        "shake_amplitude_px": 0,
+        "note": "Reduces Long zoom range by 33% (from 1.18 to 1.12) and eliminates camera shake globally so one Long master satisfies Odysee desktop/PC tastes cleanly."
+      },
+      "odysee_dedicated_override_if_enabled": {
+        "zoom_delta_multiplier": 0.6,
+        "effective_zoom_range": [
+          1.0,
+          1.072
+        ],
+        "shake_amplitude_px": 0
+      }
+    },
+    "encoding_release_limits": {
+      "winner": "gate_g6_wins",
+      "reason": "1.31 Mbps destroys 1080p gameplay with severe macroblocking; GitHub Releases supports up to 2 GiB (2048 MiB) per release asset (only git commits/pushes have a 100 MiB limit).",
+      "exact_bitrate": {
+        "long_video_target_bps": 8500000,
+        "long_video_minrate_bps": 7500000,
+        "long_video_maxrate_bps": 11500000,
+        "long_video_bufsize_bps": 17000000,
+        "audio_aac_bps": 192000,
+        "long_total_target_bps": 8692000,
+        "short_video_target_bps": 6500000,
+        "short_total_target_bps": 6692000
+      },
+      "exact_file_size_cap": {
+        "long_expected_size_576s_mib": 597,
+        "long_release_asset_max_bytes": 1610612736,
+        "long_release_asset_max_mib": 1536,
+        "short_release_asset_max_mib": 64,
+        "git_repo_commit_cap_rule": "Never commit rendered .mp4 binaries to git; upload MP4s strictly to GitHub Releases or ephemeral runner artifact paths. Keep <99 MiB limit exclusively for tracked git repository files."
+      },
+      "g6_threshold_change": "No change to G6 bitrate floor: Long >= 8000000 bps (8.0 Mbps) and Short >= 6000000 bps (6.0 Mbps). Remove the erroneous 99 MiB video cap from quality release-asset constants and replace with 1536 MiB."
+    },
+    "caption_safe_zones_q6": {
+      "conflict_resolution": "Move quality answer captions up from y=1260..1480 (which collides with TikTok 3-line bottom overlays starting at y=1390) into y=1120..1280, and adjust G9 ceiling from 1260 to 1320 so both primary caption box [1120..1280] and virality briefing [1150..1350] pass with clean UI margins.",
+      "short_9_16": {
+        "play_res_x": 1080,
+        "play_res_y": 1920,
+        "caption_box_px": {
+          "x_min": 90,
+          "x_max": 880,
+          "y_min": 1120,
+          "y_max": 1280
+        },
+        "ass_style_margins": {
+          "Alignment": 2,
+          "MarginL": 90,
+          "MarginR": 200,
+          "MarginV": 640,
+          "FontSize": 70,
+          "MaxLines": 2
+        },
+        "top_telemetry_badge_px": {
+          "x_min": 90,
+          "x_max": 880,
+          "y_min": 250,
+          "y_max": 330
+        },
+        "excluded_ui_zones": {
+          "top_bar_y_lt": 240,
+          "right_rail_x_gt": 880,
+          "bottom_overlay_y_gt": 1350,
+          "left_edge_x_lt": 70
+        }
+      },
+      "long_16_9": {
+        "play_res_x": 1920,
+        "play_res_y": 1080,
+        "caption_box_px": {
+          "x_min": 180,
+          "x_max": 1740,
+          "y_min": 860,
+          "y_max": 960
+        },
+        "ass_style_margins": {
+          "Alignment": 2,
+          "MarginL": 180,
+          "MarginR": 180,
+          "MarginV": 120,
+          "FontSize": 60,
+          "MaxLines": 2
+        },
+        "top_telemetry_badge_px": {
+          "x_min": 96,
+          "x_max": 640,
+          "y_min": 56,
+          "y_max": 120
+        }
+      },
+      "g9_updated_bounds": {
+        "short_y_allowed_band": [
+          1080,
+          1320
+        ],
+        "short_x_allowed_band": [
+          70,
+          890
+        ],
+        "long_y_allowed_band": [
+          840,
+          975
+        ],
+        "long_x_allowed_band": [
+          160,
+          1760
+        ]
+      }
+    },
+    "g9_updated_bounds": {
+      "short_y_allowed_band": [
+        1080,
+        1320
+      ],
+      "short_x_allowed_band": [
+        70,
+        890
+      ],
+      "long_y_allowed_band": [
+        840,
+        975
+      ],
+      "long_x_allowed_band": [
+        160,
+        1760
+      ]
     }
   },
   "platforms": {
     "youtube_shorts": {
-      "format": { "aspect": "9:16", "width": 1080, "height": 1920 },
+      "format": {
+        "aspect": "9:16",
+        "width": 1080,
+        "height": 1920
+      },
       "signal_weights_percent": {
         "viewed_vs_swiped_away_stayed_to_watch": 35,
         "completion_engaged_rewatch_loop": 30,
@@ -63,16 +437,47 @@
         "stayed_to_watch_breakout_pct_min": 82,
         "average_percent_viewed_min": 98
       },
-      "length_sweet_spot": { "short": { "min_seconds": 37, "max_seconds": 43 }, "hard": { "min_seconds": 36, "max_seconds": 45 } },
+      "length_sweet_spot": {
+        "short": {
+          "min_seconds": 37,
+          "max_seconds": 43
+        },
+        "hard": {
+          "min_seconds": 36,
+          "max_seconds": 45
+        }
+      },
       "hook": {
         "cuts": [
-          { "start_s": 0.0, "end_s": 0.9, "role": "climax_visual_peak_frame", "hook_words": "2-3", "synth": "sub-drop impact 60 Hz" },
-          { "start_s": 0.9, "end_s": 1.95, "role": "contrast_frame", "zoom_punch": 1.15, "badge": "timer/counter" },
-          { "start_s": 1.95, "end_s": 2.95, "role": "micro_escalation_tease", "rising_synth_sweep": true }
+          {
+            "start_s": 0.0,
+            "end_s": 0.9,
+            "role": "climax_visual_peak_frame",
+            "hook_words": "2-3",
+            "synth": "sub-drop impact 60 Hz"
+          },
+          {
+            "start_s": 0.9,
+            "end_s": 1.95,
+            "role": "contrast_frame",
+            "zoom_punch": 1.15,
+            "badge": "timer/counter"
+          },
+          {
+            "start_s": 1.95,
+            "end_s": 2.95,
+            "role": "micro_escalation_tease",
+            "rising_synth_sweep": true
+          }
         ],
         "body_start_s": 3.0,
         "body_end_s": 36.0,
-        "pattern_interrupt": { "every_min_s": 2.5, "every_max_s": 3.2, "slow_mo": 0.45, "snap": 1.25 },
+        "pattern_interrupt": {
+          "every_min_s": 2.5,
+          "every_max_s": 3.2,
+          "slow_mo": 0.45,
+          "snap": 1.25
+        },
         "loop": {
           "start": "mid-motion out of a black-flash or whoosh (3 frames)",
           "end": "dur - 0.35s pre-climax windup + caption LOOK CLOSER...",
@@ -80,16 +485,75 @@
         }
       },
       "captions": {
-        "words": { "min": 1, "max": 4 },
-        "y_px": { "min": 1150, "max": 1350 },
-        "safe_zones": { "top_y_lt": 220, "bottom_y_gt": 1480, "right_x_gt": 920 }
+        "words": {
+          "min": 1,
+          "max": 4
+        },
+        "y_px": {
+          "min": 1120,
+          "max": 1280
+        },
+        "safe_zones": {
+          "top_y_lt": 220,
+          "bottom_y_gt": 1480,
+          "right_x_gt": 920
+        },
+        "caption_box_px": {
+          "x_min": 90,
+          "x_max": 880,
+          "y_min": 1120,
+          "y_max": 1280
+        },
+        "ass_style_margins": {
+          "Alignment": 2,
+          "MarginL": 90,
+          "MarginR": 200,
+          "MarginV": 640,
+          "FontSize": 70,
+          "MaxLines": 2
+        },
+        "top_telemetry_badge_px": {
+          "x_min": 90,
+          "x_max": 880,
+          "y_min": 250,
+          "y_max": 330
+        },
+        "excluded_ui_zones": {
+          "top_bar_y_lt": 240,
+          "right_rail_x_gt": 880,
+          "bottom_overlay_y_gt": 1350,
+          "left_edge_x_lt": 70
+        },
+        "g9_allowed_band_px": {
+          "y": [
+            1080,
+            1320
+          ],
+          "x": [
+            70,
+            890
+          ]
+        }
       },
       "audio": {
         "integrated_lufs": -14.0,
         "tolerance_lu": 0.5,
         "true_peak_dbtp": -1.0,
-        "mic_band_hz": { "low": 300, "high": 2500, "duck_db": -6 },
-        "sfx_boost_hz": [[60, 180], [4000, 8000]],
+        "mic_band_hz": {
+          "low": 300,
+          "high": 2500,
+          "duck_db": -6
+        },
+        "sfx_boost_hz": [
+          [
+            60,
+            180
+          ],
+          [
+            4000,
+            8000
+          ]
+        ],
         "original_synth": "in-repo synth bass/riser/impact stems"
       },
       "metadata": {
@@ -97,7 +561,23 @@
         "title_hashtags_max": 1,
         "title_hashtags_note": "zero hashtags in title (optional 1 if high search)",
         "description_hashtags": 3,
-        "description_hashtag_examples": ["#GameName", "#Shorts", "#TopicAngle"]
+        "description_hashtag_examples": [
+          "#GameTag",
+          "#TopicTag",
+          "#Shorts"
+        ],
+        "title_min_chars": 28,
+        "title_rule": "30-50 chars (optional #Shorts at end ONLY if total length <= 50 chars; zero other title hashtags)",
+        "description_hashtag_min": 3,
+        "description_hashtag_max": 4,
+        "desc_max_chars": 1200,
+        "tag_min": 5,
+        "tag_max": 10,
+        "banned_tags": [
+          "#fyp",
+          "#foryou",
+          "#viral"
+        ]
       },
       "thumbnail": {
         "cover_frame": "highest local-contrast action frame via edge-energy + luminance variance",
@@ -117,10 +597,21 @@
         "template-identical visual/caption structure across consecutive videos",
         "<1080p upscale blur",
         "cross-platform TikTok/CapCut watermarks"
-      ]
+      ],
+      "loops": {
+        "seamless_loop_enabled": true,
+        "loop_bridge_window_s": 0.45,
+        "target_rewatch_multiplier": 1.15,
+        "end_to_start_audio_crossfade_ms": 180
+      }
     },
     "youtube_long": {
-      "format": { "aspect": "16:9", "width_min": 1920, "height_min": 1080, "duration_min_seconds": 540 },
+      "format": {
+        "aspect": "16:9",
+        "width_min": 1920,
+        "height_min": 1080,
+        "duration_min_seconds": 540
+      },
       "signal_weights_percent": {
         "ctr_x_first_30s_hold": 30,
         "average_view_duration_and_valued_watch_time": 30,
@@ -136,13 +627,27 @@
         "avd_minutes_max": 6.5,
         "avd_reference_video_minutes": "10-12"
       },
-      "length_sweet_spot": { "long": { "min_seconds": 615, "max_seconds": 765 } },
+      "length_sweet_spot": {
+        "long": {
+          "min_seconds": 615,
+          "max_seconds": 765
+        }
+      },
       "hook": {
         "cuts": "3 rapid cuts inside 0.0s-3.0s teasing #1 craziest moment from Act 4",
-        "act1_title_wipe_s": [3.0, 4.5],
-        "immediate_stakes_s": [4.5, 30.0],
+        "act1_title_wipe_s": [
+          3.0,
+          4.5
+        ],
+        "immediate_stakes_s": [
+          4.5,
+          30.0
+        ],
         "mini_payoff_by_s": 22,
-        "roadmap_hud_s": [25, 29],
+        "roadmap_hud_s": [
+          25,
+          29
+        ],
         "roadmap_cards": 4
       },
       "macro_pacing": {
@@ -160,9 +665,45 @@
         "no_dead_outro": true
       },
       "captions": {
-        "words": { "min": 1, "max": 4 },
-        "y_px": { "min": 860, "max": 940 },
-        "usage": "tactical annotations and reaction timestamps, not constant subtitles"
+        "words": {
+          "min": 1,
+          "max": 4
+        },
+        "y_px": {
+          "min": 860,
+          "max": 960
+        },
+        "usage": "tactical annotations and reaction timestamps, not constant subtitles",
+        "caption_box_px": {
+          "x_min": 180,
+          "x_max": 1740,
+          "y_min": 860,
+          "y_max": 960
+        },
+        "ass_style_margins": {
+          "Alignment": 2,
+          "MarginL": 180,
+          "MarginR": 180,
+          "MarginV": 120,
+          "FontSize": 60,
+          "MaxLines": 2
+        },
+        "top_telemetry_badge_px": {
+          "x_min": 96,
+          "x_max": 640,
+          "y_min": 56,
+          "y_max": 120
+        },
+        "g9_allowed_band_px": {
+          "y": [
+            840,
+            975
+          ],
+          "x": [
+            160,
+            1760
+          ]
+        }
       },
       "audio": {
         "integrated_lufs": -14.0,
@@ -182,12 +723,27 @@
         "description_hashtags_max": 2,
         "tags_chars_min": 350,
         "tags_chars_max": 450,
-        "tags_note": "populate tags[] with autocomplete modifiers"
+        "tags_note": "populate tags[] with autocomplete modifiers",
+        "title_hashtags_max": 0,
+        "desc_max_chars": 4800,
+        "description_chapters_required": 5,
+        "footer_hashtags_exactly": 2,
+        "description_requires_cc_by_sa_attribution": true,
+        "tags_min": 10,
+        "tags_max": 16,
+        "banned_tags": [
+          "#fyp",
+          "#foryou",
+          "#viral"
+        ]
       },
       "thumbnail": {
         "width": 1920,
         "height": 1080,
-        "format": ["PNG", "JPG"],
+        "format": [
+          "PNG",
+          "JPG"
+        ],
         "max_bytes": 2000000,
         "max_visual_elements": 3,
         "elements": [
@@ -195,9 +751,18 @@
           "visual tension cue (red/cyan arrow, target reticle, split-screen contrast)",
           "2-4 word badge"
         ],
-        "badge_words": { "min": 2, "max": 4 },
-        "clean_corner": { "x_gt": 1580, "y_gt": 900 },
-        "readable_downscaled_px": { "width": 160, "height": 90 }
+        "badge_words": {
+          "min": 2,
+          "max": 4
+        },
+        "clean_corner": {
+          "x_gt": 1580,
+          "y_gt": 900
+        },
+        "readable_downscaled_px": {
+          "width": 160,
+          "height": 90
+        }
       },
       "posting": {
         "window_utc": "15:00-17:00",
@@ -209,10 +774,20 @@
         "reused Twitch stream overlays",
         "dead 30-second intro logos",
         "clickbait title/thumbnail mismatch causing <25% 30s retention"
-      ]
+      ],
+      "loops": {
+        "seamless_loop_enabled": false,
+        "loop_bridge_window_s": 0.0,
+        "target_rewatch_multiplier": 1.0,
+        "end_to_start_audio_crossfade_ms": 0
+      }
     },
     "tiktok": {
-      "format": { "aspect": "9:16", "width": 1080, "height": 1920 },
+      "format": {
+        "aspect": "9:16",
+        "width": 1080,
+        "height": 1920
+      },
       "signal_weights_percent": {
         "completion_rate_and_rewatches": 35,
         "3_second_hold_and_5_second_qualified_view_rate": 25,
@@ -224,29 +799,62 @@
         "completion_pct_min": 70,
         "completion_reference_seconds": "36-43"
       },
-      "length_sweet_spot": { "short": { "min_seconds": 36, "max_seconds": 42 } },
+      "length_sweet_spot": {
+        "short": {
+          "min_seconds": 36,
+          "max_seconds": 42
+        }
+      },
       "hook": {
         "cuts": [
-          { "start_s": 0.0, "end_s": 0.8 },
-          { "start_s": 0.8, "end_s": 1.9 },
-          { "start_s": 1.9, "end_s": 3.0 }
+          {
+            "start_s": 0.0,
+            "end_s": 0.8
+          },
+          {
+            "start_s": 0.8,
+            "end_s": 1.9
+          },
+          {
+            "start_s": 1.9,
+            "end_s": 3.0
+          }
         ],
         "on_screen_hook": "silent-readable large contrast text; must work with phone muted",
-        "visual_change_every_s": { "min": 2.0, "max": 3.0 },
+        "visual_change_every_s": {
+          "min": 2.0,
+          "max": 3.0
+        },
         "zoom_punch": true,
-        "hit_stop": { "slow_mo": 0.4, "indicator": "red circle" },
+        "hit_stop": {
+          "slow_mo": 0.4,
+          "indicator": "red circle"
+        },
         "camera_shake_px": 8,
         "loop": {
           "end": "dur - 0.5s zoomed slow-mo setup",
-          "caption": "WAIT—DID YOU SEE FRAME 1?",
-          "replay_window_s": [0.0, 3.0],
+          "caption": "WAIT\u2014DID YOU SEE FRAME 1?",
+          "replay_window_s": [
+            0.0,
+            3.0
+          ],
           "average_watch_count_min": 1.2
         }
       },
       "captions": {
-        "words": { "min": 1, "max": 4 },
-        "y_px": { "min": 1080, "max": 1260 },
-        "safe_zones": { "left_x_gt": 70, "right_x_lt": 910, "bottom_y_lt": 1380 }
+        "words": {
+          "min": 1,
+          "max": 4
+        },
+        "y_px": {
+          "min": 1120,
+          "max": 1280
+        },
+        "safe_zones": {
+          "left_x_gt": 70,
+          "right_x_lt": 910,
+          "bottom_y_lt": 1380
+        }
       },
       "audio": {
         "integrated_lufs": -14.0,
@@ -254,22 +862,46 @@
         "vary_key_and_bpm_per_run": true
       },
       "metadata": {
-        "caption_chars": { "min": 60, "max": 120 },
+        "caption_chars": {
+          "min": 40,
+          "max": 120
+        },
         "caption_front_loaded_search_keywords": true,
         "hashtags": {
           "min": 4,
           "max": 5,
-          "mix": "1 broad (#gaming), 2 game/niche (#valorantclips, #fpsmechanics), 1-2 topic-specific (#patchbug, #1v4clutch)",
-          "banned": ["#fyp", "#foryou"]
-        }
+          "banned": [
+            "#fyp",
+            "#foryou",
+            "#foryoupage",
+            "#viral"
+          ]
+        },
+        "title_min_chars": 40,
+        "title_max_chars": 120,
+        "desc_max_chars": 2200,
+        "hashtag_min": 4,
+        "hashtag_max": 5,
+        "banned_tags": [
+          "#fyp",
+          "#foryou",
+          "#foryoupage",
+          "#viral"
+        ]
       },
       "thumbnail": {
         "cover_frame": "peak action frame t_cover",
         "cover_text_words": 3,
-        "cover_text_band_y_px": { "min": 650, "max": 950 }
+        "cover_text_band_y_px": {
+          "min": 650,
+          "max": 950
+        }
       },
       "posting": {
-        "windows_utc": ["22:00-02:00", "16:00-19:00"],
+        "windows_utc": [
+          "22:00-02:00",
+          "16:00-19:00"
+        ],
         "windows_note": "17:00-21:00 EST = 22:00-02:00 UTC or 16:00-19:00 UTC EU/US bridge",
         "max_videos_per_day": 2,
         "min_gap_hours": 8
@@ -279,12 +911,25 @@
         "duplicated uploads from prior channels",
         ">6 hashtags",
         ">=5s static screen/intro card"
-      ]
+      ],
+      "loops": {
+        "seamless_loop_enabled": true,
+        "loop_bridge_window_s": 0.55,
+        "target_rewatch_multiplier": 1.25,
+        "end_to_start_audio_crossfade_ms": 180
+      }
     },
     "rumble": {
       "format": {
-        "long": { "aspect": "16:9", "duration_min_seconds": 540 },
-        "short": { "aspect": "9:16", "duration_min_seconds": 36, "duration_max_seconds": 45 }
+        "long": {
+          "aspect": "16:9",
+          "duration_min_seconds": 540
+        },
+        "short": {
+          "aspect": "9:16",
+          "duration_min_seconds": 36,
+          "duration_max_seconds": 45
+        }
       },
       "signal_weights_percent": {
         "early_watch_time_velocity_4_24h_and_average_duration": 35,
@@ -294,8 +939,14 @@
         "freshness": 10
       },
       "length_sweet_spot": {
-        "short": { "min_seconds": 36, "max_seconds": 45 },
-        "long": { "min_seconds": 570, "max_seconds": 720 }
+        "short": {
+          "min_seconds": 36,
+          "max_seconds": 45
+        },
+        "long": {
+          "min_seconds": 570,
+          "max_seconds": 720
+        }
       },
       "hook": {
         "first_3s": "3 fast cuts, immediate explosive action, clear on-screen stakes",
@@ -303,7 +954,10 @@
         "loop_long": "end with a high-tension bonus clip instead of an outro fade"
       },
       "captions": {
-        "words": { "min": 1, "max": 4 },
+        "words": {
+          "min": 1,
+          "max": 4
+        },
         "style": "burned analytical captions, US-centric punchy language"
       },
       "audio": {
@@ -318,11 +972,11 @@
         "tags_max": 5,
         "tags_format": "comma-separated tags, no # needed in Rumble tag field",
         "tags_in_description_count": 3,
-        "licensing": {
-          "multi_platform_required": "Non-Exclusive / Standard Monetization",
-          "rumble_only_allowed_only_if_not_published_elsewhere": true,
-          "never_claim_exclusive_on_multi_platform": true
-        }
+        "licensing": "non_exclusive",
+        "category": "Gaming",
+        "title_min_chars": 30,
+        "desc_max_chars": 2500,
+        "tags_count_both": "4-5"
       },
       "thumbnail": {
         "width": 1920,
@@ -341,12 +995,29 @@
         "false Exclusive licensing claims",
         "misleading political bait-tags on gaming videos",
         "excessive profanity/gore triggering RAC ad strip"
-      ]
+      ],
+      "loops_short": {
+        "seamless_loop_enabled": true,
+        "loop_bridge_window_s": 0.4,
+        "target_rewatch_multiplier": 1.05,
+        "end_to_start_audio_crossfade_ms": 150
+      },
+      "loops_long": {
+        "seamless_loop_enabled": false,
+        "loop_bridge_window_s": 0.0,
+        "target_rewatch_multiplier": 1.0,
+        "end_to_start_audio_crossfade_ms": 0
+      }
     },
     "odysee": {
       "format": {
-        "long": { "aspect": "16:9", "duration_min_seconds": 540 },
-        "short": { "aspect": "9:16" }
+        "long": {
+          "aspect": "16:9",
+          "duration_min_seconds": 540
+        },
+        "short": {
+          "aspect": "9:16"
+        }
       },
       "signal_weights_percent": {
         "exact_match_title_tag_keyword_relevance": 35,
@@ -361,21 +1032,46 @@
         "never_buy_lbc": true
       },
       "length_sweet_spot": {
-        "short": { "min_seconds": 36, "max_seconds": 42 },
-        "long": { "min_seconds": 545, "max_seconds": 690 }
+        "short": {
+          "min_seconds": 36,
+          "max_seconds": 42
+        },
+        "long": {
+          "min_seconds": 545,
+          "max_seconds": 690
+        }
       },
       "hook": {
         "first_3s": "3 fast cuts in 0-3s",
         "long_style": "clean, un-bloated gameplay with sharp analytical frame callouts",
         "long_shake_zoom_reduction_pct": 40,
-        "long_clean_crop_zoom": [1.05, 1.15],
-        "loop": "technical breakdown replay 1x -> 0.4x slow-mo -> 1x"
+        "long_clean_crop_zoom": [
+          1.05,
+          1.15
+        ],
+        "loop": "technical breakdown replay 1x -> 0.4x slow-mo -> 1x",
+        "long_zoom_start": 1.0,
+        "long_zoom_end": 1.12,
+        "long_shake_amplitude_px": 0,
+        "odysee_override_zoom_delta_multiplier": 0.6,
+        "odysee_override_effective_zoom_range": [
+          1.0,
+          1.072
+        ],
+        "odysee_override_shake_amplitude_px": 0
       },
       "captions": {
-        "words": { "min": 1, "max": 4 },
+        "words": {
+          "min": 1,
+          "max": 4
+        },
         "font": "clean monospace/sans-serif analytical captions",
         "alignment": "x centered",
-        "bottom_clear_pct": 8
+        "bottom_clear_pct": 8,
+        "y_px": {
+          "min": 860,
+          "max": 960
+        }
       },
       "audio": {
         "integrated_lufs": -14.0,
@@ -385,7 +1081,20 @@
         "claim_url_slug": "exact kebab-case keywords",
         "title": "exact-match search phrase first",
         "tags_max": 5,
-        "tags_required_five": ["gaming", "gameplay", "{game_slug}", "{genre}", "{topic_angle}"]
+        "tags_required_five": [
+          "gaming",
+          "gameplay",
+          "{game_slug}",
+          "{genre}",
+          "{topic_angle}"
+        ],
+        "title_min_chars": 36,
+        "title_max_chars": 75,
+        "desc_max_chars": 3000,
+        "tags_min": 5,
+        "hashtag_min": 5,
+        "hashtag_max": 5,
+        "claim_slug_rule": "kebab-case max 60 chars"
       },
       "thumbnail": {
         "width": 1280,
@@ -404,12 +1113,25 @@
         "misleading tags (nsfw/crypto/politics tag stuffing on gaming claims)",
         "duplicate claim content hashes",
         ">5 tags truncation/rejection"
-      ]
+      ],
+      "loops": {
+        "seamless_loop_enabled": false,
+        "loop_bridge_window_s": 0.0,
+        "target_rewatch_multiplier": 1.0,
+        "end_to_start_audio_crossfade_ms": 0
+      }
     },
     "dailymotion": {
       "paused": true,
       "upload_enabled": false,
-      "format": { "long": { "aspect": "16:9", "width": 1920, "height": 1080, "min_seconds": 540 } },
+      "format": {
+        "long": {
+          "aspect": "16:9",
+          "width": 1920,
+          "height": 1080,
+          "min_seconds": 540
+        }
+      },
       "signal_weights_percent": {
         "search_tag_category_seo_title_relevance": 30,
         "views_last_hour_day_velocity_and_completion_rate": 30,
@@ -418,27 +1140,43 @@
         "playlist_embed_retention": 5
       },
       "length_sweet_spot": {
-        "long": { "min_seconds": 545, "max_seconds": 630 }
+        "long": {
+          "min_seconds": 545,
+          "max_seconds": 630
+        }
       },
       "hook": {
         "first_3s": "clean 3-cut opening 0-3s"
       },
       "captions": {
-        "words": { "min": 1, "max": 4 },
-        "language": "language-neutral / universally legible English (KO, 0.18s, BUG, 1v4)"
+        "words": {
+          "min": 1,
+          "max": 4
+        },
+        "language": "language-neutral / universally legible English (KO, 0.18s, BUG, 1v4)",
+        "y_px": {
+          "min": 860,
+          "max": 960
+        }
       },
       "audio": {
         "integrated_lufs": -14.0,
         "style": "clean audio"
       },
       "metadata": {
-        "category_channel": "games (videogames)",
+        "category_channel": "videogames",
         "language": "en",
         "language_required_always": true,
         "tags_min": 6,
-        "tags_max": 8,
-        "tags_format": "clean tags, no # symbols in API tags array",
-        "title_max_chars": 60
+        "tags_max": 6,
+        "tags_format": "exactly 6 plain tags without # prefix",
+        "title_max_chars": 60,
+        "title_min_chars": 42,
+        "desc_max_chars": 2500,
+        "hashtag_min": 6,
+        "hashtag_max": 8,
+        "channel": "videogames",
+        "title_max_chars_legacy": 60
       },
       "thumbnail": {
         "width": 1920,
@@ -460,7 +1198,13 @@
         "Channel has >=50% average retention on YouTube Long (>=4m30s AVD) and 0 reused-content warnings over the last 10 consecutive episodes",
         "Dailymotion Partner/API upload credentials pass automated POST /me/videos smoke check without 401/403 rate/partner lock",
         "Pre-run Dailymotion scraper confirms current topic has views_last_hour >= 50 across top-10 trending games results on api.dailymotion.com"
-      ]
+      ],
+      "loops": {
+        "seamless_loop_enabled": false,
+        "loop_bridge_window_s": 0.0,
+        "target_rewatch_multiplier": 1.0,
+        "end_to_start_audio_crossfade_ms": 0
+      }
     }
   },
   "archetypes": {
@@ -499,16 +1243,262 @@
       }
     ]
   },
-  "open_questions": [
-    "Exact briefing JSON schema body from section 3.1 was stripped from the pasted briefing (only 'code JSON download content_copy expand_more' remains). Ask AI Studio for schemas/virality-briefing.schema.json.",
-    "Exact prompt-pack-request.json and render-plan-response.schema.json bodies from sections 4.1 and 4.3 were stripped from the pasted briefing.",
-    "Concrete valid values for anti-template attributes lut_id, caption_palette_id, synth_key and hook_cut_pattern_id are not listed; G4 and section 5.2 require them. Do not choose values locally.",
-    "Exact synth key/BPM rotation set per run and per platform is not enumerated (TikTok says vary synth key/BPM per run; YouTube Long lists only Act 1/3/4 stem styles; Act 2 and exact keys/BPMs are not specified).",
-    "Exact banword/profanity list for G5 is referenced but not listed.",
-    "Dailymotion has no Short length sweet spot or 9:16 spec in the briefing; only a paused Long playbook is given. Ask whether a Dailymotion Short format should exist when unpaused.",
-    "TikTok operational weights mention 3s hold and 5s qualified view targets only as weighting labels; exact numeric pass targets for those two are not given.",
-    "Exact Dailymotion thumbnail byte limit and badge word range below the max are not given (only 16:9 1920x1080 high-contrast, max 2 words).",
-    "Exact YouTube Shorts hashtag minimum/maximum vs 'put 3 hashtags in description' and existing platform-rules-2026.json ceilings differ; ask which set the gate G10 should enforce.",
-    "Exact YouTube Long tags[] character floor/ceiling behavior for short tag lists (350-450 chars) and how tags are serialized by the API are not specified."
-  ]
+  "anti_template": {
+    "lut_implementation_rule": "No binary .cube LUT files needed; lut_id maps deterministically to subtle ffmpeg eq+colorbalance+unsharp presets keeping raw gameplay visually truthful (contrast 1.06-1.12, saturation 1.08-1.18, colorbalance <= +-0.05).",
+    "allowed_values": {
+      "lut_id": {
+        "teal_amber_crisp": "eq=contrast=1.08:saturation=1.14:brightness=0.01,colorbalance=rs=0.03:gs=0.0:bs=-0.03:rh=0.04:gh=0.01:bh=-0.02,unsharp=5:5:0.60",
+        "cyber_slate_punch": "eq=contrast=1.10:saturation=1.12:gamma=0.98,colorbalance=rs=-0.03:gs=0.01:bs=0.04:rh=0.00:gh=0.02:bh=0.04,unsharp=5:5:0.70",
+        "high_contrast_cobalt": "eq=contrast=1.12:saturation=1.16:brightness=-0.01,colorbalance=rs=-0.02:gs=0.00:bs=0.05:rh=0.02:gh=0.02:bh=0.03,unsharp=5:5:0.75",
+        "warm_arcade_grade": "eq=contrast=1.07:saturation=1.18:gamma=1.02,colorbalance=rs=0.04:gs=0.02:bs=-0.04:rh=0.05:gh=0.02:bh=-0.03,unsharp=5:5:0.55",
+        "neutral_hdr_sharp": "eq=contrast=1.06:saturation=1.08:gamma=1.00,colorbalance=rs=0.00:gs=0.00:bs=0.00,unsharp=5:5:0.80"
+      },
+      "caption_palette_id": {
+        "white_cyan_impact": {
+          "primary_ass": "&H00FFFFFF",
+          "accent_ass": "&H00FFE500",
+          "outline_ass": "&H0020120B",
+          "back_ass": "&H80000000"
+        },
+        "yellow_red_alert": {
+          "primary_ass": "&H0000E6FF",
+          "accent_ass": "&H00303BFF",
+          "outline_ass": "&H000A0A14",
+          "back_ass": "&H88000000"
+        },
+        "lime_white_tactical": {
+          "primary_ass": "&H00FFFFFF",
+          "accent_ass": "&H0014FF39",
+          "outline_ass": "&H000E1A0A",
+          "back_ass": "&H80000000"
+        },
+        "ice_gold_clean": {
+          "primary_ass": "&H00FFF9F4",
+          "accent_ass": "&H0000B8FF",
+          "outline_ass": "&H001C1410",
+          "back_ass": "&H80000000"
+        },
+        "coral_cream_sharp": {
+          "primary_ass": "&H00EEF8FF",
+          "accent_ass": "&H004A6BFF",
+          "outline_ass": "&H000A0E1C",
+          "back_ass": "&H80000000"
+        }
+      },
+      "synth_key": {
+        "C_minor": {
+          "root_hz": 65.41,
+          "intervals": [
+            0,
+            2,
+            3,
+            5,
+            7,
+            8,
+            10
+          ]
+        },
+        "D_minor": {
+          "root_hz": 73.42,
+          "intervals": [
+            0,
+            2,
+            3,
+            5,
+            7,
+            8,
+            10
+          ]
+        },
+        "E_minor": {
+          "root_hz": 82.41,
+          "intervals": [
+            0,
+            2,
+            3,
+            5,
+            7,
+            8,
+            10
+          ]
+        },
+        "F_minor": {
+          "root_hz": 87.31,
+          "intervals": [
+            0,
+            2,
+            3,
+            5,
+            7,
+            8,
+            10
+          ]
+        },
+        "G_minor": {
+          "root_hz": 98.0,
+          "intervals": [
+            0,
+            2,
+            3,
+            5,
+            7,
+            8,
+            10
+          ]
+        },
+        "A_minor": {
+          "root_hz": 110.0,
+          "intervals": [
+            0,
+            2,
+            3,
+            5,
+            7,
+            8,
+            10
+          ]
+        }
+      },
+      "synth_bpm_allowed": [
+        114,
+        120,
+        126,
+        132,
+        138,
+        144
+      ],
+      "hook_cut_pattern_id": {
+        "climax_first_3cut": {
+          "cut_durations_s": [
+            0.95,
+            1.0,
+            1.0
+          ],
+          "zooms": [
+            1.22,
+            1.08,
+            1.28
+          ],
+          "speeds": [
+            1.0,
+            1.15,
+            0.95
+          ]
+        },
+        "countdown_flash_3cut": {
+          "cut_durations_s": [
+            0.95,
+            1.0,
+            1.0
+          ],
+          "zooms": [
+            1.14,
+            1.18,
+            1.26
+          ],
+          "speeds": [
+            1.1,
+            1.05,
+            1.0
+          ]
+        },
+        "split_compare_3cut": {
+          "cut_durations_s": [
+            1.0,
+            0.95,
+            1.0
+          ],
+          "zooms": [
+            1.24,
+            1.16,
+            1.3
+          ],
+          "speeds": [
+            1.0,
+            1.1,
+            0.9
+          ]
+        },
+        "zoom_forensic_3cut": {
+          "cut_durations_s": [
+            0.95,
+            1.0,
+            1.0
+          ],
+          "zooms": [
+            1.18,
+            1.12,
+            1.25
+          ],
+          "speeds": [
+            0.75,
+            1.2,
+            1.0
+          ]
+        },
+        "escalating_rush_3cut": {
+          "cut_durations_s": [
+            1.05,
+            0.95,
+            0.95
+          ],
+          "zooms": [
+            1.1,
+            1.2,
+            1.32
+          ],
+          "speeds": [
+            1.0,
+            1.15,
+            1.25
+          ]
+        }
+      }
+    },
+    "rotation_rule": {
+      "vs_t_minus_1": "Must differ in >= 3 of 4 attributes [lut_id, caption_palette_id, synth_key, hook_cut_pattern_id], plus |synth_bpm_t - synth_bpm_t1| >= 6.",
+      "vs_t_minus_2_to_5": "Must differ in >= 2 of 4 attributes against every run in episode[t-2..t-5].",
+      "exact_tuple_cooldown": "Exact sha256(lut_id|caption_palette_id|synth_key|hook_cut_pattern_id) must have 0 occurrences in last 10 episodes."
+    },
+    "episode_history_record_format": {
+      "episode_id": "ep_20261217_2020_valorant",
+      "published_at_utc": "2026-12-17T20:20:00Z",
+      "game_id": "516575",
+      "game_slug": "valorant",
+      "narrative_angle": "patch_meta_forensics",
+      "short_archetype": "patch_bug_expose",
+      "long_archetype": "4_act_meta_evolution",
+      "anti_template_fingerprint": {
+        "lut_id": "high_contrast_cobalt",
+        "caption_palette_id": "white_cyan_impact",
+        "synth_key": "F_minor",
+        "synth_bpm": 132,
+        "hook_cut_pattern_id": "countdown_flash_3cut",
+        "tuple_hash": "64_char_sha256_hex"
+      },
+      "short_clip_ids": [
+        "22 distinct clip_id strings"
+      ],
+      "long_clip_ids": [
+        "54 distinct clip_id strings"
+      ],
+      "used_vod_intervals": [
+        {
+          "vod_id": "v123",
+          "start_s": 100.0,
+          "end_s": 140.0
+        }
+      ],
+      "keyframe_dhashes": [
+        "76 hex strings"
+      ],
+      "published_platforms": [
+        "youtube_shorts",
+        "youtube_long",
+        "tiktok",
+        "rumble",
+        "odysee"
+      ]
+    }
+  }
 }

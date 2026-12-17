@@ -36,7 +36,26 @@ const ORDER = ["youtube", "rumble", "dailymotion", "tiktok", "odysee"];
 
 export const UPLOAD_QUEUE_FILE = "loop/upload-queue.json";
 export const QUEUE_LOCK_FILE = "loop/upload-queue.lock";
-export const QUEUE_STATES = ["pending", "uploading", "uploaded", "withheld", "failed"];
+// S7: manual human fallback drops live in their own file, never in loop/upload-queue.json.
+export const HUMAN_PUBLISH_QUEUE_FILE = "os/state/human-publish-queue.json";
+export const HANDED_OFF_TO_HUMAN_QUEUE = "HANDED_OFF_TO_HUMAN_QUEUE";
+export const HUMAN_TRIGGER_REASONS = Object.freeze([
+  "persistent_dns_failure",
+  "bot_guard_403",
+  "cloudflare_challenge",
+  "captcha_required",
+  "api_upload_lock",
+]);
+export const HUMAN_FALLBACK_MODES = Object.freeze({
+  rumble: "RUMBLE_STUDIO_DROP_BUNDLE",
+  odysee: "ODYSEE_STAGED_HUMAN_UPLOAD",
+});
+export const HUMAN_ONE_TAP_UPLOAD_URLS = Object.freeze({
+  rumble: "https://rumble.com/upload.php",
+  odysee: "https://odysee.com/$/upload",
+});
+export const HUMAN_QUEUE_EXPIRES_MS = 72 * 60 * 60 * 1000;
+export const QUEUE_STATES = ["pending", "uploading", "uploaded", "withheld", "failed", HANDED_OFF_TO_HUMAN_QUEUE];
 export const FAILED_QUEUE_REASONS = new Set([
   "NO_VIDEO_ID_AFTER_UPLOAD",
   "NOT_A_PUBLIC_LINK",
@@ -110,6 +129,19 @@ function normalizeItem(item) {
     ...(Array.isArray(item.webFiles) ? { webFiles: item.webFiles } : {}),
     ...(item.metadata && typeof item.metadata === "object" && !Array.isArray(item.metadata) ? { metadata: item.metadata } : {}),
     ...(item.trendEvidenceUrl ? { trendEvidenceUrl: String(item.trendEvidenceUrl) } : {}),
+    ...(item.humanQueueId ? { humanQueueId: String(item.humanQueueId) } : {}),
+    ...(item.postWindowUtc ? { postWindowUtc: String(item.postWindowUtc) } : {}),
+    ...(item.attributionText ? { attributionText: String(item.attributionText) } : {}),
+    ...(item.videoDownloadUrl ? { videoDownloadUrl: String(item.videoDownloadUrl) } : {}),
+    ...(item.thumbnailDownloadUrl ? { thumbnailDownloadUrl: String(item.thumbnailDownloadUrl) } : {}),
+    ...(item.thumbnailSha256 ? { thumbnailSha256: String(item.thumbnailSha256) } : {}),
+    ...(item.releaseTag ? { releaseTag: String(item.releaseTag) } : {}),
+    ...(Array.isArray(item.tags) ? { tags: item.tags.map(String) } : {}),
+    ...(Array.isArray(item.hashtags) ? { hashtags: item.hashtags.map(String) } : {}),
+    ...(item.description ? { description: String(item.description) } : {}),
+    ...(item.assetUrl ? { assetUrl: String(item.assetUrl) } : {}),
+    ...(item.localAsset ? { localAsset: String(item.localAsset) } : {}),
+    ...(item.bundleAssets && typeof item.bundleAssets === "object" && !Array.isArray(item.bundleAssets) ? { bundleAssets: item.bundleAssets } : {}),
   };
 }
 
@@ -149,6 +181,111 @@ export async function writeUploadQueue(root, queue) {
   await writeFile(tmp, `${JSON.stringify(clean, null, 2)}\n`);
   renameSync(tmp, path);
   return path;
+}
+
+/** Read os/state/human-publish-queue.json (array of S7 HumanPublishQueueItem records). */
+export async function readHumanPublishQueue(root) {
+  const path = join(root, HUMAN_PUBLISH_QUEUE_FILE);
+  if (!existsSync(path)) return [];
+  try {
+    const data = JSON.parse(await readFile(path, "utf8"));
+    if (Array.isArray(data)) return data;
+    if (Array.isArray(data?.items)) return data.items;
+    return [];
+  } catch {
+    return [];
+  }
+}
+
+export async function writeHumanPublishQueue(root, records) {
+  const path = join(root, HUMAN_PUBLISH_QUEUE_FILE);
+  await mkdir(dirname(path), { recursive: true });
+  const tmp = `${path}.${process.pid}.${Date.now()}.tmp`;
+  await writeFile(tmp, `${JSON.stringify(Array.isArray(records) ? records : [], null, 2)}\n`);
+  renameSync(tmp, path);
+  return path;
+}
+
+/**
+ * S7 trigger detector: persistent DNS, bot guard 403, Cloudflare challenge,
+ * CAPTCHA, or API upload lock on a rumble/odysee upload.
+ */
+export function detectHumanHandoffTrigger({ platform = "", reason = "", detail = "", triggerReason = null, attempts = 0 } = {}) {
+  const p = String(platform || "").toLowerCase();
+  if (!HUMAN_FALLBACK_MODES[p]) return null;
+  const explicit = HUMAN_TRIGGER_REASONS.includes(triggerReason) ? triggerReason : null;
+  const text = `${reason || ""} ${detail || ""}`.toLowerCase();
+  let detected = explicit;
+  if (!detected) {
+    if (/enotfound|eai_again|getaddrinfo|name_not_resolved|\bdns\b|dns failure/.test(text)) detected = "persistent_dns_failure";
+    else if (/cloudflare|cf-chl|just a moment|challenge platform/.test(text)) detected = "cloudflare_challenge";
+    else if (/captcha|hcaptcha|recaptcha|turnstile/.test(text)) detected = "captcha_required";
+    else if (/bot.?guard|bot detection|\b403\b|forbidden/.test(text)) detected = "bot_guard_403";
+    else if (/api.?upload.?lock|partner.?lock|upload.?lock|account.?lock/.test(text)) detected = "api_upload_lock";
+  }
+  if (!detected) return null;
+  const persistent = Boolean(explicit) || Number(attempts || 0) >= 1 || /persistent|repeated|again|retry|timeout/.test(text);
+  return persistent ? detected : null;
+}
+
+/** Build the S7 HumanPublishQueueItem record for a handed-off queue row. */
+export function buildHumanPublishQueueItem(item, { triggerReason, now = Date.now(), humanQueue = null } = {}) {
+  const platform = String(item.platform || "").toLowerCase();
+  if (!HUMAN_FALLBACK_MODES[platform] || !HUMAN_TRIGGER_REASONS.includes(triggerReason)) return null;
+  const nowMs = typeof now === "number" ? now : Date.parse(now);
+  const nowIsoStr = new Date(nowMs).toISOString();
+  const datePart = nowIsoStr.slice(0, 10).replace(/-/g, "");
+  const q = humanQueue && typeof humanQueue === "object" ? humanQueue : {};
+  const slugBase = `${item.episode || "episode"}-${platform}-${item.kind || "long"}`.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64) || "episode";
+  const bundle = { ...(item.bundleAssets && typeof item.bundleAssets === "object" ? item.bundleAssets : {}), ...(q.bundleAssets && typeof q.bundleAssets === "object" ? q.bundleAssets : {}) };
+  const releaseTag = bundle.release_tag || item.releaseTag || `episode-${item.episode || "unknown"}-${item.kind || "long"}`;
+  const httpUrl = (v) => (typeof v === "string" && /^https?:\/\//.test(v) ? v : "");
+  const bundleAssets = {
+    release_tag: String(releaseTag),
+    video_download_url: bundle.video_download_url || httpUrl(item.videoDownloadUrl) || httpUrl(item.webPath) || httpUrl(item.url),
+    video_local_path: String(bundle.video_local_path || item.filePath || item.localAsset || item.assetUrl || item.manifestPath || ""),
+    video_sha256: String(bundle.video_sha256 || item.sha256 || ""),
+    thumbnail_download_url: bundle.thumbnail_download_url || httpUrl(item.thumbnailDownloadUrl) || httpUrl(item.thumbnailUrl),
+    thumbnail_local_path: String(bundle.thumbnail_local_path || item.thumbPath || item.thumbnailPath || ""),
+    thumbnail_sha256: String(bundle.thumbnail_sha256 || item.thumbnailSha256 || item.thumbSha256 || ""),
+  };
+  const cp = { ...(item.metadata && typeof item.metadata === "object" ? item.metadata : {}), ...(q.copyPasteMetadata && typeof q.copyPasteMetadata === "object" ? q.copyPasteMetadata : {}) };
+  const copyPasteMetadata = {
+    title: String(cp.title || item.title || item.episode || ""),
+    description: String(cp.description || item.description || ""),
+    tags: Array.isArray(cp.tags) ? cp.tags.map(String) : Array.isArray(item.tags) ? item.tags.map(String) : [],
+    hashtags: Array.isArray(cp.hashtags) ? cp.hashtags.map(String) : Array.isArray(item.hashtags) ? item.hashtags.map(String) : [],
+    category: String(cp.category || "Gaming"),
+    licensing: String(cp.licensing || (platform === "rumble" ? "non_exclusive" : "")),
+    claim_slug: cp.claim_slug !== undefined ? cp.claim_slug : (platform === "odysee" ? slugBase.replace(/_/g, "-").slice(0, 60) : null),
+    attribution_text: String(cp.attribution_text || item.attributionText || ""),
+  };
+  return {
+    schema_version: "2026.12.1",
+    queue_id: `hpq_${datePart}_${slugBase}`,
+    episode_id: String(q.episodeId || item.episode || ""),
+    platform,
+    format: item.kind === "short" ? "short" : "long",
+    fallback_mode: HUMAN_FALLBACK_MODES[platform],
+    trigger_reason: triggerReason,
+    status: "PENDING_HUMAN",
+    created_at_utc: nowIsoStr,
+    expires_at_utc: q.expiresAtUtc || new Date(nowMs + HUMAN_QUEUE_EXPIRES_MS).toISOString(),
+    one_tap_upload_url: q.oneTapUploadUrl || HUMAN_ONE_TAP_UPLOAD_URLS[platform],
+    bundle_assets: bundleAssets,
+    copy_paste_metadata: copyPasteMetadata,
+    post_window_utc: String(q.postWindowUtc || item.postWindowUtc || cp.post_window_utc || ""),
+    human_completion_receipt: null,
+  };
+}
+
+/** Append one S7 record under the human publish queue path. */
+export async function appendHumanPublishQueue(root, record) {
+  if (!record || typeof record !== "object") return null;
+  const records = await readHumanPublishQueue(root);
+  if (!records.some((r) => r?.queue_id === record.queue_id)) records.push(record);
+  await writeHumanPublishQueue(root, records);
+  return record;
 }
 
 /** Read the Dailymotion appeal pause. Missing file means no pause. */
@@ -527,6 +664,7 @@ function itemFire(item, { now, runAt, queue, episodeOrder }) {
   if (item.state === "uploaded") return { action: "done", fireAtUtc: item.uploadedAt || null };
   if (item.state === "uploading") return { action: "in_flight", fireAtUtc: null };
   if (item.state === "failed") return { action: "failed", fireAtUtc: null, detail: item.detail || "failed; no automatic retry" };
+  if (item.state === HANDED_OFF_TO_HUMAN_QUEUE) return { action: "handed_off_to_human", fireAtUtc: null, detail: item.nextAction || "handed off to human publish queue; no automatic retry" };
   if (item.neverReupload) return { action: "blocked", fireAtUtc: null, detail: item.detail || "removed video; never re-upload" };
   if (item.needsHuman) return { action: "human", fireAtUtc: null };
   const earliest = parseMs(item.earliestAllowedUtc);
@@ -669,6 +807,7 @@ export async function claimQueueItem(root, key, { now = Date.now(), claimId = `$
     if (item.state === "uploaded") return { ok: false, reason: "ALREADY_UPLOADED", item };
     if (item.state === "uploading") return { ok: false, reason: "IN_FLIGHT", item };
     if (item.state === "failed") return { ok: false, reason: "FAILED", item };
+    if (item.state === HANDED_OFF_TO_HUMAN_QUEUE) return { ok: false, reason: "HANDED_OFF_TO_HUMAN_QUEUE", item };
     if (item.neverReupload) return { ok: false, reason: "NEVER_REUPLOAD", item };
     if (item.state === "withheld" && item.reason === "DAILYMOTION_APPEAL_PAUSED") return { ok: false, reason: "WITHHELD", item };
     if (item.needsHuman) return { ok: false, reason: "NEEDS_HUMAN", item };
@@ -743,12 +882,34 @@ export async function failQueueItem(root, key, {
   detail = null,
   nextAction = null,
   state = null,
+  triggerReason = null,
+  humanQueue = null,
 } = {}) {
   return withQueueLock(root, async () => {
     const queue = await readUploadQueue(root);
     const item = queue.items[key];
     if (!item) return null;
-    if (limit) {
+    const handoffTrigger = detectHumanHandoffTrigger({
+      platform: item.platform,
+      reason,
+      detail,
+      triggerReason,
+      attempts: item.attempts,
+    });
+    if (handoffTrigger && !limit) {
+      const record = buildHumanPublishQueueItem(item, { triggerReason: handoffTrigger, now, humanQueue });
+      item.state = HANDED_OFF_TO_HUMAN_QUEUE;
+      item.reason = handoffTrigger;
+      item.detail = detail || item.detail || null;
+      item.earliestAllowedUtc = null;
+      item.earliestAllowedBerlin = null;
+      item.needsHuman = true;
+      item.nextAction = nextAction || `handed off to human publish queue: ${HUMAN_ONE_TAP_UPLOAD_URLS[String(item.platform).toLowerCase()] || "manual upload"}`;
+      if (record) {
+        item.humanQueueId = record.queue_id;
+        await appendHumanPublishQueue(root, record);
+      }
+    } else if (limit) {
       const earliest = limit.nextAllowedUtc || limit.earliestAllowedUtc || null;
       item.state = "withheld";
       item.reason = limit.code || reason || "PLATFORM_LIMIT";

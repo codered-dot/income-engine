@@ -60,13 +60,14 @@ function mixStereo(left, right, startIndex, sample, pan = 0) {
   right[i] += sample * (1 + Math.min(0, p) * 0.6);
 }
 
-function addSubPulse(L, R, sr, totalSeconds, amp) {
+function addSubPulse(L, R, sr, totalSeconds, amp, rootHz = 65.41) {
   const interval = 0.25; // eighth note at 120 BPM
   const dur = 0.27; // overlaps the next interval so the bed never lulls
+  const root = Number.isFinite(Number(rootHz)) && Number(rootHz) > 0 ? Number(rootHz) : 65.41;
   for (let k = 0, t = 0; t < totalSeconds; k += 1, t += interval) {
     const start = Math.round(t * sr);
     const len = Math.min(Math.round(dur * sr), L.length - start);
-    const base = k % 2 === 0 ? 55 : 110;
+    const base = k % 2 === 0 ? root : root * 2;
     let phase = 0;
     for (let i = 0; i < len; i += 1) {
       const sec = i / sr;
@@ -186,7 +187,7 @@ export function accentTimesFor({ kind = "short", cutTimes = [], seconds = 0 } = 
   return [...times].sort((a, b) => a - b);
 }
 
-export function synthesizeScore({ seconds, bpm = SCORE_BPM, cutTimes = [], kind = "short", seed = 0x51f15e } = {}) {
+export function synthesizeScore({ seconds, bpm = SCORE_BPM, cutTimes = [], kind = "short", seed = 0x51f15e, synthKey = null, rootHz = null } = {}) {
   const totalSeconds = Math.max(0.5, Number(seconds) || 0);
   const sr = SAMPLE_RATE;
   const n = Math.ceil(totalSeconds * sr) + 1;
@@ -196,7 +197,8 @@ export function synthesizeScore({ seconds, bpm = SCORE_BPM, cutTimes = [], kind 
   const long = kind === "long";
   // Relative layer amplitudes keep the target hierarchy: raw game (external)
   // at -16 LUFS, sub pulse -22, clock -24, pad -25, accents transient peaks.
-  addSubPulse(L, R, sr, totalSeconds, long ? 0.34 : 0.38);
+  const keyRootHz = Number.isFinite(Number(rootHz)) && Number(rootHz) > 0 ? Number(rootHz) : 65.41;
+  addSubPulse(L, R, sr, totalSeconds, long ? 0.34 : 0.38, keyRootHz);
   addClockGrid(L, R, sr, totalSeconds, long ? 0.18 : 0.22, rand);
   addTensionPad(L, R, sr, totalSeconds, long ? 0.12 : 0.15);
   const accents = accentTimesFor({ kind, cutTimes, seconds: totalSeconds });
@@ -219,6 +221,8 @@ export function synthesizeScore({ seconds, bpm = SCORE_BPM, cutTimes = [], kind 
     sampleRate: sr,
     seconds: totalSeconds,
     bpm: Number(bpm),
+    synth_key: synthKey,
+    synth_key_root_hz: keyRootHz,
     kind,
     layers: [...SCORE_LAYERS],
     sound_design_layers: [...SOUND_DESIGN_LAYERS],

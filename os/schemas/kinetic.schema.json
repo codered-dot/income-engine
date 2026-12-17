@@ -12,6 +12,18 @@
     "fps": {"type": "number", "minimum": 1},
     "source_native_fps": {"type": "number", "minimum": 1},
     "vmaf": {"type": "number", "minimum": 0, "maximum": 100},
+    "vmaf_proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tool", "model_version", "reference"],
+      "properties": {
+        "tool": {"type": "string", "const": "ffmpeg_libvmaf"},
+        "model_version": {"type": "string", "const": "vmaf_v0.6.1"},
+        "reference": {"type": "string", "const": "lossless_timeline_reference"},
+        "command": {"type": "string", "minLength": 1},
+        "log_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
     "black_frames": {"type": "integer", "minimum": 0},
     "corrupt_frames": {"type": "integer", "minimum": 0},
     "speed_ramps": {

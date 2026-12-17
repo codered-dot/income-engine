@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "golden_count": 70,
   "adversarial_count": 20,
   "passed_ids": [
@@ -93,5 +93,16 @@
     "R004_rubric_fail_hard_veto",
     "R005_rubric_fail_q8_floor",
     "R006_rubric_fail_self_attested"
-  ]
+  ],
+  "golden_breakdown": {
+    "clips": 25,
+    "skills": 39,
+    "rubrics": 6
+  },
+  "layout": {
+    "clips": "os/evals/video/golden/clips/*.json",
+    "skills": "os/evals/video/golden/skills/*.json",
+    "rubrics": "os/evals/video/golden/rubrics/*.json",
+    "adversarial": "os/evals/video/adversarial/*.json"
+  }
 }

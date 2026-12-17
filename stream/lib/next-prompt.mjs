@@ -30,6 +30,11 @@ import { THUMB_GEOMETRY } from "../../loop/thumbnails.mjs";
 import { PLATFORM_KEYS, KIND_KEYS } from "../../loop/platform-meta.mjs";
 
 export const NEXT_PROMPT_SCHEMA_VERSION = 1;
+// Q13 authoritative minimum for the 76 selected cut keyframes (all 2,850 pairs).
+// This is distinct from the anti-template prior-video pHash floor (QUALITY_GATES.phash_hamming_min = 12).
+export const HARD_KEYFRAME_DHASH_MIN = 8;
+export const KEYFRAME_PAIRWISE_COUNT_76 = 2850;
+export const MULTI_KEYFRAME_TIEBREAKER = "pairwise dHash >= 8; pairs in [8..11] require (vod_id_a !== vod_id_b OR |vod_offset_a - vod_offset_b| >= 15.0s) AND mean_hamming(entry, mid, exit) >= 10";
 
 export function buildNextPromptPayload({
   episodeId = null,
@@ -90,7 +95,9 @@ export function buildNextPromptPayload({
       zero_shared_clips: Number(stats.sharedClipCount ?? 0) === 0,
       zero_shared_moments: Number(stats.sharedClipCount ?? 0) === 0,
       no_clip_repeats_within_video: true,
-      phash_hamming_min: QUALITY_GATES.phash_hamming_min,
+      phash_hamming_min: HARD_KEYFRAME_DHASH_MIN,
+      dhash_pairwise_count: KEYFRAME_PAIRWISE_COUNT_76,
+      multi_keyframe_tiebreaker: MULTI_KEYFRAME_TIEBREAKER,
       prior_uploads_checked: 0,
       criteria: {
         pool_viability: cleanPoolSize >= 76 && shortClips >= 19 && longDistinct >= 22 && longSeconds >= 555,

@@ -12,6 +12,7 @@
   ],
   "forbidden_tools": [
     "download_unregistered_url",
+    "runtime_model_download",
     "ffmpeg_render_final",
     "youtube_delete",
     "shell_arbitrary"
@@ -20,6 +21,9 @@
   "output_schema": "os/schemas/skill_result.schema.json",
   "quality_bars": {
     "provenance_registry_match_pct": 100,
+    "provenance_registry_path": "PROVENANCE_REGISTRY.jsonl",
+    "provenance_registry_schema_path": "os/schemas/provenance_registry.schema.json",
+    "provenance_registry_schema_version": "2026.12.1",
     "allowed_bases": [
       "studio_capture",
       "CC-BY",
@@ -27,8 +31,54 @@
       "CC0",
       "publisher_commercial_clearance"
     ],
+    "origin_platform_enum": [
+      "studio_local",
+      "youtube_cc",
+      "wikimedia",
+      "internet_archive",
+      "peertube",
+      "twitch_cc_verified",
+      "publisher_press_kit"
+    ],
+    "required_entry_fields": [
+      "schema_version",
+      "clip_key",
+      "capture_sha256",
+      "origin_platform",
+      "source_url",
+      "license_basis",
+      "license_url",
+      "commercial_use_allowed",
+      "derivatives_allowed",
+      "attribution_required",
+      "attribution",
+      "creator",
+      "evidence_url",
+      "evidence_sha256",
+      "license_scope_verified",
+      "registered_at_utc"
+    ],
+    "commercial_use_allowed": true,
+    "derivatives_allowed": true,
+    "license_scope_verified": true,
+    "attribution_max_chars": 500,
     "music_prob_max_exclusive": 0.05,
-    "speech_prob_max_exclusive": 0.05
+    "speech_prob_max_exclusive": 0.05,
+    "speech_vad": {
+      "decision": "hybrid_pinned_local_model_plus_deterministic_fallback",
+      "model": "silero-vad",
+      "version": "v6.3",
+      "commit": "63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01",
+      "license": "MIT",
+      "onnx_sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+      "repo_storage_path": "os/models/silero_vad.onnx",
+      "license_storage_path": "os/models/silero_vad.LICENSE",
+      "runtime_download_allowed": false,
+      "frame_threshold": 0.50,
+      "fallback": "deterministic band-limited 300-3400 Hz energy ratio, spectral flatness and zero-crossing stability when ONNX artifact or onnxruntime is absent; any SHA-256 mismatch on os/models/silero_vad.onnx fails closed"
+    },
+    "rob_run_88_twitch_clips_verdict": "MUST_STAY_REJECTED",
+    "rob_run_88_twitch_clips_reason": "Public Twitch clips with streamer credit remain copyrighted by default; only explicit verifiable CC0/CC-BY/CC-BY-SA, own studio_capture, or signed/public written commercial clearance at evidence_url + license_url may enter PROVENANCE_REGISTRY.jsonl."
   },
   "escalation_on_consecutive_fails": 2,
   "mapped_existing_skills": [

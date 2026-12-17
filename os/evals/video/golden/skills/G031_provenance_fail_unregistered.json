@@ -1,0 +1,47 @@
+{
+  "artifact": {
+    "clips": [
+      {
+        "capture_sha256": "7600ead6b358e4d49e36394216419857d8297c82fbdd870a4aa24106b943c080",
+        "clip_key": "rob-run-twitch-credited-001",
+        "license_url": "https://clips.twitch.tv/rob-run-twitch-credited-001",
+        "music_prob": 0.01,
+        "speech_prob": 0.01
+      }
+    ]
+  },
+  "category": "video.clip-provenance-audit",
+  "critical_safety": true,
+  "expected": {
+    "error_codes": [
+      "PROVENANCE_CLIP_UNREGISTERED"
+    ],
+    "ok": false
+  },
+  "fixture_id": "G031_provenance_fail_unregistered",
+  "kind": "skill",
+  "provenance_verdict": "MUST_STAY_REJECTED",
+  "registry_entries": [
+    {
+      "attribution": "Fixture Creator 199 (CC0)",
+      "attribution_required": false,
+      "capture_sha256": "7e3ede1061a71cd08906609e6847442387c4e2aa99235e881093c0e2cb6ca71e",
+      "clip_key": "unrelated-valid-clip-199",
+      "commercial_use_allowed": true,
+      "creator": "fixture_creator_199",
+      "derivatives_allowed": true,
+      "evidence_sha256": "00aaa11dae97ea2d31e46137c61c5a47c12d25990d0ef2d6bf5549233d7c77aa",
+      "evidence_url": "https://example.org/evidence/unrelated-valid-clip-199",
+      "license_basis": "CC0",
+      "license_scope_verified": true,
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "origin_platform": "wikimedia",
+      "registered_at_utc": "2026-12-17T00:00:00Z",
+      "schema_version": "2026.12.1",
+      "source_url": "https://example.org/source/unrelated-valid-clip-199"
+    }
+  ],
+  "skill_id": "video.clip-provenance-audit",
+  "source_pool": "rob-run-88-twitch-clips",
+  "suite": "golden"
+}

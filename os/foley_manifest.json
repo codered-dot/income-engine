@@ -1,11 +1,74 @@
 {
-  "manifest_version": "2026-12-17",
-  "note": "Non-musical CC0 foley manifest for video.foley-sfx-mastering. In-repo original synthesized foley is listed here; no external music, vocal or downloaded skill asset is used.",
+  "schema_version": "2026.12.1",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "entries_allowed": [
+    "impact_punch",
+    "impact_thud",
+    "riser_whoosh",
+    "ui_click_tick",
+    "hit_marker"
+  ],
   "entries": [
-    {"id": "impact_punch", "type": "impact", "cc0": true, "non_musical": true, "vocal": false, "music": false, "origin": "in_repo_synth_original"},
-    {"id": "impact_thud", "type": "impact", "cc0": true, "non_musical": true, "vocal": false, "music": false, "origin": "in_repo_synth_original"},
-    {"id": "riser_whoosh", "type": "riser", "cc0": true, "non_musical": true, "vocal": false, "music": false, "origin": "in_repo_synth_original"},
-    {"id": "ui_click_tick", "type": "ui_click", "cc0": true, "non_musical": true, "vocal": false, "music": false, "origin": "in_repo_synth_original"},
-    {"id": "hit_marker", "type": "hit_marker", "cc0": true, "non_musical": true, "vocal": false, "music": false, "origin": "in_repo_synth_original"}
+    {
+      "asset_id": "impact_punch",
+      "relative_path": "os/assets/foley/impact_punch.wav",
+      "sha256": "1f36a5cde4b98718c07e0bee440660ff59e3b8a5d5c030c4d5f9f120690f4d71",
+      "cc0": true,
+      "origin": "in_repo_deterministic_synthesis",
+      "generator_script": "os/tools/generate_foley.py",
+      "duration_s": 0.35,
+      "is_musical": false,
+      "contains_vocals": false,
+      "melodic_notes_count": 0
+    },
+    {
+      "asset_id": "impact_thud",
+      "relative_path": "os/assets/foley/impact_thud.wav",
+      "sha256": "f6f09be5f2ae3b451dc2bba6032bfdeb2222d34be22b1bc6e14a12e4886d61c9",
+      "cc0": true,
+      "origin": "in_repo_deterministic_synthesis",
+      "generator_script": "os/tools/generate_foley.py",
+      "duration_s": 0.45,
+      "is_musical": false,
+      "contains_vocals": false,
+      "melodic_notes_count": 0
+    },
+    {
+      "asset_id": "riser_whoosh",
+      "relative_path": "os/assets/foley/riser_whoosh.wav",
+      "sha256": "0680891da6aa41fca3ee7c2e074adc99e23954ea699b34507c6cc3d0a750de6a",
+      "cc0": true,
+      "origin": "in_repo_deterministic_synthesis",
+      "generator_script": "os/tools/generate_foley.py",
+      "duration_s": 1.2,
+      "is_musical": false,
+      "contains_vocals": false,
+      "melodic_notes_count": 0
+    },
+    {
+      "asset_id": "ui_click_tick",
+      "relative_path": "os/assets/foley/ui_click_tick.wav",
+      "sha256": "396cb5fabef4cbb930ebef0a625e080f652c4c731d569426b2af9da7ad7cb0ad",
+      "cc0": true,
+      "origin": "in_repo_deterministic_synthesis",
+      "generator_script": "os/tools/generate_foley.py",
+      "duration_s": 0.085,
+      "is_musical": false,
+      "contains_vocals": false,
+      "melodic_notes_count": 0
+    },
+    {
+      "asset_id": "hit_marker",
+      "relative_path": "os/assets/foley/hit_marker.wav",
+      "sha256": "91aab0b073927a013f763380552306de50f5bca42afe0398529ba8874398ab35",
+      "cc0": true,
+      "origin": "in_repo_deterministic_synthesis",
+      "generator_script": "os/tools/generate_foley.py",
+      "duration_s": 0.25,
+      "is_musical": false,
+      "contains_vocals": false,
+      "melodic_notes_count": 0
+    }
   ]
 }

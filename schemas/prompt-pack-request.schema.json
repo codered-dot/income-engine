@@ -1,0 +1,490 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codered.local/schemas/prompt-pack-request.schema.json",
+  "title": "PromptPackRequest",
+  "type": "object",
+  "required": [
+    "protocol_version",
+    "briefing_summary",
+    "constraints",
+    "clip_pool"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "protocol_version": {
+      "type": "string",
+      "const": "2026.12.2"
+    },
+    "briefing_summary": {
+      "type": "object",
+      "required": [
+        "episode_id",
+        "game_id",
+        "game_name",
+        "game_slug",
+        "narrative_angle",
+        "short_archetype",
+        "long_archetype",
+        "required_anti_template",
+        "trending_keywords",
+        "enabled_platforms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "episode_id": {
+          "type": "string"
+        },
+        "game_id": {
+          "type": "string"
+        },
+        "game_name": {
+          "type": "string"
+        },
+        "game_slug": {
+          "type": "string"
+        },
+        "narrative_angle": {
+          "type": "string"
+        },
+        "short_archetype": {
+          "type": "string"
+        },
+        "long_archetype": {
+          "type": "string"
+        },
+        "required_anti_template": {
+          "type": "object"
+        },
+        "trending_keywords": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string"
+          }
+        },
+        "enabled_platforms": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "required": [
+        "no_voice_over",
+        "no_narration",
+        "no_licensed_music",
+        "raw_gameplay_only",
+        "short_duration_s",
+        "short_clip_count",
+        "short_min_window_s",
+        "long_duration_s",
+        "long_clip_count",
+        "long_min_window_s",
+        "long_chapter_count",
+        "disjoint_clips_enforced",
+        "hook_window_s",
+        "hook_cuts_in_3s",
+        "caption_words_range",
+        "platform_limits"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "no_voice_over": {
+          "type": "boolean",
+          "const": true
+        },
+        "no_narration": {
+          "type": "boolean",
+          "const": true
+        },
+        "no_licensed_music": {
+          "type": "boolean",
+          "const": true
+        },
+        "raw_gameplay_only": {
+          "type": "boolean",
+          "const": true
+        },
+        "short_duration_s": {
+          "type": "number",
+          "const": 40.0
+        },
+        "short_clip_count": {
+          "type": "integer",
+          "const": 22
+        },
+        "short_min_window_s": {
+          "type": "number",
+          "const": 0.95
+        },
+        "long_duration_s": {
+          "type": "number",
+          "const": 576.0
+        },
+        "long_clip_count": {
+          "type": "integer",
+          "const": 54
+        },
+        "long_min_window_s": {
+          "type": "number",
+          "const": 1.6
+        },
+        "long_chapter_count": {
+          "type": "integer",
+          "const": 5
+        },
+        "disjoint_clips_enforced": {
+          "type": "boolean",
+          "const": true
+        },
+        "hook_window_s": {
+          "type": "number",
+          "const": 3.0
+        },
+        "hook_cuts_in_3s": {
+          "type": "integer",
+          "const": 3
+        },
+        "caption_words_range": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "integer"
+          }
+        },
+        "platform_limits": {
+          "type": "object"
+        }
+      }
+    },
+    "clip_pool": {
+      "type": "array",
+      "minItems": 76,
+      "items": {
+        "type": "object",
+        "required": [
+          "clip_id",
+          "broadcaster_id",
+          "broadcaster_name",
+          "vod_id",
+          "vod_offset_s",
+          "title",
+          "duration_s",
+          "width",
+          "height",
+          "fps",
+          "view_count",
+          "age_hours",
+          "source_license",
+          "attribution_text",
+          "astats",
+          "scenedetect",
+          "signalstats",
+          "edge_crop_heuristics",
+          "motion_peak_sec",
+          "audio_peak_sec",
+          "safe_crop_rect_16_9",
+          "safe_crop_rect_9_16",
+          "facecam_mask_rect",
+          "crop_area_ratio_16_9",
+          "crop_area_ratio_9_16",
+          "keyframe_dhash_hex"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "clip_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "broadcaster_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "broadcaster_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "vod_id": {
+            "type": "string"
+          },
+          "vod_offset_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "title": {
+            "type": "string"
+          },
+          "duration_s": {
+            "type": "number",
+            "minimum": 3.0
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1920
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1080
+          },
+          "fps": {
+            "type": "number",
+            "minimum": 24
+          },
+          "view_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "age_hours": {
+            "type": "number",
+            "minimum": 0
+          },
+          "source_license": {
+            "type": "string",
+            "minLength": 1
+          },
+          "attribution_text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "astats": {
+            "type": "object",
+            "required": [
+              "rms_level_db",
+              "peak_level_db",
+              "crest_factor_db",
+              "dynamic_range_db",
+              "dc_offset",
+              "zero_crossings_rate",
+              "silence_ratio",
+              "audio_peak_sec"
+            ],
+            "properties": {
+              "rms_level_db": {
+                "type": "number"
+              },
+              "peak_level_db": {
+                "type": "number"
+              },
+              "crest_factor_db": {
+                "type": "number"
+              },
+              "dynamic_range_db": {
+                "type": "number"
+              },
+              "dc_offset": {
+                "type": "number"
+              },
+              "zero_crossings_rate": {
+                "type": "number"
+              },
+              "silence_ratio": {
+                "type": "number"
+              },
+              "audio_peak_sec": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "scenedetect": {
+            "type": "object",
+            "required": [
+              "scene_cuts_sec",
+              "scene_cut_scores",
+              "mean_shot_duration_s",
+              "max_scene_delta"
+            ],
+            "properties": {
+              "scene_cuts_sec": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "scene_cut_scores": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "mean_shot_duration_s": {
+                "type": "number"
+              },
+              "max_scene_delta": {
+                "type": "number"
+              }
+            }
+          },
+          "signalstats": {
+            "type": "object",
+            "required": [
+              "yavg_mean",
+              "ymin_p05",
+              "ymax_p95",
+              "satavg_mean",
+              "hue_median",
+              "tvar_motion_mean",
+              "is_black_frame_pct",
+              "is_frozen_pct"
+            ],
+            "properties": {
+              "yavg_mean": {
+                "type": "number"
+              },
+              "ymin_p05": {
+                "type": "number"
+              },
+              "ymax_p95": {
+                "type": "number"
+              },
+              "satavg_mean": {
+                "type": "number"
+              },
+              "hue_median": {
+                "type": "number"
+              },
+              "tvar_motion_mean": {
+                "type": "number"
+              },
+              "is_black_frame_pct": {
+                "type": "number"
+              },
+              "is_frozen_pct": {
+                "type": "number"
+              }
+            }
+          },
+          "edge_crop_heuristics": {
+            "type": "object",
+            "required": [
+              "corner_edge_density",
+              "corner_temporal_diff",
+              "static_corner_box_detected",
+              "detected_hud_margin_px",
+              "letterbox_bar_px",
+              "watermark_suspect_corners"
+            ],
+            "properties": {
+              "corner_edge_density": {
+                "type": "object"
+              },
+              "corner_temporal_diff": {
+                "type": "object"
+              },
+              "static_corner_box_detected": {
+                "type": "boolean"
+              },
+              "detected_hud_margin_px": {
+                "type": "object"
+              },
+              "letterbox_bar_px": {
+                "type": "object"
+              },
+              "watermark_suspect_corners": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "motion_peak_sec": {
+            "type": "number",
+            "minimum": 0
+          },
+          "audio_peak_sec": {
+            "type": "number",
+            "minimum": 0
+          },
+          "detected_facecam_rect": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/rect"
+              }
+            ]
+          },
+          "facecam_mask_rect": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/rect"
+              }
+            ]
+          },
+          "safe_crop_rect_16_9": {
+            "$ref": "#/$defs/rect"
+          },
+          "safe_crop_rect_9_16": {
+            "$ref": "#/$defs/rect"
+          },
+          "crop_area_ratio_16_9": {
+            "type": "number",
+            "minimum": 0.65,
+            "maximum": 1.0
+          },
+          "crop_area_ratio_9_16": {
+            "type": "number",
+            "minimum": 0.65,
+            "maximum": 1.0
+          },
+          "keyframe_dhash_hex": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          },
+          "entry_dhash_hex": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          },
+          "mid_dhash_hex": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          },
+          "exit_dhash_hex": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rect": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "y": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "w": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "h": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

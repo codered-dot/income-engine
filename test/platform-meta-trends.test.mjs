@@ -46,7 +46,7 @@ function assertGatePasses(all, label) {
       const copy = stripNegated(`${m.title}\n${m.description}\n${m.caption_hook || ""}`);
       assert.ok(!CLAIMS.test(copy), `${label} ${platform}:${kind} no claim words`);
       assert.ok(!VIEW_COUNT.test(copy), `${label} ${platform}:${kind} no view count`);
-      const timelineAllowed = kind === "long" && ["rumble", "odysee", "dailymotion"].includes(platform);
+      const timelineAllowed = kind === "long" && ["youtube", "rumble", "odysee", "dailymotion"].includes(platform);
       assert.ok(!CHAPTERS.test(m.description), `${label} ${platform}:${kind} no CHAPTERS block`);
       if (timelineAllowed) {
         assert.ok((m.description.match(/^\s*\d{1,2}:\d{2}\b/gm) || []).length >= 3, `${label} ${platform}:${kind} has 3+ Timeline timestamps`);
@@ -54,7 +54,7 @@ function assertGatePasses(all, label) {
         assert.ok(!TIMESTAMP.test(m.description), `${label} ${platform}:${kind} has no timestamps`);
       }
       if (platform === "youtube") {
-        assert.ok(m.description.length <= 500, `${label} youtube:${kind} <=500 chars`);
+        assert.ok(m.description.length <= (kind === "short" ? 1200 : 4800), `${label} youtube:${kind} Q4 desc max`);
         assert.ok(m.description.trimEnd().endsWith(START_LINE));
       }
       if (platform === "dailymotion") assert.equal(m.paused, true);
@@ -186,5 +186,5 @@ test("adversarial trend terms are transliterated, dropped, and never reach the g
     terms: { general: junk, tiktok: junk, youtube: junk, game: junk, sources: [], checked_at: "2026-12-17" },
   });
   assertGatePasses(direct, "direct raw terms");
-  assert.deepEqual(direct.platforms.youtube.short.hashtags, ["#Shorts", "#pathofexile2", "#Gaming", "#RawGameplay"]);
+  assert.deepEqual(direct.platforms.youtube.short.hashtags, ["#Shorts", "#pathofexile2", "#Gaming"]);
 });
