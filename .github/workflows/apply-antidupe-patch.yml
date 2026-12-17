@@ -15,15 +15,15 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: apply patch and push
+      - name: apply code patch and push
         id: apply
         continue-on-error: true
         run: |
           exec > /tmp/apply.log 2>&1
           set -euxo pipefail
-          curl -fsSL -A "Mozilla/5.0" -o /tmp/antidupe.patch "https://tmpfiles.org/dl/1797532164.395b7b1f1b5211a4/whAtG7u2attT/antidupe.patch"
-          echo "9deebcecf16935e1bc350c2c8f61bca870928d7219a09e6f0e74626f3b9943ce  /tmp/antidupe.patch" | sha256sum -c -
-          git apply --index /tmp/antidupe.patch
+          curl -fsSL -A "Mozilla/5.0" -o /tmp/antidupe-code.patch "https://tmpfiles.org/dl/1797532272.93d86d67c4fc3f19/wgAhGRukCDul/antidupe-code.patch"
+          echo "650bece57d2225a68cd51eff3b4c8d26b1db3871c9a9d5a17f0951385fda4c00  /tmp/antidupe-code.patch" | sha256sum -c -
+          git apply --index /tmp/antidupe-code.patch
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
           git commit -m "fix(video): disjoint 12/28 pool allocation and deterministic anti-duplication guard"
@@ -36,7 +36,7 @@ jobs:
           git config user.email "engine@users.noreply.github.com"
           mkdir -p .debug
           cp /tmp/apply.log .debug/apply-log.txt || true
-          git checkout -B debug-antidupe-log origin/main
+          git checkout -B debug-antidupe-log2 origin/main
           git add -f .debug/apply-log.txt
-          git commit -m "debug: anti-dupe apply log"
-          git push origin HEAD:debug-antidupe-log
+          git commit -m "debug: anti-dupe apply log 2"
+          git push origin HEAD:debug-antidupe-log2
