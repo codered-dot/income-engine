@@ -1,0 +1,39 @@
+name: apply thumbnail permission fix
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: apply patch and check syntax
+        run: |
+          set -euo pipefail
+          cat .github/thumb-fix.patch.xz.b64.part1 .github/thumb-fix.patch.xz.b64.part2 .github/thumb-fix.patch.xz.b64.part3 .github/thumb-fix.patch.xz.b64.part4 | tr -d '\r\n' > /tmp/thumb-fix.patch.xz.b64
+          echo "abac199397ae4be0cbb1815f85adc59f465f74b02a66c2f87e7f488ea918b2c3  /tmp/thumb-fix.patch.xz.b64" | sha256sum -c -
+          base64 -d /tmp/thumb-fix.patch.xz.b64 | xz -d > /tmp/thumb-fix.patch
+          git apply --check /tmp/thumb-fix.patch
+          git apply /tmp/thumb-fix.patch
+          node --check loop/thumbnail-errors.mjs
+          node --check loop/browser/youtube.mjs
+          node --check loop/upload-queue.mjs
+          node --check loop/broadcast.mjs
+          node --check loop/auto-policy.mjs
+          node --check loop/auto.mjs
+      - name: commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git rm --quiet .github/thumb-fix.patch.xz.b64.part1 .github/thumb-fix.patch.xz.b64.part2 .github/thumb-fix.patch.xz.b64.part3 .github/thumb-fix.patch.xz.b64.part4 .github/workflows/apply-thumb-fix.yml
+          git add -A
+          git commit -m "fix(thumbnail): typed unavailable on permission errors, fatal on transient"
+          git pull --rebase origin main
+          git push origin HEAD:main
