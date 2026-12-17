@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  extractBudget, extractContact, extractEmails, detectProviderAd, scoreFit, classifyRawAd,
+  extractBudget, extractContact, extractEmails, detectProviderAd, contactBucket, scoreFit, classifyRawAd,
   assembleReport, parseRss, cleanText, suggestTier, SWEEP_SCHEMA
 } from '../sweep-ads.mjs';
 
@@ -59,6 +59,28 @@ test('provider self-promo posts are separated from client ads', () => {
   assert.equal(detectProviderAd('[HIRING] AI Implementation Specialist', 'Company: Perunium. Send your application to peria@eventai.fun'), false);
   assert.equal(detectProviderAd('Remote Work', 'We are looking for a dependable person to work directly with me on simple operational tasks.'), false);
   assert.equal(detectProviderAd('SEEKING WORK | Berlin | Backend engineer', 'Available for contract work.'), true);
+  assert.equal(detectProviderAd('CONTACT: audit@example.com. Remote (China). One-person freight-invoice line-audit practice: I reconcile carrier invoices line by line.', 'Free five-invoice trial on your real bills.'), true);
+});
+
+test('contactBucket splits apply link, platform reply, invited email and cold email', () => {
+  assert.equal(contactBucket('apply_link'), 'apply_link');
+  assert.equal(contactBucket('application_form'), 'apply_link');
+  assert.equal(contactBucket('forum_dm'), 'platform_reply');
+  assert.equal(contactBucket('email'), 'invited_email');
+  assert.equal(contactBucket('none'), 'cold_email');
+});
+
+test('explicit contract source type is not overridden by salary words in the body', () => {
+  const now = new Date('2026-12-17T03:00:00Z');
+  const contract = classifyRawAd({
+    source: 'jobicy', title: 'Example: Contract Google Sheets Automation Specialist',
+    url: 'https://jobicy.com/jobs/contract-sheets', postedAt: '2026-12-16T10:00:00Z',
+    text: 'Contract role, 6 months. Build Google Sheets and Apps Script automations. Salary $60,000 yearly. Apply via link.',
+    applyUrl: 'https://jobicy.com/jobs/contract-sheets', employmentOverride: false,
+    budgetOverride: { stated: true, currency: 'USD', min: 60000, max: 60000, basis: 'salary_or_monthly', raw: 'USD 60000 yearly' }
+  }, now);
+  assert.equal(contract.employment, false);
+  assert.equal(contract.fit.family, 'sheet_guard');
 });
 
 test('HN freelancer-thread posts are separated: SEEKING WORK is a provider, SEEKING FREELANCER is a client ad', () => {
@@ -166,6 +188,8 @@ test('assembleReport lists only last-7-day client ads with budget and contact, r
   assert.equal(report.listedAds[0].contactEmail, 'ops@client-one.example');
   assert.equal(report.summary.emailApplyCandidates, 1);
   assert.equal(report.emailApplyCandidates[0].contactEmail, 'ops@client-one.example');
+  assert.deepEqual(report.summary.contactBuckets, { applyLink: 1, platformReply: 0, invitedEmail: 1, coldEmail: 0 });
+  assert.equal(report.listedAds[0].contactBucket, 'invited_email');
   assert.equal(report.notListedCommunity.length, 1);
   assert.deepEqual(report.notListedCommunity[0].missing, ['stated budget']);
   assert.equal(report.listedAds.some((a) => a.title.includes('For Hire')), false);

@@ -128,8 +128,19 @@ export function detectProviderAd(title, text) {
   if (/^(?:\[?(?:hiring|we are hiring|looking for|need(?:ed)?)\b)/i.test(titleText)) return false;
   const client = /\b(?:we|i)(?:'re| are| am)? looking for\b|\blooking to hire\b|\b(?:we|i) need\b|\bneed (?:an?|some|help|someone)\b|\bhiring\b|\bseeking (?:a|an) (?:freelanc|developer|expert|specialist|agency|consultant)/i;
   if (client.test(titleText)) return false;
-  const provider = /\b(?:i|we) (?:build|design|help|run|automate|fix|deliver|lead|own) (?:[a-z0-9 &+.-]{0,40}(?:builds?|workflows?|automations?|systems?|software|at|business|agency|studio|clients?))?\b|\bi can (?:build|fix|help|check|design|automate|set ?up|deploy|integrate)\b|\bservices offered\b|\b(?:i(?:'m| am)|we(?:'re| are)) (?:offering|available)\b|\bavailable for (?:work|projects|freelance|small|paid)\b|\bmy services\b|\bour services\b|\bhire me\b|\bfreelancer based\b|\b(?:automation|web|make\.com|n8n) (?:studio|agency)\b|\bi(?:'m| am) (?:a|an) (?:freelance|make|n8n|automation|web|python|data|systems|solutions|software|ai)?\s*(?:architect|consultant|developer|engineer|designer|expert|specialist|builder|freelancer)\b|\bwhat i (?:do|build|offer) differently\b|\bsmall fixed[- ]scope builds?\b|\bproof recording before you pay\b/i;
+  // One-person practices and "I reconcile/audit/build..." posts are providers
+  // selling their own service, not clients buying one.
+  if (/\b(?:one-person|one-man|one-woman|solo|independent)\b[^.\n]{0,50}\b(?:practice|consultancy|studio|agency|freelance)\b/i.test(t)) return true;
+  const provider = /\b(?:i|we) (?:build|design|help|run|automate|fix|deliver|lead|own) (?:[a-z0-9 &+.-]{0,40}(?:builds?|workflows?|automations?|systems?|software|at|business|agency|studio|clients?))?\b|\bi (?:reconcile|audit|review)\b|\bi can (?:build|fix|help|check|design|automate|set ?up|deploy|integrate)\b|\bservices offered\b|\b(?:i(?:'m| am)|we(?:'re| are)) (?:offering|available)\b|\bavailable for (?:work|projects|freelance|small|paid)\b|\bmy services\b|\bour services\b|\bhire me\b|\bfreelancer based\b|\b(?:automation|web|make\.com|n8n) (?:studio|agency)\b|\bi(?:'m| am) (?:a|an) (?:freelance|make|n8n|automation|web|python|data|systems|solutions|software|ai)?\s*(?:architect|consultant|developer|engineer|designer|expert|specialist|builder|freelancer)\b|\bwhat i (?:do|build|offer) differently\b|\bsmall fixed[- ]scope builds?\b|\bproof recording before you pay\b/i;
   return provider.test(t);
+}
+
+export function contactBucket(contactChannel) {
+  if (contactChannel === 'apply_link' || contactChannel === 'application_form') return 'apply_link';
+  if (contactChannel === 'forum_dm' || contactChannel === 'platform_dm' || contactChannel === 'platform_comment') return 'platform_reply';
+  if (contactChannel === 'email') return 'invited_email';
+  if (contactChannel === 'none') return 'cold_email';
+  return 'other';
 }
 
 export function detectEmployment(title, text, budget) {
@@ -656,7 +667,8 @@ export function classifyRawAd(raw, nowDate) {
   }
   const provider = raw.providerOverride === false ? false : detectProviderAd(title, text);
   const seeker = !provider && /\b(willing to relocate|remote: yes|open to (?:work|opportunities)|looking for (?:a )?(?:full[- ]time|new|remote) (?:role|position)|available immediately|for hire|seeking work)\b/i.test(title) && !/\b(hiring|looking for a (?:freelancer|developer|expert|contractor)|we need|i need)\b/i.test(title);
-  const employment = raw.employmentOverride === true || detectEmployment(title, text, budget);
+  // Explicit contract/part-time source types win over salary words in the body.
+  const employment = raw.employmentOverride === false ? false : (raw.employmentOverride === true || detectEmployment(title, text, budget));
   const fit = scoreFit({ title, text, budget, contact, employment, ageDays, provider });
   if (provider) fit.score = Math.min(fit.score, 10);
   const id = crypto.createHash('sha1').update(`${raw.source}|${raw.url}|${postedAt}`).digest('hex').slice(0, 12);
@@ -707,6 +719,14 @@ export function assembleReport(rawAds, sourceRuns, { nowDate, days = SWEEP_DAYS 
       budgetRaw: a.budget?.raw || null, contactChannel: a.contactChannel, contactEmail: a.contactEmail
     }));
   const emailApplyCandidates = listed.filter((a) => a.contactChannel === 'email' && !a.employment && a.fit.score >= 35);
+  const bucketCounts = { applyLink: 0, platformReply: 0, invitedEmail: 0, coldEmail: 0 };
+  for (const a of listed) {
+    const bucket = contactBucket(a.contactChannel);
+    if (bucket === 'apply_link') bucketCounts.applyLink += 1;
+    else if (bucket === 'platform_reply') bucketCounts.platformReply += 1;
+    else if (bucket === 'invited_email') bucketCounts.invitedEmail += 1;
+    else if (bucket === 'cold_email') bucketCounts.coldEmail += 1;
+  }
   const sources = sourceRuns.map((s) => ({
     id: s.id, label: s.label, url: s.url, status: s.status,
     httpStatus: s.httpStatus || undefined,
@@ -721,7 +741,7 @@ export function assembleReport(rawAds, sourceRuns, { nowDate, days = SWEEP_DAYS 
     id: a.id, source: a.source, title: a.title, url: a.url, postedAt: a.postedAt, ageDays: a.ageDays,
     poster: a.poster, company: a.company,
     budget: a.budget, budgetStated: a.budgetStated,
-    contactChannel: a.contactChannel, contactEmail: a.contactEmail, contactUrl: a.contactUrl, contactRaw: a.contactRaw,
+    contactChannel: a.contactChannel, contactBucket: contactBucket(a.contactChannel), contactEmail: a.contactEmail, contactUrl: a.contactUrl, contactRaw: a.contactRaw,
     employment: a.employment, fit: a.fit, summary: a.summary
   });
   return {
@@ -731,6 +751,7 @@ export function assembleReport(rawAds, sourceRuns, { nowDate, days = SWEEP_DAYS 
     cutoff: cutoff.toISOString(),
     rules: {
       listing: 'posted in last 7 days AND client-side ad AND stated budget (number) AND invited contact channel (email, form, DM or apply link)',
+      buckets: 'contactBuckets splits listed ads: apply_link = ad gives an apply link/form; platform_reply = reply/comment/DM through the platform account; invited_email = ad publishes and invites an email (not cold email); cold_email = no invited contact (never touched)',
       ranking: 'fit score 0-100: strong keyword family 40, related 24, second family 8, stated budget 15, email invite 10, recency up to 8, freelance/project wording 5, minus 45 full-time/salary (capped at 34), minus 60 provider self-promo (capped at 10)',
       never: 'no cold email; only ads that publish a contact channel; no posting where rules forbid it; no login or bot-wall bypass'
     },
@@ -743,6 +764,7 @@ export function assembleReport(rawAds, sourceRuns, { nowDate, days = SWEEP_DAYS 
       recentClientAds: recentClientAds.length,
       listedAds: listed.length,
       nonEmploymentListed: listed.filter((a) => !a.employment).length,
+      contactBuckets: bucketCounts,
       emailApplyCandidates: emailApplyCandidates.length,
       excluded: {
         providerSelfPromo: countBy((a) => a.provider),
@@ -817,7 +839,7 @@ async function main() {
     cutoff: report.cutoff,
     summary: report.summary,
     sources: report.sources.map((s) => ({ id: s.id, status: s.status, httpStatus: s.httpStatus || null, recentInWindow: s.recentInWindow, note: s.note || s.error || null })),
-    listedAds: report.listedAds.map((a) => ({ source: a.source, title: a.title, score: a.fit.score, band: a.fit.band, budget: a.budget.raw || null, channel: a.contactChannel, email: a.contactEmail, url: a.url })),
+    listedAds: report.listedAds.map((a) => ({ source: a.source, title: a.title, score: a.fit.score, band: a.fit.band, budget: a.budget.raw || null, channel: a.contactChannel, bucket: a.contactBucket, email: a.contactEmail, url: a.url })),
     emailApplyCandidates: report.emailApplyCandidates.map((a) => ({ source: a.source, title: a.title, score: a.fit.score, email: a.contactEmail, budget: a.budget.raw || null, url: a.url })),
     notListedCommunity: report.notListedCommunity,
     file: path.relative(repoRoot, outFile).replace(/\\/g, '/')
