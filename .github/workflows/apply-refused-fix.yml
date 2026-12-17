@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: install dependencies
+        run: npm install --no-audit --no-fund
       - name: apply patch, test and push
         env:
           PW_NO_BROWSER: "1"
