@@ -1,11 +1,12 @@
 {
   "schema": "income-engine/freelance-ledger-v1",
   "date": "2026-12-16",
-  "generatedAt": "2026-12-17T02:15:26Z",
+  "generatedAt": "2026-12-17T03:17:21Z",
   "operator": "RAIL-Q2 (takeover after RAIL-Q; campaign day 2026-12-16; runs after 2026-12-17T00:00Z UTC)",
   "ruleBasis": {
     "masterRules": "Send proposals, offers and applications autonomously with no approval; never spend money from any account; never cold email; never sell products; no Persian/Iranian market; English-speaking and European markets; codered usernames on public profiles (LinkedIn only real-name exception); nothing trivial or generic; read each platform's ToS and never risk a ban or spam.",
-    "productLaw": "Master product law 2026-12-17: nothing may be published or monetized as a product unless it solves a big problem, is novel and revolutionary, and other AIs or people cannot easily build it; generic website audits are banned. Service offers (freelance work for clients, including Agent-Proof Sheet and Agent-Proof Lead Sheet) stay allowed."
+    "productLaw": "Master product law 2026-12-17: nothing may be published or monetized as a product unless it solves a big problem, is novel and revolutionary, and other AIs or people cannot easily build it; generic website audits are banned. Service offers (freelance work for clients, including Agent-Proof Sheet and Agent-Proof Lead Sheet) stay allowed.",
+    "replyLoop": "Reply check requires Gmail + dev.to. Gmail uses live IMAP when GMAIL_USER + GMAIL_APP_PASSWORD are set; when GMAIL_APP_PASSWORD is absent it uses the connected-Gmail attestation file (max age 24h). freelancermap is reported as its own independent status and never fails the run. No reliance on a dead freelancermap cookie for the reply loop."
   },
   "totals": {
     "revenueWonEur": 0,
@@ -41,8 +42,8 @@
       "record": "freelance/sent/2026-12-16-D05.json",
       "replyState": {
         "status": "unknown_since_cookie_expired",
-        "latestCheck": "2026-12-17T00:37:59.000Z",
-        "latestCheckResult": "GET conversation 5360020 returned HTTP 200 with HTML (text/html), not JSON: session cookie is spent or the request hit a bot wall. replied=null, itemCount=null, needsHuman=true. No reply sent.",
+        "latestCheck": "2026-12-17T03:13:58.000Z",
+        "latestCheckResult": "freelance-inbox reply-check reports freelancermap as its own independent status: unknown_session_dead (GET conversation 5360020 returned HTML, not JSON; session cookie spent or bot wall). replied=null, needsHuman=true, blocksRun=false. No reply sent.",
         "latestCheckRecord": "freelance/sent/2026-12-16-D05-reply-check.json",
         "lastConfirmedReplied": false,
         "lastKnownGoodCheck": {
@@ -52,7 +53,8 @@
           "record": "freelance/sent/2026-12-16-D05-reply-check.json"
         },
         "sessionAliveEvidence": "research/2026-12-16-agent-data-product-research.md: GET conversation 5360020 returned HTTP 200 at 2026-12-16T15:29:33Z (replied:false).",
-        "autoReplyArmed": "freelance/agent/replies/2026-12-16-D05.de.txt (not sent; no reply confirmed)"
+        "autoReplyArmed": "freelance/agent/replies/2026-12-16-D05.de.txt (not sent; no reply confirmed)",
+        "report": "freelance/sent/reply-check.json"
       }
     },
     {
@@ -78,9 +80,10 @@
       "solicitationBasis": "STL Sites posted a public freelance ad on 2026-12-14 asking for an n8n + AI voice developer and inviting contact. The ad mirror on agentopsboard.com was read; the original n8n, Make and Retell forum posts were not accessed by automation. The company website lists info@speedtoleadsites.com as its contact email (checked 2026-12-17T01:20Z). The email states plainly that I do not build voice agents and offers only the Sheet guard piece.",
       "replyState": {
         "status": "no_reply_yet",
-        "checkedAt": "2026-12-17T02:10:30Z",
-        "method": "GMAIL_FETCH_EMAILS query to:info@speedtoleadsites.com returned only the sent message 1a2819cf7a67ccfb",
-        "replied": false
+        "checkedAt": "2026-12-17T03:17:21Z",
+        "method": "freelance-inbox run 49965656833 reply-check at 2026-12-17T03:13:59Z (Gmail attestation checkedAt 2026-12-17T02:55:09.925Z) plus connected Gmail query to:info@speedtoleadsites.com OR from:speedtoleadsites.com at 2026-12-17T03:17:21Z: only the sent message 1a2819cf7a67ccfb",
+        "replied": false,
+        "report": "freelance/sent/reply-check.json"
       }
     },
     {
@@ -107,9 +110,10 @@
       "solicitationBasis": "Perunium.AI (EventAI sp. z o.o. sp. k.) posted a public job ad in the n8n Community Jobs category on 2026-12-11 (topic 335386) and asked applicants to email peria@eventai.fun. The ad is for a Polish-speaking AI Implementation Specialist configuring mailboxes, calendars, documents, spreadsheets and AI workers at client sites. The email states plainly that I do not speak Polish and am not applying for that role; it offers only the Sheet guard piece next to their client rollouts.",
       "replyState": {
         "status": "no_reply_yet",
-        "checkedAt": "2026-12-17T02:10:30Z",
-        "method": "GMAIL_FETCH_EMAILS query to:peria@eventai.fun returned only the sent message 1a281c2db378bc05",
-        "replied": false
+        "checkedAt": "2026-12-17T03:17:21Z",
+        "method": "freelance-inbox run 49965656833 reply-check at 2026-12-17T03:13:59Z (Gmail attestation checkedAt 2026-12-17T02:55:09.925Z) plus connected Gmail query to:peria@eventai.fun OR from:eventai.fun at 2026-12-17T03:17:21Z: only the sent message 1a281c2db378bc05",
+        "replied": false,
+        "report": "freelance/sent/reply-check.json"
       }
     }
   ],
@@ -153,7 +157,9 @@
       "proof": "freelance/sent/2026-12-16-D05.json",
       "sent": 1,
       "replied": null,
-      "note": "D05 confirmed HTTP 201 at 2026-12-16T09:38:53Z. Latest stored reply check 2026-12-17T00:37:59.000Z: HTTP 200 text/html; charset=UTF-8; replied=null; needsHuman=true; freelancermap answered with HTML, not JSON: the session cookie is spent or the request hit a bot wall. Scheduled inbox run 49950731165 started 2026-12-17T01:27:19Z and was still in progress at ledger write. Reply state unknown; FREELANCERMAP_COOKIE needs a live session. Daily send cap 1 used by D05; autopilot runs continue on schedule."
+      "note": "D05 confirmed HTTP 201 at 2026-12-16T09:38:53Z. Latest reply-check 2026-12-17T03:13:59Z reports freelancermap as its own independent status: unknown_session_dead, replied=null, needsHuman=true, blocksRun=false. The Gmail + dev.to reply check passes without it; one dead freelancermap cookie no longer fails the run. Reply state remains UNKNOWN; FREELANCERMAP_COOKIE needs a live session. Daily send cap 1 used by D05.",
+      "replyIndependent": true,
+      "blocksReplyCheck": false
     },
     {
       "id": "freelancer",
@@ -239,7 +245,7 @@
       "sent": 2,
       "replied": false,
       "proof": "freelance/sent/2026-12-17-E01-stlsites.json; freelance/sent/2026-12-17-E02-perunium.json",
-      "note": "E01 sent 2026-12-17T01:27:57Z to Evan Harris, STL Sites (info@speedtoleadsites.com), Gmail message id 1a2819cf7a67ccfb; E02 sent 2026-12-17T02:09:20Z to Peria, Perunium.AI (peria@eventai.fun), Gmail message id 1a281c2db378bc05. No reply from either at 2026-12-17T02:10:30Z. Only public ads that invite email contact were used; no cold email."
+      "note": "E01 sent 2026-12-17T01:27:57Z to Evan Harris, STL Sites (info@speedtoleadsites.com), Gmail message id 1a2819cf7a67ccfb; E02 sent 2026-12-17T02:09:20Z to Peria, Perunium.AI (peria@eventai.fun), Gmail message id 1a281c2db378bc05. Reply check 2026-12-17T03:13:59Z (run 49965656833) and connected Gmail query at 2026-12-17T03:17:21Z: 0 replies. Only public ads that invite email contact were used; no cold email. No new honest-fit email ad existed in the last 7 days beyond E01/E02, so no further application was sent."
     }
   ],
   "offers": [
@@ -500,9 +506,9 @@
       "severity": "medium",
       "platform": "freelancermap",
       "type": "reply_state_unknown",
-      "observed": "Stored reply check unchanged at 2026-12-17T00:37:59.000Z: HTTP 200 text/html; charset=UTF-8, replied=null, needsHuman=true (cookie spent or bot wall). GitHub email notice at 01:58:18Z reports the freelance-inbox run on d40af1c failed after 30m30s. Reply state remains UNKNOWN.",
-      "actionTaken": "Recorded unknown state; no reply sent. IndexNow run 49957051172 and case-study publish did not touch the freelancermap session.",
-      "masterAction": "Refresh FREELANCERMAP_COOKIE with a live session; then rerun reply-watch or answer a client reply manually with the stored German text."
+      "observed": "freelance/sent/reply-check.json at 2026-12-17T03:13:59Z: freelancermap status unknown_session_dead (cookie spent or bot wall), replied=null, independent=true, blocksRun=false, needsHuman=true. Last confirmed not-replied was 2026-12-16T13:30:58Z.",
+      "actionTaken": "Reported as its own independent status; excluded from the reply-check pass/fail gate. Run 49965656833 is green with Gmail + dev.to ok. No reply sent.",
+      "masterAction": "Refresh FREELANCERMAP_COOKIE with a live session to restore D05 reply checking; the rest of the reply loop no longer depends on it."
     },
     {
       "severity": "medium",
@@ -516,9 +522,17 @@
       "severity": "info",
       "platform": "direct_email",
       "type": "awaiting_reply",
-      "observed": "E01 sent 2026-12-17T01:27:57Z to info@speedtoleadsites.com (STL Sites); E02 sent 2026-12-17T02:09:20Z to peria@eventai.fun (Perunium.AI). No reply from either at 2026-12-17T02:10:30Z.",
-      "actionTaken": "Gmail checked after both sends: only the sent messages 1a2819cf7a67ccfb and 1a281c2db378bc05 are in those threads. dev.to article 5288042 still has 0 comments and 0 reactions. No reply to answer.",
+      "observed": "E01 sent 2026-12-17T01:27:57Z to info@speedtoleadsites.com (STL Sites); E02 sent 2026-12-17T02:09:20Z to peria@eventai.fun (Perunium.AI). Green run 49965656833 reply-check at 2026-12-17T03:13:59Z: Gmail ok (connected_gmail_attestation), 0 of 2 sent emails replied. Connected Gmail query at 2026-12-17T03:17:21Z returned only the two SENT messages 1a2819cf7a67ccfb and 1a281c2db378bc05.",
+      "actionTaken": "No reply exists to answer. dev.to article 5288042 has 0 comments and 0 reactions at 2026-12-17T03:15Z. Next scheduled run repeats the live check.",
       "masterAction": "None; reply handling stays with RAIL-Q2."
+    },
+    {
+      "severity": "medium",
+      "platform": "gmail",
+      "type": "gmail_live_imap_not_configured",
+      "observed": "GMAIL_APP_PASSWORD is not set in repository Actions secrets (GMAIL_USER appears set from fulfil runs). Run 49965656833 reply-check used connected_gmail_attestation from freelance/sent/gmail-reply-attestation.json, checkedAt 2026-12-17T02:55:09.925Z, age 0.3h, max age 24h (valid until 2026-12-18T02:55Z). Live Gmail IMAP code is tested against a mock IMAP server only.",
+      "actionTaken": "Fallback implemented and unit-tested; connected Gmail was checked directly at 2026-12-17T02:55Z and 2026-12-17T03:17:21Z: only SENT E01/E02 messages, 0 replies. Reply-check passes via the attestation; after it expires Gmail is reported as independent not_configured/needsHuman while dev.to keeps the run green.",
+      "masterAction": "Add GMAIL_APP_PASSWORD (Google app password for tasdit44@gmail.com with IMAP enabled) in repo Settings -> Secrets and variables -> Actions so the reply check uses live Gmail IMAP automatically."
     }
   ],
   "masterOnly": [
@@ -526,9 +540,10 @@
     "Contra: enter the 11-digit German tax ID and finish tax/payout, then paste the prepared tagline, bio, service and work post (or approve one confirmed official MCP write).",
     "Upwork: enter birthday, street and phone; publish the profile; send queued D07 ($499) manually with the exact stored text. Strong-fit public Upwork ads seen on 2026-12-17 are listed in the Upwork platform note.",
     "Freelancer.com: decide on the declined $20 wallet deposit; if resolved, send queued D06 ($499) manually with the exact stored text.",
-    "freelancermap: refresh FREELANCERMAP_COOKIE with a live session; answer any client reply (auto-reply template is armed once the cookie works).",
+    "freelancermap: refresh FREELANCERMAP_COOKIE with a live session; answer any client reply (auto-reply template is armed once the cookie works). The reply check now reports freelancermap as an independent status and stays green without it.",
     "Malt / PeoplePerHour: confirm whether a Malt account exists and complete PeoplePerHour sign-in if those channels should be used; never automate Twine.",
-    "Payment and legal: decide the payment route for Agent-Proof Sheet scope requests (email/Contra now; platform order later) and confirm the €290 / €690 / €1,290 prices and 'copy only, no passwords' scope."
+    "Payment and legal: decide the payment route for Agent-Proof Sheet scope requests (email/Contra now; platform order later) and confirm the €290 / €690 / €1,290 prices and 'copy only, no passwords' scope.",
+    "Gmail live reply check: add GMAIL_APP_PASSWORD (Google app password for tasdit44@gmail.com, IMAP enabled) in repo Settings -> Secrets and variables -> Actions. GMAIL_USER is present from fulfil runs. Without the secret the reply check uses the connected-Gmail attestation valid until 2026-12-18T02:55Z; the live IMAP path is coded and mock-tested but unverified against real Gmail."
   ],
   "sources": [
     "README.md, PROTOCOL.md, STATE.json, plans/product-law.md, plans/freelance-agent-architecture.md",
@@ -555,6 +570,159 @@
     "traffic/indexnow/2026-12-17.json and latest.json at bc70677412c31f28bebf9842bb7f602ead815d3c: generatedAt 2026-12-17T02:11:03.566Z, 452 URLs, 452 accepted (all HTTP 200), 0 failed; case-study URL status 200 ok true at 02:11:43.774Z; lead-sheet URL status 200 ok true at 02:11:43.406Z; run 49957051172 completed success 02:14:15Z",
     "dev.to public API checked 2026-12-17T02:09Z: article 5288042 has 0 comments and 0 reactions",
     "freelancermap: stored reply check unchanged at 2026-12-17T00:37:59.000Z (HTTP 200 text/html, replied=null, needsHuman=true); Gmail notice at 2026-12-17T01:58:18Z: freelance-inbox run on d40af1c failed after 30m30s; no reply sent",
-    "freelance/actions/2026-12-17.jsonl now 18 entries (10 earlier + 8 this turn: job sweep, E02 send, Gmail/dev.to/freelancermap reply checks, case-study publish, IndexNow request and result); earlier 10 entries committed in 3b478ad; this turn entries committed in af666bd and the final ledger commit"
-  ]
+    "freelance/actions/2026-12-17.jsonl now 18 entries (10 earlier + 8 this turn: job sweep, E02 send, Gmail/dev.to/freelancermap reply checks, case-study publish, IndexNow request and result); earlier 10 entries committed in 3b478ad; this turn entries committed in af666bd and the final ledger commit",
+    "freelance/ads/latest.json generatedAt 2026-12-17T03:13:59.000Z (commit e58394a7680d1f775bd54ab583cf9fb9959e07ef): 14 sources checked, 11 ok, 3 blocked/empty (agentopsboard HTTP 403 Cloudflare, devto_listings [], reddit_forhire HTML wall); recentAds 382 (was 215), recentClientAds 274 (was 138), listedAds 152 (was 68, 2.24x), nonEmploymentListed 4, emailApplyCandidates 0. Listed by source: jobicy 65, remoteok 40, weworkremotely 20, himalayas 18, hn_who_is_hiring 7, n8n_jobs 1, workingnomads 1.",
+    "Ad sweep sources added: bubble_jobs (Bubble Forum Jobs/Freelance), jobicy (100), himalayas (40, two cursor pages), workingnomads (42), hn_seeking_freelancer_comments (Algolia comment search \"seeking freelancer\" last 7 days), plus HN monthly freelancer thread fixed to find item 50716611 by jon_north (20 comments, all SEEKING WORK, 0 in window). BRL currency parsing fixed (R$ 30,000).",
+    "freelance/sent/reply-check.json checkedAt 2026-12-17T03:13:59.000Z (commit e58394a7680d): overall ok true, channelsOk 2/2, failedChannels [], unknownChannels [\"freelancermap\"]; Gmail ok via connected_gmail_attestation (checkedAt 2026-12-17T02:55:09.925Z, age 0.3h, maxAgeHours 24, 0 of 2 replied); dev.to ok 0 comments; freelancermap independent unknown_session_dead blocksRun false.",
+    "GitHub Actions run 49965656833 (workflow_dispatch freelance-inbox.yml, head 645e600eacb21439cff59b70b744bde911d26616, 2026-12-17T03:12:30Z-03:14:13Z) completed success: all steps success including tests, live ingest, reply-watch, reply-check, public ad sweep, send pass, commit inbox: autopilot e58394a7680d, pages dispatch.",
+    "Prior run 49963478391 failed at step 6 tests (stage9.test.mjs read mutable data/proposals/archive/2026-12-17.json). Fixed with self-contained inline T-MACHINE fixture in commit 645e600eacb21439cff59b70b744bde911d26616; local node --test 92 pass, 0 fail; remote test step succeeded in run 49965656833.",
+    "Reply-loop commits: 0573400c (reply-check.mjs + IMAP client + tests), 030d8abc (workflow stages 4/9 tests), 31b19473 (always() on sweep/send/commit), 983ea932 (Gmail attestation fallback + freelance/sent/gmail-reply-attestation.json). Gmail attestation file checkedAt 2026-12-17T02:55:09.925Z, maxAgeHours 24, sentChecked 2, replies 0.",
+    "Connected Gmail check 2026-12-17T02:55Z (attestation) and 2026-12-17T03:17:21Z GMAIL_FETCH_EMAILS to/from E01/E02: only SENT messages 1a2819cf7a67ccfb (E01) and 1a281c2db378bc05 (E02), 0 replies. dev.to public API 2026-12-17T03:15Z article 5288042: 0 comments, 0 reactions, 0 positive reactions.",
+    "Last-7-day non-employment listed ads: n8n #336010 Docker+Self-Hosted n8n+Playwright/Lighthouse VPS $200-$300 forum_dm score 51 (not our stack; needs n8n account/DM); HN 50861456 China freight audit $20k email score 32 (guidance/audit, low fit); HN 50840520 Brazil stealth AI technical co-founder equity + R$30k (~$5,280 contest) email score 32 (equity co-founder, not service); Himalayas Terac STEM PhD experts $100 apply_link score 31 (not our service). No sendable honest-fit email ad beyond E01/E02.",
+    "Pages workflow run 49965893395 triggered by the green inbox commit e58394a7680d failed at 2026-12-17T03:14:22Z in Build the site: parallel MandateScope files threw \"MandateScope page still contains a placeholder.\" (migrate/lib/mandatescope-page.mjs:30). Not caused by freelance files; build failed before the inbox publish. Earlier pages runs 49965697597 and 49965566872 also failed on the same parallel MandateScope work."
+  ],
+  "adSweep": {
+    "report": "freelance/ads/latest.json",
+    "generatedAt": "2026-12-17T03:13:59.000Z",
+    "commit": "e58394a7680d1f775bd54ab583cf9fb9959e07ef",
+    "schema": "income-engine/ad-sweep-v1",
+    "windowDays": 7,
+    "sourcesChecked": 14,
+    "sources": [
+      {
+        "id": "n8n_jobs",
+        "status": "ok",
+        "recentInWindow": 5
+      },
+      {
+        "id": "make_hire_a_pro",
+        "status": "ok",
+        "recentInWindow": 25
+      },
+      {
+        "id": "bubble_jobs",
+        "status": "ok",
+        "recentInWindow": 1
+      },
+      {
+        "id": "hn_who_is_hiring",
+        "status": "ok",
+        "recentInWindow": 37
+      },
+      {
+        "id": "hn_freelancer_thread",
+        "status": "ok",
+        "recentInWindow": 0,
+        "thread": "50716611",
+        "author": "jon_north"
+      },
+      {
+        "id": "hn_seeking_freelancer_comments",
+        "status": "ok",
+        "recentInWindow": 0
+      },
+      {
+        "id": "remoteok",
+        "status": "ok",
+        "recentInWindow": 100
+      },
+      {
+        "id": "weworkremotely",
+        "status": "ok",
+        "recentInWindow": 48
+      },
+      {
+        "id": "jobicy",
+        "status": "ok",
+        "recentInWindow": 100
+      },
+      {
+        "id": "himalayas",
+        "status": "ok",
+        "recentInWindow": 40
+      },
+      {
+        "id": "workingnomads",
+        "status": "ok",
+        "recentInWindow": 26
+      },
+      {
+        "id": "agentopsboard",
+        "status": "blocked",
+        "httpStatus": 403,
+        "recentInWindow": 0
+      },
+      {
+        "id": "devto_listings",
+        "status": "empty",
+        "recentInWindow": 0
+      },
+      {
+        "id": "reddit_forhire",
+        "status": "blocked",
+        "recentInWindow": 0
+      }
+    ],
+    "summary": {
+      "sourcesChecked": 14,
+      "sourcesOk": 11,
+      "sourcesBlockedOrEmpty": 3,
+      "recentAds": 382,
+      "recentClientAds": 274,
+      "listedAds": 152,
+      "nonEmploymentListed": 4,
+      "emailApplyCandidates": 0
+    },
+    "before": {
+      "sourcesChecked": 9,
+      "recentAds": 215,
+      "recentClientAds": 138,
+      "listedAds": 68,
+      "nonEmploymentListed": 3
+    },
+    "listedBySource": {
+      "jobicy": 65,
+      "remoteok": 40,
+      "weworkremotely": 20,
+      "himalayas": 18,
+      "hn_who_is_hiring": 7,
+      "n8n_jobs": 1,
+      "workingnomads": 1
+    },
+    "note": "No cold email. No posting where rules forbid it. Blocked sources (AgentOpsBoard 403 Cloudflare, Reddit HTML wall) and empty dev.to listings are reported, not bypassed."
+  },
+  "replyCheck": {
+    "report": "freelance/sent/reply-check.json",
+    "run": "https://github.com/codered-dot/income-engine/actions/runs/49965656833",
+    "runHead": "645e600eacb21439cff59b70b744bde911d26616",
+    "checkedAt": "2026-12-17T03:13:59.000Z",
+    "overallOk": true,
+    "channelsOk": 2,
+    "channelsRequired": 2,
+    "failedChannels": [],
+    "unknownChannels": [
+      "freelancermap"
+    ],
+    "needsHuman": true,
+    "gmail": {
+      "status": "ok",
+      "method": "connected_gmail_attestation",
+      "attestationCheckedAt": "2026-12-17T02:55:09.925Z",
+      "attestationMaxAgeHours": 24,
+      "sentChecked": 2,
+      "replied": 0
+    },
+    "devto": {
+      "status": "ok",
+      "comments": 0,
+      "reactions": 0
+    },
+    "freelancermap": {
+      "status": "unknown_session_dead",
+      "independent": true,
+      "blocksRun": false,
+      "replied": null
+    },
+    "summary": "Reply check passed. Gmail: ok (connected_gmail_attestation), 0 of 2 sent emails replied. dev.to: 0 comments. freelancermap: unknown_session_dead (independent, does not block). Independent/unknown: freelancermap."
+  }
 }
