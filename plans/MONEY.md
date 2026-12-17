@@ -143,12 +143,12 @@ All URLs returned HTTP 200 on 2026-12-17 unless marked otherwise.
 - Source: `freelance/agent/` (42 modules, 78 tests), `freelance/sent/` (immutable sent records), `freelance/agent/SESSION_SECRETS.md`, workflow `.github/workflows/freelance-inbox.yml`, output `data/proposals/today.json`, archive `data/proposals/archive/`, public funnel `/inbox/`.
 - Offers: 14 fixed-scope services with floors, 3 tiers each (`freelance/agent/config/services.mjs`), delivery playbooks `docs/delivery/*.md`, delivery kits `delivery/` (including `middle-package-299/` with EN/DE deliverables, runbook, replies, real Netlify sample).
 - Legal channels: freelancermap.de signed-in application form via `FREELANCERMAP_COOKIE` (caps: 1/day, 3/week, 10/month). PeoplePerHour needs the owner's signed-in session (`PEOPLEPERHOUR_COOKIE` reserved). Banned for automation (manual-safe queue only): Freelancer.com, Twine, Upwork, Malt.
-- State 2026-12-17:
-  - D05 sent 2026-12-16T09:38:53Z on freelancermap (conversation 5360020): €299 Middle package, platform-confirmed. No reply yet at the last check (2026-12-16T13:30:58Z). An auto-reply template is armed for the first client reply.
-  - `data/proposals/today.json` (2026-12-16T09:13:03Z): 1,534 jobs seen, 5 drafts, 1 sent, 0 replied, 0 won, pipeline €299.
-  - Queue awaiting human hand: `freelance/sent/queue/2026-12-16-D06.json/.txt` (Freelancer.com), `...-D07.json/.txt` (Upwork).
-  - Used this month: 1 of 10 freelancermap sends.
-  - **Scheduled rail was broken** (see section 10). Fixed 2026-12-17.
+- State 2026-12-17 (after the repaired run 49942965282, 00:38Z):
+  - D05 sent 2026-12-16T09:38:53Z on freelancermap (conversation 5360020): €299 Middle package, platform-confirmed. Reply state is **unknown** since 2026-12-17T00:21:35Z: freelancermap answers the conversation API with HTML (session cookie spent or bot wall), so the reply watch writes a soft `needsHuman` record (`replied: null`). Last confirmed no-reply check: 2026-12-16T13:30:58Z. The German auto-reply template stays armed.
+  - `data/proposals/today.json` (generated 2026-12-17T00:37:45Z): 1 draft (copywriting, Freelancer.com, queued for a human hand), 1 sent, 0 replied, 0 won, pipeline €299. The 2026-12-16 slate (5 drafts, D06/D07 queue) is kept in `data/proposals/archive/2026-12-16.json`; the earlier 2026-12-17 slate (4 drafts, D02 queued) is in `archive/2026-12-17.json`.
+  - Queue awaiting human hand (`freelance/sent/queue/`): 2026-12-16-D06 (Freelancer.com), 2026-12-16-D07 (Upwork), 2026-12-17-D02 (Freelancer.com, "Copywriting for Client Projects").
+  - Used this month: 1 of 10 freelancermap sends. Live freelancermap sends are paused until `FREELANCERMAP_COOKIE` is refreshed (the session is spent).
+  - **Scheduled rail was broken** (see section 10). Fixed and proved live on 2026-12-17.
 - Money path: direct service sales; payment by Stripe link (GEO audit tier) or invoice; delivery kits already exist so a win can be delivered in 3 days.
 
 ### 3.9 Content and traffic
@@ -172,7 +172,7 @@ All URLs returned HTTP 200 on 2026-12-17 unless marked otherwise.
 | `pages.yml` | push to listed paths, dispatch | builds and deploys the Pages site | success |
 | `daily-data.yml` | daily | refreshes `public/data/*` snapshots from live sources | success |
 | `fulfil.yml` | every 10 min | fulfils paid $149 orders via Stripe → report → email | success; 0 orders |
-| `freelance-inbox.yml` | cron `23 */4 * * *` + dispatch | live ingest → D05 reply watch → reviewed send → commit → publish `/inbox/` | **repaired today**; see section 10 |
+| `freelance-inbox.yml` | cron `23 */4 * * *` + dispatch | live ingest → D05 reply watch → reviewed send → commit → publish `/inbox/` | **repaired and proved**: run 49942965282 success 2026-12-17T00:38Z; see section 10 |
 | `watch-checks.yml` (+ first-check, pro, pro-sync) | every 5 min / dispatch | monitors, commits, Pro grants | success |
 | `devto-publish.yml` | push to `traffic/posts/RELEASE`, dispatch | posts exact record text to dev.to | dispatch ok; push trigger failed twice on 2026-12-16 |
 | `indexnow.yml`, `indexping.yml` | schedule / dispatch | submits sitemaps to IndexNow and pings | success (449/449 accepted) |
@@ -232,14 +232,15 @@ Secrets (names only): `FREELANCERMAP_COOKIE` (stored), `PEOPLEPERHOUR_COOKIE` (r
 
 ## 9. What needs Master (in priority order)
 
-1. **Refresh the Data API ingest** (fix the stale DB and the 133 unscored reasons; bring scores and AI Index numbers into one truth). This blocks Pro conversions.
-2. **Approve or reject the Agent Parity Index** (section 11). It needs a go/no-go for the 14-day private validation gates.
-3. **AgentReady MCP fix:** publish `agentready-mcp` to npm (owner token/2FA) or remove the npx claim; add `mcp/` docs or fix the link. Also the planned score badge endpoint.
-4. **Owner steps already listed in `apify/DISTRIBUTION.md` §5:** official MCP Registry namespace proof, Glama, pending directories, awesome-list follow-ups. npm 2FA/token.
-5. **Stripe:** confirm which email address receives GEO tier orders (`codered.engine@gmail.com` vs `tasdit44@gmail.com`), and decide whether the generic-audit tiers stay on `/tools/` under Product Law.
-6. **Freelancer.com and Upwork:** D06 and D07 are packed and waiting in `freelance/sent/queue/` for a 2-minute human hand. PeoplePerHour: store `PEOPLEPERHOUR_COOKIE` after sign-in if that channel is wanted.
-7. **Cloudflare access** for `actorlanding` copy, `aiindex` roll-up, and the old Workers.
-8. **Decision on `STATE.json`** (retire or rewrite it).
+1. **Refresh `FREELANCERMAP_COOKIE` in GitHub Secrets.** The session has been spent since 2026-12-17T00:21Z (the conversation API returns HTML). Until it is refreshed the D05 reply stays unchecked (soft `needsHuman` record, unknown state) and the rail cannot send on freelancermap; every other step runs.
+2. **Refresh the Data API ingest** (fix the stale DB and the 133 unscored reasons; bring scores and AI Index numbers into one truth). This blocks Pro conversions.
+3. **Approve or reject the Agent Parity Index** (section 11). It needs a go/no-go for the 14-day private validation gates.
+4. **AgentReady MCP fix:** publish `agentready-mcp` to npm (owner token/2FA) or remove the npx claim; add `mcp/` docs or fix the link. Also the planned score badge endpoint.
+5. **Owner steps already listed in `apify/DISTRIBUTION.md` §5:** official MCP Registry namespace proof, Glama, pending directories, awesome-list follow-ups. npm 2FA/token.
+6. **Stripe:** confirm which email address receives GEO tier orders (`codered.engine@gmail.com` vs `tasdit44@gmail.com`), and decide whether the generic-audit tiers stay on `/tools/` under Product Law.
+7. **Human hand on three queued drafts** in `freelance/sent/queue/`: D06 (Freelancer.com), D07 (Upwork), D02 (Freelancer.com, 2026-12-17). Each is ~2 minutes of manual sending. PeoplePerHour: store `PEOPLEPERHOUR_COOKIE` after sign-in if that channel is wanted.
+8. **Cloudflare access** for `actorlanding` copy, `aiindex` roll-up, and the old Workers.
+9. **Decision on `STATE.json`** (retire or rewrite it).
 
 ## 10. Action log
 
@@ -257,11 +258,17 @@ Changes:
 - `freelance/agent/test/stage11.test.mjs`: new test 78 proves the soft network-failure record, exit 0, the 30 s abort signal, the workflow timeout ≥ 55 min, and `continue-on-error` on the reply-watch step.
 - Local check: `node --test test/*.test.mjs` in `freelance/agent` → 78 tests, 78 pass, 0 fail.
 
-Live proof: see "Live proof" below (filled from GitHub API after the push).
+Also found on main after the first dispatch: the 2026-12-17 00:21 autopilot commit (`85179486d8`, from the 00:19 dispatch) rebuilt `today.json` with a new slate and turned 8 fixture tests red (they read the D01–D05 slate of 2026-12-16 from `today.json`), so the workflow test gate blocked every run (failed run `49941226846`, job `153929498348`, 2026-12-17T00:25Z). Changes: tests that check the 2026-12-16 slate now read `data/proposals/archive/2026-12-16.json`; tests on `today.json` assert only invariants that hold on any day; the reply-check test accepts the soft `needsHuman` record and still refuses any record that claims a reply state it does not know (`417654d6b4`, `a74c86d88c`, `95403fbab6`, `0dc93b8ed0`).
 
-Live proof:
-- Commit A (playbook + fix): pending
-- Dispatch run: pending
+Live proof (GitHub API, 2026-12-17):
+- Playbook: commit `c978e2413dcea451eb11064f1b518863d7afe42a` added `plans/MONEY.md` (blob `6b2587d3736a4813ab36df56c1e27fbef292c9b4`, 30,215 bytes; the raw file sha256 matched the local copy at push time).
+- Fix: commit `877ade6dcf0a0cff3c26783482e4f3ddc2262615` changed `.github/workflows/freelance-inbox.yml` (blob `f797b24d5ba53217b757507f1d51616ffab125e5`) and `freelance/agent/reply-watch.mjs` (blob `dd414d2b24d44dfa337b7d2b3508dbb58de551e7`).
+- Test: commit `bcfe8a90188059fc2051bc2dcc82547386e2bf75` added test 78 in `freelance/agent/test/stage11.test.mjs`; local run: 78 tests, 78 pass, 0 fail.
+- Dispatch 1 failed at the test gate because of the archive drift above (run `49941226846`, head `bcfe8a9018`, 8 fixture tests red).
+- Test-gate fix commits: `417654d6b4d22f6d57a07c356f71e0401948e06d` (stage8, stage9), `a74c86d88c48d197659c59407b607b2e8c9268c4` (stage10), `95403fbab6f763931b3ffe445fba8482cdf09b15` (stage10 query-string fix), `0dc93b8ed0c5f7b251424c20a3f491fa65c67217` (stage11).
+- Dispatch 2: run `49942965282` (workflow_dispatch, head `0dc93b8ed0`, job `153935447373`) **success** 2026-12-17T00:38:09Z. Steps 1–11 all success: tests, live ingest, reply watch, reviewed send pass, commit, pages publish.
+- Run commit: `76e647442f95017133a2e730aa8507ed9206301c` (2026-12-17T00:38:02Z) rewrote `data/proposals/today.json` (generated 00:37:45Z, 1 draft queued for a human hand, 1 sent, pipeline €299), added `data/proposals/archive/2026-12-17.json`, updated ledger and refusals, and wrote the D05 reply check at 00:37:59Z as a soft `needsHuman` record (HTTP 200 HTML, session spent).
+- Next scheduled proof: the cron run at 04:23 UTC now has a 60-minute timeout and a green test gate; check that it ends `success` rather than `cancelled`.
 
 ## 11. New revenue streams pipeline (variety rule)
 
