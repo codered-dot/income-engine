@@ -18,9 +18,9 @@
   "sendFunnel": {
     "targetPerRun": 5,
     "draftsInToday": 2,
-    "qualityPassedThisPass": 1,
+    "qualityPassedThisPass": 0,
     "sentConfirmedThisPass": 0,
-    "queuedForHumanThisPass": 1,
+    "queuedForHumanThisPass": 0,
     "refusedBeforeSendThisPass": 0,
     "failedBeforeSendThisPass": 0,
     "alreadySentInToday": 0,
@@ -2642,27 +2642,18 @@
   ],
   "manualQueue": [],
   "sendAudit": {
-    "at": "2026-12-17T05:18:49.000Z",
+    "at": "2026-12-17T09:20:06.000Z",
     "sent": [],
-    "queued": [
-      {
-        "draftId": "D01",
-        "outcome": "awaiting_human_hand",
-        "platform": "freelancer_rss",
-        "queueFile": "freelance/sent/queue/2026-12-17-D01.json",
-        "exactTextFile": "freelance/sent/queue/2026-12-17-D01.txt",
-        "exactTextSha256": "6be418ab5cc24d34daa177893f0bbdad33879ae66f07315d1004dd1273fef9ee",
-        "rule": {
-          "name": "Freelancer User Agreement §33 (Access and Interference)",
-          "url": "https://www.freelancer.com/about/terms",
-          "quote": "You agree that you will not use any robot, spider, scraper or other automated means to access the Website via any means, including for the avoidance of doubt access to our API or application programming interface, for any purpose without our express written permission."
-        },
-        "reason": "No automated access or bidding without express written permission. Public RSS is read only as a public feed; the bid form is queued for a human hand. No Freelancer session is used by the rail."
-      }
-    ],
+    "queued": [],
     "refused": [],
     "failed": [],
     "skipped": [
+      {
+        "draftId": "D01",
+        "outcome": "already_queued",
+        "queueFile": "freelance/sent/queue/2026-12-17-D01.json",
+        "status": "awaiting_human_hand"
+      },
       {
         "draftId": "D02",
         "outcome": "already_queued",
