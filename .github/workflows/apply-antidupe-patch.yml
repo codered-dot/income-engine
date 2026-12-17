@@ -1,0 +1,30 @@
+name: apply anti-dupe patch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: apply patch and push
+        run: |
+          set -euo pipefail
+          PAGE="$(curl -fsSL https://tmpfiles.org/whAtG7u2attT/antidupe.patch)"
+          URL="$(printf '%s' "$PAGE" | grep -oE 'https://tmpfiles.org/dl/[^"]+antidupe\.patch' | head -1)"
+          test -n "$URL"
+          curl -fsSL -o /tmp/antidupe.patch "$URL"
+          echo "9deebcecf16935e1bc350c2c8f61bca870928d7219a09e6f0e74626f3b9943ce  /tmp/antidupe.patch" | sha256sum -c -
+          git apply --index /tmp/antidupe.patch
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git commit -m "fix(video): disjoint 12/28 pool allocation and deterministic anti-duplication guard"
+          git push origin HEAD:main
