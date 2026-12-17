@@ -1,26 +1,27 @@
 {
   "schema": "income-engine/freelance-ledger-v1",
   "date": "2026-12-16",
-  "generatedAt": "2026-12-17T00:40:00Z",
-  "operator": "RAIL-Q2 (takeover after RAIL-Q; campaign day 2026-12-16, takeover run after 2026-12-17T00:00Z UTC)",
+  "generatedAt": "2026-12-17T01:34:01Z",
+  "operator": "RAIL-Q2 (takeover after RAIL-Q; campaign day 2026-12-16; runs after 2026-12-17T00:00Z UTC)",
   "ruleBasis": {
     "masterRules": "Send proposals, offers and applications autonomously with no approval; never spend money from any account; never cold email; never sell products; no Persian/Iranian market; English-speaking and European markets; codered usernames on public profiles (LinkedIn only real-name exception); nothing trivial or generic; read each platform's ToS and never risk a ban or spam.",
-    "productLaw": "plans/product-law.md"
+    "productLaw": "Master product law 2026-12-17: nothing may be published or monetized as a product unless it solves a big problem, is novel and revolutionary, and other AIs or people cannot easily build it; generic website audits are banned. Service offers (freelance work for clients, including Agent-Proof Sheet and Agent-Proof Lead Sheet) stay allowed."
   },
   "totals": {
     "revenueWonEur": 0,
-    "sentConfirmed": 1,
+    "sentConfirmed": 2,
     "replied": 0,
     "repliedUnknown": true,
     "won": 0,
     "lost": 0,
-    "pipelineValueEur": 299,
+    "pipelineValueEur": 989,
     "queuedManualSends": 2,
     "queuedManualValueUsd": 998,
     "newPaidOrders": 0,
     "flagshipOffersLive": 1,
     "devtoArticlesPublished": 1,
-    "indexNowUrlsAccepted": 450
+    "indexNowUrlsAccepted": 451,
+    "offerPagesLive": 2
   },
   "sent": [
     {
@@ -51,6 +52,34 @@
         },
         "sessionAliveEvidence": "research/2026-12-16-agent-data-product-research.md: GET conversation 5360020 returned HTTP 200 at 2026-12-16T15:29:33Z (replied:false).",
         "autoReplyArmed": "freelance/agent/replies/2026-12-16-D05.de.txt (not sent; no reply confirmed)"
+      }
+    },
+    {
+      "draftId": "E01",
+      "platform": "direct_email",
+      "platformName": "Direct email application (Gmail; solicited by public job ad)",
+      "channel": "gmail",
+      "recipient": "info@speedtoleadsites.com",
+      "recipientContact": "Evan Harris, STL Sites, Marietta, GA, USA",
+      "title": "Sheet guard for AI call summaries / lead rows in Google Sheets (Agent-Proof Lead Sheet)",
+      "offer": "Agent-Proof Lead Sheet (Agent-Proof Sheet family)",
+      "price": "€290 rescue / €690 core / €1,290 back office; core counted in pipeline",
+      "amountEur": 690,
+      "sentAt": "2026-12-17T01:27:57Z",
+      "gmailMessageId": "1a2819cf7a67ccfb",
+      "gmailThreadId": "1a2819cf7a67ccfb",
+      "subject": "Sheet guard for AI call summaries (if they land in Google Sheets)",
+      "exactTextFile": "freelance/sent/2026-12-17-E01-stlsites.txt",
+      "exactTextSha256": "7eb385cc79edba1c69752cab9e8c5161159969d11a674b5e8f90b0b237d7a17d",
+      "record": "freelance/sent/2026-12-17-E01-stlsites.json",
+      "adUrl": "https://agentopsboard.com/jobs/n8n-ai-voice-developer-freelance-stl-sites/",
+      "adPostedAt": "2026-12-14T04:35:00Z",
+      "solicitationBasis": "STL Sites posted a public freelance ad on 2026-12-14 asking for an n8n + AI voice developer and inviting contact. The ad mirror on agentopsboard.com was read; the original n8n, Make and Retell forum posts were not accessed by automation. The company website lists info@speedtoleadsites.com as its contact email (checked 2026-12-17T01:20Z). The email states plainly that I do not build voice agents and offers only the Sheet guard piece.",
+      "replyState": {
+        "status": "no_reply_yet",
+        "checkedAt": "2026-12-17T01:28:00Z",
+        "method": "GMAIL_FETCH_EMAILS query to:info@speedtoleadsites.com returned only the sent message 1a2819cf7a67ccfb",
+        "replied": false
       }
     }
   ],
@@ -94,7 +123,7 @@
       "proof": "freelance/sent/2026-12-16-D05.json",
       "sent": 1,
       "replied": null,
-      "note": "D05 confirmed HTTP 201 at 2026-12-16T09:38:53Z. Reply false at 13:30:58Z; session alive HTTP 200 at 15:29:33Z. Inbox autopilot checks at 2026-12-17T00:21:35Z and 00:37:59Z both returned HTML instead of JSON, so the reply state is unknown and needs a human to refresh FREELANCERMAP_COOKIE. Daily send cap 1 already used by D05; autopilot runs continue on schedule."
+      "note": "D05 confirmed HTTP 201 at 2026-12-16T09:38:53Z. Latest stored reply check 2026-12-17T00:37:59.000Z: HTTP 200 text/html; charset=UTF-8; replied=null; needsHuman=true; freelancermap answered with HTML, not JSON: the session cookie is spent or the request hit a bot wall. Scheduled inbox run 49950731165 started 2026-12-17T01:27:19Z and was still in progress at ledger write. Reply state unknown; FREELANCERMAP_COOKIE needs a live session. Daily send cap 1 used by D05; autopilot runs continue on schedule."
     },
     {
       "id": "freelancer",
@@ -112,7 +141,7 @@
       "sessionUsedByRail": false,
       "queueDraft": "D07",
       "rule": "Upwork: Use bots and other automation properly — unapproved automation can lead to warnings or bans; compliant automation needs an approved API key/MCP path and owner confirmation.",
-      "note": "Profile unpublished per Master brief: needs birthday, street, phone. D07 awaits a human hand after profile publish."
+      "note": "Profile unpublished per Master brief: needs birthday, street, phone. D07 awaits a human hand after profile publish. Public Upwork ads checked 2026-12-17 include strong-fit Google Sheets / Apps Script jobs (e.g. Google Sheets Business Automation for a Riga company; Google Sheets financial dashboard; Google Workspace & Gemini Automation Specialist; AppSheet & Apps Script legal intake CRM), but the profile is unpublished and off-platform contact is prohibited. No action taken."
     },
     {
       "id": "contra",
@@ -155,7 +184,7 @@
       "status": "manual_only_signin_incomplete_no_fitting_listing",
       "sessionUsedByRail": false,
       "rule": "PeoplePerHour Terms of Website Use: no auto-responders/spam, no crawling/spidering/scraping; no proposal API.",
-      "note": "Owner could not sign in earlier; no session stored. The only recent relevant project is marked Paused; no fitting live listing selected. Manual only."
+      "note": "Owner could not sign in earlier; no session stored. The only recent relevant project is marked Paused. Public PeoplePerHour feed checked 2026-12-17T01:15Z (50 projects): no Google Sheets / Apps Script guard listing; no proposal sent. Manual only."
     },
     {
       "id": "twine",
@@ -170,6 +199,17 @@
       "sessionUsedByRail": false,
       "rule": "Malt General Terms §10.2: scraping/bots/extraction prohibited.",
       "note": "No Gmail evidence of a Malt account; no public listings; quotes start from a client invitation. Master must confirm whether an account exists before any use."
+    },
+    {
+      "id": "direct_email",
+      "status": "one_solicited_application_sent",
+      "account": "tasdit44@gmail.com (Gmail; connected GMAIL_SEND_EMAIL)",
+      "secretStoredInRepo": false,
+      "rule": "Email applications only to public ads that invite contact; never cold email.",
+      "sent": 1,
+      "replied": false,
+      "proof": "freelance/sent/2026-12-17-E01-stlsites.json",
+      "note": "E01 sent 2026-12-17T01:27:57Z to Evan Harris, STL Sites (info@speedtoleadsites.com), Gmail message id 1a2819cf7a67ccfb; no reply at 01:28Z."
     }
   ],
   "offers": [
@@ -182,8 +222,20 @@
         "checkedAt": "2026-12-17T00:33:15Z",
         "httpStatus": 200,
         "bytes": 30885,
-        "markersFound": ["Agent-Proof Sheet", "€290", "€690", "€1,290", "The 14-case Agent Misuse Test", "mailto:codered.engine@gmail.com"],
-        "jsonLdGraph": ["WebPage", "BreadcrumbList", "Service", "FAQPage"],
+        "markersFound": [
+          "Agent-Proof Sheet",
+          "€290",
+          "€690",
+          "€1,290",
+          "The 14-case Agent Misuse Test",
+          "mailto:codered.engine@gmail.com"
+        ],
+        "jsonLdGraph": [
+          "WebPage",
+          "BreadcrumbList",
+          "Service",
+          "FAQPage"
+        ],
         "inRootSitemap": true,
         "visualCheck": "Full-browser screenshot viewed 2026-12-17T00:34Z: headline, price badges, three CTA buttons and section layout render correctly; screenshot at out/offer-page.png in the chat workspace (not committed).",
         "pagesWorkflowRun": "https://github.com/codered-dot/income-engine/actions/runs/49941947262 (completed success 2026-12-17T00:30:30Z on 63386e2b)"
@@ -203,9 +255,21 @@
         "failed": 0
       },
       "tiersEur": [
-        { "name": "Rescue", "price": 290, "days": 3 },
-        { "name": "Agent-Proof Sheet", "price": 690, "days": 5 },
-        { "name": "Agent-Proof Back Office", "price": 1290, "days": 10 }
+        {
+          "name": "Rescue",
+          "price": 290,
+          "days": 3
+        },
+        {
+          "name": "Agent-Proof Sheet",
+          "price": 690,
+          "days": 5
+        },
+        {
+          "name": "Agent-Proof Back Office",
+          "price": 1290,
+          "days": 10
+        }
       ],
       "addOnsEur": {
         "extraSheet": 240,
@@ -227,18 +291,58 @@
         },
         "indexNow": {
           "status": "submitted_http_200",
-          "run": "https://github.com/codered-dot/income-engine/actions/runs/49942456209 (completed success 2026-12-17T00:36:59Z)",
+          "run": "https://github.com/codered-dot/income-engine/actions/runs/49950988299 (completed success 2026-12-17T01:32:26Z)",
           "report": "traffic/indexnow/2026-12-17.json",
-          "reportCommit": "0124311243137b6bdd695fcb2a28fa8b2c3247d9",
-          "reportGeneratedAt": "2026-12-17T00:33:52.035Z",
-          "urlCount": 450,
-          "accepted": 450,
+          "reportCommit": "a66b10ed7dcc9555440e34eda73c2a8f1a5fe616",
+          "reportGeneratedAt": "2026-12-17T01:29:20.976Z",
+          "urlCount": 451,
+          "accepted": 451,
           "failed": 0,
           "offerUrlStatus": 200,
-          "offerUrlCheckedAt": "2026-12-17T00:34:30.505Z"
+          "leadSheetUrlStatus": 200,
+          "leadSheetUrlOk": true,
+          "leadSheetUrlCheckedAt": "2026-12-17T01:29:59.405Z"
         },
         "fiverr": "prepared_human_only",
-        "contra": "prepared_writes_need_master_confirmation"
+        "contra": "prepared_writes_need_master_confirmation",
+        "leadSheetPage": {
+          "status": "live_verified_http_200",
+          "url": "https://codered-dot.github.io/income-engine/freelance/agent-proof-lead-sheet/",
+          "checkedAt": "2026-12-17T01:27:50Z",
+          "httpStatus": 200,
+          "bytes": 30623,
+          "markersFound": [
+            "Agent-Proof Lead Sheet",
+            "Your AI receptionist logs calls to a Sheet",
+            "€290",
+            "€690",
+            "€1,290",
+            "The 14-case Agent Misuse Test",
+            "mailto:codered.engine@gmail.com?subject=Agent-Proof%20Lead%20Sheet%20scope"
+          ],
+          "jsonLdGraph": [
+            "WebPage",
+            "BreadcrumbList",
+            "Service",
+            "FAQPage"
+          ],
+          "inRootSitemap": true,
+          "pagesWorkflowRun": "https://github.com/codered-dot/income-engine/actions/runs/49950606791 (completed success 2026-12-17T01:27:40Z on d40af1ca)"
+        },
+        "publicDemoRepoReadme": {
+          "status": "updated_verified_http_200",
+          "commit": "7db8be7e7c76e83732dbba10b4c6cd8b01566518",
+          "url": "https://raw.githubusercontent.com/codered-dot/sheets-apps-script-repair-demo/main/README.md",
+          "checkedAt": "2026-12-17T01:27:20Z",
+          "bytes": 9818,
+          "note": "Adds a 'Work with me' section with links to both offer pages and the contact email."
+        },
+        "directEmail": {
+          "sentAt": "2026-12-17T01:27:57Z",
+          "recipient": "info@speedtoleadsites.com",
+          "gmailMessageId": "1a2819cf7a67ccfb",
+          "record": "freelance/sent/2026-12-17-E01-stlsites.json"
+        }
       },
       "incomeEngineCommits": [
         "58c58fc413b2faa2f7d8d1119b9be870a0623e14",
@@ -247,8 +351,64 @@
         "66ced352797b22f2fdb27b67aeca88d04ecc213f",
         "63386e2b1896727c8c851c97f47de7947e9b234a",
         "ff8e931886d21017809387396dc8f8448cfb947a",
-        "d95d3a060e85935e11aa31d4bdf236e2bd34f61c"
+        "d95d3a060e85935e11aa31d4bdf236e2bd34f61c",
+        "d40af1ca9c980df34e92fc746fad96371208f466"
       ]
+    },
+    {
+      "id": "agent-proof-lead-sheet",
+      "name": "Agent-Proof Lead Sheet",
+      "status": "live_and_published_verified",
+      "canonicalPage": "https://codered-dot.github.io/income-engine/freelance/agent-proof-lead-sheet/",
+      "parentOffer": "agent-proof-sheet",
+      "niche": "AI receptionists, voice agents and lead-response agencies that log calls or leads into Google Sheets",
+      "liveCheck": {
+        "checkedAt": "2026-12-17T01:27:50Z",
+        "httpStatus": 200,
+        "bytes": 30623,
+        "markersFound": [
+          "Agent-Proof Lead Sheet",
+          "€690",
+          "The 14-case Agent Misuse Test",
+          "Full service page"
+        ],
+        "jsonLdGraph": [
+          "WebPage",
+          "BreadcrumbList",
+          "Service",
+          "FAQPage"
+        ],
+        "inRootSitemap": true,
+        "pagesWorkflowRun": "https://github.com/codered-dot/income-engine/actions/runs/49950606791 (completed success 2026-12-17T01:27:40Z)"
+      },
+      "pageSource": "migrate/lib/agent-proof-lead-sheet.mjs",
+      "buildChange": "migrate/build.mjs (import, write call, root sitemap entry)",
+      "tiersEur": [
+        {
+          "name": "Rescue",
+          "price": 290,
+          "days": 3
+        },
+        {
+          "name": "Agent-Proof Lead Sheet",
+          "price": 690,
+          "days": 5
+        },
+        {
+          "name": "Agency Back Office",
+          "price": 1290,
+          "days": 10
+        }
+      ],
+      "addOnsEur": {
+        "extraSheet": 240,
+        "retest": 190
+      },
+      "proofRepo": "https://github.com/codered-dot/sheets-apps-script-repair-demo",
+      "proofCommit": "60f4a3299092dd1fad4c5b22fb35f53bdd981ece",
+      "outboundUse": "E01 email to STL Sites (2026-12-17T01:27:57Z)",
+      "localChecks": "npm run build exit 0; node --test test/site.test.mjs 30 pass, 0 fail; generated page markers and JSON-LD parsed; live smoke workflow 49950785987 completed success",
+      "incomeEngineCommit": "d40af1ca9c980df34e92fc746fad96371208f466"
     }
   ],
   "alerts": [
@@ -264,7 +424,7 @@
       "severity": "medium",
       "platform": "freelancermap",
       "type": "reply_state_unknown",
-      "observed": "Reply checks at 2026-12-17T00:21:35Z and 00:37:59Z (inbox autopilot commit 76e64744) received HTML from GET conversation 5360020, not JSON (HTTP 200, text/html): cookie spent or bot wall. replied=null, needsHuman=true. Last confirmed false was 2026-12-16T13:30:58Z; session was alive at 15:29:33Z.",
+      "observed": "Latest stored reply check 2026-12-17T00:37:59.000Z (inbox autopilot): GET conversation 5360020 returned HTTP 200 text/html; charset=UTF-8, not JSON: cookie spent or bot wall. replied=null, needsHuman=true. Scheduled inbox run 49950731165 started 2026-12-17T01:27:19Z and was still in progress at ledger write. Last confirmed false was 2026-12-16T13:30:58Z; session was alive at 15:29:33Z.",
       "actionTaken": "Recorded unknown state; no reply sent.",
       "masterAction": "Refresh FREELANCERMAP_COOKIE with a live session; then rerun reply-watch or answer a client reply manually with the stored German text."
     },
@@ -275,12 +435,20 @@
       "observed": "Public display name is 'Alireza'; only live gig is the $88 generic GEO audit with fifth tag GEOAUDIT.",
       "actionTaken": "No account change (human only). New codered-compliant gig copy prepared.",
       "masterAction": "Decide display name and whether to pause the old gig; publish Agent-Proof Sheet."
+    },
+    {
+      "severity": "info",
+      "platform": "direct_email",
+      "type": "awaiting_reply",
+      "observed": "E01 sent 2026-12-17T01:27:57Z to info@speedtoleadsites.com (STL Sites); no reply at 01:28Z.",
+      "actionTaken": "Gmail checked after sending: only the sent message 1a2819cf7a67ccfb is in the thread.",
+      "masterAction": "None; reply handling stays with RAIL-Q2."
     }
   ],
   "masterOnly": [
     "Fiverr: sign in, change the display name from 'Alireza' to a codered name, pause/delete the $88 generic GEO-audit gig, publish the Agent-Proof Sheet gig from the listing pack, and check Orders + report the suspicious 'I placed an order' messages without opening attachments.",
     "Contra: enter the 11-digit German tax ID and finish tax/payout, then paste the prepared tagline, bio, service and work post (or approve one confirmed official MCP write).",
-    "Upwork: enter birthday, street and phone; publish the profile; send queued D07 ($499) manually with the exact stored text.",
+    "Upwork: enter birthday, street and phone; publish the profile; send queued D07 ($499) manually with the exact stored text. Strong-fit public Upwork ads seen on 2026-12-17 are listed in the Upwork platform note.",
     "Freelancer.com: decide on the declined $20 wallet deposit; if resolved, send queued D06 ($499) manually with the exact stored text.",
     "freelancermap: refresh FREELANCERMAP_COOKIE with a live session; answer any client reply (auto-reply template is armed once the cookie works).",
     "Malt / PeoplePerHour: confirm whether a Malt account exists and complete PeoplePerHour sign-in if those channels should be used; never automate Twine.",
@@ -294,6 +462,14 @@
     "research/2026-12-16-agent-data-product-research.md (freelancermap session check 15:29:33Z; Contra profile URL)",
     "Gmail account tasdit44@gmail.com (Fiverr verification email 2026-12-14; Contra codes; suspicious Fiverr inbox messages)",
     "DOSS research 2026-05-14; Poon et al. 2024 DOI 10.1007/s11704-023-2384-6; PromptArmor 2026-06-03; Google Sheets API release notes 2026-11-24; InsightfulPipe 2026-11-14; SheetDB 2026-11-03",
-    "GitHub API: demo repo commit 60f4a3299092dd1fad4c5b22fb35f53bdd981ece; income-engine runs 49940201488, 49941947262 (pages success), 49941829571 (dev.to success), 49942456209 (IndexNow success); live page and dev.to HTTP checks at 2026-12-17T00:33Z; traffic/indexnow/2026-12-17.json"
+    "GitHub API: demo repo commit 60f4a3299092dd1fad4c5b22fb35f53bdd981ece; income-engine runs 49940201488, 49941947262 (pages success), 49941829571 (dev.to success), 49942456209 (IndexNow success); live page and dev.to HTTP checks at 2026-12-17T00:33Z; traffic/indexnow/2026-12-17.json",
+    "freelance/sent/2026-12-17-E01-stlsites.{txt,json}; Gmail message 1a2819cf7a67ccfb sent 2026-12-17T01:27:57Z; Gmail check after send at 01:28Z",
+    "Public ad: STL Sites on agentopsboard.com/jobs/n8n-ai-voice-developer-freelance-stl-sites/ (mirror of n8n Jobs #336171, posted 2026-12-14T04:35Z); speedtoleadsites.com lists info@speedtoleadsites.com (checked 2026-12-17T01:20Z). Original n8n/Make/Retell forum posts not accessed by automation.",
+    "dev.to public API checked 2026-12-17T01:05Z: article 5288042 has 0 comments and 0 reactions",
+    "GitHub API: income-engine commit d40af1ca9c980df34e92fc746fad96371208f466 (files migrate/build.mjs, migrate/lib/agent-proof-lead-sheet.mjs; blobs 99fe9fa0, 36c1cc2a); pages run 49950606791 success 01:27:40Z; smoke run 49950785987 success 01:28:10Z; indexnow run 49950988299 success 01:32:26Z; demo README commit 7db8be7e7c76e83732dbba10b4c6cd8b01566518; live checks 01:27-01:33Z: lead page HTTP 200 30,623 bytes, main offer HTTP 200 30,885 bytes; sitemap lists both",
+    "traffic/indexnow/2026-12-17.json at 2026-12-17T01:29:20Z: 451 URLs, 451 accepted, 0 failed; lead-sheet URL status 200 ok true at 01:29:59Z; committed in a66b10ed7dcc9555440e34eda73c2a8f1a5fe616",
+    "ToS checks 2026-12-17: news.ycombinator.com/newsguidelines.html (no generated text, no automated posting); Make Community and n8n Community guidelines/ToS (no automated access, no automated content); no accounts, posts or DMs created",
+    "Public feeds checked with no sendable fit: HN Who is Hiring Dec 2026 (377) and Nov 2026 (358); We Work Remotely all RSS (100); PeoplePerHour public feed (50, read via Jina 01:15Z); Agent Ops Jobs index",
+    "freelance/actions/2026-12-17.jsonl (10 entries); commit 3b478aded4b26f456d539ce04e6a89523e8a0511"
   ]
 }
