@@ -194,28 +194,42 @@ test("10-run randomised schedule: ARK first live slot after the window, full 24h
   const schedule = readSchedule(ROOT);
   const blockedFetch = async () => response(403, "blocked in test");
   const ark = "clip-2026-12-16-ark-survival-ascended";
+  const scheduledEpisodes = schedule.slots.map((slot) => slot.episode);
 
-  // The live repo queue and ledger already hold the first ARK slot's real
-  // uploads. Reset only this in-memory copy to the pre-slot state so the 24h
-  // simulation always starts from the same clean point.
-  for (const platform of ["youtube", "rumble", "dailymotion", "tiktok", "odysee"]) {
-    for (const kind of ["short", "long"]) {
-      const item = queue.items[`${ark}|${platform}|${kind}`];
-      if (!item) continue;
-      item.state = "withheld";
-      item.reason = platform === "dailymotion" ? "DAILYMOTION_PAUSED" : "EPISODE_WINDOW";
-      item.earliestAllowedUtc = platform === "dailymotion" ? null : ARK_SLOT_UTC;
-      item.earliestAllowedBerlin = null;
-      item.id = null;
-      item.url = null;
-      item.uploadedAt = null;
-      item.lastAttemptAt = null;
-      item.attempts = 0;
-      delete item.detail;
-      delete item.nextAction;
+  // The live repo queue and ledger gain real uploads as scheduled slots pass.
+  // Reset every scheduled episode in this in-memory copy to its pre-slot state
+  // so the 24h simulation always starts from the same clean point, whatever
+  // has already been published in the live repository.
+  for (const slot of schedule.slots) {
+    for (const platform of ["youtube", "rumble", "dailymotion", "tiktok", "odysee"]) {
+      for (const kind of ["short", "long"]) {
+        const item = queue.items[`${slot.episode}|${platform}|${kind}`];
+        if (!item) continue;
+        item.state = "withheld";
+        item.reason = platform === "dailymotion" ? "DAILYMOTION_PAUSED" : "EPISODE_WINDOW";
+        item.earliestAllowedUtc = platform === "dailymotion" ? null : slot.at_utc;
+        item.earliestAllowedBerlin = null;
+        item.id = null;
+        item.url = null;
+        item.videoId = null;
+        item.uploadedAt = null;
+        item.lastAttemptAt = null;
+        item.attempts = 0;
+        item.readBack = false;
+        item.verified = false;
+        item.needsHuman = false;
+        item.waitingFor = null;
+        item.waitingForVideo = false;
+        item.claimId = null;
+        delete item.detail;
+        delete item.nextAction;
+      }
     }
   }
-  ledger.records = (ledger.records || []).filter((row) => !String(row.item || "").startsWith(`${ark}-`));
+  ledger.records = (ledger.records || []).filter((row) => {
+    const item = String(row.item || "");
+    return !scheduledEpisodes.some((episode) => item.startsWith(`${episode}-`) || row.episode === episode);
+  });
 
   // The persisted schedule has ten random slots over 24h; only ARK is fixed.
   assert.ok(schedule, "loop/cadence-schedule.json exists");
@@ -238,7 +252,6 @@ test("10-run randomised schedule: ARK first live slot after the window, full 24h
 
   // Queue depth: 5 rendered episodes + 10 queued subjects = 15 available for 10 runs/day.
   assert.equal(trendQueue.queue.length, 10, "trend queue is ten subjects deep");
-  const scheduledEpisodes = schedule.slots.map((slot) => slot.episode);
   assert.equal(new Set(scheduledEpisodes).size, 10);
   const subjectEpisodes = new Set(trendQueue.queue.map((entry) => entry.episode_slug));
   const scheduledSubjects = schedule.slots.filter((slot) => slot.subject);
