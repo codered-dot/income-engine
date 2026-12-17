@@ -101,15 +101,22 @@ jobs:
         run: node freelance/agent/reply-check.mjs --now "$(date -u +%FT%TZ)"
 
       - name: Public ad sweep (last 7 days, stated budget + contact, ranked fit)
+        # A reply-check failure must not stop the sweep or the sends below; the
+        # run still ends red so the reply failure stays visible.
+        if: always()
         run: node freelance/agent/sweep-ads.mjs --now "$(date -u +%FT%TZ)" --out freelance/ads/latest.json
 
       - name: Reviewed autonomous send pass
+        if: always()
         env:
           FREELANCERMAP_COOKIE: ${{ secrets.FREELANCERMAP_COOKIE }}
           PEOPLEPERHOUR_COOKIE: ${{ secrets.PEOPLEPERHOUR_COOKIE }}
         run: node freelance/agent/cli.mjs send --now "$(date -u +%FT%TZ)"
 
       - name: Commit inbox JSON, archive, ledger and sent records
+        # Always commit the reply-check report and sweep output, even when the
+        # reply check failed: the committed report then carries the exact error.
+        if: always()
         shell: bash
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
