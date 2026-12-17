@@ -1,0 +1,1136 @@
+{
+  "seed": 20261217,
+  "ids": [
+    "B09",
+    "B11",
+    "B22",
+    "B23",
+    "F03",
+    "F07",
+    "F09",
+    "F21",
+    "F24",
+    "F25"
+  ],
+  "rows": [
+    {
+      "id": "B09",
+      "category": "battery",
+      "shop": "anker.com",
+      "url": "https://www.anker.com/eu-en/products/anker-zolo-power-bank-20k-22-5w-built-in-usb-c-cable",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-17T09:08:12Z",
+      "sha256": "3af2bf58c848217c07f0600be45c18158d3357a655d21c0a69894b5f36af77b5",
+      "state": "PARTIAL",
+      "reasons": [
+        "manufacturerAddress",
+        "safetyInformation",
+        "authority_record_missing",
+        "dpp_missing"
+      ],
+      "extracted": {
+        "gtin": "194644291471",
+        "gtinValid": true,
+        "gtinCandidates": [
+          "194644291471"
+        ],
+        "gs1DigitalLink": null,
+        "identityValid": true,
+        "hasProductLd": true,
+        "hasOfferLd": true,
+        "manufacturerName": "Anker",
+        "manufacturerAddress": null,
+        "manufacturerCountry": null,
+        "euResponsiblePerson": null,
+        "euResponsiblePersonRequired": null,
+        "productIdentity": {
+          "name": "Anker Zolo Power Bank (20K, 22.5W, Built-In USB-C Cable)",
+          "image": "https://cdn.shopify.com/s/files/1/0595/4034/0926/files/A110E011_Rich_image_TD01_no_copy_1.png?v=1776673076",
+          "source": "jsonld"
+        },
+        "safetyInformation": null,
+        "recall": null,
+        "dppLink": null,
+        "dppLabel": null,
+        "dppPresent": false,
+        "dppResolved": false,
+        "dlResolved": null,
+        "batteryInputs": {
+          "gtin": true,
+          "manufacturer": true,
+          "chemistry": null,
+          "capacityOrWeight": "20,000mAh",
+          "recycledOrCarbon": null,
+          "safetyNotes": false
+        },
+        "batteryFieldCount": 3,
+        "batteryFieldSet": true,
+        "gpsrMissing": [
+          "manufacturerAddress",
+          "safetyInformation"
+        ]
+      },
+      "evidenceSources": {
+        "gtin": "jsonld",
+        "offer": "{\"price\":\"31.99\",\"priceCurrency\":\"EUR\",\"availability\":\"https://schema.org/SoldOut\"}",
+        "productIdentity": "jsonld",
+        "manufacturerName": "jsonld:brand.name",
+        "dpp": "{\"present\":false,\"label\":null}",
+        "batteryInputs": "{\"gtin\":true,\"manufacturer\":true,\"chemistry\":null,\"capacityOrWeight\":\"20,000mAh\",\"recycledOrCarbon\":null,\"safetyNotes\":f",
+        "signedAuthority": "null",
+        "euResponsiblePersonStatus": "not_assessable"
+      },
+      "probes": {
+        "manufacturerLabel": 0,
+        "safetyLabel": 0,
+        "euRpLabel": 0,
+        "recallLabel": 1,
+        "dppLabel": 0,
+        "ldBlocks": 3,
+        "hasOgTitle": true,
+        "hasOgImage": true
+      },
+      "independentGtins": [
+        {
+          "key": "gtin",
+          "value": "194644291471"
+        }
+      ],
+      "flags": [
+        "label_probe: recall label present but recall missing"
+      ]
+    },
+    {
+      "id": "B11",
+      "category": "battery",
+      "shop": "rosebikes.de",
+      "url": "https://www.rosebikes.de/p/shimano-bt-dn110-akku-intern-882044",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-17T09:08:17Z",
+      "sha256": "4f70750668f5a53aa211f4b8fdc9c05babb7f04e8160bd2e442b30d12adba4e1",
+      "state": "PARTIAL",
+      "reasons": [
+        "safetyInformation",
+        "authority_record_missing",
+        "dpp_missing"
+      ],
+      "extracted": {
+        "gtin": "4550170762490",
+        "gtinValid": true,
+        "gtinCandidates": [
+          "4550170762490"
+        ],
+        "gs1DigitalLink": null,
+        "identityValid": true,
+        "hasProductLd": true,
+        "hasOfferLd": true,
+        "manufacturerName": "SHIMANO",
+        "manufacturerAddress": "www.shimano.com",
+        "manufacturerCountry": "JP",
+        "euResponsiblePerson": {
+          "value": "Shimano Europe BV, High Tech Campus 92, 5656 AG Eindhoven, Netherlands, www.shimano.com",
+          "source": "text:label",
+          "snippet": "Verantwortlicher: Shimano Europe BV, High Tech Campus 92, 5656 AG Eindhoven, Netherlands, www.shimano.com"
+        },
+        "euResponsiblePersonRequired": true,
+        "productIdentity": {
+          "name": "BT-DN110 Akku intern",
+          "image": "https://cdn.rosebikes.de/images/0BBC7977280188350B0EE0D5E687AC73.png?im=Resize=(800,800);BackgroundColor=ffffff",
+          "source": "jsonld"
+        },
+        "safetyInformation": null,
+        "recall": null,
+        "dppLink": null,
+        "dppLabel": null,
+        "dppPresent": false,
+        "dppResolved": false,
+        "dlResolved": null,
+        "batteryInputs": {
+          "gtin": true,
+          "manufacturer": true,
+          "chemistry": "Li-Ion",
+          "capacityOrWeight": "500 mAh",
+          "recycledOrCarbon": null,
+          "safetyNotes": false
+        },
+        "batteryFieldCount": 4,
+        "batteryFieldSet": true,
+        "gpsrMissing": [
+          "safetyInformation"
+        ]
+      },
+      "evidenceSources": {
+        "gtin": "jsonld",
+        "offer": "{\"price\":\"100.95\",\"priceCurrency\":\"EUR\",\"availability\":\"InStock\"}",
+        "productIdentity": "jsonld",
+        "manufacturerName": "jsonld:brand.name",
+        "manufacturerAddress": "text:label",
+        "manufacturerCountry": "text",
+        "euResponsiblePerson": "text:label",
+        "dpp": "{\"present\":false,\"label\":null}",
+        "batteryInputs": "{\"gtin\":true,\"manufacturer\":true,\"chemistry\":\"Li-Ion\",\"capacityOrWeight\":\"500 mAh\",\"recycledOrCarbon\":null,\"safetyNotes\"",
+        "signedAuthority": "null"
+      },
+      "probes": {
+        "manufacturerLabel": 4,
+        "safetyLabel": 2,
+        "euRpLabel": 0,
+        "recallLabel": 0,
+        "dppLabel": 0,
+        "ldBlocks": 1,
+        "hasOgTitle": true,
+        "hasOgImage": true
+      },
+      "independentGtins": [
+        {
+          "key": "gtin13",
+          "value": "4550170762490"
+        }
+      ],
+      "flags": [
+        "label_probe: safety/GPSR label present but safetyInformation missing"
+      ]
+    },
+    {
+      "id": "B22",
+      "category": "battery",
+      "shop": "kalkhoff-bikes.com",
+      "url": "https://www.kalkhoff-bikes.com/de_de/endeavour-l-season",
+      "httpStatus": 429,
+      "fetchedAt": "2026-12-17T09:08:42Z",
+      "sha256": "413d294fad14524bf94e764b33ff0f327682549408545171fcf9240189c154ae",
+      "state": "UNVERIFIED",
+      "reasons": [
+        "identity_missing_or_invalid",
+        "authority_record_missing"
+      ],
+      "extracted": {
+        "gtin": null,
+        "gtinValid": false,
+        "gtinCandidates": [],
+        "gs1DigitalLink": null,
+        "identityValid": false,
+        "hasProductLd": false,
+        "hasOfferLd": false,
+        "manufacturerName": null,
+        "manufacturerAddress": null,
+        "manufacturerCountry": null,
+        "euResponsiblePerson": null,
+        "euResponsiblePersonRequired": null,
+        "productIdentity": null,
+        "safetyInformation": null,
+        "recall": null,
+        "dppLink": null,
+        "dppLabel": null,
+        "dppPresent": false,
+        "dppResolved": false,
+        "dlResolved": null,
+        "batteryInputs": {
+          "gtin": false,
+          "manufacturer": false,
+          "chemistry": null,
+          "capacityOrWeight": null,
+          "recycledOrCarbon": null,
+          "safetyNotes": false
+        },
+        "batteryFieldCount": 0,
+        "batteryFieldSet": false,
+        "gpsrMissing": []
+      },
+      "evidenceSources": {},
+      "probes": {
+        "manufacturerLabel": 0,
+        "safetyLabel": 0,
+        "euRpLabel": 0,
+        "recallLabel": 0,
+        "dppLabel": 0,
+        "ldBlocks": 0,
+        "hasOgTitle": false,
+        "hasOgImage": false
+      },
+      "independentGtins": [],
+      "flags": []
+    },
+    {
+      "id": "B23",
+      "category": "battery",
+      "shop": "kalkhoff-bikes.com",
+      "url": "https://www.kalkhoff-bikes.com/de_de/endeavour-5-auto",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-17T09:08:44Z",
+      "sha256": "baa73a7b124dfb9e698ef9f0e51f040efad132210c367d2cc35f16eb21617076",
+      "state": "CONFLICT",
+      "reasons": [
+        "gtin_conflict",
+        "authority_record_missing"
+      ],
+      "extracted": {
+        "gtin": "4000990491723",
+        "gtinValid": true,
+        "gtinCandidates": [
+          "4000990491723",
+          "4000990491730",
+          "4000990491716",
+          "4000990491709",
+          "4000990491679",
+          "4000990491686",
+          "4000990491693",
+          "4000990491662",
+          "4000990492935",
+          "4000990492928",
+          "4000990492942",
+          "4000990492959",
+          "4000990492980",
+          "4000990492973",
+          "4000990492966",
+          "4000990492997"
+        ],
+        "gs1DigitalLink": null,
+        "identityValid": true,
+        "hasProductLd": true,
+        "hasOfferLd": true,
+        "manufacturerName": "Kalkhoff",
+        "manufacturerAddress": null,
+        "manufacturerCountry": null,
+        "euResponsiblePerson": null,
+        "euResponsiblePersonRequired": null,
+        "productIdentity": {
+          "name": "ENDEAVOUR 5 AUTO",
+          "image": "https://www.kalkhoff-bikes.com/media/catalog/product/https://resource.pon.bike/by/transform/Large/cc0393ff-9412-4f7f-a190-d8e744a5fb1e/K328-V1_2027_29_DI_BRO_135_PRO_ENDEAVOUR-5-AUTO?io=transform:fit,width:1280,height:1280",
+          "source": "jsonld"
+        },
+        "safetyInformation": null,
+        "recall": null,
+        "dppLink": null,
+        "dppLabel": null,
+        "dppPresent": false,
+        "dppResolved": false,
+        "dlResolved": null,
+        "batteryInputs": {
+          "gtin": true,
+          "manufacturer": true,
+          "chemistry": "Li-Ion",
+          "capacityOrWeight": "800 Wh",
+          "recycledOrCarbon": null,
+          "safetyNotes": false
+        },
+        "batteryFieldCount": 4,
+        "batteryFieldSet": true,
+        "gpsrMissing": [
+          "manufacturerAddress",
+          "safetyInformation"
+        ]
+      },
+      "evidenceSources": {
+        "gtin": "jsonld",
+        "offer": "{\"price\":\"4499.000000\",\"priceCurrency\":\"EUR\",\"availability\":\"https://schema.org/InStock\"}",
+        "productIdentity": "jsonld",
+        "manufacturerName": "jsonld:brand.name",
+        "dpp": "{\"present\":false,\"label\":null}",
+        "batteryInputs": "{\"gtin\":true,\"manufacturer\":true,\"chemistry\":\"Li-Ion\",\"capacityOrWeight\":\"800 Wh\",\"recycledOrCarbon\":null,\"safetyNotes\":",
+        "signedAuthority": "null",
+        "euResponsiblePersonStatus": "not_assessable"
+      },
+      "probes": {
+        "manufacturerLabel": 0,
+        "safetyLabel": 0,
+        "euRpLabel": 0,
+        "recallLabel": 0,
+        "dppLabel": 0,
+        "ldBlocks": 5,
+        "hasOgTitle": true,
+        "hasOgImage": true
+      },
+      "independentGtins": [
+        {
+          "key": "gtin",
+          "value": "4000990491723"
+        },
+        {
+          "key": "gtin",
+          "value": "4000990491730"
+        },
+        {
+          "key": "gtin",
+          "value": "4000990491716"
+        },
+        {
+          "key": "gtin",
+          "value": "4000990491709"
+        },
+        {
+          "key": "gtin",
+          "value": "4000990491679"
+        },
+        {
+          "key": "gtin",
+          "value": "4000990491686"
+        },
+        {
+          "key": "gtin",
+          "value": "4000990491693"
+        },
+        {
+          "key": "gtin",
+          "value": "4000990491662"
+        },
+        {
+          "key": "gtin",
+          "value": "4000990492935"
+        },
+        {
+          "key": "gtin",
+          "value": "4000990492928"
+        },
+        {
+          "key": "gtin",
+          "value": "4000990492942"
+        },
+        {
+          "key": "gtin",
+          "value": "4000990492959"
+        },
+        {
+          "key": "gtin",
+          "value": "4000990492980"
+        },
+        {
+          "key": "gtin",
+          "value": "4000990492973"
+        },
+        {
+          "key": "gtin",
+          "value": "4000990492966"
+        },
+        {
+          "key": "gtin",
+          "value": "4000990492997"
+        }
+      ],
+      "flags": []
+    },
+    {
+      "id": "F03",
+      "category": "footwear_apparel",
+      "shop": "hessnatur.com",
+      "url": "https://www.hessnatur.com/de/schlafshorts-pure-lux-aus-lenzing%E2%84%A2-ecovero%E2%84%A2/p/57782",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-17T09:07:19Z",
+      "sha256": "7de2688d0b3fa270008b2b5347393d412a8d595cfcf90586b2eff1e53488390f",
+      "state": "PARTIAL",
+      "reasons": [
+        "manufacturerAddress",
+        "safetyInformation",
+        "authority_record_missing"
+      ],
+      "extracted": {
+        "gtin": "4099623476183",
+        "gtinValid": true,
+        "gtinCandidates": [
+          "4099623476183"
+        ],
+        "gs1DigitalLink": null,
+        "identityValid": true,
+        "hasProductLd": true,
+        "hasOfferLd": true,
+        "manufacturerName": "hessnatur",
+        "manufacturerAddress": null,
+        "manufacturerCountry": null,
+        "euResponsiblePerson": null,
+        "euResponsiblePersonRequired": null,
+        "productIdentity": {
+          "name": "Schlafshorts PURE LUX aus LENZING™ ECOVERO™",
+          "image": "https://images.hessnatur.com/images/2935410/webshop_product-xlarge/product-shop-model-01/Schlafshorts_PURE_LUX_aus_LENZING__ECOVERO_-57782_33_1.webp",
+          "source": "jsonld"
+        },
+        "safetyInformation": null,
+        "recall": null,
+        "dppLink": null,
+        "dppLabel": null,
+        "dppPresent": false,
+        "dppResolved": false,
+        "dlResolved": null,
+        "batteryInputs": {
+          "gtin": true,
+          "manufacturer": true,
+          "chemistry": null,
+          "capacityOrWeight": null,
+          "recycledOrCarbon": null,
+          "safetyNotes": false
+        },
+        "batteryFieldCount": 2,
+        "batteryFieldSet": false,
+        "gpsrMissing": [
+          "manufacturerAddress",
+          "safetyInformation"
+        ]
+      },
+      "evidenceSources": {
+        "gtin": "jsonld",
+        "offer": "{\"price\":\"59.99\",\"priceCurrency\":\"EUR\",\"availability\":\"http://schema.org/InStock\"}",
+        "productIdentity": "jsonld",
+        "manufacturerName": "jsonld:brand.name",
+        "dpp": "{\"present\":false,\"label\":null}",
+        "batteryInputs": "{\"gtin\":true,\"manufacturer\":true,\"chemistry\":null,\"capacityOrWeight\":null,\"recycledOrCarbon\":null,\"safetyNotes\":false}",
+        "signedAuthority": "null",
+        "euResponsiblePersonStatus": "not_assessable"
+      },
+      "probes": {
+        "manufacturerLabel": 0,
+        "safetyLabel": 0,
+        "euRpLabel": 0,
+        "recallLabel": 0,
+        "dppLabel": 0,
+        "ldBlocks": 3,
+        "hasOgTitle": true,
+        "hasOgImage": true
+      },
+      "independentGtins": [
+        {
+          "key": "gtin",
+          "value": "4099623476183"
+        },
+        {
+          "key": "gtin13",
+          "value": "4099623476183"
+        }
+      ],
+      "flags": []
+    },
+    {
+      "id": "F07",
+      "category": "footwear_apparel",
+      "shop": "vaude.com",
+      "url": "https://www.vaude.com/de/de/42689-yaras-zip-off-fahrrad-hose-herren.html",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-17T09:07:26Z",
+      "sha256": "e127f68ca7c4a82dcf24e3696f1ff1086de72fb3ca64ca8e113d627b9dc77592",
+      "state": "CONFLICT",
+      "reasons": [
+        "gtin_conflict",
+        "authority_record_missing"
+      ],
+      "extracted": {
+        "gtin": "4062218342019",
+        "gtinValid": true,
+        "gtinCandidates": [
+          "4062218342019",
+          "4062218341982",
+          "4062218342057",
+          "4062218341951",
+          "4062218341975",
+          "4062218342026",
+          "4062218341999",
+          "4062218342033",
+          "4062218342002",
+          "4062218342071",
+          "4062218342040",
+          "4062218342088",
+          "4062218342095",
+          "4062218342064",
+          "4062218342101",
+          "4062218342118",
+          "4062218341968",
+          "4062218342125",
+          "4067729142820",
+          "4067729142790",
+          "4067729142554",
+          "4067729142578",
+          "4067729142738",
+          "4067729142776",
+          "4067729142707",
+          "4067729142530",
+          "4067729142677",
+          "4067729142493",
+          "4067729142509",
+          "4067729142653",
+          "4067729142639",
+          "4067729142608",
+          "4067729142592"
+        ],
+        "gs1DigitalLink": null,
+        "identityValid": true,
+        "hasProductLd": true,
+        "hasOfferLd": true,
+        "manufacturerName": "VAUDE",
+        "manufacturerAddress": null,
+        "manufacturerCountry": null,
+        "euResponsiblePerson": null,
+        "euResponsiblePersonRequired": null,
+        "productIdentity": {
+          "name": "Yaras Zip-Off Fahrrad Hose Herren",
+          "image": "https://www.vaude.com/media/catalog/product/4/2/42689_010_6__426890103200_e67d23f3.jpg",
+          "source": "jsonld"
+        },
+        "safetyInformation": null,
+        "recall": null,
+        "dppLink": null,
+        "dppLabel": null,
+        "dppPresent": false,
+        "dppResolved": false,
+        "dlResolved": null,
+        "batteryInputs": {
+          "gtin": true,
+          "manufacturer": true,
+          "chemistry": null,
+          "capacityOrWeight": null,
+          "recycledOrCarbon": null,
+          "safetyNotes": false
+        },
+        "batteryFieldCount": 2,
+        "batteryFieldSet": false,
+        "gpsrMissing": [
+          "manufacturerAddress",
+          "safetyInformation"
+        ]
+      },
+      "evidenceSources": {
+        "gtin": "jsonld",
+        "offer": "{\"price\":\"170.00\",\"priceCurrency\":\"EUR\",\"availability\":\"https://schema.org/OutOfStock\"}",
+        "productIdentity": "jsonld",
+        "manufacturerName": "jsonld:brand.name",
+        "dpp": "{\"present\":false,\"label\":null}",
+        "batteryInputs": "{\"gtin\":true,\"manufacturer\":true,\"chemistry\":null,\"capacityOrWeight\":null,\"recycledOrCarbon\":null,\"safetyNotes\":false}",
+        "signedAuthority": "null",
+        "euResponsiblePersonStatus": "not_assessable"
+      },
+      "probes": {
+        "manufacturerLabel": 0,
+        "safetyLabel": 0,
+        "euRpLabel": 0,
+        "recallLabel": 0,
+        "dppLabel": 0,
+        "ldBlocks": 2,
+        "hasOgTitle": true,
+        "hasOgImage": true
+      },
+      "independentGtins": [
+        {
+          "key": "gtin",
+          "value": "4062218342019"
+        },
+        {
+          "key": "gtin",
+          "value": "4062218341982"
+        },
+        {
+          "key": "gtin",
+          "value": "4062218342057"
+        },
+        {
+          "key": "gtin",
+          "value": "4062218341951"
+        },
+        {
+          "key": "gtin",
+          "value": "4062218341975"
+        },
+        {
+          "key": "gtin",
+          "value": "4062218342026"
+        },
+        {
+          "key": "gtin",
+          "value": "4062218341999"
+        },
+        {
+          "key": "gtin",
+          "value": "4062218342033"
+        },
+        {
+          "key": "gtin",
+          "value": "4062218342002"
+        },
+        {
+          "key": "gtin",
+          "value": "4062218342071"
+        },
+        {
+          "key": "gtin",
+          "value": "4062218342040"
+        },
+        {
+          "key": "gtin",
+          "value": "4062218342088"
+        },
+        {
+          "key": "gtin",
+          "value": "4062218342095"
+        },
+        {
+          "key": "gtin",
+          "value": "4062218342064"
+        },
+        {
+          "key": "gtin",
+          "value": "4062218342101"
+        },
+        {
+          "key": "gtin",
+          "value": "4062218342118"
+        },
+        {
+          "key": "gtin",
+          "value": "4062218341968"
+        },
+        {
+          "key": "gtin",
+          "value": "4062218342125"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729142820"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729142790"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729142554"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729142578"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729142738"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729142776"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729142707"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729142530"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729142677"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729142493"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729142509"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729142653"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729142639"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729142608"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729142592"
+        }
+      ],
+      "flags": []
+    },
+    {
+      "id": "F09",
+      "category": "footwear_apparel",
+      "shop": "vaude.com",
+      "url": "https://www.vaude.com/de/de/48010-monviso-daunenjacke-damen.html",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-17T09:07:29Z",
+      "sha256": "c3a2d50b8abc8773ebb2c2db89720ce1999c1a6cd70ab79431bd48aa595a9342",
+      "state": "CONFLICT",
+      "reasons": [
+        "gtin_conflict",
+        "authority_record_missing"
+      ],
+      "extracted": {
+        "gtin": "4067729123041",
+        "gtinValid": true,
+        "gtinCandidates": [
+          "4067729123041",
+          "4067729123027",
+          "4067729122976",
+          "4067729122952",
+          "4067729123003",
+          "4067729122938",
+          "4067729236444",
+          "4067729236413",
+          "4067729236383",
+          "4067729236352",
+          "4067729236277",
+          "4067729236338",
+          "4067729236307",
+          "4067729236246",
+          "4067729236222",
+          "4067729236192",
+          "4067729236161",
+          "4067729236130"
+        ],
+        "gs1DigitalLink": null,
+        "identityValid": true,
+        "hasProductLd": true,
+        "hasOfferLd": true,
+        "manufacturerName": "VAUDE",
+        "manufacturerAddress": null,
+        "manufacturerCountry": null,
+        "euResponsiblePerson": null,
+        "euResponsiblePersonRequired": null,
+        "productIdentity": {
+          "name": "Monviso Daunenjacke Damen",
+          "image": "https://www.vaude.com/media/catalog/product/4/8/48010_010_6__480100100440_77963e05.jpg",
+          "source": "jsonld"
+        },
+        "safetyInformation": null,
+        "recall": null,
+        "dppLink": null,
+        "dppLabel": null,
+        "dppPresent": false,
+        "dppResolved": false,
+        "dlResolved": null,
+        "batteryInputs": {
+          "gtin": true,
+          "manufacturer": true,
+          "chemistry": null,
+          "capacityOrWeight": null,
+          "recycledOrCarbon": null,
+          "safetyNotes": false
+        },
+        "batteryFieldCount": 2,
+        "batteryFieldSet": false,
+        "gpsrMissing": [
+          "manufacturerAddress",
+          "safetyInformation"
+        ]
+      },
+      "evidenceSources": {
+        "gtin": "jsonld",
+        "offer": "{\"price\":\"350.00\",\"priceCurrency\":\"EUR\",\"availability\":\"https://schema.org/InStock\"}",
+        "productIdentity": "jsonld",
+        "manufacturerName": "jsonld:brand.name",
+        "dpp": "{\"present\":false,\"label\":null}",
+        "batteryInputs": "{\"gtin\":true,\"manufacturer\":true,\"chemistry\":null,\"capacityOrWeight\":null,\"recycledOrCarbon\":null,\"safetyNotes\":false}",
+        "signedAuthority": "null",
+        "euResponsiblePersonStatus": "not_assessable"
+      },
+      "probes": {
+        "manufacturerLabel": 0,
+        "safetyLabel": 0,
+        "euRpLabel": 0,
+        "recallLabel": 0,
+        "dppLabel": 0,
+        "ldBlocks": 2,
+        "hasOgTitle": true,
+        "hasOgImage": true
+      },
+      "independentGtins": [
+        {
+          "key": "gtin",
+          "value": "4067729123041"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729123027"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729122976"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729122952"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729123003"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729122938"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729236444"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729236413"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729236383"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729236352"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729236277"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729236338"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729236307"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729236246"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729236222"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729236192"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729236161"
+        },
+        {
+          "key": "gtin",
+          "value": "4067729236130"
+        }
+      ],
+      "flags": []
+    },
+    {
+      "id": "F21",
+      "category": "footwear_apparel",
+      "shop": "camper.com",
+      "url": "https://www.camper.com/de_DE/herren/schuhe/mil_1978/camper-mil_1978-A500003-001",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-17T09:07:50Z",
+      "sha256": "0325553acb299b41ce53376903175ab6a41ef256ac7679e136f0eaac815b1a49",
+      "state": "UNVERIFIED",
+      "reasons": [
+        "identity_missing_or_invalid",
+        "authority_record_missing"
+      ],
+      "extracted": {
+        "gtin": null,
+        "gtinValid": false,
+        "gtinCandidates": [],
+        "gs1DigitalLink": null,
+        "identityValid": false,
+        "hasProductLd": true,
+        "hasOfferLd": true,
+        "manufacturerName": "Camper",
+        "manufacturerAddress": null,
+        "manufacturerCountry": null,
+        "euResponsiblePerson": null,
+        "euResponsiblePersonRequired": null,
+        "productIdentity": {
+          "name": "MIL 1978",
+          "image": "https://cloud.camper.com/is/image/JGVzaG9wMDNtYmlnZ3JleSQ=/A500003-001_FF.jpg",
+          "source": "jsonld"
+        },
+        "safetyInformation": null,
+        "recall": null,
+        "dppLink": null,
+        "dppLabel": null,
+        "dppPresent": false,
+        "dppResolved": false,
+        "dlResolved": null,
+        "batteryInputs": {
+          "gtin": false,
+          "manufacturer": true,
+          "chemistry": null,
+          "capacityOrWeight": null,
+          "recycledOrCarbon": null,
+          "safetyNotes": false
+        },
+        "batteryFieldCount": 1,
+        "batteryFieldSet": false,
+        "gpsrMissing": [
+          "manufacturerAddress",
+          "safetyInformation"
+        ]
+      },
+      "evidenceSources": {
+        "offer": "{\"price\":\"240\",\"priceCurrency\":\"EUR\",\"availability\":\"https://schema.org/InStock\"}",
+        "productIdentity": "jsonld",
+        "manufacturerName": "jsonld:brand.name",
+        "dpp": "{\"present\":false,\"label\":null}",
+        "batteryInputs": "{\"gtin\":false,\"manufacturer\":true,\"chemistry\":null,\"capacityOrWeight\":null,\"recycledOrCarbon\":null,\"safetyNotes\":false}",
+        "signedAuthority": "null",
+        "euResponsiblePersonStatus": "not_assessable"
+      },
+      "probes": {
+        "manufacturerLabel": 0,
+        "safetyLabel": 0,
+        "euRpLabel": 0,
+        "recallLabel": 0,
+        "dppLabel": 0,
+        "ldBlocks": 2,
+        "hasOgTitle": true,
+        "hasOgImage": true
+      },
+      "independentGtins": [],
+      "flags": []
+    },
+    {
+      "id": "F24",
+      "category": "footwear_apparel",
+      "shop": "camper.com",
+      "url": "https://www.camper.com/de_DE/damen/schuhe/pix/camper-pix-K400304-025",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-17T09:07:54Z",
+      "sha256": "da56d31adfb7c2b69e2718ca3378b288ba16b83cfb8b250dcef2e8387369daa9",
+      "state": "UNVERIFIED",
+      "reasons": [
+        "identity_missing_or_invalid",
+        "authority_record_missing"
+      ],
+      "extracted": {
+        "gtin": null,
+        "gtinValid": false,
+        "gtinCandidates": [],
+        "gs1DigitalLink": null,
+        "identityValid": false,
+        "hasProductLd": true,
+        "hasOfferLd": false,
+        "manufacturerName": "Camper",
+        "manufacturerAddress": null,
+        "manufacturerCountry": null,
+        "euResponsiblePerson": null,
+        "euResponsiblePersonRequired": null,
+        "productIdentity": {
+          "name": "Pix",
+          "image": "https://cloud.camper.com/is/image/JGVzaG9wMDNtYmlnZ3JleSQ=/K400304-025_DF.jpg",
+          "source": "jsonld"
+        },
+        "safetyInformation": null,
+        "recall": null,
+        "dppLink": null,
+        "dppLabel": null,
+        "dppPresent": false,
+        "dppResolved": false,
+        "dlResolved": null,
+        "batteryInputs": {
+          "gtin": false,
+          "manufacturer": true,
+          "chemistry": null,
+          "capacityOrWeight": null,
+          "recycledOrCarbon": null,
+          "safetyNotes": false
+        },
+        "batteryFieldCount": 1,
+        "batteryFieldSet": false,
+        "gpsrMissing": [
+          "manufacturerAddress",
+          "safetyInformation"
+        ]
+      },
+      "evidenceSources": {
+        "productIdentity": "jsonld",
+        "manufacturerName": "jsonld:brand.name",
+        "dpp": "{\"present\":false,\"label\":null}",
+        "batteryInputs": "{\"gtin\":false,\"manufacturer\":true,\"chemistry\":null,\"capacityOrWeight\":null,\"recycledOrCarbon\":null,\"safetyNotes\":false}",
+        "signedAuthority": "null",
+        "euResponsiblePersonStatus": "not_assessable"
+      },
+      "probes": {
+        "manufacturerLabel": 0,
+        "safetyLabel": 0,
+        "euRpLabel": 0,
+        "recallLabel": 0,
+        "dppLabel": 0,
+        "ldBlocks": 2,
+        "hasOgTitle": true,
+        "hasOgImage": true
+      },
+      "independentGtins": [],
+      "flags": []
+    },
+    {
+      "id": "F25",
+      "category": "footwear_apparel",
+      "shop": "camper.com",
+      "url": "https://www.camper.com/de_DE/herren/taschen-accessoires/odd_socks_pack/camper-odd_socks_pack-KA00043-004",
+      "httpStatus": 200,
+      "fetchedAt": "2026-12-17T09:07:56Z",
+      "sha256": "5a110f7c961c9797b91b20bc26554e3ee5b392fc2fb9bb1aa934591c0b858877",
+      "state": "UNVERIFIED",
+      "reasons": [
+        "identity_missing_or_invalid",
+        "authority_record_missing"
+      ],
+      "extracted": {
+        "gtin": null,
+        "gtinValid": false,
+        "gtinCandidates": [],
+        "gs1DigitalLink": null,
+        "identityValid": false,
+        "hasProductLd": true,
+        "hasOfferLd": true,
+        "manufacturerName": "Camper",
+        "manufacturerAddress": null,
+        "manufacturerCountry": null,
+        "euResponsiblePerson": null,
+        "euResponsiblePersonRequired": null,
+        "productIdentity": {
+          "name": "Odd Socks Pack",
+          "image": "https://cloud.camper.com/is/image/JGVzaG9wMDNtYmlnZ3JleSQ=/KA00043-004_LF.jpg",
+          "source": "jsonld"
+        },
+        "safetyInformation": null,
+        "recall": null,
+        "dppLink": null,
+        "dppLabel": null,
+        "dppPresent": false,
+        "dppResolved": false,
+        "dlResolved": null,
+        "batteryInputs": {
+          "gtin": false,
+          "manufacturer": true,
+          "chemistry": null,
+          "capacityOrWeight": null,
+          "recycledOrCarbon": null,
+          "safetyNotes": false
+        },
+        "batteryFieldCount": 1,
+        "batteryFieldSet": false,
+        "gpsrMissing": [
+          "manufacturerAddress",
+          "safetyInformation"
+        ]
+      },
+      "evidenceSources": {
+        "offer": "{\"price\":\"25\",\"priceCurrency\":\"EUR\",\"availability\":\"https://schema.org/InStock\"}",
+        "productIdentity": "jsonld",
+        "manufacturerName": "jsonld:brand.name",
+        "dpp": "{\"present\":false,\"label\":null}",
+        "batteryInputs": "{\"gtin\":false,\"manufacturer\":true,\"chemistry\":null,\"capacityOrWeight\":null,\"recycledOrCarbon\":null,\"safetyNotes\":false}",
+        "signedAuthority": "null",
+        "euResponsiblePersonStatus": "not_assessable"
+      },
+      "probes": {
+        "manufacturerLabel": 0,
+        "safetyLabel": 0,
+        "euRpLabel": 0,
+        "recallLabel": 0,
+        "dppLabel": 0,
+        "ldBlocks": 2,
+        "hasOgTitle": true,
+        "hasOgImage": true
+      },
+      "independentGtins": [],
+      "flags": []
+    }
+  ]
+}
