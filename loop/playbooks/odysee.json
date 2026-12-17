@@ -2,14 +2,14 @@
   "version": 1,
   "platform": "odysee",
   "algorithm": "Gamma-Poisson empirical-Bayes bandit, posterior mean (1+views)/(24+exposure_hours), age-normalised views/hour; default kept when no measured views",
-  "updated_at": "2026-12-17T09:25:47.814Z",
+  "updated_at": "2026-12-17T10:28:19.696Z",
   "seeded_from": "loop/perf.json",
   "measured": {
-    "measured_items": 16,
+    "measured_items": 17,
     "unmeasured_items": 1,
     "total_views": 6,
     "status_counts": {
-      "ok": 16,
+      "ok": 17,
       "unknown": 1
     }
   },
@@ -38,11 +38,11 @@
   "stats": {
     "title": {
       "platform_hook": {
-        "n": 5,
+        "n": 6,
         "views": 2,
-        "hours": 11.2792,
-        "views_per_hour": 0.177318,
-        "posterior_mean": 0.085036
+        "hours": 12.2792,
+        "views_per_hour": 0.162877,
+        "posterior_mean": 0.082692
       },
       "count_watched": {
         "n": 11,
@@ -75,20 +75,20 @@
     },
     "hashtags": {
       "platform_default": {
-        "n": 16,
+        "n": 17,
         "views": 6,
-        "hours": 216.6556,
-        "views_per_hour": 0.027694,
-        "posterior_mean": 0.029087
+        "hours": 217.6556,
+        "views_per_hour": 0.027566,
+        "posterior_mean": 0.028967
       }
     },
     "thumbnail": {
       "best_score": {
-        "n": 16,
+        "n": 17,
         "views": 6,
-        "hours": 216.6556,
-        "views_per_hour": 0.027694,
-        "posterior_mean": 0.029087
+        "hours": 217.6556,
+        "views_per_hour": 0.027566,
+        "posterior_mean": 0.028967
       },
       "first_bright": {
         "n": 0,
@@ -114,11 +114,11 @@
         "posterior_mean": 0.028743
       },
       "06-11": {
-        "n": 5,
+        "n": 6,
         "views": 1,
-        "hours": 66.6865,
-        "views_per_hour": 0.014996,
-        "posterior_mean": 0.022054
+        "hours": 67.6865,
+        "views_per_hour": 0.014774,
+        "posterior_mean": 0.021813
       },
       "12-17": {
         "n": 2,
@@ -143,7 +143,7 @@
     "publish_hour": "18-23",
     "publish_hour_utc": 18
   },
-  "why": "odysee: title=platform_hook (0.177318 views/h, n=5); hashtags=platform_default (0.027694 views/h, n=16); thumbnail=best_score (0.027694 views/h, n=16); publish_hour=18-23 (0.241569 views/h, n=2); measured=16 item(s), views=6, unmeasured=1 skipped",
+  "why": "odysee: title=platform_hook (0.162877 views/h, n=6); hashtags=platform_default (0.027566 views/h, n=17); thumbnail=best_score (0.027566 views/h, n=17); publish_hour=18-23 (0.241569 views/h, n=2); measured=17 item(s), views=6, unmeasured=1 skipped",
   "history": [
     {
       "at": "2026-12-16T02:24:00.034Z",
@@ -222,6 +222,19 @@
         "publish_hour_utc": 18
       },
       "why": "odysee: title=platform_hook (0.177318 views/h, n=5); hashtags=platform_default (0.027694 views/h, n=16); thumbnail=best_score (0.027694 views/h, n=16); publish_hour=18-23 (0.241569 views/h, n=2); measured=16 item(s), views=6, unmeasured=1 skipped"
+    },
+    {
+      "at": "2026-12-17T10:28:19.696Z",
+      "measured_items": 17,
+      "total_views": 6,
+      "preferred": {
+        "title": "platform_hook",
+        "hashtags": "platform_default",
+        "thumbnail": "best_score",
+        "publish_hour": "18-23",
+        "publish_hour_utc": 18
+      },
+      "why": "odysee: title=platform_hook (0.162877 views/h, n=6); hashtags=platform_default (0.027566 views/h, n=17); thumbnail=best_score (0.027566 views/h, n=17); publish_hour=18-23 (0.241569 views/h, n=2); measured=17 item(s), views=6, unmeasured=1 skipped"
     }
   ]
 }
