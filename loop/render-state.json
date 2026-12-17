@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-17T23:16:41.198Z",
+  "at": "2026-12-17T23:51:22.558Z",
   "ok": false,
   "reason": "VIRALITY_BRIEFING_GATE_FAILED",
-  "detail": "G1 briefing gate failed: no candidate topic meets heat >=62 or fallback >=52 with P_sat<=7 and 2 fresh non-Twitch sources >=25; platforms.youtube_shorts has no selected topic from its own evidence; platforms.youtube_long has no selected topic from its own evidence"
+  "detail": "G1 briefing gate failed: SCHEMA: $.platform_briefings.youtube_shorts.candidates: 0 items < minItems 1; SCHEMA: $.platform_briefings.youtube_shorts.evidence: 0 items < minItems 1; SCHEMA: $.platform_briefings.youtube_long.candidates: 0 items < minItems 1"
 }
