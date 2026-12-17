@@ -32,8 +32,9 @@ function projectPage(obj) {
 }
 
 test('Stage 9: human review refuses D01-D04 for exact reasons and passes D05', () => {
-  const today = readJson('data/proposals/today.json');
-  const byId = Object.fromEntries(today.drafts.map((d) => [d.id, d]));
+  // today.json is rebuilt on every run. The 2026-12-16 slate (D01-D05) stays in the dated archive.
+  const archived = readJson('data/proposals/archive/2026-12-16.json');
+  const byId = Object.fromEntries(archived.drafts.map((d) => [d.id, d]));
   assert.equal(reviewDraftForSend(byId.D01).code, 'MACHINE_MADE_DRAFT');
   assert.equal(reviewDraftForSend(byId.D02).code, 'WRONG_FIT_CREATIVE_VIDEO');
   assert.equal(reviewDraftForSend(byId.D03).code, 'WRONG_LANGUAGE');
@@ -205,6 +206,8 @@ test('Stage 9: mocked freelancermap send confirms on page, records exact text an
 
 test('Stage 9: committed D05 send is confirmed, locked and wired into the scheduled rail', () => {
   const today = readJson('data/proposals/today.json');
+  // D05 left today.json when the 2026-12-17 slate was built; its draft record is in the dated archive.
+  const archived = readJson('data/proposals/archive/2026-12-16.json');
   assert.equal(today.state, 'autonomous_send_rail');
   assert.equal(today.outcomes.sent, 1);
   assert.equal(today.outcomes.replied, 0);
@@ -213,7 +216,8 @@ test('Stage 9: committed D05 send is confirmed, locked and wired into the schedu
   assert.equal(today.outcomes.revenueWonEur, 0);
   assert.equal(today.outcomes.pipelineValueEur, 299);
   assert.equal(today.digest.sent, 1);
-  assert.equal(today.digest.draftStatuses.D05, 'sent');
+  assert.equal(archived.digest.sent, 1);
+  assert.equal(archived.digest.draftStatuses.D05, 'sent');
   const record = readJson('freelance/sent/2026-12-16-D05.json');
   assert.equal(record.status, 'confirmed');
   assert.equal(record.platform, 'freelancermap');
@@ -223,7 +227,7 @@ test('Stage 9: committed D05 send is confirmed, locked and wired into the schedu
   assert.equal(record.platformResponse.confirmation.hasApplied, true);
   assert.equal(record.platformResponse.confirmation.inboxConversationId, 5360020);
   assert.equal(record.exactText, fs.readFileSync(path.join(repoRoot, 'freelance/sent/2026-12-16-D05.txt'), 'utf8'));
-  const d05 = today.drafts.find((d) => d.id === 'D05');
+  const d05 = archived.drafts.find((d) => d.id === 'D05');
   assert.equal(d05.proposal, record.exactText, 'sent text is not edited after send');
   assert.equal(d05.sendDisposition, 'sent_confirmed');
   const failures = fs.readFileSync(path.join(repoRoot, 'freelance/sent/failures/2026-12-16.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);

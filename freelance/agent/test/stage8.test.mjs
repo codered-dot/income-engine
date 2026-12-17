@@ -107,8 +107,10 @@ test('Stage 8: the 21 freelancermap listings each have an exact outcome and one 
   assert.ok(rows.some((r) => r.refusalCode === 'LOW_FIT_SCORE'));
   assert.ok(rows.some((r) => r.refusalCode === 'NO_SERVICE_MATCH'));
 
-  const today = readJson('data/proposals/today.json');
-  const draft = today.drafts.find((d) => d.source === 'freelancermap');
+  // today.json is rebuilt on every run. The 2026-12-16 slate, with the one real
+  // freelancermap EUR draft (D05), stays in the dated archive.
+  const archived = readJson('data/proposals/archive/2026-12-16.json');
+  const draft = archived.drafts.find((d) => d.source === 'freelancermap');
   assert.ok(draft, 'live freelancermap draft exists');
   assert.equal(draft.currency, 'EUR');
   assert.equal(draft.amountEur, 299);
