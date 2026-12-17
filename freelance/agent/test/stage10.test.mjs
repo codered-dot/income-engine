@@ -286,7 +286,7 @@ test('Stage 10: freelancermap search widens to 20 exact-service German queries w
   const source = fs.readFileSync(path.join(repoRoot, 'freelance/agent/config/sources.mjs'), 'utf8');
   assert.match(source, /Google Sheets Automatisierung/);
   assert.match(source, /Google Apps Script Entwickler/);
-  assert.match(source, /Landpage Texte/);
+  assert.match(source, /Landingpage Texte/);
   assert.match(source, /Prozessautomatisierung/);
   assert.match(source, /detailLimit: 12/);
   assert.match(source, /perRun: 24, perDay: 72/);
