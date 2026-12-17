@@ -15,7 +15,7 @@ const PAGE = [
   ["/tools/", "All 16 free tools"],
   ["/start/", "Check your site free"],
   ["/start/de/", "Website kostenlos prüfen"],
-  ["/tools/llms-txt-checker`, "<html"],
+  ["/tools/llms-txt-checker", "<html"],
   ["/tools/llms-txt-checker/", "How to fix it"],
   ["/tools/robots-ai-checker/", "Who it is for:"],
   ["/tools/security-headers-grader/", "Who it is for:"],
