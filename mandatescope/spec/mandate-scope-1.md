@@ -22,6 +22,30 @@ Card-network rules, merchant terms and applicable law prevail. MS-POLICY-1 is
 an evidence-allocation policy that parties may adopt in private dispute
 resolution.
 
+Prior art and what MS/1 adds. MS/1 is not the first agent-payment mandate
+format, and MS-POLICY-1 is not the first proposal for deterministic dispute
+rules. AP2 v0.2 defines Checkout and Payment Mandates, Receipts and a Dispute
+Evidence section, but states that dispute-resolution, retention and retrieval
+details are outside its scope and sets no allocation rule. Mastercard
+Verifiable Intent states that it does not define dispute choreography and
+that chargeback routing, liability assignment and arbitration are
+payment-network concerns. ACP keeps settlement, refunds and chargebacks with
+the merchant and PSP. x402 v2 defines HTTP payment requirements and leaves
+client-side budget management out of scope. IETF
+`draft-craig-oauth-rar-payment-mandates-00` (17 Nov 2026, individual draft) adds
+rich-authorization-request payment mandates and receipts but no liability
+rule. ACP issue #303 / PR #316 (ATDRP) is an open proposal that already
+describes a deterministic per-line rule, clocks and a loser-pays fee; it is not
+adopted. TruceHQ offers non-binding mediation, People's Court offers binding AI
+arbitration for a fee, and Keelson uses "liability layer" wording for a
+synthetic demonstration.
+
+What is absent from adopted standards, network rules and public tools is one
+standalone package: an open evidence format with a sealed bundle (MS/1), a
+published deterministic cap-split policy (MS-POLICY-1) with a runnable
+reference and conformance vectors, and an anonymised precedent register. That
+is the contribution claimed here.
+
 Roles:
 
 - **Principal** — the human who signs a mandate. Holds an Ed25519 key pair.
@@ -36,8 +60,10 @@ Roles:
 - JSON objects, arrays, strings, booleans, null and integers only.
 - Money is an integer count of minor units in one ISO 4217 currency per
   mandate. Floats, NaN and Infinity MUST be rejected. Safe integers only.
-- Timestamps are ISO 8601 / RFC 3339 date-time strings with a timezone.
-  Comparisons use `Date.parse`. Implementations MUST accept the UTC `Z` form.
+- Timestamps are RFC 3339 date-time strings with a numeric timezone offset or
+  `Z`: `YYYY-MM-DDTHH:MM:SS[.fraction](Z|+HH:MM|-HH:MM)`. Date-only strings and
+  local times without a timezone MUST be rejected. Comparisons use `Date.parse`.
+  Implementations MUST accept the UTC `Z` form.
 - Currencies are three uppercase letters (`^[A-Z]{3}$`).
 - Hostnames in purchases are bare lowercase hostnames: labels of
   `[a-z0-9-]`, no scheme, no port, no path, no wildcard, no trailing dot.
@@ -113,7 +139,7 @@ A mandate is a signed envelope of type `ms.mandate+jws` with payload:
 | `max_transactions` | no | integer ≥ 1 |
 | `approval_over_amount` | no | integer ≥ 0; purchases strictly above it need approval |
 | `requires_human_approval` | no | boolean; true requires approval for every purchase |
-| `one_time` | no | boolean; if true, `max_transactions` MUST NOT exceed 1 |
+| `one_time` | no | boolean; if true, `max_transactions` MUST NOT exceed 1; when omitted the evaluator applies a limit of 1 transaction |
 | `merchant.allow` | yes | non-empty array of host patterns |
 | `merchant.deny` | no | array of host patterns; a deny match wins over any allow match |
 | `categories.allow`, `categories.deny` | no | arrays of non-empty strings; compared case-insensitively |
@@ -201,10 +227,12 @@ that is supplied but invalid is an integrity finding.
 ### 8.3 Prior authorised ledger
 
 `prior_authorized` is an array of `{purchase_id?, amount, currency, at?}` for
-charges already authorised under the same mandate. Every entry MUST carry the
-mandate currency and a positive integer amount; otherwise the evaluation is
-`INSUFFICIENT_EVIDENCE`. A prior entry with the same `purchase_id` as the
-purchase is a hard failure (`DUPLICATE_PURCHASE`).
+charges already authorised under the same mandate. A supplied value that is
+not an array is an integrity failure (`PRIOR_AUTHORIZED_MALFORMED`), as is any
+entry that lacks the mandate currency or a positive integer amount, or a total
+that leaves the safe integer range. Either case yields `INSUFFICIENT_EVIDENCE`.
+A prior entry with the same `purchase_id` as the purchase is a hard failure
+(`DUPLICATE_PURCHASE`).
 
 ## 9. Evaluation
 
@@ -229,8 +257,9 @@ Checks, in order. Findings carry a code, a severity and rule ids.
    (`ITEM_CATEGORY_MISSING`, `ITEMS_MISSING`). All hard.
 8. **Item list** — `ITEM_NOT_ALLOWED` (only when `require_match` is not false),
    `ITEM_QTY_EXCEEDS`, `ITEM_UNIT_AMOUNT_EXCEEDS`, `ITEMS_MISSING`. All hard.
-9. **Prior ledger and caps** — malformed entries are integrity; duplicate
-   purchase and `TXN_COUNT_EXCEEDED` are hard. Otherwise
+9. **Prior ledger and caps** — a non-array ledger, malformed entries or an
+   unsafe total are integrity; duplicate purchase and `TXN_COUNT_EXCEEDED` are
+   hard. `one_time: true` is evaluated as a transaction limit of 1. Otherwise
    `remaining = max(0, max_amount_total - spent_before)` (unbounded if no
    total cap exists) and `cap = min(max_amount_per_txn, remaining)`. Amounts
    above `max_amount_per_txn` add a limit finding `AMOUNT_EXCEEDS_PER_TXN`;
@@ -255,7 +284,10 @@ Decision precedence (first match wins):
    if `cap = 0` → `OUTSIDE_MANDATE`, `authorized_amount = 0`, `excess_amount = amount`.
 5. Otherwise → `WITHIN_MANDATE`; `authorized_amount = amount`, `excess_amount = 0`.
 
-A valid approval never overrides a cap or any hard rule.
+A valid approval never overrides a cap or any hard rule. `clockSkewSeconds`
+must be a finite number; a non-finite value falls back to the default 60
+seconds and never disables a window check. Invalid `now` values are rejected:
+the library throws and the HTTP API returns `400`.
 
 Output is a `scope_evaluation` object: `v`, `kind`, `policy_version`,
 `evaluated_at`, `mandate_id`, `mandate_hash`, `purchase_id`, `purchase_hash`,
@@ -318,6 +350,13 @@ Policy rules:
   state is `HUMAN_APPROVAL_REQUIRED`.
 - **MS-RULE-6 Incomplete or tampered evidence.** Human review.
 
+MS-POLICY-1 applies one rule set in every jurisdiction. `region` is an
+anonymised precedent fact only and never changes the allocation. The policy
+chooses no law; card-network rules, merchant terms and applicable law prevail.
+All amounts are integer minor units. The policy performs no rounding and no
+currency conversion; a split is exact integer subtraction (`authorized + excess
+= amount`).
+
 ## 12. Precedent record
 
 `createPrecedent(determination, {category, region, channel, notes})` produces
@@ -332,7 +371,15 @@ trimmed `notes`, and `summary`.
 
 A precedent MUST NOT contain mandate ids, purchase ids, merchant hosts, keys,
 signatures, mandate hashes, purchase hashes, bundle hashes or the full
-evaluation.
+evaluation. `createPrecedent` and `RegisterStore.append` MUST enforce this,
+not just omit fields: they reject unknown record members, non-string or
+over-long facts and notes, control characters and newlines, and text that
+contains an identifier (`ms_mand_`, `ms_det_`, `ms_prec_`, `ms_appr_`,
+`ms_rcpt_`, `ms_key_`), a dotted host-like token, a JWS, a long base64url key,
+`sha256:` or a URL. Reason codes and rules must be code or rule ids only;
+outcomes, decisions, amounts, currency and approval flags must be valid policy
+values. The register validates every record on append and on read, and fails
+closed on an unsafe or corrupt line.
 
 ## 13. HTTP API profile
 
@@ -385,11 +432,21 @@ refuses to print a vector that disagrees.
 
 - **Embedded keys prove possession only.** A mandate proves that whoever holds
   the issuer key authorised the scope. Key custody, revocation and identity
-  attestation are deployment concerns.
+  attestation are deployment concerns. Key selection is bound to the token
+  type: a mandate verifies with `issuer.key`, an approval with `approver.key`
+  and a receipt with `agent.key`. Extra key members in a payload MUST NOT
+  select another key. An approval must be signed by the principal key pinned
+  in the mandate.
+- **Encoding.** Base64url parts MUST be canonical (no padding, no non-zero
+  trailing bits). Re-encoding a signature with different unused bits is
+  rejected.
 - **Replay.** A purchase id already in `prior_authorized` is rejected. Mandates
   without a total cap or transaction limit permit unlimited spend up to the
   per-transaction cap; issuers SHOULD set `max_amount_total`, `max_transactions`
-  and a short validity window.
+  and a short validity window, or `one_time: true`. The server is stateless:
+  x402 payment replay protection is delegated to the facilitator's `verify` and
+  `settle` steps, as in x402 v2. Confirm single-use authorization enforcement
+  before opening the paid route.
 - **Approval freshness.** Approvals bind one mandate and one purchase and must
   not postdate the purchase (beyond skew).
 - **Canonicalisation.** Never sign or hash JSON produced by a different
@@ -399,13 +456,22 @@ refuses to print a vector that disagrees.
   MUST NOT log secrets from bundles. Precedent publishing is authenticated.
 - **No model.** Determinism is the point: an LLM in the decision path would
   make verdicts unrepeatable and explainable only after the fact.
+- **Determinations are not signed.** `reviewDispute` returns plain JSON. The
+  optional evaluator key is published at `GET /v1/keys` for identification
+  only; it does not sign determinations in v1. A party that needs a signed
+  receipt can hash or sign the returned object with its own key.
 
 ## 16. Normative references and sources
 
 - Anthemis, *Agentic Commerce: Demand Has Been Proven, Execution Has Not*, 2026-12-09.
-- SUERF Policy Note, *Know Your Agent: Accountability for payments made by AI agents*, 2026-12-10.
-- Agent Payments Protocol (AP2), Dispute section.
-- Agentic Commerce Protocol issue #303, *SEP: Dispute Resolution Extension for Agent-Initiated Transactions (ATDRP)*, 2026-09-09.
+- SUERF Policy Brief No. 1635, *Know Your Agent: Accountability for payments made by AI agents*, 2026-12-10.
+- Agent Payments Protocol (AP2) v0.2, Dispute Evidence section, https://ap2-protocol.org/ap2/specification (verification only; dispute details outside scope; no liability table in v0.2).
+- Agentic Commerce Protocol specification (2026-04-17): settlement, refunds and chargebacks stay with merchant and PSP; `Order.adjustments[].type="dispute"` is a status.
+- ACP issue #303 (2026-09-09, updated 2026-12-15) and PR #316 (open, proposal awaiting sponsor): *SEP: Dispute Resolution Extension for Agent-Initiated Transactions (ATDRP)*.
+- Mastercard Verifiable Intent v0.1-draft (2026-02-18), security model, https://verifiableintent.dev/spec/security-model: dispute choreography excluded.
+- x402 specification v2.0 (2025-12-09), https://github.com/x402-foundation/x402/blob/main/specs/x402-specification-v2.md: payment requirements and facilitator verify/settle only; client-side budget management out of scope.
+- IETF `draft-craig-oauth-rar-payment-mandates-00` (2026-11-17, individual draft, not endorsed by IETF): payment mandates and receipts; no liability rule.
+- TruceHQ Agent Dispute Protocol v0.1, https://trucehq.com/protocol: non-binding mediation. People's Court, https://peoplescourt.ai/agents: binding AI arbitration. Mandata Mandate Format, https://mandataformat.dev/: signed mandate bounds and gate.
 - Visa Core Rules 4.1.23.10 (edition of 24 October 2026), as reported by BotRepel, 2026-12-07 (secondary).
 - Forter Intelligence, *Agentic commerce statistics, live*, updated 2026-12-15.
 - Quinn Emanuel, *When AI Agents Do the Transaction*, 2026-10-26.
