@@ -2,14 +2,14 @@
   "version": 1,
   "platform": "rumble",
   "algorithm": "Gamma-Poisson empirical-Bayes bandit, posterior mean (1+views)/(24+exposure_hours), age-normalised views/hour; default kept when no measured views",
-  "updated_at": "2026-12-17T10:28:19.696Z",
+  "updated_at": "2026-12-17T11:07:38.988Z",
   "seeded_from": "loop/perf.json",
   "measured": {
     "measured_items": 0,
-    "unmeasured_items": 14,
+    "unmeasured_items": 16,
     "total_views": 0,
     "status_counts": {
-      "unknown": 14
+      "unknown": 16
     }
   },
   "candidates": {
@@ -142,7 +142,7 @@
     "publish_hour": null,
     "publish_hour_utc": null
   },
-  "why": "rumble: title=platform_hook (default; no measured views); hashtags=platform_default (default; no measured views); thumbnail=best_score (default; no measured views); publish_hour=none (no measured views); measured=0 item(s), views=0, unmeasured=14 skipped",
+  "why": "rumble: title=platform_hook (default; no measured views); hashtags=platform_default (default; no measured views); thumbnail=best_score (default; no measured views); publish_hour=none (no measured views); measured=0 item(s), views=0, unmeasured=16 skipped",
   "history": [
     {
       "at": "2026-12-16T02:24:00.034Z",
@@ -234,6 +234,19 @@
         "publish_hour_utc": null
       },
       "why": "rumble: title=platform_hook (default; no measured views); hashtags=platform_default (default; no measured views); thumbnail=best_score (default; no measured views); publish_hour=none (no measured views); measured=0 item(s), views=0, unmeasured=14 skipped"
+    },
+    {
+      "at": "2026-12-17T11:07:38.988Z",
+      "measured_items": 0,
+      "total_views": 0,
+      "preferred": {
+        "title": "platform_hook",
+        "hashtags": "platform_default",
+        "thumbnail": "best_score",
+        "publish_hour": null,
+        "publish_hour_utc": null
+      },
+      "why": "rumble: title=platform_hook (default; no measured views); hashtags=platform_default (default; no measured views); thumbnail=best_score (default; no measured views); publish_hour=none (no measured views); measured=0 item(s), views=0, unmeasured=16 skipped"
     }
   ]
 }

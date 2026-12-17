@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T10:57:46.802Z",
+  "updatedAt": "2026-12-17T11:07:38.940Z",
   "windows": {
     "clip-2026-12-16-ark-survival-ascended": {
       "episode": "clip-2026-12-16-ark-survival-ascended",
@@ -306,10 +306,10 @@
     },
     "clip-2026-12-16-grand-theft-auto-v": {
       "episode": "clip-2026-12-16-grand-theft-auto-v",
-      "checkedAt": "2026-12-17T10:57:46.802Z",
+      "checkedAt": "2026-12-17T11:07:38.940Z",
       "windowRecordExists": true,
       "windowStatus": "partial",
-      "nextAllowedUtc": "2026-12-17T12:50:49.784Z",
+      "nextAllowedUtc": "2026-12-17T13:31:30.144Z",
       "expectedRows": 8,
       "linksBack": 7,
       "missingLinks": 1,
@@ -439,7 +439,7 @@
           "platform": "odysee",
           "kind": "long",
           "state": "failed",
-          "queueState": "pending",
+          "queueState": "withheld",
           "windowState": "failed",
           "uploaded": false,
           "publicLink": false,
@@ -448,9 +448,9 @@
           "url": null,
           "linkSource": null,
           "reason": "ALREADY_PUBLISHED",
-          "detail": "odysee: the only claim found (clip-2026-12-16-grand-theft-auto-v-long:7) is already in the ledger; not reported as a new link | network: POST https://sentry.odysee.tv/api/2/envelope/?sentry_version=7&sentry_key=1f3c88e2e4b341328a638e138a60fb73&sentry_client=sentry.javascript.react%2F10.45.0 -> FAILED net::ERR_FAILED ; POST https://sentry.odysee.tv/api/2/envelope/?sentry_version=7&sentry_key=1f3c88e2e4b341328a638e138a60fb73&sentry_client=sentry.javascript.react%2F10.45.0 -> FAILED net::ERR_FAILED",
+          "detail": "odysee: clip-2026-12-16-grand-theft-auto-v-long already exists on the channel as clip-2026-12-16-grand-theft-auto-v-long:7; no second upload | page about:blank | evidence loop/shots/odysee-ALREADY_PUBLISHED-1-1797505658787.json",
           "queueReadBack": false,
-          "queueNeedsHuman": false
+          "queueNeedsHuman": true
         }
       },
       "misses": [

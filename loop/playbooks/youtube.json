@@ -2,14 +2,14 @@
   "version": 1,
   "platform": "youtube",
   "algorithm": "Gamma-Poisson empirical-Bayes bandit, posterior mean (1+views)/(24+exposure_hours), age-normalised views/hour; default kept when no measured views",
-  "updated_at": "2026-12-17T10:28:19.696Z",
+  "updated_at": "2026-12-17T11:07:38.988Z",
   "seeded_from": "loop/perf.json",
   "measured": {
-    "measured_items": 21,
+    "measured_items": 23,
     "unmeasured_items": 3,
-    "total_views": 1711,
+    "total_views": 2365,
     "status_counts": {
-      "ok": 21,
+      "ok": 23,
       "unknown": 3
     }
   },
@@ -39,11 +39,11 @@
   "stats": {
     "title": {
       "platform_hook": {
-        "n": 6,
-        "views": 815,
-        "hours": 17.268,
-        "views_per_hour": 47.197128,
-        "posterior_mean": 19.77319
+        "n": 8,
+        "views": 1469,
+        "hours": 30.3323,
+        "views_per_hour": 48.430221,
+        "posterior_mean": 27.055729
       },
       "count_watched": {
         "n": 0,
@@ -76,11 +76,11 @@
     },
     "hashtags": {
       "platform_default": {
-        "n": 21,
-        "views": 1711,
-        "hours": 633.6544,
-        "views_per_hour": 2.70021,
-        "posterior_mean": 2.603191
+        "n": 23,
+        "views": 2365,
+        "hours": 646.7187,
+        "views_per_hour": 3.656922,
+        "posterior_mean": 3.527559
       },
       "keyword_legacy": {
         "n": 0,
@@ -92,11 +92,11 @@
     },
     "thumbnail": {
       "best_score": {
-        "n": 21,
-        "views": 1711,
-        "hours": 633.6544,
-        "views_per_hour": 2.70021,
-        "posterior_mean": 2.603191
+        "n": 23,
+        "views": 2365,
+        "hours": 646.7187,
+        "views_per_hour": 3.656922,
+        "posterior_mean": 3.527559
       },
       "first_bright": {
         "n": 0,
@@ -116,17 +116,17 @@
     "publish_hour": {
       "00-05": {
         "n": 13,
-        "views": 1572,
-        "hours": 405.3406,
-        "views_per_hour": 3.87822,
-        "posterior_mean": 3.663758
+        "views": 2175,
+        "hours": 416.4049,
+        "views_per_hour": 5.223281,
+        "posterior_mean": 4.940908
       },
       "06-11": {
-        "n": 4,
-        "views": 120,
-        "hours": 82.9811,
-        "views_per_hour": 1.446112,
-        "posterior_mean": 1.131041
+        "n": 6,
+        "views": 171,
+        "hours": 84.9811,
+        "views_per_hour": 2.012212,
+        "posterior_mean": 1.578255
       },
       "12-17": {
         "n": 4,
@@ -151,7 +151,7 @@
     "publish_hour": "00-05",
     "publish_hour_utc": 0
   },
-  "why": "youtube: title=platform_hook (47.197128 views/h, n=6); hashtags=platform_default (2.70021 views/h, n=21); thumbnail=best_score (2.70021 views/h, n=21); publish_hour=00-05 (3.87822 views/h, n=13); measured=21 item(s), views=1711, unmeasured=3 skipped",
+  "why": "youtube: title=platform_hook (48.430221 views/h, n=8); hashtags=platform_default (3.656922 views/h, n=23); thumbnail=best_score (3.656922 views/h, n=23); publish_hour=00-05 (5.223281 views/h, n=13); measured=23 item(s), views=2365, unmeasured=3 skipped",
   "history": [
     {
       "at": "2026-12-16T02:24:00.034Z",
@@ -243,6 +243,19 @@
         "publish_hour_utc": 0
       },
       "why": "youtube: title=platform_hook (47.197128 views/h, n=6); hashtags=platform_default (2.70021 views/h, n=21); thumbnail=best_score (2.70021 views/h, n=21); publish_hour=00-05 (3.87822 views/h, n=13); measured=21 item(s), views=1711, unmeasured=3 skipped"
+    },
+    {
+      "at": "2026-12-17T11:07:38.988Z",
+      "measured_items": 23,
+      "total_views": 2365,
+      "preferred": {
+        "title": "platform_hook",
+        "hashtags": "platform_default",
+        "thumbnail": "best_score",
+        "publish_hour": "00-05",
+        "publish_hour_utc": 0
+      },
+      "why": "youtube: title=platform_hook (48.430221 views/h, n=8); hashtags=platform_default (3.656922 views/h, n=23); thumbnail=best_score (3.656922 views/h, n=23); publish_hour=00-05 (5.223281 views/h, n=13); measured=23 item(s), views=2365, unmeasured=3 skipped"
     }
   ]
 }
