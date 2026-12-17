@@ -112,7 +112,7 @@ German copy is written for DACH payments, e-commerce and engineering readers. Re
 >
 > **Body:** Agentic purchases raise a concrete evidence problem: a merchant has a payment record, a buyer has a prompt, and the authorised scope lives nowhere both sides can verify. I published MandateScope: signed mandates (Ed25519), sealed evidence bundles (SHA-256), a few rules-as-code (MS-POLICY-1) that allocate the amount or send weak evidence to human review, and an anonymised precedent register. It is deliberately not a legal decision and not legal advice; it is an opt-in evidence-allocation policy for private resolution while card-network rules and law prevail. Legal-tech question: what chain-of-custody or admissibility gaps would you flag in the bundle format? Spec: {SPEC}. Code: {REPO}. I built this.
 
-**Steps:** 1) Read r/legaltech rules; text post. 2) Reply to substantive critiques. 3) Reply to comments; record requested changes as GitHub issues.
+**Steps:** 1) Read r/legaltech rules; text post. 2) Reply to substantive critiques. 3) Record any requested changes as GitHub issues.
 **Status:** NEEDS ACCOUNT.
 
 ---
