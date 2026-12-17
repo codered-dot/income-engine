@@ -1,35 +1,34 @@
 /**
  * The render rules, as a gate. Nothing is uploaded until this passes.
  *
- * The rules, in Master's words:
- *   - no TTS, no narration, no music bed, no sound effects: the game's own
- *     audio, or silence;
- *   - no burned-in subtitles, no caption track, no title cards, no on-screen
- *     words;
- *   - the title and the description must not claim captions or a voice-over;
+ * VIDEO-STUDIO-LAW 2026-12-17 (plans/VIDEO-STUDIO-LAW.md):
+ *   - no TTS, no narration, no voice-over, no unlicensed third-party audio;
+ *     original score/SFX mixed with clip audio is required and allowed;
+ *   - burned beat-timed captions are required in new renders; no subtitle
+ *     track and no sidecar caption file in the folder;
+ *   - a new render must prove unique source moments, a 3 s hook, tight cuts,
+ *     varied speed/motion, colour grade, captions on beat and original sound
+ *     design in verify.json;
+ *   - title plain ASCII; description has no per-clip view count and no CHAPTERS;
  *   - one Short (9:16) and one Long (over 8 minutes), 1080p minimum;
- *   - a real trend with its evidence URL and the date checked;
- *   - licence-clear footage with attribution, codered identity, never Master's
- *     real name.
+ *   - the Short master is at most 50,000,000 bytes.
  *
- * This module checks what can be checked from the folder: verify.json (what the
- * renderer says it did), the files on disk, the title, the description and the
- * size of every video. It refuses the WHOLE episode, not one platform, because
- * a bad episode must not reach any platform at all.
- *
- * A missing verify.json is a refusal too: an episode that cannot show what the
- * renderer did is not proven clean. The throwaway test clip passes
- * --allow-missing-verify, and that flag is named in the report.
+ * Legacy episodes built before the law keep the older checks when their
+ * verify.json has no law_version 2 block, so a scheduled pre-law episode is
+ * not silently broken. Every new render carries law_version 2.
  */
 import { readFile } from "node:fs/promises";
 import { basename } from "node:path";
 
+export const LAW_VERSION = 2;
+export const LAW_TAG = "VIDEO-STUDIO-LAW-2026-12-17";
+
 /** The rules, one line each, for the report. */
 export const RULES = [
-  "no generated audio: no TTS, no narration, no music, no sound effects",
-  "no caption file, no burned-in subtitles, no title cards, no on-screen words",
-  "the title and the description never claim captions, subtitles, narration, a voice-over or music",
-  "the title is plain ASCII",
+  "no TTS, no narration, no voice-over, no unlicensed third-party audio; original score/SFX layers are allowed and required in new renders",
+  "burned beat-timed captions are required in new renders; no subtitle track and no sidecar caption file in the folder",
+  "new renders prove unique source moments, 3 s hook, tight cuts, varied speed/motion, grade, captions on beat and original sound design",
+  "the title is plain ASCII and never claims a voice-over, narration or TTS",
   "the description carries no per-clip view count and no CHAPTERS block",
   "one Short and one Long, the Long 8 minutes or more",
   "the Short master is under 50 MB",
@@ -38,17 +37,19 @@ export const RULES = [
 ];
 
 const NON_ASCII = /[^\x00-\x7F]/;
-const CLAIM = /\b(captions?|subtitles?|subtitled|captioned|closed captions?|narration|narrated|voice[\s-]?over|voiceover|voice\s*:\s*\w+|music|soundtrack|music bed)\b/i;
+const SPEECH_CLAIM = /\b(narration|narrated|voice[\s-]?over|voiceover|voice\s*:\s*\w+|tts|text[\s-]?to[\s-]?speech)\b/i;
+const LEGACY_CLAIM = /\b(captions?|subtitles?|subtitled|captioned|closed captions?|narration|narrated|voice[\s-]?over|voiceover|voice\s*:\s*\w+|music|soundtrack|music bed)\b/i;
 const VIEW_COUNT = /\b\d[\d.,]*\s*(?:k|m|million|thousand|tsd\.?)?\s*(?:views?|aufrufe|vues|visualizaciones|reproducciones)\b/i;
 const CHAPTERS = /(^|\n)\s*(?:chapters?|kapitel|chapitres|capitulos)\s*:?\s*(\n|$)/i;
 const CAPTION_FILE = /\.(srt|vtt|ass|ssa|sbv|ttml)$/i;
-/** GitHub's recommended file size is 50 MB; a Short master over it is refused. */
 export const SHORT_MAX_BYTES = 50 * 1000 * 1000;
 
-const AUDIO_KEY = /(generated|tts|narration|voice|music|soundeffect|sound_effect|piper|speech)/i;
-const CAPTION_KEY = /(caption|subtitle|srt|vtt|transcript|track)/i;
-const BURN_KEY = /(burn|titlecard|title_card|onscreen|on_screen|overlay|textoverlay|text_overlay|watermark)/i;
-const CLEAN_WORDS = /^(false|no|none|off|0|game|gameaudio|game_audio|silence|silent|original|source|raw)$/i;
+const LEGACY_AUDIO_KEY = /(generated|tts|narration|voice|music|soundeffect|sound_effect|piper|speech)/i;
+const LEGACY_CAPTION_KEY = /(caption|subtitle|srt|vtt|transcript|track)/i;
+const LEGACY_BURN_KEY = /(burn|titlecard|title_card|onscreen|on_screen|overlay|textoverlay|text_overlay|watermark)/i;
+const SPEECH_KEY = /(tts|narration|narrated|narrator|voice[-_ ]?over|voiceover|voice|piper|speech|text[-_ ]?to[-_ ]?speech)/i;
+const ORIGINAL_LAYER = /^original_(synth_score|sfx|score|music)$/;
+const CLEAN_WORDS = /^(false|no|none|off|0|game|gameaudio|game_audio|silence|silent|original|source|raw|clip)$/i;
 
 function flatten(value, prefix = "", out = {}) {
   if (value && typeof value === "object" && !Array.isArray(value)) {
@@ -72,11 +73,11 @@ function saysYes(value) {
   return false;
 }
 
-/**
- * Width and height from the MP4 header (the tkhd box), no ffprobe.
- * The two offsets are the version 0 and version 1 layouts; the first pair that
- * gives a plausible frame size wins, so a wrong guess cannot pass a small file.
- */
+function isModern(verify) {
+  return Number(verify?.law_version) >= LAW_VERSION && verify?.law_tag === LAW_TAG;
+}
+
+/** Width and height from the MP4 header (the tkhd box), no ffprobe. */
 export function mp4Size(buf) {
   const at = buf.indexOf("tkhd");
   if (at < 0) return { width: 0, height: 0 };
@@ -93,36 +94,67 @@ export function mp4Size(buf) {
   return { width: 0, height: 0 };
 }
 
-/**
- * Check one episode folder. Returns every problem at once, so the report names
- * all of them and the next render fixes all of them.
- */
+/** True when a verify.json object carries the full VIDEO-STUDIO-LAW proof. */
+export function editLawCompliance(verify) {
+  if (!isModern(verify)) return { ok: false, modern: false, reasons: ["not a law v2 verify block"] };
+  const edit = verify.edit || {};
+  const reasons = [];
+  if (edit.law !== LAW_TAG) reasons.push("edit.law missing or wrong");
+  if (edit.unique_moments !== true) reasons.push("unique_moments not true");
+  if (Number(edit.hook_seconds) < 3) reasons.push("hook_seconds below 3");
+  if (Number(edit.hook_cuts) < 3) reasons.push("hook_cuts below 3");
+  if (Number(edit.speeds_distinct) < 2) reasons.push("speed variety missing");
+  if (Number(edit.motions_distinct) < 2) reasons.push("motion variety missing");
+  if (!edit.grade) reasons.push("colour grade missing");
+  if (Number(edit.captions_burned) < 1 || edit.captions_all_on_beat !== true) reasons.push("burned captions on beat missing");
+  const sound = Array.isArray(edit.sound_design) ? edit.sound_design : [];
+  if (!sound.length || sound.some((s) => !ORIGINAL_LAYER.test(String(s)))) reasons.push("original sound design missing");
+  return { ok: reasons.length === 0, modern: true, reasons };
+}
+
 export async function checkEpisode({ dir, files = [], videos = [], verify = null, allowMissingVerify = false }) {
   const problems = [];
   const notes = [];
   const refuse = (code, detail) => problems.push({ code, detail });
+  const modern = isModern(verify);
 
-  // 1. verify.json: what the renderer says it did.
   if (!verify) {
     if (allowMissingVerify) notes.push("VERIFY_MISSING allowed for this test clip only");
     else refuse("VERIFY_MISSING", "the folder holds no verify.json, so nothing proves the render is clean");
+  } else if (modern) {
+    const flat = flatten(verify);
+    for (const [key, value] of Object.entries(flat)) {
+      if (!saysYes(value)) continue;
+      if (SPEECH_KEY.test(key)) {
+        refuse("GENERATED_AUDIO", `verify.json says ${key}=${JSON.stringify(value).slice(0, 60)}: TTS, narration and voice-over are not allowed`);
+      }
+    }
+    for (const kind of ["short", "long"]) {
+      const generated = verify?.[kind]?.audio?.generated;
+      if (Array.isArray(generated)) {
+        const bad = generated.filter((g) => !ORIGINAL_LAYER.test(String(g)));
+        if (bad.length) refuse("GENERATED_AUDIO", `verify.json ${kind}.audio.generated has non-original layer(s): ${bad.join(", ")}`);
+      }
+    }
+    const law = editLawCompliance(verify);
+    if (!law.ok) refuse("EDIT_LAW_FAILED", `verify.json law v2 proof is incomplete: ${law.reasons.join("; ")}`);
   } else {
     const flat = flatten(verify);
     for (const [key, value] of Object.entries(flat)) {
       if (!saysYes(value)) continue;
       const shown = `${key}=${JSON.stringify(value).slice(0, 60)}`;
-      if (AUDIO_KEY.test(key)) refuse("GENERATED_AUDIO", `verify.json says ${shown}: the rules allow the game's own audio or silence only`);
-      else if (CAPTION_KEY.test(key)) refuse("CAPTION_FILE", `verify.json says ${shown}: no caption track is allowed`);
-      else if (BURN_KEY.test(key)) refuse("BURNED_TEXT", `verify.json says ${shown}: no burned text, title card or on-screen word is allowed`);
+      if (LEGACY_AUDIO_KEY.test(key)) refuse("GENERATED_AUDIO", `verify.json says ${shown}: legacy rules allow the game's own audio or silence only`);
+      else if (LEGACY_CAPTION_KEY.test(key)) refuse("CAPTION_FILE", `verify.json says ${shown}: legacy rules allow no caption track`);
+      else if (LEGACY_BURN_KEY.test(key)) refuse("BURNED_TEXT", `verify.json says ${shown}: legacy rules allow no burned text`);
     }
   }
 
-  // 2. A caption file on disk is a caption file, whatever verify.json says.
+  // A sidecar caption file in the folder is refused; burned captions live in
+  // the mp4 and their work/ ASS script is deleted after the encode.
   for (const file of files) {
-    if (CAPTION_FILE.test(file)) refuse("CAPTION_FILE", `${basename(file)} sits in the episode folder: no caption track is allowed`);
+    if (CAPTION_FILE.test(file)) refuse("CAPTION_FILE", `${basename(file)} sits in the episode folder: no sidecar caption file is allowed`);
   }
 
-  // 3. The title and the description.
   for (const video of videos) {
     const title = String(video.title || "");
     const description = String(video.meta?.description || "");
@@ -131,19 +163,19 @@ export async function checkEpisode({ dir, files = [], videos = [], verify = null
       const bad = [...title].filter((char) => NON_ASCII.test(char)).slice(0, 6).join("");
       refuse("TITLE_NON_ASCII", `${kind} title holds non-ASCII characters (${bad}): the title must be plain ASCII`);
     }
-    const claim = `${title}\n${description}`.match(CLAIM);
-    if (claim) refuse("CLAIMS_CAPTIONS_OR_VOICE", `${kind} title or description says "${claim[0]}": the rules forbid claiming captions, subtitles, narration, a voice-over or music`);
+    const claim = `${title}\n${description}`.match(modern ? SPEECH_CLAIM : LEGACY_CLAIM);
+    if (claim) {
+      refuse("CLAIMS_CAPTIONS_OR_VOICE", `${kind} title or description says "${claim[0]}": no narration, voice-over or TTS claim is allowed`);
+    }
     const views = description.match(VIEW_COUNT);
     if (views) refuse("VIEW_COUNT_IN_DESCRIPTION", `${kind} description holds a view count ("${views[0]}"): a view count is not a fact and goes stale`);
     if (CHAPTERS.test(description)) refuse("CHAPTERS_BLOCK", `${kind} description holds a CHAPTERS block: the rules forbid it`);
   }
 
-  // 4. The Long is 8 minutes or more.
   const long = videos.find((video) => video.kind === "long");
   if (!long) refuse("NO_LONG", "the folder holds no Long: every episode needs one Short and one Long");
   else if (!(Number(long.seconds) >= 480)) refuse("LONG_UNDER_8_MIN", `the Long is ${Number(long.seconds || 0).toFixed(1)} s: it must be 480 s or more`);
 
-  // 5. Every video is 1080p or larger, and the Short is under 50 MB.
   for (const video of videos) {
     const buf = await readFile(video.path).catch(() => null);
     if (!buf) {
@@ -168,7 +200,6 @@ export async function checkEpisode({ dir, files = [], videos = [], verify = null
   return { ok: problems.length === 0, problems, notes, rules: RULES };
 }
 
-/** One line for the report and the console. */
 export function gateLine(gate) {
   if (gate.ok) return `RULES PASS (${gate.notes.join("; ")})`;
   return `EPISODE_REFUSED ${gate.problems.map((problem) => `${problem.code}: ${problem.detail}`).join(" | ")}`;

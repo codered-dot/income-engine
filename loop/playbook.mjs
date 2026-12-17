@@ -27,9 +27,8 @@ export const PLAYBOOK_DIR = "loop/playbooks";
 export const RULES_PATH = fileURLToPath(new URL("./platform-rules-2026.json", import.meta.url));
 
 export const TITLE_GENERIC = [
-  { id: "count_watched", template: "{game} - the {count} clips everyone watched today" },
-  { id: "highlights_today", template: "{game} Highlights: {count} Twitch Clips From Today" },
-  { id: "quick_highlights", template: "{game} Clips: {count} Quick Twitch Highlights Today" },
+  { id: "best_moments", template: "{game} Top {count} Clips: Best Moments Today" },
+  { id: "fast_highlights", template: "{game} Top {count} Clips: Fast Highlights Today" },
 ];
 
 export const THUMBNAIL_VARIANTS = ["best_score", "first_bright", "mid_action"];
@@ -113,10 +112,6 @@ export function classifyTitle(title, platform, kind, rules = loadRules()) {
     const re = templateRegex(candidate.template);
     if (re.test(text) || re.test(plain)) return candidate.id;
   }
-  // Legacy titles from the older exporter can carry a suffix after the count.
-  if (/clips everyone watched today/i.test(text)) return "count_watched";
-  if (/quick twitch highlights today/i.test(text)) return "quick_highlights";
-  if (/twitch clips from today/i.test(text)) return "highlights_today";
   return "other";
 }
 

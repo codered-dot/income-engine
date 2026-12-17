@@ -1,3 +1,5 @@
+> **SUPERSEDED for new renders by `plans/VIDEO-STUDIO-LAW.md` (17 December 2026).** The 15 December raw/no-text/no-audio law below stays as history and for legacy episodes only. New renders use unique source moments, 3 s hook, tight beat cuts, dynamic zoom/pan/speed, colour grade, original in-repo sound design, burned beat-timed captions, and no TTS/narration/third-party music.
+
 # Video rules — permanent, from Master
 
 Master's order of 15 December 2026 replaces the audio-text layer of every earlier

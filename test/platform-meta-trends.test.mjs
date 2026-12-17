@@ -42,7 +42,7 @@ function fakeMp4({ seconds = 500, width = 1080, height = 1920 } = {}) {
 
 const NON_ASCII = /[^ -~]/;
 const NON_ASCII_TEXT = /[^\t\n\r -~]/;
-const CLAIMS = /\b(captions?|captioned|subtitles?|subtitled|narration|narrated|narrator|voice[\s-]?overs?|voiceovers?|music|soundtrack|chapters?)\b/i;
+const CLAIMS = /\b(narration|narrated|narrator|voice[\s-]?overs?|voiceovers?|tts|chapters?)\b/i;
 const VIEW_COUNT = /\b\d[\d.,]*\s*[kKmM]?\s*views?\b/i;
 const CHAPTERS = /(^|\n)\s*chapters?\s*:?\s*(\n|$)/i;
 const TIMESTAMP = /^\s*\d{1,2}:\d{2}\b/m;
@@ -79,7 +79,24 @@ async function assertGatePasses(all, label) {
           { kind: "short", path: short, seconds: 30, title: m.title, meta },
           { kind: "long", path: long, seconds: 500, title: m.title, meta },
         ],
-        verify: { audio: { source: "clip", generated: [] }, text: { burned_in: [], captionFiles: [], subtitleStreams: 0 } },
+        verify: {
+          law_version: 2,
+          law_tag: "VIDEO-STUDIO-LAW-2026-12-17",
+          edit: {
+            law: "VIDEO-STUDIO-LAW-2026-12-17",
+            unique_moments: true,
+            hook_seconds: 3,
+            hook_cuts: 3,
+            speeds_distinct: 5,
+            motions_distinct: 6,
+            grade: "eq=contrast=1.08",
+            captions_burned: 40,
+            captions_all_on_beat: true,
+            sound_design: ["original_synth_score", "original_sfx"],
+          },
+          short: { audio: { source: "clip + original score", generated: ["original_synth_score", "original_sfx"] }, text: { burned_in: ["beat-timed captions"], captionFiles: [], captions: { count: 19, hook_cues: 3, all_on_beat: true, bpm: 120 } } },
+          long: { audio: { source: "clip + original score", generated: ["original_synth_score", "original_sfx"] }, text: { burned_in: ["beat-timed captions"], captionFiles: [], captions: { count: 33, hook_cues: 3, all_on_beat: true, bpm: 120 } } },
+        },
       });
       assert.equal(gate.ok, true, `${label} ${platform}:${kind} checkEpisode: ${JSON.stringify(gate.problems)}`);
     }

@@ -1,7 +1,7 @@
 {
-  "version": 1,
-  "checked_at": "2026-12-15",
-  "purpose": "Per-platform metadata and thumbnail rules for gaming Shorts and Longs. Every limit and trend term below has a dated source URL so the generator is not guessing.",
+  "version": 2,
+  "checked_at": "2026-12-17",
+  "purpose": "Per-platform limits and title/hashtag strategy. Hashtags are numerous but never above the platform ceiling; every token is tied to the exact trend, subject or category. See plans/PLATFORM-ALGORITHM-2026-12.md and plans/TREND-PLAN-2026-12-17.md.",
   "limits": {
     "tiktok": {
       "title": null,
@@ -11,20 +11,40 @@
       "tags_field": false,
       "language": "en",
       "start_line": "short",
-      "thumbnail": { "short": [1080, 1920], "long": [1080, 1920] },
-      "notes": "No separate title field. Caption first line is the hook and keyword. Hashtags are written inside the caption and read as content labels. Default cover is the first frame if no cover is set, so the first frame must never be black."
+      "thumbnail": {
+        "short": [
+          1080,
+          1920
+        ],
+        "long": [
+          1080,
+          1920
+        ]
+      },
+      "notes": "No separate title field. Caption first line is the hook and keyword. Max 5 hashtags; use 3-5 specific ones (first 3 seconds decide the watch decision; captions/sound/hashtags are read as content labels). Default cover is the first frame if no cover is set, so the first frame must never be black."
     },
     "youtube": {
       "title": 100,
       "description": 5000,
       "tags_chars": 500,
-      "hashtags_shorts": 3,
       "hashtags_long_min": 3,
       "hashtags_long_max": 5,
       "language": "en",
       "start_line": "full",
-      "thumbnail": { "short": [1080, 1920], "long": [1920, 1080] },
-      "notes": "Shorts and Longs use separate titles, descriptions and hashtag sets. Up to 3 hashtags show above the title; more than 60 hashtags on one video makes YouTube ignore all of them. Custom Shorts thumbnails are 9:16 and set through the Data API after processing."
+      "thumbnail": {
+        "short": [
+          1080,
+          1920
+        ],
+        "long": [
+          1920,
+          1080
+        ]
+      },
+      "notes": "Shorts: up to 12 hashtags in the description, first 3 visible above the title, #Shorts first; more than 60 hashtags makes YouTube ignore all of them. Long: up to 15 hashtags, 12 targeted. Tags up to 20. Titles lead with the subject and promise a clear outcome. Shorts and Longs use separate titles, descriptions and hashtag sets. Custom Shorts thumbnails are 9:16 and set through the Data API after processing.",
+      "tags_max": 20,
+      "hashtags_max_short": 12,
+      "hashtags_max_long": 15
     },
     "rumble": {
       "title": 100,
@@ -33,19 +53,38 @@
       "hashtags_max": 0,
       "language": "en",
       "start_line": "full",
-      "thumbnail": { "short": [1080, 1920], "long": [1920, 1080] },
-      "notes": "Plain ASCII title. Hashtags do not help in the Rumble description, so the tag field carries the keywords. Longs use a custom 1280x720 cover; Rumble Shorts uses a random video frame, so every frame must stay real gameplay."
+      "thumbnail": {
+        "short": [
+          1080,
+          1920
+        ],
+        "long": [
+          1920,
+          1080
+        ]
+      },
+      "notes": "No hashtag system: use up to 10 literal search tags. Titles and tags must be literal search phrases (subject + highlight/trend + today/week); early view velocity matters."
     },
     "dailymotion": {
       "title": 255,
       "description": 3000,
       "tags_field": "only when visible (Edge accounts)",
       "hashtags_min": 0,
-      "hashtags_max": 3,
+      "hashtags_max": 15,
       "language": "en",
       "start_line": "full",
-      "thumbnail": { "short": [1080, 1920], "long": [1920, 1080] },
-      "notes": "Hashtags are added in the description field. Standard accounts select a video frame; uploading a custom image is a Premium/Pro feature. Keep hashtags few and relevant."
+      "thumbnail": {
+        "short": [
+          1080,
+          1920
+        ],
+        "long": [
+          1920,
+          1080
+        ]
+      },
+      "notes": "Up to 15 hashtags (word/sentence form, 2-25 chars). Use 10 relevant hashtags in the description. Tags up to 8.",
+      "tags_max": 8
     },
     "odysee": {
       "title": 100,
@@ -54,64 +93,150 @@
       "hashtags_max": 0,
       "language": "en",
       "start_line": "full",
-      "thumbnail": { "short": [1080, 1920], "long": [1920, 1080] },
-      "notes": "Videos can hold up to 5 tags and the upload form has a Thumbnail step. Odysee recommends 1280x720; keyword stuffing in the description has no effect, so tags carry the keywords."
+      "thumbnail": {
+        "short": [
+          1080,
+          1920
+        ],
+        "long": [
+          1920,
+          1080
+        ]
+      },
+      "notes": "No hashtag field: 5 specific tags control search. Trending follows tips/support and early watch engagement."
     }
   },
   "trends": {
-    "checked_at": "2026-12-15",
+    "checked_at": "2026-12-17",
     "sources": [
       {
         "name": "Virlo gaming hashtags (TikTok and Instagram, 7 days to 2026-12-13)",
         "url": "https://virlo.ai/data/hashtags/gaming",
-        "terms": ["gaming", "gta6gameplay", "gamingnews", "gamer", "gamingclips"],
+        "terms": [
+          "gaming",
+          "gta6gameplay",
+          "gamingnews",
+          "gamer",
+          "gamingclips"
+        ],
         "note": "#gaming led with 5,187 videos and 949.6M views in 7 days; Virlo's ready-to-use set is #gaming #gta6gameplay #gamer #gamingclips."
       },
       {
         "name": "Trends MCP TikTok top hashtags, 2026-12-10",
         "url": "https://www.trendsmcp.ai/trending/tiktok-trending-hashtags-december-10-2026",
-        "terms": ["gta6", "fortnite", "gaming", "roblox"],
+        "terms": [
+          "gta6",
+          "fortnite",
+          "gaming",
+          "roblox"
+        ],
         "note": "On TikTok #gaming ranked #13, #fortnite #10, #roblox #8; only game-relevant terms are used for a given episode."
       },
       {
         "name": "ContentScout YouTube gaming hashtags, 2026",
         "url": "https://contentscout.co/hashtags/youtube/gaming/",
-        "terms": ["gaming", "gamer", "fortniteclips"],
+        "terms": [
+          "gaming",
+          "gamer",
+          "fortniteclips"
+        ],
         "note": "#gaming averaged 2.2M views across 59 sampled posts; broad term plus game-specific niche tags."
       },
       {
         "name": "Volume gaming formats, measured 2026-12-11",
         "url": "https://tryvolume.app/working/gaming",
-        "terms": ["payoff first", "first seconds"],
+        "terms": [
+          "payoff first",
+          "first seconds"
+        ],
         "note": "The format working best in gaming this week is 'Flash the payoff in the first seconds' (11 accounts, typically 15x their usual). The clip engine already puts the peak moment first; the poster frame must show that action, not a fade from black."
       },
       {
         "name": "Top gaming hashtags on TikTok weekly (Virlo)",
         "url": "https://virlo.ai/data/trending-hashtags",
-        "terms": ["gaming", "gta6", "roblox", "fortnite"],
+        "terms": [
+          "gaming",
+          "gta6",
+          "roblox",
+          "fortnite"
+        ],
         "note": "#gaming had 2,804 TikTok videos and 510.4M views in 7 days; game-specific hashtags are matched to the episode's game."
       }
     ],
     "base_sets": {
-      "tiktok": ["gaming", "gamingclips", "gamer"],
-      "youtube_short": ["shorts", "gaming", "gamingclips"],
-      "youtube_long": ["gaming", "gamingclips", "gamer"],
+      "tiktok": [
+        "gaming",
+        "gamingclips",
+        "highlights",
+        "clips",
+        "trending",
+        "fyp"
+      ],
+      "youtube_short": [
+        "gaming",
+        "gamingclips",
+        "highlights",
+        "clips",
+        "trending",
+        "shorts"
+      ],
+      "youtube_long": [
+        "gaming",
+        "gamingclips",
+        "highlights",
+        "clips",
+        "trending",
+        "trendingnow",
+        "mustsee",
+        "watchnow"
+      ],
       "rumble": [],
-      "dailymotion": ["gaming", "gameplay"],
+      "dailymotion": [
+        "gaming",
+        "gameplay"
+      ],
       "odysee": []
     },
     "title_hooks": {
-      "youtube-short": "{game} Clips: {count} Quick Twitch Highlights #{shorts}",
-      "youtube-long": "{game} Highlights: {count} Twitch Clips From Today",
-      "tiktok-short": "{game} clips: {count} fresh Twitch moments today",
-      "tiktok-long": "{game} highlights: {count} Twitch clips from today",
-      "rumble-short": "{game} Clips: {count} Quick Twitch Highlights Today",
-      "rumble-long": "{game} Highlights: {count} Twitch Clips From Today",
-      "dailymotion-short": "{game} Shorts: {count} Twitch Clips From Today",
-      "dailymotion-long": "{game} Highlights: {count} Twitch Clips From Today",
-      "odysee-short": "{game} Clips: {count} Quick Twitch Highlights Today",
-      "odysee-long": "{game} Highlights: {count} Twitch Clips From Today"
-    }
+      "youtube-short": "{game} Top Clips: {count} Fast Highlights #{shorts}",
+      "youtube-long": "{game} Top {count} Clips: Best Moments Today",
+      "tiktok-short": "{game} top {count} moments you need to see",
+      "tiktok-long": "{game} best {count} highlights from today",
+      "rumble-short": "{game} Top {count} Clips: Fast Highlights Today",
+      "rumble-long": "{game} Top {count} Clips: Best Moments Today",
+      "dailymotion-short": "{game} Top {count} Clips: Fast Highlights Today",
+      "dailymotion-long": "{game} Top {count} Clips: Best Moments Today",
+      "odysee-short": "{game} Top {count} Clips: Fast Highlights Today",
+      "odysee-long": "{game} Top {count} Clips: Best Moments Today"
+    },
+    "hashtag_strategy": {
+      "version": "2026-12-17",
+      "per_clip": {
+        "youtube-short": 10,
+        "youtube-long": 12,
+        "tiktok": 5,
+        "dailymotion": 10,
+        "rumble": 0,
+        "odysee": 0
+      },
+      "tag_fields": {
+        "youtube": 20,
+        "rumble": 10,
+        "dailymotion": 8,
+        "odysee": 5
+      },
+      "rules": [
+        "Every hashtag is tied to the exact trend, the subject, or the category; no unrelated filler.",
+        "First three hashtags are the exact trend/subject tags because those show above the title on YouTube and are read as labels on TikTok.",
+        "Never exceed the platform ceiling: TikTok 5, YouTube Shorts 12 (short 10), YouTube Long 15 (long 12), Dailymotion 15 (10 used), Rumble/Odysee 0 hashtags (tag field only).",
+        "Rumble and Odysee use the tag field: literal, trend-specific search phrases up to 10 and 5 tags.",
+        "No view counts, no chapter labels, no TTS/narration/voice claims in any metadata."
+      ]
+    },
+    "algorithm_refs": [
+      "plans/PLATFORM-ALGORITHM-2026-12.md",
+      "plans/TREND-PLAN-2026-12-17.md"
+    ]
   },
   "sources": [
     {

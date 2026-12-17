@@ -163,3 +163,39 @@ test("every problem is named at once, not one at a time", async () => {
     assert.ok(codes(gate).includes(code), `${code} missing from ${JSON.stringify(codes(gate))}`);
   }
 });
+
+// ---- VIDEO-STUDIO-LAW v2 gate -------------------------------------------
+const LAW_TAG = "VIDEO-STUDIO-LAW-2026-12-17";
+const MODERN_VERIFY = {
+  law_version: 2,
+  law_tag: LAW_TAG,
+  edit: {
+    law: LAW_TAG, unique_moments: true, hook_seconds: 3, hook_cuts: 3, speeds_distinct: 5, motions_distinct: 6,
+    grade: "eq=contrast=1.08", captions_burned: 52, captions_all_on_beat: true, sound_design: ["original_synth_score", "original_sfx"],
+  },
+  short: { audio: { source: "clip + original score", generated: ["original_synth_score", "original_sfx"] }, text: { burned_in: ["beat-timed captions"], captionFiles: [], captions: { count: 19, hook_cues: 3, all_on_beat: true, bpm: 120 } } },
+  long: { audio: { source: "clip + original score", generated: ["original_synth_score", "original_sfx"] }, text: { burned_in: ["beat-timed captions"], captionFiles: [], captions: { count: 33, hook_cues: 3, all_on_beat: true, bpm: 120 } } },
+};
+const modernMeta = { title: "Synthetic Test Game: 19 Clips Worth Watching Today", description: "Synthetic Test Game is trending today: 1,234 viewers on Twitch now, read 2026-12-17 at https://www.twitch.tv/directory.\n\nClips: 19 sourced highlights. Edited with a 3-second hook, tight beat-aligned cuts, dynamic zoom/pan/speed, colour grade, original sound design and burned beat-timed captions.\n\nStart here: https://codered-dot.github.io/income-engine/start/", tags: ["a", "b", "c", "d", "e"] };
+
+test("VIDEO-STUDIO-LAW v2 gate: a clean modern episode passes", async () => {
+  const ctx = episode({ verify: MODERN_VERIFY });
+  ctx.videos[0].title = modernMeta.title; ctx.videos[0].meta = modernMeta;
+  ctx.videos[1].title = modernMeta.title; ctx.videos[1].meta = modernMeta;
+  const gate = await checkEpisode(ctx);
+  assert.equal(gate.ok, true, JSON.stringify(gate.problems));
+});
+
+test("VIDEO-STUDIO-LAW v2 gate: missing edit proof, non-original audio, TTS and sidecar captions are refused", async () => {
+  const noProof = { ...MODERN_VERIFY, edit: { ...MODERN_VERIFY.edit, captions_burned: 0 } };
+  const a = await checkEpisode(episode({ verify: noProof }));
+  assert.ok(codes(a).includes("EDIT_LAW_FAILED"), JSON.stringify(a.problems));
+  const badAudio = { ...MODERN_VERIFY, short: { ...MODERN_VERIFY.short, audio: { source: "clip + music", generated: ["downloaded_music"] } } };
+  const b = await checkEpisode(episode({ verify: badAudio }));
+  assert.ok(codes(b).includes("GENERATED_AUDIO"), JSON.stringify(b.problems));
+  const tts = { ...MODERN_VERIFY, long: { ...MODERN_VERIFY.long, tts: true } };
+  const c = await checkEpisode(episode({ verify: tts }));
+  assert.ok(codes(c).includes("GENERATED_AUDIO"), JSON.stringify(c.problems));
+  const sidecar = await checkEpisode(episode({ verify: MODERN_VERIFY, extra: { "short.ass": "[Script Info]" } }));
+  assert.ok(codes(sidecar).includes("CAPTION_FILE"), JSON.stringify(sidecar.problems));
+});

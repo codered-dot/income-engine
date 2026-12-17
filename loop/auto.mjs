@@ -275,6 +275,16 @@ async function writeAutoReport(report) {
   return path;
 }
 
+function refreshRadar(day, dryRun = false) {
+  const script = join(ROOT, "stream/trend-radar.mjs");
+  if (!existsSync(script)) return;
+  const radarArgs = [script, "--day", day, "--quiet"];
+  if (dryRun) radarArgs.push("--no-write");
+  const result = spawnSync(process.execPath, radarArgs, { cwd: ROOT, stdio: "pipe", encoding: "utf8", timeout: 150000 });
+  if (result.status === 0) console.log(`RADAR_REFRESHED ${day}: stream/trends/radar-${day}.json`);
+  else console.log(`RADAR_REFRESH_FAILED ${day}: ${String(result.stderr || result.error?.message || result.status || "").slice(0, 240)}; existing snapshot or gaming queue continues`);
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const jitterMax = Number(process.env.AUTO_JITTER_MAX_SEC || 0);
@@ -292,6 +302,8 @@ async function main() {
   }
 
   try {
+    // VIDEO-STUDIO-LAW: pull the day's real trends per platform before every run.
+    refreshRadar(new Date().toISOString().slice(0, 10), args.dryRun);
     const ledger = await readJson(LEDGER, { records: [] });
     const retryState = await readJson(RETRY, { version: 1, rows: {} });
     const now = Date.now();

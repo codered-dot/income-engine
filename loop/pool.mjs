@@ -18,13 +18,14 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { loadLedger } from "../footage/ledger.mjs";
+import { buildCommonsPool } from "../stream/commons.mjs";
 
 const GQL = "https://gql.twitch.tv/gql";
 const TWITCH_CLIENT_ID = "kimne78kx3ncx6brgo4mv6wki5h1ko";
 const UA = "Mozilla/5.0 (X11; Linux x86_64) codered-clipper/1.0";
-const MIN_CLIPS = 6;
-const LONG_SECONDS = 555;
-const TARGET_SECONDS = 570;
+const MIN_CLIPS = 19;
+const LONG_SECONDS = 600;
+const TARGET_SECONDS = 640;
 const MAX_CLIPS = 40;
 
 export const slugify = (value) =>
@@ -229,6 +230,7 @@ export async function buildPoolFromQueue({
   ledger = null,
   log = () => {},
   maxClips = MAX_CLIPS,
+  buildCommons = buildCommonsPool,
 } = {}) {
   const queuePath = join(root, "stream/trends/queue.json");
   if (!existsSync(queuePath)) {
@@ -245,6 +247,62 @@ export async function buildPoolFromQueue({
   const blocked = [];
   for (const b of queue.blocked_sources || []) blocked.push({ source: b.source, url: b.url, reason: b.reason, stage: "queue" });
   const attempts = [];
+  // VIDEO-STUDIO-LAW: before gaming Twitch subjects, try today's real
+  // non-gaming radar picks with licence-clear Wikimedia Commons footage.
+  // If a pick has no enough licence-clear HD videos, it is recorded and the
+  // next pick (or the gaming queue) is used.
+  if (buildCommons) {
+    const radarPath = join(root, "stream/trends", `radar-${day}.json`);
+    if (existsSync(radarPath)) {
+      try {
+        const radar = JSON.parse(readFileSync(radarPath, "utf8"));
+        const picks = (radar.picks || []).filter((pick) => pick && pick.category !== "gaming" && pick.topic).slice(0, 3);
+        for (const pick of picks) {
+          const attempt = { position: null, game: pick.topic, slug: slugify(pick.topic).slice(0, 50), source: "wikimedia_commons", category: pick.category, status: "started", refused: [], reason: null };
+          attempts.push(attempt);
+          log(`POOL ${pick.topic} (${pick.category}) from radar — Wikimedia Commons licence-clear videos`);
+          try {
+            const built = await buildCommons({
+              root,
+              day,
+              topic: pick.topic,
+              category: pick.category,
+              keywords: pick.keywords || [],
+              metric: pick.metric || null,
+              evidenceUrl: pick.evidence?.url || null,
+              log: (line) => log(`  ${line}`),
+            });
+            if (built && built.ok) {
+              attempt.status = "built";
+              return {
+                ok: true,
+                poolPath: built.poolPath,
+                trendPath: built.trendPath,
+                slug: built.slug,
+                suffix: "",
+                game: pick.topic,
+                pool: built.pool,
+                trend: built.trend,
+                day,
+                attempts,
+                blocked,
+                source: "wikimedia_commons",
+              };
+            }
+            attempt.status = "commons_insufficient";
+            attempt.reason = built?.detail || "not enough licence-clear HD video on Wikimedia Commons";
+            log(`  ${attempt.reason}; next radar pick`);
+          } catch (err) {
+            attempt.status = "commons_failed";
+            attempt.reason = String(err?.message || err).slice(0, 240);
+            log(`  ${attempt.reason}; next radar pick`);
+          }
+        }
+      } catch (err) {
+        blocked.push({ source: "trend_radar", url: radarPath, reason: String(err?.message || err).slice(0, 200), stage: "queue" });
+      }
+    }
+  }
   const subjects = queuedSubjects(queue, root);
   if (!subjects.length) {
     return { ok: false, reason: "RENDER_QUEUE_EMPTY", detail: "no eligible queued subject without an episode folder", attempts, blocked };

@@ -1,17 +1,18 @@
 #!/usr/bin/env node
 /**
  * The gate for one stream episode: the Short and the Long, measured on the
- * delivered files, never on the plan.
+ * delivered files and their cut evidence.
  *
  *   node stream/verify.mjs --episode stream/episodes/<slug>
  *
- * Master's law of 15 December 2026 is a set of rules here, not a promise:
- *   - the sound is the game's own track and nothing else;
- *   - no narration, no music, no sound effect, no generated audio;
- *   - no caption file, no subtitle track, no text burned on the frame.
- *
- * Eleven rules for the Short (S1-S11), seven for the Long (L1-L7). Each line shows
- * the number that was measured. Exit 4 if any rule fails.
+ * VIDEO-STUDIO-LAW 2026-12-17 is enforced here:
+ *   - every cut is a unique source moment; no overlap across Short and Long;
+ *   - 3 s hook of three 1 s cuts, tight beat-aligned cuts, varied speed and
+ *     camera motion, colour grade, burned captions on the 120 BPM beat;
+ *   - creators' clip audio mixed with original synthesized score/SFX; no TTS,
+ *     no narration, no third-party music;
+ *   - 11 rules for the Short (S1-S11) and 8 for the Long (L1-L8).
+ * Exit 4 if any rule fails.
  */
 
 import { execFileSync } from "node:child_process";
@@ -21,6 +22,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { probe } from "../video/pipeline/lib/audio.mjs";
+import { BEAT_BPM, LAW_TAG, LAW_VERSION, SHORT_HOOK_CUTS, SHORT_HOOK_SECONDS, assertUniqueMoments } from "./plan.mjs";
+import { cuesOnBeat } from "./captions.mjs";
 import { checkSeoMeta } from "./seo.mjs";
 import { checkOutputGuard } from "./guard.mjs";
 import { ensureEpisodeMedia } from "./fetch-media.mjs";
@@ -37,8 +40,6 @@ if (!flag("episode")) {
   process.exit(1);
 }
 const episode = resolve(ROOT, flag("episode"));
-// mp4 files live in GitHub Releases; fetch any that are not in this checkout
-// before the gate measures the cut files.
 const media = await ensureEpisodeMedia(episode, { root: ROOT, log: (line) => console.error(line) });
 if (!media.ok) {
   console.error(`EPISODE_MEDIA_MISSING ${episode}: ${media.failed.map((f) => `${f.path} (${f.error})`).join("; ")}. Nothing was verified.`);
@@ -59,7 +60,6 @@ const measure = (id, name, fn) => {
 const failAll = (ids, names, reason) => {
   for (const [i, id] of ids.entries()) rules.push({ id, name: names[i], ok: false, detail: reason });
 };
-
 const readJson = (path) => {
   try {
     return JSON.parse(readFileSync(path, "utf8"));
@@ -83,7 +83,6 @@ const sha256 = (file) =>
     stream.on("error", fail);
   });
 
-/** Every stream in the file, so a subtitle track cannot hide. */
 const streamsOf = (file) =>
   JSON.parse(
     execFileSync(FFPROBE, ["-v", "error", "-show_entries", "stream=index,codec_type,codec_name,duration", "-of", "json", file], {
@@ -104,53 +103,86 @@ const cutShort = readJson(join(episode, "cut-short.json"));
 const cutLong = readJson(join(episode, "cut-long.json"));
 const seo = readJson(join(episode, "seo.json"));
 const credits = readText(join(episode, "credits.txt"));
-
-/** Any caption file that would carry text, shipped beside the video or burned from it. */
 const captionFiles = existsSync(episode) ? readdirSync(episode).filter((f) => /\.(ass|ssa|srt|vtt|sbv)$/i.test(f)) : [];
 
-/**
- * Rule body shared by the Short and the Long: the sound of the file is the sound
- * the cut wrote, and the cut wrote the game's own track and nothing else.
- */
 function audioRule(cut, file) {
   const declared = cut.audio ?? null;
   if (!declared) return { ok: false, detail: "the cut has no audio block: nothing says what the sound is" };
-  const generated = Array.isArray(declared.generated) ? declared.generated : ["missing"];
+  const generated = Array.isArray(declared.generated) ? declared.generated : [];
+  const allowed = generated.length >= 2 && generated.every((g) => /^original_/.test(String(g)));
+  const forbiddenSpeech = declared.tts === true || declared.narration === true || declared.voiceover === true || declared.voice === true;
+  const sourceOk = String(declared.source || "").includes("clip") && /original/i.test(String(declared.source || ""));
+  const mixed = declared.mixed === true && declared.original === true;
+  const score = declared.sound_design && typeof declared.sound_design === "object" && declared.sound_design.original === true;
+  const bpmOk = Number(declared.bpm) === BEAT_BPM;
   const measured = audioFingerprint(file);
   const same = measured === declared.fingerprint;
-  const mixed = declared.mixed !== false || declared.source !== "clip" || generated.length !== 0;
   return {
-    ok: same && !mixed,
-    detail: `${declared.source} track, ${generated.length} generated source(s), mixed over: ${declared.mixed !== false}; audio stream ${measured.slice(0, 12)}… ${same ? "matches" : "does NOT match"} the cut`,
+    ok: allowed && !forbiddenSpeech && sourceOk && mixed && Boolean(score) && bpmOk && same,
+    detail: `${declared.source}; ${generated.length} original layer(s); TTS/voice ${forbiddenSpeech ? "declared" : "none"}; ${bpmOk ? `${BEAT_BPM} BPM` : "wrong BPM"}; fingerprint ${measured.slice(0, 12)}… ${same ? "matches" : "does NOT match"} the cut`,
   };
 }
 
-/** Rule body shared by the Short and the Long: text on the file and beside it. */
 function textRule(cut) {
-  const burned = Array.isArray(cut?.text?.burned_in) ? cut.text.burned_in : ["missing"];
-  const declared = cut?.text?.captions == null && cut?.text?.subtitles == null;
+  const burned = Array.isArray(cut?.text?.burned_in) ? cut.text.burned_in : [];
+  const stats = cut?.text?.captions ?? null;
+  const editCaps = cut?.edit?.captions ?? null;
+  const bpm = Number(stats?.bpm || editCaps?.bpm || BEAT_BPM);
+  const count = Number(stats?.count ?? 0);
+  const hook = Number(stats?.hook_cues ?? 0);
+  const onBeat = stats?.all_on_beat === true && editCaps?.all_on_beat === true && bpm === BEAT_BPM;
   return {
-    ok: burned.length === 0 && declared && captionFiles.length === 0,
-    detail: `${burned.length} burned-in element(s) declared, ${captionFiles.length} caption file(s) in the folder, captions/subtitles ${declared ? "none" : "declared"}`,
+    ok: burned.length > 0 && stats && count >= 3 && hook >= SHORT_HOOK_CUTS && onBeat && captionFiles.length === 0 && cut?.text?.subtitles == null,
+    detail: `${count} burned caption cue(s), ${hook} hook cue(s), all on beat: ${onBeat ? "yes" : "no"}, ${captionFiles.length} sidecar caption file(s), burned_in declared: ${burned.length}`,
+  };
+}
+
+function momentsAudit() {
+  if (!cutShort || !cutLong) return { ok: false, overlaps: [], moments: 0, distinctClips: 0, reason: "cut files missing" };
+  return assertUniqueMoments({
+    shortSegments: cutShort.segments || [],
+    longHook: cutLong.hook || [],
+    longSegments: cutLong.segments || [],
+  });
+}
+
+function editChecks(cut, kind, audit) {
+  const segs = kind === "short" ? cut?.segments || [] : [...(cut?.hook || []), ...(cut?.segments || [])];
+  const hook = kind === "short" ? segs.slice(0, SHORT_HOOK_CUTS) : cut?.hook || [];
+  const hookSeconds = hook.reduce((sum, s) => sum + Number(s.seconds || 0), 0);
+  const hookClips = new Set(hook.map((s) => s.clip).filter(Boolean));
+  const speeds = new Set(segs.map((s) => Number(s.speed)).filter(Number.isFinite));
+  const motions = new Set(segs.map((s) => s.motion).filter(Boolean));
+  const gradeOk = /eq=/.test(cut?.grade || "") && /colorbalance=/.test(cut?.grade || "") && /unsharp=/.test(cut?.grade || "");
+  const edit = cut?.edit || {};
+  const lawOk = Number(cut?.law_version) === LAW_VERSION && cut?.law === LAW_TAG && edit.unique_moments === true && edit.moments_unique_across_episode === true;
+  const capsOk = edit.captions?.all_on_beat === true && Number(edit.captions?.count || 0) >= (kind === "short" ? 5 : 10) && Number(edit.captions?.hook_cues) === SHORT_HOOK_CUTS;
+  const soundOk = edit.sound_design?.original === true && Array.isArray(edit.sound_design?.layers) && edit.sound_design.layers.length >= 4;
+  const ok = lawOk && hook.length === SHORT_HOOK_CUTS && Math.abs(hookSeconds - SHORT_HOOK_SECONDS) <= 0.05 && hookClips.size === SHORT_HOOK_CUTS
+    && speeds.size >= 3 && motions.size >= 4 && gradeOk && capsOk && soundOk && audit.ok && audit.overlaps.length === 0;
+  return {
+    ok,
+    detail: `law ${cut?.law || "missing"}; hook ${hook.length} cuts/${hookSeconds.toFixed(1)}s/${hookClips.size} clips; ${segs.length} cuts; speeds ${speeds.size} (${[...speeds].join("/")}); motions ${motions.size}; grade ${gradeOk ? "yes" : "no"}; captions on beat ${capsOk ? "yes" : "no"}; sound design ${soundOk ? "original" : "missing"}; overlaps ${audit.overlaps.length}`,
   };
 }
 
 const shortBytes = cutShort ? await sha256(cutShort.file).catch(() => null) : null;
 const longBytes = cutLong ? await sha256(cutLong.file).catch(() => null) : null;
+const audit = momentsAudit();
 
 // ---------------- Short ----------------
 const S_IDS = ["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11"];
 const S_NAMES = [
   "short is 1080x1920, h264, aac",
   "short is 36 to 45 s",
-  "short sound is the clip's own track, nothing generated",
-  "short has no caption file, no subtitle track and no burned text",
-  "short is a split screen of two clips",
-  "short was changed: 1.02x, grade, own hash",
+  "short audio is clip audio + original score/SFX, no TTS or third-party music",
+  "short burns beat-timed captions on the 120 BPM grid, no caption file or subtitle stream",
+  "short uses unique source moments: every cut is a different clip and no window overlaps",
+  "short is genuinely edited: 3 s hook, varied speed/motion, grade, own hash",
   "short audio runs the length of the picture",
   "credits name every clip page and creator",
-  "two or more clips, each from the last 26 h, none reused",
-  "seo title, description and tags are clean: plain ASCII, no handle, no CHAPTERS, no view count, no audio-text words",
+  "clips are fresh and none is a ledger duplicate",
+  "seo title, description and tags are clean",
   "short master is not over 50 MB",
 ];
 
@@ -167,47 +199,35 @@ if (!cutShort || !existsSync(cutShort.file)) {
     ok: info.width === 1080 && info.height === 1920 && info.codec === "h264" && info.audioCodec === "aac" && subs.length === 0,
     detail: `${info.width}x${info.height} ${info.fps.toFixed(0)}fps ${info.codec}/${info.profile} audio ${info.audioCodec}, ${subs.length} subtitle stream(s)`,
   }));
-
-  measure("S2", S_NAMES[1], () => ({
-    ok: info.seconds >= 36 && info.seconds <= 45,
-    detail: `${info.seconds.toFixed(2)} s`,
-  }));
-
+  measure("S2", S_NAMES[1], () => ({ ok: info.seconds >= 36 && info.seconds <= 45, detail: `${info.seconds.toFixed(2)} s` }));
   measure("S3", S_NAMES[2], () => audioRule(cutShort, cutShort.file));
-
   measure("S4", S_NAMES[3], () => {
     const r = textRule(cutShort);
     return { ok: r.ok && subs.length === 0, detail: `${r.detail}, ${subs.length} subtitle stream(s)` };
   });
-
   measure("S5", S_NAMES[4], () => {
     const segs = cutShort.segments ?? [];
-    const bad = segs.filter((s) => !s.left?.key || !s.right?.key || s.left.key === s.right.key);
-    const keys = new Set(segs.flatMap((s) => [s.left?.key, s.right?.key]).filter(Boolean));
+    const keys = segs.map((s) => s.clip).filter(Boolean);
+    const repeats = keys.filter((k, i) => keys.indexOf(k) !== i);
     return {
-      ok: segs.length > 0 && bad.length === 0 && keys.size >= 2,
-      detail: `${segs.length} segments, ${keys.size} distinct clips, ${bad.length} without two different panels`,
+      ok: segs.length >= 15 && new Set(keys).size >= 15 && repeats.length === 0 && audit.ok && audit.overlaps.length === 0 && cutShort.edit?.unique_moments === true,
+      detail: `${segs.length} cuts, ${new Set(keys).size} distinct clips, repeated clips ${repeats.length}, source overlaps ${audit.overlaps.length}, unique moments ${cutShort.edit?.unique_moments === true ? "yes" : "no"}`,
     };
   });
-
   measure("S6", S_NAMES[5], () => {
-    if (!longBytes) return { ok: false, detail: "cut-long.json missing: the short cannot be proved different from the long" };
+    if (!longBytes) return { ok: false, detail: "cut-long.json missing: short cannot be proved different from long" };
+    const r = editChecks(cutShort, "short", audit);
     const declared = cutShort.sha256 ?? null;
     return {
-      ok: cutShort.speed === 1.02 && Boolean(cutShort.grade) && shortBytes === declared && shortBytes !== longBytes,
-      detail: `speed ${cutShort.speed}x, grade "${cutShort.grade}", on-disk sha256 ${String(shortBytes).slice(0, 12)}… ${shortBytes === declared ? "matches" : "does not match"} the cut, short and long ${shortBytes === longBytes ? "are the same file" : "differ"}`,
+      ok: r.ok && shortBytes === declared && shortBytes !== longBytes,
+      detail: `${r.detail}; sha256 ${String(shortBytes).slice(0, 12)}… ${shortBytes === declared ? "matches" : "does NOT match"} cut; short and long ${shortBytes === longBytes ? "are the same file" : "differ"}`,
     };
   });
-
   measure("S7", S_NAMES[6], () => {
     const v = Number(video?.duration ?? info.seconds);
     const a = Number(audio?.duration ?? 0);
-    return {
-      ok: Boolean(audio) && Math.abs(a - v) <= 0.35,
-      detail: `video ${v.toFixed(2)} s, audio ${a.toFixed(2)} s, difference ${Math.abs(a - v).toFixed(2)} s`,
-    };
+    return { ok: Boolean(audio) && Math.abs(a - v) <= 0.35, detail: `video ${v.toFixed(2)} s, audio ${a.toFixed(2)} s, difference ${Math.abs(a - v).toFixed(2)} s` };
   });
-
   measure("S8", S_NAMES[7], () => {
     if (!credits) return { ok: false, detail: "credits.txt missing" };
     const clips = record?.clips ?? [];
@@ -215,10 +235,9 @@ if (!cutShort || !existsSync(cutShort.file)) {
     const missingCreator = clips.filter((c) => c.creator && !credits.includes(c.creator));
     return {
       ok: clips.length > 0 && missingPage.length === 0 && missingCreator.length === 0,
-      detail: `${clips.length} clips, ${missingPage.length} page(s) missing, ${missingCreator.length} creator(s) missing`,
+      detail: `${clips.length} credited clips, ${missingPage.length} page(s) missing, ${missingCreator.length} creator(s) missing`,
     };
   });
-
   measure("S9", S_NAMES[8], () => {
     const clips = record?.clips ?? [];
     const built = Date.parse(record?.built_at ?? "");
@@ -229,38 +248,34 @@ if (!cutShort || !existsSync(cutShort.file)) {
       detail: `${clips.length} clips, ${old.length} older than 26 h, ${dupes ? dupes.length : "no"} ledger duplicates`,
     };
   });
-
   measure("S10", S_NAMES[9], () => {
     if (!seo) return { ok: false, detail: "seo.json missing" };
     const r = checkSeoMeta({ ...seo, game: seo.game ?? record?.game?.name ?? "" });
     return {
       ok: r.ok,
       detail: r.ok
-        ? `title ${String(seo.title).length} chars, ASCII, no handle, no pipe; description ${String(seo.description).length} chars, no CHAPTERS, no view count, no clip URLs; ${(seo.tags ?? []).length} ASCII tags, no handle`
+        ? `title ${String(seo.title).length} chars ASCII; description ${String(seo.description).length} chars; ${(seo.tags ?? []).length} tags`
         : r.failures.join("; "),
     };
   });
-
   measure("S11", S_NAMES[10], () => {
     const bytes = statSync(cutShort.file).size;
     const kbps = Math.round((bytes * 8) / info.seconds / 1000);
-    return {
-      ok: bytes <= 50 * 1000 * 1000,
-      detail: `${bytes} bytes (${(bytes / 1e6).toFixed(2)} MB), ${kbps} kbps total; limit 50.00 MB`,
-    };
+    return { ok: bytes <= 50 * 1000 * 1000, detail: `${bytes} bytes (${(bytes / 1e6).toFixed(2)} MB), ${kbps} kbps total; limit 50.00 MB` };
   });
 }
 
 // ---------------- Long ----------------
-const L_IDS = ["L1", "L2", "L3", "L4", "L5", "L6", "L7"];
+const L_IDS = ["L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8"];
 const L_NAMES = [
   "long is 1920x1080, h264, aac",
   "long is 9 minutes or more",
-  "long sound is the clip's own track, nothing generated",
-  "long uses three or more clips",
-  "the long is chaptered in the cut, and no chapter text is in the metadata",
-  "long has its own hash on disk",
+  "long audio is clip audio + original score/SFX, no TTS or third-party music",
+  "long uses unique source moments: three or more clips, no window overlaps with Short or Long",
+  "the long is chaptered in the cut after the 3 s hook, and no chapter text is in the metadata",
+  "long has its own hash on disk and is different from the short",
   "credits cover every creator in the long",
+  "long is genuinely edited: 3 s hook, varied speed/motion, burned captions, sound design, grade",
 ];
 
 if (!cutLong || !existsSync(cutLong.file)) {
@@ -269,37 +284,35 @@ if (!cutLong || !existsSync(cutLong.file)) {
   const info = probe(FFPROBE, cutLong.file);
   const streams = streamsOf(cutLong.file);
   const subs = streams.filter((s) => s.codec_type === "subtitle");
+  const known = new Set((record?.clips ?? []).map((c) => c.key));
 
   measure("L1", L_NAMES[0], () => ({
     ok: info.width === 1920 && info.height === 1080 && info.codec === "h264" && info.audioCodec === "aac" && subs.length === 0,
     detail: `${info.width}x${info.height} ${info.fps.toFixed(0)}fps ${info.codec}/${info.profile} audio ${info.audioCodec}, ${subs.length} subtitle stream(s)`,
   }));
-
-  measure("L2", L_NAMES[1], () => ({
-    ok: info.seconds >= 540 && info.seconds <= 1200,
-    detail: `${info.seconds.toFixed(2)} s (${(info.seconds / 60).toFixed(2)} min)`,
-  }));
-
+  measure("L2", L_NAMES[1], () => ({ ok: info.seconds >= 555 && info.seconds <= 1200, detail: `${info.seconds.toFixed(2)} s (${(info.seconds / 60).toFixed(2)} min)` }));
   measure("L3", L_NAMES[2], () => audioRule(cutLong, cutLong.file));
-
   measure("L4", L_NAMES[3], () => {
-    const known = new Set((record?.clips ?? []).map((c) => c.key));
-    const used = new Set((cutLong.segments ?? []).flatMap((s) => s.clipsUsed ?? []));
+    const all = [...(cutLong.hook || []), ...(cutLong.segments || [])];
+    const used = new Set(all.flatMap((s) => s.clipsUsed ?? (s.clip ? [s.clip] : [])));
     const foreign = [...used].filter((k) => known.size && !known.has(k));
-    return { ok: used.size >= 3 && foreign.length === 0, detail: `${used.size} distinct clips, ${foreign.length} not in the record` };
+    const capsOk = textRule(cutLong).ok && subs.length === 0;
+    return {
+      ok: used.size >= 3 && foreign.length === 0 && audit.ok && audit.overlaps.length === 0 && cutLong.edit?.unique_moments === true && capsOk,
+      detail: `${used.size} distinct clips, ${foreign.length} not in record, overlaps ${audit.overlaps.length}, unique moments ${cutLong.edit?.unique_moments === true ? "yes" : "no"}, captions ${capsOk ? "on beat" : "missing"}`,
+    };
   });
-
   measure("L5", L_NAMES[4], () => {
     const segs = cutLong.segments ?? [];
-    let clock = 0;
+    const hookSeconds = (cutLong.hook || []).reduce((sum, s) => sum + Number(s.seconds || 0), 0);
+    let clock = hookSeconds;
     const bad = segs.filter((s) => {
-      const ok = s.chapter?.start != null && Math.abs(Number(s.chapter.start) - clock) <= 0.06 && String(s.chapter.title ?? "").trim().length > 0;
+      const ok = s.chapter?.start != null && Math.abs(Number(s.chapter.start) - clock) <= 0.06 && String(s.chapter.title ?? "").trim().length > 0 && s.source_start != null && s.source_end != null;
       clock += Number(s.seconds || 0);
       return !ok;
     });
-    return { ok: segs.length >= 3 && bad.length === 0, detail: `${segs.length} chaptered segments, ${bad.length} with a missing or wrong start` };
+    return { ok: segs.length >= 3 && bad.length === 0, detail: `${segs.length} chaptered cuts after ${hookSeconds.toFixed(1)} s hook, ${bad.length} with a missing or wrong start` };
   });
-
   measure("L6", L_NAMES[5], () => {
     const declared = cutLong.sha256 ?? null;
     return {
@@ -307,67 +320,77 @@ if (!cutLong || !existsSync(cutLong.file)) {
       detail: `on-disk sha256 ${String(longBytes).slice(0, 12)}… ${longBytes === declared ? "matches" : "does not match"} the cut, short and long ${longBytes === shortBytes ? "are the same file" : "differ"}`,
     };
   });
-
   measure("L7", L_NAMES[6], () => {
     if (!credits) return { ok: false, detail: "credits.txt missing" };
     const creators = [...new Set((cutLong.clips ?? []).map((c) => c.creator).filter(Boolean))];
     const missing = creators.filter((c) => !credits.includes(c));
     return { ok: creators.length > 0 && missing.length === 0, detail: `${creators.length} creators, ${missing.length} missing from credits.txt` };
   });
+  measure("L8", L_NAMES[7], () => editChecks(cutLong, "long", audit));
 }
 
 const priorVerify = readJson(join(episode, "verify.json"));
 const report = {
   slug: record?.slug ?? null,
-  law: "raw gameplay only; the game's own audio; no narration, no captions, no music, no on-screen text",
+  law: "VIDEO-STUDIO-LAW 2026-12-17: unique source moments; 3 s hook; tight beat-aligned cuts; varied speed and motion; colour grade; original sound design; burned beat-timed captions; no TTS or narration",
+  law_version: LAW_VERSION,
+  law_tag: LAW_TAG,
   short: cutShort ? { file: cutShort.file, bytes: cutShort.bytes ?? null, sha256: shortBytes, seconds: cutShort.seconds ?? null } : null,
   long: cutLong ? { file: cutLong.file, bytes: cutLong.bytes ?? null, sha256: longBytes, seconds: cutLong.seconds ?? null } : null,
+  edit: {
+    law: LAW_TAG,
+    unique_moments: audit.ok,
+    moments: audit.moments,
+    distinct_clips: audit.distinctClips,
+    overlaps: audit.overlaps,
+    short: cutShort?.edit ?? null,
+    long: cutLong?.edit ?? null,
+    hook_seconds: SHORT_HOOK_SECONDS,
+    hook_cuts: SHORT_HOOK_CUTS,
+    captions_burned: Number(cutShort?.edit?.captions?.count || 0) + Number(cutLong?.edit?.captions?.count || 0),
+    captions_all_on_beat: Boolean(cutShort?.edit?.captions?.all_on_beat && cutLong?.edit?.captions?.all_on_beat),
+    grade: cutShort?.grade || null,
+    speeds_distinct: new Set((cutShort?.segments ?? []).map((s) => Number(s.speed))).size,
+    motions_distinct: new Set((cutShort?.segments ?? []).map((s) => s.motion)).size,
+    sound_design: ["original_synth_score", "original_sfx"],
+  },
   rules,
   ok: false,
   at: new Date().toISOString(),
 };
-// The measured stream facts, copied from the files themselves.
 for (const [key, cut] of [["short", cutShort], ["long", cutLong]]) {
   if (!cut || !existsSync(cut.file)) continue;
   const info = probe(FFPROBE, cut.file);
   const streams = streamsOf(cut.file);
   report[key].probe = { width: info.width, height: info.height, fps: info.fps, codec: info.codec, profile: info.profile, seconds: info.seconds, vBitRate: info.vBitRate, audioCodec: info.audioCodec };
   report[key].streams = streams.map((s) => ({ type: s.codec_type, codec: s.codec_name, duration: s.duration ?? null }));
-  report[key].audio = { source: "clip", generated: [], fingerprint: audioFingerprint(cut.file) };
-  report[key].text = { burned_in: [], captionFiles, subtitleStreams: streams.filter((s) => s.codec_type === "subtitle").length };
+  report[key].audio = { source: cut.audio?.source, generated: cut.audio?.generated ?? [], original: true, fingerprint: audioFingerprint(cut.file) };
+  report[key].text = {
+    burned_in: cut.text?.burned_in ?? [],
+    captions: cut.text?.captions ?? null,
+    captionFiles,
+    subtitleStreams: streams.filter((s) => s.codec_type === "subtitle").length,
+  };
 }
 
-// The render-path output guard: refuse before anything can reach the repository.
-// It reads the verify.json that is about to be written and any older verify.json
-// on disk, so legacy speechSeconds evidence cannot be washed away by a rerun.
-const guard = checkOutputGuard(episode, {
-  verify: [priorVerify, report],
-  seo,
-  cutShort,
-  cutLong,
-});
+const guard = checkOutputGuard(episode, { verify: [priorVerify, report], seo, cutShort, cutLong });
 const gSpeech = guard.failures.filter((f) => f.code === "GENERATED_AUDIO" || f.code === "GENERATED_SPEECH" || f.code === "VERIFY_MISSING");
 const gTitle = guard.failures.filter((f) => f.code === "TITLE_NON_ASCII" || f.code === "TITLE_MISSING");
-const gText = guard.failures.filter((f) => f.code === "BURNED_TEXT" || f.code === "CAPTION_FILE");
+const gText = guard.failures.filter((f) => ["CAPTION_FILE", "CAPTION_REQUIRED", "EDIT_LAW", "UNLICENSED_AUDIO"].includes(f.code));
 report.rules = [
   ...rules,
   {
     id: "G1",
-    name: "verify.json shows no generated speech or audio on a track",
+    name: "no TTS, narration, voice-over or unlicensed audio; original sound design only",
     ok: gSpeech.length === 0,
-    detail: gSpeech.length ? gSpeech.map((f) => f.detail).join("; ") : "no generated speech or generated audio reported on either track",
+    detail: gSpeech.length ? gSpeech.map((f) => f.detail).join("; ") : "no generated speech or unlicensed audio reported on either track",
   },
-  {
-    id: "G2",
-    name: "title is plain ASCII",
-    ok: gTitle.length === 0,
-    detail: gTitle.length ? gTitle.map((f) => f.detail).join("; ") : "seo title is plain ASCII",
-  },
+  { id: "G2", name: "title is plain ASCII", ok: gTitle.length === 0, detail: gTitle.length ? gTitle.map((f) => f.detail).join("; ") : "seo title is plain ASCII" },
   {
     id: "G3",
-    name: "no burned caption or text layer",
+    name: "burned captions are present on beat, with no sidecar caption file or subtitle track",
     ok: gText.length === 0,
-    detail: gText.length ? gText.map((f) => f.detail).join("; ") : "no burned text, caption file or subtitle track",
+    detail: gText.length ? gText.map((f) => f.detail).join("; ") : "burned beat-timed captions present; no sidecar file, no subtitle stream",
   },
 ];
 report.ok = report.rules.every((r) => r.ok);

@@ -1,3 +1,5 @@
+> **SUPERSEDED for new renders by `plans/VIDEO-STUDIO-LAW.md` (17 December 2026).** The 15 December raw/no-text/no-audio law below stays as history and for legacy episodes only. New renders use unique source moments, 3 s hook, tight beat cuts, dynamic zoom/pan/speed, colour grade, original in-repo sound design, burned beat-timed captions, and no TTS/narration/third-party music. Trend radar and cross-topic rules: `plans/TREND-PLAN-2026-12-17.md`; platform algorithms: `plans/PLATFORM-ALGORITHM-2026-12.md`; Skills Law: `plans/SKILLS-LAW.md`.
+
 # The stream-clip engine
 
 A gaming and streaming clipper channel. Every run makes two videos from one

@@ -59,9 +59,10 @@ const perf = {
 };
 
 test("title, hashtag and thumbnail classifiers map real observed values to variants", () => {
-  assert.equal(classifyTitle("Dota 2 - the 31 clips everyone watched today", "tiktok", "short"), "count_watched");
-  assert.equal(classifyTitle("Dota 2 clips: 31 fresh Twitch moments today", "tiktok", "short"), "platform_hook");
-  assert.equal(classifyTitle("VALORANT Highlights: 30 Twitch Clips From Today", "rumble", "long"), "platform_hook");
+  assert.equal(classifyTitle("Dota 2 - the 31 clips everyone watched today", "tiktok", "short"), "other", "old generic title is not a v2 candidate");
+  assert.equal(classifyTitle("Dota 2 top 31 moments you need to see", "tiktok", "short"), "platform_hook");
+  assert.equal(classifyTitle("Dota 2 Top Clips: 31 Fast Highlights #Shorts", "youtube", "short"), "platform_hook");
+  assert.equal(classifyTitle("Dota 2 Top 31 Clips: Best Moments Today", "tiktok", "short"), "best_moments");
   assert.equal(classifyHashtags(["#valorant", "#valorantclips", "#gaming"], "tiktok"), "platform_default");
   assert.equal(classifyHashtags(["dota 2", "twitch", "gameplay", "codered"], "tiktok"), "keyword_legacy");
   assert.equal(classifyThumbnail("thumbs/tiktok-short-first_bright.jpg"), "first_bright");
@@ -71,7 +72,7 @@ test("title, hashtag and thumbnail classifiers map real observed values to varia
 
 test("playbook picks the best measured variant by age-normalised views and records why", () => {
   const book = buildPlaybook({ platform: "tiktok", perf, now: NOW });
-  assert.equal(book.preferred.title, "count_watched");
+  assert.equal(book.preferred.title, "platform_hook", "old titles do not count as a v2 measured title; default hook stays");
   assert.equal(book.preferred.hashtags, "keyword_legacy");
   assert.equal(book.preferred.thumbnail, "mid_action");
   assert.equal(book.preferred.publish_hour, "18-23");
@@ -79,9 +80,9 @@ test("playbook picks the best measured variant by age-normalised views and recor
   assert.equal(book.measured.measured_items, 2);
   assert.equal(book.measured.unmeasured_items, 1);
   assert.equal(book.measured.total_views, 100);
-  assert.match(book.why, /title=count_watched .*views\/h/);
-  assert.ok(book.stats.title.count_watched.posterior_mean > book.stats.title.platform_hook.posterior_mean);
-  assert.equal(book.stats.title.other.n, 0);
+  assert.match(book.why, /title=platform_hook \(default; no measured views\)/);
+  assert.equal(book.stats.title.platform_hook.n, 0, "old titles are classified as other");
+  assert.equal(book.stats.title.other.n, 2);
 });
 
 test("no measured views keeps the safe defaults instead of choosing blindly", () => {
@@ -94,7 +95,7 @@ test("no measured views keeps the safe defaults instead of choosing blindly", ()
 test("update writes per-platform JSON and the publisher uses the playbook winners", () => {
   const root = mkdtempSync(join(tmpdir(), "playbooks-"));
   const written = updatePlaybooksFromPerf({ root, perf, now: NOW });
-  assert.equal(written.tiktok.preferred.title, "count_watched");
+  assert.equal(written.tiktok.preferred.title, "platform_hook");
   const file = join(root, "loop/playbooks/tiktok.json");
   assert.equal(existsSync(file), true);
   const saved = JSON.parse(readFileSync(file, "utf8"));
@@ -111,10 +112,11 @@ test("update writes per-platform JSON and the publisher uses the playbook winner
     creators: ["icebergdoto"],
   });
   const tiktokShort = all.platforms.tiktok.short;
-  assert.equal(tiktokShort.title, "Dota 2 - the 31 clips everyone watched today");
-  assert.equal(tiktokShort.title_formula, "count_watched");
+  assert.equal(tiktokShort.title, "Dota 2 top 31 moments you need to see");
+  assert.equal(tiktokShort.title_formula, "platform_hook");
   assert.equal(tiktokShort.hashtag_variant, "keyword_legacy");
-  assert.ok(tiktokShort.hashtags.includes("#twitch"));
+  assert.equal(tiktokShort.hashtags.length, 5);
+  assert.ok(tiktokShort.hashtags.includes("#dota2"));
   assert.equal(tiktokShort.thumbnail_variant, "mid_action");
   assert.equal(tiktokShort.publish_hour, "18-23");
   assert.equal(tiktokShort.publish_hour_utc, 18);
