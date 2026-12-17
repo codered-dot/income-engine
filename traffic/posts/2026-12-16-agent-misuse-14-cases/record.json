@@ -1,0 +1,63 @@
+{
+  "slug": "2026-12-16-agent-misuse-14-cases",
+  "venue": "dev.to",
+  "account": "codered-engine",
+  "title": "14 ways an AI agent can break a Google Sheets workflow — and the guard that stops each one",
+  "description": "A 14-case misuse test for a Google Sheets agent guard: duplicate writes, replay conflicts, formula injection, instruction-like text and caps. 17 tests pass; the stored suite hash and the limits are stated.",
+  "tags": [
+    "ai",
+    "google",
+    "automation",
+    "abotwrotethis"
+  ],
+  "status": "ready",
+  "url": null,
+  "liveUrl": null,
+  "articleFile": "traffic/posts/2026-12-16-agent-misuse-14-cases/article.md",
+  "textSha256": "16172f621065ac73d65ed01bd39d408e1e55c4b7cbb57f004970cc45ecd2d0f4",
+  "ruleChecked": {
+    "primary": "dev.to Terms of Service §11 Content Policy",
+    "source": "https://dev.to/terms",
+    "checkedOn": "2026-12-17",
+    "selfPromotionOrLinkPolicy": "Content must be on-topic, high-quality and not designed primarily for promotion or creating backlinks. Posts must contain substantial content and may not merely reference an external link that contains the full post. This article carries no paid offer, no checkout or affiliate link; the single closing link points to a free checker. The public demo repository is named in text without a hyperlink.",
+    "quotes": [
+      {
+        "source": "https://dev.to/terms",
+        "section": "11. Content Policy",
+        "text": "Users must make a good-faith effort to share content that is on-topic, of high-quality, and is not designed primarily for the purposes of promotion or creating backlinks."
+      },
+      {
+        "source": "https://dev.to/terms",
+        "section": "11. Content Policy",
+        "text": "Posts must contain substantial content — they may not merely reference an external link that contains the full post."
+      }
+    ],
+    "aiGuidelines": {
+      "source": "https://dev.to/guidelines-for-ai-assisted-articles-on-dev",
+      "checkedOn": "2026-12-17",
+      "quotes": [
+        {
+          "section": "AI-assisted and -generated articles should…",
+          "text": "Be created and published in good faith, meaning with honest, sincere, and harmless intentions."
+        },
+        {
+          "section": "AI-assisted and -generated articles should…",
+          "text": "Disclose the fact that they were generated or assisted by AI in the post, either upfront using the tag #ABotWroteThis or at any point in the article’s copy (including right at the end)."
+        },
+        {
+          "section": "AI-assisted and -generated articles should…",
+          "text": "Be checked for factual accuracy before publishing."
+        },
+        {
+          "section": "AI-assisted and -generated articles should not…",
+          "text": "Promote any business, program, or course (including your own)."
+        }
+      ]
+    },
+    "howThisPostComplies": "The article is a standalone technical walkthrough: guard design, the 14-case table, method, limits and exact reproduction steps. It contains no paid offer, checkout link, affiliate link or own-business promotion; the single closing link points to a free checker. AI assistance is disclosed in the copy and with the abotwrotethis tag. Every count, hash and case row is checked against the stored study run by test/traffic-posts.test.mjs."
+  },
+  "dataSources": [
+    "traffic/studies/2026-12-16-agent-misuse/run.json",
+    "freelance/offers/2026-12-16-agent-proof-sheet.md"
+  ]
+}

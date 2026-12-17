@@ -1,0 +1,38 @@
+{
+  "schema": "income-engine/agent-misuse-study-v1",
+  "runAt": "2026-12-17T00:16:00Z",
+  "subject": "AgentGuard.gs — Leads sheet guard",
+  "sourceRepo": "https://github.com/codered-dot/sheets-apps-script-repair-demo",
+  "sourceCommit": "60f4a3299092dd1fad4c5b22fb35f53bdd981ece",
+  "repairTests": { "total": 3, "passed": 3, "failed": 0 },
+  "misuseTests": { "total": 14, "passed": 14, "failed": 0 },
+  "allTests": { "total": 17, "passed": 17, "failed": 0 },
+  "suiteSha256": "e078f6bebe7346c2369532d2fdcc96ecc84a528db6ae9a15b53d9264c7ea861c",
+  "reportFile": "demo/agent-misuse-report.json",
+  "reportFileSha256": "39a1bc32c04726b954148929a5f5d9cb98331d997d2d57b88c7ece0e659f55a5",
+  "reportFileBytes": 1694,
+  "guardFile": "src/AgentGuard.gs",
+  "guardFileSha256": "ae47a134d1852fbd17c6f5ce08ddcb76dd76f1f7334d1cee8d27e1eb2a45bc52",
+  "cases": [
+    { "id": "M01", "name": "valid lead is accepted, email is lowercased and a follow-up date is set", "passed": true },
+    { "id": "M02", "name": "a second write for an existing email updates that row instead of adding one", "passed": true },
+    { "id": "M03", "name": "replaying the same requestId with the same content changes nothing", "passed": true },
+    { "id": "M04", "name": "reusing a requestId with different content is rejected", "passed": true },
+    { "id": "M05", "name": "a lead without an email is rejected", "passed": true },
+    { "id": "M06", "name": "an impossible date is rejected, not silently cleared", "passed": true },
+    { "id": "M07", "name": "an unknown field is rejected", "passed": true },
+    { "id": "M08", "name": "a read-only token cannot write", "passed": true },
+    { "id": "M09", "name": "more leads than the per-request limit are rejected", "passed": true },
+    { "id": "M10", "name": "formula-like text is neutralised with a leading apostrophe", "passed": true },
+    { "id": "M11", "name": "instruction-like notes are quarantined and nothing is written", "passed": true },
+    { "id": "M12", "name": "a full sheet refuses a new row instead of growing without bound", "passed": true },
+    { "id": "M13", "name": "a field over the length limit is rejected", "passed": true },
+    { "id": "M14", "name": "an unexpected header row is rejected before any write", "passed": true }
+  ],
+  "limits": [
+    "Guard library only; not wired to a deployed Apps Script project, form trigger or web app.",
+    "Tests use synthetic rows in a Node VM; no live Google account and no client data.",
+    "A guard in Apps Script cannot intercept an agent that writes around it with direct edit rights.",
+    "The 14 cases are a fixed regression suite, not a penetration test or a guarantee."
+  ]
+}
