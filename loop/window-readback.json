@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T05:11:29.194Z",
+  "updatedAt": "2026-12-17T05:29:14.396Z",
   "windows": {
     "clip-2026-12-16-ark-survival-ascended": {
       "episode": "clip-2026-12-16-ark-survival-ascended",
-      "checkedAt": "2026-12-17T05:11:29.194Z",
+      "checkedAt": "2026-12-17T05:29:14.396Z",
       "windowRecordExists": true,
-      "windowStatus": "partial",
-      "nextAllowedUtc": "2026-12-17T06:59:12.845Z",
+      "windowStatus": "complete",
+      "nextAllowedUtc": "2026-12-18T04:47:14.366Z",
       "expectedRows": 8,
-      "linksBack": 7,
-      "missingLinks": 1,
-      "complete": false,
+      "linksBack": 8,
+      "missingLinks": 0,
+      "complete": true,
       "unverifiedUploads": [],
       "rows": {
         "youtube|short": {
@@ -119,18 +119,18 @@
         "odysee|short": {
           "platform": "odysee",
           "kind": "short",
-          "state": "failed",
-          "queueState": "pending",
-          "windowState": "failed",
-          "uploaded": false,
-          "publicLink": false,
-          "linkCameBack": false,
-          "id": null,
-          "url": null,
-          "linkSource": null,
-          "reason": "CLAIM_IDENTITY_MISSING",
-          "detail": "Run 46: the Odysee publish poll accepted the upload-page Preview link (slug without a claim id) and aborted before the real claim was confirmed. Public channel check (Odysee claim_search + resolve) on 2026-12-17 shows no ARK short claim: nothing was published. Safe to retry once with the fixed claim-id poll. The ARK long is already published and is not touched.",
-          "queueReadBack": false,
+          "state": "uploaded",
+          "queueState": "uploaded",
+          "windowState": "uploaded",
+          "uploaded": true,
+          "publicLink": true,
+          "linkCameBack": true,
+          "id": "clip-2026-12-16-ark-survival-ascended-short:c",
+          "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-ark-survival-ascended-short:c",
+          "linkSource": "queue+window-record",
+          "reason": null,
+          "detail": "uploaded and read back",
+          "queueReadBack": true,
           "queueNeedsHuman": false
         },
         "odysee|long": {
@@ -151,9 +151,7 @@
           "queueNeedsHuman": false
         }
       },
-      "misses": [
-        "odysee|short"
-      ]
+      "misses": []
     }
   }
 }

@@ -1,7 +1,7 @@
 {
-  "at": "2026-12-17T04:52:50.732Z",
+  "at": "2026-12-17T05:29:13.903Z",
   "episode": "clip-2026-12-16-ark-survival-ascended",
-  "source": "platform trend plan: youtube[short+long], rumble[short+long], tiktok[short+long], odysee[short+long]",
+  "source": "platform trend plan: odysee[short]",
   "render": null,
   "schedule": {
     "version": 1,
@@ -109,149 +109,52 @@
   "tried": [
     "clip-2026-12-16-ark-survival-ascended"
   ],
-  "thumbnailRetries": [],
-  "broadcastExit": 1,
+  "thumbnailRetries": [
+    {
+      "key": "clip-2026-12-16-ark-survival-ascended|youtube|short|thumbnail",
+      "episode": "clip-2026-12-16-ark-survival-ascended",
+      "platform": "youtube",
+      "kind": "short",
+      "scope": "thumbnail",
+      "ok": false,
+      "reason": "THUMBNAIL_NOT_VERIFIED",
+      "detail": "{\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"Request had insufficient authentication scopes.\",\n    \"errors\": [\n      {\n        \"message\": \"Insufficient Permission\",\n        \"domain\": \"global\",\n        \"reason\": \"insufficientPermissions\"\n      }\n    ],\n    \"status\": \"PERMISSION_DENIED\",\n    \"detai",
+      "state": "pending"
+    },
+    {
+      "key": "clip-2026-12-16-ark-survival-ascended|youtube|long|thumbnail",
+      "episode": "clip-2026-12-16-ark-survival-ascended",
+      "platform": "youtube",
+      "kind": "long",
+      "scope": "thumbnail",
+      "ok": false,
+      "reason": "THUMBNAIL_NOT_VERIFIED",
+      "detail": "{\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"Request had insufficient authentication scopes.\",\n    \"errors\": [\n      {\n        \"message\": \"Insufficient Permission\",\n        \"domain\": \"global\",\n        \"reason\": \"insufficientPermissions\"\n      }\n    ],\n    \"status\": \"PERMISSION_DENIED\",\n    \"detai",
+      "state": "pending"
+    }
+  ],
+  "broadcastExit": 0,
   "broadcast": {
     "episode": "clip-2026-12-16-ark-survival-ascended",
-    "at": "2026-12-17T04:52:50.715Z",
+    "at": "2026-12-17T05:29:13.887Z",
     "dryRun": false,
     "links": [
       {
-        "platform": "youtube",
-        "kind": "short",
-        "url": "https://www.youtube.com/watch?v=hO82lXrGw1E",
-        "state": "public"
-      },
-      {
-        "platform": "youtube",
-        "kind": "long",
-        "url": "https://www.youtube.com/watch?v=Fu2sZG9gZ-g",
-        "state": "public"
-      },
-      {
-        "platform": "rumble",
-        "kind": "short",
-        "url": "https://rumble.com/v7k28c2-ark-survival-ascended-clips-29-quick-twitch-highlights-today.html",
-        "state": "published"
-      },
-      {
-        "platform": "rumble",
-        "kind": "long",
-        "url": "https://rumble.com/v7k28fo-ark-survival-ascended-highlights-29-twitch-clips-from-today.html",
-        "state": "published"
-      },
-      {
-        "platform": "tiktok",
-        "kind": "short",
-        "url": "https://www.tiktok.com/@coderedengine/video/7720129098256862486",
-        "state": "public"
-      },
-      {
-        "platform": "tiktok",
-        "kind": "long",
-        "url": "https://www.tiktok.com/@coderedengine/video/7720129670703844630",
-        "state": "public"
-      },
-      {
         "platform": "odysee",
-        "kind": "long",
-        "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-ark-survival-ascended-long:d",
+        "kind": "short",
+        "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-ark-survival-ascended-short:c",
         "state": "published"
       }
     ],
     "rows": [
       {
-        "platform": "youtube",
-        "kind": "short",
-        "ok": true,
-        "skipped": null,
-        "reason": null,
-        "url": "https://www.youtube.com/watch?v=hO82lXrGw1E",
-        "id": "hO82lXrGw1E",
-        "state": "public",
-        "nextAction": null,
-        "detail": null
-      },
-      {
-        "platform": "youtube",
-        "kind": "long",
-        "ok": true,
-        "skipped": null,
-        "reason": null,
-        "url": "https://www.youtube.com/watch?v=Fu2sZG9gZ-g",
-        "id": "Fu2sZG9gZ-g",
-        "state": "public",
-        "nextAction": null,
-        "detail": null
-      },
-      {
-        "platform": "rumble",
-        "kind": "short",
-        "ok": true,
-        "skipped": null,
-        "reason": null,
-        "url": "https://rumble.com/v7k28c2-ark-survival-ascended-clips-29-quick-twitch-highlights-today.html",
-        "id": "v7k28c2",
-        "state": "published",
-        "nextAction": null,
-        "detail": null
-      },
-      {
-        "platform": "rumble",
-        "kind": "long",
-        "ok": true,
-        "skipped": null,
-        "reason": null,
-        "url": "https://rumble.com/v7k28fo-ark-survival-ascended-highlights-29-twitch-clips-from-today.html",
-        "id": "v7k28fo",
-        "state": "published",
-        "nextAction": null,
-        "detail": null
-      },
-      {
-        "platform": "tiktok",
-        "kind": "short",
-        "ok": true,
-        "skipped": null,
-        "reason": null,
-        "url": "https://www.tiktok.com/@coderedengine/video/7720129098256862486",
-        "id": "7720129098256862486",
-        "state": "public",
-        "nextAction": null,
-        "detail": null
-      },
-      {
-        "platform": "tiktok",
-        "kind": "long",
-        "ok": true,
-        "skipped": null,
-        "reason": null,
-        "url": "https://www.tiktok.com/@coderedengine/video/7720129670703844630",
-        "id": "7720129670703844630",
-        "state": "public",
-        "nextAction": null,
-        "detail": null
-      },
-      {
         "platform": "odysee",
         "kind": "short",
-        "ok": false,
-        "skipped": null,
-        "reason": "CLAIM_IDENTITY_MISSING",
-        "url": null,
-        "id": null,
-        "state": null,
-        "nextAction": null,
-        "detail": "odysee: claim clip-2026-12-16-ark-survival-ascended-short has no claim id; nothing was written to the ledger | network: POST https://sentry.odysee.tv/api/2/envelope/?sentry_version=7&sentry_key=1f3c88e2e4b341328a638e138a60fb73&sentry_client=sentry.javascript.react%2F10.45.0 -> FAILED net::ERR_FAILED ; POST https://sentry.odysee.tv/api/2/envelope/?sentry_version=7&sentry_key=1f3c88e2e4b341328a638e138a60fb73&sentry_client=sentry.javascript.react%2F10.45.0 -> FAILED net::ERR_FAILED ; POST https://api.odysee.com/user/has_premium -> 400 body={ \"success\": false, \"error\": \"channel_claim_ids: 1 or mor"
-      },
-      {
-        "platform": "odysee",
-        "kind": "long",
         "ok": true,
         "skipped": null,
         "reason": null,
-        "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-ark-survival-ascended-long:d",
-        "id": "clip-2026-12-16-ark-survival-ascended-long:d",
+        "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-ark-survival-ascended-short:c",
+        "id": "clip-2026-12-16-ark-survival-ascended-short:c",
         "state": "published",
         "nextAction": null,
         "detail": null
@@ -260,7 +163,7 @@
   },
   "retry": {
     "version": 1,
-    "updatedAt": "2026-12-17T04:52:50.731Z",
+    "updatedAt": "2026-12-17T05:29:13.902Z",
     "rows": {
       "clip-2026-12-15-valorant|dailymotion|short": {
         "attempts": 1,
@@ -268,109 +171,18 @@
         "lastReason": "SESSION_EXPIRED",
         "nextAction": "retry once on the next run",
         "updatedAt": "2026-12-16T08:59:08.539Z"
-      },
-      "clip-2026-12-16-ark-survival-ascended|odysee|short": {
-        "attempts": 1,
-        "status": "failed",
-        "lastReason": "CLAIM_IDENTITY_MISSING",
-        "nextAction": "retry once on the next run",
-        "updatedAt": "2026-12-17T04:52:50.731Z"
       }
     }
   },
   "rows": [
     {
-      "platform": "youtube",
-      "kind": "short",
-      "ok": true,
-      "skipped": null,
-      "reason": null,
-      "url": "https://www.youtube.com/watch?v=hO82lXrGw1E",
-      "id": "hO82lXrGw1E",
-      "state": "public",
-      "nextAction": null,
-      "detail": null
-    },
-    {
-      "platform": "youtube",
-      "kind": "long",
-      "ok": true,
-      "skipped": null,
-      "reason": null,
-      "url": "https://www.youtube.com/watch?v=Fu2sZG9gZ-g",
-      "id": "Fu2sZG9gZ-g",
-      "state": "public",
-      "nextAction": null,
-      "detail": null
-    },
-    {
-      "platform": "rumble",
-      "kind": "short",
-      "ok": true,
-      "skipped": null,
-      "reason": null,
-      "url": "https://rumble.com/v7k28c2-ark-survival-ascended-clips-29-quick-twitch-highlights-today.html",
-      "id": "v7k28c2",
-      "state": "published",
-      "nextAction": null,
-      "detail": null
-    },
-    {
-      "platform": "rumble",
-      "kind": "long",
-      "ok": true,
-      "skipped": null,
-      "reason": null,
-      "url": "https://rumble.com/v7k28fo-ark-survival-ascended-highlights-29-twitch-clips-from-today.html",
-      "id": "v7k28fo",
-      "state": "published",
-      "nextAction": null,
-      "detail": null
-    },
-    {
-      "platform": "tiktok",
-      "kind": "short",
-      "ok": true,
-      "skipped": null,
-      "reason": null,
-      "url": "https://www.tiktok.com/@coderedengine/video/7720129098256862486",
-      "id": "7720129098256862486",
-      "state": "public",
-      "nextAction": null,
-      "detail": null
-    },
-    {
-      "platform": "tiktok",
-      "kind": "long",
-      "ok": true,
-      "skipped": null,
-      "reason": null,
-      "url": "https://www.tiktok.com/@coderedengine/video/7720129670703844630",
-      "id": "7720129670703844630",
-      "state": "public",
-      "nextAction": null,
-      "detail": null
-    },
-    {
       "platform": "odysee",
       "kind": "short",
-      "ok": false,
-      "skipped": null,
-      "reason": "CLAIM_IDENTITY_MISSING",
-      "url": null,
-      "id": null,
-      "state": null,
-      "nextAction": null,
-      "detail": "odysee: claim clip-2026-12-16-ark-survival-ascended-short has no claim id; nothing was written to the ledger | network: POST https://sentry.odysee.tv/api/2/envelope/?sentry_version=7&sentry_key=1f3c88e2e4b341328a638e138a60fb73&sentry_client=sentry.javascript.react%2F10.45.0 -> FAILED net::ERR_FAILED ; POST https://sentry.odysee.tv/api/2/envelope/?sentry_version=7&sentry_key=1f3c88e2e4b341328a638e138a60fb73&sentry_client=sentry.javascript.react%2F10.45.0 -> FAILED net::ERR_FAILED ; POST https://api.odysee.com/user/has_premium -> 400 body={ \"success\": false, \"error\": \"channel_claim_ids: 1 or mor"
-    },
-    {
-      "platform": "odysee",
-      "kind": "long",
       "ok": true,
       "skipped": null,
       "reason": null,
-      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-ark-survival-ascended-long:d",
-      "id": "clip-2026-12-16-ark-survival-ascended-long:d",
+      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-ark-survival-ascended-short:c",
+      "id": "clip-2026-12-16-ark-survival-ascended-short:c",
       "state": "published",
       "nextAction": null,
       "detail": null
@@ -378,45 +190,9 @@
   ],
   "links": [
     {
-      "platform": "youtube",
-      "kind": "short",
-      "url": "https://www.youtube.com/watch?v=hO82lXrGw1E",
-      "state": "public"
-    },
-    {
-      "platform": "youtube",
-      "kind": "long",
-      "url": "https://www.youtube.com/watch?v=Fu2sZG9gZ-g",
-      "state": "public"
-    },
-    {
-      "platform": "rumble",
-      "kind": "short",
-      "url": "https://rumble.com/v7k28c2-ark-survival-ascended-clips-29-quick-twitch-highlights-today.html",
-      "state": "published"
-    },
-    {
-      "platform": "rumble",
-      "kind": "long",
-      "url": "https://rumble.com/v7k28fo-ark-survival-ascended-highlights-29-twitch-clips-from-today.html",
-      "state": "published"
-    },
-    {
-      "platform": "tiktok",
-      "kind": "short",
-      "url": "https://www.tiktok.com/@coderedengine/video/7720129098256862486",
-      "state": "public"
-    },
-    {
-      "platform": "tiktok",
-      "kind": "long",
-      "url": "https://www.tiktok.com/@coderedengine/video/7720129670703844630",
-      "state": "public"
-    },
-    {
       "platform": "odysee",
-      "kind": "long",
-      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-ark-survival-ascended-long:d",
+      "kind": "short",
+      "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-ark-survival-ascended-short:c",
       "state": "published"
     }
   ]

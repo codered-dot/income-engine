@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T05:11:28.902Z",
+  "updatedAt": "2026-12-17T05:29:13.887Z",
   "currentEpisode": "clip-2026-12-16-ark-survival-ascended",
   "windows": {
     "clip-2026-12-16-ark-survival-ascended": {
       "episode": "clip-2026-12-16-ark-survival-ascended",
-      "status": "partial",
+      "status": "complete",
       "createdAt": "2026-12-17T04:35:12.845Z",
       "startedAt": "2026-12-17T04:35:12.845Z",
-      "nextAllowedUtc": "2026-12-17T06:59:12.845Z",
-      "finishedAt": null,
+      "nextAllowedUtc": "2026-12-18T04:47:14.366Z",
+      "finishedAt": "2026-12-17T05:29:13.887Z",
       "rows": {
         "youtube|short": {
           "platform": "youtube",
@@ -142,18 +142,18 @@
         "odysee|short": {
           "platform": "odysee",
           "kind": "short",
-          "state": "failed",
-          "reason": "CLAIM_IDENTITY_MISSING",
-          "detail": "Run 46: the Odysee publish poll accepted the upload-page Preview link (slug without a claim id) and aborted before the real claim was confirmed. Public channel check (Odysee claim_search + resolve) on 2026-12-17 shows no ARK short claim: nothing was published. Safe to retry once with the fixed claim-id poll. The ARK long is already published and is not touched.",
-          "id": null,
-          "url": null,
+          "state": "uploaded",
+          "reason": null,
+          "detail": "uploaded and read back",
+          "id": "clip-2026-12-16-ark-survival-ascended-short:c",
+          "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-ark-survival-ascended-short:c",
           "sha256": "729ec610ff8980bd67e2aefdff47ab5c438479e5965e3b775d0a9d4650eeca6c",
           "claimId": null,
           "nextAllowedUtc": "2026-12-17T04:20:20.541Z",
           "firstAttemptedAt": "2026-12-17T04:46:41.838Z",
-          "attemptedAt": "2026-12-17T04:46:41.838Z",
-          "finishedAt": "2026-12-17T05:11:28.902Z",
-          "updatedAt": "2026-12-17T05:11:28.902Z"
+          "attemptedAt": "2026-12-17T05:27:46.100Z",
+          "finishedAt": "2026-12-17T05:29:13.886Z",
+          "updatedAt": "2026-12-17T05:29:13.886Z"
         },
         "odysee|long": {
           "platform": "odysee",
@@ -173,11 +173,11 @@
         }
       },
       "summary": {
-        "status": "partial",
+        "status": "complete",
         "counts": {
           "total": 10,
-          "wentOut": 7,
-          "didNotGoOut": 3,
+          "wentOut": 8,
+          "didNotGoOut": 2,
           "unresolved": 0
         },
         "wentOut": [
@@ -248,6 +248,17 @@
             "nextAllowedUtc": "2026-12-17T04:20:20.541Z"
           },
           {
+            "key": "odysee|short",
+            "platform": "odysee",
+            "kind": "short",
+            "state": "uploaded",
+            "reason": null,
+            "detail": "uploaded and read back",
+            "id": "clip-2026-12-16-ark-survival-ascended-short:c",
+            "url": "https://odysee.com/@coderedengine:9/clip-2026-12-16-ark-survival-ascended-short:c",
+            "nextAllowedUtc": "2026-12-17T04:20:20.541Z"
+          },
+          {
             "key": "odysee|long",
             "platform": "odysee",
             "kind": "long",
@@ -281,17 +292,6 @@
             "id": null,
             "url": null,
             "nextAllowedUtc": null
-          },
-          {
-            "key": "odysee|short",
-            "platform": "odysee",
-            "kind": "short",
-            "state": "failed",
-            "reason": "CLAIM_IDENTITY_MISSING",
-            "detail": "Run 46: the Odysee publish poll accepted the upload-page Preview link (slug without a claim id) and aborted before the real claim was confirmed. Public channel check (Odysee claim_search + resolve) on 2026-12-17 shows no ARK short claim: nothing was published. Safe to retry once with the fixed claim-id poll. The ARK long is already published and is not touched.",
-            "id": null,
-            "url": null,
-            "nextAllowedUtc": "2026-12-17T04:20:20.541Z"
           }
         ],
         "unresolved": []
