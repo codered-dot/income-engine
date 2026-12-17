@@ -134,7 +134,7 @@ Held attacks not requiring a fix: oversized request bodies are capped at 1,000,0
 
 - **Embedded keys prove possession, not identity.** No key registry, attestation or revocation in v1; pin keys out of band for high-value use and set total caps, transaction limits and short windows.
 - **Seal scope.** `bundle_hash` covers every bundle member except `seal`; `sealed_at` is not covered. A re-sealed bundle is a new bundle with a new hash.
-- **x402 replay protection is delegated.** The API server is stateless; single-use payment enforcement depends on the facilitator's verify/settle steps. Confirm that before opening the paid route.
+- **x402 replay protection (updated 2026-12-17, Round 4: closed in the engine).** The API server is no longer stateless for payments: it keeps a durable JSONL ledger (`MANDATESCOPE_PAYMENT_LEDGER_FILE`) keyed by payment payload hash and dispute id, plus in-flight claims. A replayed payload or a second payment for the same dispute gets `409` before verify/settle. On-chain EIP-3009 nonces prevent double-spend; the ledger prevents double-delivery. Residual limits: single-host file ledger, horizontal scaling needs a shared transactional store, and `settlement_pending` needs manual reconciliation. Details and tests: `plans/MANDATESCOPE-X402-REPLAY.md`; suite is now 110 tests.
 - **Determinations are not signed.** `reviewDispute` returns plain JSON. The optional evaluator key at `GET /v1/keys` identifies the evaluator only; parties can hash or sign determinations themselves.
 - **One policy, no choice of law.** MS-POLICY-1 is an opt-in private evidence policy. It does not perform rounding or currency conversion and does not replace card-network rules, merchant terms or applicable law.
 - **Precedent anonymity is pattern-based enforcement.** It rejects identifiers, host-like tokens, keys, JWS, `sha256:`, URLs, `@`, control characters, unknown members and invalid policy values; operators still should review free-text notes before publication.
@@ -182,3 +182,10 @@ Held attacks not requiring a fix: oversized request bodies are capped at 1,000,0
 ## One go/no-go question for Master
 
 Approve the corrected MS-POLICY-1 wording (including Rule 5: missing valid approval above the threshold means the merchant bears the amount) and deploy `/mandatescope/` via `pages.yml` — go or no-go?
+
+## Round 4 addendum (2026-12-17)
+
+- Paid-door idempotency is implemented and tested; see `plans/MANDATESCOPE-X402-REPLAY.md`.
+- Launch runbook: `plans/MANDATESCOPE-LAUNCH.md`.
+- Second-product research: `plans/PRODUCT-LAW-02-product-truth.md` (research only).
+- Suite count is now **110 tests, 110 pass**; `npm pack --dry-run` is **23 files**. The 39-platform kit was left untouched, as ordered; it still says 102 tests / 22 files in a few blocks, and the runbook gives the exact corrected bodies for Waves 1–3.
