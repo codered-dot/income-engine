@@ -258,3 +258,39 @@ test('Stage 11: D05 reply watcher sends the stored German €299 answer once and
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+test('Stage 11: reply watch records a network failure as unknown state and exits 0; the job timeout covers the random wait', async () => {
+  const dir = tempDir();
+  const checkFile = path.join(dir, 'check.json');
+  const probe = http.createServer(() => {});
+  await new Promise((resolve) => probe.listen(0, '127.0.0.1', resolve));
+  const closedPort = probe.address().port;
+  await new Promise((resolve) => probe.close(resolve));
+  const result = await new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [
+      path.join(repoRoot, 'freelance/agent/reply-watch.mjs'),
+      '--api-base', `http://127.0.0.1:${closedPort}`,
+      '--check-file', checkFile,
+      '--proposals', path.join(repoRoot, 'data/proposals/today.json'),
+      '--state-dir', path.join(dir, 'state'),
+      '--now', '2026-12-17T00:00:00.000Z'
+    ], { cwd: repoRoot, env: { ...process.env, FREELANCERMAP_COOKIE: 'fcm-test=1' } });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (chunk) => { stdout += chunk; });
+    child.stderr.on('data', (chunk) => { stderr += chunk; });
+    child.on('error', reject);
+    child.on('close', (status) => resolve({ status, stdout, stderr }));
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const check = JSON.parse(fs.readFileSync(checkFile, 'utf8'));
+  assert.equal(check.replied, null, 'unknown reply state is not claimed as no reply');
+  assert.equal(check.needsHuman, true);
+  assert.match(check.reason, /request failed before any response/);
+  const wf = read('.github/workflows/freelance-inbox.yml');
+  const timeout = Number(wf.match(/timeout-minutes:\s*(\d+)/)[1]);
+  assert.ok(timeout >= 55, `job timeout ${timeout} min must cover the up to 36 min random wait plus ingest and send`);
+  assert.match(wf, /name: Watch D05 client reply[\s\S]{0,300}continue-on-error: true/);
+  const watch = read('freelance/agent/reply-watch.mjs');
+  assert.match(watch, /AbortSignal\.timeout\(requestTimeoutMs\)/);
+});
