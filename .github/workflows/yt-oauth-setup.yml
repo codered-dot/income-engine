@@ -1,0 +1,181 @@
+name: yt oauth setup
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "probe or exchange"
+        required: true
+        type: choice
+        options: [probe, exchange]
+      redirect_uri:
+        description: "OAuth redirect URI"
+        required: false
+        default: "http://localhost:8765/"
+        type: string
+      code:
+        description: "Authorization code or full redirect URL (exchange mode)"
+        required: false
+        default: ""
+        type: string
+      scopes:
+        description: "OAuth scopes (space separated)"
+        required: false
+        default: "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly"
+        type: string
+      public_key:
+        description: "Repository secrets public key (base64)"
+        required: false
+        default: ""
+        type: string
+      key_id:
+        description: "Repository secrets key id"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Probe or exchange (no token values printed)
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          MODE: ${{ inputs.mode }}
+          REDIRECT_URI: ${{ inputs.redirect_uri }}
+          CODE_INPUT: ${{ inputs.code }}
+          SCOPES: ${{ inputs.scopes }}
+          REPO_PUBLIC_KEY: ${{ inputs.public_key }}
+          REPO_KEY_ID: ${{ inputs.key_id }}
+        run: |
+          npm install --no-save --package-lock=false --no-audit --no-fund libsodium-wrappers >/dev/null 2>&1
+          node <<'NODE'
+          const sodium = require("libsodium-wrappers");
+
+          async function main() {
+            await sodium.ready;
+            const clientId = process.env.YOUTUBE_CLIENT_ID || "";
+            const clientSecret = process.env.YOUTUBE_CLIENT_SECRET || "";
+            const mode = process.env.MODE || "";
+            const redirectUri = process.env.REDIRECT_URI || "http://localhost:8765/";
+            const scopes = (process.env.SCOPES || "").split(/\s+/).filter(Boolean);
+            if (!clientId || !clientSecret) {
+              console.log(JSON.stringify({ ok: false, error: "MISSING_CLIENT_SECRETS", hasClientId: Boolean(clientId), hasClientSecret: Boolean(clientSecret) }));
+              return;
+            }
+
+            if (mode === "probe") {
+              const candidates = [
+                "http://localhost:8765/",
+                "http://localhost:8080/",
+                "http://localhost/",
+                "https://developers.google.com/oauthplayground",
+              ];
+              const probes = [];
+              for (const candidate of candidates) {
+                const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+                url.searchParams.set("client_id", clientId);
+                url.searchParams.set("redirect_uri", candidate);
+                url.searchParams.set("response_type", "code");
+                url.searchParams.set("scope", scopes.join(" "));
+                url.searchParams.set("access_type", "offline");
+                url.searchParams.set("prompt", "consent");
+                url.searchParams.set("include_granted_scopes", "true");
+                let result = { status: null, locationHost: null, mismatch: null, error: null };
+                try {
+                  const res = await fetch(url, { redirect: "manual", headers: { "user-agent": "Mozilla/5.0" } });
+                  const loc = res.headers.get("location") || "";
+                  const text = await res.text().catch(() => "");
+                  result = {
+                    status: res.status,
+                    locationHost: loc ? new URL(loc).host : null,
+                    mismatch: /redirect_uri_mismatch/i.test(text),
+                    invalidClient: /invalid_client/i.test(text),
+                  };
+                } catch (err) {
+                  result = { status: null, error: String(err && err.message || err) };
+                }
+                probes.push({ redirectUri: candidate, authUrl: url.toString(), result });
+              }
+              let device = { status: null, error: null, errorDescription: null, hasUserCode: false };
+              try {
+                const res = await fetch("https://oauth2.googleapis.com/device/code", {
+                  method: "POST",
+                  headers: { "content-type": "application/x-www-form-urlencoded" },
+                  body: new URLSearchParams({ client_id: clientId, scope: scopes.join(" ") }),
+                });
+                const j = await res.json().catch(() => ({}));
+                device = {
+                  status: res.status,
+                  ok: res.ok,
+                  error: j.error || null,
+                  errorDescription: j.error_description || null,
+                  hasUserCode: Boolean(j.user_code),
+                  verificationUrl: j.verification_url || j.verification_uri || null,
+                  expiresIn: Number.isFinite(Number(j.expires_in)) ? Number(j.expires_in) : null,
+                };
+              } catch (err) {
+                device = { status: null, error: String(err && err.message || err) };
+              }
+              console.log(JSON.stringify({ ok: true, mode, clientId, scopes, redirectUri, probes, device }, null, 2));
+              return;
+            }
+
+            if (mode === "exchange") {
+              let raw = (process.env.CODE_INPUT || "").trim();
+              let code = raw;
+              if (/^https?:\/\//i.test(raw)) {
+                try { code = new URL(raw).searchParams.get("code") || ""; } catch { code = ""; }
+              } else if (/[?#&]?code=/.test(raw)) {
+                try { code = new URLSearchParams(raw.replace(/^[?#]/, "")).get("code") || ""; } catch { code = raw; }
+              }
+              if (!code) {
+                console.log(JSON.stringify({ ok: false, error: "MISSING_CODE" }));
+                return;
+              }
+              const res = await fetch("https://oauth2.googleapis.com/token", {
+                method: "POST",
+                headers: { "content-type": "application/x-www-form-urlencoded" },
+                body: new URLSearchParams({
+                  code,
+                  client_id: clientId,
+                  client_secret: clientSecret,
+                  redirect_uri: redirectUri,
+                  grant_type: "authorization_code",
+                }),
+              });
+              const j = await res.json().catch(() => ({}));
+              if (!res.ok) {
+                console.log(JSON.stringify({ ok: false, status: res.status, error: j.error || null, errorDescription: j.error_description || null }));
+                return;
+              }
+              const granted = String(j.scope || "").split(/\s+/).filter(Boolean);
+              const missing = scopes.filter((s) => !granted.includes(s) && !granted.includes("https://www.googleapis.com/auth/youtube.force-ssl"));
+              if (!j.refresh_token) {
+                console.log(JSON.stringify({ ok: false, error: "NO_REFRESH_TOKEN", scope: granted, missing }));
+                return;
+              }
+              if (missing.length) {
+                console.log(JSON.stringify({ ok: false, error: "SCOPE_MISSING", scope: granted, missing }));
+                return;
+              }
+              const pub = (process.env.REPO_PUBLIC_KEY || "").trim();
+              const keyId = (process.env.REPO_KEY_ID || "").trim();
+              if (!pub || !keyId) {
+                console.log(JSON.stringify({ ok: false, error: "NO_REPO_PUBLIC_KEY_INPUT", scope: granted }));
+                return;
+              }
+              const sealed = sodium.crypto_box_seal(new Uint8Array(Buffer.from(String(j.refresh_token), "utf8")), sodium.from_base64(pub));
+              console.log(JSON.stringify({ ok: true, mode, scope: granted, key_id: keyId, encrypted_value: sodium.to_base64(sealed, sodium.base64_variants.ORIGINAL) }, null, 2));
+              return;
+            }
+            console.log(JSON.stringify({ ok: false, error: "UNKNOWN_MODE" }));
+          }
+
+          main().catch((err) => console.log(JSON.stringify({ ok: false, error: "SCRIPT_ERROR", message: String(err && err.message || err).slice(0, 300) })));
+          NODE
