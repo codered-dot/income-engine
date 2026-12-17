@@ -11,7 +11,7 @@ Every block is exact copy plus exact steps. Replace `{SITE}`, `{API}`, `{REPO}`,
 **Exact copy (post):**
 > When an AI agent buys the wrong thing, who pays?
 >
-> Agentic orders on Forter's merchant network grew 9.4× in 90 days (average order $233; 80% from scraper agents). Anthemis names the open layer: deciding who pays when an authorized agent buys the wrong thing. A SUERF policy note says users have no single route to put it right.
+> Agentic orders on Forter's merchant network were 9.4× their first-week level in the latest 90-day window (average order $233; 80% from scraper agents). Anthemis names the open layer: deciding who pays when an authorized agent buys the wrong thing. SUERF Policy Brief No. 1635 says users have no single, clearly identified route to put it right.
 >
 > I built MandateScope: an open standard for the proof. A human signs a spending mandate. Plain code checks a purchase against it. A sealed evidence bundle becomes a determination: principal bears, merchant bears, split at the cap, or human review. No model in the decision path.
 >
@@ -37,13 +37,13 @@ Every block is exact copy plus exact steps. Replace `{SITE}`, `{API}`, `{REPO}`,
 **Exact copy:**
 > **1/** An AI agent buys €94 of shoes. The human signed an €80 approval threshold. Nobody approved it. The buyer disputes the charge. Who pays?
 >
-> **2/** That question is now a live market: agentic orders are up 9.4× in 90 days on Forter's network, average order $233. Anthemis calls "who pays when an authorized agent buys the wrong thing" one of two open layers.
+> **2/** That question is now a live market: agentic orders are at 9.4× their first-week level in the latest 90-day window on Forter's network, average order $233. Anthemis calls "who pays when an authorized agent buys the wrong thing" one of two open layers.
 >
 > **3/** I built MandateScope: an open standard + deterministic verifier for agent purchases. A human signs an Ed25519 mandate (merchants, caps, items, window, approval threshold). No LLM in the decision path.
 >
 > **4/** Policy MS-POLICY-1: inside mandate → principal bears. Outside or no valid mandate → merchant bears. Above a cap → split at the cap. Missing approval above threshold → merchant bears. Tampered or inconsistent evidence → human review.
 >
-> **5/** Everything is auditable: canonical JSON, SHA-256 sealed bundles, 9 conformance vectors, 87 tests including a real x402 verify/settle flow. CLI, API, MCP server for Claude/Cursor. MIT.
+> **5/** Everything is auditable: canonical JSON, SHA-256 sealed bundles, 9 conformance vectors, 102 tests including a real x402 verify/settle flow. CLI, API, MCP server for Claude/Cursor. MIT.
 >
 > **6/** Try `npx -y mandatescope demo`. Spec: {SPEC}. Code: {REPO}. Not legal advice; card-network rules prevail. Tell me which rule you would change. 1/1
 
@@ -59,7 +59,7 @@ Every block is exact copy plus exact steps. Replace `{SITE}`, `{API}`, `{REPO}`,
 **Exact copy:**
 > **1/** When an AI agent buys the wrong thing, the merchant has a payment record and the buyer has a prompt. Who pays? I built an open standard for the answer: MandateScope. {REPO}
 >
-> **2/** Signed mandate in, deterministic verdict out: principal bears, merchant bears, split at the cap, or human review. No model in the decision path. Nine conformance vectors, 87 tests, zero dependencies. `npx -y mandatescope demo`
+> **2/** Signed mandate in, deterministic verdict out: principal bears, merchant bears, split at the cap, or human review. No model in the decision path. Nine conformance vectors, 102 tests, zero dependencies. `npx -y mandatescope demo`
 >
 > **3/** Policy MS-POLICY-1 is an evidence-allocation policy for private disputes, not legal advice; card-network rules prevail. What evidence would you want in the bundle? Spec: {SPEC}
 
@@ -75,7 +75,7 @@ Every block is exact copy plus exact steps. Replace `{SITE}`, `{API}`, `{REPO}`,
 **Exact copy:**
 > **Toot 1 (alt text: terminal output of four MandateScope verdicts):** New open standard + reference implementation: MandateScope. A human signs an Ed25519 mandate for an AI agent; plain code decides whether a purchase is inside it (WITHIN_MANDATE, HUMAN_APPROVAL_REQUIRED, PARTIAL_EXCESS, OUTSIDE_MANDATE, INSUFFICIENT_EVIDENCE). Then policy MS-POLICY-1 says who bears the money in a dispute. No model in the decision path. CLI, HTTP API, MCP server. MIT. {REPO} #AIagents #payments #opensource
 >
-> **Toot 2:** Why it exists: agentic orders are up 9.4× in 90 days (Forter) and "who pays when an authorized agent buys the wrong thing" is still an open layer (Anthemis, Dec 2026). Spec: {SPEC}. Not legal advice; card-network rules prevail. `npx -y mandatescope demo`
+> **Toot 2:** Why it exists: agentic orders are at 9.4× their first-week level in the latest 90-day window (Forter, 17 Sep – 15 Dec 2026) and "who pays when an authorized agent buys the wrong thing" is still an open layer (Anthemis, Dec 2026). Spec: {SPEC}. Not legal advice; card-network rules prevail. `npx -y mandatescope demo`
 
 **Steps:** 1) Create account and add a bio + the repo link. 2) Post toot 1 with the demo image and alt text. 3) Reply with toot 2. 4) Use only two or three hashtags; no hashtag stuffing.
 **Status:** NEEDS ACCOUNT + ASSET.
@@ -91,7 +91,7 @@ Every block is exact copy plus exact steps. Replace `{SITE}`, `{API}`, `{REPO}`,
 >
 > **Subtitle:** Agentic commerce has a liability hole. The fix is not another log; it is evidence both sides can check.
 >
-> **Opening (300–600 words, then link to spec):** An AI shopping agent buys a €94 pair of running shoes for a buyer whose signed instructions allowed €80 without human approval. Nobody approved it. The order ships. The buyer disputes the card charge. The merchant looks at its records: it has a payment, an order and an agent session. It does not have what the human actually allowed. Multiply that by 9.4× growth in agentic orders in 90 days (Forter) and an average order of $233, and you have the open layer Anthemis named in December 2026. MandateScope is an open evidence standard for that moment: a signed mandate, a sealed bundle, and a six-rule policy (MS-POLICY-1) that returns principal bears, merchant bears, split at the cap, or human review. The code is zero-dependency and calls no model. Try `npx -y mandatescope demo`. Read the spec: {SPEC}. Not legal advice; card-network rules prevail.
+> **Opening (300–600 words, then link to spec):** An AI shopping agent buys a €94 pair of running shoes for a buyer whose signed instructions allowed €80 without human approval. Nobody approved it. The order ships. The buyer disputes the card charge. The merchant looks at its records: it has a payment, an order and an agent session. It does not have what the human actually allowed. Multiply that by agentic orders at 9.4× their first-week level in the latest 90-day window (Forter, 17 Sep – 15 Dec 2026) and an average order of $233, and you have the open layer Anthemis named in December 2026. MandateScope is an open evidence standard for that moment: a signed mandate, a sealed bundle, and a six-rule policy (MS-POLICY-1) that returns principal bears, merchant bears, split at the cap, or human review. The code is zero-dependency and calls no model. Try `npx -y mandatescope demo`. Read the spec: {SPEC}. Not legal advice; card-network rules prevail.
 
 **Steps:** 1) Sign in with the brand Google account. 2) Write the full article from the opening above and the six rules. 3) Set canonical link `{SITE}` if the same essay is hosted there later. 4) Add tags: AI, Payments, Fintech, E-commerce, Open Source. Publish.
 **Status:** NEEDS ACCOUNT + DEPLOY.
