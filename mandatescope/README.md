@@ -8,9 +8,11 @@ No model is called in the decision path. No network is needed to evaluate. Same 
 
 ## Why this exists
 
-Agentic commerce has proven demand and an unsettled liability layer. Forter's live network data (15 Dec 2026) shows agentic orders at **9.4×** their level 90 days earlier, an average order of **$233**, and **80%** of orders placed by scraper agents while **20%** arrive through protocol agents. Anthemis (9 Dec 2026) names two layers still open; one is *"deciding who pays when an authorized agent buys the wrong thing."* A SUERF policy note (10 Dec 2026) says that when an agent pays correctly for the wrong purchase, users have no single route to put it right, and proposes signed mandates with an operator-first repayment route.
+Agentic commerce has proven demand and an unsettled liability layer. Forter's live network data (15 Dec 2026) shows agentic orders at **9.4×** their level in the first week of the latest 90-day window (17 Sep – 15 Dec 2026), an average order of **$233**, and **80%** of orders placed by scraper agents while **20%** arrive through protocol agents. Anthemis (9 Dec 2026) names two layers still open; one is *"deciding who pays when an authorized agent buys the wrong thing."* SUERF Policy Brief No. 1635 (10 Dec 2026) says that when an agent pays correctly for the wrong purchase, users have no single, clearly identified route to put it right, and proposes signed mandates with an operator-first repayment route.
 
-The market already has mandate formats (Mandata MMF, AP2, Mastercard Verifiable Intent, Stripe shared payment tokens), merchant checkout middleware (ProveTheBuy), dispute-defense demos (Warrant, Keelson), witness tools (Entpoind `mandate.witness`) and dispute packets (Enruta). What no one holds is the **neutral layer**: a published evidence-allocation policy, an open format for the whole evidence bundle, a determination engine that either side can run, and an anonymized register of outcomes that both sides can cite. That is MandateScope.
+The market already has mandate formats (Mandata MMF, AP2 v0.2, Mastercard Verifiable Intent, Stripe shared payment tokens, IETF RAR payment-mandate draft), merchant checkout middleware (ProveTheBuy), dispute-defense demos (Warrant, Keelson), witness tools (Entpoind `mandate.witness`) and dispute packets (Enruta). It also has adjacent dispute work: TruceHQ (Truce Agent Dispute Protocol v0.1, non-binding mediation), People's Court (binding AI arbitration for a fee), and ATDRP (ACP issue #303 / PR #316, an open proposal with a deterministic per-line rule, not adopted).
+
+What is still absent from adopted standards, network rules and public tools is the combination MandateScope ships: a standalone **open evidence standard** with a sealed bundle, a published **deterministic cap-split policy** with runnable reference and conformance vectors, and an **anonymised precedent register** either side can cite. Deterministic dispute rules are not new (ATDRP proposes them); the standalone executable package and register are the contribution claimed here.
 
 ### How it differs from the neighbours
 
@@ -19,7 +21,8 @@ The market already has mandate formats (Mandata MMF, AP2, Mastercard Verifiable 
 | Mandate formats and gates | Mandata MMF, AP2, Mastercard VI, Stripe SPT | Evaluates any signed mandate record; ships rules-as-code policy MS-POLICY-1 and a sealed evidence bundle |
 | Merchant-side defense tools | ProveTheBuy, Warrant, Keelson | Neutral, open source, works for principal, merchant, PSP or platform; publishes reasons and precedent |
 | Witness and packet tools | Entpoind, Enruta | Deterministic verdict with split amounts, approval checks, receipt checks and tamper detection |
-| Card-network rules | Visa 4.1.23.10, Mastercard Agent Pay | Complements the rules. Card-network rules and applicable law prevail; MS-POLICY-1 is an opt-in private evidence policy |
+| Adjacent dispute platforms and proposals | TruceHQ (mediation), People's Court (binding AI arbitration), ATDRP (open ACP proposal) | Open standard and MIT engine either side can run; sealed bundle, conformance vectors, cap-split policy and anonymised register. ATDRP is not adopted; TruceHQ and People's Court are not open evidence formats |
+| Card-network rules | Visa 4.1.23.10, Mastercard Agent Pay, Verifiable Intent | Complements the rules. Card-network rules and applicable law prevail; MS-POLICY-1 is an opt-in private evidence policy |
 
 ## Quick start
 
@@ -104,6 +107,8 @@ Five tools: `verify_mandate`, `evaluate_purchase`, `seal_evidence`, `review_disp
 
 Read the full normative text in [spec/mandate-scope-1.md](spec/mandate-scope-1.md) and `GET /v1/policy`. This is an evidence-allocation policy for private dispute resolution. **It is not legal advice, not a card-network rule and not a binding arbitration decision.**
 
+The static page is wired into the income-engine GitHub Pages build at `/mandatescope/` (https://codered-dot.github.io/income-engine/mandatescope/ once deployed). It is not deployed by the build itself.
+
 ## HTTP API and the pay door
 
 `node src/cli.js serve` starts a zero-dependency Node server. All free routes work without payment:
@@ -145,6 +150,8 @@ The API server needs Node 20+. Run it on any free Node host or locally. The site
 - **No model in the loop.** The evaluator, the dispute review and the precedent builder are pure functions plus Node's built-in crypto.
 - **Tampering is visible.** Any change to a sealed bundle fails its `bundle_hash` and the review returns HUMAN_REVIEW with `BUNDLE_SEAL_INVALID`.
 - **Optional evidence is still checked.** A supplied agent receipt or approval that fails verification changes the outcome; it is never ignored.
+- **Key selection is bound to the token type.** A mandate uses `issuer.key`; an approval uses `approver.key` and must be signed by the principal key. Extra key fields in a payload cannot select another key.
+- **Precedent anonymity is enforced, not assumed.** `createPrecedent` and the register reject ids, host-like tokens, keys, signatures, hashes, URLs, control characters and unknown fields in records, facts and notes.
 - **Not legal advice.** Courts, card networks and contracts decide real disputes. MandateScope gives the parties a shared, deterministic first answer.
 
 ## Repository layout
@@ -155,7 +162,7 @@ mandatescope/
   spec/           normative specification (MS/1, MS-POLICY-1)
   conformance/    deterministic vectors (fixed test keys, never for production)
   scripts/        vector generator
-  test/           87 tests, node:test
+  test/           102 tests, node:test
   site/           static landing page (no scripts, no external requests)
   distribution/   39-platform distribution kit (+2 bonus channels) and firing list
 ```
@@ -163,7 +170,7 @@ mandatescope/
 ## Tests
 
 ```bash
-npm test              # 87 tests: crypto, evaluator, bundles, disputes, register, API, x402, MCP, CLI, conformance
+npm test              # 102 tests: crypto, evaluator, bundles, disputes, register, API, x402, MCP, CLI, conformance, red-team
 npm run vectors       # print fresh conformance vectors
 npm run demo          # run the real-crypto demo
 ```
