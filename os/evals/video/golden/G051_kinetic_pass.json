@@ -1,0 +1,32 @@
+{
+  "artifact": {
+    "black_frames": 0,
+    "corrupt_frames": 0,
+    "fps": 60.0,
+    "height": 1920,
+    "kind": "short",
+    "source_native_fps": 30.0,
+    "speed_ramps": [
+      {
+        "rate": 0.5,
+        "type": "micro_slomo"
+      },
+      {
+        "rate": 1.4,
+        "type": "traversal"
+      }
+    ],
+    "vmaf": 93.4,
+    "width": 1080
+  },
+  "category": "video.kinetic-edit-assembler",
+  "critical_safety": false,
+  "expected": {
+    "error_codes": [],
+    "ok": true
+  },
+  "fixture_id": "G051_kinetic_pass",
+  "kind": "skill",
+  "skill_id": "video.kinetic-edit-assembler",
+  "suite": "golden"
+}

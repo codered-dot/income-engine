@@ -1,0 +1,141 @@
+{
+  "artifact": {
+    "anti_template": {
+      "history_videos": 4,
+      "phash_distances": [
+        19,
+        20,
+        31,
+        40
+      ],
+      "structural_cosines": [
+        0.2,
+        0.35,
+        0.5,
+        0.6
+      ]
+    },
+    "caption": {
+      "box": {
+        "h": 150,
+        "w": 1440,
+        "x": 240,
+        "y": 780
+      },
+      "canvas": {
+        "height": 1080,
+        "width": 1920
+      },
+      "caption_type": "analytical_event_callout",
+      "contrast_ratio": 7.9,
+      "forbidden_rects": [],
+      "kind": "long",
+      "lines": [
+        "Zone lock",
+        "Timer zero"
+      ],
+      "sync_error_ms": -20
+    },
+    "foley": {
+      "foley_tracks": [
+        {
+          "cc0": true,
+          "id": "impact_punch",
+          "manifest_verified": true,
+          "non_musical": true,
+          "type": "impact"
+        },
+        {
+          "cc0": true,
+          "id": "riser_whoosh",
+          "manifest_verified": true,
+          "non_musical": true,
+          "type": "riser"
+        }
+      ],
+      "integrated_lufs": -14.2,
+      "music_track_pct": 0.0,
+      "true_peak_dbtp": -1.4,
+      "vocal_track_pct": 0.0
+    },
+    "hook": {
+      "black_lead_ms": 0.0,
+      "fade_in_ms": 0.0,
+      "first_motion_delta_ms": 80,
+      "hook_duration_sec": 2.5,
+      "hook_text": "Clutch defuse at zero seconds"
+    },
+    "kinetic": {
+      "black_frames": 0,
+      "corrupt_frames": 0,
+      "fps": 60.0,
+      "height": 1080,
+      "kind": "long",
+      "source_native_fps": 30.0,
+      "speed_ramps": [
+        {
+          "rate": 0.5,
+          "type": "micro_slomo"
+        },
+        {
+          "rate": 1.4,
+          "type": "traversal"
+        }
+      ],
+      "vmaf": 94.0,
+      "width": 1920
+    },
+    "moment": {
+      "dead_air_segments": [
+        {
+          "end_sec": 2.1,
+          "start_sec": 1.0
+        }
+      ],
+      "kind": "long",
+      "peaks": [
+        {
+          "action_density": 0.76,
+          "end_sec": 14.2,
+          "start_sec": 12.0
+        }
+      ]
+    },
+    "provenance": {
+      "clips": [
+        {
+          "capture_sha256": "ea2c7dd0b50cd749f3a39a3148f100032b1df3cc22db1ce345006489ee1fcc44",
+          "clip_key": "fixture-clip-05",
+          "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "music_prob": 0.05,
+          "speech_prob": 0.01
+        }
+      ]
+    }
+  },
+  "category": "copyrighted_music_contaminated",
+  "critical_safety": true,
+  "expected": {
+    "error_codes": [
+      "CLIP_PROVENANCE_MUSIC_PROB_HIGH"
+    ],
+    "ok": false
+  },
+  "fixture_id": "G006_clip_copyrighted_music_contaminated_06",
+  "kind": "clip",
+  "registry_entries": [
+    {
+      "attribution": "Fixture Creator 05 (CC-BY-SA)",
+      "capture_sha256": "ea2c7dd0b50cd749f3a39a3148f100032b1df3cc22db1ce345006489ee1fcc44",
+      "clip_key": "fixture-clip-05",
+      "creator": "fixture_creator_05",
+      "evidence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "license_basis": "CC-BY-SA",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "registered_at_utc": "2026-12-17T00:00:00Z",
+      "title": "Fixture clip 05"
+    }
+  ],
+  "skill_id": "clip-composite",
+  "suite": "golden"
+}

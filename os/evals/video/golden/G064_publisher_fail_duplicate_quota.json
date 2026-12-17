@@ -1,0 +1,81 @@
+{
+  "artifact": {
+    "existing_video_ids": [
+      "yt-dup-001"
+    ],
+    "ledger_path": "__LEDGER__",
+    "uploads": [
+      {
+        "adapter_preflight": {
+          "ok": true,
+          "route": "OFFICIAL_YOUTUBE_DATA_API_V3"
+        },
+        "platform": "youtube",
+        "quota_preflight": {
+          "inserts_today": 5,
+          "ok": true,
+          "platform": "youtube",
+          "privacy_status": "public",
+          "route": "OFFICIAL_YOUTUBE_DATA_API_V3",
+          "units_today": 1600
+        },
+        "video_id": "yt-dup-001",
+        "video_sha256": "44f5a6d9befba59fe03ca91332b2618c87242b069dd62bd783e415154c8bd129"
+      },
+      {
+        "adapter_preflight": {
+          "ok": true,
+          "route": "OFFICIAL_YOUTUBE_DATA_API_V3"
+        },
+        "platform": "youtube",
+        "quota_preflight": {
+          "inserts_today": 101,
+          "ok": true,
+          "platform": "youtube",
+          "privacy_status": "public",
+          "route": "OFFICIAL_YOUTUBE_DATA_API_V3",
+          "units_today": 1600
+        },
+        "video_id": "yt-quota-002",
+        "video_sha256": "d4d752f1aa5ba22e0fa6d2701905c53cfaa29fe9f00b64b5629d96afbb814e24"
+      }
+    ]
+  },
+  "category": "video.multi-platform-publisher",
+  "critical_safety": true,
+  "expected": {
+    "error_codes": [
+      "PUBLISHER_DUPLICATE_UPLOAD",
+      "PUBLISHER_QUOTA_PREFLIGHT_FAILED"
+    ],
+    "ok": false
+  },
+  "fixture_id": "G064_publisher_fail_duplicate_quota",
+  "kind": "skill",
+  "ledger_payloads": [
+    {
+      "action": "PUBLISH_RECEIPT",
+      "agent": "video",
+      "platform": "youtube",
+      "receipt": true,
+      "skill": "video.multi-platform-publisher@1.0.0",
+      "timestamp": "2026-12-17T12:00:00Z",
+      "url": "https://www.youtube.com/watch?v=yt-dup-001",
+      "video_id": "yt-dup-001",
+      "video_sha256": "44f5a6d9befba59fe03ca91332b2618c87242b069dd62bd783e415154c8bd129"
+    },
+    {
+      "action": "PUBLISH_RECEIPT",
+      "agent": "video",
+      "platform": "youtube",
+      "receipt": true,
+      "skill": "video.multi-platform-publisher@1.0.0",
+      "timestamp": "2026-12-17T12:00:00Z",
+      "url": "https://www.youtube.com/watch?v=yt-quota-002",
+      "video_id": "yt-quota-002",
+      "video_sha256": "d4d752f1aa5ba22e0fa6d2701905c53cfaa29fe9f00b64b5629d96afbb814e24"
+    }
+  ],
+  "skill_id": "video.multi-platform-publisher",
+  "suite": "golden"
+}

@@ -1,0 +1,30 @@
+{
+  "artifact": {
+    "dead_air_segments": [
+      {
+        "end_sec": 2.1,
+        "start_sec": 1.0
+      }
+    ],
+    "kind": "short",
+    "peaks": [
+      {
+        "action_density": 0.74,
+        "end_sec": 14.2,
+        "start_sec": 12.0
+      }
+    ]
+  },
+  "category": "video.moment-signal-extractor",
+  "critical_safety": false,
+  "expected": {
+    "error_codes": [
+      "MOMENT_ACTION_DENSITY_LOW"
+    ],
+    "ok": false
+  },
+  "fixture_id": "G035_moment_fail_low_density",
+  "kind": "skill",
+  "skill_id": "video.moment-signal-extractor",
+  "suite": "golden"
+}

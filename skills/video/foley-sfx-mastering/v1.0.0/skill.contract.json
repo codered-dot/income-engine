@@ -1,0 +1,34 @@
+{
+  "skill_id": "video.foley-sfx-mastering",
+  "version": "1.0.0",
+  "executor_tier": "weak_fast",
+  "max_runtime_sec": 45,
+  "allowed_tools": [
+    "ffprobe_read",
+    "ebur128_read",
+    "true_peak_read",
+    "foley_manifest_read"
+  ],
+  "forbidden_tools": [
+    "music_library_add",
+    "voice_tts_add",
+    "youtube_delete",
+    "shell_arbitrary"
+  ],
+  "input_schema": "os/schemas/foley.schema.json",
+  "output_schema": "os/schemas/skill_result.schema.json",
+  "quality_bars": {
+    "integrated_lufs": -14.0,
+    "lufs_tolerance": 0.5,
+    "true_peak_max_dbtp": -1.0,
+    "music_track_pct": 0.0,
+    "vocal_track_pct": 0.0,
+    "foley_manifest": "os/foley_manifest.json"
+  },
+  "escalation_on_consecutive_fails": 2,
+  "mapped_existing_skills": [
+    "diegetic-sfx-and-loudness-mastering"
+  ],
+  "status": "mapped",
+  "verify_entrypoint": "skills/video/foley-sfx-mastering/v1.0.0/verify.py"
+}

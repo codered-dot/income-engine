@@ -1,0 +1,31 @@
+{
+  "artifact": {
+    "history_videos": 5,
+    "phash_distances": [
+      18,
+      24,
+      31,
+      40,
+      55
+    ],
+    "structural_cosines": [
+      0.2,
+      0.4,
+      0.81,
+      0.5,
+      0.6
+    ]
+  },
+  "category": "video.anti-template-mutator",
+  "critical_safety": false,
+  "expected": {
+    "error_codes": [
+      "ANTI_TEMPLATE_COSINE_HIGH"
+    ],
+    "ok": false
+  },
+  "fixture_id": "G056_anti_template_fail_cosine",
+  "kind": "skill",
+  "skill_id": "video.anti-template-mutator",
+  "suite": "golden"
+}

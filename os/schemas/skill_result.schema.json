@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codered.example/os/schemas/skill_result.schema.json",
+  "title": "Skill gate result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["skill", "ok", "errors", "evidence"],
+  "properties": {
+    "skill": {"type": "string", "minLength": 1},
+    "ok": {"type": "boolean"},
+    "errors": {"type": "array", "items": {"type": "object", "required": ["code", "message"], "properties": {"code": {"type": "string"}, "message": {"type": "string"}, "evidence": {}}, "additionalProperties": true}},
+    "evidence": {"type": "object"}
+  }
+}

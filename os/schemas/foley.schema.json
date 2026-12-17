@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codered.example/os/schemas/foley.schema.json",
+  "title": "video.foley-sfx-mastering artifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["integrated_lufs", "true_peak_dbtp", "music_track_pct", "vocal_track_pct", "foley_tracks"],
+  "properties": {
+    "integrated_lufs": {"type": "number"},
+    "true_peak_dbtp": {"type": "number"},
+    "music_track_pct": {"type": "number", "minimum": 0, "maximum": 100},
+    "vocal_track_pct": {"type": "number", "minimum": 0, "maximum": 100},
+    "foley_tracks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "cc0", "non_musical", "manifest_verified"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "type": {"type": "string", "enum": ["riser", "impact", "ui_click", "hit_marker"]},
+          "cc0": {"type": "boolean"},
+          "non_musical": {"type": "boolean"},
+          "manifest_verified": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}

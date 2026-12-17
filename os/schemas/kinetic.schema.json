@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codered.example/os/schemas/kinetic.schema.json",
+  "title": "video.kinetic-edit-assembler artifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "width", "height", "fps", "source_native_fps", "vmaf", "black_frames", "corrupt_frames"],
+  "properties": {
+    "kind": {"type": "string", "enum": ["short", "long"]},
+    "width": {"type": "integer", "minimum": 1},
+    "height": {"type": "integer", "minimum": 1},
+    "fps": {"type": "number", "minimum": 1},
+    "source_native_fps": {"type": "number", "minimum": 1},
+    "vmaf": {"type": "number", "minimum": 0, "maximum": 100},
+    "black_frames": {"type": "integer", "minimum": 0},
+    "corrupt_frames": {"type": "integer", "minimum": 0},
+    "speed_ramps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "rate"],
+        "properties": {
+          "type": {"type": "string", "enum": ["micro_slomo", "traversal"]},
+          "rate": {"type": "number"}
+        }
+      }
+    }
+  }
+}

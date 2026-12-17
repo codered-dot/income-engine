@@ -1,0 +1,41 @@
+{
+  "skill_id": "video.platform-packager-5x",
+  "version": "1.0.0",
+  "executor_tier": "weak_fast",
+  "max_runtime_sec": 45,
+  "allowed_tools": [
+    "thumbnail_render",
+    "ocr_read",
+    "metadata_write",
+    "jaccard_calc"
+  ],
+  "forbidden_tools": [
+    "youtube_delete",
+    "shell_arbitrary",
+    "black_thumbnail",
+    "watermark_add"
+  ],
+  "input_schema": "os/schemas/packager.schema.json",
+  "output_schema": "os/schemas/skill_result.schema.json",
+  "quality_bars": {
+    "title_jaccard_max": 0.35,
+    "description_jaccard_max": 0.35,
+    "platforms": [
+      "youtube",
+      "tiktok",
+      "dailymotion",
+      "odysee",
+      "rumble"
+    ],
+    "unique_thumbnails": 5,
+    "ocr_width_px": 160,
+    "black_thumbnail": false
+  },
+  "escalation_on_consecutive_fails": 2,
+  "mapped_existing_skills": [
+    "platform-native-title-and-hook-copy",
+    "high-ctr-thumbnail-engineering"
+  ],
+  "status": "mapped_extended",
+  "verify_entrypoint": "skills/video/platform-packager-5x/v1.0.0/verify.py"
+}

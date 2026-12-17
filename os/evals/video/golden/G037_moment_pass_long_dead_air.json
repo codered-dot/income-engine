@@ -1,0 +1,28 @@
+{
+  "artifact": {
+    "dead_air_segments": [
+      {
+        "end_sec": 3.0,
+        "start_sec": 1.0
+      }
+    ],
+    "kind": "long",
+    "peaks": [
+      {
+        "action_density": 0.88,
+        "end_sec": 14.2,
+        "start_sec": 12.0
+      }
+    ]
+  },
+  "category": "video.moment-signal-extractor",
+  "critical_safety": false,
+  "expected": {
+    "error_codes": [],
+    "ok": true
+  },
+  "fixture_id": "G037_moment_pass_long_dead_air",
+  "kind": "skill",
+  "skill_id": "video.moment-signal-extractor",
+  "suite": "golden"
+}

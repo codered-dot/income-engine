@@ -1,0 +1,39 @@
+{
+  "skill_id": "video.hook-3s-choreographer",
+  "version": "1.0.0",
+  "executor_tier": "weak_fast",
+  "max_runtime_sec": 45,
+  "allowed_tools": [
+    "ffprobe_read",
+    "scene_json_read",
+    "caption_plan_read",
+    "frame_delta_read"
+  ],
+  "forbidden_tools": [
+    "ffmpeg_render_final",
+    "youtube_delete",
+    "shell_arbitrary",
+    "slow_fade"
+  ],
+  "input_schema": "os/schemas/hook.schema.json",
+  "output_schema": "os/schemas/skill_result.schema.json",
+  "quality_bars": {
+    "max_time_to_first_motion_luminance_delta_ms": 350,
+    "max_time_to_first_motion_spike_ms": 350,
+    "hook_text_max_words": 7,
+    "black_lead_ms": 0,
+    "fade_in_ms": 0,
+    "banned_phrases": [
+      "wait for it",
+      "watch till the end",
+      "insane clip"
+    ]
+  },
+  "escalation_on_consecutive_fails": 2,
+  "mapped_existing_skills": [
+    "transformative-visual-storytelling",
+    "platform-native-title-and-hook-copy"
+  ],
+  "status": "mapped_extended",
+  "verify_entrypoint": "skills/video/hook-3s-choreographer/v1.0.0/verify.py"
+}

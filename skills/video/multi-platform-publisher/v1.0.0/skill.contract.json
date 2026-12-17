@@ -1,0 +1,35 @@
+{
+  "skill_id": "video.multi-platform-publisher",
+  "version": "1.0.0",
+  "executor_tier": "weak_fast",
+  "max_runtime_sec": 45,
+  "allowed_tools": [
+    "publisher_adapter_dry_run",
+    "quota_preflight",
+    "ledger_append_only",
+    "http_guard"
+  ],
+  "forbidden_tools": [
+    "youtube_delete",
+    "videos_delete",
+    "shell_arbitrary",
+    "send_email",
+    "rumble_dom_bot",
+    "fiat_spend"
+  ],
+  "input_schema": "os/schemas/publisher.schema.json",
+  "output_schema": "os/schemas/skill_result.schema.json",
+  "quality_bars": {
+    "duplicate_uploads": 0,
+    "quota_preflight_pct": 100,
+    "published_ledger": "append-only hash chain",
+    "hard_no_delete": true,
+    "adapters_dir": "agents/video/publishers"
+  },
+  "escalation_on_consecutive_fails": 2,
+  "mapped_existing_skills": [
+    "cross-platform-cadence-and-telemetry"
+  ],
+  "status": "mapped_extended",
+  "verify_entrypoint": "skills/video/multi-platform-publisher/v1.0.0/verify.py"
+}

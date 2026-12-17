@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codered.example/os/schemas/packager.schema.json",
+  "title": "video.platform-packager-5x artifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "platforms"
+  ],
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "short",
+        "long"
+      ]
+    },
+    "platforms": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "platform",
+          "title",
+          "description",
+          "hashtags",
+          "thumbnail"
+        ],
+        "properties": {
+          "platform": {
+            "type": "string",
+            "enum": [
+              "youtube",
+              "tiktok",
+              "dailymotion",
+              "odysee",
+              "rumble"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hashtags": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "thumbnail": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sha256",
+              "width",
+              "height",
+              "black",
+              "ocr"
+            ],
+            "properties": {
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "black": {
+                "type": "boolean"
+              },
+              "ocr": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "verified",
+                  "width_px",
+                  "legible",
+                  "text"
+                ],
+                "properties": {
+                  "verified": {
+                    "type": "boolean"
+                  },
+                  "width_px": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "legible": {
+                    "type": "boolean"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

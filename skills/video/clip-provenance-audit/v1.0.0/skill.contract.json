@@ -1,0 +1,39 @@
+{
+  "skill_id": "video.clip-provenance-audit",
+  "version": "1.0.0",
+  "executor_tier": "weak_fast",
+  "max_runtime_sec": 45,
+  "allowed_tools": [
+    "ffprobe_read",
+    "audio_spectral_read",
+    "vad_read",
+    "registry_jsonl_read",
+    "hash_sha256"
+  ],
+  "forbidden_tools": [
+    "download_unregistered_url",
+    "ffmpeg_render_final",
+    "youtube_delete",
+    "shell_arbitrary"
+  ],
+  "input_schema": "os/schemas/clip_provenance.schema.json",
+  "output_schema": "os/schemas/skill_result.schema.json",
+  "quality_bars": {
+    "provenance_registry_match_pct": 100,
+    "allowed_bases": [
+      "studio_capture",
+      "CC-BY",
+      "CC-BY-SA",
+      "CC0",
+      "publisher_commercial_clearance"
+    ],
+    "music_prob_max_exclusive": 0.05,
+    "speech_prob_max_exclusive": 0.05
+  },
+  "escalation_on_consecutive_fails": 2,
+  "mapped_existing_skills": [
+    "rights-and-audio-hygiene"
+  ],
+  "status": "mapped",
+  "verify_entrypoint": "skills/video/clip-provenance-audit/v1.0.0/verify.py"
+}

@@ -1,0 +1,147 @@
+{
+  "artifact": {
+    "anti_template": {
+      "history_videos": 4,
+      "phash_distances": [
+        15,
+        20,
+        31,
+        40
+      ],
+      "structural_cosines": [
+        0.36,
+        0.35,
+        0.5,
+        0.6
+      ]
+    },
+    "caption": {
+      "box": {
+        "h": 180,
+        "w": 800,
+        "x": 140,
+        "y": 1010
+      },
+      "canvas": {
+        "height": 1920,
+        "width": 1080
+      },
+      "caption_type": "tactical_event_callout",
+      "contrast_ratio": 8.6,
+      "forbidden_rects": [
+        {
+          "h": 320,
+          "label": "tiktok_ui",
+          "w": 1080,
+          "x": 0,
+          "y": 1600
+        }
+      ],
+      "kind": "short",
+      "lines": [
+        "HP: 4%",
+        "FRAME +0.12s"
+      ],
+      "sync_error_ms": 0
+    },
+    "foley": {
+      "foley_tracks": [
+        {
+          "cc0": true,
+          "id": "impact_punch",
+          "manifest_verified": true,
+          "non_musical": true,
+          "type": "impact"
+        },
+        {
+          "cc0": true,
+          "id": "riser_whoosh",
+          "manifest_verified": true,
+          "non_musical": true,
+          "type": "riser"
+        }
+      ],
+      "integrated_lufs": -14.049999999999999,
+      "music_track_pct": 0.0,
+      "true_peak_dbtp": -1.2,
+      "vocal_track_pct": 0.0
+    },
+    "hook": {
+      "black_lead_ms": 0.0,
+      "fade_in_ms": 0.0,
+      "first_motion_delta_ms": 170,
+      "hook_duration_sec": 2.5,
+      "hook_text": "Clutch defuse at zero seconds"
+    },
+    "kinetic": {
+      "black_frames": 0,
+      "corrupt_frames": 0,
+      "fps": 60.0,
+      "height": 1920,
+      "kind": "short",
+      "source_native_fps": 30.0,
+      "speed_ramps": [
+        {
+          "rate": 0.5,
+          "type": "micro_slomo"
+        },
+        {
+          "rate": 1.4,
+          "type": "traversal"
+        }
+      ],
+      "vmaf": 92.9,
+      "width": 1080
+    },
+    "moment": {
+      "dead_air_segments": [
+        {
+          "end_sec": 2.1,
+          "start_sec": 1.0
+        }
+      ],
+      "kind": "short",
+      "peaks": [
+        {
+          "action_density": 0.88,
+          "end_sec": 14.2,
+          "start_sec": 12.0
+        }
+      ]
+    },
+    "provenance": {
+      "clips": [
+        {
+          "capture_sha256": "2b7d03b87bffebcd60d4af79f69c97e821f057cbcad23fe0b7cd6c9270f24ea3",
+          "clip_key": "fixture-clip-22",
+          "license_url": "https://creativecommons.org/licenses/by/4.0/",
+          "music_prob": 0.008,
+          "speech_prob": 0.01
+        }
+      ]
+    }
+  },
+  "category": "high_action_clip",
+  "critical_safety": false,
+  "expected": {
+    "error_codes": [],
+    "ok": true
+  },
+  "fixture_id": "G023_clip_high_action_clip_23",
+  "kind": "clip",
+  "registry_entries": [
+    {
+      "attribution": "Fixture Creator 22 (CC-BY)",
+      "capture_sha256": "2b7d03b87bffebcd60d4af79f69c97e821f057cbcad23fe0b7cd6c9270f24ea3",
+      "clip_key": "fixture-clip-22",
+      "creator": "fixture_creator_22",
+      "evidence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_basis": "CC-BY",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "registered_at_utc": "2026-12-17T00:00:00Z",
+      "title": "Fixture clip 22"
+    }
+  ],
+  "skill_id": "clip-composite",
+  "suite": "golden"
+}

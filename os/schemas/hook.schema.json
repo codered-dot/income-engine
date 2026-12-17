@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codered.example/os/schemas/hook.schema.json",
+  "title": "video.hook-3s-choreographer artifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["first_motion_delta_ms", "hook_text", "black_lead_ms", "fade_in_ms", "hook_duration_sec"],
+  "properties": {
+    "first_motion_delta_ms": {"type": "number", "minimum": 0},
+    "hook_text": {"type": "string", "minLength": 1, "maxLength": 200},
+    "black_lead_ms": {"type": "number", "minimum": 0},
+    "fade_in_ms": {"type": "number", "minimum": 0},
+    "hook_duration_sec": {"type": "number", "minimum": 0, "maximum": 3}
+  }
+}

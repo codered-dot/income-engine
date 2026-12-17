@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codered.example/os/schemas/anti_template.schema.json",
+  "title": "video.anti-template-mutator artifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["structural_cosines", "phash_distances", "history_videos"],
+  "properties": {
+    "structural_cosines": {"type": "array", "maxItems": 20, "items": {"type": "number", "minimum": 0, "maximum": 1}},
+    "phash_distances": {"type": "array", "items": {"type": "integer", "minimum": 0, "maximum": 64}},
+    "history_videos": {"type": "integer", "minimum": 0}
+  }
+}

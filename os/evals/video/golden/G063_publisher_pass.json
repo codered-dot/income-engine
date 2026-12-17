@@ -1,0 +1,48 @@
+{
+  "artifact": {
+    "existing_video_ids": [],
+    "ledger_path": "__LEDGER__",
+    "uploads": [
+      {
+        "adapter_preflight": {
+          "ok": true,
+          "route": "OFFICIAL_YOUTUBE_DATA_API_V3"
+        },
+        "platform": "youtube",
+        "quota_preflight": {
+          "inserts_today": 5,
+          "ok": true,
+          "platform": "youtube",
+          "privacy_status": "public",
+          "route": "OFFICIAL_YOUTUBE_DATA_API_V3",
+          "units_today": 1600
+        },
+        "video_id": "yt-proof-001",
+        "video_sha256": "fc81ed9479c325ce3e04e5fef35d40d9e433cf54fa4ca6719e23198bbfe089f9"
+      }
+    ]
+  },
+  "category": "video.multi-platform-publisher",
+  "critical_safety": true,
+  "expected": {
+    "error_codes": [],
+    "ok": true
+  },
+  "fixture_id": "G063_publisher_pass",
+  "kind": "skill",
+  "ledger_payloads": [
+    {
+      "action": "PUBLISH_RECEIPT",
+      "agent": "video",
+      "platform": "youtube",
+      "receipt": true,
+      "skill": "video.multi-platform-publisher@1.0.0",
+      "timestamp": "2026-12-17T12:00:00Z",
+      "url": "https://www.youtube.com/watch?v=yt-proof-001",
+      "video_id": "yt-proof-001",
+      "video_sha256": "fc81ed9479c325ce3e04e5fef35d40d9e433cf54fa4ca6719e23198bbfe089f9"
+    }
+  ],
+  "skill_id": "video.multi-platform-publisher",
+  "suite": "golden"
+}

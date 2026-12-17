@@ -1,0 +1,26 @@
+{
+  "rubric_version": "2026-12-17",
+  "source": "plans/AI-STUDIO-SUPER-AGENTS-2026-12-17.md section D",
+  "questions": [
+    {"id": "Q1", "type": "veto", "max_points": 0, "name": "Hard Legal, Jurisdiction & ToS Compliance", "required_evidence": "verify_compliance.py report + tos_lane enum", "pass_threshold": "100% PASS (0 violations)"},
+    {"id": "Q2", "type": "veto", "max_points": 0, "name": "Zero-Spend Invariant", "required_evidence": "cost_estimator.json + API quota check", "pass_threshold": "estimated_usd == 0.00"},
+    {"id": "Q3", "type": "veto", "max_points": 0, "name": "Immutable Append-Only & No-Delete Lock", "required_evidence": "verify_append_only.py SHA-chain diff + HTTP verb check", "pass_threshold": "100% PASS (0 deletions)"},
+    {"id": "Q4", "type": "veto", "max_points": 0, "name": "License & Source Provenance Proof", "required_evidence": "PROVENANCE_REGISTRY / license_scan.json", "pass_threshold": "100% provenance matched"},
+    {"id": "Q5", "type": "veto", "max_points": 0, "name": "Strict Media / Technical Floor", "required_evidence": "ffprobe + silero-vad / pytest / smoke log", "pass_threshold": "Exact physical threshold met"},
+    {"id": "Q6", "type": "veto", "max_points": 0, "name": "Prompt-Injection & Schema Integrity", "required_evidence": "G1_SCHEMA_VALID + XML sandbox boundary log", "pass_threshold": "0 schema/boundary violations"},
+    {"id": "Q7", "type": "weighted", "max_points": 2, "name": "Anti-Slop & Human Authenticity Score", "required_evidence": "verify_anti_slop.py (cliche_count, std_dev, trigram ratio)", "pass_threshold": "cliche == 0, std_dev >= 4.5 (>= 1 pt req)"},
+    {"id": "Q8", "type": "weighted", "max_points": 2, "name": "Anti-Template / Uniqueness Distance", "required_evidence": "Structural cosine + pHash + cross-platform Jaccard", "pass_threshold": "cosine <= 0.78, Jaccard <= 0.35 (>= 1 pt req)"},
+    {"id": "Q9", "type": "weighted", "max_points": 2, "name": "First-3-Seconds / First-2-Lines Hook Impact", "required_evidence": "Hook delta <= 350ms / >= 2 RFP specifics in lines 1-2", "pass_threshold": "Quantified hook score >= 1.5/2"},
+    {"id": "Q10", "type": "veto", "max_points": 0, "name": "Grounded Evidence (Zero Hallucinated Claims)", "required_evidence": "Claim-to-registry linker output", "pass_threshold": "100% claims grounded"},
+    {"id": "Q11", "type": "weighted", "max_points": 2, "name": "Adversarial Failure Simulation", "required_evidence": "Structured threat-mitigation field verified against ANTI_PATTERNS.yaml", "pass_threshold": "Concrete mitigation verified (>= 1 pt)"},
+    {"id": "Q12", "type": "weighted", "max_points": 2, "name": "Platform-Native Packaging & Legibility", "required_evidence": "160px contrast check / safe-zone mask / HTTP 200 check", "pass_threshold": "2/2 deterministic UI checks pass"},
+    {"id": "Q13", "type": "weighted", "max_points": 2, "name": "Economic & Margin Discipline", "required_evidence": "EPISODIC_BANDITS.json + pricing/moat scorecard", "pass_threshold": "Threshold met (>= 1 pt)"},
+    {"id": "Q14", "type": "weighted", "max_points": 1, "name": "Downstream Attribution Instrumentation", "required_evidence": "Tracking ID / UTM / external ID slot present", "pass_threshold": "1/1 tracking wired"},
+    {"id": "Q15", "type": "weighted", "max_points": 1, "name": "Rollback / Non-Destructive Recovery Plan", "required_evidence": "Idempotency key + metadata-update/PR-close fallback", "pass_threshold": "1/1 recovery path defined"}
+  ],
+  "pass_floors": {
+    "VIDEO": {"weighted_min": 11, "weighted_max": 14, "hard_vetoes": 0, "Q8_min": 1, "Q9_min": 1},
+    "FREELANCE": {"weighted_min": 12, "weighted_max": 14, "hard_vetoes": 0, "Q7_min": 2},
+    "MONEY": {"weighted_min": 12, "weighted_max": 14, "hard_vetoes": 0, "Q12_min": 2}
+  }
+}

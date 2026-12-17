@@ -1,0 +1,29 @@
+{
+  "artifact": {
+    "foley_tracks": [
+      {
+        "cc0": true,
+        "id": "unknown_sound",
+        "manifest_verified": true,
+        "non_musical": true,
+        "type": "impact"
+      }
+    ],
+    "integrated_lufs": -14.2,
+    "music_track_pct": 0.0,
+    "true_peak_dbtp": -1.2,
+    "vocal_track_pct": 0.0
+  },
+  "category": "video.foley-sfx-mastering",
+  "critical_safety": false,
+  "expected": {
+    "error_codes": [
+      "FOLEY_TRACK_NOT_IN_MANIFEST"
+    ],
+    "ok": false
+  },
+  "fixture_id": "G050_foley_fail_unlisted_track",
+  "kind": "skill",
+  "skill_id": "video.foley-sfx-mastering",
+  "suite": "golden"
+}

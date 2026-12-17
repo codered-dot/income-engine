@@ -1,0 +1,39 @@
+{
+  "skill_id": "video.moment-signal-extractor",
+  "version": "1.0.0",
+  "executor_tier": "weak_fast",
+  "max_runtime_sec": 45,
+  "allowed_tools": [
+    "ffprobe_read",
+    "audio_transient_read",
+    "scenedetect_read",
+    "ocr_hud_read",
+    "flow_read"
+  ],
+  "forbidden_tools": [
+    "ffmpeg_render_final",
+    "youtube_delete",
+    "shell_arbitrary"
+  ],
+  "input_schema": "os/schemas/moment.schema.json",
+  "output_schema": "os/schemas/skill_result.schema.json",
+  "quality_bars": {
+    "action_density_min": 0.75,
+    "short_dead_air_max_sec": 1.5,
+    "short_sec_range": [
+      18,
+      55
+    ],
+    "long_min_sec_range": [
+      240,
+      720
+    ]
+  },
+  "escalation_on_consecutive_fails": 2,
+  "mapped_existing_skills": [
+    "action-spike-segmentation",
+    "dead-air-and-pacing-control"
+  ],
+  "status": "mapped_extended",
+  "verify_entrypoint": "skills/video/moment-signal-extractor/v1.0.0/verify.py"
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codered.example/os/schemas/escalation_resolution.schema.json",
+  "title": "Escalation resolution returned by the top model",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["resolution_type", "target_files", "new_eval_fixture"],
+  "properties": {
+    "resolution_type": {"type": "string", "enum": ["PATCH_SKILL_RULE", "ADD_ANTI_PATTERN", "APPROVE_SINGLE_EXCEPTION", "ABORT_TASK"]},
+    "target_files": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+    "new_eval_fixture": {"type": "object"},
+    "notes": {"type": "string"}
+  }
+}

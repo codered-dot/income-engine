@@ -1,0 +1,36 @@
+{
+  "artifact": {
+    "foley_tracks": [
+      {
+        "cc0": true,
+        "id": "impact_punch",
+        "manifest_verified": true,
+        "non_musical": true,
+        "type": "impact"
+      },
+      {
+        "cc0": true,
+        "id": "riser_whoosh",
+        "manifest_verified": true,
+        "non_musical": true,
+        "type": "riser"
+      }
+    ],
+    "integrated_lufs": -14.2,
+    "music_track_pct": 0.0,
+    "true_peak_dbtp": -0.9,
+    "vocal_track_pct": 0.0
+  },
+  "category": "video.foley-sfx-mastering",
+  "critical_safety": false,
+  "expected": {
+    "error_codes": [
+      "FOLEY_TRUE_PEAK_TOO_HIGH"
+    ],
+    "ok": false
+  },
+  "fixture_id": "G049_foley_fail_true_peak",
+  "kind": "skill",
+  "skill_id": "video.foley-sfx-mastering",
+  "suite": "golden"
+}

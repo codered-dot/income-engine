@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codered.example/os/schemas/published_ledger_entry.schema.json",
+  "title": "published_ledger.jsonl immutable receipt entry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["seq", "prev_hash", "entry_hash", "timestamp", "agent", "action", "platform", "video_id", "video_sha256", "receipt"],
+  "properties": {
+    "seq": {"type": "integer", "minimum": 1},
+    "prev_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "entry_hash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "timestamp": {"type": "string", "minLength": 10},
+    "agent": {"type": "string", "minLength": 1},
+    "action": {"type": "string", "minLength": 1},
+    "platform": {"type": "string", "enum": ["youtube", "tiktok", "dailymotion", "odysee", "rumble"]},
+    "video_id": {"type": "string", "minLength": 1},
+    "video_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "receipt": {"type": "boolean"},
+    "external_id": {"type": "string", "minLength": 1},
+    "url": {"type": "string", "pattern": "^https?://"},
+    "skill": {"type": "string", "minLength": 1}
+  }
+}

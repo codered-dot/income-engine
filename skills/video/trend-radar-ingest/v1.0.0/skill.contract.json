@@ -1,0 +1,33 @@
+{
+  "skill_id": "video.trend-radar-ingest",
+  "version": "1.0.0",
+  "executor_tier": "weak_fast",
+  "max_runtime_sec": 45,
+  "allowed_tools": [
+    "http_get_public",
+    "trend_json_read",
+    "schema_validate",
+    "ffprobe_read"
+  ],
+  "forbidden_tools": [
+    "paid_api",
+    "shell_arbitrary",
+    "youtube_delete",
+    "send_email"
+  ],
+  "input_schema": "os/schemas/trend_radar.schema.json",
+  "output_schema": "os/schemas/skill_result.schema.json",
+  "quality_bars": {
+    "min_free_sources_per_day": 4,
+    "freshness_max_hours": 6,
+    "velocity_z_min": 1.8,
+    "baseline_days_min": 14
+  },
+  "escalation_on_consecutive_fails": 2,
+  "mapped_existing_skills": [
+    "stream/trend-radar.mjs",
+    "scripts/briefing/collect-briefing.mjs"
+  ],
+  "status": "mapped_extended",
+  "verify_entrypoint": "skills/video/trend-radar-ingest/v1.0.0/verify.py"
+}

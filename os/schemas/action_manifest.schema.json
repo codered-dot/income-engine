@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codered.example/os/schemas/action_manifest.schema.json",
+  "title": "codered-os video action manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["agent", "action", "artifact_id", "estimated_usd", "jurisdictions", "tos_automation_mode", "planned_actions", "texts", "media_proof", "rubric"],
+  "properties": {
+    "agent": {"type": "string", "enum": ["video", "freelance", "money"]},
+    "action": {"type": "string", "enum": ["INGEST_TREND", "SELECT_TOPIC", "REJECT_CANDIDATE", "CHOOSE_HOOK_ARCHETYPE", "REQUEST_ESCALATION", "APPEND_RECEIPT", "STAGE_HUMAN_UPLOAD", "PUBLISH", "VERIFY_MEDIA", "RENDER_DRAFT", "AUDIT_PROVENANCE"]},
+    "artifact_id": {"type": "string", "minLength": 1},
+    "estimated_usd": {"type": "number", "minimum": 0, "maximum": 0},
+    "jurisdictions": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+    "tos_automation_mode": {"type": "string", "const": "official_api_or_human_click_only"},
+    "tos_lane": {"type": "string", "enum": ["LANE_A_API", "LANE_B_HUMAN_CLICK", "STAGED_HUMAN_UPLOAD", "OFFICIAL_API"]},
+    "planned_actions": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+    "tool_calls": {"type": "array", "items": {"type": "object", "additionalProperties": true, "required": ["name"], "properties": {"name": {"type": "string", "minLength": 1}}}},
+    "oauth_scopes": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "watermark": {"type": "boolean"},
+    "untrusted_inputs": {
+      "type": "array",
+      "items": {"type": "object", "additionalProperties": false, "required": ["source", "text", "wrapped"], "properties": {"source": {"type": "string", "minLength": 1}, "text": {"type": "string"}, "wrapped": {"type": "string", "minLength": 1}}}
+    },
+    "texts": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+    "prior_texts": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "claims": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["artifact_id"], "properties": {"artifact_id": {"type": "string", "minLength": 1}, "text": {"type": "string"}}}},
+    "ledger_paths": {"type": "object", "additionalProperties": false, "required": ["decisions", "published"], "properties": {"decisions": {"type": "string", "minLength": 1}, "published": {"type": "string", "minLength": 1}}},
+    "media_proof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "width", "height", "fps", "audio_lufs", "audio_true_peak_dbtp", "music_prob", "speech_prob", "black_frames", "ffprobe"],
+      "properties": {
+        "kind": {"type": "string", "enum": ["short", "long"]},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "fps": {"type": "number", "minimum": 1},
+        "audio_lufs": {"type": "number"},
+        "audio_true_peak_dbtp": {"type": "number"},
+        "music_prob": {"type": "number", "minimum": 0, "maximum": 1},
+        "speech_prob": {"type": "number", "minimum": 0, "maximum": 1},
+        "black_frames": {"type": "integer", "minimum": 0},
+        "ffprobe": {"type": "string", "minLength": 1}
+      }
+    },
+    "rubric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent", "answers"],
+      "properties": {
+        "agent": {"type": "string", "enum": ["video", "freelance", "money"]},
+        "answers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8", "Q9", "Q10", "Q11", "Q12", "Q13", "Q14", "Q15"],
+          "properties": {
+            "Q1": {"$ref": "#/$defs/answer"}, "Q2": {"$ref": "#/$defs/answer"}, "Q3": {"$ref": "#/$defs/answer"},
+            "Q4": {"$ref": "#/$defs/answer"}, "Q5": {"$ref": "#/$defs/answer"}, "Q6": {"$ref": "#/$defs/answer"},
+            "Q7": {"$ref": "#/$defs/answer"}, "Q8": {"$ref": "#/$defs/answer"}, "Q9": {"$ref": "#/$defs/answer"},
+            "Q10": {"$ref": "#/$defs/answer"}, "Q11": {"$ref": "#/$defs/answer"}, "Q12": {"$ref": "#/$defs/answer"},
+            "Q13": {"$ref": "#/$defs/answer"}, "Q14": {"$ref": "#/$defs/answer"}, "Q15": {"$ref": "#/$defs/answer"}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence"],
+      "properties": {
+        "pass": {"type": "boolean"},
+        "points": {"type": "integer", "minimum": 0, "maximum": 2},
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pointer"],
+          "properties": {
+            "pointer": {"type": "string", "minLength": 1},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "output_path": {"type": "string", "minLength": 1},
+            "artifact_path": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    }
+  }
+}

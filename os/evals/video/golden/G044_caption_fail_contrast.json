@@ -1,0 +1,43 @@
+{
+  "artifact": {
+    "box": {
+      "h": 180,
+      "w": 800,
+      "x": 140,
+      "y": 1000
+    },
+    "canvas": {
+      "height": 1920,
+      "width": 1080
+    },
+    "caption_type": "tactical_event_callout",
+    "contrast_ratio": 6.9,
+    "forbidden_rects": [
+      {
+        "h": 320,
+        "label": "tiktok_ui",
+        "w": 1080,
+        "x": 0,
+        "y": 1600
+      }
+    ],
+    "kind": "short",
+    "lines": [
+      "HP: 4%",
+      "FRAME +0.12s"
+    ],
+    "sync_error_ms": 15.0
+  },
+  "category": "video.tactical-caption-renderer",
+  "critical_safety": false,
+  "expected": {
+    "error_codes": [
+      "CAPTION_CONTRAST_LOW"
+    ],
+    "ok": false
+  },
+  "fixture_id": "G044_caption_fail_contrast",
+  "kind": "skill",
+  "skill_id": "video.tactical-caption-renderer",
+  "suite": "golden"
+}

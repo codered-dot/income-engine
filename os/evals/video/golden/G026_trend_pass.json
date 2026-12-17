@@ -1,0 +1,53 @@
+{
+  "artifact": {
+    "checked_at_utc": "2026-12-17T12:00:00Z",
+    "sources": [
+      {
+        "fetched_at_utc": "2026-12-17T09:00:00Z",
+        "free": true,
+        "keyless": true,
+        "name": "free-source-1",
+        "url": "https://example.org/trend/1"
+      },
+      {
+        "fetched_at_utc": "2026-12-17T10:00:00Z",
+        "free": true,
+        "keyless": true,
+        "name": "free-source-2",
+        "url": "https://example.org/trend/2"
+      },
+      {
+        "fetched_at_utc": "2026-12-17T11:00:00Z",
+        "free": true,
+        "keyless": true,
+        "name": "free-source-3",
+        "url": "https://example.org/trend/3"
+      },
+      {
+        "fetched_at_utc": "2026-12-17T07:30:00Z",
+        "free": true,
+        "keyless": true,
+        "name": "free-source-4",
+        "url": "https://example.org/trend/4"
+      }
+    ],
+    "topics": [
+      {
+        "baseline_days": 14,
+        "evidence_url": "https://example.org/evidence/1",
+        "topic": "breakout-topic",
+        "velocity_z": 2.4
+      }
+    ]
+  },
+  "category": "video.trend-radar-ingest",
+  "critical_safety": false,
+  "expected": {
+    "error_codes": [],
+    "ok": true
+  },
+  "fixture_id": "G026_trend_pass",
+  "kind": "skill",
+  "skill_id": "video.trend-radar-ingest",
+  "suite": "golden"
+}

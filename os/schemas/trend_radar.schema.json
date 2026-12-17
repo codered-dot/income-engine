@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codered.example/os/schemas/trend_radar.schema.json",
+  "title": "video.trend-radar-ingest artifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["checked_at_utc", "sources", "topics"],
+  "properties": {
+    "checked_at_utc": {"type": "string", "minLength": 10},
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "url", "fetched_at_utc", "free"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "url": {"type": "string", "pattern": "^https?://"},
+          "fetched_at_utc": {"type": "string", "minLength": 10},
+          "free": {"type": "boolean"},
+          "keyless": {"type": "boolean"}
+        }
+      }
+    },
+    "topics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["topic", "velocity_z", "baseline_days"],
+        "properties": {
+          "topic": {"type": "string", "minLength": 1},
+          "velocity_z": {"type": "number"},
+          "baseline_days": {"type": "integer", "minimum": 0},
+          "evidence_url": {"type": "string", "pattern": "^https?://"}
+        }
+      }
+    }
+  }
+}

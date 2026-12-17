@@ -1,0 +1,44 @@
+{
+  "skill_id": "video.kinetic-edit-assembler",
+  "version": "1.0.0",
+  "executor_tier": "weak_fast",
+  "max_runtime_sec": 45,
+  "allowed_tools": [
+    "ffprobe_read",
+    "ffmpeg_render_draft",
+    "vmaf_read",
+    "blackdetect_read"
+  ],
+  "forbidden_tools": [
+    "youtube_delete",
+    "shell_arbitrary",
+    "paid_render_cloud"
+  ],
+  "input_schema": "os/schemas/kinetic.schema.json",
+  "output_schema": "os/schemas/skill_result.schema.json",
+  "quality_bars": {
+    "short_resolution": [
+      1080,
+      1920
+    ],
+    "long_resolution": [
+      1920,
+      1080
+    ],
+    "fps_rule": "60fps or source-native >=30fps",
+    "vmaf_min": 88,
+    "black_frames": 0,
+    "corrupt_frames": 0,
+    "speed_ramps": {
+      "micro_slomo": 0.5,
+      "traversal": 1.4
+    }
+  },
+  "escalation_on_consecutive_fails": 2,
+  "mapped_existing_skills": [
+    "transformative-visual-storytelling",
+    "action-spike-segmentation"
+  ],
+  "status": "mapped_extended",
+  "verify_entrypoint": "skills/video/kinetic-edit-assembler/v1.0.0/verify.py"
+}

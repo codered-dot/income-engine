@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codered.example/os/schemas/provenance_registry.schema.json",
+  "title": "PROVENANCE_REGISTRY entry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["clip_key", "capture_sha256", "license_basis", "license_url", "attribution", "creator", "evidence_url", "registered_at_utc"],
+  "properties": {
+    "clip_key": {"type": "string", "minLength": 1},
+    "capture_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "license_basis": {"type": "string", "enum": ["studio_capture", "CC-BY", "CC-BY-SA", "CC0", "publisher_commercial_clearance"]},
+    "license_url": {"type": "string", "pattern": "^https?://"},
+    "attribution": {"type": "string", "minLength": 1},
+    "creator": {"type": "string", "minLength": 1},
+    "evidence_url": {"type": "string", "pattern": "^https?://"},
+    "registered_at_utc": {"type": "string", "minLength": 10},
+    "title": {"type": "string", "minLength": 1},
+    "notes": {"type": "string"}
+  }
+}

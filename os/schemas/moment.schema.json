@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codered.example/os/schemas/moment.schema.json",
+  "title": "video.moment-signal-extractor artifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "peaks", "dead_air_segments"],
+  "properties": {
+    "kind": {"type": "string", "enum": ["short", "long"]},
+    "peaks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["start_sec", "end_sec", "action_density"],
+        "properties": {
+          "start_sec": {"type": "number", "minimum": 0},
+          "end_sec": {"type": "number", "minimum": 0},
+          "action_density": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    },
+    "dead_air_segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["start_sec", "end_sec"],
+        "properties": {
+          "start_sec": {"type": "number", "minimum": 0},
+          "end_sec": {"type": "number", "minimum": 0}
+        }
+      }
+    }
+  }
+}

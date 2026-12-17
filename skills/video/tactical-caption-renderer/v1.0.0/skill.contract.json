@@ -1,0 +1,38 @@
+{
+  "skill_id": "video.tactical-caption-renderer",
+  "version": "1.0.0",
+  "executor_tier": "weak_fast",
+  "max_runtime_sec": 45,
+  "allowed_tools": [
+    "ffprobe_read",
+    "ass_read",
+    "caption_layout_read",
+    "event_timeline_read"
+  ],
+  "forbidden_tools": [
+    "speech_to_text_subtitles",
+    "youtube_delete",
+    "shell_arbitrary"
+  ],
+  "input_schema": "os/schemas/caption.schema.json",
+  "output_schema": "os/schemas/skill_result.schema.json",
+  "quality_bars": {
+    "contrast_min": 7.0,
+    "max_lines": 2,
+    "frame_sync_ms": 60,
+    "short_safe_band_y": [
+      180,
+      1350
+    ],
+    "short_canvas_min": [
+      1080,
+      1920
+    ]
+  },
+  "escalation_on_consecutive_fails": 2,
+  "mapped_existing_skills": [
+    "vertical-reframe-and-safe-zones"
+  ],
+  "status": "mapped_extended",
+  "verify_entrypoint": "skills/video/tactical-caption-renderer/v1.0.0/verify.py"
+}
