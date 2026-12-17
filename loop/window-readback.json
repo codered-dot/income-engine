@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-17T04:52:51.095Z",
+  "updatedAt": "2026-12-17T05:11:29.194Z",
   "windows": {
     "clip-2026-12-16-ark-survival-ascended": {
       "episode": "clip-2026-12-16-ark-survival-ascended",
-      "checkedAt": "2026-12-17T04:52:51.095Z",
+      "checkedAt": "2026-12-17T05:11:29.194Z",
       "windowRecordExists": true,
       "windowStatus": "partial",
       "nextAllowedUtc": "2026-12-17T06:59:12.845Z",
@@ -12,6 +12,7 @@
       "linksBack": 7,
       "missingLinks": 1,
       "complete": false,
+      "unverifiedUploads": [],
       "rows": {
         "youtube|short": {
           "platform": "youtube",
@@ -118,9 +119,9 @@
         "odysee|short": {
           "platform": "odysee",
           "kind": "short",
-          "state": "uploading",
+          "state": "failed",
           "queueState": "pending",
-          "windowState": "uploading",
+          "windowState": "failed",
           "uploaded": false,
           "publicLink": false,
           "linkCameBack": false,
@@ -128,7 +129,7 @@
           "url": null,
           "linkSource": null,
           "reason": "CLAIM_IDENTITY_MISSING",
-          "detail": "upload attempt started",
+          "detail": "Run 46: the Odysee publish poll accepted the upload-page Preview link (slug without a claim id) and aborted before the real claim was confirmed. Public channel check (Odysee claim_search + resolve) on 2026-12-17 shows no ARK short claim: nothing was published. Safe to retry once with the fixed claim-id poll. The ARK long is already published and is not touched.",
           "queueReadBack": false,
           "queueNeedsHuman": false
         },

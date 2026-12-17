@@ -32,6 +32,8 @@ const ABS_CLAIM = /https?:\/\/(?:www\.)?odysee\.com\/@[\w.:%-]+\/[^/\s"'<>?#]+/g
 const REL_CLAIM = /\/@[\w.:%-]+\/[^/\s"'<>?#]+/gi;
 const CLAIM_PATH = /\/@[\w.:%-]+\/([^/\s"'<>?#]+)/;
 const FULL_CLAIM_ID = /^[a-f0-9]{40}$/i;
+const CLAIM_ID = /^[a-f0-9]{1,40}$/i;
+const RESOLVE = "https://api.na-backend.odysee.com/api/v1/proxy?m=resolve";
 
 /** Split a claim URL or path segment into its own name and claim id/suffix. */
 export function parseClaimUrl(value) {
@@ -115,6 +117,10 @@ export function extractClaims(text, source = "") {
     url = url.split("?")[0].split("#")[0];
     const parsed = parseClaimUrl(url);
     if (!parsed.claimId && !parsed.name) return;
+    // The upload page Preview card links to the slug before a claim exists
+    // (`/@coderedengine:9/clip-...-short`). A link without a real claim id is
+    // not a claim identity and can never be accepted as a new claim.
+    if (!parsed.claimId || !CLAIM_ID.test(parsed.claimId)) return;
     const key = parsed.segment.toLowerCase();
     if (seen.has(key)) return;
     seen.add(key);
@@ -238,6 +244,70 @@ export function lighthouseClaimsFromBody(body, query = "") {
   return out;
 }
 
+/** Parse an Odysee resolve answer for one exact claim name on our channel. */
+export function claimFromResolveBody(body, expectedName, channel = CHANNEL) {
+  let payload = body;
+  if (typeof payload === "string") {
+    try {
+      payload = JSON.parse(payload);
+    } catch {
+      return null;
+    }
+  }
+  const wanted = String(expectedName || "").trim().toLowerCase();
+  if (!wanted) return null;
+  const result = payload && typeof payload === "object" ? (payload.result || payload) : null;
+  if (!result || typeof result !== "object") return null;
+  const handle = channelHandle(channel);
+  for (const value of Object.values(result)) {
+    if (!value || typeof value !== "object" || value.error) continue;
+    const name = String(value.name || "").trim();
+    const fullId = String(value.claim_id || value.claimId || "").trim();
+    if (!name || name.toLowerCase() !== wanted || !FULL_CLAIM_ID.test(fullId)) continue;
+    const signer = String(value.signing_channel?.name || "").toLowerCase();
+    if (handle && signer && signer !== handle) continue;
+    const canonical = String(value.canonical_url || "");
+    const shortId = (canonical.match(/#([a-f0-9]{1,40})$/i) || [])[1] || fullId.slice(0, 1);
+    return {
+      id: `${name}:${shortId}`,
+      name,
+      claimId: shortId,
+      fullClaimId: fullId,
+      url: buildClaimUrl({ name, claimId: shortId }, channel),
+      source: "odysee resolve API",
+    };
+  }
+  return null;
+}
+
+/** Ask the public Odysee resolve API for this exact claim name on our channel. */
+export async function fetchResolvedClaim(expectedName, { channel = CHANNEL, fetchImpl = fetch } = {}) {
+  const wanted = String(expectedName || "").trim();
+  if (!wanted) return null;
+  try {
+    const response = await fetchImpl(RESOLVE, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        accept: "application/json",
+        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 codered-clipper/1.0",
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        method: "resolve",
+        params: { urls: [`lbry://${channelSlug(channel)}/${wanted}`] },
+        id: 1,
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!response || !response.ok) return null;
+    const body = await response.text();
+    return claimFromResolveBody(body, wanted, channel);
+  } catch {
+    return null;
+  }
+}
+
 /** Keep only claim ids that are not in the known set (ledger + snapshot). */
 export function pickNewClaims(candidates, knownIds = []) {
   const known = new Set();
@@ -283,6 +353,9 @@ export function pickNewClaims(candidates, knownIds = []) {
     const claimName = String(item.name || fromUrl.name || fromId.name || "").trim();
     const claimId = String(item.claimId || item.claim_id || fromUrl.claimId || fromId.claimId || "").trim();
     if (!claimName && !claimId) continue;
+    // A slug-only link (for example the upload page Preview card) has no claim
+    // id and is never a new claim.
+    if (!claimId || !CLAIM_ID.test(claimId)) continue;
     if (isKnown(claimName, claimId)) continue;
     const id = claimName && claimId ? `${claimName}:${claimId}` : claimId || claimName;
     const key = id.toLowerCase();
@@ -368,10 +441,12 @@ export async function pollNewClaim({
     }
     if (late && now() - lateStarted >= lateMs) break;
     const candidates = (await scan({ late, elapsed: now() - started })) || [];
-    const fresh = pickNewClaims(candidates, knownIds).filter((claim) => {
-      if (!wanted) return true;
-      return String(claim.name || parseClaimUrl(claim.url).name || "").toLowerCase() === wanted;
-    });
+    const fresh = pickNewClaims(candidates, knownIds)
+      .filter((claim) => claim.claimId && CLAIM_ID.test(String(claim.claimId)))
+      .filter((claim) => {
+        if (!wanted) return true;
+        return String(claim.name || parseClaimUrl(claim.url).name || "").toLowerCase() === wanted;
+      });
     if (fresh.length) {
       const chosen = await choose(fresh);
       if (chosen) {
@@ -387,6 +462,18 @@ export async function pollNewClaim({
     await sleep(pollMs);
   }
   return null;
+}
+
+function channelSlug(channel = CHANNEL) {
+  try {
+    return new URL(channel).pathname.split("/").filter(Boolean)[0] || "@coderedengine:9";
+  } catch {
+    return "@coderedengine:9";
+  }
+}
+
+function channelHandle(channel = CHANNEL) {
+  return channelSlug(channel).split(":")[0].toLowerCase();
 }
 
 async function readPageClaims(page) {
@@ -419,6 +506,26 @@ async function snapshotChannel(page) {
 }
 
 export async function upload({ page, video, meta, box, knownIds = [], episode = "" }) {
+  const expectedName = expectedClaimName(video);
+  // A claim from an earlier aborted attempt may confirm late. If the channel
+  // already holds this exact claim name, reconcile to it and never start a
+  // second upload over it.
+  const existing = await fetchResolvedClaim(expectedName);
+  if (existing) {
+    if (!pickNewClaims([existing], knownIds).length) {
+      throw new Stop("ALREADY_PUBLISHED", `odysee: ${expectedName} already exists on the channel as ${existing.id}; no second upload`);
+    }
+    return {
+      id: existing.id,
+      claimId: existing.claimId,
+      claimName: existing.name,
+      claimSource: "odysee resolve API pre-check",
+      url: existing.url,
+      state: "published",
+      readBack: true,
+      evidence: `existing claim ${existing.id} found on the channel before any upload; no second upload was started; the claim page is ${existing.url}`,
+    };
+  }
   // The channel before this run: every claim id it already holds.
   const snapshot = await snapshotChannel(page);
 
@@ -512,7 +619,6 @@ export async function upload({ page, video, meta, box, knownIds = [], episode = 
   }
 
   // Only an id that is new against the snapshot and the ledger is accepted.
-  const expectedName = expectedClaimName(video);
   const episodeName = String(episode || "").trim() || expectedName.replace(/-(short|long)$/i, "");
   const lighthouseQueries = lighthouseQueriesForEpisode(episodeName);
   const waitMs = Number(process.env.ODYSEE_WAIT_MS || 5 * 60_000);
@@ -520,6 +626,14 @@ export async function upload({ page, video, meta, box, knownIds = [], episode = 
   const pollMs = Number(process.env.ODYSEE_POLL_MS || 3000);
   const scan = async () => {
     const candidates = [];
+    // The public resolve API names the exact claim and returns its real id as
+    // soon as the network accepts the publish transaction.
+    try {
+      const resolved = await fetchResolvedClaim(expectedName);
+      if (resolved) candidates.push(resolved);
+    } catch {
+      /* the API can lag; the page sources still count */
+    }
     // Lighthouse first: its full claim id is the strongest identity. Search the
     // subject slug (`dota-2`) before the full episode slug, which returns nothing.
     for (const query of lighthouseQueries) {

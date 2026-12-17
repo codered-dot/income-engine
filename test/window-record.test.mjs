@@ -143,6 +143,35 @@ test("broadcast rows fold into the record without overwriting a confirmed upload
   assert.equal(win.rows["youtube|short"].id, "yt-1");
 });
 
+test("a pre-publish failure moves uploading to failed and can retry; a read-back failure stays unresolved", () => {
+  const { root, queue } = fixture();
+  ensureWindowRecord({
+    root, episode: ARK, startedAt: new Date(NOW).toISOString(), nextAllowedUtc: NEXT,
+    queue, platforms: ORDER, videos: [{ kind: "short" }, { kind: "long" }], now: NOW,
+  });
+  setWindowRow({ root, episode: ARK, platform: "odysee", kind: "short", state: "uploading", now: NOW });
+  applyBroadcastRowsToWindow({
+    root, episode: ARK, now: NOW + 1000,
+    rows: [{ platform: "odysee", kind: "short", ok: false, reason: "CLAIM_IDENTITY_MISSING", detail: "no claim id came back", nextAction: "retry on the next run" }],
+  });
+  let win = readWindowRecord(root).windows[ARK];
+  assert.equal(win.rows["odysee|short"].state, "failed");
+  assert.equal(win.rows["odysee|short"].reason, "CLAIM_IDENTITY_MISSING");
+  assert.equal(guardWindowRow(readWindowRecord(root), ARK, "odysee", "short").blocked, false, "a retryable failure is not stuck as uploading");
+
+  setWindowRow({ root, episode: ARK, platform: "odysee", kind: "long", state: "uploading", now: NOW + 2000 });
+  applyBroadcastRowsToWindow({
+    root, episode: ARK, now: NOW + 3000,
+    rows: [{ platform: "odysee", kind: "long", ok: false, uploaded: true, uploadedId: "claim-x", reason: "READBACK_FAILED", detail: "public page did not show it" }],
+  });
+  win = readWindowRecord(root).windows[ARK];
+  assert.equal(win.rows["odysee|long"].state, "uploading");
+  assert.equal(win.rows["odysee|long"].reason, WINDOW_UPLOAD_UNRESOLVED);
+  const guarded = guardWindowRow(readWindowRecord(root), ARK, "odysee", "long");
+  assert.equal(guarded.blocked, true);
+  assert.equal(guarded.reason, WINDOW_UPLOAD_UNRESOLVED);
+});
+
 test("opening one episode window holds the other episode's rows and leaves Dailymotion paused rows untouched", () => {
   const { queue } = fixture();
   for (const platform of ["youtube", "rumble", "tiktok", "odysee"]) {

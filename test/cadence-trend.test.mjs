@@ -195,6 +195,28 @@ test("10-run randomised schedule: ARK first live slot after the window, full 24h
   const blockedFetch = async () => response(403, "blocked in test");
   const ark = "clip-2026-12-16-ark-survival-ascended";
 
+  // The live repo queue and ledger already hold the first ARK slot's real
+  // uploads. Reset only this in-memory copy to the pre-slot state so the 24h
+  // simulation always starts from the same clean point.
+  for (const platform of ["youtube", "rumble", "dailymotion", "tiktok", "odysee"]) {
+    for (const kind of ["short", "long"]) {
+      const item = queue.items[`${ark}|${platform}|${kind}`];
+      if (!item) continue;
+      item.state = "withheld";
+      item.reason = platform === "dailymotion" ? "DAILYMOTION_PAUSED" : "EPISODE_WINDOW";
+      item.earliestAllowedUtc = platform === "dailymotion" ? null : ARK_SLOT_UTC;
+      item.earliestAllowedBerlin = null;
+      item.id = null;
+      item.url = null;
+      item.uploadedAt = null;
+      item.lastAttemptAt = null;
+      item.attempts = 0;
+      delete item.detail;
+      delete item.nextAction;
+    }
+  }
+  ledger.records = (ledger.records || []).filter((row) => !String(row.item || "").startsWith(`${ark}-`));
+
   // The persisted schedule has ten random slots over 24h; only ARK is fixed.
   assert.ok(schedule, "loop/cadence-schedule.json exists");
   const valid = validateSchedule(schedule);
@@ -233,7 +255,7 @@ test("10-run randomised schedule: ARK first live slot after the window, full 24h
         assert.ok(item, `${slot.episode} ${platform} ${kind} row exists`);
         assert.equal(item.releaseSlotUtc, slot.at_utc);
         if (platform === "dailymotion") {
-          assert.equal(item.reason, "DAILYMOTION_PAUSED");
+          assert.ok(["DAILYMOTION_PAUSED", "DAILYMOTION_APPEAL_PAUSED"].includes(item.reason), `dailymotion stays paused (${item.reason})`);
           assert.equal(item.earliestAllowedUtc, null);
         } else {
           assert.equal(item.reason, "EPISODE_WINDOW");

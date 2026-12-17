@@ -18,6 +18,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { ORDER } from "./browser/index.mjs";
 import { resolveEpisodeWindow } from "./episode-window.mjs";
+import { publishWindowExitCode } from "./auto-policy.mjs";
 import { CADENCE_SLOT_MS } from "./cadence.mjs";
 import { readUploadQueue } from "./upload-queue.mjs";
 import {
@@ -103,7 +104,8 @@ ensureWindowRecord({
 
 const allRows = [];
 const allLinks = [];
-let exitCode = 0;
+let childExit = 0;
+let missingReport = false;
 let lastReport = null;
 
 for (const platform of platforms) {
@@ -143,7 +145,7 @@ for (const platform of platforms) {
     childArgs.push(extra);
   }
   const code = runBroadcast(childArgs);
-  if (code !== 0) exitCode = exitCode || code;
+  if (code !== 0) childExit = childExit || code;
 
   const report = readLastReport();
   if (report && report.episode === episode) {
@@ -154,6 +156,7 @@ for (const platform of platforms) {
     allLinks.push(...(report.links || []).filter((link) => link.platform === platform));
   } else {
     // No report: leave the rows in "uploading" so the next pass refuses a duplicate.
+    missingReport = true;
     for (const kind of runKinds) {
       allRows.push({
         platform, kind, ok: false, skipped: "FAILED", state: "failed",
@@ -175,4 +178,10 @@ writeLastReport({
   links: allLinks,
   rows: allRows,
 });
-process.exit(exitCode);
+const finalExit = publishWindowExitCode({ rows: allRows, childExit, missingReport });
+const okRows = allRows.filter((row) => row.ok === true);
+const failedRows = allRows.filter((row) => row.ok !== true && row.skipped !== "PLATFORM_LIMIT" && row.skipped !== "RETRY_CAP");
+if (finalExit === 0 && okRows.length && failedRows.length) {
+  console.log(`PUBLISH_WINDOW_PARTIAL_SUCCESS verified=${okRows.length} failed=${failedRows.map((row) => `${row.platform}:${row.kind}:${row.reason || "FAILED"}`).join(",")}`);
+}
+process.exit(finalExit);

@@ -870,6 +870,7 @@ async function main() {
         ...(Number.isFinite(Number(coverTimestampMs)) ? { coverTimestampMs: Number(coverTimestampMs) } : {}),
       };
       const started = Date.now();
+      let uploadedId = null;
       try {
         const out = mod.transport === "api"
           ? await mod.upload({ video: { path: video.path, kind: video.kind, seconds: video.seconds, bytes: video.bytes }, meta, knownIds: knownIdsFor(), episode: episodeId })
@@ -879,6 +880,7 @@ async function main() {
           throw new Stop("NO_VIDEO_ID_AFTER_UPLOAD", `${platform}: ${pageWords}; nothing was written to the ledger`);
         }
         const returnedId = String(out.id).trim();
+        uploadedId = returnedId;
         // Read-back BEFORE any link, ledger row, uploaded state or report link.
         // A disagreement fails the item instead of printing a link.
         const verified = await readBackPublished(platform, {
@@ -1129,6 +1131,8 @@ async function main() {
             : String(err?.detail || err?.message || err).slice(0, 2600);
           rows.push({
             ...limitRow(video, limit, detail),
+            uploaded: Boolean(uploadedId),
+            ...(uploadedId ? { uploadedId } : {}),
             seconds: Math.round((Date.now() - started) / 1000),
             shot: picture?.shot || null,
             pageDump: picture?.dump || null,
@@ -1146,17 +1150,21 @@ async function main() {
         else if (failReason === "NO_URL") failReason = "NOT_A_PUBLIC_LINK";
         const failedState = FAILED_QUEUE_REASONS.has(failReason);
         const failDetail = String(err?.detail || err?.message || err).slice(0, 2600);
+        const nextAction = failedState
+          ? "needs a person: no link was printed; inspect the failed read-back before another attempt"
+          : "retry on the next run unless the two-run cap is reached";
         await failQueueItem(ROOT, qKey, {
           now: Date.now(), reason: failReason, detail: failDetail,
           ...(failedState ? { state: "failed" } : {}),
-          nextAction: failedState
-            ? "needs a person: no link was printed; inspect the failed read-back before another attempt"
-            : "retry on the next run unless the two-run cap is reached",
+          nextAction,
         });
         rows.push({
           platform, kind: video.kind, ok: false,
           reason: failReason,
           detail: failDetail,
+          nextAction,
+          uploaded: Boolean(uploadedId),
+          ...(uploadedId ? { uploadedId } : {}),
           refused: err?.name === "Stop" || undefined,
           seconds: Math.round((Date.now() - started) / 1000),
           shot: picture?.shot || null,
@@ -1198,7 +1206,6 @@ async function main() {
   }
 
   const ok = results.filter((row) => row.ok);
-  const broken = results.filter((row) => !row.ok && row.skipped !== "PLATFORM_LIMIT" && row.skipped !== "RETRY_CAP");
   const report = {
     episode: episodeId, at: new Date().toISOString(), dir, dryRun: args.dryRun,
     files: videos.map((video) => ({ kind: video.kind, name: video.name, sha256: video.sha256, seconds: Number(video.seconds.toFixed(2)), bytes: video.bytes })),
@@ -1222,10 +1229,36 @@ async function main() {
   printReport(report, results, jsonPath);
   if (args.json) console.log(JSON.stringify(report, null, 2));
 
-  if (broken.length) process.exit(1);
-  if (args.dryRun) process.exit(0);
-  if (!report.links.length && !results.some((row) => row.skipped === "PLATFORM_LIMIT" || row.skipped === "RETRY_CAP")) process.exit(2);
-  process.exit(0);
+  const exitCode = broadcastExitCode(results, { dryRun: args.dryRun });
+  const failedRows = results.filter((row) => !row.ok && row.skipped !== "PLATFORM_LIMIT" && row.skipped !== "RETRY_CAP");
+  const verifiedRows = results.filter((row) => row.ok === true);
+  if (exitCode === 0 && failedRows.length && verifiedRows.length) {
+    console.log(`BROADCAST_PARTIAL_SUCCESS verified=${verifiedRows.length} failed=${failedRows.map((row) => `${row.platform}:${row.kind}:${row.reason || "FAILED"}`).join(",")}`);
+  }
+  process.exit(exitCode);
+}
+
+/**
+ * Exit code for one broadcast run.
+ *
+ * A partial success is a pass when at least one row went out and every row
+ * that returned an upload id passed its public read-back. Failed rows stay in
+ * the report and in retry-state.json. A row that returned an id but failed its
+ * read-back is never a pass. A run with no verified row is a failure as before.
+ */
+export function broadcastExitCode(results = [], { dryRun = false } = {}) {
+  const rows = Array.isArray(results) ? results : [];
+  if (dryRun) return 0;
+  if (!rows.length) return 2;
+  const okRows = rows.filter((row) => row && row.ok === true);
+  const unverifiedUploads = rows.filter((row) => row && row.ok !== true && row.uploaded === true);
+  const failed = rows.filter((row) => row && row.ok !== true && row.skipped !== "PLATFORM_LIMIT" && row.skipped !== "RETRY_CAP");
+  const limited = rows.some((row) => row && (row.skipped === "PLATFORM_LIMIT" || row.skipped === "RETRY_CAP"));
+  const links = rows.filter((row) => row && row.ok === true && row.id && row.url && !row.skipped).length;
+  if (unverifiedUploads.length) return 1;
+  if (failed.length) return okRows.length ? 0 : 1;
+  if (!links && !limited && !okRows.length) return 2;
+  return 0;
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname);

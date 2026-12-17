@@ -315,7 +315,6 @@ async function main() {
     // queue slots spread up to four episodes across a rolling 24 hours.
     const queueSnapshot = await readUploadQueue(ROOT);
     let trendPlan = null;
-    let trendAssignment = null;
     if (!episode) {
       trendPlan = await planDuePlatformWork({
         root: ROOT,
@@ -332,11 +331,6 @@ async function main() {
         const mine = assignments.filter((item) => item.episode === firstEpisode);
         episode = firstEpisode;
         source = `platform trend plan: ${mine.map((item) => `${item.platform}[${item.kinds.join("+")}]`).join(", ")}`;
-        trendAssignment = {
-          episode,
-          platforms: [...new Set(mine.map((item) => item.platform))],
-          kinds: [...new Set(mine.flatMap((item) => item.kinds))],
-        };
       } else if (trendPlan.dueCount > 0) {
         const report = {
           at: new Date().toISOString(),
@@ -516,16 +510,11 @@ async function main() {
       tried.push(episode);
       skip = skipListForEpisode(retryState, episode);
       // Skip work this run cannot do: only platforms and kinds whose queue
-      // item is really due now are passed to the publisher.
-      let due = dueBroadcastFilter(await readUploadQueue(ROOT), episode, { now: Date.now(), skip });
-      if (trendAssignment && trendAssignment.episode === episode) {
-        due = {
-          hasQueue: true,
-          platforms: trendAssignment.platforms,
-          kinds: trendAssignment.kinds,
-          due: trendAssignment.platforms.flatMap((platform) => trendAssignment.kinds.map((kind) => `${episode}|${platform}|${kind}`)),
-        };
-      }
+      // item is really due now are passed to the publisher. Every due platform
+      // of the chosen episode goes out, even when the platform trend plan picked
+      // a leftover retry row from an earlier slot for another platform; the
+      // broadcaster still runs that platform's own trend check before upload.
+      const due = dueBroadcastFilter(await readUploadQueue(ROOT), episode, { now: Date.now(), skip });
       if (due.hasQueue && !due.due.length) {
         const refusal = null;
         const skippedReport = {

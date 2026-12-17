@@ -378,6 +378,16 @@ function mappedRow(row) {
     }
     return null;
   }
+  if (row.uploaded === true && row.ok !== true) {
+    // An upload returned an id but its public read-back failed: the platform
+    // may hold the file, so this row stays unresolved and is never retried
+    // automatically.
+    return {
+      state: "uploading",
+      reason: WINDOW_UPLOAD_UNRESOLVED,
+      detail: row.detail || "an upload returned an id but its public read-back failed; inspect the platform before any retry",
+    };
+  }
   if (row.reason === "QUEUE_UPLOADING" || row.reason === WINDOW_UPLOAD_UNRESOLVED || row.state === "uploading") {
     return { state: "uploading", reason: row.reason || WINDOW_UPLOAD_UNRESOLVED, detail: row.detail || null };
   }
@@ -428,9 +438,10 @@ export function applyBroadcastRowsToWindow({
     if (existing.state === "uploaded" || existing.state === "already_published") {
       if (next.state !== "uploaded" && next.state !== "already_published") continue;
     }
-    if (existing.state === "uploading" && next.state !== "uploaded" && next.state !== "already_published") {
-      if (next.state !== "uploading") continue;
-    }
+    // A reported failure before any upload id (for example an empty form or a
+    // missing claim id) moves the row from uploading to failed so the retry lane
+    // can try it once more. A row with an upload id stays uploading (mapped
+    // above), and a missing report leaves uploading untouched.
     const updated = {
       ...existing,
       ...next,

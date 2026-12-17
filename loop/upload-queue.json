@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-17T04:52:50.655Z",
+  "updated_at": "2026-12-17T05:11:28.902Z",
   "items": {
     "clip-2026-12-15-valorant|youtube|short": {
       "episode": "clip-2026-12-15-valorant",
@@ -2474,7 +2474,7 @@
       "sha256": "729ec610ff8980bd67e2aefdff47ab5c438479e5965e3b775d0a9d4650eeca6c",
       "state": "pending",
       "reason": "CLAIM_IDENTITY_MISSING",
-      "detail": "odysee: claim clip-2026-12-16-ark-survival-ascended-short has no claim id; nothing was written to the ledger | network: POST https://sentry.odysee.tv/api/2/envelope/?sentry_version=7&sentry_key=1f3c88e2e4b341328a638e138a60fb73&sentry_client=sentry.javascript.react%2F10.45.0 -> FAILED net::ERR_FAILED ; POST https://sentry.odysee.tv/api/2/envelope/?sentry_version=7&sentry_key=1f3c88e2e4b341328a638e138a60fb73&sentry_client=sentry.javascript.react%2F10.45.0 -> FAILED net::ERR_FAILED ; POST https://api.odysee.com/user/has_premium -> 400 body={ \"success\": false, \"error\": \"channel_claim_ids: 1 or more invalid claimids passed.\", \"data\": null } ; POST https://api.odysee.com/file/view_count -> 200 body={ \"success\": true, \"error\": null, \"data\": [ 1 ] } ; POST https://api.odysee.com/file/view_count -> 200 body={ \"success\": true, \"error\": null, \"data\": [ 0, 3, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0 ] } | console: error: Access to fetch at 'https://sentry.odysee.tv/api/2/envelope/?sentry_version=7&sentry_key=1f3c88e2e4b341328a638e138a60fb73&sentry_client=sentry.javascript.react%2F10.45.0' from orig ; error: Failed to load resource: net::ERR_FAILED ; warning: Failed to execute 'postMessage' on 'DOMWindow': The target origin provided ('https://connect.wander.app') does not match the recipient window's origin ('https://odysee.com'). | page https://odysee.com/$/upload | evidence loop/shots/odysee-CLAIM_IDENTITY_MISSING-1-1797482834042.json | said \"Skip Navigation 0.19 0 Home Following Watch Later Playlists Premium Discover Featured Tech Pop Culture Gaming Comedy Artists Education Lifestyle Spooky Music Sports Spirituality Universe Finance 2.0 N\"",
+      "detail": "Run 46: the Odysee publish poll accepted the upload-page Preview link (slug without a claim id) and aborted before the real claim was confirmed. Public channel check (Odysee claim_search + resolve) on 2026-12-17 shows no ARK short claim: nothing was published. Safe to retry once with the fixed claim-id poll. The ARK long is already published and is not touched.",
       "attempts": 1,
       "earliestAllowedUtc": null,
       "earliestAllowedBerlin": null,
@@ -2491,9 +2491,9 @@
       "verified": false,
       "claimId": null,
       "neverReupload": false,
-      "nextAction": "retry on the next run unless the two-run cap is reached",
+      "nextAction": "retry on the next run (attempt 1 of 2 used)",
       "releaseSlotUtc": "2026-12-17T04:20:20.541Z",
-      "updatedAt": "2026-12-17T04:47:14.163Z",
+      "updatedAt": "2026-12-17T05:11:28.902Z",
       "episodeDir": "stream/episodes/clip-2026-12-16-ark-survival-ascended",
       "filePath": "stream/episodes/clip-2026-12-16-ark-survival-ascended/clip-2026-12-16-ark-survival-ascended-short.mp4",
       "webPath": "web/short.mp4",

@@ -443,7 +443,28 @@ export async function readBackOdysee({ id, url, claimName = null, claimId = null
   const expectedPath = new URL(publicUrl).pathname.replace(/\/+$/, "");
   const name = clean(claimName);
   const nameSeen = name ? html.toLowerCase().includes(name.toLowerCase()) : true;
-  if ((canonicalPath && canonicalPath.toLowerCase() !== expectedPath.toLowerCase()) || !nameSeen) {
+  // Odysee canonical links use the shortest claim-id suffix (`:d`), while a
+  // lighthouse answer carries the full 40-character id. Same name plus a
+  // prefix match of the hex id is the same claim; another claim name is not.
+  let canonicalMatches = false;
+  if (canonicalPath) {
+    const a = canonicalPath.toLowerCase();
+    const b = expectedPath.toLowerCase();
+    canonicalMatches = a === b;
+    if (!canonicalMatches) {
+      const ia = a.lastIndexOf(":");
+      const ib = b.lastIndexOf(":");
+      if (ia > 0 && ib > 0) {
+        const baseA = a.slice(0, ia);
+        const baseB = b.slice(0, ib);
+        const idA = a.slice(ia + 1);
+        const idB = b.slice(ib + 1);
+        canonicalMatches = baseA === baseB && /^[a-f0-9]+$/.test(idA) && /^[a-f0-9]+$/.test(idB)
+          && (idA.startsWith(idB) || idB.startsWith(idA));
+      }
+    }
+  }
+  if ((canonicalPath && !canonicalMatches) || !nameSeen) {
     throw new Stop(
       "READBACK_MISMATCH",
       `odysee: public claim page ${publicUrl} did not confirm the claim${canonicalPath ? ` (canonical ${canonicalPath})` : ""}${name && !nameSeen ? `; claim name ${name} not seen"` : ""}`,

@@ -294,6 +294,24 @@ export function dueBroadcastFilter(queue, episode, { now = Date.now(), skip = []
   };
 }
 
+/**
+ * Exit code for publish-window.mjs across platforms. A partial success exits 0
+ * when at least one verified row went out and no uploaded row is unverified.
+ * A missing broadcast report or an upload whose read-back failed stays a
+ * failure. A guarded unresolved row with no other success is also a failure.
+ */
+export function publishWindowExitCode({ rows = [], childExit = 0, missingReport = false } = {}) {
+  const list = Array.isArray(rows) ? rows : [];
+  const okRows = list.filter((row) => row && row.ok === true);
+  const unverifiedUploads = list.filter((row) => row && row.ok !== true && row.uploaded === true);
+  const unresolved = list.some((row) => row && row.ok !== true && row.reason === "WINDOW_UPLOAD_UNRESOLVED");
+  if (missingReport || unverifiedUploads.length) return childExit || 2;
+  if (okRows.length) return 0;
+  if (childExit) return childExit;
+  if (unresolved) return 1;
+  return 0;
+}
+
 /** The `platform:kind` pairs the next broadcast must not touch. */
 export function skipListForEpisode(state, episode) {
   const out = [];

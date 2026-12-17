@@ -15,6 +15,7 @@ import {
   buildClaimUrl,
   chooseNewest,
   claimDateFromHtml,
+  claimFromResolveBody,
   claimIdFromUrl,
   claimLinkForVideo,
   claimNameFromUrl,
@@ -261,6 +262,51 @@ test("a Long row with the Short claim URL is a hard error, not a success", () =>
   // The matching pair is accepted.
   assert.equal(claimProblemForVideo(shortVideo, shortClaim), null);
   assert.equal(claimProblemForVideo(longVideo, longClaim), null);
+});
+
+test("a slug-only preview link with no claim id is never accepted as a new claim", async () => {
+  const preview = extractClaims(`https://odysee.com/@coderedengine:9/${R2_SHORT_NAME}`);
+  assert.deepEqual(preview, [], "a link without a claim id is not a claim identity");
+  const raw = [{ id: R2_SHORT_NAME, name: R2_SHORT_NAME, claimId: "", url: `${R2_CHANNEL}/${R2_SHORT_NAME}` }];
+  assert.deepEqual(pickNewClaims(raw, ["some-old-claim:0"]), []);
+  let t = 0;
+  const chosen = await pollNewClaim({
+    scan: async () => raw,
+    knownIds: ["some-old-claim:0"],
+    expectedName: R2_SHORT_NAME,
+    waitMs: 100,
+    lateMs: 0,
+    pollMs: 50,
+    now: () => t,
+    sleep: async (ms) => {
+      t += ms;
+    },
+  });
+  assert.equal(chosen, null, "the poll must wait for a real claim id, not fail on the preview link");
+});
+
+test("the public resolve API yields the exact claim name with its canonical short id", () => {
+  const body = JSON.stringify({
+    jsonrpc: "2.0",
+    result: {
+      [`lbry://@coderedengine:9/${R2_LONG_NAME}`]: { error: { name: "NOT_FOUND" } },
+      [`lbry://@coderedengine:9/${R2_SHORT_NAME}`]: {
+        name: R2_SHORT_NAME,
+        claim_id: R2_SHORT_ID,
+        canonical_url: `lbry://@coderedengine#9/${R2_SHORT_NAME}#7`,
+        signing_channel: { name: "@coderedengine", claim_id: "9fcefc3f33c014974a46a52563549439ef75af1d" },
+      },
+    },
+  });
+  const claim = claimFromResolveBody(body, R2_SHORT_NAME);
+  assert.equal(claim.id, `${R2_SHORT_NAME}:7`);
+  assert.equal(claim.claimId, "7");
+  assert.equal(claim.fullClaimId, R2_SHORT_ID);
+  assert.equal(claim.url, `${R2_CHANNEL}/${R2_SHORT_NAME}:7`);
+  assert.equal(claim.source, "odysee resolve API");
+  assert.equal(claimFromResolveBody(body, R2_LONG_NAME), null, "another claim name is never returned");
+  const otherChannel = JSON.stringify({ result: { x: { name: R2_SHORT_NAME, claim_id: R2_SHORT_ID, canonical_url: `lbry://@else#1/${R2_SHORT_NAME}#7`, signing_channel: { name: "@else" } } } });
+  assert.equal(claimFromResolveBody(otherChannel, R2_SHORT_NAME), null, "a claim on another channel is refused");
 });
 
 test("a claim already in the ledger with its full id is filtered from lighthouse and page links", () => {

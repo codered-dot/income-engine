@@ -8,7 +8,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { buildWindowReadback, mergeWindowReadback } from "../loop/window-readback.mjs";
+import { buildWindowReadback, mergeWindowReadback, windowReadbackExitCode } from "../loop/window-readback.mjs";
 import { emptyQueue, ensureEpisodeQueue, queueKey } from "../loop/upload-queue.mjs";
 import { ensureWindowRecord, setWindowRow } from "../loop/window-record.mjs";
 import { ORDER } from "../loop/browser/index.mjs";
@@ -146,6 +146,38 @@ test("a partner/media URL or a row with no URL is not a public link", async () =
   assert.equal(win.missingLinks, 2);
   assert.match(win.rows["youtube|short"].reason, /INVALID_PUBLIC_URL|not shaped|partner/i);
   assert.equal(win.rows["rumble|long"].reason, "NO_PUBLIC_URL");
+});
+
+test("a partial success exits 0; an uploaded row without a good link or zero links exits 1", async () => {
+  const rowsWithOneFailure = [];
+  for (const platform of ["youtube", "rumble", "tiktok", "odysee"]) {
+    for (const kind of ["short", "long"]) {
+      if (platform === "odysee" && kind === "short") {
+        rowsWithOneFailure.push({ platform, kind, state: "failed", reason: "CLAIM_IDENTITY_MISSING", detail: "no claim id" });
+      } else {
+        rowsWithOneFailure.push({ platform, kind, state: "uploaded", id: IDS[platform](kind), url: URLS[platform](kind) });
+      }
+    }
+  }
+  const partialFixture = await fixture({ uploaded: false, windowRows: rowsWithOneFailure });
+  const partial = await buildWindowReadback({ root: partialFixture.root, episodes: [ARK], now: NOW + 6000 });
+  assert.equal(partial.windows[ARK].linksBack, 7);
+  assert.deepEqual(partial.windows[ARK].unverifiedUploads, []);
+  assert.equal(windowReadbackExitCode(partial.windows), 0, "a failed row that never uploaded stays reported but does not fail the partial run");
+
+  const badRows = rowsWithOneFailure.map((row) => (row.platform === "youtube" && row.kind === "short"
+    ? { ...row, url: "https://www.youtube.com/partner/x/media/video/abc" }
+    : row));
+  const badFixture = await fixture({ uploaded: false, windowRows: badRows });
+  const bad = await buildWindowReadback({ root: badFixture.root, episodes: [ARK], now: NOW + 7000 });
+  assert.deepEqual(bad.windows[ARK].unverifiedUploads, ["youtube|short"]);
+  assert.equal(windowReadbackExitCode(bad.windows), 1, "an uploaded row with an invalid public link is a read-back failure");
+
+  const noneRows = rowsWithOneFailure.map((row) => ({ platform: row.platform, kind: row.kind, state: "failed", reason: "FAILED" }));
+  const noneFixture = await fixture({ uploaded: false, windowRows: noneRows });
+  const none = await buildWindowReadback({ root: noneFixture.root, episodes: [ARK], now: NOW + 8000 });
+  assert.equal(none.windows[ARK].linksBack, 0);
+  assert.equal(windowReadbackExitCode(none.windows), 1, "zero links back with misses is a failure");
 });
 
 test("merge keeps an earlier window's readback while updating the new one", () => {

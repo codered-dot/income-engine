@@ -13,9 +13,12 @@
  *     loop/publish-readback.mjs (partner/media URLs do not pass).
  *
  * Any missing link, state other than uploaded, or invalid URL is listed in
- * misses and makes the command exit 1. The report is written to
- * loop/window-readback.json and merged by episode, so an earlier window's
- * record stays in the file.
+ * misses. A row that claims uploaded but has no valid public link is an
+ * unverified upload and exits 1. A row that never uploaded is reported as a
+ * miss but does not fail a partial run when at least one public link came
+ * back; if no link came back at all, the command exits 1. The report is
+ * written to loop/window-readback.json and merged by episode, so an earlier
+ * window's record stays in the file.
  *
  * Dailymotion is not checked or changed here: it stays paused and untouched.
  *
@@ -81,6 +84,7 @@ export async function buildWindowReadback({ root = ROOT, episodes = [], now = Da
     const win = record.windows?.[episode] || null;
     const rows = {};
     const misses = [];
+    const unverifiedUploads = [];
     for (const platform of READBACK_PLATFORMS) {
       for (const kind of READBACK_KINDS) {
         const key = `${platform}|${kind}`;
@@ -122,6 +126,7 @@ export async function buildWindowReadback({ root = ROOT, episodes = [], now = Da
         };
         rows[key] = row;
         if (!publicLink) misses.push(key);
+        if (uploaded && !publicLink) unverifiedUploads.push(key);
       }
     }
     const linksBack = Object.values(rows).filter((row) => row.publicLink).length;
@@ -135,11 +140,27 @@ export async function buildWindowReadback({ root = ROOT, episodes = [], now = Da
       linksBack,
       missingLinks: misses.length,
       complete: misses.length === 0,
+      unverifiedUploads,
       rows,
       misses,
     };
   }
   return result;
+}
+
+/**
+ * Exit code for a readback report. A partial success (some public links back,
+ * no uploaded row left without its link) exits 0. An uploaded row with an
+ * invalid or missing link exits 1, and zero links back with misses exits 1.
+ */
+export function windowReadbackExitCode(windows = {}) {
+  const list = Object.values(windows || {});
+  if (!list.length) return 0;
+  if (list.some((win) => (win?.unverifiedUploads || []).length > 0)) return 1;
+  const linksBack = list.reduce((sum, win) => sum + Number(win?.linksBack || 0), 0);
+  const misses = list.reduce((sum, win) => sum + Number(win?.missingLinks || 0), 0);
+  if (linksBack === 0 && misses > 0) return 1;
+  return 0;
 }
 
 /** Add one episode's fresh readback while keeping earlier episodes' records. */
@@ -205,16 +226,17 @@ async function main() {
     console.log(`WINDOW_READBACK_WRITE ${target}`);
   }
 
-  let missing = 0;
   const summaryLog = args.dryRun ? console.error : console.log;
+  const unverified = [];
   for (const episode of episodes) {
     const win = fresh.windows[episode];
-    missing += win.missingLinks;
+    for (const key of win.unverifiedUploads || []) unverified.push(`${episode}:${key}`);
     summaryLog(
       `WINDOW_READBACK ${episode} linksBack=${win.linksBack}/${win.expectedRows} missing=${win.missingLinks}${win.misses.length ? ` misses=${win.misses.join(",")}` : ""}`,
     );
   }
-  process.exit(missing > 0 ? 1 : 0);
+  if (unverified.length) console.log(`WINDOW_READBACK_UNVERIFIED_UPLOADS ${unverified.join(",")}`);
+  process.exit(windowReadbackExitCode(fresh.windows));
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname);
