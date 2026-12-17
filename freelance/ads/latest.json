@@ -1,8 +1,8 @@
 {
   "schema": "income-engine/ad-sweep-v1",
-  "generatedAt": "2026-12-17T03:49:32.000Z",
+  "generatedAt": "2026-12-17T05:18:40.000Z",
   "windowDays": 7,
-  "cutoff": "2026-12-10T03:49:32.000Z",
+  "cutoff": "2026-12-10T05:18:40.000Z",
   "rules": {
     "listing": "posted in last 7 days AND client-side ad AND stated budget (number) AND invited contact channel (email, form, DM or apply link)",
     "buckets": "contactBuckets splits listed ads: apply_link = ad gives an apply link/form; platform_reply = reply/comment/DM through the platform account; invited_email = ad publishes and invites an email (not cold email); cold_email = no invited contact (never touched)",
@@ -14,10 +14,10 @@
     "sourcesOk": 11,
     "sourcesBlockedOrEmpty": 3,
     "sourcesError": 0,
-    "recentAds": 382,
-    "recentClientAds": 273,
+    "recentAds": 380,
+    "recentClientAds": 274,
     "listedAds": 152,
-    "nonEmploymentListed": 7,
+    "nonEmploymentListed": 8,
     "contactBuckets": {
       "applyLink": 145,
       "platformReply": 1,
@@ -26,11 +26,11 @@
     },
     "emailApplyCandidates": 0,
     "excluded": {
-      "providerSelfPromo": 107,
+      "providerSelfPromo": 104,
       "jobSeeker": 2,
-      "missingStatedBudget": 114,
+      "missingStatedBudget": 115,
       "missingInvitedContact": 15,
-      "fullTimeOrSalary": 145
+      "fullTimeOrSalary": 144
     }
   },
   "sources": [
@@ -41,7 +41,7 @@
       "status": "ok",
       "items": 17,
       "recentInWindow": 5,
-      "durationMs": 2095,
+      "durationMs": 2007,
       "note": "n8n Community Jobs category RSS + first post JSON per recent topic"
     },
     {
@@ -51,7 +51,7 @@
       "status": "ok",
       "items": 25,
       "recentInWindow": 25,
-      "durationMs": 1482,
+      "durationMs": 1369,
       "note": "Make Community Hire-a-Pro RSS; recent non-provider topics enriched from topic JSON"
     },
     {
@@ -61,7 +61,7 @@
       "status": "ok",
       "items": 25,
       "recentInWindow": 1,
-      "durationMs": 236,
+      "durationMs": 481,
       "note": "Bubble Forum Jobs / Freelance category RSS (Discourse); recent non-provider topics enriched from topic JSON. Public page, no login."
     },
     {
@@ -70,8 +70,8 @@
       "url": "https://news.ycombinator.com/item?id=50716606",
       "status": "ok",
       "items": 234,
-      "recentInWindow": 37,
-      "durationMs": 877,
+      "recentInWindow": 36,
+      "durationMs": 928,
       "note": "Latest HN \"Who is hiring?\" thread comments (public Algolia API). Client reply by email only; no HN posting.",
       "thread": {
         "id": "50716606",
@@ -88,7 +88,7 @@
       "status": "ok",
       "items": 20,
       "recentInWindow": 0,
-      "durationMs": 509,
+      "durationMs": 525,
       "note": "Latest monthly HN \"Freelancer? Seeking freelancer?\" thread via Algolia story search (posted by community member jon_north, not author_whoishiring); comments are public. Client reply by email only; no HN posting.",
       "thread": {
         "id": "50716611",
@@ -103,9 +103,9 @@
       "label": "Hacker News \"Seeking freelancer\" comments (last 7 days)",
       "url": "https://hn.algolia.com/api/v1/search_by_date?tags=comment&query=seeking+freelancer",
       "status": "ok",
-      "items": 0,
+      "items": 2,
       "recentInWindow": 0,
-      "durationMs": 206,
+      "durationMs": 340,
       "note": "Algolia HN comment search for \"seeking freelancer\" in the last 7 days (public API). Catches client posts outside the monthly thread; no HN posting."
     },
     {
@@ -115,7 +115,7 @@
       "status": "ok",
       "items": 100,
       "recentInWindow": 100,
-      "durationMs": 499,
+      "durationMs": 618,
       "note": "RemoteOK public JSON API (remoteok.com/api)"
     },
     {
@@ -124,8 +124,8 @@
       "url": "https://weworkremotely.com/remote-jobs.rss",
       "status": "ok",
       "items": 100,
-      "recentInWindow": 48,
-      "durationMs": 77,
+      "recentInWindow": 47,
+      "durationMs": 1263,
       "note": "We Work Remotely main RSS (remote-jobs.rss)"
     },
     {
@@ -135,7 +135,7 @@
       "status": "ok",
       "items": 100,
       "recentInWindow": 100,
-      "durationMs": 58,
+      "durationMs": 251,
       "note": "Jobicy public API (jobicy.com/api/v2/remote-jobs?count=100); credit Jobicy with the stored job URL. Full-time roles are penalised; contract/freelance roles are not."
     },
     {
@@ -145,7 +145,7 @@
       "status": "ok",
       "items": 40,
       "recentInWindow": 40,
-      "durationMs": 69,
+      "durationMs": 132,
       "note": "Himalayas public jobs API (himalayas.app/jobs/api, two cursor pages = 40 newest); link back to the stored listing. Full-time roles are penalised; contract/freelance roles are not."
     },
     {
@@ -155,7 +155,7 @@
       "status": "ok",
       "items": 42,
       "recentInWindow": 26,
-      "durationMs": 666,
+      "durationMs": 461,
       "note": "Working Nomads public JSON feed (workingnomads.com/api/exposed_jobs/); explicitly contract/freelance roles stay non-employment."
     },
     {
@@ -166,7 +166,7 @@
       "httpStatus": 403,
       "items": 0,
       "recentInWindow": 0,
-      "durationMs": 92,
+      "durationMs": 144,
       "note": "AgentOpsBoard returns HTTP 403 (Cloudflare bot wall) to this runner; pages are reachable only in a browser, so the sweep reports the block and does not bypass it."
     },
     {
@@ -176,7 +176,7 @@
       "status": "empty",
       "items": 0,
       "recentInWindow": 0,
-      "durationMs": 50,
+      "durationMs": 108,
       "note": "dev.to listings API returns [] and dev.to/listings says \"Listings have been removed\"; dev.to comments still work and are checked by reply-check."
     },
     {
@@ -186,7 +186,7 @@
       "status": "blocked",
       "items": 0,
       "recentInWindow": 0,
-      "durationMs": 202,
+      "durationMs": 290,
       "note": "Reddit returned an HTML wall instead of RSS from this runner; sweep reports the block and does not bypass it. r/forhire also asks for PM replies rather than email."
     }
   ],
@@ -197,7 +197,7 @@
       "title": "[Hiring] Docker + Self-Hosted n8n + Playwright/Lighthouse Audit Microservice (Ubuntu 24.04 VPS) — Phase 1 Fixed Price ($200–$300) + Paid Phases 2–3",
       "url": "https://community.n8n.io/t/hiring-docker-self-hosted-n8n-playwright-lighthouse-audit-microservice-ubuntu-24-04-vps-phase-1-fixed-price-200-300-paid-phases-2-3/336010",
       "postedAt": "2026-12-14T01:08:53.949Z",
-      "ageDays": 3.1,
+      "ageDays": 3.2,
       "poster": "Sash",
       "company": null,
       "budget": {
@@ -239,7 +239,7 @@
       "title": "Outside: Creative Strategist",
       "url": "https://jobicy.com/jobs/169391-creative-strategist-2",
       "postedAt": "2026-12-16T09:56:39.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Outside",
       "company": "Outside",
       "budget": {
@@ -281,7 +281,7 @@
       "title": "Salesloft: Content Marketing Manager",
       "url": "https://remoteOK.com/remote-jobs/remote-content-marketing-manager-salesloft-1138967",
       "postedAt": "2026-12-15T01:00:23.000Z",
-      "ageDays": 2.1,
+      "ageDays": 2.2,
       "poster": "Salesloft",
       "company": "Salesloft",
       "budget": {
@@ -356,65 +356,27 @@
       "summary": "Stealth AI agents startup (Brazil) | Technical Co-Founder | REMOTE | Equity + R$ 30,000 (~US$ 5,280) contest prize | https://muse.ai/s/concurso-agentes-de-ia-pagina-publica-xjh6... We're building a team of AI agents for creators and companies: diagnosing a profile and its niche, predicting which scripts will perform before they're posted, creating and editing content (image, carousel, video, digital twin) through con"
     },
     {
-      "id": "36366d6fab8e",
+      "id": "7176e379705b",
       "source": "himalayas",
-      "title": "Terac: Advanced STEM Experts (PhD Level): Scientific Reasoning For AI Training",
-      "url": "https://himalayas.app/companies/terac/jobs/advanced-stem-experts-phd-level-scientific-reasoning-for-ai-training",
-      "postedAt": "2026-12-17T03:00:07.000Z",
+      "title": "The CE Shop: Canadian French Translation Reviser",
+      "url": "https://himalayas.app/companies/the-ce-shop/jobs/canadian-french-translation-reviser",
+      "postedAt": "2026-12-17T04:56:21.000Z",
       "ageDays": 0,
-      "poster": "Terac",
-      "company": "Terac",
+      "poster": "The CE Shop",
+      "company": "The CE Shop",
       "budget": {
         "stated": true,
-        "currency": "USD",
-        "min": 100,
-        "max": 100,
-        "basis": "fixed",
-        "raw": "$100"
-      },
-      "budgetStated": true,
-      "contactChannel": "apply_link",
-      "contactBucket": "apply_link",
-      "contactEmail": null,
-      "contactUrl": "https://himalayas.app/companies/terac/jobs/advanced-stem-experts-phd-level-scientific-reasoning-for-ai-training?utm_source=api",
-      "contactRaw": "apply via ad link",
-      "employment": false,
-      "fit": {
-        "score": 31,
-        "band": "low",
-        "family": "none",
-        "label": "No direct fit keyword",
-        "suggestedTier": "Below €240 floor (~€92): only if scope genuinely fits Rescue, else skip",
-        "reasons": [
-          "budget:USD 100",
-          "contact:apply_link",
-          "freelance/project wording"
-        ]
-      },
-      "summary": "Advanced STEM Experts (PhD Level): Scientific Reasoning For AI Training\nWhat We're Researching We're hiring advanced STEM experts to improve the scientific reasoning capabilities of sophisticated AI systems.\nWhat We're Researching\nWe're hiring advanced STEM experts to improve the scientific reasoning capabilities of sophisticated AI systems. This ongoing project focuses on generating highly complex, graduate-level ac"
-    },
-    {
-      "id": "3df7a215cbad",
-      "source": "himalayas",
-      "title": "LanguageLine Solutions: Abkhaz Interpreter",
-      "url": "https://himalayas.app/companies/languageline-solutions/jobs/abkhaz-interpreter",
-      "postedAt": "2026-12-17T02:55:45.000Z",
-      "ageDays": 0,
-      "poster": "LanguageLine Solutions",
-      "company": "LanguageLine Solutions",
-      "budget": {
-        "stated": true,
-        "currency": "USD",
-        "min": 45,
-        "max": 54,
+        "currency": "CAD",
+        "min": 70,
+        "max": 70,
         "basis": "hourly",
-        "raw": "USD 45-54 (hourly)"
+        "raw": "CAD 70-70 (hourly)"
       },
       "budgetStated": true,
       "contactChannel": "apply_link",
       "contactBucket": "apply_link",
       "contactEmail": null,
-      "contactUrl": "https://himalayas.app/companies/languageline-solutions/jobs/abkhaz-interpreter?utm_source=api",
+      "contactUrl": "https://himalayas.app/companies/the-ce-shop/jobs/canadian-french-translation-reviser?utm_source=api",
       "contactRaw": "apply via ad link",
       "employment": false,
       "fit": {
@@ -424,12 +386,12 @@
         "label": "No direct fit keyword",
         "suggestedTier": "Hourly rate: not a fixed-tier fit",
         "reasons": [
-          "budget:USD 45-54/hourly",
+          "budget:CAD 70/hourly",
           "contact:apply_link",
           "freelance/project wording"
         ]
       },
-      "summary": "Abkhaz Interpreter\nLanguageLine Solutions is Hiring! At LanguageLine, we strive for a world in which language and cultural barriers no longer exist.\nLanguageLine Solutions is Hiring!\nAt LanguageLine, we strive for a world in which language and cultural barriers no longer exist. Use your language skills to dramatically improve the lives of limited-English speakers, as well as the Deaf and Hard-of-Hearing. Even better,"
+      "summary": "Canadian French Translation Reviser\nJob Description: Canadian French Translation Reviser SeeWhy Learning, a Career Certified Brand Job Title Canadian French Translation Reviser Engagement Type Contract / Self-Employed Duration 3 months, possibly renewable for an additional 3 months Number of Positions 1 Location Canada (Remote) Working Languages Bilingual (Canadian French and English) Position Summary SeeWhy Learning"
     },
     {
       "id": "b605b6e4932e",
@@ -437,7 +399,7 @@
       "title": "Casa: Vendor Partnerships Lead",
       "url": "https://jobicy.com/jobs/169414-vendor-partnerships-lead",
       "postedAt": "2026-12-16T10:38:06.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Casa",
       "company": "Casa",
       "budget": {
@@ -475,7 +437,7 @@
       "title": "Casa: Concierge (US, remote)",
       "url": "https://jobicy.com/jobs/169409-concierge-us-remote",
       "postedAt": "2026-12-16T10:37:28.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Casa",
       "company": "Casa",
       "budget": {
@@ -513,7 +475,7 @@
       "title": "iSpot: RVP, Brand Partnerships",
       "url": "https://jobicy.com/jobs/169405-rvp-brand-partnerships",
       "postedAt": "2026-12-16T10:37:20.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "iSpot",
       "company": "iSpot",
       "budget": {
@@ -546,68 +508,27 @@
       "summary": "RVP, Brand Partnerships\nImmigration / Work Authorization Notice: Applicants must be currently authorized to work in the United States. iSpot is not able to sponsor or take over sponsorship of an employment visa for this position at this time. iSpot competes for the best talent. Our compensation packages consist of salary and equity in one of Seattle’s hottest&hellip;\nImmigration / Work Authorization Notice: Applicant"
     },
     {
-      "id": "6ab80ffd6748",
+      "id": "4afef885a11b",
       "source": "himalayas",
-      "title": "Keystone Bookkeepers: US Vacation Rental Tax Lead",
-      "url": "https://himalayas.app/companies/keystone-bookkeepers/jobs/us-vacation-rental-tax-lead-1668923626",
-      "postedAt": "2026-12-17T02:53:06.000Z",
+      "title": "College Board: Associate Director, AP State Experience Operations",
+      "url": "https://himalayas.app/companies/college-board/jobs/associate-director-ap-state-experience-operations",
+      "postedAt": "2026-12-17T05:04:33.000Z",
       "ageDays": 0,
-      "poster": "Keystone Bookkeepers",
-      "company": "Keystone Bookkeepers",
-      "budget": {
-        "stated": true,
-        "currency": "PHP",
-        "min": 1800,
-        "max": 1800,
-        "basis": "salary_or_monthly",
-        "raw": "PHP 1800-1800 (monthly)"
-      },
-      "budgetStated": true,
-      "contactChannel": "apply_link",
-      "contactBucket": "apply_link",
-      "contactEmail": null,
-      "contactUrl": "https://himalayas.app/companies/keystone-bookkeepers/jobs/us-vacation-rental-tax-lead-1668923626?utm_source=api",
-      "contactRaw": "apply via ad link",
-      "employment": true,
-      "fit": {
-        "score": 26,
-        "band": "low",
-        "family": "sheet_guard",
-        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
-        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
-        "reasons": [
-          "fit:sheet_guard (strong)",
-          "keywords:spreadsheet",
-          "budget:PHP 1800/salary_or_monthly",
-          "contact:apply_link",
-          "freelance/project wording",
-          "penalty: full-time/salary role"
-        ]
-      },
-      "summary": "US Vacation Rental Tax Lead\nUS Vacation Rental Tax Lead – Job Description About Keystone Bookkeepers Our mission is to allow entrepreneurs to focus on running their business while we empower them with financial management and meaningful insight to drive their bottom line.\nUS Vacation Rental Tax Lead – Job Description\nAbout Keystone Bookkeepers\nOur mission is to allow entrepreneurs to focus on running their business w"
-    },
-    {
-      "id": "1258a881c501",
-      "source": "himalayas",
-      "title": "GE Vernova: Senior BWRX-300 SRO Operations Training Instructor-2",
-      "url": "https://himalayas.app/companies/ge-vernova/jobs/senior-bwrx-300-sro-operations-training-instructor-2",
-      "postedAt": "2026-12-17T02:51:21.000Z",
-      "ageDays": 0,
-      "poster": "GE Vernova",
-      "company": "GE Vernova",
+      "poster": "College Board",
+      "company": "College Board",
       "budget": {
         "stated": true,
         "currency": "USD",
-        "min": 118600,
-        "max": 197600,
+        "min": 56000,
+        "max": 90000,
         "basis": "salary_or_monthly",
-        "raw": "USD 118600-197600 (annual)"
+        "raw": "USD 56000-90000 (annual)"
       },
       "budgetStated": true,
       "contactChannel": "apply_link",
       "contactBucket": "apply_link",
       "contactEmail": null,
-      "contactUrl": "https://himalayas.app/companies/ge-vernova/jobs/senior-bwrx-300-sro-operations-training-instructor-2?utm_source=api",
+      "contactUrl": "https://himalayas.app/companies/college-board/jobs/associate-director-ap-state-experience-operations?utm_source=api",
       "contactRaw": "apply via ad link",
       "employment": true,
       "fit": {
@@ -619,13 +540,169 @@
         "reasons": [
           "fit:sheet_guard (strong)",
           "keywords:excel",
-          "budget:USD 118600-197600/salary_or_monthly",
+          "budget:USD 56000-90000/salary_or_monthly",
           "contact:apply_link",
           "freelance/project wording",
           "penalty: full-time/salary role"
         ]
       },
-      "summary": "Senior BWRX-300 SRO Operations Training Instructor-2\nJob Description Summary Provides expertise in analyzing technical learning needs for a business or function then designs and delivers training solutions.\nJob Description Summary\nProvides expertise in analyzing technical learning needs for a business or function then designs and delivers training solutions. Has in-depth knowledge of best practices and how own area i"
+      "summary": "Associate Director, AP State Experience Operations\nAssociate Director, AP State Experience Operations College Board - Advanced Placement and Instruction Location: This is a remote role.\nAssociate Director, AP State Experience Operations\nCollege Board - Advanced Placement and Instruction\nLocation: This is a remote role. Candidates who live near CB offices have the option of being fully remote or hybrid (Tuesday and We"
+    },
+    {
+      "id": "363f5ca62f99",
+      "source": "himalayas",
+      "title": "Media Removal: Senior B2B Sales Closer (Inbound)",
+      "url": "https://himalayas.app/companies/media-removal/jobs/senior-b2b-sales-closer-inbound",
+      "postedAt": "2026-12-17T04:55:41.000Z",
+      "ageDays": 0,
+      "poster": "Media Removal",
+      "company": "Media Removal",
+      "budget": {
+        "stated": true,
+        "currency": "EUR",
+        "min": 2000,
+        "max": 8000,
+        "basis": "salary_or_monthly",
+        "raw": "EUR 2000-8000 (monthly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactBucket": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/media-removal/jobs/senior-b2b-sales-closer-inbound?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": false,
+      "fit": {
+        "score": 26,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:EUR 2000-8000/salary_or_monthly",
+          "contact:apply_link"
+        ]
+      },
+      "summary": "Senior B2B Sales Closer (Inbound)\nAbout Media Removal Media Removal helps companies and individuals remove harmful and false online content.\nAbout Media Removal\nMedia Removal helps companies and individuals remove harmful and false online content. We have inbound demand and are growing a small remote sales team.\nThe role\nOwn high-ticket B2B opportunities from discovery to close with US and EU buyers. Consultative cal"
+    },
+    {
+      "id": "7a337a55226b",
+      "source": "himalayas",
+      "title": "Avēsis: Claims Supervisor",
+      "url": "https://himalayas.app/companies/avesis/jobs/claims-supervisor",
+      "postedAt": "2026-12-17T04:52:12.000Z",
+      "ageDays": 0,
+      "poster": "Avēsis",
+      "company": "Avēsis",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 50780,
+        "max": 99240,
+        "basis": "salary_or_monthly",
+        "raw": "USD 50780-99240 (annual)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactBucket": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/avesis/jobs/claims-supervisor?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 26,
+        "band": "low",
+        "family": "sheet_guard",
+        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "fit:sheet_guard (strong)",
+          "keywords:excel",
+          "budget:USD 50780-99240/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Claims Supervisor\nJoin us for an exciting career with the leading provider of supplemental benefits!\nJoin us for an exciting career with the leading provider of supplemental benefits!\nO ur Promise\nThrough skill-building, leadership development and philanthropic opportunities, we provide opportunities to build communities and grow your career, surrounded by diverse colleagues with high ethical standards.\nThe Claims op"
+    },
+    {
+      "id": "62f522369121",
+      "source": "himalayas",
+      "title": "XPO: Senior Buyer, Fuel - Remote (Charlotte, NC, US, 28277)",
+      "url": "https://himalayas.app/companies/xpo/jobs/senior-buyer-fuel-remote-charlotte-nc-us-28277",
+      "postedAt": "2026-12-17T04:48:01.000Z",
+      "ageDays": 0,
+      "poster": "XPO",
+      "company": "XPO",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 72406,
+        "max": 109562,
+        "basis": "salary_or_monthly",
+        "raw": "USD 72406-109562 (annual)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactBucket": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/xpo/jobs/senior-buyer-fuel-remote-charlotte-nc-us-28277?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 26,
+        "band": "low",
+        "family": "sheet_guard",
+        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "fit:sheet_guard (strong)",
+          "keywords:excel",
+          "budget:USD 72406-109562/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior Buyer, Fuel - Remote (Charlotte, NC, US, 28277)\nWhat you’ll need to succeed as a Senior Buyer, Fuel at XPO Minimum qualifications: • Bachelor’s degree in Supply Chain, Business, Finance, or a related discipline preferred; equivalent relevant experience considered.\nWhat you’ll need to succeed as a Senior Buyer, Fuel at XPO\nMinimum qualifications:\nBachelor’s degree in Supply Chain, Business, Finance, or a relate"
+    },
+    {
+      "id": "c0b8076d4f6b",
+      "source": "himalayas",
+      "title": "Partner Service SAC: Asesor de portabilidad desde casa sin experiencia / Remoto/ semi full o full tim",
+      "url": "https://himalayas.app/companies/partner-service-sac/jobs/asesor-de-portabilidad-desde-casa-sin-experiencia-remoto-semi-full-o-full-tim",
+      "postedAt": "2026-12-17T04:47:16.000Z",
+      "ageDays": 0,
+      "poster": "Partner Service SAC",
+      "company": "Partner Service SAC",
+      "budget": {
+        "stated": true,
+        "currency": "PEN",
+        "min": 800,
+        "max": 1130,
+        "basis": "salary_or_monthly",
+        "raw": "PEN 800-1130 (monthly)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactBucket": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/partner-service-sac/jobs/asesor-de-portabilidad-desde-casa-sin-experiencia-remoto-semi-full-o-full-tim?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": false,
+      "fit": {
+        "score": 26,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:PEN 800-1130/salary_or_monthly",
+          "contact:apply_link"
+        ]
+      },
+      "summary": "Asesor de portabilidad desde casa sin experiencia / Remoto/ semi full o full tim\n👋 ¡Hola! ✨ *Te saludamos del área de Selección de PARTNER SERVICE.\n👋 ¡Hola! ✨ *Te saludamos del área de Selección de PARTNER SERVICE.* 🚀\nGracias por tu interés en nuestra campaña. A continuación, te comparto toda la información para que conozcas nuestra propuesta laboral. 😊\n💙 *ASESOR(A) DE PORTABILIDAD MASIVA – CLARO*\n🏠 *Modalidad:"
     },
     {
       "id": "b35cbecabeb8",
@@ -633,7 +710,7 @@
       "title": "Attain Talent: Case Resolution Analyst",
       "url": "https://jobicy.com/jobs/169485-case-resolution-analyst",
       "postedAt": "2026-12-16T15:23:28.000Z",
-      "ageDays": 0.5,
+      "ageDays": 0.6,
       "poster": "Attain Talent",
       "company": "Attain Talent",
       "budget": {
@@ -792,45 +869,84 @@
       "summary": "Principal Sales Compensation Consultant\nSummary\nGuidewire delivers a leading cloud platform for P&C insurers. This role designs and governs sales compensation programs that support our AI-powered, cloud-first go-to-market strategy while ensuring fair, transparent, and scalable rewards.\nJob Description\nYou will:\nDesign and refine sales commission and incentive plans for a complex, multi-product SaaS sales organization"
     },
     {
-      "id": "396a03dbb2dd",
+      "id": "ac853a04e5cf",
       "source": "himalayas",
-      "title": "Jerry: Senior Conversion Copywriter, Growth",
-      "url": "https://himalayas.app/companies/jerry/jobs/senior-conversion-copywriter-growth-9523384719",
-      "postedAt": "2026-12-17T03:05:13.000Z",
+      "title": "Novartis: Associate Director - Integrated Field Deployment and GTM Analytics",
+      "url": "https://himalayas.app/companies/novartis/jobs/associate-director-integrated-field-deployment-and-gtm-analytics",
+      "postedAt": "2026-12-17T04:51:47.000Z",
       "ageDays": 0,
-      "poster": "Jerry",
-      "company": "Jerry",
+      "poster": "Novartis",
+      "company": "Novartis",
       "budget": {
         "stated": true,
         "currency": "USD",
-        "min": 120000,
-        "max": 165000,
+        "min": 152600,
+        "max": 283400,
         "basis": "salary_or_monthly",
-        "raw": "USD 120000-165000 (annual)"
+        "raw": "USD 152600-283400 (annual)"
       },
       "budgetStated": true,
       "contactChannel": "apply_link",
       "contactBucket": "apply_link",
       "contactEmail": null,
-      "contactUrl": "https://himalayas.app/companies/jerry/jobs/senior-conversion-copywriter-growth-9523384719?utm_source=api",
+      "contactUrl": "https://himalayas.app/companies/novartis/jobs/associate-director-integrated-field-deployment-and-gtm-analytics?utm_source=api",
       "contactRaw": "apply via ad link",
       "employment": true,
       "fit": {
-        "score": 10,
+        "score": 21,
         "band": "low",
-        "family": "copy_web",
-        "label": "Landing page copy / static site rebuild (€290-€690)",
+        "family": "sheet_guard",
+        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
         "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
         "reasons": [
-          "fit:copy_web (related)",
-          "keywords:copywrit",
-          "budget:USD 120000-165000/salary_or_monthly",
+          "fit:sheet_guard (strong)",
+          "keywords:excel",
+          "budget:USD 152600-283400/salary_or_monthly",
           "contact:apply_link",
-          "freelance/project wording",
           "penalty: full-time/salary role"
         ]
       },
-      "summary": "Senior Conversion Copywriter, Growth\nWhy should you join Jerry? Jerry. ai is a Series C, YC-backed tech startup with 5M+ customers and $240M in funding.\nWhy should you join Jerry ?\nJerry .ai is a Series C, YC-backed tech startup with 5M+ customers and $240M in funding. We’re building the first AI-powered advisor to manage all your physical assets. We started with the car in 2019, achieved profitability in 2024, and n"
+      "summary": "Associate Director - Integrated Field Deployment and GTM Analytics\nBand Level 5 Job Description Summary This position can be based remotely anywhere in the U.\nBand\nLevel 5\nJob Description Summary\nThis position can be based remotely anywhere in the U.S. (there may be some restrictions based on legal entity). Please note that this role would not provide relocation as a result. The expectation of working hours and trave"
+    },
+    {
+      "id": "f467684af013",
+      "source": "himalayas",
+      "title": "American Arbitration Association: AI Governance Associate",
+      "url": "https://himalayas.app/companies/american-arbitration-association/jobs/ai-governance-associate",
+      "postedAt": "2026-12-17T04:40:56.000Z",
+      "ageDays": 0,
+      "poster": "American Arbitration Association",
+      "company": "American Arbitration Association",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 89000,
+        "max": 117800,
+        "basis": "salary_or_monthly",
+        "raw": "USD 89000-117800 (annual)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactBucket": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/american-arbitration-association/jobs/ai-governance-associate?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 21,
+        "band": "low",
+        "family": "sheet_guard",
+        "label": "Agent-Proof Sheet / spreadsheet guard (Rescue €290, core €690)",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "fit:sheet_guard (strong)",
+          "keywords:excel",
+          "budget:USD 89000-117800/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "AI Governance Associate\nPay Range: Charlotte, Miami, San Antonio - $89,000 - $94,400 Atlanta, Buffalo, Dallas, Fresno - $94,200- $99,700 Houston, Johnston, Minneapolis - $95,800 - $101,400 Chicago, Philadelphia, Voorhees - $100,200 - $106,000 Boston, Los Angeles, Somerset - $104,300 - $110,400 New York City, San Francisco - $111,200 - $117,800 SUMMARY The AI Governance Associate supports the daily operation of the AA"
     },
     {
       "id": "0c757be02c70",
@@ -838,7 +954,7 @@
       "title": "Attain Talent: Client Experience Director",
       "url": "https://jobicy.com/jobs/169491-client-experience-director",
       "postedAt": "2026-12-16T15:23:43.000Z",
-      "ageDays": 0.5,
+      "ageDays": 0.6,
       "poster": "Attain Talent",
       "company": "Attain Talent",
       "budget": {
@@ -879,7 +995,7 @@
       "title": "Outside: Creator Marketing Manager, Audience",
       "url": "https://jobicy.com/jobs/169397-creator-marketing-manager-audience",
       "postedAt": "2026-12-16T09:56:52.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Outside",
       "company": "Outside",
       "budget": {
@@ -961,7 +1077,7 @@
       "title": "UV Cyber: Splunk SOAR Engineer II",
       "url": "https://remoteOK.com/remote-jobs/remote-splunk-soar-engineer-ii-uv-cyber-1138965",
       "postedAt": "2026-12-15T00:20:23.000Z",
-      "ageDays": 2.1,
+      "ageDays": 2.2,
       "poster": "UV Cyber",
       "company": "UV Cyber",
       "budget": {
@@ -1042,7 +1158,7 @@
       "title": "Goodleap: Director, Servicing AI & Strategic Projects",
       "url": "https://jobicy.com/jobs/169406-director-servicing-ai-strategic-projects",
       "postedAt": "2026-12-16T10:37:23.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Goodleap",
       "company": "Goodleap",
       "budget": {
@@ -1082,7 +1198,7 @@
       "title": "TRM Labs: Enterprise Security Engineer",
       "url": "https://weworkremotely.com/remote-jobs/trm-labs-enterprise-security-engineer",
       "postedAt": "2026-12-14T17:20:22.000Z",
-      "ageDays": 2.4,
+      "ageDays": 2.5,
       "poster": null,
       "company": null,
       "budget": {
@@ -1124,7 +1240,7 @@
       "title": "June (by BridgeMaker) | Tech Lead – Marketplace (Spryker/PHP) & Tech Lead – ERP (TypeScript/React/AWS Lambda)",
       "url": "https://news.ycombinator.com/item?id=50906475",
       "postedAt": "2026-12-15T15:56:26.000Z",
-      "ageDays": 1.5,
+      "ageDays": 1.6,
       "poster": "afloh",
       "company": null,
       "budget": {
@@ -1165,7 +1281,7 @@
       "title": "PolicyMe: Senior Software Engineer",
       "url": "https://jobicy.com/jobs/169411-senior-software-engineer-38",
       "postedAt": "2026-12-16T10:38:02.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "PolicyMe",
       "company": "PolicyMe",
       "budget": {
@@ -1202,27 +1318,65 @@
       "summary": "Senior Software Engineer\nOverview of the role We’re on a mission to modernize insurance, making it simpler, more accessible, and customer-first. The insurance industry is a $1T market that’s remained largely untouched by the digital revolution, and PolicyMe is here to change that. As a remote-first, Toronto-based startup with big ambitions, we’re building the future of insurance in&hellip;\nOverview of the role\nWe’re "
     },
     {
-      "id": "8d3d2e482120",
+      "id": "2da57bdf6eac",
       "source": "himalayas",
-      "title": "Humana: Associate Director, Quality Engineering",
-      "url": "https://himalayas.app/companies/humana/jobs/associate-director-quality-engineering",
-      "postedAt": "2026-12-17T03:04:24.000Z",
+      "title": "Cora: Cientista de Dados Sênior",
+      "url": "https://himalayas.app/companies/cora/jobs/cientista-de-dados-senior",
+      "postedAt": "2026-12-17T05:04:38.000Z",
       "ageDays": 0,
-      "poster": "Humana",
-      "company": "Humana",
+      "poster": "Cora",
+      "company": "Cora",
+      "budget": {
+        "stated": true,
+        "currency": "BRL",
+        "min": 3,
+        "max": 3,
+        "basis": "fixed",
+        "raw": "$ 3.000"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactBucket": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/cora/jobs/cientista-de-dados-senior?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Below €240 floor (~€0): only if scope genuinely fits Rescue, else skip",
+        "reasons": [
+          "budget:BRL 3",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Cientista de Dados Sênior\nSua carreira com liberdade e propósito. Você sabia que 93% das 21 milhões de empresas do Brasil são pequenos e médios negócios?\nSua carreira com liberdade e propósito.\nVocê sabia que 93% das 21 milhões de empresas do Brasil são pequenos e médios negócios? Apesar de serem responsáveis por ⅓ do PIB do país e gerar 60% dos empregos, as PMEs não são o foco da maioria das instituições financeiras"
+    },
+    {
+      "id": "fbd92fd6db23",
+      "source": "himalayas",
+      "title": "Avaya: Principal Product Manager, Data Strategy & Partnerships (virtual, US)",
+      "url": "https://himalayas.app/companies/avaya/jobs/principal-product-manager-data-strategy-partnerships-virtual-us",
+      "postedAt": "2026-12-17T05:03:15.000Z",
+      "ageDays": 0,
+      "poster": "Avaya",
+      "company": "Avaya",
       "budget": {
         "stated": true,
         "currency": "USD",
-        "min": 142300,
-        "max": 195700,
+        "min": 234100,
+        "max": 234100,
         "basis": "salary_or_monthly",
-        "raw": "USD 142300-195700 (annual)"
+        "raw": "USD 234100-234100 (annual)"
       },
       "budgetStated": true,
       "contactChannel": "apply_link",
       "contactBucket": "apply_link",
       "contactEmail": null,
-      "contactUrl": "https://himalayas.app/companies/humana/jobs/associate-director-quality-engineering?utm_source=api",
+      "contactUrl": "https://himalayas.app/companies/avaya/jobs/principal-product-manager-data-strategy-partnerships-virtual-us?utm_source=api",
       "contactRaw": "apply via ad link",
       "employment": true,
       "fit": {
@@ -1232,267 +1386,35 @@
         "label": "No direct fit keyword",
         "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
         "reasons": [
-          "budget:USD 142300-195700/salary_or_monthly",
-          "contact:apply_link",
-          "freelance/project wording",
-          "penalty: devops/infrastructure scope",
-          "penalty: full-time/salary role"
-        ]
-      },
-      "summary": "Associate Director, Quality Engineering\nBecome a part of our caring community Humana is committed to helping people achieve their best health by delivering innovative technology solutions that enable exceptional member and provider experiences.\nBecome a part of our caring community\nHumana is committed to helping people achieve their best health by delivering innovative technology solutions that enable exceptional mem"
-    },
-    {
-      "id": "6ec8f389d54e",
-      "source": "himalayas",
-      "title": "Washington University in St. Louis: Grants Specialist II (Financial Team) - Financial Services",
-      "url": "https://himalayas.app/companies/washu/jobs/grants-specialist-ii-financial-team-financial-services",
-      "postedAt": "2026-12-17T03:04:10.000Z",
-      "ageDays": 0,
-      "poster": "Washington University in St. Louis",
-      "company": "Washington University in St. Louis",
-      "budget": {
-        "stated": true,
-        "currency": "USD",
-        "min": 53100,
-        "max": 90600,
-        "basis": "salary_or_monthly",
-        "raw": "USD 53100-90600 (annual)"
-      },
-      "budgetStated": true,
-      "contactChannel": "apply_link",
-      "contactBucket": "apply_link",
-      "contactEmail": null,
-      "contactUrl": "https://himalayas.app/companies/washu/jobs/grants-specialist-ii-financial-team-financial-services?utm_source=api",
-      "contactRaw": "apply via ad link",
-      "employment": true,
-      "fit": {
-        "score": 0,
-        "band": "low",
-        "family": "none",
-        "label": "No direct fit keyword",
-        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
-        "reasons": [
-          "budget:USD 53100-90600/salary_or_monthly",
-          "contact:apply_link",
-          "freelance/project wording",
-          "penalty: full-time/salary role"
-        ]
-      },
-      "summary": "Grants Specialist II (Financial Team) - Financial Services\nLocation Remote, US Scheduled Hours 40 Position Summary The Grants Specialist II – Financial Team provides post-award financial administration and reporting support for sponsored research activity across the University.\nLocation\nRemote, US\nScheduled Hours\n40\nPosition Summary\nThe Grants Specialist II – Financial Team provides post-award financial administratio"
-    },
-    {
-      "id": "7cd56cbf237a",
-      "source": "himalayas",
-      "title": "Partner Service SAC: ¡Trabaja desde casa con Claro!/AM/ Full time / Semi Full/ Asesor de Atención al",
-      "url": "https://himalayas.app/companies/partner-service-sac/jobs/trabaja-desde-casa-con-claro-am-full-time-semi-full-asesor-de-atencion-al",
-      "postedAt": "2026-12-17T03:03:31.000Z",
-      "ageDays": 0,
-      "poster": "Partner Service SAC",
-      "company": "Partner Service SAC",
-      "budget": {
-        "stated": true,
-        "currency": "PEN",
-        "min": 1230,
-        "max": 1500,
-        "basis": "salary_or_monthly",
-        "raw": "PEN 1230-1500 (monthly)"
-      },
-      "budgetStated": true,
-      "contactChannel": "apply_link",
-      "contactBucket": "apply_link",
-      "contactEmail": null,
-      "contactUrl": "https://himalayas.app/companies/partner-service-sac/jobs/trabaja-desde-casa-con-claro-am-full-time-semi-full-asesor-de-atencion-al?utm_source=api",
-      "contactRaw": "apply via ad link",
-      "employment": true,
-      "fit": {
-        "score": 0,
-        "band": "low",
-        "family": "none",
-        "label": "No direct fit keyword",
-        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
-        "reasons": [
-          "budget:PEN 1230-1500/salary_or_monthly",
+          "budget:USD 234100/salary_or_monthly",
           "contact:apply_link",
           "penalty: full-time/salary role"
         ]
       },
-      "summary": "¡Trabaja desde casa con Claro!/AM/ Full time / Semi Full/ Asesor de Atención al\nEstamos buscando un Asesor de Atención al Cliente para incorporarse en Partner Service.\nEstamos buscando un Asesor de Atención al Cliente para incorporarse en Partner Service . Tu rol será fundamental para asegurar una experiencia óptima a nuestros clientes.\nFunciones:\nGestionar las consultas y resolver problemas de los clientes.\nCoordina"
+      "summary": "Principal Product Manager, Data Strategy & Partnerships (virtual, US)\nAbout Avaya Avaya is an enterprise software leader that helps the world’s largest organizations and government agencies forge unbreakable connections.\nAbout Avaya\nAvaya is an enterprise software leader that helps the world’s largest organizations and government agencies forge unbreakable connections.\nThe Avaya Infinity™ platform unifies fragmented "
     },
     {
-      "id": "15a385d5247c",
+      "id": "afb0163ce2bf",
       "source": "himalayas",
-      "title": "Clera: Senior Account Executive",
-      "url": "https://himalayas.app/companies/clera/jobs/senior-account-executive",
-      "postedAt": "2026-12-17T03:02:22.000Z",
+      "title": "Reddit: Staff Machine Learning Engineer, Ads",
+      "url": "https://himalayas.app/companies/reddit/jobs/staff-machine-learning-engineer-ads",
+      "postedAt": "2026-12-17T05:01:54.000Z",
       "ageDays": 0,
-      "poster": "Clera",
-      "company": "Clera",
-      "budget": {
-        "stated": true,
-        "currency": "USD",
-        "min": 140000,
-        "max": 200000,
-        "basis": "salary_or_monthly",
-        "raw": "USD 140000-200000 (annual)"
-      },
-      "budgetStated": true,
-      "contactChannel": "apply_link",
-      "contactBucket": "apply_link",
-      "contactEmail": null,
-      "contactUrl": "https://himalayas.app/companies/clera/jobs/senior-account-executive?utm_source=api",
-      "contactRaw": "apply via ad link",
-      "employment": true,
-      "fit": {
-        "score": 0,
-        "band": "low",
-        "family": "none",
-        "label": "No direct fit keyword",
-        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
-        "reasons": [
-          "budget:USD 140000-200000/salary_or_monthly",
-          "contact:apply_link",
-          "penalty: full-time/salary role"
-        ]
-      },
-      "summary": "Senior Account Executive\nAbout the Role A Series A/B AI sales technology company is hiring a US-based Senior Account Executive to manage growing inbound demand.\nAbout the Role\nA Series A/B AI sales technology company is hiring a US-based Senior Account Executive to manage growing inbound demand. You will run demos, close annual contracts, onboard customers, and help shape the sales motion.\nWhat You'll Do\nManage a hig"
-    },
-    {
-      "id": "5bf069728fe8",
-      "source": "himalayas",
-      "title": "Pager Health: Senior Recruiter",
-      "url": "https://himalayas.app/companies/pager-health/jobs/senior-recruiter",
-      "postedAt": "2026-12-17T03:01:58.000Z",
-      "ageDays": 0,
-      "poster": "Pager Health",
-      "company": "Pager Health",
-      "budget": {
-        "stated": true,
-        "currency": "USD",
-        "min": 130000,
-        "max": 140000,
-        "basis": "salary_or_monthly",
-        "raw": "USD 130000-140000 (annual)"
-      },
-      "budgetStated": true,
-      "contactChannel": "apply_link",
-      "contactBucket": "apply_link",
-      "contactEmail": null,
-      "contactUrl": "https://himalayas.app/companies/pager-health/jobs/senior-recruiter?utm_source=api",
-      "contactRaw": "apply via ad link",
-      "employment": true,
-      "fit": {
-        "score": 0,
-        "band": "low",
-        "family": "none",
-        "label": "No direct fit keyword",
-        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
-        "reasons": [
-          "budget:USD 130000-140000/salary_or_monthly",
-          "contact:apply_link",
-          "penalty: full-time/salary role"
-        ]
-      },
-      "summary": "Senior Recruiter\nPager Health℠ redefines how members navigate to care and wellness, validated by clinicians and powered by AI.\nPager Health ℠ redefines how members navigate to care and wellness, validated by clinicians and powered by AI.\nWe connect people to the right care at the right time, closing care gaps, reducing total cost of care, and improving health outcomes. Trusted by leading healthcare organizations sinc"
-    },
-    {
-      "id": "21f835b18641",
-      "source": "himalayas",
-      "title": "Jerry: Senior Associate, Business Operations (growth-stage startup)",
-      "url": "https://himalayas.app/companies/jerry/jobs/senior-associate-business-operations-growth-stage-startup-1416111250",
-      "postedAt": "2026-12-17T03:01:17.000Z",
-      "ageDays": 0,
-      "poster": "Jerry",
-      "company": "Jerry",
-      "budget": {
-        "stated": true,
-        "currency": "USD",
-        "min": 140000,
-        "max": 160000,
-        "basis": "salary_or_monthly",
-        "raw": "USD 140000-160000 (annual)"
-      },
-      "budgetStated": true,
-      "contactChannel": "apply_link",
-      "contactBucket": "apply_link",
-      "contactEmail": null,
-      "contactUrl": "https://himalayas.app/companies/jerry/jobs/senior-associate-business-operations-growth-stage-startup-1416111250?utm_source=api",
-      "contactRaw": "apply via ad link",
-      "employment": true,
-      "fit": {
-        "score": 0,
-        "band": "low",
-        "family": "none",
-        "label": "No direct fit keyword",
-        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
-        "reasons": [
-          "budget:USD 140000-160000/salary_or_monthly",
-          "contact:apply_link",
-          "freelance/project wording",
-          "penalty: full-time/salary role"
-        ]
-      },
-      "summary": "Senior Associate, Business Operations (growth-stage startup)\nAbout us Jerry. ai is a profitable, Series C, YC-backed startup with 5M+ customers and $240M in funding.\nAbout us\nJerry .ai is a profitable, Series C, YC-backed startup with 5M+ customers and $240M in funding. We’re building the first AI-powered advisor to manage all your physical assets. We started with the car in 2019, now we’re expanding into new vertica"
-    },
-    {
-      "id": "8923821e7768",
-      "source": "himalayas",
-      "title": "Nango: Developer Relations (Founding)",
-      "url": "https://himalayas.app/companies/nango/jobs/developer-relations-founding-4872058637",
-      "postedAt": "2026-12-17T02:57:14.000Z",
-      "ageDays": 0,
-      "poster": "Nango",
-      "company": "Nango",
-      "budget": {
-        "stated": true,
-        "currency": "USD",
-        "min": 150000,
-        "max": 220000,
-        "basis": "salary_or_monthly",
-        "raw": "USD 150000-220000 (annual)"
-      },
-      "budgetStated": true,
-      "contactChannel": "apply_link",
-      "contactBucket": "apply_link",
-      "contactEmail": null,
-      "contactUrl": "https://himalayas.app/companies/nango/jobs/developer-relations-founding-4872058637?utm_source=api",
-      "contactRaw": "apply via ad link",
-      "employment": true,
-      "fit": {
-        "score": 0,
-        "band": "low",
-        "family": "none",
-        "label": "No direct fit keyword",
-        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
-        "reasons": [
-          "budget:USD 150000-220000/salary_or_monthly",
-          "contact:apply_link",
-          "penalty: full-time/salary role"
-        ]
-      },
-      "summary": "Developer Relations (Founding)\nNango (YC W23) connects AI agents to the 1,000+ systems where work happens, providing a critical connectivity layer for the AI stack.\nNango (YC W23) connects AI agents to the 1,000+ systems where work happens, providing a critical connectivity layer for the AI stack.\nNango serves 700+ paying customers, including ServiceNow and Replit. We’re a YC-backed team of 20 from AWS, GitHub, Okta,"
-    },
-    {
-      "id": "63005ca01dc6",
-      "source": "himalayas",
-      "title": "Wintermeyer Ventures: Staff Backend Engineer",
-      "url": "https://himalayas.app/companies/wintermeyer-ventures/jobs/staff-backend-engineer",
-      "postedAt": "2026-12-17T02:57:00.000Z",
-      "ageDays": 0,
-      "poster": "Wintermeyer Ventures",
-      "company": "Wintermeyer Ventures",
+      "poster": "Reddit",
+      "company": "Reddit",
       "budget": {
         "stated": true,
         "currency": "USD",
         "min": 230000,
-        "max": 270000,
+        "max": 322000,
         "basis": "salary_or_monthly",
-        "raw": "USD 230000-270000 (annual)"
+        "raw": "USD 230000-322000 (annual)"
       },
       "budgetStated": true,
       "contactChannel": "apply_link",
       "contactBucket": "apply_link",
       "contactEmail": null,
-      "contactUrl": "https://himalayas.app/companies/wintermeyer-ventures/jobs/staff-backend-engineer?utm_source=api",
+      "contactUrl": "https://himalayas.app/companies/reddit/jobs/staff-machine-learning-engineer-ads?utm_source=api",
       "contactRaw": "apply via ad link",
       "employment": true,
       "fit": {
@@ -1502,37 +1424,153 @@
         "label": "No direct fit keyword",
         "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
         "reasons": [
-          "budget:USD 230000-270000/salary_or_monthly",
+          "budget:USD 230000-322000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Staff Machine Learning Engineer, Ads\nReddit is a community of communities. It’s built on shared interests, passion, and trust, and is home to the most open and authentic conversations on the internet.\nReddit is a community of communities. It’s built on shared interests, passion, and trust, and is home to the most open and authentic conversations on the internet. Every day, Reddit users submit, vote, and comment on th"
+    },
+    {
+      "id": "84d9c52fec0c",
+      "source": "himalayas",
+      "title": "GE HealthCare: Clinical Research Associate",
+      "url": "https://himalayas.app/companies/ge-healthcare/jobs/clinical-research-associate",
+      "postedAt": "2026-12-17T05:00:07.000Z",
+      "ageDays": 0,
+      "poster": "GE HealthCare",
+      "company": "GE HealthCare",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 100000,
+        "max": 150000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 100000-150000 (annual)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactBucket": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/ge-healthcare/jobs/clinical-research-associate?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 100000-150000/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Clinical Research Associate\nJob Description Summary The Clinical Research Associate (CRA) is responsible for supporting the execution and oversight of clinical research activities, with a primary focus on investigator site management and monitoring.\nJob Description Summary\nThe Clinical Research Associate (CRA) is responsible for supporting the execution and oversight of clinical research activities, with a primary fo"
+    },
+    {
+      "id": "a7ace9b4b4d7",
+      "source": "himalayas",
+      "title": "Highmark Health: Senior Product Manager - Digital Shopping and Enrollment Portfolio",
+      "url": "https://himalayas.app/companies/highmark-health/jobs/senior-product-manager-digital-shopping-and-enrollment-portfolio",
+      "postedAt": "2026-12-17T04:59:39.000Z",
+      "ageDays": 0,
+      "poster": "Highmark Health",
+      "company": "Highmark Health",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 102700,
+        "max": 167900,
+        "basis": "salary_or_monthly",
+        "raw": "USD 102700-167900 (annual)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactBucket": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/highmark-health/jobs/senior-product-manager-digital-shopping-and-enrollment-portfolio?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 102700-167900/salary_or_monthly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Senior Product Manager - Digital Shopping and Enrollment Portfolio\nCompany : Highmark Health Job Description : JOB SUMMARY As a Product Manager for our digital shopping and enrollment experiences, you will play a pivotal role in shaping how customers and brokers explore, compare, and enroll in Medicare and ACA health insurance plans.\nCompany :\nHighmark Health\nJob Description :\nJOB SUMMARY\nAs a Product Manager for our"
+    },
+    {
+      "id": "39e62250b3e6",
+      "source": "himalayas",
+      "title": "VIATechnik Inc.: VDC Manager",
+      "url": "https://himalayas.app/companies/viatechnik-inc/jobs/vdc-manager-3021828980",
+      "postedAt": "2026-12-17T04:52:54.000Z",
+      "ageDays": 0,
+      "poster": "VIATechnik Inc.",
+      "company": "VIATechnik Inc.",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 105000,
+        "max": 120000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 105000-120000 (annual)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactBucket": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/viatechnik-inc/jobs/vdc-manager-3021828980?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 105000-120000/salary_or_monthly",
           "contact:apply_link",
           "freelance/project wording",
           "penalty: devops/infrastructure scope",
           "penalty: full-time/salary role"
         ]
       },
-      "summary": "Staff Backend Engineer\nAbout the Role Join a small healthtech engineering team building personalized health guidance that combines AI, human coaching, personal health data, and accountability.\nAbout the Role\nJoin a small healthtech engineering team building personalized health guidance that combines AI, human coaching, personal health data, and accountability. You will work across backend services and infrastructure "
+      "summary": "VDC Manager\nThis is a remote role within the United States. US work authorization is required.\nThis is a remote role within the United States. US work authorization is required.\nAbout VIATechnik:\nVIATechnik is on a mission to lead the built environment in creating a better future, today. We are one team of over 500 digital experts around the globe. Our team is a quickly growing group of committed architects, engineer"
     },
     {
-      "id": "e7ef75161282",
+      "id": "b089b6388043",
       "source": "himalayas",
-      "title": "vCluster Labs: Enterprise Account Executive, Southern California",
-      "url": "https://himalayas.app/companies/vcluster-labs/jobs/enterprise-account-executive-southern-california",
-      "postedAt": "2026-12-17T02:56:52.000Z",
+      "title": "Workday: Executive Director, Client Management Hospitals and Health Systems- Luminare Hea",
+      "url": "https://himalayas.app/companies/workday/jobs/executive-director-client-management-hospitals-and-health-systems-luminare-hea",
+      "postedAt": "2026-12-17T04:45:53.000Z",
       "ageDays": 0,
-      "poster": "vCluster Labs",
-      "company": "vCluster Labs",
+      "poster": "Workday",
+      "company": "Workday",
       "budget": {
         "stated": true,
         "currency": "USD",
-        "min": 280000,
-        "max": 320000,
+        "min": 133400,
+        "max": 250500,
         "basis": "salary_or_monthly",
-        "raw": "USD 280000-320000 (annual)"
+        "raw": "USD 133400-250500 (annual)"
       },
       "budgetStated": true,
       "contactChannel": "apply_link",
       "contactBucket": "apply_link",
       "contactEmail": null,
-      "contactUrl": "https://himalayas.app/companies/vcluster-labs/jobs/enterprise-account-executive-southern-california?utm_source=api",
+      "contactUrl": "https://himalayas.app/companies/workday/jobs/executive-director-client-management-hospitals-and-health-systems-luminare-hea?utm_source=api",
       "contactRaw": "apply via ad link",
       "employment": true,
       "fit": {
@@ -1542,74 +1580,36 @@
         "label": "No direct fit keyword",
         "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
         "reasons": [
-          "budget:USD 280000-320000/salary_or_monthly",
+          "budget:USD 133400-250500/salary_or_monthly",
           "contact:apply_link",
-          "penalty: devops/infrastructure scope",
+          "freelance/project wording",
           "penalty: full-time/salary role"
         ]
       },
-      "summary": "Enterprise Account Executive, Southern California\nAs vCluster Labs’ Enterprise Account Executive, you aren’t just selling software; we are defining a category.\nAs vCluster Labs ’ Enterprise Account Executive , you aren’t just selling software; we are defining a category. In this role, you will be the CEO of your territory, tasked with identifying, navigating, and closing large-scale agreements with the world's leadin"
+      "summary": "Executive Director, Client Management Hospitals and Health Systems- Luminare Hea\nAt Luminare Health, our people are what set us apart.\nAt Luminare Health, our people are what set us apart. Their expertise, dedication, and passion for service excellence are the foundation of our success.\nWe're committed to helping our employees grow through thoughtful development opportunities, meaningful work, and a culture that valu"
     },
     {
-      "id": "5db7f4c5c11c",
+      "id": "2155142c5b9e",
       "source": "himalayas",
-      "title": "knowmad mood: Java Software Engineer + Inglés (100% teletrabajo)",
-      "url": "https://himalayas.app/companies/buzzmn/jobs/java-software-engineer-ingles-100-teletrabajo-5652075195",
-      "postedAt": "2026-12-17T02:56:35.000Z",
+      "title": "Instacart: Machine Learning PhD Intern, Economics",
+      "url": "https://himalayas.app/companies/instacart/jobs/machine-learning-phd-intern-economics",
+      "postedAt": "2026-12-17T04:42:06.000Z",
       "ageDays": 0,
-      "poster": "knowmad mood",
-      "company": "knowmad mood",
-      "budget": {
-        "stated": true,
-        "currency": "EUR",
-        "min": 40000,
-        "max": 49000,
-        "basis": "salary_or_monthly",
-        "raw": "EUR 40000-49000 (annual)"
-      },
-      "budgetStated": true,
-      "contactChannel": "apply_link",
-      "contactBucket": "apply_link",
-      "contactEmail": null,
-      "contactUrl": "https://himalayas.app/companies/buzzmn/jobs/java-software-engineer-ingles-100-teletrabajo-5652075195?utm_source=api",
-      "contactRaw": "apply via ad link",
-      "employment": true,
-      "fit": {
-        "score": 0,
-        "band": "low",
-        "family": "none",
-        "label": "No direct fit keyword",
-        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
-        "reasons": [
-          "budget:EUR 40000-49000/salary_or_monthly",
-          "contact:apply_link",
-          "penalty: full-time/salary role"
-        ]
-      },
-      "summary": "Java Software Engineer + Inglés (100% teletrabajo)\nWe are knowmad mood! Somos una compañía líder en transformación digital, en constante evolución y a la vanguardia de la tecnología.\nWe are knowmad mood !\nSomos una compañía líder en transformación digital, en constante evolución y a la vanguardia de la tecnología. Nacimos para provocar un cambio real a través de la innovación y el desarrollo sostenible, con la misión"
-    },
-    {
-      "id": "3d117760ce21",
-      "source": "himalayas",
-      "title": "Local Infusion: Full-time Nurse Practitioner (NP) - Float, Maine",
-      "url": "https://himalayas.app/companies/local-infusion/jobs/full-time-nurse-practitioner-np-float-maine",
-      "postedAt": "2026-12-17T02:56:24.000Z",
-      "ageDays": 0,
-      "poster": "Local Infusion",
-      "company": "Local Infusion",
+      "poster": "Instacart",
+      "company": "Instacart",
       "budget": {
         "stated": true,
         "currency": "USD",
-        "min": 65,
-        "max": 70,
+        "min": 33.08,
+        "max": 45,
         "basis": "hourly",
-        "raw": "USD 65-70 (hourly)"
+        "raw": "USD 33.08-45 (hourly)"
       },
       "budgetStated": true,
       "contactChannel": "apply_link",
       "contactBucket": "apply_link",
       "contactEmail": null,
-      "contactUrl": "https://himalayas.app/companies/local-infusion/jobs/full-time-nurse-practitioner-np-float-maine?utm_source=api",
+      "contactUrl": "https://himalayas.app/companies/instacart/jobs/machine-learning-phd-intern-economics?utm_source=api",
       "contactRaw": "apply via ad link",
       "employment": true,
       "fit": {
@@ -1619,90 +1619,51 @@
         "label": "No direct fit keyword",
         "suggestedTier": "Hourly rate: not a fixed-tier fit",
         "reasons": [
-          "budget:USD 65-70/hourly",
+          "budget:USD 33.08-45/hourly",
+          "contact:apply_link",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Machine Learning PhD Intern, Economics\nWe're transforming the grocery industry At Instacart, we invite the world to share love through food because we believe everyone should have access to the food they love and more time to enjoy it together.\nWe're transforming the grocery industry\nAt Instacart , we invite the world to share love through food because we believe everyone should have access to the food they love and "
+    },
+    {
+      "id": "58085227fb22",
+      "source": "himalayas",
+      "title": "AmeriSave Mortgage Corp.: Vice President of Software Engineering - Marketing Technology",
+      "url": "https://himalayas.app/companies/amerisave-mortgage-corp/jobs/vice-president-of-software-engineering-marketing-technology",
+      "postedAt": "2026-12-17T04:40:49.000Z",
+      "ageDays": 0,
+      "poster": "AmeriSave Mortgage Corp.",
+      "company": "AmeriSave Mortgage Corp.",
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 160000,
+        "max": 225000,
+        "basis": "salary_or_monthly",
+        "raw": "USD 160000-225000 (annual)"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactBucket": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://himalayas.app/companies/amerisave-mortgage-corp/jobs/vice-president-of-software-engineering-marketing-technology?utm_source=api",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 160000-225000/salary_or_monthly",
           "contact:apply_link",
           "freelance/project wording",
           "penalty: full-time/salary role"
         ]
       },
-      "summary": "Full-time Nurse Practitioner (NP) - Float, Maine\nWe are Local Infusion. Local Infusion is the fastest growing infusion provider in the United States, with a mission to transform the specialty infusion industry, because patients deserve better.\nWe are Local Infusion .\nLocal Infusion is the fastest growing infusion provider in the United States, with a mission to transform the specialty infusion industry, because patie"
-    },
-    {
-      "id": "d12b2fa19475",
-      "source": "himalayas",
-      "title": "vCluster Labs: Engineering Manager (vMetal)",
-      "url": "https://himalayas.app/companies/vcluster-labs/jobs/engineering-manager-vmetal",
-      "postedAt": "2026-12-17T02:51:48.000Z",
-      "ageDays": 0,
-      "poster": "vCluster Labs",
-      "company": "vCluster Labs",
-      "budget": {
-        "stated": true,
-        "currency": "USD",
-        "min": 190000,
-        "max": 230000,
-        "basis": "salary_or_monthly",
-        "raw": "USD 190000-230000 (annual)"
-      },
-      "budgetStated": true,
-      "contactChannel": "apply_link",
-      "contactBucket": "apply_link",
-      "contactEmail": null,
-      "contactUrl": "https://himalayas.app/companies/vcluster-labs/jobs/engineering-manager-vmetal?utm_source=api",
-      "contactRaw": "apply via ad link",
-      "employment": true,
-      "fit": {
-        "score": 0,
-        "band": "low",
-        "family": "none",
-        "label": "No direct fit keyword",
-        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
-        "reasons": [
-          "budget:USD 190000-230000/salary_or_monthly",
-          "contact:apply_link",
-          "penalty: devops/infrastructure scope",
-          "penalty: full-time/salary role"
-        ]
-      },
-      "summary": "Engineering Manager (vMetal)\nAs an Engineering Manager at vCluster Labs, you'll lead the team building vMetal.\nAs an Engineering Manager at vCluster Labs , you'll lead the team building vMetal. vMetal orchestrates the machine layer under every cluster, provisioning bare metal and VMs through one API. You are a technical leader as well as a people manager. You will shape the architecture of vMetal and lead a team of h"
-    },
-    {
-      "id": "e10659702e8d",
-      "source": "himalayas",
-      "title": "Clera: Founding Harness Engineer",
-      "url": "https://himalayas.app/companies/clera/jobs/founding-harness-engineer-2870614690",
-      "postedAt": "2026-12-17T02:49:39.000Z",
-      "ageDays": 0,
-      "poster": "Clera",
-      "company": "Clera",
-      "budget": {
-        "stated": true,
-        "currency": "USD",
-        "min": 60000,
-        "max": 60000,
-        "basis": "salary_or_monthly",
-        "raw": "USD 60000-60000 (annual)"
-      },
-      "budgetStated": true,
-      "contactChannel": "apply_link",
-      "contactBucket": "apply_link",
-      "contactEmail": null,
-      "contactUrl": "https://himalayas.app/companies/clera/jobs/founding-harness-engineer-2870614690?utm_source=api",
-      "contactRaw": "apply via ad link",
-      "employment": true,
-      "fit": {
-        "score": 0,
-        "band": "low",
-        "family": "none",
-        "label": "No direct fit keyword",
-        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
-        "reasons": [
-          "budget:USD 60000/salary_or_monthly",
-          "contact:apply_link",
-          "penalty: full-time/salary role"
-        ]
-      },
-      "summary": "Founding Harness Engineer\nAbout the Role Join an early-stage AI company building an AI coworker for teams.\nAbout the Role\nJoin an early-stage AI company building an AI coworker for teams. As Founding Harness Engineer, you will create the runtime and safeguards that help tool-using agents take useful initiative and reliably complete real work.\nWhat You'll Do\nDesign and build the agent runtime, including how it uses co"
+      "summary": "Vice President of Software Engineering - Marketing Technology\nAbout AmeriSave AmeriSave Mortgage is one of the nation’s leading direct mortgage lenders, driven by innovation, data, and a relentless focus on customer experience.\nAbout AmeriSave\nAmeriSave Mortgage is one of the nation’s leading direct mortgage lenders, driven by innovation, data, and a relentless focus on customer experience. For over two decades, we’v"
     },
     {
       "id": "b03d5ce53932",
@@ -1710,7 +1671,7 @@
       "title": "Working Solutions: Intuit TurboTax, Customer Support Representative (US-REMOTE)",
       "url": "https://weworkremotely.com/remote-jobs/working-solutions-intuit-turbotax-customer-support-representative-us-remote",
       "postedAt": "2026-12-17T00:32:23.000Z",
-      "ageDays": 0.1,
+      "ageDays": 0.2,
       "poster": null,
       "company": null,
       "budget": {
@@ -1829,7 +1790,7 @@
       "title": "Attain Talent: Medicare Investigator II",
       "url": "https://jobicy.com/jobs/169500-medicare-investigator-ii",
       "postedAt": "2026-12-16T15:25:00.000Z",
-      "ageDays": 0.5,
+      "ageDays": 0.6,
       "poster": "Attain Talent",
       "company": "Attain Talent",
       "budget": {
@@ -1868,7 +1829,7 @@
       "title": "Motive: Enterprise Account Executive- Western Canada",
       "url": "https://jobicy.com/jobs/169498-enterprise-account-executive-western-canada",
       "postedAt": "2026-12-16T15:24:42.000Z",
-      "ageDays": 0.5,
+      "ageDays": 0.6,
       "poster": "Motive",
       "company": "Motive",
       "budget": {
@@ -1907,7 +1868,7 @@
       "title": "1Password: Senior Director, Product Security",
       "url": "https://jobicy.com/jobs/169497-senior-director-product-security",
       "postedAt": "2026-12-16T15:24:19.000Z",
-      "ageDays": 0.5,
+      "ageDays": 0.6,
       "poster": "1Password",
       "company": "1Password",
       "budget": {
@@ -1946,7 +1907,7 @@
       "title": "Motive: Enterprise Account Executive- Quebec",
       "url": "https://jobicy.com/jobs/169494-enterprise-account-executive-quebec",
       "postedAt": "2026-12-16T15:23:51.000Z",
-      "ageDays": 0.5,
+      "ageDays": 0.6,
       "poster": "Motive",
       "company": "Motive",
       "budget": {
@@ -1985,7 +1946,7 @@
       "title": "1Password: Senior Self-Serve Campaigns Manager",
       "url": "https://jobicy.com/jobs/169492-senior-self-serve-campaigns-manager",
       "postedAt": "2026-12-16T15:23:47.000Z",
-      "ageDays": 0.5,
+      "ageDays": 0.6,
       "poster": "1Password",
       "company": "1Password",
       "budget": {
@@ -2024,7 +1985,7 @@
       "title": "Motive: Director, Enterprise and Strategic Implementation",
       "url": "https://jobicy.com/jobs/169489-director-enterprise-and-strategic-implementation",
       "postedAt": "2026-12-16T15:23:39.000Z",
-      "ageDays": 0.5,
+      "ageDays": 0.6,
       "poster": "Motive",
       "company": "Motive",
       "budget": {
@@ -2063,7 +2024,7 @@
       "title": "1Password: Senior Developer, Device Trust",
       "url": "https://jobicy.com/jobs/169486-senior-developer-device-trust",
       "postedAt": "2026-12-16T15:23:32.000Z",
-      "ageDays": 0.5,
+      "ageDays": 0.6,
       "poster": "1Password",
       "company": "1Password",
       "budget": {
@@ -2102,7 +2063,7 @@
       "title": "Lexroom: Field Account Executive | Italian Market (Verona/Padova)",
       "url": "https://jobicy.com/jobs/169481-field-account-executive-italian-market-verona-padova",
       "postedAt": "2026-12-16T10:48:37.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Lexroom",
       "company": "Lexroom",
       "budget": {
@@ -2140,7 +2101,7 @@
       "title": "Elevenlabs: Full-Stack Engineer - Poland",
       "url": "https://jobicy.com/jobs/169478-full-stack-engineer-poland",
       "postedAt": "2026-12-16T10:47:41.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Elevenlabs",
       "company": "Elevenlabs",
       "budget": {
@@ -2179,7 +2140,7 @@
       "title": "Elevenlabs: Full-Stack Engineer (Frontend Leaning) - ElevenAI",
       "url": "https://jobicy.com/jobs/169475-full-stack-engineer-frontend-leaning-elevenai",
       "postedAt": "2026-12-16T10:47:36.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Elevenlabs",
       "company": "Elevenlabs",
       "budget": {
@@ -2217,7 +2178,7 @@
       "title": "Elevenlabs: Full-Stack Engineer (Front-End Leaning) - Poland",
       "url": "https://jobicy.com/jobs/169473-full-stack-engineer-front-end-leaning-poland",
       "postedAt": "2026-12-16T10:47:32.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Elevenlabs",
       "company": "Elevenlabs",
       "budget": {
@@ -2256,7 +2217,7 @@
       "title": "Elevenlabs: Full-Stack Engineer (Backend Leaning) - Poland",
       "url": "https://jobicy.com/jobs/169469-full-stack-engineer-backend-leaning-poland",
       "postedAt": "2026-12-16T10:46:50.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Elevenlabs",
       "company": "Elevenlabs",
       "budget": {
@@ -2295,7 +2256,7 @@
       "title": "Elevenlabs: Public Sector Partnerships - Australia",
       "url": "https://jobicy.com/jobs/169464-public-sector-partnerships-australia-3",
       "postedAt": "2026-12-16T10:46:11.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Elevenlabs",
       "company": "Elevenlabs",
       "budget": {
@@ -2333,7 +2294,7 @@
       "title": "Kayzen: Business Development Lead - Media Buyers (m/f/d)",
       "url": "https://jobicy.com/jobs/169460-business-development-lead-media-buyers-m-f-d-2",
       "postedAt": "2026-12-16T10:45:29.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Kayzen",
       "company": "Kayzen",
       "budget": {
@@ -2372,7 +2333,7 @@
       "title": "Pigment: Technical Solutions Consultant (x/f/m)",
       "url": "https://jobicy.com/jobs/169454-technical-solutions-consultant-x-f-m",
       "postedAt": "2026-12-16T10:44:47.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Pigment",
       "company": "Pigment",
       "budget": {
@@ -2410,7 +2371,7 @@
       "title": "Elevenlabs: B2B Marketing - France",
       "url": "https://jobicy.com/jobs/169453-b2b-marketing-france-2",
       "postedAt": "2026-12-16T10:44:45.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Elevenlabs",
       "company": "Elevenlabs",
       "budget": {
@@ -2448,7 +2409,7 @@
       "title": "Headway.co: Director, Clinical Product (Payer & Outcomes)",
       "url": "https://jobicy.com/jobs/169444-director-clinical-product-payer-outcomes",
       "postedAt": "2026-12-16T10:40:50.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Headway.co",
       "company": "Headway.co",
       "budget": {
@@ -2487,7 +2448,7 @@
       "title": "Headway.co: Principal, Clinical Product",
       "url": "https://jobicy.com/jobs/169443-principal-clinical-product",
       "postedAt": "2026-12-16T10:40:48.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Headway.co",
       "company": "Headway.co",
       "budget": {
@@ -2526,7 +2487,7 @@
       "title": "Headway.co: Security Engineer (Product)",
       "url": "https://jobicy.com/jobs/169440-security-engineer-product",
       "postedAt": "2026-12-16T10:40:42.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Headway.co",
       "company": "Headway.co",
       "budget": {
@@ -2566,7 +2527,7 @@
       "title": "Headway.co: BDA Team Lead, Care Partnerships",
       "url": "https://jobicy.com/jobs/169439-bda-team-lead-care-partnerships",
       "postedAt": "2026-12-16T10:40:40.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Headway.co",
       "company": "Headway.co",
       "budget": {
@@ -2605,7 +2566,7 @@
       "title": "Headway.co: Staff Product Manager, Growth Automation & Sales Effectiveness",
       "url": "https://jobicy.com/jobs/169437-staff-product-manager-growth-automation-sales-effectiveness",
       "postedAt": "2026-12-16T10:40:36.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Headway.co",
       "company": "Headway.co",
       "budget": {
@@ -2644,7 +2605,7 @@
       "title": "Headway.co: Accounting Manager",
       "url": "https://jobicy.com/jobs/169436-accounting-manager-5",
       "postedAt": "2026-12-16T10:39:51.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Headway.co",
       "company": "Headway.co",
       "budget": {
@@ -2683,7 +2644,7 @@
       "title": "Headway.co: Accounts Payable Manager",
       "url": "https://jobicy.com/jobs/169435-accounts-payable-manager",
       "postedAt": "2026-12-16T10:39:49.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Headway.co",
       "company": "Headway.co",
       "budget": {
@@ -2722,7 +2683,7 @@
       "title": "Headway.co: Director, Talent Intelligence and Early Careers",
       "url": "https://jobicy.com/jobs/169434-director-talent-intelligence-and-early-careers",
       "postedAt": "2026-12-16T10:39:47.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Headway.co",
       "company": "Headway.co",
       "budget": {
@@ -2762,7 +2723,7 @@
       "title": "Headway.co: Senior Security Engineer (Infrastructure)",
       "url": "https://jobicy.com/jobs/169433-senior-security-engineer-infrastructure",
       "postedAt": "2026-12-16T10:39:45.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Headway.co",
       "company": "Headway.co",
       "budget": {
@@ -2802,7 +2763,7 @@
       "title": "Headway.co: Staff Product Manager, Provider Activation",
       "url": "https://jobicy.com/jobs/169429-staff-product-manager-provider-activation",
       "postedAt": "2026-12-16T10:39:40.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Headway.co",
       "company": "Headway.co",
       "budget": {
@@ -2841,7 +2802,7 @@
       "title": "Headway.co: Senior Strategic Finance Manager",
       "url": "https://jobicy.com/jobs/169427-senior-strategic-finance-manager-2",
       "postedAt": "2026-12-16T10:39:37.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Headway.co",
       "company": "Headway.co",
       "budget": {
@@ -2880,7 +2841,7 @@
       "title": "Headway.co: Strategic Finance Manager",
       "url": "https://jobicy.com/jobs/169425-strategic-finance-manager-4",
       "postedAt": "2026-12-16T10:38:54.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Headway.co",
       "company": "Headway.co",
       "budget": {
@@ -2919,7 +2880,7 @@
       "title": "Headway.co: Business Development Lead, Care Partnerships",
       "url": "https://jobicy.com/jobs/169421-business-development-lead-care-partnerships",
       "postedAt": "2026-12-16T10:38:49.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Headway.co",
       "company": "Headway.co",
       "budget": {
@@ -2958,7 +2919,7 @@
       "title": "Headway.co: Principal, Safety and Risk Management",
       "url": "https://jobicy.com/jobs/169418-principal-safety-and-risk-management",
       "postedAt": "2026-12-16T10:38:47.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Headway.co",
       "company": "Headway.co",
       "budget": {
@@ -2998,7 +2959,7 @@
       "title": "Headway.co: Lifecycle Marketing Manager, Provider Experience",
       "url": "https://jobicy.com/jobs/169415-lifecycle-marketing-manager-provider-experience",
       "postedAt": "2026-12-16T10:38:08.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Headway.co",
       "company": "Headway.co",
       "budget": {
@@ -3037,7 +2998,7 @@
       "title": "Headway.co: Counsel, Corporate & Risk",
       "url": "https://jobicy.com/jobs/169410-counsel-corporate-risk",
       "postedAt": "2026-12-16T10:37:30.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Headway.co",
       "company": "Headway.co",
       "budget": {
@@ -3076,7 +3037,7 @@
       "title": "Unison Infrastructure: Caller / Scheduler",
       "url": "https://jobicy.com/jobs/169408-caller-scheduler-2",
       "postedAt": "2026-12-16T10:37:26.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Unison Infrastructure",
       "company": "Unison Infrastructure",
       "budget": {
@@ -3115,7 +3076,7 @@
       "title": "PolicyMe: Home & Auto Insurance Broker",
       "url": "https://jobicy.com/jobs/169404-home-auto-insurance-broker",
       "postedAt": "2026-12-16T10:37:17.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "PolicyMe",
       "company": "PolicyMe",
       "budget": {
@@ -3154,7 +3115,7 @@
       "title": "Taptap Send: Lead Engineer, Security",
       "url": "https://jobicy.com/jobs/169403-lead-engineer-security",
       "postedAt": "2026-12-16T10:37:14.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Taptap Send",
       "company": "Taptap Send",
       "budget": {
@@ -3194,7 +3155,7 @@
       "title": "Headway.co: Senior / Staff / Principal Product Manager",
       "url": "https://jobicy.com/jobs/169402-senior-staff-principal-product-manager",
       "postedAt": "2026-12-16T10:37:11.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Headway.co",
       "company": "Headway.co",
       "budget": {
@@ -3234,7 +3195,7 @@
       "title": "Flourish: Senior Account Executive",
       "url": "https://jobicy.com/jobs/169392-senior-account-executive-21",
       "postedAt": "2026-12-16T09:56:42.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Flourish",
       "company": "Flourish",
       "budget": {
@@ -3272,7 +3233,7 @@
       "title": "Reliable Robotics Corporation: Systems Engineer - Mission Performance",
       "url": "https://jobicy.com/jobs/169368-systems-engineer-mission-performance",
       "postedAt": "2026-12-16T09:51:25.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Reliable Robotics Corporation",
       "company": "Reliable Robotics Corporation",
       "budget": {
@@ -3310,7 +3271,7 @@
       "title": "Reliable Robotics Corporation: Sr. Simulation Software Engineer",
       "url": "https://jobicy.com/jobs/169366-sr-simulation-software-engineer",
       "postedAt": "2026-12-16T09:51:23.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Reliable Robotics Corporation",
       "company": "Reliable Robotics Corporation",
       "budget": {
@@ -3349,7 +3310,7 @@
       "title": "Reliable Robotics Corporation: Sr. Systems Engineer (Flight Planning and Displays Systems)",
       "url": "https://jobicy.com/jobs/169364-sr-systems-engineer-flight-planning-and-displays-systems",
       "postedAt": "2026-12-16T09:51:20.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Reliable Robotics Corporation",
       "company": "Reliable Robotics Corporation",
       "budget": {
@@ -3387,7 +3348,7 @@
       "title": "Reliable Robotics Corporation: Sr. FPGA Engineer, Certification",
       "url": "https://jobicy.com/jobs/169362-sr-fpga-engineer-certification",
       "postedAt": "2026-12-16T09:50:36.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Reliable Robotics Corporation",
       "company": "Reliable Robotics Corporation",
       "budget": {
@@ -3425,7 +3386,7 @@
       "title": "Reliable Robotics Corporation: Sr. Systems Engineer",
       "url": "https://jobicy.com/jobs/169360-sr-systems-engineer",
       "postedAt": "2026-12-16T09:50:33.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Reliable Robotics Corporation",
       "company": "Reliable Robotics Corporation",
       "budget": {
@@ -3463,7 +3424,7 @@
       "title": "Reliable Robotics Corporation: Sr. FPGA Verification Engineer, Radar",
       "url": "https://jobicy.com/jobs/169358-sr-fpga-verification-engineer-radar",
       "postedAt": "2026-12-16T09:50:31.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Reliable Robotics Corporation",
       "company": "Reliable Robotics Corporation",
       "budget": {
@@ -3501,7 +3462,7 @@
       "title": "Reliable Robotics Corporation: Sr. FPGA Design Engineer, Radar",
       "url": "https://jobicy.com/jobs/169356-sr-fpga-design-engineer-radar",
       "postedAt": "2026-12-16T09:49:49.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Reliable Robotics Corporation",
       "company": "Reliable Robotics Corporation",
       "budget": {
@@ -3539,7 +3500,7 @@
       "title": "Reliable Robotics Corporation: Sr. Software Integration and Test Engineer",
       "url": "https://jobicy.com/jobs/169354-sr-software-integration-and-test-engineer",
       "postedAt": "2026-12-16T09:49:47.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Reliable Robotics Corporation",
       "company": "Reliable Robotics Corporation",
       "budget": {
@@ -3577,7 +3538,7 @@
       "title": "Reliable Robotics Corporation: Build Software Engineer",
       "url": "https://jobicy.com/jobs/169351-build-software-engineer",
       "postedAt": "2026-12-16T09:49:44.000Z",
-      "ageDays": 0.7,
+      "ageDays": 0.8,
       "poster": "Reliable Robotics Corporation",
       "company": "Reliable Robotics Corporation",
       "budget": {
@@ -4037,7 +3998,7 @@
       "title": "Sun Coast Sciences: Protocol Review Specialist",
       "url": "https://www.workingnomads.com/job/go/2101778/",
       "postedAt": "2026-12-16T07:51:56.000Z",
-      "ageDays": 0.8,
+      "ageDays": 0.9,
       "poster": "Sun Coast Sciences",
       "company": "Sun Coast Sciences",
       "budget": {
@@ -4076,7 +4037,7 @@
       "title": "Saviynt: Senior Sales Engineer - Atlanta, GA",
       "url": "https://remoteOK.com/remote-jobs/remote-senior-sales-engineer-atlanta-ga-saviynt-1139028",
       "postedAt": "2026-12-16T03:40:06.000Z",
-      "ageDays": 1,
+      "ageDays": 1.1,
       "poster": "Saviynt",
       "company": "Saviynt",
       "budget": {
@@ -4114,7 +4075,7 @@
       "title": "Salsify: Product Marketing Manager (B2B)",
       "url": "https://remoteOK.com/remote-jobs/remote-product-marketing-manager-b2b-salsify-1139026",
       "postedAt": "2026-12-16T03:00:08.000Z",
-      "ageDays": 1,
+      "ageDays": 1.1,
       "poster": "Salsify",
       "company": "Salsify",
       "budget": {
@@ -4153,7 +4114,7 @@
       "title": "SalesJack | Software Engineer, Senior Software Engineer, Staff Software Engineer | Toronto, ON | HYBRID (3 day",
       "url": "https://news.ycombinator.com/item?id=50914156",
       "postedAt": "2026-12-16T02:46:40.000Z",
-      "ageDays": 1,
+      "ageDays": 1.1,
       "poster": "dempsry",
       "company": null,
       "budget": {
@@ -4192,7 +4153,7 @@
       "title": "Saviynt: Senior Sales Engineer - Ohio",
       "url": "https://remoteOK.com/remote-jobs/remote-senior-sales-engineer-ohio-saviynt-1139021",
       "postedAt": "2026-12-16T01:20:07.000Z",
-      "ageDays": 1.1,
+      "ageDays": 1.2,
       "poster": "Saviynt",
       "company": "Saviynt",
       "budget": {
@@ -4230,7 +4191,7 @@
       "title": "Lyra Health: Customer Marketing Lead",
       "url": "https://remoteOK.com/remote-jobs/remote-customer-marketing-lead-lyra-health-1139019",
       "postedAt": "2026-12-16T00:40:08.000Z",
-      "ageDays": 1.1,
+      "ageDays": 1.2,
       "poster": "Lyra Health",
       "company": "Lyra Health",
       "budget": {
@@ -4268,7 +4229,7 @@
       "title": "Magnals: Scheduling Coordinator",
       "url": "https://remoteOK.com/remote-jobs/remote-scheduling-coordinator-magnals-1139018",
       "postedAt": "2026-12-16T00:20:06.000Z",
-      "ageDays": 1.1,
+      "ageDays": 1.2,
       "poster": "Magnals",
       "company": "Magnals",
       "budget": {
@@ -4345,7 +4306,7 @@
       "title": "Affiliate Group| Software Engineer & Data Analyst | Full-Time | REMOTE (US & Canada) | $90,000 - $150,000 USD",
       "url": "https://news.ycombinator.com/item?id=50904562",
       "postedAt": "2026-12-15T13:29:09.000Z",
-      "ageDays": 1.6,
+      "ageDays": 1.7,
       "poster": "Paulyonewaytech",
       "company": null,
       "budget": {
@@ -4384,7 +4345,7 @@
       "title": "BrowserStack: Senior SDE - Customer Engineering | Automation Testing - Selenium | Pre-sales & Post-sales |",
       "url": "https://remoteOK.com/remote-jobs/remote-senior-sde-customer-engineering-automation-testing-selenium-pre-sales-post-sales-browserstack-1139002",
       "postedAt": "2026-12-15T12:20:22.000Z",
-      "ageDays": 1.6,
+      "ageDays": 1.7,
       "poster": "BrowserStack",
       "company": "BrowserStack",
       "budget": {
@@ -4423,7 +4384,7 @@
       "title": "BrowserStack: Lead Engineer - Customer Engineering | Automation Testing - Selenium | Pre-sales & Post-sales",
       "url": "https://remoteOK.com/remote-jobs/remote-lead-engineer-customer-engineering-automation-testing-selenium-pre-sales-post-sales-browserstack-1138989",
       "postedAt": "2026-12-15T08:00:22.000Z",
-      "ageDays": 1.8,
+      "ageDays": 1.9,
       "poster": "BrowserStack",
       "company": "BrowserStack",
       "budget": {
@@ -4501,7 +4462,7 @@
       "title": "ElevenLabs: Public Sector Partnerships - US",
       "url": "https://remoteOK.com/remote-jobs/remote-public-sector-partnerships-us-elevenlabs-1138975",
       "postedAt": "2026-12-15T03:20:20.000Z",
-      "ageDays": 2,
+      "ageDays": 2.1,
       "poster": "ElevenLabs",
       "company": "ElevenLabs",
       "budget": {
@@ -4539,7 +4500,7 @@
       "title": "ElevenLabs: Safety Engineer (Backend Leaning)",
       "url": "https://remoteOK.com/remote-jobs/remote-safety-engineer-backend-leaning-elevenlabs-1138972",
       "postedAt": "2026-12-15T02:40:21.000Z",
-      "ageDays": 2,
+      "ageDays": 2.1,
       "poster": "ElevenLabs",
       "company": "ElevenLabs",
       "budget": {
@@ -4578,7 +4539,7 @@
       "title": "Veeva Systems: Director of Marketing - Clinical Data",
       "url": "https://remoteOK.com/remote-jobs/remote-director-of-marketing-clinical-data-veeva-systems-1138961",
       "postedAt": "2026-12-14T22:40:20.000Z",
-      "ageDays": 2.2,
+      "ageDays": 2.3,
       "poster": "Veeva Systems",
       "company": "Veeva Systems",
       "budget": {
@@ -4617,7 +4578,7 @@
       "title": "Veeva Systems: Technical Support Manager - Clinical Research Sites",
       "url": "https://remoteOK.com/remote-jobs/remote-technical-support-manager-clinical-research-sites-veeva-systems-1138960",
       "postedAt": "2026-12-14T22:20:21.000Z",
-      "ageDays": 2.2,
+      "ageDays": 2.3,
       "poster": "Veeva Systems",
       "company": "Veeva Systems",
       "budget": {
@@ -4733,7 +4694,7 @@
       "title": "Think Ahead: Sales Enablement Manager",
       "url": "https://remoteOK.com/remote-jobs/remote-sales-enablement-manager-think-ahead-1138948",
       "postedAt": "2026-12-14T18:20:21.000Z",
-      "ageDays": 2.4,
+      "ageDays": 2.5,
       "poster": "Think Ahead",
       "company": "Think Ahead",
       "budget": {
@@ -4771,7 +4732,7 @@
       "title": "ONE: Marketing QA Specialist",
       "url": "https://remoteOK.com/remote-jobs/remote-marketing-qa-specialist-one-1138946",
       "postedAt": "2026-12-14T17:40:23.000Z",
-      "ageDays": 2.4,
+      "ageDays": 2.5,
       "poster": "ONE",
       "company": "ONE",
       "budget": {
@@ -4850,7 +4811,7 @@
       "title": "Kagi: Platform Engineer",
       "url": "https://remoteOK.com/remote-jobs/remote-platform-engineer-kagi-1138937",
       "postedAt": "2026-12-14T15:17:14.000Z",
-      "ageDays": 2.5,
+      "ageDays": 2.6,
       "poster": "Kagi",
       "company": "Kagi",
       "budget": {
@@ -4888,7 +4849,7 @@
       "title": "Syneos Health: Site Activation Specialist II - Sponsor Dedicated (Pfizer)",
       "url": "https://remoteOK.com/remote-jobs/remote-site-activation-specialist-ii-sponsor-dedicated-pfizer-syneos-health-1138924",
       "postedAt": "2026-12-14T11:00:23.000Z",
-      "ageDays": 2.7,
+      "ageDays": 2.8,
       "poster": "Syneos Health",
       "company": "Syneos Health",
       "budget": {
@@ -5363,7 +5324,7 @@
       "title": "ClickHouse: Product Manager, Growth",
       "url": "https://weworkremotely.com/remote-jobs/clickhouse-product-manager-growth",
       "postedAt": "2026-12-12T10:20:08.000Z",
-      "ageDays": 4.7,
+      "ageDays": 4.8,
       "poster": null,
       "company": null,
       "budget": {
@@ -5403,7 +5364,7 @@
       "title": "Paxos: Staff Software Engineer, Blockchain",
       "url": "https://remoteOK.com/remote-jobs/remote-staff-software-engineer-blockchain-paxos-1138896",
       "postedAt": "2026-12-12T03:20:08.000Z",
-      "ageDays": 5,
+      "ageDays": 5.1,
       "poster": "Paxos",
       "company": "Paxos",
       "budget": {
@@ -5482,7 +5443,7 @@
       "title": "Qualtrics: Senior Product Marketing Manager, Retail",
       "url": "https://remoteOK.com/remote-jobs/remote-senior-product-marketing-manager-retail-qualtrics-1138891",
       "postedAt": "2026-12-12T01:40:09.000Z",
-      "ageDays": 5.1,
+      "ageDays": 5.2,
       "poster": "Qualtrics",
       "company": "Qualtrics",
       "budget": {
@@ -5521,7 +5482,7 @@
       "title": "Lyra Health: Project Manager, Commercialization",
       "url": "https://remoteOK.com/remote-jobs/remote-project-manager-commercialization-lyra-health-1138887",
       "postedAt": "2026-12-12T00:20:07.000Z",
-      "ageDays": 5.1,
+      "ageDays": 5.2,
       "poster": "Lyra Health",
       "company": "Lyra Health",
       "budget": {
@@ -5710,12 +5671,51 @@
       "summary": "Coinbase: Screening Manager\nHeadquarters: Remote - USA\nReady to do the most impactful work of your career? Coinbase is building the future of finance for people, institutions and their agents, with one place to trade crypto, equities, derivatives and prediction markets, use stablecoins, and connect AI agents with clear controls. The bar is high and the pace is intense, and we like it that way. This isn’t a place for "
     },
     {
+      "id": "c3beb1651301",
+      "source": "weworkremotely",
+      "title": "Reddit: Senior Product Manager, Finance Technology (Procure-to-Pay & Record-to-Report)",
+      "url": "https://weworkremotely.com/remote-jobs/reddit-senior-product-manager-finance-technology-procure-to-pay-record-to-report",
+      "postedAt": "2026-12-11T18:33:06.000Z",
+      "ageDays": 5.4,
+      "poster": null,
+      "company": null,
+      "budget": {
+        "stated": true,
+        "currency": "USD",
+        "min": 167500,
+        "max": 234500,
+        "basis": "salary_or_monthly",
+        "raw": "$167,500 — $234,500"
+      },
+      "budgetStated": true,
+      "contactChannel": "apply_link",
+      "contactBucket": "apply_link",
+      "contactEmail": null,
+      "contactUrl": "https://weworkremotely.com/remote-jobs/reddit-senior-product-manager-finance-technology-procure-to-pay-record-to-report",
+      "contactRaw": "apply via ad link",
+      "employment": true,
+      "fit": {
+        "score": 0,
+        "band": "low",
+        "family": "none",
+        "label": "No direct fit keyword",
+        "suggestedTier": "Salary/monthly role: not a fixed-tier fit",
+        "reasons": [
+          "budget:USD 167500-234500/salary_or_monthly",
+          "contact:apply_link",
+          "freelance/project wording",
+          "penalty: full-time/salary role"
+        ]
+      },
+      "summary": "Reddit: Senior Product Manager, Finance Technology (Procure-to-Pay & Record-to-Report)\nHeadquarters: Remote - United States\nReddit is a community of communities. It’s built on shared interests, passion, and trust, and is home to the most open and authentic conversations on the internet. Every day, Reddit users submit, vote, and comment on the topics they care most about. With 100,000+ active communities and approxima"
+    },
+    {
       "id": "0ea8bfc049f0",
       "source": "remoteok",
       "title": "AppZen: Enterprise Account Executive - US",
       "url": "https://remoteOK.com/remote-jobs/remote-enterprise-account-executive-us-appzen-1138877",
       "postedAt": "2026-12-11T17:20:11.000Z",
-      "ageDays": 5.4,
+      "ageDays": 5.5,
       "poster": "AppZen",
       "company": "AppZen",
       "budget": {
@@ -5793,7 +5793,7 @@
       "title": "SentiLink: Account Executive, Gig Economy",
       "url": "https://remoteOK.com/remote-jobs/remote-account-executive-gig-economy-sentilink-1138867",
       "postedAt": "2026-12-11T03:20:19.000Z",
-      "ageDays": 6,
+      "ageDays": 6.1,
       "poster": "SentiLink",
       "company": "SentiLink",
       "budget": {
@@ -5832,7 +5832,7 @@
       "title": "SentiLink: Account Executive, Retail",
       "url": "https://remoteOK.com/remote-jobs/remote-account-executive-retail-sentilink-1138866",
       "postedAt": "2026-12-11T03:00:20.000Z",
-      "ageDays": 6,
+      "ageDays": 6.1,
       "poster": "SentiLink",
       "company": "SentiLink",
       "budget": {
@@ -5871,7 +5871,7 @@
       "title": "SentiLink: Account Executive, Insurance",
       "url": "https://remoteOK.com/remote-jobs/remote-account-executive-insurance-sentilink-1138865",
       "postedAt": "2026-12-11T02:40:20.000Z",
-      "ageDays": 6,
+      "ageDays": 6.1,
       "poster": "SentiLink",
       "company": "SentiLink",
       "budget": {
@@ -5949,7 +5949,7 @@
       "title": "Elation Health: Director, Customer Services",
       "url": "https://remoteOK.com/remote-jobs/remote-director-customer-services-elation-health-1138858",
       "postedAt": "2026-12-11T00:20:21.000Z",
-      "ageDays": 6.1,
+      "ageDays": 6.2,
       "poster": "Elation Health",
       "company": "Elation Health",
       "budget": {
@@ -5988,7 +5988,7 @@
       "title": "Greenlight: Senior Product Designer",
       "url": "https://weworkremotely.com/remote-jobs/greenlight-senior-product-designer",
       "postedAt": "2026-12-10T20:20:23.000Z",
-      "ageDays": 6.3,
+      "ageDays": 6.4,
       "poster": null,
       "company": null,
       "budget": {
@@ -6027,7 +6027,7 @@
       "title": "Taskdesk | Software Engineer, Student Software Engineer (part-time), Open Source Developer Advocate (part-time",
       "url": "https://news.ycombinator.com/item?id=50841946",
       "postedAt": "2026-12-10T18:20:19.000Z",
-      "ageDays": 6.4,
+      "ageDays": 6.5,
       "poster": "janik_sauerbier",
       "company": null,
       "budget": {
@@ -6066,7 +6066,7 @@
       "title": "ClickHouse: Enterprise Account Executive - Midwest",
       "url": "https://remoteOK.com/remote-jobs/remote-enterprise-account-executive-midwest-clickhouse-1138852",
       "postedAt": "2026-12-10T15:40:16.000Z",
-      "ageDays": 6.5,
+      "ageDays": 6.6,
       "poster": "ClickHouse",
       "company": "ClickHouse",
       "budget": {
@@ -6106,7 +6106,7 @@
       "title": "Coder Technologies Inc.: Senior Design Engineer",
       "url": "https://remoteOK.com/remote-jobs/remote-senior-design-engineer-coder-technologies-inc-1138851",
       "postedAt": "2026-12-10T15:20:17.000Z",
-      "ageDays": 6.5,
+      "ageDays": 6.6,
       "poster": "Coder Technologies Inc.",
       "company": "Coder Technologies Inc.",
       "budget": {
@@ -6239,20 +6239,6 @@
       "budgetRaw": null,
       "contactChannel": "forum_dm",
       "contactEmail": null
-    },
-    {
-      "source": "hn_who_is_hiring",
-      "title": "Location: New Delhi, India",
-      "url": "https://news.ycombinator.com/item?id=50833268",
-      "postedAt": "2026-12-10T03:51:07.000Z",
-      "poster": "userBhuvi",
-      "fitScore": 0,
-      "missing": [
-        "stated budget"
-      ],
-      "budgetRaw": null,
-      "contactChannel": "email",
-      "contactEmail": "ranabhuvi98@gmail.com"
     },
     {
       "source": "hn_who_is_hiring",
