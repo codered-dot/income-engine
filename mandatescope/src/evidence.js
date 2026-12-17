@@ -121,7 +121,8 @@ export function checkApproval({
     err('APPROVAL_MALFORMED', 'decided_at must be an ISO date string.');
   } else {
     const decidedMs = Date.parse(payload.decided_at);
-    const skewMs = Math.max(0, clockSkewSeconds) * 1000;
+    const skewSeconds = Number.isFinite(clockSkewSeconds) ? Math.max(0, clockSkewSeconds) : 60;
+    const skewMs = skewSeconds * 1000;
     const fromMs = Date.parse(claims.valid_from);
     const untilMs = Date.parse(claims.valid_until);
     if (Number.isFinite(fromMs) && Number.isFinite(untilMs)) {

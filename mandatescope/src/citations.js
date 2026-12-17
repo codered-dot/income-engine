@@ -22,10 +22,10 @@ export const SOURCES = [
   {
     id: 'suerf-2026-12-10',
     title: 'Know Your Agent: Accountability for payments made by AI agents',
-    publisher: 'SUERF Policy Note',
+    publisher: 'SUERF Policy Brief No. 1635',
     date: '2026-12-10',
     url: 'https://www.suerf.org/publications/suerf-policy-notes-and-briefs/know-your-agent-accountability-for-payments-made-by-ai-agents',
-    note: 'When an agent pays correctly for the wrong purchase, users have no single route to put it right. Proposes an operator-first route with signed mandates and a 15-business-day repayment.',
+    note: 'When an agent pays correctly for the wrong purchase, users have no single, clearly identified route to put it right. Proposes an operator-first route with signed mandates and a 15-business-day repayment.',
   },
   {
     id: 'ap2-dispute',
@@ -33,15 +33,15 @@ export const SOURCES = [
     publisher: 'AP2',
     date: '2026',
     url: 'https://ap2-protocol.org/ap2/specification',
-    note: 'Defines verification of Checkout and Payment Mandates and Receipts at dispute time.',
+    note: 'v0.2 Dispute Evidence section defines verification of Checkout and Payment Mandates and Receipts; it states that dispute-resolution, retention and retrieval details are outside its scope and sets no allocation rule.',
   },
   {
     id: 'atdrp-sep-303',
     title: 'SEP: Dispute Resolution Extension for Agent-Initiated Transactions (ATDRP)',
-    publisher: 'Agentic Commerce Protocol, issue #303',
+    publisher: 'Agentic Commerce Protocol, issue #303 (open proposal, PR #316 open, not adopted)',
     date: '2026-09-09',
     url: 'https://github.com/agentic-commerce-protocol/agentic-commerce-protocol/issues/303',
-    note: 'Proposes a dispute record schema, determination schema with factors, clocks and a loser-pays fee.',
+    note: 'Open proposal (awaiting sponsor). Includes a deterministic per-line rule (charge above mandate overturn the excess; execution after expiry or mandate reuse overturn the line), clocks and a loser-pays fee. Not an adopted standard.',
   },
   {
     id: 'visa-rules-4-1-23-10',
@@ -57,7 +57,7 @@ export const SOURCES = [
     publisher: 'Forter Intelligence',
     date: '2026-12-15',
     url: 'https://ai.forter.com/agentic-commerce-statistics',
-    note: 'Agentic orders 9.4x the first week of the latest 90 days; average order $233; 80% placed by scraper agents, 20% by protocol agents.',
+    note: 'Agentic orders at the end of the latest 90 days were 9.4x their level in its first week (17 Sep - 15 Dec 2026); average order $233; 80% placed by scraper agents, 20% by protocol agents.',
   },
   {
     id: 'quinn-emanuel-2026-10-26',
@@ -65,7 +65,23 @@ export const SOURCES = [
     publisher: 'Quinn Emanuel',
     date: '2026-10-26',
     url: 'https://www.quinnemanuel.com/the-firm/publications/client-alert-when-ai-agents-do-the-transaction-managing-contract-and-payment-risk',
-    note: 'Evidence of who authorized what may have to come from the parties own records; the merchant remains the seller under ACP.',
+    note: 'Evidence of who authorized what may have to come from the parties\' own records; the merchant remains the seller under ACP.',
+  },
+  {
+    id: 'verifiable-intent-2026-02-18',
+    title: 'Verifiable Intent specification v0.1-draft, security model',
+    publisher: 'Verifiable Intent',
+    date: '2026-02-18',
+    url: 'https://verifiableintent.dev/spec/security-model',
+    note: 'Does not define the dispute choreography; chargeback routing, liability assignment and arbitration are payment-network-specific concerns.',
+  },
+  {
+    id: 'acp-2026-04-17',
+    title: 'Agentic Commerce Protocol specification',
+    publisher: 'Agentic Commerce Protocol',
+    date: '2026-04-17',
+    url: 'https://github.com/agentic-commerce-protocol/agentic-commerce-protocol',
+    note: 'Settlement, refunds, chargebacks and compliance remain with the merchant and their PSP; Order adjustments of type dispute are a status only.',
   },
 ];
 
