@@ -177,7 +177,14 @@ test('Stage 8: proof links for service families are real files and public URLs',
   const hire = fs.readFileSync(path.join(repoRoot, 'migrate/snapshot/hire/index.html'), 'utf8');
   for (const tier of Object.values(AUDIT_TIERS)) assert.ok(hire.includes(tier.url), `hire page links ${tier.tier}`);
   assert.ok(hire.includes('/proof/llms-robots/'));
-  assert.ok(hire.includes('github.com/codered-dot/sheets-apps-script-repair-demo'));
+  // /hire/ sells the AI-readiness audit. Its proof block links the raw audit
+  // proof and the public API description. The Sheets + Apps Script repair demo
+  // is proof for the Agent-Proof service family
+  // (SERVICES.sheets_apps_script.proofUrl above); the offer pages carry it, not /hire/.
+  assert.ok(hire.includes('Proof, not claims'), 'hire page has the proof section');
+  assert.ok(hire.includes('https://audit-api.codered-engine.workers.dev/proof'), 'hire page links the raw audit proof');
+  assert.ok(hire.includes('href="/openapi.json"'), 'hire page links the public API description');
+  assert.ok(hire.includes('href="/sample/"'), 'hire page links the sample working');
 });
 
 test('Stage 8: every service still has a German handler that passes the checker at or above its floor', () => {
