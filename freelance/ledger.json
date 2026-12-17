@@ -1,7 +1,7 @@
 {
   "schema": "income-engine/freelance-ledger-v1",
   "date": "2026-12-16",
-  "generatedAt": "2026-12-17T01:34:01Z",
+  "generatedAt": "2026-12-17T02:15:26Z",
   "operator": "RAIL-Q2 (takeover after RAIL-Q; campaign day 2026-12-16; runs after 2026-12-17T00:00Z UTC)",
   "ruleBasis": {
     "masterRules": "Send proposals, offers and applications autonomously with no approval; never spend money from any account; never cold email; never sell products; no Persian/Iranian market; English-speaking and European markets; codered usernames on public profiles (LinkedIn only real-name exception); nothing trivial or generic; read each platform's ToS and never risk a ban or spam.",
@@ -9,19 +9,20 @@
   },
   "totals": {
     "revenueWonEur": 0,
-    "sentConfirmed": 2,
+    "sentConfirmed": 3,
     "replied": 0,
     "repliedUnknown": true,
     "won": 0,
     "lost": 0,
-    "pipelineValueEur": 989,
+    "pipelineValueEur": 1679,
     "queuedManualSends": 2,
     "queuedManualValueUsd": 998,
     "newPaidOrders": 0,
     "flagshipOffersLive": 1,
     "devtoArticlesPublished": 1,
-    "indexNowUrlsAccepted": 451,
-    "offerPagesLive": 2
+    "indexNowUrlsAccepted": 452,
+    "offerPagesLive": 2,
+    "caseStudiesLive": 1
   },
   "sent": [
     {
@@ -77,8 +78,37 @@
       "solicitationBasis": "STL Sites posted a public freelance ad on 2026-12-14 asking for an n8n + AI voice developer and inviting contact. The ad mirror on agentopsboard.com was read; the original n8n, Make and Retell forum posts were not accessed by automation. The company website lists info@speedtoleadsites.com as its contact email (checked 2026-12-17T01:20Z). The email states plainly that I do not build voice agents and offers only the Sheet guard piece.",
       "replyState": {
         "status": "no_reply_yet",
-        "checkedAt": "2026-12-17T01:28:00Z",
+        "checkedAt": "2026-12-17T02:10:30Z",
         "method": "GMAIL_FETCH_EMAILS query to:info@speedtoleadsites.com returned only the sent message 1a2819cf7a67ccfb",
+        "replied": false
+      }
+    },
+    {
+      "draftId": "E02",
+      "platform": "direct_email",
+      "platformName": "Direct email application (Gmail; solicited by public job ad)",
+      "channel": "gmail",
+      "recipient": "peria@eventai.fun",
+      "recipientContact": "Peria, Perunium.AI (EventAI sp. z o.o. sp. k.), Poland",
+      "title": "Sheet guard for client spreadsheets written by AI workers (Agent-Proof Sheet)",
+      "offer": "Agent-Proof Sheet (core tier)",
+      "price": "€290 rescue / €690 core / €1,290 back office; core counted in pipeline",
+      "amountEur": 690,
+      "sentAt": "2026-12-17T02:09:20Z",
+      "gmailMessageId": "1a281c2db378bc05",
+      "gmailThreadId": "1a281c2db378bc05",
+      "subject": "Sheet guard for Perunium.AI client spreadsheets (not the Polish-speaking role)",
+      "exactTextFile": "freelance/sent/2026-12-17-E02-perunium.txt",
+      "exactTextSha256": "b68014e90219064ec240a7ac48650160290b4f0497c73ca05486367ddea66273",
+      "record": "freelance/sent/2026-12-17-E02-perunium.json",
+      "adUrl": "https://community.n8n.io/t/hiring-ai-implementation-specialist-n8n-apis-ai-agents-remote-poland-part-time/335386",
+      "adPostedAt": "2026-12-11T11:13:54Z",
+      "poster": "Peria (@peria_perunium on n8n Community), Perunium.AI / EventAI sp. z o.o. sp. k., Poland",
+      "solicitationBasis": "Perunium.AI (EventAI sp. z o.o. sp. k.) posted a public job ad in the n8n Community Jobs category on 2026-12-11 (topic 335386) and asked applicants to email peria@eventai.fun. The ad is for a Polish-speaking AI Implementation Specialist configuring mailboxes, calendars, documents, spreadsheets and AI workers at client sites. The email states plainly that I do not speak Polish and am not applying for that role; it offers only the Sheet guard piece next to their client rollouts.",
+      "replyState": {
+        "status": "no_reply_yet",
+        "checkedAt": "2026-12-17T02:10:30Z",
+        "method": "GMAIL_FETCH_EMAILS query to:peria@eventai.fun returned only the sent message 1a281c2db378bc05",
         "replied": false
       }
     }
@@ -202,14 +232,14 @@
     },
     {
       "id": "direct_email",
-      "status": "one_solicited_application_sent",
+      "status": "two_solicited_applications_sent",
       "account": "tasdit44@gmail.com (Gmail; connected GMAIL_SEND_EMAIL)",
       "secretStoredInRepo": false,
       "rule": "Email applications only to public ads that invite contact; never cold email.",
-      "sent": 1,
+      "sent": 2,
       "replied": false,
-      "proof": "freelance/sent/2026-12-17-E01-stlsites.json",
-      "note": "E01 sent 2026-12-17T01:27:57Z to Evan Harris, STL Sites (info@speedtoleadsites.com), Gmail message id 1a2819cf7a67ccfb; no reply at 01:28Z."
+      "proof": "freelance/sent/2026-12-17-E01-stlsites.json; freelance/sent/2026-12-17-E02-perunium.json",
+      "note": "E01 sent 2026-12-17T01:27:57Z to Evan Harris, STL Sites (info@speedtoleadsites.com), Gmail message id 1a2819cf7a67ccfb; E02 sent 2026-12-17T02:09:20Z to Peria, Perunium.AI (peria@eventai.fun), Gmail message id 1a281c2db378bc05. No reply from either at 2026-12-17T02:10:30Z. Only public ads that invite email contact were used; no cold email."
     }
   ],
   "offers": [
@@ -291,17 +321,20 @@
         },
         "indexNow": {
           "status": "submitted_http_200",
-          "run": "https://github.com/codered-dot/income-engine/actions/runs/49950988299 (completed success 2026-12-17T01:32:26Z)",
+          "run": "https://github.com/codered-dot/income-engine/actions/runs/49957051172 (completed success 2026-12-17T02:14:15Z)",
           "report": "traffic/indexnow/2026-12-17.json",
-          "reportCommit": "a66b10ed7dcc9555440e34eda73c2a8f1a5fe616",
-          "reportGeneratedAt": "2026-12-17T01:29:20.976Z",
-          "urlCount": 451,
-          "accepted": 451,
+          "reportCommit": "bc70677412c31f28bebf9842bb7f602ead815d3c",
+          "reportGeneratedAt": "2026-12-17T02:11:03.566Z",
+          "urlCount": 452,
+          "accepted": 452,
           "failed": 0,
           "offerUrlStatus": 200,
           "leadSheetUrlStatus": 200,
           "leadSheetUrlOk": true,
-          "leadSheetUrlCheckedAt": "2026-12-17T01:29:59.405Z"
+          "leadSheetUrlCheckedAt": "2026-12-17T02:11:43.406Z",
+          "caseStudyUrlStatus": 200,
+          "caseStudyUrlOk": true,
+          "caseStudyUrlCheckedAt": "2026-12-17T02:11:43.774Z"
         },
         "fiverr": "prepared_human_only",
         "contra": "prepared_writes_need_master_confirmation",
@@ -341,7 +374,48 @@
           "sentAt": "2026-12-17T01:27:57Z",
           "recipient": "info@speedtoleadsites.com",
           "gmailMessageId": "1a2819cf7a67ccfb",
-          "record": "freelance/sent/2026-12-17-E01-stlsites.json"
+          "record": "freelance/sent/2026-12-17-E01-stlsites.json",
+          "e02": {
+            "sentAt": "2026-12-17T02:09:20Z",
+            "recipient": "peria@eventai.fun",
+            "gmailMessageId": "1a281c2db378bc05",
+            "record": "freelance/sent/2026-12-17-E02-perunium.json"
+          }
+        },
+        "caseStudyPage": {
+          "status": "live_verified_http_200",
+          "url": "https://codered-dot.github.io/income-engine/freelance/agent-proof-case-study/",
+          "checkedAt": "2026-12-17T02:08:50Z",
+          "httpStatus": 200,
+          "bytes": 27075,
+          "markersFound": [
+            "One sample lead Sheet, before and after",
+            "Repair summary from the same run",
+            "Pass",
+            "INVALID_DATE",
+            "17 pass, 0 fail",
+            "e078f6bebe7346c2369532d2fdcc96ecc84a528db6ae9a15b53d9264c7ea861c"
+          ],
+          "jsonLdGraph": [
+            "WebPage",
+            "BreadcrumbList",
+            "Article"
+          ],
+          "inRootSitemap": true,
+          "linkedFromOfferPages": [
+            "/freelance/agent-proof-sheet/ (3 links)",
+            "/freelance/agent-proof-lead-sheet/ (1 link)"
+          ],
+          "pagesWorkflowRun": "https://github.com/codered-dot/income-engine/actions/runs/49956487280 (completed success 2026-12-17T02:08:53Z on 7cba8ed)",
+          "smokeWorkflowRun": "https://github.com/codered-dot/income-engine/actions/runs/49956764525 (completed success 2026-12-17T02:09:28Z on 7cba8ed)",
+          "commits": [
+            "c2c789f9a0d715151a96c1559dcef0057aeaa947",
+            "7cba8ed568fbdba8f058d8c40b323b9d25bc641d"
+          ],
+          "pageSource": "migrate/lib/agent-proof-case-study.mjs",
+          "buildChange": "migrate/build.mjs (import, write call, root sitemap entry, links injected into both offer pages)",
+          "localChecks": "node migrate/build.mjs exit 0; node --test test/site.test.mjs 30 pass, 0 fail; generated page 27,075 bytes; JSON-LD parsed; replies: repairRows_ demo on the fixture 7 -> 5 rows and node --test on the demo 17 pass, 0 fail",
+          "content": "Real demo fixture fixtures/leads-before.csv before/after (7 raw rows -> 5; 2 duplicates removed; 3 dates normalised; 1 impossible date cleared; 1 row flagged for review), verbatim repair notes, 14 stored guard cases all passed with suite hash, repair-vs-guard table, rerun commands, limits, fixed prices. States plainly that this is synthetic demo data with no client result claimed."
         }
       },
       "incomeEngineCommits": [
@@ -352,7 +426,9 @@
         "63386e2b1896727c8c851c97f47de7947e9b234a",
         "ff8e931886d21017809387396dc8f8448cfb947a",
         "d95d3a060e85935e11aa31d4bdf236e2bd34f61c",
-        "d40af1ca9c980df34e92fc746fad96371208f466"
+        "d40af1ca9c980df34e92fc746fad96371208f466",
+        "c2c789f9a0d715151a96c1559dcef0057aeaa947",
+        "7cba8ed568fbdba8f058d8c40b323b9d25bc641d"
       ]
     },
     {
@@ -424,8 +500,8 @@
       "severity": "medium",
       "platform": "freelancermap",
       "type": "reply_state_unknown",
-      "observed": "Latest stored reply check 2026-12-17T00:37:59.000Z (inbox autopilot): GET conversation 5360020 returned HTTP 200 text/html; charset=UTF-8, not JSON: cookie spent or bot wall. replied=null, needsHuman=true. Scheduled inbox run 49950731165 started 2026-12-17T01:27:19Z and was still in progress at ledger write. Last confirmed false was 2026-12-16T13:30:58Z; session was alive at 15:29:33Z.",
-      "actionTaken": "Recorded unknown state; no reply sent.",
+      "observed": "Stored reply check unchanged at 2026-12-17T00:37:59.000Z: HTTP 200 text/html; charset=UTF-8, replied=null, needsHuman=true (cookie spent or bot wall). GitHub email notice at 01:58:18Z reports the freelance-inbox run on d40af1c failed after 30m30s. Reply state remains UNKNOWN.",
+      "actionTaken": "Recorded unknown state; no reply sent. IndexNow run 49957051172 and case-study publish did not touch the freelancermap session.",
       "masterAction": "Refresh FREELANCERMAP_COOKIE with a live session; then rerun reply-watch or answer a client reply manually with the stored German text."
     },
     {
@@ -440,8 +516,8 @@
       "severity": "info",
       "platform": "direct_email",
       "type": "awaiting_reply",
-      "observed": "E01 sent 2026-12-17T01:27:57Z to info@speedtoleadsites.com (STL Sites); no reply at 01:28Z.",
-      "actionTaken": "Gmail checked after sending: only the sent message 1a2819cf7a67ccfb is in the thread.",
+      "observed": "E01 sent 2026-12-17T01:27:57Z to info@speedtoleadsites.com (STL Sites); E02 sent 2026-12-17T02:09:20Z to peria@eventai.fun (Perunium.AI). No reply from either at 2026-12-17T02:10:30Z.",
+      "actionTaken": "Gmail checked after both sends: only the sent messages 1a2819cf7a67ccfb and 1a281c2db378bc05 are in those threads. dev.to article 5288042 still has 0 comments and 0 reactions. No reply to answer.",
       "masterAction": "None; reply handling stays with RAIL-Q2."
     }
   ],
@@ -462,7 +538,7 @@
     "research/2026-12-16-agent-data-product-research.md (freelancermap session check 15:29:33Z; Contra profile URL)",
     "Gmail account tasdit44@gmail.com (Fiverr verification email 2026-12-14; Contra codes; suspicious Fiverr inbox messages)",
     "DOSS research 2026-05-14; Poon et al. 2024 DOI 10.1007/s11704-023-2384-6; PromptArmor 2026-06-03; Google Sheets API release notes 2026-11-24; InsightfulPipe 2026-11-14; SheetDB 2026-11-03",
-    "GitHub API: demo repo commit 60f4a3299092dd1fad4c5b22fb35f53bdd981ece; income-engine runs 49940201488, 49941947262 (pages success), 49941829571 (dev.to success), 49942456209 (IndexNow success); live page and dev.to HTTP checks at 2026-12-17T00:33Z; traffic/indexnow/2026-12-17.json",
+    "GitHub API: demo repo commit 60f4a3299092dd1fad4c5b22fb35f53b981ece; income-engine runs 49940201488, 49941947262 (pages success), 49941829571 (dev.to success), 49942456209 (IndexNow success); live page and dev.to HTTP checks at 2026-12-17T00:33Z; traffic/indexnow/2026-12-17.json",
     "freelance/sent/2026-12-17-E01-stlsites.{txt,json}; Gmail message 1a2819cf7a67ccfb sent 2026-12-17T01:27:57Z; Gmail check after send at 01:28Z",
     "Public ad: STL Sites on agentopsboard.com/jobs/n8n-ai-voice-developer-freelance-stl-sites/ (mirror of n8n Jobs #336171, posted 2026-12-14T04:35Z); speedtoleadsites.com lists info@speedtoleadsites.com (checked 2026-12-17T01:20Z). Original n8n/Make/Retell forum posts not accessed by automation.",
     "dev.to public API checked 2026-12-17T01:05Z: article 5288042 has 0 comments and 0 reactions",
@@ -470,6 +546,15 @@
     "traffic/indexnow/2026-12-17.json at 2026-12-17T01:29:20Z: 451 URLs, 451 accepted, 0 failed; lead-sheet URL status 200 ok true at 01:29:59Z; committed in a66b10ed7dcc9555440e34eda73c2a8f1a5fe616",
     "ToS checks 2026-12-17: news.ycombinator.com/newsguidelines.html (no generated text, no automated posting); Make Community and n8n Community guidelines/ToS (no automated access, no automated content); no accounts, posts or DMs created",
     "Public feeds checked with no sendable fit: HN Who is Hiring Dec 2026 (377) and Nov 2026 (358); We Work Remotely all RSS (100); PeoplePerHour public feed (50, read via Jina 01:15Z); Agent Ops Jobs index",
-    "freelance/actions/2026-12-17.jsonl (10 entries); commit 3b478aded4b26f456d539ce04e6a89523e8a0511"
+    "freelance/actions/2026-12-17.jsonl (10 entries); commit 3b478aded4b26f456d539ce04e6a89523e8a0511",
+    "Public ad for E02: Perunium.AI (EventAI sp. z o.o. sp. k.) on n8n Community Jobs topic 335386, posted 2026-12-11T11:13:54Z, apply email peria@eventai.fun; read on 2026-12-17T01:59Z. Ad asks for fluent Polish; no account, post or DM created.",
+    "freelance/sent/2026-12-17-E02-perunium.{txt,json}; Gmail message 1a281c2db378bc05 sent 2026-12-17T02:09:20Z; Gmail read-back at 02:10Z matches stored text (1,618 bytes, sha256 b68014e90219064ec240a7ac48650160290b4f0497c73ca05486367ddea66273); record committed in af666bd7371404a14c886753ec1519599a68a6dd (blobs bde1f0e5, a277ed6d, c409f0d3)",
+    "Public-ad sweep 2026-12-17T01:45-02:06Z (E01 method widened): n8n Jobs RSS last 7 days had STL Dec 14 (E01), Perunium Dec 11 (E02), Sash Dec 14 (Docker/VPS/Lighthouse audit microservice, wrong fit), Synvora Dec 15 (revenue-share, no stated budget); DPDA Dec 9 outside window and India-only. HN Who is Hiring Dec 2026: 16 comment ads since Dec 10 with an email, none a service fit. Make Community via public search snippets only: no fresh hiring fit. WWR, Remotive, Remote OK, Jobicy, Himalayas, Arbeitnow, Working Nomads, AgentOpsBoard, AutomationJobBoard, geojobs.ai, iPaaS Jobs: no sendable freelance fit in the last 7 days. Bluesky API and Mastodon tags: no sendable fit. Reddit: HTTP 403 for direct reads, DM-only ads; not used. One new honest-fit public ad answered (E02); fewer than the 8 requested; no other application sent and no cold email.",
+    "ToS/eligibility skips 2026-12-17: Perunium role requires fluent Polish (not applying for the role; partner note only); Synvora revenue-share without a stated budget; Sash Docker/n8n/Lighthouse audit microservice outside the offer; DPDA India-only; Growth Plays and The Motley Fool US/Canada full-time; Half radiation bans automated applications; HN guidelines ban generated text and automated posting; Make/n8n Community guidelines ban automated access/posting; Twine untouched; no suspicious Fiverr message opened.",
+    "GitHub API: income-engine commits c2c789f9a0d715151a96c1559dcef0057aeaa947 (blob 573a92b5b45013b08d793b45e9eb2b625e362455, remote file identical to local sha256 cae33e92aad170d8b1794d51b91b070e27df9901ea351bb83bfa08d0593fa369) and 7cba8ed568fbdba8f058d8c40b323b9d25bc641d (blob 2cdbf9c31f13336989c7f2f093fa65a4e46a0a2b); pages run 49956487280 success 02:08:53Z; smoke run 49956764525 success 02:09:28Z; live checks 02:08Z: case study HTTP 200 27,075 bytes, markers and JSON-LD present, offer page has 3 case-study links, lead-sheet page 1, root sitemap lists it; case-study source sha256 cae33e92aad170d8b1794d51b91b070e27df9901ea351bb83bfa08d0593fa369",
+    "traffic/indexnow/2026-12-17.json and latest.json at bc70677412c31f28bebf9842bb7f602ead815d3c: generatedAt 2026-12-17T02:11:03.566Z, 452 URLs, 452 accepted (all HTTP 200), 0 failed; case-study URL status 200 ok true at 02:11:43.774Z; lead-sheet URL status 200 ok true at 02:11:43.406Z; run 49957051172 completed success 02:14:15Z",
+    "dev.to public API checked 2026-12-17T02:09Z: article 5288042 has 0 comments and 0 reactions",
+    "freelancermap: stored reply check unchanged at 2026-12-17T00:37:59.000Z (HTTP 200 text/html, replied=null, needsHuman=true); Gmail notice at 2026-12-17T01:58:18Z: freelance-inbox run on d40af1c failed after 30m30s; no reply sent",
+    "freelance/actions/2026-12-17.jsonl now 18 entries (10 earlier + 8 this turn: job sweep, E02 send, Gmail/dev.to/freelancermap reply checks, case-study publish, IndexNow request and result); earlier 10 entries committed in 3b478ad; this turn entries committed in af666bd and the final ledger commit"
   ]
 }
