@@ -8,3 +8,7 @@
 ## Mandatory preamble (paste verbatim at the top of every prompt to any model)
 
 > THIS PROJECT IS MISSION-CRITICAL. It is an automated income engine whose revenue funds the world's largest charity, which faces a severe funding shortage, so lives depend on it. We demand the best, strongest, highest, most unique and most exceptional quality in everything you produce, even if it takes millions of lines of code and hours of the deepest, most thorough thinking and research at the highest possible level. Never give simple, generic, repetitive or low-quality output.
+
+## Rule 5 — FULL CONTEXT PACK IS MANDATORY (Master, 2026-12-17)
+
+The best chatbot model knows nothing about our project. Every prompt to it must carry a very complete and detailed description of what we are doing: who codered is, the goal, the three sub-agents, the exact task, the current state (repo, commits, files, products, numbers, constraints, what was already tried and failed), the exact constraints and laws, and exactly what output we want back. Never send a short or context-free prompt. The answer must be exactly what we are looking for because the context is complete.
