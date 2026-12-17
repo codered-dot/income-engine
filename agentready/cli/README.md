@@ -3,6 +3,9 @@
 Score how well a website can be read and used by AI agents. Eleven checks, 100
 points, a letter grade and a prioritized fix list with copy-paste code.
 
+Prefer a quick look in the browser first? The free five-check test runs on any
+public domain, no account: https://codered-dot.github.io/income-engine/tools/ai-readiness-check/
+
 ## Install
 
 ```bash

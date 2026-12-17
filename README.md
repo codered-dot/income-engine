@@ -3,12 +3,24 @@
 Free tools and paid checks for one question: **can AI agents read your website?**
 
 We measure how well public sites can be read by ChatGPT, Claude, Perplexity and
-other agents, and we sell the scored audit of one site for $149.
+other agents, and we sell the scored audit of one site from €149.
+
+## Start here: the free check
+
+Run the free five-check test on your own domain — `llms.txt`, AI crawler rules,
+security headers, JSON-LD and the XML sitemap — in your browser, no account:
+
+**https://codered-dot.github.io/income-engine/tools/ai-readiness-check/**
+
+The 56-site stored run behind it is in
+`migrate/snapshot/freetools/ai-readiness-leaderboard.json`. Data notes from the
+same run are published at https://dev.to/codered-engine.
 
 ## Tools for agents and developers
 
 | Tool | URL |
 | --- | --- |
+| Free five-check test: llms.txt, robots.txt, headers, JSON-LD, sitemap | https://codered-dot.github.io/income-engine/tools/ai-readiness-check/ |
 | AgentReady audit: 11 checks on one public page, no account | https://agentready.codered-engine.workers.dev/ |
 | AgentReady MCP server: Streamable HTTP, four tools, no key | https://agentready-mcp.codered-engine.workers.dev/mcp |
 | AgentReady CLI on npm | https://www.npmjs.com/package/agentready-audit |
@@ -32,7 +44,7 @@ One static site, served by GitHub Pages from this repository:
 | Blog (English) | https://codered-dot.github.io/income-engine/ |
 | Blog (German) | https://codered-dot.github.io/income-engine/de/ |
 | Free tools | https://codered-dot.github.io/income-engine/tools/ |
-| The $149 audit | https://codered-dot.github.io/income-engine/hire/ |
+| The audit (€149 / €299 / €499) | https://codered-dot.github.io/income-engine/hire/ |
 | Private buyer reports | https://codered-dot.github.io/income-engine/reports/\<token\>/ |
 
 Every page is a file in `public/`. Nothing is computed when a visitor asks for a
@@ -51,10 +63,11 @@ That is the whole backend. No server, no Worker, no database, no paid service.
 
 ## The paid path, end to end
 
-1. **The buyer pays $149** at https://buy.stripe.com/dRm3cyb2a9skcP7dKg4ko1j
-   (payment link `plink_1Ulr5kV05gWq3LvXirGX8Vay`, $149 in USD, one required
-   field: the site URL). Stripe shows its own receipt page, so no page of ours
-   sits between the card and the confirmation.
+1. **The buyer pays €149** at https://buy.stripe.com/7sY5kGdaigUM4iBcGc4ko1l
+   (GEO Audit Small, €149 in EUR; the larger tiers on the same page are €299
+   and €499). Stripe asks for email and card only; the buyer emails the site
+   URL after payment, and the charge shows ProvenLine. Stripe shows its own
+   receipt page, so no page of ours sits between the card and the confirmation.
 2. **`fulfil.yml` asks Stripe for paid checkout sessions** from the last 30 days,
    then ignores every session id that is already in `reports/delivered.json`.
 3. **The report is written** to `public/reports/<token>/`: five checks, a score
@@ -88,7 +101,7 @@ Settings -> Secrets and variables -> Actions:
 | `GMAIL_APP_PASSWORD` | secret | a Google app password for that account, not the account password |
 | `SITE_ORIGIN` | variable, optional | public origin, default `https://codered-dot.github.io/income-engine` |
 | `SITE_CNAME` | variable, optional | custom domain for `public/CNAME` |
-| `STRIPE_PAYMENT_LINKS` | variable, optional | comma-separated payment link ids, default the one above |
+| `STRIPE_PAYMENT_LINKS` | variable, optional | comma-separated payment link ids for paid audit sessions |
 
 Nothing else is needed. There is no paid API, no card, no database.
 
