@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { sha256, slugsFromRelease } from "../scripts/publish-devto.mjs";
+import { summarize as summarizeDevto, formatTable as formatDevtoTable } from "../scripts/devto-stats.mjs";
 import { HEADER_CHECKS, CHECK_LIST, letterGrade } from "../migrate/lib/tool-runtime.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -329,6 +330,53 @@ describe("traffic post records", () => {
     }
     for (const value of ["2026-12-13T02:36:02.180Z", "2026-12-13T02:37:29.663Z", "stackoverflow.com", "npmjs.com", "crates.io", "hashicorp.com", "460 ÷ 5 = 92", "280 ÷ 5 = 56", "290 ÷ 5 = 58"]) {
       assert.ok(article.includes(value), `article 7 includes ${value}`);
+    }
+  });
+
+  test("dev.to stats helper summarises tracked posts and keeps missing ids as null", () => {
+    const tracked = [
+      { slug: "a", devtoId: 1, title: "A", url: "https://dev.to/a", publishedAt: "2026-12-16T00:00:00Z" },
+      { slug: "b", devtoId: 2, title: "B", url: "https://dev.to/b", publishedAt: "2026-12-16T01:00:00Z" },
+      { slug: "c", devtoId: 3, title: "C", url: "https://dev.to/c", publishedAt: "2026-12-16T02:00:00Z" },
+    ];
+    const articles = [
+      { id: 1, title: "A", url: "https://dev.to/a", published_at: "2026-12-16T00:00:00Z", page_views_count: 12, public_reactions_count: 2, positive_reactions_count: 1, comments_count: 3, reading_time_minutes: 5 },
+      { id: 2, title: "B", url: "https://dev.to/b", published_at: "2026-12-16T01:00:00Z", page_views_count: 0, public_reactions_count: 0, positive_reactions_count: 0, comments_count: 0, reading_time_minutes: 3 },
+    ];
+    const stats = summarizeDevto(tracked, articles, "2026-12-17T08:38:03.878Z");
+    assert.equal(stats.tracked, 3);
+    assert.equal(stats.accountPublished, 2);
+    assert.deepEqual(stats.missing, ["c"]);
+    assert.equal(stats.rows[0].views, 12);
+    assert.equal(stats.rows[0].reactions, 2);
+    assert.equal(stats.rows[0].comments, 3);
+    assert.equal(stats.rows[1].views, 0);
+    assert.equal(stats.rows[2].views, null);
+    assert.equal(stats.rows[2].found, false);
+    assert.deepEqual(stats.totals, { views: 12, reactions: 2, comments: 3, withViews: 1 });
+    const table = formatDevtoTable(stats);
+    assert.ok(table.includes("| `a` | 12 | 2 | 3 |"));
+    assert.ok(table.includes("| `c` | n/a | n/a | n/a |"));
+    assert.ok(table.includes("| **Total (3 tracked)** | **12** | **2** | **3** |"));
+  });
+
+  test("the committed dev.to stats snapshot covers every tracked post with numeric counts", () => {
+    const latestPath = join(POSTS, "stats/latest.json");
+    if (!existsSync(latestPath)) return; // written by the publisher workflow
+    const latest = JSON.parse(readFileSync(latestPath, "utf8"));
+    const tracked = JSON.parse(readFileSync(join(POSTS, "published.json"), "utf8")).posts;
+    assert.equal(latest.tracked, tracked.length);
+    assert.deepEqual(latest.rows.map((r) => r.slug), tracked.map((p) => p.slug));
+    assert.deepEqual(latest.missing, []);
+    assert.match(latest.fetchedAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+    for (const row of latest.rows) {
+      for (const key of ["views", "reactions", "comments"]) {
+        assert.ok(row[key] === null || (Number.isInteger(row[key]) && row[key] >= 0), `${row.slug} ${key} is a count or null`);
+      }
+      assert.equal(row.found, true, `${row.slug} was found in the owner feed`);
+    }
+    for (const total of ["views", "reactions", "comments"]) {
+      assert.equal(latest.totals[total], latest.rows.reduce((sum, r) => sum + (r[total] || 0), 0), `total ${total} matches the rows`);
     }
   });
 
