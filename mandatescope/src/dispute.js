@@ -35,7 +35,7 @@ function summarize({ outcome, principal_amount, merchant_amount, currency }) {
 // Review a dispute from a sealed (or unsealed) evidence bundle. This is an
 // evidence assessment under MS-POLICY-1, not a legal ruling.
 export function reviewDispute({ bundle, now = new Date().toISOString() } = {}) {
-  if (Number.isNaN(Date.parse(now))) throw new Error('now must be an ISO date string.');
+  if (typeof now !== 'string' || Number.isNaN(Date.parse(now))) throw new Error('now must be an ISO date string.');
   const createdAt = new Date(now).toISOString();
 
   const base = {
@@ -99,7 +99,7 @@ export function reviewDispute({ bundle, now = new Date().toISOString() } = {}) {
     purchase: bundle.purchase,
     approvalJws: bundle.approval_jws,
     agentReceiptJws: bundle.agent_receipt_jws,
-    priorAuthorized: Array.isArray(bundle.prior_authorized) ? bundle.prior_authorized : [],
+    priorAuthorized: bundle.prior_authorized === undefined ? [] : bundle.prior_authorized,
     now,
   });
 

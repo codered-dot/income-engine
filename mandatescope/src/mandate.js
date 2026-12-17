@@ -14,8 +14,10 @@ function isPlainObject(value) {
   return proto === Object.prototype || proto === null;
 }
 
+const ISO_DATE_RE = /^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,9})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/;
+
 export function isIsoDate(value) {
-  return typeof value === 'string' && value.length >= 10 && !Number.isNaN(Date.parse(value));
+  return typeof value === 'string' && ISO_DATE_RE.test(value) && !Number.isNaN(Date.parse(value));
 }
 
 export function hashClaims(claims) {
@@ -55,6 +57,8 @@ export function validateMandateClaims(
     err('MANDATE_MALFORMED', 'Mandate claims must be a JSON object.');
     return { valid: false, errors };
   }
+  const nowMs = typeof now === 'string' ? Date.parse(now) : Number.NaN;
+  if (Number.isNaN(nowMs)) err('MANDATE_MALFORMED', 'now must be an ISO date string.');
   if (claims.v !== 'ms/1') err('MANDATE_MALFORMED', 'Mandate version must be "ms/1".');
   if (claims.typ !== 'mandate') err('MANDATE_MALFORMED', 'Mandate payload typ must be "mandate".');
   if (typeof claims.id !== 'string' || claims.id.trim().length < 3) {
@@ -176,10 +180,10 @@ export function validateMandateClaims(
     if (from >= until) {
       err('MANDATE_VALIDITY_INVERTED', 'valid_until must be after valid_from.');
     } else {
-      const nowMs = Date.parse(now);
-      const skewMs = Math.max(0, clockSkewSeconds) * 1000;
-      if (nowMs + skewMs < from) err('MANDATE_NOT_YET_VALID', `The mandate is not valid before ${claims.valid_from}.`);
-      if (nowMs - skewMs > until) err('MANDATE_EXPIRED', `The mandate expired at ${claims.valid_until}.`);
+      const skewSeconds = Number.isFinite(clockSkewSeconds) ? Math.max(0, clockSkewSeconds) : DEFAULT_CLOCK_SKEW_SECONDS;
+      const skewMs = skewSeconds * 1000;
+      if (!Number.isNaN(nowMs) && nowMs + skewMs < from) err('MANDATE_NOT_YET_VALID', `The mandate is not valid before ${claims.valid_from}.`);
+      if (!Number.isNaN(nowMs) && nowMs - skewMs > until) err('MANDATE_EXPIRED', `The mandate expired at ${claims.valid_until}.`);
     }
   }
 
