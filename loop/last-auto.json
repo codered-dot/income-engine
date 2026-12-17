@@ -1,8 +1,18 @@
 {
-  "at": "2026-12-17T11:07:38.890Z",
-  "episode": "clip-2026-12-16-grand-theft-auto-v",
-  "source": "platform trend plan: odysee[long]",
-  "render": null,
+  "at": "2026-12-17T11:47:48.302Z",
+  "episode": null,
+  "source": "none",
+  "skipped": "WAITING_FOR_EPISODE_WINDOW",
+  "trendPlan": {
+    "checked_at": "2026-12-17T11:47:48.301Z",
+    "dueCount": 0,
+    "futureCount": 56,
+    "nextSlotUtc": "2026-12-17T13:10:01.232Z",
+    "nextSlotEpisode": "clip-2026-12-16-pubg-battlegrounds",
+    "assignments": [],
+    "cadenceSkipped": [],
+    "picks": []
+  },
   "schedule": {
     "version": 1,
     "runs_per_day": 10,
@@ -105,87 +115,16 @@
       154.88
     ]
   },
-  "skip": [],
-  "tried": [
-    "clip-2026-12-16-grand-theft-auto-v"
-  ],
-  "thumbnailRetries": [
-    {
-      "key": "clip-2026-12-16-grand-theft-auto-v|youtube|short|thumbnail",
-      "episode": "clip-2026-12-16-grand-theft-auto-v",
-      "platform": "youtube",
-      "kind": "short",
-      "scope": "thumbnail",
-      "ok": false,
-      "reason": "THUMBNAIL_NOT_VERIFIED",
-      "detail": "{\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"Request had insufficient authentication scopes.\",\n    \"errors\": [\n      {\n        \"message\": \"Insufficient Permission\",\n        \"domain\": \"global\",\n        \"reason\": \"insufficientPermissions\"\n      }\n    ],\n    \"status\": \"PERMISSION_DENIED\",\n    \"detai",
-      "state": "pending"
-    },
-    {
-      "key": "clip-2026-12-16-grand-theft-auto-v|youtube|long|thumbnail",
-      "episode": "clip-2026-12-16-grand-theft-auto-v",
-      "platform": "youtube",
-      "kind": "long",
-      "scope": "thumbnail",
-      "ok": false,
-      "reason": "THUMBNAIL_NOT_VERIFIED",
-      "detail": "{\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"Request had insufficient authentication scopes.\",\n    \"errors\": [\n      {\n        \"message\": \"Insufficient Permission\",\n        \"domain\": \"global\",\n        \"reason\": \"insufficientPermissions\"\n      }\n    ],\n    \"status\": \"PERMISSION_DENIED\",\n    \"detai",
-      "state": "pending"
-    }
-  ],
-  "broadcastExit": 1,
-  "broadcast": {
-    "episode": "clip-2026-12-16-grand-theft-auto-v",
-    "at": "2026-12-17T11:07:38.865Z",
-    "dryRun": false,
-    "links": [],
-    "rows": [
-      {
-        "platform": "odysee",
-        "kind": "long",
-        "ok": false,
-        "skipped": null,
-        "reason": "ALREADY_PUBLISHED",
-        "url": null,
-        "id": null,
-        "state": null,
-        "nextAction": "retry on the next run unless the two-run cap is reached",
-        "detail": "odysee: clip-2026-12-16-grand-theft-auto-v-long already exists on the channel as clip-2026-12-16-grand-theft-auto-v-long:7; no second upload | page about:blank | evidence loop/shots/odysee-ALREADY_PUBLISHED-1-1797505658787.json"
-      }
-    ]
-  },
-  "retry": {
-    "version": 1,
-    "updatedAt": "2026-12-17T11:07:38.886Z",
-    "rows": {
-      "clip-2026-12-15-valorant|dailymotion|short": {
-        "attempts": 1,
-        "status": "failed",
-        "lastReason": "SESSION_EXPIRED",
-        "nextAction": "retry once on the next run",
-        "updatedAt": "2026-12-16T08:59:08.539Z"
-      },
-      "clip-2026-12-16-grand-theft-auto-v|odysee|long": {
-        "attempts": 2,
-        "status": "capped",
-        "lastReason": "ALREADY_PUBLISHED",
-        "nextAction": "needs a person: two attempts used",
-        "updatedAt": "2026-12-17T11:07:38.886Z"
-      }
-    }
-  },
+  "nextSlotUtc": "2026-12-17T13:10:01.232Z",
+  "nextSlotEpisode": "clip-2026-12-16-pubg-battlegrounds",
   "rows": [
     {
-      "platform": "odysee",
-      "kind": "long",
+      "stage": "schedule",
       "ok": false,
-      "skipped": null,
-      "reason": "ALREADY_PUBLISHED",
-      "url": null,
-      "id": null,
-      "state": null,
-      "nextAction": "retry on the next run unless the two-run cap is reached",
-      "detail": "odysee: clip-2026-12-16-grand-theft-auto-v-long already exists on the channel as clip-2026-12-16-grand-theft-auto-v-long:7; no second upload | page about:blank | evidence loop/shots/odysee-ALREADY_PUBLISHED-1-1797505658787.json"
+      "skipped": "WAITING_FOR_EPISODE_WINDOW",
+      "reason": "WAITING_FOR_EPISODE_WINDOW",
+      "detail": "next scheduled slot 2026-12-17T13:10:01.232Z for clip-2026-12-16-pubg-battlegrounds; nothing is due now",
+      "nextAction": "wait until 2026-12-17T13:10:01.232Z"
     }
   ],
   "links": []

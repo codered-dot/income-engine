@@ -2,7 +2,7 @@
   "version": 1,
   "platform": "tiktok",
   "algorithm": "Gamma-Poisson empirical-Bayes bandit, posterior mean (1+views)/(24+exposure_hours), age-normalised views/hour; default kept when no measured views",
-  "updated_at": "2026-12-17T11:20:40.693Z",
+  "updated_at": "2026-12-17T11:47:48.402Z",
   "seeded_from": "loop/perf.json",
   "measured": {
     "measured_items": 18,
@@ -258,6 +258,19 @@
     },
     {
       "at": "2026-12-17T11:20:40.693Z",
+      "measured_items": 18,
+      "total_views": 1771,
+      "preferred": {
+        "title": "count_watched",
+        "hashtags": "keyword_legacy",
+        "thumbnail": "best_score",
+        "publish_hour": "06-11",
+        "publish_hour_utc": 6
+      },
+      "why": "tiktok: title=count_watched (10.148946 views/h, n=15); hashtags=keyword_legacy (10.148946 views/h, n=15); thumbnail=best_score (8.940624 views/h, n=18); publish_hour=06-11 (12.857635 views/h, n=10); measured=18 item(s), views=1771, unmeasured=0 skipped"
+    },
+    {
+      "at": "2026-12-17T11:47:48.402Z",
       "measured_items": 18,
       "total_views": 1771,
       "preferred": {
