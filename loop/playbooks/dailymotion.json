@@ -2,7 +2,7 @@
   "version": 1,
   "platform": "dailymotion",
   "algorithm": "Gamma-Poisson empirical-Bayes bandit, posterior mean (1+views)/(24+exposure_hours), age-normalised views/hour; default kept when no measured views",
-  "updated_at": "2026-12-17T13:52:51.178Z",
+  "updated_at": "2026-12-17T15:50:43.162Z",
   "seeded_from": "loop/perf.json",
   "measured": {
     "measured_items": 0,
@@ -13,9 +13,8 @@
   "candidates": {
     "title": [
       "platform_hook",
-      "count_watched",
-      "highlights_today",
-      "quick_highlights"
+      "best_moments",
+      "fast_highlights"
     ],
     "hashtags": [
       "platform_default",
@@ -42,21 +41,14 @@
         "views_per_hour": null,
         "posterior_mean": null
       },
-      "count_watched": {
+      "best_moments": {
         "n": 0,
         "views": 0,
         "hours": 0,
         "views_per_hour": null,
         "posterior_mean": null
       },
-      "highlights_today": {
-        "n": 0,
-        "views": 0,
-        "hours": 0,
-        "views_per_hour": null,
-        "posterior_mean": null
-      },
-      "quick_highlights": {
+      "fast_highlights": {
         "n": 0,
         "views": 0,
         "hours": 0,
@@ -295,6 +287,19 @@
     },
     {
       "at": "2026-12-17T13:52:51.178Z",
+      "measured_items": 0,
+      "total_views": 0,
+      "preferred": {
+        "title": "platform_hook",
+        "hashtags": "platform_default",
+        "thumbnail": "best_score",
+        "publish_hour": null,
+        "publish_hour_utc": null
+      },
+      "why": "dailymotion: title=platform_hook (default; no measured views); hashtags=platform_default (default; no measured views); thumbnail=best_score (default; no measured views); publish_hour=none (no measured views); measured=0 item(s), views=0, unmeasured=0 skipped"
+    },
+    {
+      "at": "2026-12-17T15:50:43.162Z",
       "measured_items": 0,
       "total_views": 0,
       "preferred": {
