@@ -1,18 +1,16 @@
 {
-  "at": "2026-12-17T21:14:27.344Z",
+  "at": "2026-12-17T21:56:43.020Z",
   "episode": null,
   "source": "render-before-upload",
   "render": {
     "ok": false,
-    "reason": "RENDER_FAILED",
-    "detail": "stream/edit.mjs exited 4",
-    "pool": "/home/runner/work/income-engine/income-engine/stream/pools/2026-12-17-punch-the-monkey-s-death-sparks-memorial-posts.json",
-    "trend": "/home/runner/work/income-engine/income-engine/stream/trends/2026-12-17-punch-the-monkey-s-death-sparks-memorial-posts-queue-trend.json",
-    "nextAction": "read the render log and loop/render-state.json; the pool is still queued"
+    "reason": "VIRALITY_BRIEFING_GATE_FAILED",
+    "detail": "G1 briefing gate failed: no candidate topic meets heat >=62 or fallback >=52 with P_sat<=7 and 2 fresh non-Twitch sources >=25; platforms.youtube_shorts has no selected topic from its own evidence; platforms.youtube_long has no selected topic from its own evidence",
+    "nextAction": "run scripts/briefing/collect-briefing.mjs and resolve bridge/out/2026-12-17-virality-open-questions-prompt.md; nothing was rendered"
   },
-  "skipped": "RENDER_FAILED",
+  "skipped": "VIRALITY_BRIEFING_GATE_FAILED",
   "trendPlan": {
-    "checked_at": "2026-12-17T21:14:20.048Z",
+    "checked_at": "2026-12-17T21:56:35.504Z",
     "dueCount": 16,
     "futureCount": 24,
     "nextSlotUtc": "2026-12-17T21:57:37.181Z",
@@ -35,7 +33,7 @@
             "blocked": "Cloudflare/bot challenge (HTTP 403); no item list readable",
             "source": "rumble public search page (free, no login)",
             "evidenceUrl": "https://rumble.com/search/video?q=ROB%20RUN%20shorts",
-            "checked_at": "2026-12-17T21:14:20.048Z",
+            "checked_at": "2026-12-17T21:56:35.504Z",
             "score": 9.4255,
             "fallback": true
           },
@@ -46,7 +44,7 @@
             "blocked": "Cloudflare/bot challenge (HTTP 403); no item list readable",
             "source": "rumble public search page (free, no login)",
             "evidenceUrl": "https://rumble.com/search/video?q=ROB%20RUN%20clips%20highlights",
-            "checked_at": "2026-12-17T21:14:20.048Z",
+            "checked_at": "2026-12-17T21:56:35.504Z",
             "score": 9.4255,
             "fallback": true
           }
@@ -81,7 +79,7 @@
             "blocked": "login wall: the page asks for a login and carries no item list",
             "source": "tiktok public search page (free, no login)",
             "evidenceUrl": "https://www.tiktok.com/search?q=ROB%20RUN%20clips",
-            "checked_at": "2026-12-17T21:14:20.048Z",
+            "checked_at": "2026-12-17T21:56:35.504Z",
             "score": 9.4255,
             "fallback": true
           },
@@ -92,7 +90,7 @@
             "blocked": "login wall: the page asks for a login and carries no item list",
             "source": "tiktok public search page (free, no login)",
             "evidenceUrl": "https://www.tiktok.com/search?q=ROB%20RUN%20highlights",
-            "checked_at": "2026-12-17T21:14:20.048Z",
+            "checked_at": "2026-12-17T21:56:35.504Z",
             "score": 9.4255,
             "fallback": true
           }
@@ -127,7 +125,7 @@
             "blocked": null,
             "source": "odysee public JSON-RPC claim_search (free, no key)",
             "evidenceUrl": "https://api.na-backend.odysee.com/api/v1/proxy?m=claim_search",
-            "checked_at": "2026-12-17T21:14:20.048Z",
+            "checked_at": "2026-12-17T21:56:35.504Z",
             "score": 11.2989,
             "fallback": false
           },
@@ -138,7 +136,7 @@
             "blocked": null,
             "source": "odysee public JSON-RPC claim_search (free, no key)",
             "evidenceUrl": "https://api.na-backend.odysee.com/api/v1/proxy?m=claim_search",
-            "checked_at": "2026-12-17T21:14:20.048Z",
+            "checked_at": "2026-12-17T21:56:35.504Z",
             "score": 11.2989,
             "fallback": false
           }
@@ -177,7 +175,7 @@
         "blocked": "Cloudflare/bot challenge (HTTP 403); no item list readable",
         "source": "rumble public search page (free, no login)",
         "evidenceUrl": "https://rumble.com/search/video?q=ROB%20RUN%20shorts",
-        "checked_at": "2026-12-17T21:14:20.048Z"
+        "checked_at": "2026-12-17T21:56:35.504Z"
       },
       {
         "platform": "rumble",
@@ -189,7 +187,7 @@
         "blocked": "Cloudflare/bot challenge (HTTP 403); no item list readable",
         "source": "rumble public search page (free, no login)",
         "evidenceUrl": "https://rumble.com/search/video?q=ROB%20RUN%20clips%20highlights",
-        "checked_at": "2026-12-17T21:14:20.048Z"
+        "checked_at": "2026-12-17T21:56:35.504Z"
       },
       {
         "platform": "tiktok",
@@ -201,7 +199,7 @@
         "blocked": "login wall: the page asks for a login and carries no item list",
         "source": "tiktok public search page (free, no login)",
         "evidenceUrl": "https://www.tiktok.com/search?q=ROB%20RUN%20clips",
-        "checked_at": "2026-12-17T21:14:20.048Z"
+        "checked_at": "2026-12-17T21:56:35.504Z"
       },
       {
         "platform": "tiktok",
@@ -213,7 +211,7 @@
         "blocked": "login wall: the page asks for a login and carries no item list",
         "source": "tiktok public search page (free, no login)",
         "evidenceUrl": "https://www.tiktok.com/search?q=ROB%20RUN%20highlights",
-        "checked_at": "2026-12-17T21:14:20.048Z"
+        "checked_at": "2026-12-17T21:56:35.504Z"
       },
       {
         "platform": "odysee",
@@ -225,7 +223,7 @@
         "blocked": null,
         "source": "odysee public JSON-RPC claim_search (free, no key)",
         "evidenceUrl": "https://api.na-backend.odysee.com/api/v1/proxy?m=claim_search",
-        "checked_at": "2026-12-17T21:14:20.048Z"
+        "checked_at": "2026-12-17T21:56:35.504Z"
       },
       {
         "platform": "odysee",
@@ -237,7 +235,7 @@
         "blocked": null,
         "source": "odysee public JSON-RPC claim_search (free, no key)",
         "evidenceUrl": "https://api.na-backend.odysee.com/api/v1/proxy?m=claim_search",
-        "checked_at": "2026-12-17T21:14:20.048Z"
+        "checked_at": "2026-12-17T21:56:35.504Z"
       }
     ]
   },
@@ -312,10 +310,10 @@
     {
       "stage": "render",
       "ok": false,
-      "skipped": "RENDER_FAILED",
-      "reason": "RENDER_FAILED",
-      "detail": "stream/edit.mjs exited 4",
-      "nextAction": "read the render log and loop/render-state.json; the pool is still queued"
+      "skipped": "VIRALITY_BRIEFING_GATE_FAILED",
+      "reason": "VIRALITY_BRIEFING_GATE_FAILED",
+      "detail": "G1 briefing gate failed: no candidate topic meets heat >=62 or fallback >=52 with P_sat<=7 and 2 fresh non-Twitch sources >=25; platforms.youtube_shorts has no selected topic from its own evidence; platforms.youtube_long has no selected topic from its own evidence",
+      "nextAction": "run scripts/briefing/collect-briefing.mjs and resolve bridge/out/2026-12-17-virality-open-questions-prompt.md; nothing was rendered"
     }
   ],
   "links": []
