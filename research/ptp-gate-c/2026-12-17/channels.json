@@ -1,0 +1,213 @@
+{
+ "checked_on": "2026-12-17",
+ "note": "Gate C channel map. Status: primary_allowed = Master's own route per kit; allowed_with_master_account = Master's own account only; invited_topical = community explicitly invites on-topic participation/comments; invited_registration = community has an open registration form; conditional = no explicit ban found but no invitation either, read rules before posting; event_only / membership_only; not_allowed = rules forbid this kind of request; closed; paid_not_used = spend required, not used. No post, message or account was made on any channel.",
+ "channels": [
+  {
+   "name": "Master's warm network (email / direct intros)",
+   "group": "master",
+   "url": "plans/PTP-1-VALIDATION-KIT.md",
+   "segment_fit": "all three groups",
+   "rule": "Kit §B: warm intros through Master only. No cold email, no scraped contacts, no messages sent by the agent. Master approves every name and introduction.",
+   "rule_date": "2026-12-17",
+   "account": "Master's own email",
+   "status": "primary_allowed",
+   "notes": "The only route that reaches all three buyer groups without breaking a community rule."
+  },
+  {
+   "name": "Master's LinkedIn (own feed post or 1st-degree contacts)",
+   "group": "master",
+   "url": "https://www.linkedin.com/legal/user-agreement",
+   "segment_fit": "agent platforms, brands/licensees, some merchants",
+   "rule": "Post on Master's own feed or message only 1st-degree contacts; LinkedIn terms ban spam and unsolicited bulk messaging. No automation, no mass DM.",
+   "rule_date": "not re-read this round",
+   "account": "LinkedIn personal account (Master)",
+   "status": "allowed_with_master_account",
+   "notes": "Only Master can post or send. Warm contacts only; do not message strangers."
+  },
+  {
+   "name": "Hacker News (Ask HN)",
+   "group": "open-community",
+   "url": "https://news.ycombinator.com/newsfaq.html",
+   "segment_fit": "agent platforms, startup builders",
+   "rule": "No explicit ban on research questions found. FAQ: 'How do I submit a question? Use the submit link, leave the url field blank'; Ask HN lists questions and text submissions. Guidelines: no promotion-primary use, no generated text (write it yourself), no asking people to vote/comment, no automation.",
+   "rule_source": "https://news.ycombinator.com/newsguidelines.html",
+   "rule_date": "2026-12-17",
+   "account": "HN account (established account advised; creating accounts routinely is discouraged)",
+   "status": "conditional",
+   "notes": "One honest Ask HN post, no link drop, no pitch. Not explicitly invited; could be flagged as off-topic if it reads as lead generation."
+  },
+  {
+   "name": "Indie Hackers (community)",
+   "group": "open-community",
+   "url": "https://www.indiehackers.com/",
+   "segment_fit": "agent platforms, founder-led tools",
+   "rule": "No public rules page found (checks in September 2026 found /guidelines 404); terms ban spam; the founder's post 'Tips for making successful posts on Indie Hackers' (2020) invites useful questions and discussions. New accounts may be blocked from posting until moderators see authentic participation.",
+   "rule_source": "https://www.indiehackers.com/post/tips-for-making-successful-posts-on-indie-hackers-b04454a57a",
+   "rule_date": "2026-12-17",
+   "account": "Indie Hackers account",
+   "status": "conditional",
+   "notes": "Rules sit behind sign-in; read them before posting. Weak fit for EU merchants/brands."
+  },
+  {
+   "name": "W3C/GS1 workshop repository — issues",
+   "group": "standards-ecosystem",
+   "url": "https://github.com/w3c/ecommerce-for-humans-and-AI-Agents-workshop/issues/new",
+   "segment_fit": "agent platforms, standards participants",
+   "rule": "Workshop report (10 Dec 2026) says: 'comments and suggestions are welcome, and can be shared by opening an issue in the workshop repository'. Issue must be on-topic and substantive.",
+   "rule_source": "https://www.w3.org/2026/ecommerce-agents/report.html",
+   "rule_date": "2026-12-10",
+   "account": "GitHub account",
+   "status": "invited_topical",
+   "notes": "Not a recruiting board. A disclosed research question or use case is acceptable only if it helps the follow-up work; no bulk or promotional issues."
+  },
+  {
+   "name": "W3C Agentic Web Community Group",
+   "group": "standards-ecosystem",
+   "url": "https://www.w3.org/community/awcg",
+   "segment_fit": "agent platforms, standards participants",
+   "rule": "Call for Participation (8 Dec 2026): anyone may join with a W3C account; W3C Membership not required; participants sign the W3C Community Contributor License Agreement. Public mailing list public-awcg@w3.org and GitHub w3c-cg/agentic-web.",
+   "rule_source": "https://www.w3.org/community/awcg/2026/12/08/call-for-participation-in-agentic-web-community-group/",
+   "rule_date": "2026-12-08",
+   "account": "Free W3C account (+ CLA)",
+   "status": "invited_topical",
+   "notes": "Join to take part in the group's work; recruitment asks are off-topic there. Useful to listen and meet agent-platform people."
+  },
+  {
+   "name": "CIRPASS-2 Stakeholder Community (EU DPP project)",
+   "group": "standards-ecosystem",
+   "url": "https://cirpass2.eu/what-is-cirpass-2-stakeholder-community",
+   "segment_fit": "brands/licensees, DPP vendors, merchants",
+   "rule": "Open registration via an Office Forms form; registered stakeholders receive invitations to public events and consultations. Community of Practice is open to PIM/ERP/PLM/MES vendors and DPP-as-a-Service providers. No public posting board and no explicit rule on research requests.",
+   "rule_source": "https://cirpass2.eu/community-of-practice",
+   "rule_date": "2026-12-17",
+   "account": "Registration form (name/email/organisation)",
+   "status": "invited_registration",
+   "notes": "Good for DPP ecosystem access; describe your interest honestly in the form. Do not use contact lists for cold outreach."
+  },
+  {
+   "name": "CircularData (circular-data.org, CIRPASS-2 community platform)",
+   "group": "standards-ecosystem",
+   "url": "https://circular-data.org/",
+   "segment_fit": "brands/licensees, DPP vendors, merchants",
+   "rule": "Free networking platform for the DPP community (hosted on Clusterly). Registration needed to create content, contact organisations or request services; Terms & Conditions apply; information provided for information purposes only, no endorsement by CIRPASS-2. No explicit research-request rule.",
+   "rule_source": "https://circular-data.org/termsConditions",
+   "rule_date": "2026-12-17",
+   "account": "Registration + organisation profile",
+   "status": "conditional",
+   "notes": "Has opportunities/services listings (e.g. battery passport offers). Use disclosed, individual messages only; no bulk messaging."
+  },
+  {
+   "name": "Futurium (European Commission policy platform)",
+   "group": "standards-ecosystem",
+   "url": "https://futurium.ec.europa.eu/en/use-policy",
+   "segment_fit": "policy/standards participants, some brands",
+   "rule": "Use Policy welcomes 'informed opinions, research, and resources related to governmental policies' and 'ask questions, seek clarification'; bans spam, advertisements and private information. Browsing is open; posting/commenting needs a registered EU Login account.",
+   "rule_date": "2026-12-17",
+   "account": "EU Login (free)",
+   "status": "conditional",
+   "notes": "No dedicated open DPP group verified; a DPP explainer is published in the Commission's 'Promoting Enterprise' group (3 Dec 2026). Policy discussion, not a buyer-interview board."
+  },
+  {
+   "name": "DG GROW DPP webinars and events",
+   "group": "standards-ecosystem",
+   "url": "https://single-market-economy.ec.europa.eu/single-market/digital-product-passport_en",
+   "segment_fit": "brands/licensees, merchants, vendors",
+   "rule": "Public webinars with Q&A (e.g. second battery DPP webinar on 7 Jul 2026); registration via Commission event pages; no open posting or attendee list for research requests.",
+   "rule_date": "2026-07-07",
+   "account": "Event registration",
+   "status": "event_only",
+   "notes": "Listen and learn; next webinars announced in DG GROW news. Not a channel for a public ask."
+  },
+  {
+   "name": "GS1 Member Organisations / GSMP; trade associations (EuroCommerce, Ecommerce Europe, BEUC, Händlerbund)",
+   "group": "standards-ecosystem",
+   "url": "https://www.gs1.org/",
+   "segment_fit": "brands/licensees, merchants, platforms",
+   "rule": "Membership or member-introduction only; no open research-request channel.",
+   "rule_date": "2026-12-17",
+   "account": "Membership",
+   "status": "membership_only",
+   "notes": "Can be reached only through Master's warm intros or membership; do not cold-contact member lists."
+  },
+  {
+   "name": "Reddit r/ecommerce",
+   "group": "ruled-out",
+   "url": "https://www.reddit.com/r/ecommerce/about/rules",
+   "segment_fit": "EU merchants",
+   "rule": "Rule 1: no soliciting, promotion or DM requests (even free). Rule 7 'No Dev Research posts': posts seeking pain points, biggest challenges, app validation, beta testers, app reviews or feedback on app/software ideas are not allowed.",
+   "rule_source": "https://www.reddit.com/r/ecommerce/about/rules.json?raw_json=1",
+   "rule_date": "2026-12-17",
+   "account": "Reddit account (not needed: do not post)",
+   "status": "not_allowed",
+   "notes": "Explicitly bans this kind of research request."
+  },
+  {
+   "name": "Reddit r/shopify",
+   "group": "ruled-out",
+   "url": "https://www.reddit.com/r/shopify/about/rules",
+   "segment_fit": "EU merchants",
+   "rule": "'No Dev Research or App Developer posts': posts looking for pain points of store owners, beta testing, app reviews, app validation ideas, or feedback on app/software ideas are not allowed. Soliciting and DM requests also banned.",
+   "rule_source": "https://www.reddit.com/r/shopify/about/rules.json?raw_json=1",
+   "rule_date": "2026-12-17",
+   "account": "Reddit account (do not post)",
+   "status": "not_allowed",
+   "notes": "Explicitly bans this kind of research request."
+  },
+  {
+   "name": "Reddit r/AmazonSeller",
+   "group": "ruled-out",
+   "url": "https://www.reddit.com/r/AmazonSeller/about/rules",
+   "segment_fit": "EU merchants",
+   "rule": "'Restricted post types' removed: 'Surveys or any form of market research'. Self-promo only in the Community Promo Post.",
+   "rule_source": "https://www.reddit.com/r/AmazonSeller/about/rules.json",
+   "rule_date": "2026-12-17",
+   "account": "Reddit account (do not post)",
+   "status": "not_allowed",
+   "notes": "Explicitly bans surveys and market research; direct rules JSON fetch failed, rule text confirmed through a search excerpt and secondary summaries."
+  },
+  {
+   "name": "Lobsters",
+   "group": "ruled-out",
+   "url": "https://lobste.rs/about",
+   "segment_fit": "developers / agent platforms",
+   "rule": "Narrowly computing-focused; explicitly off-topic: 'I wanted to see what this site's amazing users think about this off-topic thing'. Self-promotion must be under a quarter of activity; new users cannot self-promote for 70 days; invitation tree.",
+   "rule_date": "2026-12-17",
+   "account": "Invitation-only",
+   "status": "not_allowed",
+   "notes": "Not a fit for research requests."
+  },
+  {
+   "name": "Call for Participants",
+   "group": "open-research-boards",
+   "url": "https://www.callforparticipants.com/",
+   "segment_fit": "general",
+   "rule": "Notice of Closure (29 Sep 2025): platform ceased operations; no new studies.",
+   "rule_date": "2025-09-29",
+   "account": "closed",
+   "status": "closed",
+   "notes": "The known free academic research-call board is no longer available."
+  },
+  {
+   "name": "Respondent.io (paid panel)",
+   "group": "paid",
+   "url": "https://www.respondent.io/pricing",
+   "segment_fit": "all three (B2B targeting)",
+   "rule": "Commercial paid recruitment; pay-as-you-go list price $40 per moderated consumer session, $80 per moderated B2B session; unmoderated $25/$40; participant incentives extra; account needed.",
+   "rule_date": "2026-12-17 (help article 5.10.2026)",
+   "account": "Respondent account + payment",
+   "status": "paid_not_used",
+   "notes": "Spend is not allowed this round. If Master approves, 10 B2B sessions at list price would be about $800 plus incentives, before any fees."
+  },
+  {
+   "name": "User Interviews (paid panel)",
+   "group": "paid",
+   "url": "https://www.userinterviews.com/pricing",
+   "segment_fit": "all three (professional targeting)",
+   "rule": "Commercial paid recruitment; pay-as-you-go $49 per consumer session, $98 per professional session; incentives extra (3% processing fee if they distribute); panel of 7.5 million participants in 34 countries.",
+   "rule_date": "2026-12-17",
+   "account": "User Interviews account + payment",
+   "status": "paid_not_used",
+   "notes": "Spend is not allowed this round. If Master approves, 10 professional sessions at list price would be about $980 plus incentives and possible B2B targeting surcharge."
+  }
+ ]
+}
