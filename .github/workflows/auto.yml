@@ -15,29 +15,35 @@ name: auto publish loop
 # wait in the same queue for the 403 window and are verified by API read-back.
 # A real failure is retried once on the next run; two runs is the cap.
 #
-# CADENCE (Master order, 2026-12-17): the old one-episode-per-24h rule is gone.
+# CADENCE (Master order, 2026-12-17): TEN randomised runs per day.
 # Each platform has its own checked rolling 24-hour ceiling in loop/cadence.mjs:
-#   YouTube, Rumble, TikTok, Odysee: 8 videos = 4 Short + 4 Long per 24h
-#     (4 episodes per day instead of 1).
+#   YouTube: 14 videos = 7 Short + 7 Long per 24h (ledger: 16 uploads in 24h
+#     triggered uploadLimitExceeded on 2026-12-15; 14 keeps a 2-video margin).
+#   TikTok: 14 videos = 7 Short + 7 Long per 24h (Direct Post guidance ~15
+#     posts/day/creator; 14 stays below it).
+#   Rumble: 20 videos = 10 Short + 10 Long per 24h (no numeric cap published;
+#     ledger shows no limit incident).
+#   Odysee: 20 videos = 10 Short + 10 Long per 24h (no numeric cap published;
+#     ledger shows 14 uploads in a day with no limit incident).
 #   Dailymotion: 1 file per 24h on this account, paused until the appeal answer.
-# The loop opens one slot about every 6 hours (four slots in a rolling 24h),
-# never more than the platform ceiling. Before every upload a per-platform
-# trend check reads that platform's own free public source and picks the due
-# episode for that platform (loop/platform-trend.mjs). A platform at its cap
-# waits; the other platforms keep going. Published videos are never deleted,
-# replaced or uploaded twice.
+# loop/cadence-schedule.mjs draws ten random slots over 24h (random gaps, no
+# fixed clock points); the first slot is the ARK window 2026-12-17T04:20:20.541Z.
+# Before every upload a per-platform trend check reads that platform's own free
+# public source and picks the due episode for that platform
+# (loop/platform-trend.mjs). A platform at its cap waits; the other platforms
+# keep going. Published videos are never deleted, replaced or uploaded twice.
 #
-# The loop runs 4 times per hour (minutes 11, 41, 51 and 56 UTC), twice the old
-# frequency. Scheduled runs wait a random 0-180 s before doing work, so the
-# real publish time is spread out. The 04:11 run plus its 3 min maximum jitter
-# and normal GitHub queue delay still lands before the 04:20:20Z ARK window;
-# the first run after the window opens is still 04:41Z.
+# The loop polls every 15 minutes (minutes 0, 15, 30 and 45 UTC) and only
+# publishes when a random slot is due. Scheduled runs wait a random 0-180 s
+# before doing work. The 04:15 run plus its 3 min maximum jitter lands before
+# the 04:20:20Z ARK window; the first poll after the window opens is 04:30Z,
+# which publishes ARK on all four active platforms.
 # The loop skips platforms and kinds whose queue item is not due, so an idle
 # run stays fast. A manual run is only for a first proof or a recovery.
 
 on:
   schedule:
-    - cron: "11,41,51,56 * * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
     inputs:
       episode:
@@ -99,7 +105,7 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
           NO_RENDER: ${{ inputs.no_render }}
           # Randomised rhythm: scheduled runs wait 0-180 s before doing work.
-          # The 3 min cap keeps the 04:11 run before the 04:20:20Z ARK window.
+          # The 3 min cap keeps the 04:15 poll before the 04:20:20Z ARK window.
           AUTO_JITTER_MAX_SEC: ${{ github.event_name == 'schedule' && '180' || '0' }}
         run: |
           set +e
@@ -181,7 +187,7 @@ jobs:
             loop/shots loop/youtube-upload-limit.json loop/youtube-thumb-refusal.json loop/perf.json \
             loop/playbooks loop/published-meta.json loop/refusal-log.jsonl loop/episode-window.json \
             loop/window-record.json loop/window-readback.json loop/last-auto.json loop/retry-state.json loop/render-state.json \
-            footage stream/episodes stream/pools stream/trends stream/subjects.json; do
+            loop/cadence-schedule.json footage stream/episodes stream/pools stream/trends stream/subjects.json; do
             if [ -e "$path" ]; then git add "$path" 2>/dev/null || true; fi
           done
           node loop/commit-state.mjs --message "auto: $(date -u +%FT%TZ)"
