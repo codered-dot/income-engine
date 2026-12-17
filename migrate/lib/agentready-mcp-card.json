@@ -1,0 +1,81 @@
+{
+  "name": "agentready",
+  "title": "AgentReady",
+  "description": "Audit any public page for AI crawler access, llms.txt, MCP discovery, Markdown and schema.",
+  "version": "0.1.0",
+  "protocolVersion": "2025-06-18",
+  "transport": "streamable-http",
+  "endpoint": "https://agentready-mcp.codered-engine.workers.dev/mcp",
+  "url": "https://agentready-mcp.codered-engine.workers.dev/mcp",
+  "auth": {
+    "type": "none",
+    "note": "No key and no account. The endpoint is rate limited per IP."
+  },
+  "pricing": {
+    "model": "free",
+    "note": "Free to call. No paid tier on this endpoint."
+  },
+  "tools": [
+    {
+      "name": "audit_site",
+      "title": "Audit a site for AI readability",
+      "description": "Score one public web page out of 100 with 11 checks, and return the failures and fixes.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": { "type": "string" },
+          "max_fixes": { "type": "integer" },
+          "include_code": { "type": "boolean" }
+        },
+        "required": ["url"]
+      }
+    },
+    {
+      "name": "check_llms_txt",
+      "title": "Check llms.txt",
+      "description": "Check only the llms.txt part of the audit, including /llms-full.txt and link quality.",
+      "input": {
+        "type": "object",
+        "properties": { "url": { "type": "string" } },
+        "required": ["url"]
+      }
+    },
+    {
+      "name": "check_ai_crawlers",
+      "title": "Check AI crawler access",
+      "description": "Read robots.txt as GPTBot, ClaudeBot, PerplexityBot, Google-Extended and CCBot would.",
+      "input": {
+        "type": "object",
+        "properties": { "url": { "type": "string" } },
+        "required": ["url"]
+      }
+    },
+    {
+      "name": "compare_sites",
+      "title": "Compare two sites",
+      "description": "Audit two pages, then return both scores, the gap per check and the shared failures.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "site_a": { "type": "string" },
+          "site_b": { "type": "string" },
+          "max_fixes": { "type": "integer" }
+        },
+        "required": ["site_a", "site_b"]
+      }
+    }
+  ],
+  "links": {
+    "website": "https://agentready.codered-engine.workers.dev",
+    "docs": "https://github.com/codered-dot/income-engine/tree/main/agentready",
+    "privacy": "https://brand.codered-engine.workers.dev/privacy",
+    "terms": "https://brand.codered-engine.workers.dev/terms",
+    "health": "https://agentready.codered-engine.workers.dev/health"
+  },
+  "contact": {
+    "name": "CodeRed Engine support",
+    "url": "https://github.com/codered-dot/income-engine/issues",
+    "email": "agentmarkets@codered-engine.workers.dev"
+  },
+  "license": "MIT"
+}

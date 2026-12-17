@@ -12,6 +12,7 @@ import { writeInbox } from "./lib/inbox.mjs";
 import { injectHitBeacons } from "./lib/hit-beacon.mjs";
 import { applyConversion } from "./lib/conversion.mjs";
 import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from "./lib/indexnow.mjs";
+import { writeAgentFiles } from "./lib/agent-files.mjs";
 
 await import("./build-base.mjs");
 
@@ -82,3 +83,6 @@ console.log(`inbox page: /inbox/ (${inbox.drafts} drafts)`);
 
 const hits = await injectHitBeacons({ outDir: join(ROOT, "public") });
 console.log(`hit beacons: ${hits.added.length} added${hits.missing.length ? `, missing: ${hits.missing.join(", ")}` : ""}`);
+
+const agents = await writeAgentFiles({ outDir: join(ROOT, "public"), origin: ORIGIN });
+console.log(`agent files: llms-full.txt ${agents.bytes} bytes, ${agents.actors} public Actors, llms.txt Actors ${agents.actorsAdded ? "added" : "present"}, links ${agents.linked ? "added" : "present"}`);

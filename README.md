@@ -5,6 +5,24 @@ Free tools and paid checks for one question: **can AI agents read your website?*
 We measure how well public sites can be read by ChatGPT, Claude, Perplexity and
 other agents, and we sell the scored audit of one site for $149.
 
+## Tools for agents and developers
+
+| Tool | URL |
+| --- | --- |
+| AgentReady audit: 11 checks on one public page, no account | https://agentready.codered-engine.workers.dev/ |
+| AgentReady MCP server: Streamable HTTP, four tools, no key | https://agentready-mcp.codered-engine.workers.dev/mcp |
+| AgentReady CLI on npm | https://www.npmjs.com/package/agentready-audit |
+| Free browser checks: llms.txt, robots.txt, headers, JSON-LD, sitemaps | https://codered-dot.github.io/income-engine/tools/ |
+| Apify Store: 18 public Actors with pay-per-event prices | https://apify.com/codered_engine |
+| Apify Actor directory: prices and one real sample row per Actor | https://actorlanding.codered-engine.workers.dev/directory |
+| AI Readiness Index: public sites scored for AI agent readiness | https://aiindex.codered-engine.workers.dev/ |
+| Machine index for agents | https://codered-dot.github.io/income-engine/llms.txt |
+
+The AgentReady MCP server card is at
+https://agentready-mcp.codered-engine.workers.dev/.well-known/mcp/server-card.json.
+The site also serves `/.well-known/mcp/server-card.json`, `/llms-full.txt` and
+`/llms.txt`. The distribution checklist is in [apify/DISTRIBUTION.md](apify/DISTRIBUTION.md).
+
 ## Live site
 
 One static site, served by GitHub Pages from this repository:
