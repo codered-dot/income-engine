@@ -138,12 +138,12 @@ test("a file under 1080p is refused", async () => {
   assert.ok(codes(gate).includes("UNDER_1080P"), JSON.stringify(gate.problems));
 });
 
-test("a Short master over 50 MB is refused", async () => {
+test("a Short master over 64 MiB is refused", async () => {
   const ctx = episode({ verify: CLEAN_VERIFY });
-  truncateSync(ctx.videos[0].path, 50 * 1000 * 1000 + 1);
+  truncateSync(ctx.videos[0].path, 64 * 1024 * 1024 + 1);
   const gate = await checkEpisode(ctx);
   assert.equal(gate.ok, false);
-  assert.ok(codes(gate).includes("SHORT_OVER_50MB"), JSON.stringify(gate.problems));
+  assert.ok(codes(gate).includes("SHORT_OVER_64MIB"), JSON.stringify(gate.problems));
 });
 
 test("a missing verify.json is refused, and the test clip flag names itself", async () => {

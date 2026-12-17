@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codered.local/schemas/channel-registry.schema.json",
+  "title": "CoderedChannelRegistry",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "brand_identity",
+    "banned_platforms",
+    "channels"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "2026.12.1"
+    },
+    "brand_identity": {
+      "type": "string",
+      "const": "codered"
+    },
+    "banned_platforms": {
+      "type": "array",
+      "contains": {
+        "const": "facebook"
+      },
+      "items": {
+        "type": "string"
+      }
+    },
+    "channels": {
+      "type": "object",
+      "required": [
+        "youtube",
+        "rumble",
+        "odysee",
+        "tiktok",
+        "dailymotion"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "youtube": {
+          "$ref": "#/$defs/channelEntry"
+        },
+        "rumble": {
+          "$ref": "#/$defs/channelEntry"
+        },
+        "odysee": {
+          "$ref": "#/$defs/channelEntry"
+        },
+        "tiktok": {
+          "$ref": "#/$defs/channelEntry"
+        },
+        "dailymotion": {
+          "$ref": "#/$defs/channelEntry"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "channelEntry": {
+      "type": "object",
+      "required": [
+        "platform",
+        "handle",
+        "channel_id",
+        "channel_url",
+        "upload_target",
+        "readback_endpoint",
+        "analytics_endpoint",
+        "video_url_template",
+        "upload_mode",
+        "max_asset_bytes"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codered.local/schemas/self_analysis_report.schema.json",
+  "title": "PostRunSelfAnalysisReport",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "episode_id",
+    "analyzed_at_utc",
+    "overall_score",
+    "dimension_scores",
+    "upload_audits",
+    "metric_audits",
+    "governance_audits",
+    "findings",
+    "ticket_questions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "2026.12.1"
+    },
+    "episode_id": {
+      "type": "string"
+    },
+    "analyzed_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "overall_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "dimension_scores": {
+      "type": "object",
+      "required": [
+        "upload_reliability",
+        "legal_and_provenance",
+        "video_audio_craft",
+        "metadata_and_packaging",
+        "ledger_and_anti_template",
+        "early_engagement"
+      ],
+      "properties": {
+        "upload_reliability": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "legal_and_provenance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "video_audio_craft": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "metadata_and_packaging": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "ledger_and_anti_template": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "early_engagement": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "upload_audits": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10
+    },
+    "metric_audits": {
+      "type": "object"
+    },
+    "governance_audits": {
+      "type": "object"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "severity",
+          "category",
+          "component",
+          "symptom",
+          "evidence",
+          "recommended_fix"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "P0_BLOCKER",
+              "P1_HIGH",
+              "P2_MEDIUM",
+              "P3_OPTIMIZATION"
+            ]
+          },
+          "category": {
+            "type": "string"
+          },
+          "component": {
+            "type": "string"
+          },
+          "symptom": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "object"
+          },
+          "recommended_fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ticket_questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ticket_id",
+          "priority",
+          "question_for_architect",
+          "context_snapshot"
+        ],
+        "properties": {
+          "ticket_id": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "P0",
+              "P1",
+              "P2"
+            ]
+          },
+          "question_for_architect": {
+            "type": "string"
+          },
+          "context_snapshot": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

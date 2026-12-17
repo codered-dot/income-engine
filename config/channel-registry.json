@@ -1,0 +1,96 @@
+{
+  "schema_version": "2026.12.1",
+  "brand_identity": "codered",
+  "banned_platforms": [
+    "facebook",
+    "fb",
+    "meta_reels"
+  ],
+  "channels": {
+    "youtube": {
+      "platform": "youtube",
+      "handle": "@coderedengine",
+      "channel_id": "ENV:YT_CHANNEL_ID|RESOLVE:forHandle=coderedengine",
+      "channel_url": "https://www.youtube.com/@coderedengine",
+      "upload_target": {
+        "resumable_init_url": "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+        "thumbnail_set_url": "https://www.googleapis.com/upload/youtube/v3/thumbnails/set",
+        "metadata_update_url": "https://www.googleapis.com/youtube/v3/videos?part=snippet,status"
+      },
+      "readback_endpoint": "https://www.googleapis.com/youtube/v3/videos?part=status,processingDetails,snippet,statistics,fileDetails",
+      "channel_readback_endpoint": "https://www.googleapis.com/youtube/v3/channels?part=id,snippet,statistics&forHandle=coderedengine",
+      "analytics_endpoint": "https://youtubeanalytics.googleapis.com/v2/reports",
+      "reporting_endpoint": "https://youtubereporting.googleapis.com/v1/jobs",
+      "video_url_template": "https://www.youtube.com/watch?v={video_id}",
+      "shorts_url_template": "https://www.youtube.com/shorts/{video_id}",
+      "upload_mode": "resumable_chunked_16mib",
+      "max_asset_bytes": 1610612736
+    },
+    "rumble": {
+      "platform": "rumble",
+      "handle": "coderedengine",
+      "channel_id": "coderedengine",
+      "channel_url": "https://rumble.com/c/coderedengine",
+      "upload_target": {
+        "studio_upload_url": "https://rumble.com/upload.php",
+        "mrss_env_key": "RUMBLE_MRSS_FEED_URL"
+      },
+      "readback_endpoint": "https://rumble.com/c/coderedengine",
+      "analytics_endpoint": "https://rumble.com/c/coderedengine",
+      "video_url_template": "https://rumble.com/{video_slug}.html",
+      "upload_mode": "rumble_studio_drop_bundle_or_mrss",
+      "max_asset_bytes": 1610612736
+    },
+    "odysee": {
+      "platform": "odysee",
+      "handle": "@coderedengine:9",
+      "channel_id": "9",
+      "canonical_uri": "lbry://@coderedengine:9",
+      "channel_url": "https://odysee.com/@coderedengine:9",
+      "upload_target": {
+        "tus_endpoint": "ENV:ODYSEE_TUS_ENDPOINT",
+        "rpc_endpoint": "https://api.na-backend.odysee.com/api/v1/proxy",
+        "studio_upload_url": "https://odysee.com/$/upload"
+      },
+      "readback_endpoint": "https://api.na-backend.odysee.com/api/v1/proxy",
+      "search_endpoint": "https://lighthouse.odysee.tv/search",
+      "analytics_endpoint": "https://api.odysee.com/file/view_count",
+      "video_url_template": "https://odysee.com/@coderedengine:9/{claim_slug}:{claim_id}",
+      "upload_mode": "tus_8mib_or_staged_human_upload",
+      "max_asset_bytes": 1610612736
+    },
+    "tiktok": {
+      "platform": "tiktok",
+      "handle": "@coderedengine",
+      "channel_id": "coderedengine",
+      "channel_url": "https://www.tiktok.com/@coderedengine",
+      "upload_target": {
+        "creator_info_url": "https://open.tiktokapis.com/v2/post/publish/creator_info/query/",
+        "video_init_url": "https://open.tiktokapis.com/v2/post/publish/video/init/",
+        "status_fetch_url": "https://open.tiktokapis.com/v2/post/publish/status/fetch/"
+      },
+      "readback_endpoint": "https://open.tiktokapis.com/v2/post/publish/status/fetch/",
+      "analytics_endpoint": "https://www.tiktok.com/@coderedengine",
+      "video_url_template": "https://www.tiktok.com/@coderedengine/video/{video_id}",
+      "upload_mode": "tiktok_chunked_16mb_floor",
+      "max_asset_bytes": 1610612736
+    },
+    "dailymotion": {
+      "platform": "dailymotion",
+      "handle": "coderedengine",
+      "channel_id": "x6vvqeu",
+      "partner_id": "x6vvqeu",
+      "channel_url": "https://www.dailymotion.com/coderedengine",
+      "upload_target": {
+        "upload_session_v2_url": "https://api.dailymotion.com/v2/files/upload_sessions",
+        "upload_session_legacy_url": "https://api.dailymotion.com/file/upload",
+        "video_create_url": "https://api.dailymotion.com/user/x6vvqeu/videos"
+      },
+      "readback_endpoint": "https://api.dailymotion.com/video/{video_id}?fields=id,status,encoding_progress,publishing_progress,url,views_total",
+      "analytics_endpoint": "https://api.dailymotion.com/user/x6vvqeu/videos?fields=id,title,views_total,views_last_hour,views_last_day",
+      "video_url_template": "https://www.dailymotion.com/video/{video_id}",
+      "upload_mode": "chunked_content_range_16mib_after_unpause_proof",
+      "max_asset_bytes": 1610612736
+    }
+  }
+}

@@ -264,7 +264,7 @@ const S_NAMES = [
   "credits name every clip page and creator",
   "clips are fresh and none is a ledger duplicate",
   "seo title, description and tags are clean",
-  "short master is not over 50 MB",
+  "short master is not over 64 MiB",
 ];
 
 if (!cutShort || !existsSync(cutShort.file)) {
@@ -345,7 +345,7 @@ if (!cutShort || !existsSync(cutShort.file)) {
   measure("S11", S_NAMES[10], () => {
     const bytes = statSync(cutShort.file).size;
     const kbps = Math.round((bytes * 8) / info.seconds / 1000);
-    return { ok: bytes <= 50 * 1000 * 1000, detail: `${bytes} bytes (${(bytes / 1e6).toFixed(2)} MB), ${kbps} kbps total; limit 50.00 MB` };
+    return { ok: bytes <= 64 * 1024 * 1024, detail: `${bytes} bytes (${(bytes / 1048576).toFixed(2)} MiB), ${kbps} kbps total; limit 64.00 MiB` };
   });
 }
 

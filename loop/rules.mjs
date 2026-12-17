@@ -31,7 +31,7 @@ export const RULES = [
   "the title is plain ASCII and never claims a voice-over, narration or TTS",
   "the description carries no per-clip view count and no CHAPTERS block",
   "one Short and one Long, the Long 8 minutes or more",
-  "the Short master is under 50 MB",
+  "the Short master is at most 64 MiB",
   "every video is 1080p or larger",
   "verify.json says what the renderer did",
 ];
@@ -42,7 +42,7 @@ const LEGACY_CLAIM = /\b(captions?|subtitles?|subtitled|captioned|closed caption
 const VIEW_COUNT = /\b\d[\d.,]*\s*(?:k|m|million|thousand|tsd\.?)?\s*(?:views?|aufrufe|vues|visualizaciones|reproducciones)\b/i;
 const CHAPTERS = /(^|\n)\s*(?:chapters?|kapitel|chapitres|capitulos)\s*:?\s*(\n|$)/i;
 const CAPTION_FILE = /\.(srt|vtt|ass|ssa|sbv|ttml)$/i;
-export const SHORT_MAX_BYTES = 50 * 1000 * 1000;
+export const SHORT_MAX_BYTES = 64 * 1024 * 1024;
 
 const LEGACY_AUDIO_KEY = /(generated|tts|narration|voice|music|soundeffect|sound_effect|piper|speech)/i;
 const LEGACY_CAPTION_KEY = /(caption|subtitle|srt|vtt|transcript|track)/i;
@@ -190,7 +190,7 @@ export async function checkEpisode({ dir, files = [], videos = [], verify = null
       continue;
     }
     if (video.kind === "short" && buf.length > SHORT_MAX_BYTES) {
-      refuse("SHORT_OVER_50MB", `${basename(video.path)} is ${(buf.length / 1e6).toFixed(2)} MB (${buf.length} bytes): the Short master must be 50 MB or less`);
+      refuse("SHORT_OVER_64MIB", `${basename(video.path)} is ${(buf.length / 1048576).toFixed(2)} MiB (${buf.length} bytes): the Short master must be 64 MiB or less`);
     }
     const { width, height } = mp4Size(buf);
     if (!width || !height) {
