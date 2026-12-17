@@ -1,8 +1,28 @@
 {
-  "at": "2026-12-17T13:52:51.072Z",
-  "episode": "clip-2026-12-15-hollow-knight-silksong",
-  "source": "retry: youtube short: YOUTUBE_DAILY_UPLOAD_LIMIT (after clip-2026-12-15-path-of-exile-2-r2 was refused)",
-  "render": null,
+  "at": "2026-12-17T14:30:49.235Z",
+  "episode": null,
+  "source": "none",
+  "skipped": "WAITING_FOR_EPISODE_WINDOW",
+  "trendPlan": {
+    "checked_at": "2026-12-17T14:30:49.233Z",
+    "dueCount": 0,
+    "futureCount": 48,
+    "nextSlotUtc": "2026-12-17T15:08:30.138Z",
+    "nextSlotEpisode": "clip-2026-12-16-world-of-warcraft",
+    "assignments": [],
+    "cadenceSkipped": [],
+    "picks": []
+  },
+  "thumbnailRetries": [],
+  "thumbnailSummary": {
+    "total": 0,
+    "verified": 0,
+    "skipped": 0,
+    "failed": 0,
+    "skippedReasons": {},
+    "failedReasons": {},
+    "requiredScopes": []
+  },
   "schedule": {
     "version": 1,
     "runs_per_day": 10,
@@ -105,350 +125,17 @@
       154.88
     ]
   },
-  "skip": [],
-  "tried": [
-    "clip-2026-12-16-pubg-battlegrounds",
-    "clip-2026-12-15-path-of-exile-2-r2",
-    "clip-2026-12-15-hollow-knight-silksong"
-  ],
-  "thumbnailRetries": [],
-  "thumbnailSummary": {
-    "total": 2,
-    "verified": 0,
-    "skipped": 2,
-    "failed": 0,
-    "skippedReasons": {
-      "THUMBNAIL_PERMISSION_DENIED": 2
-    },
-    "failedReasons": {},
-    "requiredScopes": [
-      "https://www.googleapis.com/auth/youtube.readonly"
-    ]
-  },
-  "broadcastExit": 0,
-  "exitCode": 0,
-  "broadcast": {
-    "episode": "clip-2026-12-15-hollow-knight-silksong",
-    "at": "2026-12-17T13:52:51.061Z",
-    "dryRun": false,
-    "links": [
-      {
-        "platform": "youtube",
-        "kind": "short",
-        "url": "https://www.youtube.com/watch?v=wNuytXftKgQ",
-        "state": "public"
-      },
-      {
-        "platform": "youtube",
-        "kind": "long",
-        "url": "https://www.youtube.com/watch?v=gZQ3fMFWiLc",
-        "state": "public"
-      },
-      {
-        "platform": "tiktok",
-        "kind": "long",
-        "url": "https://www.tiktok.com/@coderedengine/video/7720270529059376406",
-        "state": "public"
-      }
-    ],
-    "rows": [
-      {
-        "platform": "youtube",
-        "kind": "short",
-        "ok": true,
-        "skipped": null,
-        "reason": null,
-        "url": "https://www.youtube.com/watch?v=wNuytXftKgQ",
-        "id": "wNuytXftKgQ",
-        "state": "public",
-        "nextAction": null,
-        "detail": null
-      },
-      {
-        "platform": "youtube",
-        "kind": "short",
-        "scope": "thumbnail",
-        "ok": false,
-        "skipped": "THUMBNAIL_UNAVAILABLE",
-        "reason": "THUMBNAIL_PERMISSION_DENIED",
-        "url": null,
-        "id": null,
-        "state": "unavailable",
-        "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
-        "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
-        "errorClass": "permission",
-        "failedCall": "videos.list",
-        "status": 403,
-        "unavailable": true,
-        "detail": "custom thumbnail was not verified: Request had insufficient authentication scopes.; the video is uploaded and public; no retry while the permission is missing; required scope https://www.googleapis.com/auth/youtube.readonly"
-      },
-      {
-        "platform": "youtube",
-        "kind": "long",
-        "ok": true,
-        "skipped": null,
-        "reason": null,
-        "url": "https://www.youtube.com/watch?v=gZQ3fMFWiLc",
-        "id": "gZQ3fMFWiLc",
-        "state": "public",
-        "nextAction": null,
-        "detail": null
-      },
-      {
-        "platform": "youtube",
-        "kind": "long",
-        "scope": "thumbnail",
-        "ok": false,
-        "skipped": "THUMBNAIL_UNAVAILABLE",
-        "reason": "THUMBNAIL_PERMISSION_DENIED",
-        "url": null,
-        "id": null,
-        "state": "unavailable",
-        "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
-        "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
-        "errorClass": "permission",
-        "failedCall": "videos.list",
-        "status": 403,
-        "unavailable": true,
-        "detail": "custom thumbnail was not verified: Request had insufficient authentication scopes.; the video is uploaded and public; no retry while the permission is missing; required scope https://www.googleapis.com/auth/youtube.readonly"
-      },
-      {
-        "platform": "rumble",
-        "kind": "short",
-        "ok": false,
-        "skipped": null,
-        "reason": "RUMBLE_UPLOAD_FAILED",
-        "url": null,
-        "id": null,
-        "state": null,
-        "nextAction": "retry on the next run unless the two-run cap is reached",
-        "detail": "Rumble Studio upload failed: alerts [\"For best results use a thumbnail that is at least 1280×720 pixels with a 16:9 aspect ratio for landscape videos and at least 720×1280 pixels with a 9:16 aspect ratio for Shorts.\",\"Rumble video upload failed. Please try again.\"] | walk loop/shots/rumble-walk-clip-2026-12-15-hollow-knight-silksong-2026-12-17T13-47-25-906Z.json | shot loop/shots/rumble-failure-2026-12-17T13-47-25-839Z.png | dump loop/shots/rumble-failure-1797515245906.json | controls: alerts=[For best results use a thumbnail that is at least 1280×720 pixels with a 16:9 aspect ratio for landsc"
-      },
-      {
-        "platform": "rumble",
-        "kind": "long",
-        "ok": false,
-        "skipped": null,
-        "reason": "RUMBLE_UPLOAD_FAILED",
-        "url": null,
-        "id": null,
-        "state": null,
-        "nextAction": "retry on the next run unless the two-run cap is reached",
-        "detail": "Rumble Studio upload failed: alerts [\"For best results, please use a thumbnail that's at least 1280x720 pixels and has an aspect ratio of 16:9.\",\"Rumble video upload failed. Please try again.\"] | walk loop/shots/rumble-walk-clip-2026-12-15-hollow-knight-silksong-2026-12-17T13-50-02-494Z.json | shot loop/shots/rumble-failure-2026-12-17T13-50-02-433Z.png | dump loop/shots/rumble-failure-1797515402494.json | controls: alerts=[For best results, please use a thumbnail that's at least 1280x720 pixels and has an aspect ratio of 16:9. | Rumble video upload failed. Please try again.]; buttons=[button:\""
-      },
-      {
-        "platform": "tiktok",
-        "kind": "short",
-        "ok": true,
-        "skipped": "ALREADY_PUBLISHED",
-        "reason": null,
-        "url": "https://www.tiktok.com/@coderedengine/video/7719406492650130710",
-        "id": "7719406492650130710",
-        "state": null,
-        "nextAction": null,
-        "detail": "window record (clip-2026-12-15-hollow-knight-silksong) already holds tiktok short as uploaded: 7719406492650130710 https://www.tiktok.com/@coderedengine/video/7719406492650130710; no second upload"
-      },
-      {
-        "platform": "tiktok",
-        "kind": "long",
-        "ok": true,
-        "skipped": null,
-        "reason": null,
-        "url": "https://www.tiktok.com/@coderedengine/video/7720270529059376406",
-        "id": "7720270529059376406",
-        "state": "public",
-        "nextAction": null,
-        "detail": null
-      }
-    ]
-  },
-  "retry": {
-    "version": 1,
-    "updatedAt": "2026-12-17T13:52:51.071Z",
-    "rows": {
-      "clip-2026-12-15-valorant|dailymotion|short": {
-        "attempts": 1,
-        "status": "failed",
-        "lastReason": "SESSION_EXPIRED",
-        "nextAction": "retry once on the next run",
-        "updatedAt": "2026-12-16T08:59:08.539Z"
-      },
-      "clip-2026-12-15-league-of-legends|youtube|short|thumbnail": {
-        "attempts": 0,
-        "status": "unavailable",
-        "lastReason": "THUMBNAIL_PERMISSION_DENIED",
-        "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
-        "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
-        "updatedAt": "2026-12-17T13:36:09.782Z"
-      },
-      "clip-2026-12-15-league-of-legends|youtube|long|thumbnail": {
-        "attempts": 0,
-        "status": "unavailable",
-        "lastReason": "THUMBNAIL_PERMISSION_DENIED",
-        "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
-        "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
-        "updatedAt": "2026-12-17T13:36:09.782Z"
-      },
-      "clip-2026-12-15-hollow-knight-silksong|youtube|short|thumbnail": {
-        "attempts": 0,
-        "status": "unavailable",
-        "lastReason": "THUMBNAIL_PERMISSION_DENIED",
-        "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
-        "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
-        "updatedAt": "2026-12-17T13:52:51.071Z"
-      },
-      "clip-2026-12-15-hollow-knight-silksong|youtube|long|thumbnail": {
-        "attempts": 0,
-        "status": "unavailable",
-        "lastReason": "THUMBNAIL_PERMISSION_DENIED",
-        "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
-        "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
-        "updatedAt": "2026-12-17T13:52:51.071Z"
-      },
-      "clip-2026-12-15-hollow-knight-silksong|rumble|short": {
-        "attempts": 1,
-        "status": "failed",
-        "lastReason": "RUMBLE_UPLOAD_FAILED",
-        "nextAction": "retry once on the next run",
-        "updatedAt": "2026-12-17T13:52:51.071Z"
-      },
-      "clip-2026-12-15-hollow-knight-silksong|rumble|long": {
-        "attempts": 1,
-        "status": "failed",
-        "lastReason": "RUMBLE_UPLOAD_FAILED",
-        "nextAction": "retry once on the next run",
-        "updatedAt": "2026-12-17T13:52:51.071Z"
-      }
-    }
-  },
+  "nextSlotUtc": "2026-12-17T15:08:30.138Z",
+  "nextSlotEpisode": "clip-2026-12-16-world-of-warcraft",
   "rows": [
     {
-      "platform": "youtube",
-      "kind": "short",
-      "ok": true,
-      "skipped": null,
-      "reason": null,
-      "url": "https://www.youtube.com/watch?v=wNuytXftKgQ",
-      "id": "wNuytXftKgQ",
-      "state": "public",
-      "nextAction": null,
-      "detail": null
-    },
-    {
-      "platform": "youtube",
-      "kind": "short",
-      "scope": "thumbnail",
+      "stage": "schedule",
       "ok": false,
-      "skipped": "THUMBNAIL_UNAVAILABLE",
-      "reason": "THUMBNAIL_PERMISSION_DENIED",
-      "url": null,
-      "id": null,
-      "state": "unavailable",
-      "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
-      "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
-      "errorClass": "permission",
-      "failedCall": "videos.list",
-      "status": 403,
-      "unavailable": true,
-      "detail": "custom thumbnail was not verified: Request had insufficient authentication scopes.; the video is uploaded and public; no retry while the permission is missing; required scope https://www.googleapis.com/auth/youtube.readonly"
-    },
-    {
-      "platform": "youtube",
-      "kind": "long",
-      "ok": true,
-      "skipped": null,
-      "reason": null,
-      "url": "https://www.youtube.com/watch?v=gZQ3fMFWiLc",
-      "id": "gZQ3fMFWiLc",
-      "state": "public",
-      "nextAction": null,
-      "detail": null
-    },
-    {
-      "platform": "youtube",
-      "kind": "long",
-      "scope": "thumbnail",
-      "ok": false,
-      "skipped": "THUMBNAIL_UNAVAILABLE",
-      "reason": "THUMBNAIL_PERMISSION_DENIED",
-      "url": null,
-      "id": null,
-      "state": "unavailable",
-      "nextAction": "grant https://www.googleapis.com/auth/youtube.readonly, then retry the custom thumbnail; the bright first frame covers the video meanwhile",
-      "requiredScope": "https://www.googleapis.com/auth/youtube.readonly",
-      "errorClass": "permission",
-      "failedCall": "videos.list",
-      "status": 403,
-      "unavailable": true,
-      "detail": "custom thumbnail was not verified: Request had insufficient authentication scopes.; the video is uploaded and public; no retry while the permission is missing; required scope https://www.googleapis.com/auth/youtube.readonly"
-    },
-    {
-      "platform": "rumble",
-      "kind": "short",
-      "ok": false,
-      "skipped": null,
-      "reason": "RUMBLE_UPLOAD_FAILED",
-      "url": null,
-      "id": null,
-      "state": null,
-      "nextAction": "retry on the next run unless the two-run cap is reached",
-      "detail": "Rumble Studio upload failed: alerts [\"For best results use a thumbnail that is at least 1280×720 pixels with a 16:9 aspect ratio for landscape videos and at least 720×1280 pixels with a 9:16 aspect ratio for Shorts.\",\"Rumble video upload failed. Please try again.\"] | walk loop/shots/rumble-walk-clip-2026-12-15-hollow-knight-silksong-2026-12-17T13-47-25-906Z.json | shot loop/shots/rumble-failure-2026-12-17T13-47-25-839Z.png | dump loop/shots/rumble-failure-1797515245906.json | controls: alerts=[For best results use a thumbnail that is at least 1280×720 pixels with a 16:9 aspect ratio for landsc"
-    },
-    {
-      "platform": "rumble",
-      "kind": "long",
-      "ok": false,
-      "skipped": null,
-      "reason": "RUMBLE_UPLOAD_FAILED",
-      "url": null,
-      "id": null,
-      "state": null,
-      "nextAction": "retry on the next run unless the two-run cap is reached",
-      "detail": "Rumble Studio upload failed: alerts [\"For best results, please use a thumbnail that's at least 1280x720 pixels and has an aspect ratio of 16:9.\",\"Rumble video upload failed. Please try again.\"] | walk loop/shots/rumble-walk-clip-2026-12-15-hollow-knight-silksong-2026-12-17T13-50-02-494Z.json | shot loop/shots/rumble-failure-2026-12-17T13-50-02-433Z.png | dump loop/shots/rumble-failure-1797515402494.json | controls: alerts=[For best results, please use a thumbnail that's at least 1280x720 pixels and has an aspect ratio of 16:9. | Rumble video upload failed. Please try again.]; buttons=[button:\""
-    },
-    {
-      "platform": "tiktok",
-      "kind": "short",
-      "ok": true,
-      "skipped": "ALREADY_PUBLISHED",
-      "reason": null,
-      "url": "https://www.tiktok.com/@coderedengine/video/7719406492650130710",
-      "id": "7719406492650130710",
-      "state": null,
-      "nextAction": null,
-      "detail": "window record (clip-2026-12-15-hollow-knight-silksong) already holds tiktok short as uploaded: 7719406492650130710 https://www.tiktok.com/@coderedengine/video/7719406492650130710; no second upload"
-    },
-    {
-      "platform": "tiktok",
-      "kind": "long",
-      "ok": true,
-      "skipped": null,
-      "reason": null,
-      "url": "https://www.tiktok.com/@coderedengine/video/7720270529059376406",
-      "id": "7720270529059376406",
-      "state": "public",
-      "nextAction": null,
-      "detail": null
+      "skipped": "WAITING_FOR_EPISODE_WINDOW",
+      "reason": "WAITING_FOR_EPISODE_WINDOW",
+      "detail": "next scheduled slot 2026-12-17T15:08:30.138Z for clip-2026-12-16-world-of-warcraft; nothing is due now",
+      "nextAction": "wait until 2026-12-17T15:08:30.138Z"
     }
   ],
-  "links": [
-    {
-      "platform": "youtube",
-      "kind": "short",
-      "url": "https://www.youtube.com/watch?v=wNuytXftKgQ",
-      "state": "public"
-    },
-    {
-      "platform": "youtube",
-      "kind": "long",
-      "url": "https://www.youtube.com/watch?v=gZQ3fMFWiLc",
-      "state": "public"
-    },
-    {
-      "platform": "tiktok",
-      "kind": "long",
-      "url": "https://www.tiktok.com/@coderedengine/video/7720270529059376406",
-      "state": "public"
-    }
-  ]
+  "links": []
 }
