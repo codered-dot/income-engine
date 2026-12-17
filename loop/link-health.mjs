@@ -10,7 +10,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { Stop } from "./browser/session.mjs";
+import { Stop } from "./stop.mjs";
 import { readBackPublished, readBackRumble, validatePublicUrl } from "./publish-readback.mjs";
 import { readUploadQueue, withQueueLock, writeUploadQueue } from "./upload-queue.mjs";
 
