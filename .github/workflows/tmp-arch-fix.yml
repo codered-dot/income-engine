@@ -29,4 +29,8 @@ jobs:
           git config user.email "engine@users.noreply.github.com"
           git add stream/v3-edit-runner.mjs tests/topic-coherence.test.mjs
           git commit -m "fix: align legacy tests with no-loop law and ASS tag [skip ci]"
-          git push origin main
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main || { git rebase --abort 2>/dev/null || true; sleep $((attempt * 3)); continue; }
+            if git push origin main; then break; fi
+            sleep $((attempt * 3))
+          done
