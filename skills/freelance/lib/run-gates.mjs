@@ -134,6 +134,45 @@ export function runAllGatesOnPack(pack, opts = {}) {
 function parseRunnerArgs(argv) {
   const out = { all: false, stage: null, skill: null, pack: null, input: null, now: null };
   for (let i = 0; i < argv.length; i += 1) {
-    const out = { all: false, stage: null, skill: null, pack: null, input: null, now: null };
+    const a = argv[i];
+    if (a === '--all') out.all = true;
+    else if (a === '--stage') { out.stage = argv[i + 1] ?? null; i += 1; }
+    else if (a === '--skill') { out.skill = argv[i + 1] ?? null; i += 1; }
+    else if (a === '--pack') { out.pack = argv[i + 1] ?? null; i += 1; }
+    else if (a === '--input') { out.input = argv[i + 1] ?? null; i += 1; }
+    else if (a === '--now') { out.now = argv[i + 1] ?? null; i += 1; }
+    else throw new Error(`UNKNOWN_ARG:${a}`);
+  }
+  return out;
+}
+
+if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+  try {
+    const args = parseRunnerArgs(process.argv.slice(2));
+    const opts = { now: args.now };
+    if (args.all) {
+      const packPath = path.resolve(args.pack || path.join(SKILLS_ROOT, 'fixtures', 'golden-pack.json'));
+      const pack = JSON.parse(fs.readFileSync(packPath, 'utf8'));
+      const report = runAllGatesOnPack(pack, opts);
+      process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+      process.exitCode = report.ok ? 0 : 1;
+    } else if (args.stage) {
+      const packPath = path.resolve(args.pack || path.join(SKILLS_ROOT, 'fixtures', 'golden-pack.json'));
+      const pack = JSON.parse(fs.readFileSync(packPath, 'utf8'));
+      const report = runStagePipeline(args.stage, pack.skills || pack, opts);
+      process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+      process.exitCode = report.ok ? 0 : 1;
+    } else if (args.skill) {
+      if (!args.input) throw new Error('MISSING_INPUT_FOR_SKILL');
+      const payload = JSON.parse(fs.readFileSync(path.resolve(args.input), 'utf8'));
+      const report = runSkillGate(args.skill, payload, opts);
+      process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+      process.exitCode = report.ok ? 0 : 1;
+    } else {
+      throw new Error('SPECIFY_ALL_STAGE_OR_SKILL');
+    }
+  } catch (err) {
+    process.stdout.write(`${JSON.stringify({ ok: false, error: String(err?.message || err) }, null, 2)}\n`);
+    process.exitCode = 1;
   }
 }
