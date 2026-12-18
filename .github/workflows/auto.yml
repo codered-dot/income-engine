@@ -102,7 +102,7 @@ jobs:
             os/state/heartbeat.json state/episode-history.json os/state/runs \
             bridge/out/self-analysis-tickets-*.md \
             loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/upload-queue.json \
-            loop/reports loop/last-auto.json loop/retry-state.json; do
+            loop/reports loop/last-auto.json loop/retry-state.json loop/refused-episodes.json; do
             if [ -e "$p" ]; then git add "$p" 2>/dev/null || true; fi
           done
 
