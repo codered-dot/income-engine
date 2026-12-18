@@ -1,15 +1,52 @@
 export const TOPIC_CATALOG = [
-  { topic_id: 'valorant', topic_slug: 'valorant', topic_name: 'Valorant', topic_entities: ['valorant', 'radiant', 'vandal', 'jett', 'reyna', 'spike'] },
-  { topic_id: 'xonotic', topic_slug: 'xonotic', topic_name: 'Xonotic', topic_entities: ['xonotic', 'nexuiz', 'arena fps'] },
-  { topic_id: '0-ad', topic_slug: '0-ad', topic_name: '0 A.D.', topic_entities: ['0 a.d.', '0ad', '0-ad', 'wildfire games'] },
-  { topic_id: 'supertuxkart', topic_slug: 'supertuxkart', topic_name: 'SuperTuxKart', topic_entities: ['supertuxkart', 'tuxkart', 'stk'] },
-  { topic_id: 'minecraft', topic_slug: 'minecraft', topic_name: 'Minecraft', topic_entities: ['minecraft', 'luanti', 'minetest', 'speedrun'] },
-  { topic_id: 'counter-strike-2', topic_slug: 'counter-strike-2', topic_name: 'Counter-Strike 2', topic_entities: ['counter-strike', 'cs2', 'csgo', 'mirage', 'inferno'] },
-  { topic_id: 'chess', topic_slug: 'chess', topic_name: 'Chess', topic_entities: ['chess', 'grandmaster', 'blitz', 'checkmate', 'fide'] },
-  { topic_id: 'spacex-launch', topic_slug: 'spacex-launch', topic_name: 'SpaceX Rocket Launches', topic_entities: ['spacex', 'starship', 'falcon 9', 'rocket launch', 'booster'] },
-  { topic_id: 'iss-earth-4k', topic_slug: 'iss-earth-4k', topic_name: 'ISS Earth Orbit 4K', topic_entities: ['international space station', 'iss', 'earth from space', 'orbital', 'nasa'] },
-  { topic_id: 'openarena', topic_slug: 'openarena', topic_name: 'OpenArena', topic_entities: ['openarena', 'quake 3'] },
-  { topic_id: 'sim-racing', topic_slug: 'sim-racing', topic_name: 'Sim Racing & Motorsport', topic_entities: ['racing', 'rally', 'formula', 'motorsport', 'nurburgring', 'torcs', 'speed dreams'] }
+  {
+    topic_id: 'iss-earth-4k', topic_slug: 'iss-earth-4k', topic_name: 'ISS Earth Orbit', short_label: 'ISS ORBIT',
+    topic_entities: ['international space station', 'earth from space', 'orbital view', 'iss expedition', 'aurora from space'],
+    required_context: ['space', 'earth', 'orbit', 'station', 'nasa', 'esa', 'astronaut', 'aurora'],
+    exclude_terms: ['telomerase', 'biology', 'cell division', 'medical', 'interview', 'podcast', 'tinelli', 'conference', 'briefing', 'press']
+  },
+  {
+    topic_id: 'spacex-launch', topic_slug: 'spacex-launch', topic_name: 'SpaceX Launches', short_label: 'SPACEX',
+    topic_entities: ['spacex', 'falcon 9', 'falcon heavy', 'starship', 'crew dragon', 'rocket launch'],
+    required_context: ['launch', 'liftoff', 'booster', 'rocket', 'pad', 'orbit', 'landing', 'engine'],
+    exclude_terms: ['guitar', 'song', 'singing', 'vogons', 'ietf', 'boring company', 'tesla', 'model s', 'interview', 'podcast', 'chief', 'sso-a slide']
+  },
+  {
+    topic_id: 'minecraft', topic_slug: 'minecraft', topic_name: 'Minecraft', short_label: 'MINECRAFT',
+    topic_entities: ['minecraft', 'luanti', 'minetest'],
+    required_context: ['gameplay', 'longplay', 'speedrun', 'parkour', 'survival', 'build', 'shaders', 'world'],
+    exclude_terms: ['pegi', 'gcam', 'age rating', 'countdown', 'spongebob', 'hulk', 'trailer', 'promo', 'teaser', 'song', 'parody', 'interview', 'reaction']
+  },
+  {
+    topic_id: 'chess', topic_slug: 'chess', topic_name: 'Chess', short_label: 'CHESS',
+    topic_entities: ['chess'],
+    required_context: ['chessboard', 'tournament', 'blitz', 'rapid', 'checkmate', 'grandmaster', 'match', 'board', 'gameplay'],
+    exclude_terms: ['chess.js', 'pygame', 'minimax', 'python', 'github', 'foreign policy', 'podcast', 'interview', 'turk', 'mannequin', 'lecture', 'tutorial', 'afn']
+  },
+  {
+    topic_id: 'xonotic', topic_slug: 'xonotic', topic_name: 'Xonotic', short_label: 'XONOTIC',
+    topic_entities: ['xonotic', 'nexuiz', 'arena fps'],
+    required_context: ['gameplay', 'duel', 'match', 'frag', 'ctf', 'arena'],
+    exclude_terms: ['interview', 'podcast', 'tutorial', 'presentation', 'slide']
+  },
+  {
+    topic_id: '0-ad', topic_slug: '0-ad', topic_name: '0 A.D.', short_label: '0 A.D.',
+    topic_entities: ['0 a.d.', '0ad', '0-ad', 'wildfire games'],
+    required_context: ['gameplay', 'siege', 'skirmish', 'battle', 'rts', 'match'],
+    exclude_terms: ['interview', 'podcast', 'lecture', 'slide']
+  },
+  {
+    topic_id: 'supertuxkart', topic_slug: 'supertuxkart', topic_name: 'SuperTuxKart', short_label: 'SUPERTUXKART',
+    topic_entities: ['supertuxkart', 'tuxkart'],
+    required_context: ['gameplay', 'race', 'track', 'kart', 'grand prix'],
+    exclude_terms: ['interview', 'podcast', 'slide', 'tutorial']
+  },
+  {
+    topic_id: 'sim-racing', topic_slug: 'sim-racing', topic_name: 'Sim Racing', short_label: 'SIM RACING',
+    topic_entities: ['sim racing', 'rally', 'formula', 'nurburgring', 'torcs', 'speed dreams', 'motorsport'],
+    required_context: ['cockpit', 'lap', 'track', 'race', 'drift', 'onboard', 'gameplay'],
+    exclude_terms: ['interview', 'podcast', 'press conference', 'commercial', 'car review']
+  }
 ];
 
 export function normalizeText(str) {
@@ -20,18 +57,35 @@ export function containsEntity(haystack, entity) {
   const h = normalizeText(haystack);
   const e = normalizeText(entity).trim();
   if (!e) return false;
-  if (/^[a-z0-9 ]+$/.test(e)) {
+  if (/^[a-z0-9 .-]+$/.test(e)) {
     const escaped = e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i').test(h);
   }
   return h.includes(e);
 }
 
+export function passesTopicTextPolicy(text, topic) {
+  const entitiesOk = (topic.topic_entities || []).some((e) => containsEntity(text, e));
+  if (!entitiesOk) return { ok: false, reason: 'missing_topic_entity' };
+  const excludes = topic.exclude_terms || [];
+  const hitEx = excludes.find((ex) => containsEntity(text, ex));
+  if (hitEx) return { ok: false, reason: `excluded_term:${hitEx}` };
+  if (topic.required_context && topic.required_context.length > 0) {
+    if (!topic.required_context.some((ctx) => containsEntity(text, ctx))) {
+      return { ok: false, reason: 'missing_required_action_context' };
+    }
+  }
+  return { ok: true };
+}
+
 export function classifyTextTopic(text) {
   const matched = [];
   for (const t of TOPIC_CATALOG) {
-    const hits = t.topic_entities.filter((ent) => containsEntity(text, ent));
-    if (hits.length > 0) matched.push({ topic: t, hits });
+    const p = passesTopicTextPolicy(text, t);
+    if (p.ok) {
+      const hits = t.topic_entities.filter((ent) => containsEntity(text, ent));
+      matched.push({ topic: t, hits });
+    }
   }
   if (matched.length === 1) return { topic_slug: matched[0].topic.topic_slug, topic_name: matched[0].topic.topic_name, hits: matched[0].hits };
   if (matched.length > 1) return { topic_slug: 'mixed_unclassified', topic_name: 'Mixed', hits: [] };
@@ -44,7 +98,8 @@ export function verifyTopicCoherence({ platform, format, topic, clips = [], meta
     errors.push(`${platform}/${format}: invalid target topic_slug=${topic?.topic_slug}`);
     return { ok: false, errors };
   }
-  const allowedEntities = (topic.topic_entities && topic.topic_entities.length ? topic.topic_entities : [topic.topic_name]).map(normalizeText);
+  const cat = TOPIC_CATALOG.find((t) => t.topic_slug === topic.topic_slug) || topic;
+  const allowedEntities = (cat.topic_entities && cat.topic_entities.length ? cat.topic_entities : [topic.topic_name]).map(normalizeText);
   const foreignTopics = TOPIC_CATALOG.filter((t) => t.topic_slug !== topic.topic_slug);
 
   if (!clips.length) errors.push(`${platform}/${format}: zero clips in plan`);
@@ -55,9 +110,8 @@ export function verifyTopicCoherence({ platform, format, topic, clips = [], meta
       errors.push(`${platform}/${format}: clip ${c.clip_id} topic_slug=${c.topic_slug || 'missing'} !== ${topic.topic_slug}`);
     }
     const clipText = [c.source_title, c.title, c.attribution_text, ...(c.topic_tags || [])].join(' ');
-    if (!allowedEntities.some((e) => containsEntity(clipText, e))) {
-      errors.push(`${platform}/${format}: clip ${c.clip_id} lacks topic entity [${allowedEntities.join(',')}]`);
-    }
+    const pol = passesTopicTextPolicy(clipText, cat);
+    if (!pol.ok) errors.push(`${platform}/${format}: clip ${c.clip_id} failed text policy (${pol.reason})`);
     for (const ft of foreignTopics) {
       const fHit = ft.topic_entities.find((fe) => !allowedEntities.includes(fe) && containsEntity(clipText, fe));
       if (fHit) errors.push(`${platform}/${format}: clip ${c.clip_id} contaminated with foreign topic '${ft.topic_slug}' (${fHit})`);
@@ -67,9 +121,10 @@ export function verifyTopicCoherence({ platform, format, topic, clips = [], meta
   const title = String(metadata.title || '');
   const desc = String(metadata.description || '');
   const tagText = [...(metadata.hashtags || []), ...(metadata.tags || [])].join(' ');
-  if (!allowedEntities.some((e) => containsEntity(title, e))) errors.push(`${platform}/${format}: title "${title}" lacks topic ${topic.topic_name}`);
-  if (!allowedEntities.some((e) => containsEntity(desc, e))) errors.push(`${platform}/${format}: description lacks topic ${topic.topic_name}`);
-  if (!allowedEntities.some((e) => containsEntity(tagText, e))) errors.push(`${platform}/${format}: tags/hashtags lack topic ${topic.topic_name}`);
+  const topicWords = [topic.topic_name, ...allowedEntities].map(normalizeText);
+  if (!topicWords.some((e) => containsEntity(title, e))) errors.push(`${platform}/${format}: title "${title}" lacks topic ${topic.topic_name}`);
+  if (!topicWords.some((e) => containsEntity(desc, e))) errors.push(`${platform}/${format}: description lacks topic ${topic.topic_name}`);
+  if (!topicWords.some((e) => containsEntity(tagText, e))) errors.push(`${platform}/${format}: tags/hashtags lack topic ${topic.topic_name}`);
   for (const ft of foreignTopics) {
     const fTitle = ft.topic_entities.find((fe) => !allowedEntities.includes(fe) && containsEntity(title + ' ' + tagText, fe));
     if (fTitle) errors.push(`${platform}/${format}: metadata mentions foreign topic '${ft.topic_slug}' (${fTitle})`);
