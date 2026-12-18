@@ -20,15 +20,13 @@ jobs:
       - name: apply patch and push main
         run: |
           set -euo pipefail
-          URL="https://temp.sh/rvAGs/followup2.patch.gz"
+          URL="https://temp.sh/cretf/followup2b.patch.gz"
           curl -fsSL -X POST "$URL" -o /tmp/followup2.patch.gz
-          printf '%s  %s\n' '1d81fbde9af1f644542dfec9ba4a0f6b424fd453fed9600d6e3566dbc65cba52' /tmp/followup2.patch.gz | sha256sum -c -
+          printf '%s  %s\n' '8ffd17794d5292ae65f64195c066692b647963f96b33b0da0e36606017013b27' /tmp/followup2.patch.gz | sha256sum -c -
           gunzip -c /tmp/followup2.patch.gz > /tmp/followup2.patch
           git config user.name "codered-engine"
           git config user.email "codered-engine@users.noreply.github.com"
           git am /tmp/followup2.patch
-          git rm .github/workflows/tmp-followup2.yml
-          git commit --amend --no-edit
           git push origin HEAD:main
       - name: verify on pushed head
         run: |
