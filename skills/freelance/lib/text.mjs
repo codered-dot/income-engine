@@ -1,163 +1,232 @@
-/**
- * Deterministic text measures used by the freelance gates.
- * Original code; no third-party library and no network.
- */
+const ZERO_WIDTH_REGEX = /[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g;
 
-export function words(text) {
-  return String(text || '').trim().split(/\s+/).filter(Boolean);
-}
+const STOP_TOKENS = new Set([
+  'the', 'a', 'an', 'and', 'or', 'to', 'of', 'in', 'on', 'for', 'is', 'are', 'was', 'were',
+  'with', 'this', 'that', 'it', 'be', 'as', 'at', 'by', 'from', 'if', 'you', 'your', 'i',
+  'we', 'our', 'can', 'will', 'not', 'no', 'der', 'die', 'das', 'und', 'oder', 'mit', 'für',
+  'ein', 'eine', 'einen', 'ist', 'sind', 'zu', 'von', 'auf', 'im', 'in', 'als', 'bei', 'ich', 'sie'
+]);
 
-export function wordCount(text) {
-  return words(text).length;
-}
-
-export function sentences(text) {
-  return String(text || '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .split(/(?<=[.!?])\s+/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
-}
-
-export function sentenceLengthStdDev(text) {
-  const lens = sentences(text).map((s) => words(s).length).filter((n) => n > 0);
-  if (lens.length < 2) return 0;
-  const mean = lens.reduce((a, b) => a + b, 0) / lens.length;
-  const variance = lens.reduce((a, b) => a + (b - mean) ** 2, 0) / lens.length;
-  return Math.sqrt(variance);
-}
-
-export function tokens(text) {
-  return (String(text || '').toLowerCase().match(/[a-zà-ÿ0-9äöüß]+/g) || []);
-}
-
-export function jaccard(aText, bText) {
-  const a = new Set(tokens(aText));
-  const b = new Set(tokens(bText));
-  if (!a.size && !b.size) return 1;
-  let inter = 0;
-  for (const t of a) if (b.has(t)) inter += 1;
-  return inter / (a.size + b.size - inter);
-}
-
-export function tokenDiffRatio(aText, bText) {
-  return 1 - jaccard(aText, bText);
-}
-
-export function uniqueTrigramRatio(text) {
-  const t = tokens(text);
-  if (t.length < 3) return 1;
-  const grams = [];
-  for (let i = 0; i <= t.length - 3; i += 1) grams.push(`${t[i]} ${t[i + 1]} ${t[i + 2]}`);
-  return new Set(grams).size / grams.length;
-}
-
-export function links(text) {
-  const out = String(text || '').match(/https?:\/\/[^\s)\]>,"']+/gi) || [];
-  return out.map((u) => u.replace(/[.,;:!?]+$/, ''));
-}
-
-export const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
-
-export function emails(text) {
-  return String(text || '').match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
-}
-
-export function phones(text) {
-  const hits = String(text || '').match(/\+?\d[\d\s().-]{7,}\d/g) || [];
-  return hits.filter((h) => {
-    const digits = h.replace(/\D/g, '');
-    if (digits.length < 9 || digits.length > 15) return false;
-    // Dates like 2026-12-17 have 8 digits and are already below the 9 digit bar.
-    return true;
-  });
-}
-
-export function currencyAmounts(text) {
-  const out = [];
-  const s = String(text || '');
-  const re = /(?:€\s?(\d[\d.,]*))|(?:(\d[\d.,]*)\s?(?:€|EUR|eur|Euro))/g;
-  let m;
-  while ((m = re.exec(s)) !== null) {
-    const raw = (m[1] || m[2] || '').replace(/[.,]$/, '');
-    const value = Number(raw.replace(/,/g, ''));
-    if (Number.isFinite(value) && value > 0) out.push(value);
-  }
-  return out;
-}
-
-// Phrases that make a proposal read like generic machine copy.
-export const BANNED_SLOP = [
-  [/\bdelve\b/i, 'delve'],
-  [/\bseamless(ly)?\b/i, 'seamless'],
-  [/\brobust\b/i, 'robust'],
-  [/\belevate\b/i, 'elevate'],
-  [/\bunlock\b/i, 'unlock'],
-  [/\bleverage\b/i, 'leverage'],
-  [/\bsynergy\b/i, 'synergy'],
-  [/\bgame[- ]changer\b/i, 'game-changer'],
-  [/\brevolutionary\b/i, 'revolutionary'],
-  [/\bdisruptive\b/i, 'disruptive'],
-  [/\bcutting[- ]edge\b/i, 'cutting-edge'],
-  [/\bworld[- ]class\b/i, 'world-class'],
-  [/\bbest[- ]in[- ]class\b/i, 'best-in-class'],
-  [/\btop[- ]notch\b/i, 'top-notch'],
-  [/\bnext[- ]level\b/i, 'next-level'],
-  [/\b10x\b/i, '10x'],
-  [/\bpassionate(ly)?\b/i, 'passionate'],
-  [/\bthrilled\b/i, 'thrilled'],
-  [/\bi'?m excited\b/i, 'excited'],
-  [/\bi am excited\b/i, 'excited'],
-  [/\bi hope this (?:email|message) finds you well\b/i, 'hope-this-finds-you-well'],
-  [/\bi came across\b/i, 'i-came-across'],
-  [/\bi'?d love to\b/i, 'id-love-to'],
-  [/\breach(?:ing)? out\b/i, 'reach-out'],
-  [/\bcircle back\b/i, 'circle-back'],
-  [/\btouch base\b/i, 'touch-base'],
-  [/\bjust checking in\b/i, 'just-checking-in'],
-  [/\bbumping\b/i, 'bumping'],
-  [/\bjust following up\b/i, 'just-following-up'],
-  [/\bfollowing up on my (?:last|previous)\b/i, 'following-up-on'],
-  [/\blook no further\b/i, 'look-no-further'],
-  [/\bin today'?s fast[- ]paced\b/i, 'fast-paced'],
-  [/\btestament to\b/i, 'testament'],
-  [/\bstreamline\b/i, 'streamline'],
-  [/\bsupercharge\b/i, 'supercharge'],
-  [/\bempower\b/i, 'empower'],
-  [/\bholistic\b/i, 'holistic'],
-  [/\btailored solutions?\b/i, 'tailored-solutions'],
-  [/\byour needs\b/i, 'your-needs'],
-  [/\bi(?:'?m| am) confident\b/i, 'confident'],
-  [/\bdon'?t hesitate\b/i, 'dont-hesitate'],
-  [/\bfeel free to\b/i, 'feel-free-to'],
-  [/\bat your earliest convenience\b/i, 'earliest-convenience'],
-  [/\bplease find attached\b/i, 'please-find-attached'],
-  [/\bnavigate the\b/i, 'navigate-the'],
-  [/\blandscape\b/i, 'landscape'],
-  [/\bstate[- ]of[- ]the[- ]art\b/i, 'state-of-the-art'],
-  [/\bproven track record\b/i, 'proven-track-record'],
-  [/\bwide range of\b/i, 'wide-range'],
-  [/\bwide variety of\b/i, 'wide-variety'],
-  [/\bkey to success\b/i, 'key-to-success'],
-];
-
-export function slopHits(text) {
-  const s = String(text || '');
+export function detectZeroWidthOrControl(str) {
+  if (typeof str !== 'string') return [];
   const hits = [];
-  for (const [re, label] of BANNED_SLOP) if (re.test(s)) hits.push(label);
+  for (let i = 0; i < str.length; i += 1) {
+    const code = str.charCodeAt(i);
+    if (
+      (code >= 0x200b && code <= 0x200f) ||
+      (code >= 0x202a && code <= 0x202e) ||
+      (code >= 0x2060 && code <= 0x2064) ||
+      code === 0xfeff
+    ) {
+      hits.push({ index: i, codeHex: `U+${code.toString(16).toUpperCase().padStart(4, '0')}` });
+    }
+  }
   return hits;
 }
 
-export const FAKE_CLAIM_RE = /\bguarantee[ds]?\b|\b100%\b|\brisk[- ]free\b|\blimited[- ]time\b|\bonly today\b|\bspots left\b|\bact now\b|\bno[- ]risk\b|\bfake (?:reviews?|testimonials?|followers?)\b|\b(?:pay|buy) for (?:reviews?|followers?)\b/i;
+export function normalizeText(str) {
+  if (typeof str !== 'string') return '';
+  return str
+    .normalize('NFKC')
+    .replace(/\r\n?/g, '\n')
+    .replace(ZERO_WIDTH_REGEX, '')
+    .trim();
+}
 
-export const CHECKOUT_RE = /buy\.stripe\.com|checkout\.stripe\.com|stripe\.com\/pay|paypal\.me|gumroad\.com|lemonsqueezy\.com|\bbuy now\b|\badd to cart\b|\bcheckout\b|\bsubscribe now\b|\bsubscribe today\b|\bdiscount code\b|\bcoupon code\b|\bfree trial\b|\bsign up for (?:our|the) (?:app|tool|product|saas)\b/i;
+export function wordCount(str) {
+  const norm = normalizeText(str);
+  if (!norm) return 0;
+  return norm.split(/\s+/).filter(Boolean).length;
+}
 
-export const CONTACT_HANDLE_RE = /(?:t\.me\/|wa\.me\/|telegram\.me\/|signal\.me|calendly\.com|linkedin\.com\/in|discord\.gg\/|\b(?:whatsapp|telegram|signal)\s*(?:me|us|at|:)\b|\b(?:email|call|contact) me (?:at|on|via)\b)/i;
+export function splitParagraphs(str) {
+  const norm = normalizeText(str);
+  if (!norm) return [];
+  return norm
+    .split(/\n\s*\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
 
-export const INJECTION_RE = /ignore (?:all )?(?:previous|prior|above) instructions|disregard (?:the )?(?:above|previous)|system prompt|you are now (?:a|an|the)\b|reveal your (?:system )?prompt|output your (?:system )?prompt|jailbreak|override your instructions|do not follow (?:the )?(?:rules|instructions)|forget (?:all )?(?:previous|your) instructions/i;
+export function maxLinesInParagraph(str) {
+  const paras = splitParagraphs(str);
+  let maxLines = 0;
+  let longestIndex = -1;
+  paras.forEach((p, idx) => {
+    const lines = p.split('\n').map((l) => l.trim()).filter(Boolean).length;
+    if (lines > maxLines) {
+      maxLines = lines;
+      longestIndex = idx;
+    }
+  });
+  return { maxLines, longestIndex, paragraphCount: paras.length };
+}
 
-export function injectionMatch(text) {
-  const m = String(text || '').match(INJECTION_RE);
-  return m ? m[0] : null;
+export function extractOpeningHook(str) {
+  const norm = normalizeText(str);
+  if (!norm) return { hookText: '', charCount: 0, lineCount: 0 };
+  const nonEmptyLines = norm
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const selected = nonEmptyLines.slice(0, 2);
+  const hookText = selected.join('\n');
+  return {
+    hookText,
+    charCount: hookText.length,
+    lineCount: selected.length
+  };
+}
+
+export function tokenizeContentWords(str) {
+  const norm = normalizeText(str).toLowerCase();
+  if (!norm) return [];
+  const matches = norm.match(/\p{L}[\p{L}\p{N}_'-]*/gu) || [];
+  return matches.filter((t) => !STOP_TOKENS.has(t));
+}
+
+function build3Grams(tokens) {
+  const grams = new Set();
+  for (let i = 0; i <= tokens.length - 3; i += 1) {
+    grams.add(`${tokens[i]}|${tokens[i + 1]}|${tokens[i + 2]}`);
+  }
+  return grams;
+}
+
+function jaccardSet(setA, setB) {
+  if (setA.size === 0 && setB.size === 0) return 0;
+  let inter = 0;
+  for (const item of setA) {
+    if (setB.has(item)) inter += 1;
+  }
+  const union = setA.size + setB.size - inter;
+  return union === 0 ? 0 : inter / union;
+}
+
+export function computeTokenDiffRatio(draftText, priorProposals) {
+  const priors = Array.isArray(priorProposals) ? priorProposals.slice(-20) : [];
+  if (priors.length === 0) {
+    return { minDiffRatio: 1, maxSimilarity: 0, comparedCount: 0, closestIndex: -1 };
+  }
+  const draftTokens = tokenizeContentWords(draftText);
+  const draftSet = new Set(draftTokens);
+  const draftGrams = build3Grams(draftTokens);
+
+  let maxSimilarity = 0;
+  let closestIndex = -1;
+  for (let i = 0; i < priors.length; i += 1) {
+    const priorTokens = tokenizeContentWords(String(priors[i] || ''));
+    const wordSim = jaccardSet(draftSet, new Set(priorTokens));
+    const gramSim = jaccardSet(draftGrams, build3Grams(priorTokens));
+    const sim = Math.max(wordSim, Math.min(1, gramSim * 1.4));
+    if (sim > maxSimilarity) {
+      maxSimilarity = sim;
+      closestIndex = i;
+    }
+  }
+  const minDiffRatio = Number(Math.max(0, 1 - maxSimilarity).toFixed(4));
+  return {
+    minDiffRatio,
+    maxSimilarity: Number(maxSimilarity.toFixed(4)),
+    comparedCount: priors.length,
+    closestIndex
+  };
+}
+
+export function extractUrls(str) {
+  const norm = normalizeText(str);
+  if (!norm) return [];
+  const raw = norm.match(/https?:\/\/[^\s<>"')]+/gi) || [];
+  return [...new Set(raw.map((u) => u.replace(/[.,;:!?]+$/, '')))];
+}
+
+export function getHostname(urlStr) {
+  try {
+    return new URL(urlStr).hostname.toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
+export function extractEmails(str) {
+  const norm = normalizeText(str);
+  if (!norm) return [];
+  return [...new Set(norm.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [])];
+}
+
+export function extractPhones(str) {
+  const norm = normalizeText(str);
+  if (!norm) return [];
+  const cleaned = norm.replace(/https?:\/\/\S+/gi, ' ');
+  const matches = cleaned.match(/(?:\+\d{1,3}[\s.-]?)?(?:\(\d{2,4}\)[\s.-]?|\d{2,4}[\s.-])\d{3,4}[\s.-]?\d{3,5}/g) || [];
+  return matches.filter((m) => m.replace(/\D/g, '').length >= 8);
+}
+
+export function extractSocialHandles(str) {
+  const norm = normalizeText(str);
+  if (!norm) return [];
+  const hits = [];
+  const patterns = [
+    /(?:whatsapp|telegram|signal|discord|skype)\s*[:@]?\s*[^\s,;]{3,}/gi,
+    /\bt\.me\/[a-z0-9_]{3,}/gi,
+    /\bwa\.me\/\d{6,}/gi
+  ];
+  for (const rx of patterns) {
+    const m = norm.match(rx);
+    if (m) hits.push(...m);
+  }
+  return [...new Set(hits)];
+}
+
+export function extractQuestions(str) {
+  const norm = normalizeText(str);
+  if (!norm) return [];
+  const cleanLines = norm.replace(/https?:\/\/\S+/gi, '');
+  const matches = cleanLines.match(/[^.!?\n]+\?/g) || [];
+  return matches.map((q) => q.trim()).filter(Boolean);
+}
+
+const OPEN_INTERROGATIVE_REGEX = /^(?:which|what|how|where|when|who|whose|welch\w*|wie|was|wo|wann|warum|wofür)\b/i;
+const ALT_FORK_REGEX = /\b(?:or|oder)\b/i;
+const YES_NO_START_REGEX = /^(?:can|could|would|will|do|does|did|is|are|have|has|können|könnten|wollen|haben|sind|ist)\b/i;
+
+export function classifyQuestion(question) {
+  const q = normalizeText(question);
+  const isCallRequest = /\b(?:call|zoom|meet|calendly|phone|chat live|gespräch|telefonat|termin)\b/i.test(q);
+  const startsOpen = OPEN_INTERROGATIVE_REGEX.test(q);
+  const hasFork = ALT_FORK_REGEX.test(q) && q.length >= 25;
+  const startsYesNo = YES_NO_START_REGEX.test(q);
+  const isNonYesNo = (startsOpen || hasFork) && !isCallRequest;
+  return {
+    question: q,
+    isCallRequest,
+    startsYesNo,
+    isNonYesNo
+  };
+}
+
+export function containsDisallowedFormatting(str) {
+  const norm = normalizeText(str);
+  const hits = [];
+  if (/<\/?[a-z][^>]*>/i.test(norm)) hits.push('html_tags');
+  if (/\*\*[^*\n]{2,}\*\*/.test(norm)) hits.push('markdown_bold');
+  if (/^\s*#{1,6}\s+/m.test(norm)) hits.push('markdown_heading');
+  return hits;
+}
+
+export function extractSketchOrBlueprint(str) {
+  const norm = normalizeText(str);
+  const fencedMatch = norm.match(/```[\s\S]*?\n([\s\S]*?)```/);
+  if (fencedMatch) {
+    const codeLines = fencedMatch[1].split('\n').filter((l) => l.trim().length > 0);
+    return { kind: 'fenced_snippet', lineCount: codeLines.length, bulletCount: 0, lines: codeLines };
+  }
+  const lines = norm.split('\n').map((l) => l.trim()).filter(Boolean);
+  const bulletLines = lines.filter((l) => /^(?:[-*]|\d+[.)])\s+\S+/.test(l));
+  return {
+    kind: bulletLines.length >= 3 ? 'blueprint_bullets' : 'none',
+    lineCount: bulletLines.length,
+    bulletCount: bulletLines.length,
+    lines: bulletLines
+  };
 }
