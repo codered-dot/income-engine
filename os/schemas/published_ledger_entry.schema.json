@@ -34,7 +34,7 @@
     "run_id": { "type": "string", "minLength": 1 },
     "platform": { "type": "string", "enum": ["youtube_shorts", "youtube_long", "tiktok", "rumble", "odysee", "dailymotion"] },
     "format": { "type": "string", "enum": ["short", "long"] },
-    "publish_mode": { "type": "string", "enum": ["api_published", "rumble_studio_drop_bundle", "odysee_staged_human_upload"] },
+    "publish_mode": { "type": "string", "enum": ["api_published", "browser_studio", "rumble_studio_drop_bundle", "odysee_staged_human_upload", "tiktok_staged_human_upload"] },
     "external_video_id": { "type": "string", "minLength": 1 },
     "external_url": { "type": "string", "format": "uri" },
     "video_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
