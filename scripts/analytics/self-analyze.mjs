@@ -34,7 +34,7 @@ export async function runSelfAnalysis({ episodeId, runDir = `os/state/runs/${epi
   if (vmafShort < 88 || vmafLong < 88) {
     findings.push({ id: 'VMAF_BELOW_88', severity: 'P0_BLOCKER', category: 'video_quality', component: 'stream/edit.mjs', symptom: `VMAF below floor (short=${vmafShort}, long=${vmafLong})`, evidence: metrics, recommended_fix: 'Raise bitrate preset or inspect filtergraph scaling.' });
   }
-  if (Number(metrics.short?.speech_prob_max || 0) > 0.35 || Number(metrics.long?.speech_prob_max || 0) > 0.35) {
+  if (Number(metrics.short?.speech_prob_max || 0) >= 0.05 || Number(metrics.long?.speech_prob_max || 0) >= 0.05) {
     findings.push({ id: 'SPEECH_PROB_ELEVATED', severity: 'P1_HIGH', category: 'standing_law', component: 'os/video_metrics.py', symptom: 'Elevated speech_prob detected in audio stem', evidence: metrics, recommended_fix: 'Reject vocal-heavy clips or attenuate voice band.' });
   }
 
@@ -89,4 +89,42 @@ export async function runSelfAnalysis({ episodeId, runDir = `os/state/runs/${epi
   await fsp.mkdir('bridge/out', { recursive: true });
   await fsp.writeFile(ticketsPath, md, 'utf8');
   return report;
+}
+
+import { pathToFileURL } from 'node:url';
+import { recordEpisodeOutcome } from '../../os/core/memory-store.mjs';
+
+function parseSelfArgs(argv) {
+  const out = {};
+  for (const a of argv.slice(2)) {
+    if (a.startsWith('--')) {
+      const [k, ...v] = a.slice(2).split('=');
+      out[k] = v.length ? v.join('=') : true;
+    }
+  }
+  return out;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const args = parseSelfArgs(process.argv);
+  const episodeId = String(args.episode || args['episode-id'] || '');
+  if (!episodeId) { console.error('Usage: node scripts/analytics/self-analyze.mjs --episode=<EP_ID>'); process.exit(1); }
+  const runDir = args['run-dir'] || `os/state/runs/${episodeId}`;
+  const report = await runSelfAnalysis({
+    episodeId,
+    runDir,
+    outPath: args.out || 'os/state/self-analysis-latest.json',
+    ticketsPath: args['tickets-out'] || `bridge/out/self-analysis-tickets-${episodeId}.md`
+  });
+  let briefing = null;
+  try { briefing = JSON.parse(await fsp.readFile(`${runDir}/virality-briefing.json`, 'utf8')); } catch {}
+  const dec = briefing?.master_broadcast_decision || {};
+  await recordEpisodeOutcome({
+    episodeId,
+    gameSlug: dec.game_slug || 'unknown',
+    narrativeAngle: dec.narrative_angle || 'unknown',
+    retiredKeys: [...(briefing?.clip_allocation_plan?.short_clip_ids || []), ...(briefing?.clip_allocation_plan?.long_clip_ids || [])],
+    overallScore: report.overall_score
+  });
+  console.log(JSON.stringify({ ok: true, episode_id: episodeId, overall_score: report.overall_score, findings: report.findings.length }, null, 2));
 }

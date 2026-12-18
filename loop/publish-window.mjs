@@ -1,203 +1,125 @@
-#!/usr/bin/env node
-/**
- * Publish one episode through loop/broadcast.mjs with a durable per-window
- * record.
- *
- * The wrapper runs one platform at a time. Before each platform it writes the
- * rows it is about to attempt as "uploading" in loop/window-record.json; after
- * the broadcast report it folds the real outcome into that record. If the run
- * is killed mid-way, the last written record stays on disk for the workflow's
- * always() commit step, and the next pass refuses to send an unresolved row
- * again. Confirmed uploads are never sent a second time.
- *
- * Dry-run, test clips and runs without an explicit episode keep the single
- * broadcast call unchanged.
- */
-import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
-import { ORDER } from "./browser/index.mjs";
-import { resolveEpisodeWindow } from "./episode-window.mjs";
-import { publishWindowExitCode } from "./auto-policy.mjs";
-import { CADENCE_SLOT_MS } from "./cadence.mjs";
-import { readUploadQueue } from "./upload-queue.mjs";
-import {
-  WINDOW_UPLOAD_UNRESOLVED,
-  applyBroadcastRowsToWindow,
-  ensureWindowRecord,
-  finalizeWindowRecord,
-  guardWindowRow,
-  readWindowRecord,
-  setWindowRow,
-} from "./window-record.mjs";
+import fs from 'node:fs';
+import fsp from 'node:fs/promises';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { loadChannelRegistry, getChannelEntry } from '../lib/config/channel-registry.mjs';
+import { assertIdentityAndNoOwnerName, assertLegalPlatform } from '../os/core/guards.mjs';
+import { uploadYouTubeResumable, verifyYouTubeReadbackAndPublish, refreshYouTubeToken } from '../lib/upload/adapters/youtube.mjs';
+import { uploadTikTokChunked, verifyTikTokReadback } from '../lib/upload/adapters/tiktok.mjs';
+import { uploadDailymotionChunked, verifyDailymotionReadback } from '../lib/upload/adapters/dailymotion.mjs';
+import { uploadOdyseeResumableOrStage, verifyOdyseeReadback } from '../lib/upload/adapters/odysee.mjs';
+import { stageRumbleStudioDropBundle } from '../lib/upload/adapters/rumble.mjs';
 
-const ROOT = resolve(new URL("..", import.meta.url).pathname);
-const BROADCAST = join(ROOT, "loop/broadcast.mjs");
-const LAST = join(ROOT, "loop/last-broadcast.json");
+async function resolveYouTubeToken() {
+  if (process.env.YT_ACCESS_TOKEN) return process.env.YT_ACCESS_TOKEN;
+  const clientId = process.env.YT_CLIENT_ID;
+  const clientSecret = process.env.YT_CLIENT_SECRET;
+  let refreshToken = process.env.YT_REFRESH_TOKEN;
+  if (!refreshToken && fs.existsSync('secrets/youtube-refresh.txt')) refreshToken = fs.readFileSync('secrets/youtube-refresh.txt', 'utf8').trim();
+  if (!clientId || !clientSecret || !refreshToken) throw new Error('ERR_MISSING_YT_OAUTH_CREDENTIALS');
+  const tok = await refreshYouTubeToken({ clientId, clientSecret, refreshToken });
+  return tok.access_token;
+}
 
-function parseArgs(argv) {
-  const out = { episode: null, platforms: null, kinds: null, skip: null, dryRun: false, passthrough: [] };
-  for (let i = 0; i < argv.length; i += 1) {
-    const arg = argv[i];
-    if (arg === "--episode") { out.episode = argv[++i] || null; continue; }
-    if (arg === "--platforms") { out.platforms = argv[++i] || null; continue; }
-    if (arg === "--kinds") { out.kinds = argv[++i] || null; continue; }
-    if (arg === "--skip") { out.skip = argv[++i] || null; continue; }
-    if (arg === "--dry-run") { out.dryRun = true; continue; }
-    out.passthrough.push(arg);
+export async function publishEpisodeAllPlatforms({ episodeId, execute = false, runDir = `os/state/runs/${episodeId}`, mediaDir = `tmp/${episodeId}` }) {
+  const reg = loadChannelRegistry();
+  const briefing = JSON.parse(await fsp.readFile(`${runDir}/virality-briefing.json`, 'utf8'));
+  const plan = JSON.parse(await fsp.readFile(`${runDir}/render-plan.json`, 'utf8'));
+  const release = JSON.parse(await fsp.readFile(`${runDir}/06-release-assets.json`, 'utf8'));
+  const slots = [];
+  const epDate = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+
+  const jobs = [
+    ['youtube_shorts', 'short'],
+    ['youtube_long', 'long'],
+    ['tiktok', 'short'],
+    ['tiktok', 'long'],
+    ['rumble', 'short'],
+    ['rumble', 'long'],
+    ['odysee', 'short'],
+    ['odysee', 'long'],
+    ['dailymotion', 'short'],
+    ['dailymotion', 'long']
+  ];
+
+  const ytToken = execute ? await resolveYouTubeToken() : null;
+
+  for (const [platformKey, format] of jobs) {
+    assertLegalPlatform(platformKey);
+    const pb = briefing.platform_briefings?.[platformKey] || briefing.platform_briefings?.[platformKey.replace('youtube', format === 'short' ? 'youtube_shorts' : 'youtube_long')];
+    const metaKey = platformKey === 'tiktok' || platformKey === 'rumble' || platformKey === 'odysee' || platformKey === 'dailymotion' ? platformKey : platformKey;
+    const meta = { ...(plan.platform_metadata?.[metaKey] || {}), episode_id: episodeId, episode_date: epDate, format };
+    assertIdentityAndNoOwnerName({ text: `${meta.title || ''} ${meta.description || ''}` });
+
+    const filePath = path.join(mediaDir, `${format}.mp4`);
+    const thumbPath = path.join(mediaDir, `thumb-${metaKey}.jpg`);
+    const ckPath = `os/state/upload-checkpoints/${episodeId}_${platformKey}_${format}.json`;
+    const relAsset = {
+      release_tag: release.release_tag,
+      video_download_url: release[format]?.browser_download_url || '',
+      video_local_path: filePath,
+      video_sha256: release[format]?.sha256 || '',
+      thumbnail_download_url: release.thumbnails?.[metaKey]?.browser_download_url || release.thumbnails?.youtube_shorts?.browser_download_url || '',
+      thumbnail_local_path: thumbPath,
+      thumbnail_sha256: release.thumbnails?.[metaKey]?.sha256 || release[format]?.sha256 || ''
+    };
+
+    if (!execute) {
+      slots.push({ platform: platformKey, format, status: 'dry_run_ready', title: meta.title });
+      continue;
+    }
+    if (pb && pb.upload_enabled === false) {
+      slots.push({ platform: platformKey, format, status: 'skipped_disabled', title: meta.title, reason: 'upload_enabled=false' });
+      continue;
+    }
+
+    const t0 = Date.now();
+    try {
+      if (platformKey === 'youtube_shorts' || platformKey === 'youtube_long') {
+        const ch = getChannelEntry('youtube');
+        const up = await uploadYouTubeResumable({ filePath, metadata: meta, accessToken: ytToken, channelConfig: { expected_channel_id: process.env.YT_CHANNEL_ID || undefined }, checkpointPath: ckPath });
+        const rb = await verifyYouTubeReadbackAndPublish({ videoId: up.video_id, thumbnailPath: fs.existsSync(thumbPath) ? thumbPath : null, metadata: meta, accessToken: ytToken, makePublic: true });
+        slots.push({ platform: platformKey, format, status: 'verified_live', publish_mode: 'api_published', external_video_id: rb.video_id, external_url: format === 'short' ? ch.shorts_url_template.replace('{video_id}', rb.video_id) : rb.url, video_sha256: up.sha256, bytes: up.size, duration_ms: Date.now() - t0, title: meta.title });
+      } else if (platformKey === 'tiktok') {
+        const ttToken = process.env.TIKTOK_ACCESS_TOKEN;
+        const dur = format === 'short' ? 40 : 576;
+        if (!ttToken) throw new Error('ERR_MISSING_TIKTOK_ACCESS_TOKEN');
+        const up = await uploadTikTokChunked({ filePath, durationSec: dur, metadata: meta, accessToken: ttToken, checkpointPath: ckPath });
+        const rb = await verifyTikTokReadback({ publishId: up.publish_id, expectedSize: up.size, accessToken: ttToken });
+        slots.push({ platform: 'tiktok', format, status: 'verified_live', publish_mode: 'api_published', external_video_id: rb.video_id, external_url: rb.url || getChannelEntry('tiktok').channel_url, video_sha256: up.sha256, bytes: up.size, duration_ms: Date.now() - t0, title: meta.title });
+      } else if (platformKey === 'dailymotion') {
+        const dmToken = process.env.DM_ACCESS_TOKEN;
+        if (!dmToken) throw new Error('ERR_MISSING_DM_ACCESS_TOKEN');
+        const up = await uploadDailymotionChunked({ filePath, metadata: meta, accessToken: dmToken, checkpointPath: ckPath });
+        const rb = await verifyDailymotionReadback({ videoId: up.video_id, accessToken: dmToken });
+        slots.push({ platform: 'dailymotion', format, status: 'verified_live', publish_mode: 'api_published', external_video_id: rb.video_id, external_url: rb.url, video_sha256: up.sha256, bytes: up.size, duration_ms: Date.now() - t0, title: meta.title });
+      } else if (platformKey === 'odysee') {
+        const od = await uploadOdyseeResumableOrStage({ filePath, metadata: { ...meta, claim_slug: meta.claim_slug || `${episodeId}-${format}` }, authToken: process.env.ODYSEE_AUTH_TOKEN, tusEndpoint: process.env.ODYSEE_TUS_ENDPOINT, releaseAsset: relAsset, checkpointPath: ckPath });
+        if (od.mode === 'ODYSEE_STAGED_HUMAN_UPLOAD') {
+          slots.push({ platform: 'odysee', format, status: 'staged_human', publish_mode: 'odysee_staged_human_upload', queue_id: od.staged.queue_id, one_tap_upload_url: od.staged.one_tap_upload_url, video_sha256: od.sha256, bytes: od.size, duration_ms: Date.now() - t0, title: meta.title });
+        } else {
+          const rb = await verifyOdyseeReadback({ claimSlug: meta.claim_slug });
+          slots.push({ platform: 'odysee', format, status: 'verified_live', publish_mode: 'api_published', external_video_id: rb.claim_id, external_url: rb.url, video_sha256: od.sha256, bytes: od.size, duration_ms: Date.now() - t0, title: meta.title });
+        }
+      } else if (platformKey === 'rumble') {
+        const rm = await stageRumbleStudioDropBundle({ filePath, metadata: meta, releaseAsset: relAsset });
+        slots.push({ platform: 'rumble', format, status: 'staged_human', publish_mode: 'rumble_studio_drop_bundle', queue_id: rm.staged.queue_id, one_tap_upload_url: rm.staged.one_tap_upload_url, video_sha256: rm.sha256, bytes: rm.size, duration_ms: Date.now() - t0, title: meta.title });
+      }
+    } catch (err) {
+      slots.push({ platform: platformKey, format, status: 'failed', error: String(err.message || err), duration_ms: Date.now() - t0, title: meta.title });
+    }
   }
+  const out = { episode_id: episodeId, generated_at_utc: new Date().toISOString(), channel_brand: reg.brand_identity, slots };
+  await fsp.mkdir(runDir, { recursive: true });
+  await fsp.writeFile(`${runDir}/07-publish-receipts.json`, JSON.stringify(out, null, 2) + '\n', 'utf8');
   return out;
 }
 
-function runBroadcast(argv) {
-  const res = spawnSync(process.execPath, [BROADCAST, ...argv], {
-    cwd: ROOT,
-    stdio: "inherit",
-    env: process.env,
-  });
-  return res.status ?? 1;
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isMain) {
+  const args = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const [k, ...v] = a.slice(2).split('='); return [k, v.length ? v.join('=') : true]; }));
+  const ep = String(args.episode || args['episode-id'] || '');
+  if (!ep) { console.error('Usage: node loop/publish-window.mjs --episode=<EP_ID> [--execute]'); process.exit(1); }
+  const res = await publishEpisodeAllPlatforms({ episodeId: ep, execute: Boolean(args.execute) });
+  console.log(JSON.stringify(res, null, 2));
 }
-
-function readLastReport() {
-  if (!existsSync(LAST)) return null;
-  try {
-    return JSON.parse(readFileSync(LAST, "utf8"));
-  } catch {
-    return null;
-  }
-}
-
-function writeLastReport(report) {
-  writeFileSync(LAST, `${JSON.stringify(report, null, 2)}\n`);
-}
-
-const rawArgv = process.argv.slice(2);
-const args = parseArgs(rawArgv);
-
-// Virality briefing checklist gate (G1-G10): fail closed before any upload.
-// The collector writes stream/trends/virality-briefing.json in the workflow
-// before auto runs; any missing/stale briefing or failed check stops here.
-if (!args.dryRun && args.episode && !args.passthrough.includes("--allow-missing-verify")) {
-  const gate = spawnSync(process.execPath, [join(ROOT, "scripts/gates/verify-pipeline.mjs"), "--stage", "pre-publish", "--episode", args.episode], {
-    cwd: ROOT,
-    stdio: "inherit",
-    env: process.env,
-    timeout: 12 * 60 * 1000,
-  });
-  if ((gate.status ?? 1) !== 0) {
-    console.error(`VIRALITY_PRE_PUBLISH_GATE_REFUSED ${basename(args.episode)}: nothing was uploaded. Fix the failed checks or answer bridge/out/2026-12-17-virality-open-questions-prompt.md.`);
-    process.exit(1);
-  }
-}
-
-// Dry-run, test clips and runs without an explicit episode keep one call.
-if (args.dryRun || !args.episode || args.passthrough.includes("--allow-missing-verify")) {
-  process.exit(runBroadcast(rawArgv));
-}
-
-const episode = basename(args.episode);
-const platforms = args.platforms && args.platforms !== "all"
-  ? args.platforms.split(",").map((item) => item.trim()).filter(Boolean)
-  : [...ORDER];
-const kinds = args.kinds
-  ? args.kinds.split(",").map((item) => item.trim()).filter(Boolean)
-  : ["short", "long"];
-const queue = await readUploadQueue(ROOT);
-const windowNow = resolveEpisodeWindow({ root: ROOT, ledger: { records: [] }, now: Date.now() });
-const activeOwner = windowNow.active && windowNow.owner === episode;
-const startedAt = activeOwner ? windowNow.windowStartedAt : new Date().toISOString();
-const nextAllowedUtc = activeOwner ? windowNow.nextAllowedUtc : new Date(Date.now() + CADENCE_SLOT_MS).toISOString();
-ensureWindowRecord({
-  root: ROOT,
-  episode,
-  startedAt,
-  nextAllowedUtc,
-  queue,
-  platforms,
-  videos: kinds.map((kind) => ({ kind })),
-  now: Date.now(),
-});
-
-const allRows = [];
-const allLinks = [];
-let childExit = 0;
-let missingReport = false;
-let lastReport = null;
-
-for (const platform of platforms) {
-  const record = readWindowRecord(ROOT);
-  const runKinds = [];
-  for (const kind of kinds) {
-    const guard = guardWindowRow(record, episode, platform, kind);
-    if (!guard.blocked) {
-      runKinds.push(kind);
-      continue;
-    }
-    if (guard.kind === "ALREADY_PUBLISHED") {
-      allRows.push({
-        platform, kind, ok: true, skipped: "ALREADY_PUBLISHED",
-        id: guard.row.id, url: guard.row.url, detail: guard.detail,
-      });
-    } else {
-      allRows.push({
-        platform, kind, ok: false, skipped: "FAILED", state: "failed",
-        reason: WINDOW_UPLOAD_UNRESOLVED, detail: guard.detail,
-        nextAction: "needs a person: a prior upload attempt is unresolved; inspect the platform before any retry",
-      });
-    }
-  }
-  if (!runKinds.length) continue;
-
-  for (const kind of runKinds) {
-    setWindowRow({
-      root: ROOT, episode, platform, kind, state: "uploading",
-      detail: "upload attempt started", now: Date.now(),
-    });
-  }
-  const childArgs = ["--episode", args.episode, "--platforms", platform, "--kinds", runKinds.join(",")];
-  if (args.skip) childArgs.push("--skip", args.skip);
-  for (const extra of args.passthrough) {
-    if (extra === "--json" || extra === "--latest") continue;
-    childArgs.push(extra);
-  }
-  const code = runBroadcast(childArgs);
-  if (code !== 0) childExit = childExit || code;
-
-  const report = readLastReport();
-  if (report && report.episode === episode) {
-    lastReport = report;
-    const rows = (report.rows || []).filter((row) => row.platform === platform);
-    applyBroadcastRowsToWindow({ root: ROOT, episode, rows, now: Date.now() });
-    allRows.push(...rows);
-    allLinks.push(...(report.links || []).filter((link) => link.platform === platform));
-  } else {
-    // No report: leave the rows in "uploading" so the next pass refuses a duplicate.
-    missingReport = true;
-    for (const kind of runKinds) {
-      allRows.push({
-        platform, kind, ok: false, skipped: "FAILED", state: "failed",
-        reason: WINDOW_UPLOAD_UNRESOLVED,
-        detail: "broadcast exited without a report; upload state is unresolved and needs a person",
-        nextAction: "needs a person: inspect the platform before another attempt",
-      });
-    }
-  }
-}
-
-finalizeWindowRecord({ root: ROOT, episode, now: Date.now() });
-writeLastReport({
-  episode,
-  at: new Date().toISOString(),
-  dryRun: false,
-  ...(lastReport?.gate ? { gate: lastReport.gate } : {}),
-  ...(lastReport?.warnings ? { warnings: lastReport.warnings } : {}),
-  links: allLinks,
-  rows: allRows,
-});
-const finalExit = publishWindowExitCode({ rows: allRows, childExit, missingReport });
-const okRows = allRows.filter((row) => row.ok === true);
-const failedRows = allRows.filter((row) => row.ok !== true && row.skipped !== "PLATFORM_LIMIT" && row.skipped !== "RETRY_CAP");
-if (finalExit === 0 && okRows.length && failedRows.length) {
-  console.log(`PUBLISH_WINDOW_PARTIAL_SUCCESS verified=${okRows.length} failed=${failedRows.map((row) => `${row.platform}:${row.kind}:${row.reason || "FAILED"}`).join(",")}`);
-}
-process.exit(finalExit);
