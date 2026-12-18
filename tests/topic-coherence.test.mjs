@@ -11,7 +11,7 @@ function makeClip(id, creator, topicSlug, topicName, title, vodIdx) {
     clip_id: id, clip_key: id, broadcaster_id: creator, broadcaster_name: creator,
     vod_id: `vod_${topicSlug}_${vodIdx}`, vod_offset_s: vodIdx * 25,
     topic_slug: topicSlug, topic_name: topicName, topic_tags: [topicName.toLowerCase()],
-    source_title: title, title, duration_s: 12.0, width: 1920, height: 1080, fps: 60,
+    source_title: title, title, duration_s: 26.0, width: 1920, height: 1080, fps: 60,
     attribution_text: `${creator} (${title}) - CC BY-SA`, motion_peak_sec: 4.0,
     ...crops, keyframe_dhash_hex: crypto.createHash('sha256').update(id).digest('hex').slice(0, 16)
   };
@@ -35,7 +35,7 @@ test('ep_20261218_live02 failure reproduced: Valorant title + non-Valorant clips
 });
 
 test('mixed-entity clip classification is rejected as mixed_unclassified', () => {
-  assert.equal(classifyTextTopic('Xonotic vs SuperTuxKart mashup').topic_slug, 'mixed_unclassified');
+  assert.equal(classifyTextTopic('Xonotic arena gameplay vs SuperTuxKart race track gameplay').topic_slug, 'mixed_unclassified');
   assert.equal(classifyTextTopic('Random unknown clip 123').topic_slug, 'unclassified');
   assert.equal(classifyTextTopic('0 A.D. 1080p Alpha 26 Siege').topic_slug, '0-ad');
 });

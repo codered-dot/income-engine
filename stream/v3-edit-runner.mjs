@@ -36,7 +36,7 @@ function buildAssScript({ cues, width, height, marginL, marginR, marginV, fontSi
     `Style: Main,DejaVu Sans,${fontSize},${pal.primary},&H000000FF,${pal.outline},${pal.back},-1,0,0,0,100,100,0,0,1,5,2,2,${marginL},${marginR},${marginV},1`,
     '', '[Events]', 'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'
   ];
-  const events = cues.map((q) => `Dialogue: 0,${toAssTime(q.absStart)},${toAssTime(q.absEnd)},Main,,0,0,0,,{\\t(0,80,\\fscx110\\fscy110)}\\t(80,180,\\fscx100\\fscy100)}${String(q.text).toUpperCase()}`);
+  const events = cues.map((q) => `Dialogue: 0,${toAssTime(q.absStart)},${toAssTime(q.absEnd)},Main,,0,0,0,,{\\t(0,80,\\fscx110\\fscy110)\\t(80,180,\\fscx100\\fscy100)}${String(q.text).toUpperCase()}`);
   return header.concat(events).join('\n') + '\n';
 }
 
