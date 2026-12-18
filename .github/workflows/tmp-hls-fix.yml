@@ -1,6 +1,8 @@
 name: tmp-hls-fix
 on:
-  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/tmp-hls-fix.yml'
 permissions:
   contents: write
 jobs:
