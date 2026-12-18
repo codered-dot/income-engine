@@ -75,7 +75,7 @@ jobs:
           FORBIDDEN_OWNER_NAMES: ${{ secrets.FORBIDDEN_OWNER_NAMES }}
         run: |
           EP_ID="${{ inputs.episode_id }}"
-          if [ -z "$EP_ID" ]; then EP_ID="ep_$(date -u +%Y%m%d%HMM)_auto"; fi
+          if [ -z "$EP_ID" ]; then EP_ID="ep_$(date -u +%Y%m%d_%H%M)_auto"; fi
           FLAGS="--episode $EP_ID"
           if [ "${{ inputs.execute_live }}" = "true" ]; then FLAGS="$FLAGS --execute"; else FLAGS="$FLAGS --dry-run"; fi
           if [ "${{ inputs.no_render }}" = "true" ]; then FLAGS="$FLAGS --no-render"; fi
