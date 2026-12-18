@@ -1,10 +1,6 @@
 name: temp-apply-code-bundle
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/temp-apply-bundle.yml'
 permissions:
   contents: write
 jobs:
@@ -24,7 +20,6 @@ jobs:
           node scripts/provenance/partition-pool-by-topic.mjs
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add .github/workflows/auto.yml .github/workflows/harvest-cc-pool.yml PROVENANCE_REGISTRY.jsonl loop/auto.mjs loop/random-rhythm.mjs scripts/analyze-clips.mjs scripts/briefing/collect-briefing-v3.mjs scripts/gates/verify-pipeline-v3.mjs scripts/provenance/collect-cc-clips.mjs stream/pools/cc-verified-pool.json stream/v3-edit-runner.mjs test/analyze-allocator.test.mjs test/broadcast.test.mjs test/browser-fixes.test.mjs test/dailymotion.test.mjs tests/random-rhythm.test.mjs
-          git rm .github/workflows/temp-apply-bundle.yml
+          git add PROVENANCE_REGISTRY.jsonl loop/auto.mjs loop/random-rhythm.mjs scripts/analyze-clips.mjs scripts/briefing/collect-briefing-v3.mjs scripts/gates/verify-pipeline-v3.mjs scripts/provenance/collect-cc-clips.mjs stream/pools/cc-verified-pool.json stream/v3-edit-runner.mjs test/analyze-allocator.test.mjs test/broadcast.test.mjs test/browser-fixes.test.mjs test/dailymotion.test.mjs tests/random-rhythm.test.mjs
           git commit -m "chore(video): apply architect go-answer code + partition pool [skip ci]"
           git push origin HEAD:main
