@@ -1,0 +1,85 @@
+{
+  "episode_dir": "os/state/runs/ep_20261218_live01",
+  "stage": "pre-publish",
+  "passed_count": 8,
+  "total_count": 10,
+  "all_pass": false,
+  "gates": {
+    "G1": {
+      "pass": true,
+      "errors": []
+    },
+    "G2": {
+      "pass": true,
+      "errors": []
+    },
+    "G3": {
+      "pass": true,
+      "errors": []
+    },
+    "G4": {
+      "pass": true,
+      "errors": []
+    },
+    "G5": {
+      "pass": true,
+      "errors": []
+    },
+    "G6": {
+      "pass": true,
+      "errors": [],
+      "measured": {
+        "short": {
+          "width": 1080,
+          "height": 1920,
+          "fps": 60,
+          "duration_s": 40.597271,
+          "bitrate_bps": 6134281,
+          "size_bytes": 31129388
+        },
+        "long": {
+          "width": 1920,
+          "height": 1080,
+          "fps": 30,
+          "duration_s": 576.438333,
+          "bitrate_bps": 8734139,
+          "size_bytes": 629336621
+        }
+      }
+    },
+    "G7": {
+      "pass": false,
+      "errors": [
+        "short hook scene cuts < 3 inside 3.15s",
+        "long hook scene cuts < 3 inside 3.15s"
+      ]
+    },
+    "G8": {
+      "pass": false,
+      "errors": [
+        "short LUFS=-99 out of [-15.5, -12.5]",
+        "short true_peak=0 > -1.0",
+        "long LUFS=-99 out of [-15.5, -12.5]",
+        "long true_peak=0 > -1.0"
+      ],
+      "metrics_summary": {
+        "short": {
+          "vmaf": 95.831,
+          "speech_prob_max": 0
+        },
+        "long": {
+          "vmaf": 94.943,
+          "speech_prob_max": 0
+        }
+      }
+    },
+    "G9": {
+      "pass": true,
+      "errors": []
+    },
+    "G10": {
+      "pass": true,
+      "errors": []
+    }
+  }
+}
