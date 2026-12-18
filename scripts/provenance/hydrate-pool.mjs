@@ -13,8 +13,9 @@ export async function hydratePoolFromRelease({
 } = {}) {
   const pool = JSON.parse(await fsp.readFile(poolPath, 'utf8'));
   const [owner, repo] = repoSlug.split('/');
-  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'codered-hydrate/1.0' };
+  const headers = { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'codered-hydrate/2.0' };
   if (token) headers.Authorization = `Bearer ${token}`;
+
   const relRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/releases/tags/${encodeURIComponent(releaseTag)}`, { headers });
   if (!relRes.ok) throw new Error(`ERR_CC_CACHE_RELEASE_MISSING_${relRes.status}`);
   const rel = await relRes.json();
@@ -27,18 +28,29 @@ export async function hydratePoolFromRelease({
     if (fs.existsSync(dest)) {
       const { sha256 } = await sha256FileStream(dest);
       if (sha256 === clip.capture_sha256) { hydrated += 1; continue; }
+      await fsp.rm(dest, { force: true });
     }
     const asset = assetMap.get(path.basename(dest));
     if (!asset) throw new Error(`ERR_CACHE_ASSET_MISSING: ${path.basename(dest)}`);
-    await downloadReleaseAssetResumable({ assetApiUrl: asset.url, expectedSha256: clip.capture_sha256, expectedBytes: asset.size, destPath: dest, token });
+    await downloadReleaseAssetResumable({
+      assetApiUrl: asset.url,
+      browserDownloadUrl: asset.browser_download_url,
+      expectedSha256: clip.capture_sha256,
+      expectedBytes: asset.size,
+      destPath: dest,
+      token
+    });
     hydrated += 1;
   }
-  return { hydrated, total: (pool.clips || []).length };
+  return { hydrated, total: (pool.clips || []).length, release_tag: releaseTag };
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
   const { flags } = parseCliArgs(process.argv);
-  const out = await hydratePoolFromRelease({ poolPath: flags.pool || 'stream/pools/cc-verified-pool.json', releaseTag: flags.tag || 'cc-pool-cache-latest' });
+  const out = await hydratePoolFromRelease({
+    poolPath: flags.pool || 'stream/pools/cc-verified-pool.json',
+    releaseTag: flags.tag || 'cc-pool-cache-latest'
+  });
   console.log(JSON.stringify({ ok: true, ...out }, null, 2));
 }
