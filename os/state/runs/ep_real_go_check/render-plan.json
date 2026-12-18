@@ -1,0 +1,5493 @@
+{
+  "schema_version": "2026.12.4",
+  "episode_id": "ep_real_go_check",
+  "platform_plans": {
+    "youtube": {
+      "platform": "youtube",
+      "topic": {
+        "topic_id": "chess",
+        "topic_slug": "chess",
+        "topic_name": "Chess",
+        "topic_entities": [
+          "chess",
+          "grandmaster",
+          "blitz",
+          "checkmate",
+          "fide"
+        ],
+        "platform_angle": "Chess Raw Highlights & Breakdown",
+        "heat_score": 75
+      },
+      "platform_evidence": [
+        {
+          "source_name": "youtube_suggest",
+          "source_platform": "youtube",
+          "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Chess",
+          "checked_at_utc": "2026-12-18T16:17:29.377Z",
+          "http_status": 200,
+          "normalized_score": 100,
+          "raw_metrics": {
+            "suggestions": 10
+          }
+        },
+        {
+          "source_name": "google_trends",
+          "source_platform": "youtube",
+          "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+          "checked_at_utc": "2026-12-18T16:17:29.377Z",
+          "http_status": 200,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "rss_hit": false
+          }
+        },
+        {
+          "source_name": "wikipedia",
+          "source_platform": "youtube",
+          "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Chess/daily/20261211/20261217",
+          "checked_at_utc": "2026-12-18T16:17:29.377Z",
+          "http_status": 200,
+          "normalized_score": 75,
+          "raw_metrics": {
+            "latest_views": 12756
+          }
+        }
+      ],
+      "short_plan": {
+        "target_duration_s": 40,
+        "hook_3s": [
+          {
+            "clip_id": "wm_152528917_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.12,
+            "caption": "CHESS: #1"
+          },
+          {
+            "clip_id": "ia_youtube-JpuMHjVS2_M_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1.15,
+            "zoom": 1.16,
+            "caption": "WAIT FOR END"
+          },
+          {
+            "clip_id": "pt_74e1b70e-78ab-4591-8c14-80d8bfb5bced_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.2,
+            "caption": "WATCH CLOSELY"
+          }
+        ],
+        "body_segments": [
+          {
+            "clip_id": "pt_b8207797-648b-48fb-b799-eb74d91755a1_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS 4/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "#9: CHESS",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "riser_whoosh"
+          },
+          {
+            "clip_id": "ia_youtube-xHR-waPKp7c_seg01",
+            "in_s": 3.2,
+            "out_s": 6.4,
+            "duration_s": 4.11,
+            "speed": 0.78,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.78
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.15,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS 5/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.75X FRAME PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "wm_195476459_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS 6/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "SPLIT SECOND",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "ia_youtube-KP-eXmU_YGU_seg01",
+            "in_s": 2.74,
+            "out_s": 6.86,
+            "duration_s": 4.11,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS 7/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "UNREAL TIMING",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_114881753_seg01",
+            "in_s": 3.2,
+            "out_s": 6.4,
+            "duration_s": 4.11,
+            "speed": 0.78,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.78
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.15,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS 8/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.75X FRAME PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "wm_196224628_seg01",
+            "in_s": 2.74,
+            "out_s": 6.86,
+            "duration_s": 4.11,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS 9/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "NO MARGIN LEFT",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "ia_screenrecorder-20261121-191215_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS 10/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "WATCH CENTER",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_152528917_seg02",
+            "in_s": 3.2,
+            "out_s": 6.4,
+            "duration_s": 4.11,
+            "speed": 0.78,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.78
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.15,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS 11/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.75X FRAME PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "ia_youtube-JpuMHjVS2_M_seg02",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.12,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS 12/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "#1: CHESS",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          }
+        ],
+        "loop_bridge": {
+          "tail_caption": "SPOT FRAME 1?",
+          "crossfade_audio_ms": 180
+        },
+        "cover_frame": {
+          "clip_id": "pt_74e1b70e-78ab-4591-8c14-80d8bfb5bced_seg01",
+          "rel_s": 0.8,
+          "badge_text": "CHESS"
+        },
+        "metadata": {
+          "title": "Chess: Top 12 Moments in 40s",
+          "description": "12 verified Chess raw moments.\n\nAttribution: Voice of America (https://commons.wikimedia.org/wiki/File:Chess_academy_helps_children_learn_discipline,_problem-solving_skills.webm) - CC0 | החברתית (https://archive.org/details/youtube-JpuMHjVS2_M) - CC-BY | Main dcroquefer channel (https://tube-sciences-technologies.apps.education.fr/videos/watch/74e1b70e-78ab-4591-8c14-80d8bfb5bced) - CC-BY | Main louisoliviervannes_ channel (https://tube-sciences-technologies.apps.education.fr/videos/watch/b8207797-648b-48fb-b799-eb74d91755a1) - CC-BY | Openminded Reporter (https://archive.org/details/youtube-xHR-waPKp7c) - CC-BY | Sgt. Ulalia Freeman (https://commons.wikimedia.org/wiki/File:20250115_Chess_Tournament_(950270).webm) - CC0 | media.ccc.de (https://archive.org/details/youtube-KP-eXmU_YGU) - CC-BY | Juraj Pecháč (https://commons.wikimedia.org/wiki/File:Open_18_6.8._IM_Bjerre_Jonas_Buhl_-_FM_Travadon_Loic_1_-_0.webm) - CC-BY | Gpkp (https://commons.wikimedia.org/wiki/File:The_Param_Science_Experience_Centre,_Whitefield,_Bengaluru_(2026)_10.webm) - CC-BY-SA | Akio_kurogane (https://archive.org/details/screenrecorder-20261121-191215) - CC0 | Voice of America (https://commons.wikimedia.org/wiki/File:Chess_academy_helps_children_learn_discipline,_problem-solving_skills.webm) - CC0 | החברתית (https://archive.org/details/youtube-JpuMHjVS2_M) - CC-BY\n\n#Chess #RawFootage #Shorts",
+          "hashtags": [
+            "#Chess",
+            "#RawFootage",
+            "#Shorts"
+          ],
+          "tags": [
+            "chess",
+            "chess highlights",
+            "shorts",
+            "codered"
+          ]
+        },
+        "thumbnail_spec": {
+          "source_clip_id": "pt_74e1b70e-78ab-4591-8c14-80d8bfb5bced_seg01",
+          "frame_sec": 1.5,
+          "crop_zoom": 1.15,
+          "badge_text_2_4_words": "CHESS #1"
+        }
+      },
+      "long_plan": {
+        "target_duration_s": 576,
+        "hook_3s": [
+          {
+            "clip_id": "pt_74e1b70e-78ab-4591-8c14-80d8bfb5bced_seg02",
+            "in_s": 0.5,
+            "out_s": 1.5,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.1,
+            "caption": "CHESS PROOF"
+          },
+          {
+            "clip_id": "pt_b8207797-648b-48fb-b799-eb74d91755a1_seg02",
+            "in_s": 0.5,
+            "out_s": 1.5,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.14,
+            "caption": "RAW FOOTAGE"
+          },
+          {
+            "clip_id": "ia_youtube-xHR-waPKp7c_seg02",
+            "in_s": 0.5,
+            "out_s": 1.5,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.18,
+            "caption": "ACT 1 NOW"
+          }
+        ],
+        "chapters": [
+          {
+            "chapter_index": 1,
+            "title": "Act 1: Chess Sequence",
+            "start_s": 3,
+            "synth_energy": "ambient_pulse",
+            "segments": [
+              {
+                "clip_id": "wm_195476459_seg02",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #4",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "ACT STEP 1",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "ia_youtube-KP-eXmU_YGU_seg02",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #5",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_114881753_seg02",
+                "in_s": 0,
+                "out_s": 21.29,
+                "duration_s": 27.29,
+                "speed": 0.78,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.78
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #6",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X FRAME PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_152528917_seg03",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #7",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CHESS PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 2,
+            "title": "Act 2: Chess Sequence",
+            "start_s": 112.2,
+            "synth_energy": "medium_pulse",
+            "segments": [
+              {
+                "clip_id": "ia_youtube-JpuMHjVS2_M_seg03",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #8",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "TURN POINT",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "pt_74e1b70e-78ab-4591-8c14-80d8bfb5bced_seg03",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #9",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "pt_b8207797-648b-48fb-b799-eb74d91755a1_seg03",
+                "in_s": 0,
+                "out_s": 21.29,
+                "duration_s": 27.29,
+                "speed": 0.78,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.78
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #10",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X FRAME PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "ia_youtube-xHR-waPKp7c_seg09",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #11",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "ACT STEP 8",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 3,
+            "title": "Act 3: Chess Sequence",
+            "start_s": 221.3,
+            "synth_energy": "driving_arp",
+            "segments": [
+              {
+                "clip_id": "wm_195476459_seg03",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #12",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "ia_youtube-KP-eXmU_YGU_seg06",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #13",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_152528917_seg04",
+                "in_s": 0,
+                "out_s": 21.29,
+                "duration_s": 27.29,
+                "speed": 0.78,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.78
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #14",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X FRAME PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "ia_youtube-JpuMHjVS2_M_seg04",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #15",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "TURN POINT",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 4,
+            "title": "Act 4: Chess Sequence",
+            "start_s": 330.5,
+            "synth_energy": "sub_tension",
+            "segments": [
+              {
+                "clip_id": "pt_74e1b70e-78ab-4591-8c14-80d8bfb5bced_seg04",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #16",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "pt_b8207797-648b-48fb-b799-eb74d91755a1_seg04",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #17",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "EXACT TIMING",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "ia_youtube-xHR-waPKp7c_seg10",
+                "in_s": 0,
+                "out_s": 21.29,
+                "duration_s": 27.29,
+                "speed": 0.78,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.78
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #18",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X FRAME PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_152528917_seg05",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #19",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 5,
+            "title": "Act 5: Chess Sequence",
+            "start_s": 439.6,
+            "synth_energy": "climax_drop",
+            "segments": [
+              {
+                "clip_id": "ia_youtube-JpuMHjVS2_M_seg05",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #20",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "pt_74e1b70e-78ab-4591-8c14-80d8bfb5bced_seg05",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #21",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CHESS PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "pt_b8207797-648b-48fb-b799-eb74d91755a1_seg05",
+                "in_s": 0,
+                "out_s": 21.29,
+                "duration_s": 27.29,
+                "speed": 0.78,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.78
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #22",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X FRAME PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "ia_youtube-xHR-waPKp7c_seg11",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #23",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_152528917_seg06",
+                "in_s": 0,
+                "out_s": 27.2,
+                "duration_s": 27.2,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "CHESS • #24",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "EXACT TIMING",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "title": "Chess: 5-Act Raw Breakdown & Moments",
+          "description": "24 unique verified Chess clips across 5 acts.\n\n00:03 Act 1: Chess Sequence\n01:52 Act 2: Chess Sequence\n03:41 Act 3: Chess Sequence\n05:30 Act 4: Chess Sequence\n07:19 Act 5: Chess Sequence\n\nCC BY-SA / CC-BY Attribution:\nMain dcroquefer channel (https://tube-sciences-technologies.apps.education.fr/videos/watch/74e1b70e-78ab-4591-8c14-80d8bfb5bced) - CC-BY | Main louisoliviervannes_ channel (https://tube-sciences-technologies.apps.education.fr/videos/watch/b8207797-648b-48fb-b799-eb74d91755a1) - CC-BY | Openminded Reporter (https://archive.org/details/youtube-xHR-waPKp7c) - CC-BY | Sgt. Ulalia Freeman (https://commons.wikimedia.org/wiki/File:20250115_Chess_Tournament_(950270).webm) - CC0 | media.ccc.de (https://archive.org/details/youtube-KP-eXmU_YGU) - CC-BY | Juraj Pecháč (https://commons.wikimedia.org/wiki/File:Open_18_6.8._IM_Bjerre_Jonas_Buhl_-_FM_Travadon_Loic_1_-_0.webm) - CC-BY | Voice of America (https://commons.wikimedia.org/wiki/File:Chess_academy_helps_children_learn_discipline,_problem-solving_skills.webm) - CC0 | החברתית (https://archive.org/details/youtube-JpuMHjVS2_M) - CC-BY | Main dcroquefer channel (https://tube-sciences-technologies.apps.education.fr/videos/watch/74e1b70e-78ab-4591-8c14-80d8bfb5bced) - CC-BY | Main louisoliviervannes_ channel (https://tube-sciences-technologies.apps.education.fr/videos/watch/b8207797-648b-48fb-b799-eb74d91755a1) - CC-BY | Openminded Reporter (https://archive.org/details/youtube-xHR-waPKp7c) - CC-BY | Sgt. Ulalia Freeman (https://commons.wikimedia.org/wiki/File:20250115_Chess_Tournament_(950270).webm) - CC0\n\n#Chess #Breakdown",
+          "hashtags": [
+            "#Chess",
+            "#Breakdown"
+          ],
+          "tags": [
+            "chess",
+            "chess breakdown",
+            "chess 1080p",
+            "chess raw",
+            "cc by sa footage",
+            "coderedengine"
+          ]
+        },
+        "thumbnail_spec": {
+          "source_clip_id": "pt_74e1b70e-78ab-4591-8c14-80d8bfb5bced_seg02",
+          "frame_sec": 4,
+          "crop_zoom": 1.18,
+          "badge_text_2_4_words": "CHESS 5-ACT"
+        }
+      }
+    },
+    "tiktok": {
+      "platform": "tiktok",
+      "topic": {
+        "topic_id": "iss-earth-4k",
+        "topic_slug": "iss-earth-4k",
+        "topic_name": "ISS Earth Orbit 4K",
+        "topic_entities": [
+          "international space station",
+          "iss",
+          "earth from space",
+          "orbital",
+          "nasa"
+        ],
+        "platform_angle": "ISS Earth Orbit 4K Fast Hook Reel",
+        "heat_score": 65
+      },
+      "platform_evidence": [
+        {
+          "source_name": "virlo",
+          "source_platform": "tiktok",
+          "evidence_url": "https://virlo.ai/trending",
+          "checked_at_utc": "2026-12-18T16:17:29.377Z",
+          "http_status": 200,
+          "normalized_score": 45,
+          "raw_metrics": {
+            "hit": true
+          }
+        },
+        {
+          "source_name": "tiktok_web",
+          "source_platform": "tiktok",
+          "evidence_url": "https://www.tiktok.com/tag/issearth4k",
+          "checked_at_utc": "2026-12-18T16:17:29.377Z",
+          "http_status": 200,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "ok": true
+          }
+        },
+        {
+          "source_name": "google_trends",
+          "source_platform": "tiktok",
+          "evidence_url": "https://trends.google.com/trending/rss?geo=GB",
+          "checked_at_utc": "2026-12-18T16:17:29.377Z",
+          "http_status": 200,
+          "normalized_score": 20,
+          "raw_metrics": {
+            "gb_hit": false
+          }
+        }
+      ],
+      "short_plan": {
+        "target_duration_s": 40,
+        "hook_3s": [
+          {
+            "clip_id": "wm_92176098_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.12,
+            "caption": "ISS EARTH OR: #1"
+          },
+          {
+            "clip_id": "pt_f8754eb3-aef3-4b08-ba30-a4035777c49a_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1.15,
+            "zoom": 1.16,
+            "caption": "WAIT FOR END"
+          },
+          {
+            "clip_id": "ia_youtube-svrgMMPtdCA_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.2,
+            "caption": "WATCH CLOSELY"
+          }
+        ],
+        "body_segments": [
+          {
+            "clip_id": "wm_150009602_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "ISS EARTH OR 4/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "#9: ISS EARTH OR",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "riser_whoosh"
+          },
+          {
+            "clip_id": "wm_187544057_seg01",
+            "in_s": 3.2,
+            "out_s": 6.4,
+            "duration_s": 4.11,
+            "speed": 0.78,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.78
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.15,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "ISS EARTH OR 5/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.75X FRAME PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "wm_171452247_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "ISS EARTH OR 6/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "SPLIT SECOND",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_47614987_seg01",
+            "in_s": 2.74,
+            "out_s": 6.86,
+            "duration_s": 4.11,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "ISS EARTH OR 7/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "UNREAL TIMING",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_170507573_seg01",
+            "in_s": 3.2,
+            "out_s": 6.4,
+            "duration_s": 4.11,
+            "speed": 0.78,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.78
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.15,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "ISS EARTH OR 8/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.75X FRAME PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "wm_84288035_seg01",
+            "in_s": 2.74,
+            "out_s": 6.86,
+            "duration_s": 4.11,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "ISS EARTH OR 9/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "NO MARGIN LEFT",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_59506577_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "ISS EARTH OR 10/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "WATCH CENTER",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_151567012_seg01",
+            "in_s": 3.2,
+            "out_s": 6.4,
+            "duration_s": 4.11,
+            "speed": 0.78,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.78
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.15,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "ISS EARTH OR 11/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.75X FRAME PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "wm_92176098_seg03",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.12,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "ISS EARTH OR 12/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "#1: ISS EARTH OR",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          }
+        ],
+        "loop_bridge": {
+          "tail_caption": "SPOT FRAME 1?",
+          "crossfade_audio_ms": 180
+        },
+        "cover_frame": {
+          "clip_id": "ia_youtube-svrgMMPtdCA_seg01",
+          "rel_s": 0.8,
+          "badge_text": "ISS EARTH OR"
+        },
+        "metadata": {
+          "title": "ISS Earth Orbit 4K 12 raw moments in 1080p",
+          "description": "ISS Earth Orbit 4K 12 raw highlights #ISSEarthOrbit4K #issearth4k #rawfootage #highlights",
+          "hashtags": [
+            "#ISSEarthOrbit4K",
+            "#issearth4k",
+            "#rawfootage",
+            "#highlights"
+          ],
+          "tags": [
+            "iss-earth-4k",
+            "iss earth orbit 4k",
+            "rawfootage",
+            "highlights"
+          ]
+        },
+        "thumbnail_spec": {
+          "source_clip_id": "ia_youtube-svrgMMPtdCA_seg01",
+          "frame_sec": 1.5,
+          "crop_zoom": 1.15,
+          "badge_text_2_4_words": "ISS EARTH OR #1"
+        }
+      },
+      "long_plan": {
+        "target_duration_s": 576,
+        "hook_3s": [
+          {
+            "clip_id": "pt_f8754eb3-aef3-4b08-ba30-a4035777c49a_seg02",
+            "in_s": 0.5,
+            "out_s": 1.5,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.1,
+            "caption": "ISS EARTH OR PROOF"
+          },
+          {
+            "clip_id": "ia_youtube-svrgMMPtdCA_seg02",
+            "in_s": 0.5,
+            "out_s": 1.5,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.14,
+            "caption": "RAW FOOTAGE"
+          },
+          {
+            "clip_id": "wm_150009602_seg02",
+            "in_s": 0.5,
+            "out_s": 1.5,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.18,
+            "caption": "ACT 1 NOW"
+          }
+        ],
+        "chapters": [
+          {
+            "chapter_index": 1,
+            "title": "Act 1: ISS Earth Orbit 4K Sequence",
+            "start_s": 3,
+            "synth_energy": "ambient_pulse",
+            "segments": [
+              {
+                "clip_id": "wm_187544057_seg02",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #4",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "ACT STEP 1",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_171452247_seg02",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #5",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_47614987_seg02",
+                "in_s": 0,
+                "out_s": 21.29,
+                "duration_s": 27.29,
+                "speed": 0.78,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.78
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #6",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X FRAME PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_170507558_seg01",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #7",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "ISS EARTH OR PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 2,
+            "title": "Act 2: ISS Earth Orbit 4K Sequence",
+            "start_s": 112.2,
+            "synth_energy": "medium_pulse",
+            "segments": [
+              {
+                "clip_id": "wm_92176098_seg06",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #8",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "TURN POINT",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "pt_f8754eb3-aef3-4b08-ba30-a4035777c49a_seg03",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #9",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "ia_youtube-svrgMMPtdCA_seg06",
+                "in_s": 0,
+                "out_s": 21.29,
+                "duration_s": 27.29,
+                "speed": 0.78,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.78
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #10",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X FRAME PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_150009602_seg07",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #11",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "ACT STEP 8",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 3,
+            "title": "Act 3: ISS Earth Orbit 4K Sequence",
+            "start_s": 221.3,
+            "synth_energy": "driving_arp",
+            "segments": [
+              {
+                "clip_id": "wm_187544057_seg03",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #12",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_171452247_seg03",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #13",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_47614987_seg03",
+                "in_s": 0,
+                "out_s": 21.29,
+                "duration_s": 27.29,
+                "speed": 0.78,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.78
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #14",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X FRAME PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_92176098_seg08",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #15",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "TURN POINT",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 4,
+            "title": "Act 4: ISS Earth Orbit 4K Sequence",
+            "start_s": 330.5,
+            "synth_energy": "sub_tension",
+            "segments": [
+              {
+                "clip_id": "pt_f8754eb3-aef3-4b08-ba30-a4035777c49a_seg04",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #16",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "ia_youtube-svrgMMPtdCA_seg07",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #17",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "EXACT TIMING",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_150009602_seg08",
+                "in_s": 0,
+                "out_s": 21.29,
+                "duration_s": 27.29,
+                "speed": 0.78,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.78
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #18",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X FRAME PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_187716508_seg01",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #19",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 5,
+            "title": "Act 5: ISS Earth Orbit 4K Sequence",
+            "start_s": 439.6,
+            "synth_energy": "climax_drop",
+            "segments": [
+              {
+                "clip_id": "wm_92176098_seg09",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #20",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "pt_f8754eb3-aef3-4b08-ba30-a4035777c49a_seg05",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #21",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "ISS EARTH OR PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "ia_youtube-svrgMMPtdCA_seg08",
+                "in_s": 0,
+                "out_s": 21.29,
+                "duration_s": 27.29,
+                "speed": 0.78,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.78
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #22",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X FRAME PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_150009602_seg10",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #23",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_92176098_seg10",
+                "in_s": 0,
+                "out_s": 27.2,
+                "duration_s": 27.2,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS EARTH OR • #24",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "EXACT TIMING",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "title": "ISS Earth Orbit 4K full 5-act showcase (no commentary, 1080p)",
+          "description": "ISS Earth Orbit 4K full 5-act raw showcase #ISSEarthOrbit4K #issearth4k #1080p #showcase",
+          "hashtags": [
+            "#ISSEarthOrbit4K",
+            "#issearth4k",
+            "#1080p",
+            "#showcase"
+          ],
+          "tags": [
+            "iss-earth-4k",
+            "iss earth orbit 4k",
+            "1080p",
+            "showcase"
+          ]
+        },
+        "thumbnail_spec": {
+          "source_clip_id": "pt_f8754eb3-aef3-4b08-ba30-a4035777c49a_seg02",
+          "frame_sec": 4,
+          "crop_zoom": 1.18,
+          "badge_text_2_4_words": "ISS EARTH OR 5-ACT"
+        }
+      }
+    },
+    "rumble": {
+      "platform": "rumble",
+      "topic": {
+        "topic_id": "minecraft",
+        "topic_slug": "minecraft",
+        "topic_name": "Minecraft",
+        "topic_entities": [
+          "minecraft",
+          "luanti",
+          "minetest",
+          "speedrun"
+        ],
+        "platform_angle": "Minecraft Uncut Raw Action",
+        "heat_score": 35
+      },
+      "platform_evidence": [
+        {
+          "source_name": "rumble",
+          "source_platform": "rumble",
+          "evidence_url": "https://rumble.com/videos?sort=views&date=today",
+          "checked_at_utc": "2026-12-18T16:17:29.377Z",
+          "http_status": 403,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "html_hits": 0
+          }
+        },
+        {
+          "source_name": "google_trends",
+          "source_platform": "rumble",
+          "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+          "checked_at_utc": "2026-12-18T16:17:29.377Z",
+          "http_status": 200,
+          "normalized_score": 25,
+          "raw_metrics": {
+            "us_hit": false
+          }
+        }
+      ],
+      "short_plan": {
+        "target_duration_s": 40,
+        "hook_3s": [
+          {
+            "clip_id": "ia_how-to-play-minecraft-for-free-in-2026-aqca-zkl-74q-y_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.12,
+            "caption": "MINECRAFT: #1"
+          },
+          {
+            "clip_id": "ia_5-coisas-que-o-kratos-faria-no-minecraft_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1.15,
+            "zoom": 1.16,
+            "caption": "WAIT FOR END"
+          },
+          {
+            "clip_id": "wm_170475035_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.2,
+            "caption": "WATCH CLOSELY"
+          }
+        ],
+        "body_segments": [
+          {
+            "clip_id": "ia_youtube-2Huu6miuLAk_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "MINECRAFT 4/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "#9: MINECRAFT",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "riser_whoosh"
+          },
+          {
+            "clip_id": "wm_170467131_seg01",
+            "in_s": 3.2,
+            "out_s": 6.4,
+            "duration_s": 4.11,
+            "speed": 0.78,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.78
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.15,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "MINECRAFT 5/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.75X FRAME PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "wm_197617175_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "MINECRAFT 6/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "SPLIT SECOND",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_197616571_seg01",
+            "in_s": 2.74,
+            "out_s": 6.86,
+            "duration_s": 4.11,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "MINECRAFT 7/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "UNREAL TIMING",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "ia_sheldon_202505_seg01",
+            "in_s": 3.2,
+            "out_s": 6.4,
+            "duration_s": 4.11,
+            "speed": 0.78,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.78
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.15,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "MINECRAFT 8/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.75X FRAME PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "ia_jctitan48-youtube-archive_seg01",
+            "in_s": 2.74,
+            "out_s": 6.86,
+            "duration_s": 4.11,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "MINECRAFT 9/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "NO MARGIN LEFT",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_204701425_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "MINECRAFT 10/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "WATCH CENTER",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "ia_how-to-play-minecraft-for-free-in-2026-aqca-zkl-74q-y_seg02",
+            "in_s": 3.2,
+            "out_s": 6.4,
+            "duration_s": 4.11,
+            "speed": 0.78,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.78
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.15,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "MINECRAFT 11/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.75X FRAME PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "ia_5-coisas-que-o-kratos-faria-no-minecraft_seg02",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.12,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "MINECRAFT 12/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "#1: MINECRAFT",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          }
+        ],
+        "loop_bridge": {
+          "tail_caption": "SPOT FRAME 1?",
+          "crossfade_audio_ms": 180
+        },
+        "cover_frame": {
+          "clip_id": "wm_170475035_seg01",
+          "rel_s": 0.8,
+          "badge_text": "MINECRAFT"
+        },
+        "metadata": {
+          "title": "Minecraft Unfiltered Short Highlights",
+          "description": "12 verified Minecraft moments.\n\nAttribution: https://www.youtube.com/@DaSbroTutorial (https://archive.org/details/how-to-play-minecraft-for-free-in-2026-aqca-zkl-74q-y) - CC0 | FuckYeaGames - Val (https://archive.org/details/5-coisas-que-o-kratos-faria-no-minecraft) - CC0 | Xbox MENA (https://commons.wikimedia.org/wiki/File:%D8%A5%D8%B9%D9%84%D8%A7%D9%86_%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB_%E2%80%93_Minecraft_Caves_%26_Cliffs_%E2%80%93_Part_II.webm) - CC-BY | Keewi (https://archive.org/details/youtube-2Huu6miuLAk) - CC-BY | XboxBR (https://commons.wikimedia.org/wiki/File:The_Wild_Update_-_Minecraft_Launch_Trailer.webm) - CC-BY | XBOXBR (https://commons.wikimedia.org/wiki/File:Minecraft_Avatar_Legends.webm) - CC-BY | XBOX México (https://commons.wikimedia.org/wiki/File:Bob_Esponja_llega_a_Minecraft.webm) - CC-BY | MemeJuice (https://archive.org/details/sheldon_202505) - CC0 | jctitan48 (https://archive.org/details/jctitan48-youtube-archive) - CC0 | Puuding (https://commons.wikimedia.org/wiki/File:YouTube_Apology_Video_Speedrun_(Parody).webm) - CC-BY | https://www.youtube.com/@DaSbroTutorial (https://archive.org/details/how-to-play-minecraft-for-free-in-2026-aqca-zkl-74q-y) - CC0 | FuckYeaGames - Val (https://archive.org/details/5-coisas-que-o-kratos-faria-no-minecraft) - CC0",
+          "hashtags": [
+            "#Minecraft",
+            "#rawfootage",
+            "#highlights",
+            "#codered"
+          ],
+          "tags": [
+            "minecraft",
+            "minecraft",
+            "raw",
+            "highlights"
+          ],
+          "category": "Gaming",
+          "licensing": "non_exclusive"
+        },
+        "thumbnail_spec": {
+          "source_clip_id": "wm_170475035_seg01",
+          "frame_sec": 1.5,
+          "crop_zoom": 1.15,
+          "badge_text_2_4_words": "MINECRAFT #1"
+        }
+      },
+      "long_plan": {
+        "target_duration_s": 576,
+        "hook_3s": [
+          {
+            "clip_id": "wm_170475035_seg02",
+            "in_s": 0.5,
+            "out_s": 1.5,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.1,
+            "caption": "MINECRAFT PROOF"
+          },
+          {
+            "clip_id": "ia_youtube-2Huu6miuLAk_seg05",
+            "in_s": 0.5,
+            "out_s": 1.5,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.14,
+            "caption": "RAW FOOTAGE"
+          },
+          {
+            "clip_id": "wm_170467131_seg02",
+            "in_s": 0.5,
+            "out_s": 1.5,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.18,
+            "caption": "ACT 1 NOW"
+          }
+        ],
+        "chapters": [
+          {
+            "chapter_index": 1,
+            "title": "Act 1: Minecraft Sequence",
+            "start_s": 3,
+            "synth_energy": "ambient_pulse",
+            "segments": [
+              {
+                "clip_id": "wm_197617175_seg02",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #4",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "ACT STEP 1",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_197616571_seg02",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #5",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "ia_sheldon_202505_seg02",
+                "in_s": 0,
+                "out_s": 21.29,
+                "duration_s": 27.29,
+                "speed": 0.78,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.78
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #6",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X FRAME PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "ia_jctitan48-youtube-archive_seg06",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #7",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "MINECRAFT PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 2,
+            "title": "Act 2: Minecraft Sequence",
+            "start_s": 112.2,
+            "synth_energy": "medium_pulse",
+            "segments": [
+              {
+                "clip_id": "ia_how-to-play-minecraft-for-free-in-2026-aqca-zkl-74q-y_seg03",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #8",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "TURN POINT",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "ia_5-coisas-que-o-kratos-faria-no-minecraft_seg03",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #9",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_170475035_seg03",
+                "in_s": 0,
+                "out_s": 21.29,
+                "duration_s": 27.29,
+                "speed": 0.78,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.78
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #10",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X FRAME PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "ia_youtube-2Huu6miuLAk_seg09",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #11",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "ACT STEP 8",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 3,
+            "title": "Act 3: Minecraft Sequence",
+            "start_s": 221.3,
+            "synth_energy": "driving_arp",
+            "segments": [
+              {
+                "clip_id": "wm_170467131_seg03",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #12",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_197617175_seg03",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #13",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_197616571_seg03",
+                "in_s": 0,
+                "out_s": 21.29,
+                "duration_s": 27.29,
+                "speed": 0.78,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.78
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #14",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X FRAME PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "ia_how-to-play-minecraft-for-free-in-2026-aqca-zkl-74q-y_seg04",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #15",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "TURN POINT",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 4,
+            "title": "Act 4: Minecraft Sequence",
+            "start_s": 330.5,
+            "synth_energy": "sub_tension",
+            "segments": [
+              {
+                "clip_id": "ia_5-coisas-que-o-kratos-faria-no-minecraft_seg04",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #16",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_170475035_seg04",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #17",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "EXACT TIMING",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "ia_youtube-2Huu6miuLAk_seg10",
+                "in_s": 0,
+                "out_s": 21.29,
+                "duration_s": 27.29,
+                "speed": 0.78,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.78
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #18",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X FRAME PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_170467131_seg04",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #19",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 5,
+            "title": "Act 5: Minecraft Sequence",
+            "start_s": 439.6,
+            "synth_energy": "climax_drop",
+            "segments": [
+              {
+                "clip_id": "wm_197617175_seg04",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #20",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_197616571_seg04",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #21",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "MINECRAFT PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "ia_how-to-play-minecraft-for-free-in-2026-aqca-zkl-74q-y_seg05",
+                "in_s": 0,
+                "out_s": 21.29,
+                "duration_s": 27.29,
+                "speed": 0.78,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.78
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #22",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X FRAME PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "ia_5-coisas-que-o-kratos-faria-no-minecraft_seg05",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #23",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_170475035_seg05",
+                "in_s": 0,
+                "out_s": 27.2,
+                "duration_s": 27.2,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "MINECRAFT • #24",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "EXACT TIMING",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "title": "Minecraft Full Uncut 5-Act Showcase",
+          "description": "24 unique Minecraft moments, raw footage only.\n\n00:03 Act 1: Minecraft Sequence\n01:52 Act 2: Minecraft Sequence\n03:41 Act 3: Minecraft Sequence\n05:30 Act 4: Minecraft Sequence\n07:19 Act 5: Minecraft Sequence\n\nAttribution: Xbox MENA (https://commons.wikimedia.org/wiki/File:%D8%A5%D8%B9%D9%84%D8%A7%D9%86_%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB_%E2%80%93_Minecraft_Caves_%26_Cliffs_%E2%80%93_Part_II.webm) - CC-BY | Keewi (https://archive.org/details/youtube-2Huu6miuLAk) - CC-BY | XboxBR (https://commons.wikimedia.org/wiki/File:The_Wild_Update_-_Minecraft_Launch_Trailer.webm) - CC-BY | XBOXBR (https://commons.wikimedia.org/wiki/File:Minecraft_Avatar_Legends.webm) - CC-BY | XBOX México (https://commons.wikimedia.org/wiki/File:Bob_Esponja_llega_a_Minecraft.webm) - CC-BY | MemeJuice (https://archive.org/details/sheldon_202505) - CC0 | jctitan48 (https://archive.org/details/jctitan48-youtube-archive) - CC0 | https://www.youtube.com/@DaSbroTutorial (https://archive.org/details/how-to-play-minecraft-for-free-in-2026-aqca-zkl-74q-y) - CC0 | FuckYeaGames - Val (https://archive.org/details/5-coisas-que-o-kratos-faria-no-minecraft) - CC0 | Xbox MENA (https://commons.wikimedia.org/wiki/File:%D8%A5%D8%B9%D9%84%D8%A7%D9%86_%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB_%E2%80%93_Minecraft_Caves_%26_Cliffs_%E2%80%93_Part_II.webm) - CC-BY | Keewi (https://archive.org/details/youtube-2Huu6miuLAk) - CC-BY | XboxBR (https://commons.wikimedia.org/wiki/File:The_Wild_Update_-_Minecraft_Launch_Trailer.webm) - CC-BY",
+          "hashtags": [
+            "#Minecraft",
+            "#uncut",
+            "#rawfootage",
+            "#codered"
+          ],
+          "tags": [
+            "minecraft",
+            "minecraft",
+            "uncut",
+            "raw"
+          ],
+          "category": "Gaming",
+          "licensing": "non_exclusive"
+        },
+        "thumbnail_spec": {
+          "source_clip_id": "wm_170475035_seg02",
+          "frame_sec": 4,
+          "crop_zoom": 1.18,
+          "badge_text_2_4_words": "MINECRAFT 5-ACT"
+        }
+      }
+    },
+    "odysee": {
+      "platform": "odysee",
+      "topic": {
+        "topic_id": "spacex-launch",
+        "topic_slug": "spacex-launch",
+        "topic_name": "SpaceX Rocket Launches",
+        "topic_entities": [
+          "spacex",
+          "starship",
+          "falcon 9",
+          "rocket launch",
+          "booster"
+        ],
+        "platform_angle": "SpaceX Rocket Launches Deep Showcase & Analysis",
+        "heat_score": 100
+      },
+      "platform_evidence": [
+        {
+          "source_name": "odysee",
+          "source_platform": "odysee",
+          "evidence_url": "https://lighthouse.odysee.tv/search?s=SpaceX%20Rocket%20Launches&size=15&claimType=file&mediaType=video&time_filter=today",
+          "checked_at_utc": "2026-12-18T16:17:29.377Z",
+          "http_status": 200,
+          "normalized_score": 65,
+          "raw_metrics": {
+            "today_supply": 0
+          }
+        },
+        {
+          "source_name": "hacker_news",
+          "source_platform": "odysee",
+          "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=SpaceX%20Rocket%20Launches",
+          "checked_at_utc": "2026-12-18T16:17:29.377Z",
+          "http_status": 200,
+          "normalized_score": 70,
+          "raw_metrics": {
+            "hn_points": 325
+          }
+        }
+      ],
+      "short_plan": {
+        "target_duration_s": 40,
+        "hook_3s": [
+          {
+            "clip_id": "ia_youtube-wjur0RG-v-I_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.12,
+            "caption": "SPACEX ROCKE: #1"
+          },
+          {
+            "clip_id": "pt_09999d33-5a05-42e1-bd39-2140e6a6c01d_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1.15,
+            "zoom": 1.16,
+            "caption": "WAIT FOR END"
+          },
+          {
+            "clip_id": "ia_StarshipEarthToEarth_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.2,
+            "caption": "WATCH CLOSELY"
+          }
+        ],
+        "body_segments": [
+          {
+            "clip_id": "ia_nps-video-cana-cape-canaveral-launch-october-30-2019_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX ROCKE 4/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "#9: SPACEX ROCKE",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "riser_whoosh"
+          },
+          {
+            "clip_id": "ia_DOD1062661371920x10806221k_seg01",
+            "in_s": 3.2,
+            "out_s": 6.4,
+            "duration_s": 4.11,
+            "speed": 0.78,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.78
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.15,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX ROCKE 5/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.75X FRAME PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "ia_youtube-2tZcVcvXSrI_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX ROCKE 6/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "SPLIT SECOND",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "ia_roadster_tesla01_seg01",
+            "in_s": 2.74,
+            "out_s": 6.86,
+            "duration_s": 4.11,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX ROCKE 7/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "UNREAL TIMING",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_104598964_seg01",
+            "in_s": 3.2,
+            "out_s": 6.4,
+            "duration_s": 4.11,
+            "speed": 0.78,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.78
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.15,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX ROCKE 8/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.75X FRAME PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "ia_youtube-wjur0RG-v-I_seg02",
+            "in_s": 2.74,
+            "out_s": 6.86,
+            "duration_s": 4.11,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX ROCKE 9/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "NO MARGIN LEFT",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "pt_09999d33-5a05-42e1-bd39-2140e6a6c01d_seg02",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX ROCKE 10/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "WATCH CENTER",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "ia_StarshipEarthToEarth_seg02",
+            "in_s": 3.2,
+            "out_s": 6.4,
+            "duration_s": 4.11,
+            "speed": 0.78,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.78
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.15,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX ROCKE 11/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.75X FRAME PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "ia_nps-video-cana-cape-canaveral-launch-october-30-2019_seg02",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.12,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX ROCKE 12/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "#1: SPACEX ROCKE",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          }
+        ],
+        "loop_bridge": {
+          "tail_caption": "SPOT FRAME 1?",
+          "crossfade_audio_ms": 180
+        },
+        "cover_frame": {
+          "clip_id": "ia_StarshipEarthToEarth_seg01",
+          "rel_s": 0.8,
+          "badge_text": "SPACEX ROCKE"
+        },
+        "metadata": {
+          "claim_slug": "spacex-launch-short-ep-real-go-check",
+          "title": "SpaceX Rocket Launches Raw Highlights (1080p)",
+          "description": "Verified SpaceX Rocket Launches raw clips.\n\nAttribution: Dave Taht (https://archive.org/details/youtube-wjur0RG-v-I) - CC-BY | Main kdoitteau channel (https://tube-langues-vivantes.apps.education.fr/videos/watch/09999d33-5a05-42e1-bd39-2140e6a6c01d) - CC-BY | Pichai Sundararajan (https://archive.org/details/StarshipEarthToEarth) - CC0 | NPS/Photo Lord (https://archive.org/details/nps-video-cana-cape-canaveral-launch-october-30-2019) - CC0 | 30th Space Wing Public Affairs (https://archive.org/details/DOD1062661371920x10806221k) - CC0 | Philosophy Workout - Johannes Thiesen (https://archive.org/details/youtube-2tZcVcvXSrI) - CC-BY | VOA News (https://archive.org/details/roadster_tesla01) - CC0 | U.S. Space Force video by Airman 1st Class Dakota Raub (https://commons.wikimedia.org/wiki/File:45th_Space_Wing_supports_SpaceX_Crew-2_Launch_(210423-X-WN929-1001).webm) - CC0 | Dave Taht (https://archive.org/details/youtube-wjur0RG-v-I) - CC-BY | Main kdoitteau channel (https://tube-langues-vivantes.apps.education.fr/videos/watch/09999d33-5a05-42e1-bd39-2140e6a6c01d) - CC-BY | Pichai Sundararajan (https://archive.org/details/StarshipEarthToEarth) - CC0 | NPS/Photo Lord (https://archive.org/details/nps-video-cana-cape-canaveral-launch-october-30-2019) - CC0",
+          "hashtags": [
+            "#rawfootage",
+            "#SpaceXRocketLaunches",
+            "#highlights",
+            "#ccbysa",
+            "#1080p"
+          ],
+          "tags": [
+            "spacex-launch",
+            "spacex rocket launches",
+            "rawfootage",
+            "highlights",
+            "1080p"
+          ]
+        },
+        "thumbnail_spec": {
+          "source_clip_id": "ia_StarshipEarthToEarth_seg01",
+          "frame_sec": 1.5,
+          "crop_zoom": 1.15,
+          "badge_text_2_4_words": "SPACEX ROCKE #1"
+        }
+      },
+      "long_plan": {
+        "target_duration_s": 576,
+        "hook_3s": [
+          {
+            "clip_id": "ia_DOD1062661371920x10806221k_seg02",
+            "in_s": 0.5,
+            "out_s": 1.5,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.1,
+            "caption": "SPACEX ROCKE PROOF"
+          },
+          {
+            "clip_id": "ia_youtube-2tZcVcvXSrI_seg02",
+            "in_s": 0.5,
+            "out_s": 1.5,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.14,
+            "caption": "RAW FOOTAGE"
+          },
+          {
+            "clip_id": "ia_roadster_tesla01_seg02",
+            "in_s": 0.5,
+            "out_s": 1.5,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.18,
+            "caption": "ACT 1 NOW"
+          }
+        ],
+        "chapters": [
+          {
+            "chapter_index": 1,
+            "title": "Act 1: SpaceX Rocket Launches Sequence",
+            "start_s": 3,
+            "synth_energy": "ambient_pulse",
+            "segments": [
+              {
+                "clip_id": "ia_youtube-wjur0RG-v-I_seg03",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #4",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "ACT STEP 1",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "pt_09999d33-5a05-42e1-bd39-2140e6a6c01d_seg03",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #5",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "ia_StarshipEarthToEarth_seg03",
+                "in_s": 0,
+                "out_s": 21.29,
+                "duration_s": 27.29,
+                "speed": 0.78,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.78
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #6",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X FRAME PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "ia_nps-video-cana-cape-canaveral-launch-october-30-2019_seg03",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #7",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "SPACEX ROCKE PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 2,
+            "title": "Act 2: SpaceX Rocket Launches Sequence",
+            "start_s": 112.2,
+            "synth_energy": "medium_pulse",
+            "segments": [
+              {
+                "clip_id": "ia_DOD1062661371920x10806221k_seg04",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #8",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "TURN POINT",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "ia_youtube-2tZcVcvXSrI_seg03",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #9",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "ia_youtube-wjur0RG-v-I_seg04",
+                "in_s": 0,
+                "out_s": 21.29,
+                "duration_s": 27.29,
+                "speed": 0.78,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.78
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #10",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X FRAME PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "pt_09999d33-5a05-42e1-bd39-2140e6a6c01d_seg04",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #11",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "ACT STEP 8",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 3,
+            "title": "Act 3: SpaceX Rocket Launches Sequence",
+            "start_s": 221.3,
+            "synth_energy": "driving_arp",
+            "segments": [
+              {
+                "clip_id": "ia_StarshipEarthToEarth_seg04",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #12",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "ia_nps-video-cana-cape-canaveral-launch-october-30-2019_seg04",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #13",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "ia_DOD1062661371920x10806221k_seg07",
+                "in_s": 0,
+                "out_s": 21.29,
+                "duration_s": 27.29,
+                "speed": 0.78,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.78
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #14",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X FRAME PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "ia_youtube-2tZcVcvXSrI_seg04",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #15",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "TURN POINT",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 4,
+            "title": "Act 4: SpaceX Rocket Launches Sequence",
+            "start_s": 330.5,
+            "synth_energy": "sub_tension",
+            "segments": [
+              {
+                "clip_id": "ia_youtube-wjur0RG-v-I_seg05",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #16",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "pt_09999d33-5a05-42e1-bd39-2140e6a6c01d_seg05",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #17",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "EXACT TIMING",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "ia_StarshipEarthToEarth_seg05",
+                "in_s": 0,
+                "out_s": 21.29,
+                "duration_s": 27.29,
+                "speed": 0.78,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.78
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #18",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X FRAME PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "ia_nps-video-cana-cape-canaveral-launch-october-30-2019_seg05",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #19",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 5,
+            "title": "Act 5: SpaceX Rocket Launches Sequence",
+            "start_s": 439.6,
+            "synth_energy": "climax_drop",
+            "segments": [
+              {
+                "clip_id": "ia_youtube-wjur0RG-v-I_seg06",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #20",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "pt_09999d33-5a05-42e1-bd39-2140e6a6c01d_seg06",
+                "in_s": 0,
+                "out_s": 27.29,
+                "duration_s": 27.29,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #21",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "SPACEX ROCKE PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "ia_StarshipEarthToEarth_seg06",
+                "in_s": 0,
+                "out_s": 21.29,
+                "duration_s": 27.29,
+                "speed": 0.78,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.78
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #22",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.75X FRAME PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "ia_nps-video-cana-cape-canaveral-launch-october-30-2019_seg06",
+                "in_s": 0,
+                "out_s": 28.93,
+                "duration_s": 27.29,
+                "speed": 1.06,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1.06
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #23",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "ia_youtube-wjur0RG-v-I_seg07",
+                "in_s": 0,
+                "out_s": 27.2,
+                "duration_s": 27.2,
+                "speed": 1,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 1
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX ROCKE • #24",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "EXACT TIMING",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "claim_slug": "spacex-launch-long-ep-real-go-check",
+          "title": "SpaceX Rocket Launches 5-Act Technical & Visual Showcase",
+          "description": "24 coherent SpaceX Rocket Launches raw moments.\n\n00:03 Act 1: SpaceX Rocket Launches Sequence\n01:52 Act 2: SpaceX Rocket Launches Sequence\n03:41 Act 3: SpaceX Rocket Launches Sequence\n05:30 Act 4: SpaceX Rocket Launches Sequence\n07:19 Act 5: SpaceX Rocket Launches Sequence\n\nAttribution: 30th Space Wing Public Affairs (https://archive.org/details/DOD1062661371920x10806221k) - CC0 | Philosophy Workout - Johannes Thiesen (https://archive.org/details/youtube-2tZcVcvXSrI) - CC-BY | VOA News (https://archive.org/details/roadster_tesla01) - CC0 | Dave Taht (https://archive.org/details/youtube-wjur0RG-v-I) - CC-BY | Main kdoitteau channel (https://tube-langues-vivantes.apps.education.fr/videos/watch/09999d33-5a05-42e1-bd39-2140e6a6c01d) - CC-BY | Pichai Sundararajan (https://archive.org/details/StarshipEarthToEarth) - CC0 | NPS/Photo Lord (https://archive.org/details/nps-video-cana-cape-canaveral-launch-october-30-2019) - CC0 | 30th Space Wing Public Affairs (https://archive.org/details/DOD1062661371920x10806221k) - CC0 | Philosophy Workout - Johannes Thiesen (https://archive.org/details/youtube-2tZcVcvXSrI) - CC-BY | Dave Taht (https://archive.org/details/youtube-wjur0RG-v-I) - CC-BY | Main kdoitteau channel (https://tube-langues-vivantes.apps.education.fr/videos/watch/09999d33-5a05-42e1-bd39-2140e6a6c01d) - CC-BY | Pichai Sundararajan (https://archive.org/details/StarshipEarthToEarth) - CC0",
+          "hashtags": [
+            "#rawfootage",
+            "#SpaceXRocketLaunches",
+            "#showcase",
+            "#ccbysa",
+            "#1080p"
+          ],
+          "tags": [
+            "spacex-launch",
+            "spacex rocket launches",
+            "showcase",
+            "1080p",
+            "ccbysa"
+          ]
+        },
+        "thumbnail_spec": {
+          "source_clip_id": "ia_DOD1062661371920x10806221k_seg02",
+          "frame_sec": 4,
+          "crop_zoom": 1.18,
+          "badge_text_2_4_words": "SPACEX ROCKE 5-ACT"
+        }
+      }
+    }
+  },
+  "short_plan": {
+    "target_duration_s": 40,
+    "hook_3s": [
+      {
+        "clip_id": "wm_152528917_seg01",
+        "in_s": 3.8,
+        "out_s": 4.8,
+        "duration_s": 1,
+        "speed": 1,
+        "zoom": 1.12,
+        "caption": "CHESS: #1"
+      },
+      {
+        "clip_id": "ia_youtube-JpuMHjVS2_M_seg01",
+        "in_s": 3.8,
+        "out_s": 4.8,
+        "duration_s": 1,
+        "speed": 1.15,
+        "zoom": 1.16,
+        "caption": "WAIT FOR END"
+      },
+      {
+        "clip_id": "pt_74e1b70e-78ab-4591-8c14-80d8bfb5bced_seg01",
+        "in_s": 3.8,
+        "out_s": 4.8,
+        "duration_s": 1,
+        "speed": 1,
+        "zoom": 1.2,
+        "caption": "WATCH CLOSELY"
+      }
+    ],
+    "body_segments": [
+      {
+        "clip_id": "pt_b8207797-648b-48fb-b799-eb74d91755a1_seg01",
+        "in_s": 2.58,
+        "out_s": 7.02,
+        "duration_s": 4.11,
+        "speed": 1.08,
+        "speed_keyframes": [
+          {
+            "at_rel_s": 0,
+            "speed": 1.08
+          }
+        ],
+        "zoom_pan": {
+          "start_zoom": 1,
+          "end_zoom": 1.1,
+          "focus_x_norm": 0.5,
+          "focus_y_norm": 0.48
+        },
+        "telemetry_badge": "CHESS 4/12",
+        "captions": [
+          {
+            "start_rel_s": 0.2,
+            "end_rel_s": 1.8,
+            "text": "#9: CHESS",
+            "style": "impact"
+          }
+        ],
+        "sfx_type": "riser_whoosh"
+      },
+      {
+        "clip_id": "ia_youtube-xHR-waPKp7c_seg01",
+        "in_s": 3.2,
+        "out_s": 6.4,
+        "duration_s": 4.11,
+        "speed": 0.78,
+        "speed_keyframes": [
+          {
+            "at_rel_s": 0,
+            "speed": 0.78
+          }
+        ],
+        "zoom_pan": {
+          "start_zoom": 1,
+          "end_zoom": 1.15,
+          "focus_x_norm": 0.5,
+          "focus_y_norm": 0.48
+        },
+        "telemetry_badge": "CHESS 5/12",
+        "captions": [
+          {
+            "start_rel_s": 0.2,
+            "end_rel_s": 1.8,
+            "text": "0.75X FRAME PROOF",
+            "style": "metric"
+          }
+        ],
+        "sfx_type": "hit_marker"
+      },
+      {
+        "clip_id": "wm_195476459_seg01",
+        "in_s": 2.58,
+        "out_s": 7.02,
+        "duration_s": 4.11,
+        "speed": 1.08,
+        "speed_keyframes": [
+          {
+            "at_rel_s": 0,
+            "speed": 1.08
+          }
+        ],
+        "zoom_pan": {
+          "start_zoom": 1,
+          "end_zoom": 1.1,
+          "focus_x_norm": 0.5,
+          "focus_y_norm": 0.48
+        },
+        "telemetry_badge": "CHESS 6/12",
+        "captions": [
+          {
+            "start_rel_s": 0.2,
+            "end_rel_s": 1.8,
+            "text": "SPLIT SECOND",
+            "style": "impact"
+          }
+        ],
+        "sfx_type": "impact_punch"
+      },
+      {
+        "clip_id": "ia_youtube-KP-eXmU_YGU_seg01",
+        "in_s": 2.74,
+        "out_s": 6.86,
+        "duration_s": 4.11,
+        "speed": 1,
+        "speed_keyframes": [
+          {
+            "at_rel_s": 0,
+            "speed": 1
+          }
+        ],
+        "zoom_pan": {
+          "start_zoom": 1,
+          "end_zoom": 1.1,
+          "focus_x_norm": 0.5,
+          "focus_y_norm": 0.48
+        },
+        "telemetry_badge": "CHESS 7/12",
+        "captions": [
+          {
+            "start_rel_s": 0.2,
+            "end_rel_s": 1.8,
+            "text": "UNREAL TIMING",
+            "style": "impact"
+          }
+        ],
+        "sfx_type": "impact_punch"
+      },
+      {
+        "clip_id": "wm_114881753_seg01",
+        "in_s": 3.2,
+        "out_s": 6.4,
+        "duration_s": 4.11,
+        "speed": 0.78,
+        "speed_keyframes": [
+          {
+            "at_rel_s": 0,
+            "speed": 0.78
+          }
+        ],
+        "zoom_pan": {
+          "start_zoom": 1,
+          "end_zoom": 1.15,
+          "focus_x_norm": 0.5,
+          "focus_y_norm": 0.48
+        },
+        "telemetry_badge": "CHESS 8/12",
+        "captions": [
+          {
+            "start_rel_s": 0.2,
+            "end_rel_s": 1.8,
+            "text": "0.75X FRAME PROOF",
+            "style": "metric"
+          }
+        ],
+        "sfx_type": "hit_marker"
+      },
+      {
+        "clip_id": "wm_196224628_seg01",
+        "in_s": 2.74,
+        "out_s": 6.86,
+        "duration_s": 4.11,
+        "speed": 1,
+        "speed_keyframes": [
+          {
+            "at_rel_s": 0,
+            "speed": 1
+          }
+        ],
+        "zoom_pan": {
+          "start_zoom": 1,
+          "end_zoom": 1.1,
+          "focus_x_norm": 0.5,
+          "focus_y_norm": 0.48
+        },
+        "telemetry_badge": "CHESS 9/12",
+        "captions": [
+          {
+            "start_rel_s": 0.2,
+            "end_rel_s": 1.8,
+            "text": "NO MARGIN LEFT",
+            "style": "impact"
+          }
+        ],
+        "sfx_type": "impact_punch"
+      },
+      {
+        "clip_id": "ia_screenrecorder-20261121-191215_seg01",
+        "in_s": 2.58,
+        "out_s": 7.02,
+        "duration_s": 4.11,
+        "speed": 1.08,
+        "speed_keyframes": [
+          {
+            "at_rel_s": 0,
+            "speed": 1.08
+          }
+        ],
+        "zoom_pan": {
+          "start_zoom": 1,
+          "end_zoom": 1.1,
+          "focus_x_norm": 0.5,
+          "focus_y_norm": 0.48
+        },
+        "telemetry_badge": "CHESS 10/12",
+        "captions": [
+          {
+            "start_rel_s": 0.2,
+            "end_rel_s": 1.8,
+            "text": "WATCH CENTER",
+            "style": "impact"
+          }
+        ],
+        "sfx_type": "impact_punch"
+      },
+      {
+        "clip_id": "wm_152528917_seg02",
+        "in_s": 3.2,
+        "out_s": 6.4,
+        "duration_s": 4.11,
+        "speed": 0.78,
+        "speed_keyframes": [
+          {
+            "at_rel_s": 0,
+            "speed": 0.78
+          }
+        ],
+        "zoom_pan": {
+          "start_zoom": 1,
+          "end_zoom": 1.15,
+          "focus_x_norm": 0.5,
+          "focus_y_norm": 0.48
+        },
+        "telemetry_badge": "CHESS 11/12",
+        "captions": [
+          {
+            "start_rel_s": 0.2,
+            "end_rel_s": 1.8,
+            "text": "0.75X FRAME PROOF",
+            "style": "metric"
+          }
+        ],
+        "sfx_type": "hit_marker"
+      },
+      {
+        "clip_id": "ia_youtube-JpuMHjVS2_M_seg02",
+        "in_s": 2.58,
+        "out_s": 7.02,
+        "duration_s": 4.12,
+        "speed": 1.08,
+        "speed_keyframes": [
+          {
+            "at_rel_s": 0,
+            "speed": 1.08
+          }
+        ],
+        "zoom_pan": {
+          "start_zoom": 1,
+          "end_zoom": 1.1,
+          "focus_x_norm": 0.5,
+          "focus_y_norm": 0.48
+        },
+        "telemetry_badge": "CHESS 12/12",
+        "captions": [
+          {
+            "start_rel_s": 0.2,
+            "end_rel_s": 1.8,
+            "text": "#1: CHESS",
+            "style": "impact"
+          }
+        ],
+        "sfx_type": "impact_punch"
+      }
+    ],
+    "loop_bridge": {
+      "tail_caption": "SPOT FRAME 1?",
+      "crossfade_audio_ms": 180
+    },
+    "cover_frame": {
+      "clip_id": "pt_74e1b70e-78ab-4591-8c14-80d8bfb5bced_seg01",
+      "rel_s": 0.8,
+      "badge_text": "CHESS"
+    },
+    "metadata": {
+      "title": "Chess: Top 12 Moments in 40s",
+      "description": "12 verified Chess raw moments.\n\nAttribution: Voice of America (https://commons.wikimedia.org/wiki/File:Chess_academy_helps_children_learn_discipline,_problem-solving_skills.webm) - CC0 | החברתית (https://archive.org/details/youtube-JpuMHjVS2_M) - CC-BY | Main dcroquefer channel (https://tube-sciences-technologies.apps.education.fr/videos/watch/74e1b70e-78ab-4591-8c14-80d8bfb5bced) - CC-BY | Main louisoliviervannes_ channel (https://tube-sciences-technologies.apps.education.fr/videos/watch/b8207797-648b-48fb-b799-eb74d91755a1) - CC-BY | Openminded Reporter (https://archive.org/details/youtube-xHR-waPKp7c) - CC-BY | Sgt. Ulalia Freeman (https://commons.wikimedia.org/wiki/File:20250115_Chess_Tournament_(950270).webm) - CC0 | media.ccc.de (https://archive.org/details/youtube-KP-eXmU_YGU) - CC-BY | Juraj Pecháč (https://commons.wikimedia.org/wiki/File:Open_18_6.8._IM_Bjerre_Jonas_Buhl_-_FM_Travadon_Loic_1_-_0.webm) - CC-BY | Gpkp (https://commons.wikimedia.org/wiki/File:The_Param_Science_Experience_Centre,_Whitefield,_Bengaluru_(2026)_10.webm) - CC-BY-SA | Akio_kurogane (https://archive.org/details/screenrecorder-20261121-191215) - CC0 | Voice of America (https://commons.wikimedia.org/wiki/File:Chess_academy_helps_children_learn_discipline,_problem-solving_skills.webm) - CC0 | החברתית (https://archive.org/details/youtube-JpuMHjVS2_M) - CC-BY\n\n#Chess #RawFootage #Shorts",
+      "hashtags": [
+        "#Chess",
+        "#RawFootage",
+        "#Shorts"
+      ],
+      "tags": [
+        "chess",
+        "chess highlights",
+        "shorts",
+        "codered"
+      ]
+    },
+    "thumbnail_spec": {
+      "source_clip_id": "pt_74e1b70e-78ab-4591-8c14-80d8bfb5bced_seg01",
+      "frame_sec": 1.5,
+      "crop_zoom": 1.15,
+      "badge_text_2_4_words": "CHESS #1"
+    }
+  },
+  "long_plan": {
+    "target_duration_s": 576,
+    "hook_3s": [
+      {
+        "clip_id": "pt_74e1b70e-78ab-4591-8c14-80d8bfb5bced_seg02",
+        "in_s": 0.5,
+        "out_s": 1.5,
+        "duration_s": 1,
+        "speed": 1,
+        "zoom": 1.1,
+        "caption": "CHESS PROOF"
+      },
+      {
+        "clip_id": "pt_b8207797-648b-48fb-b799-eb74d91755a1_seg02",
+        "in_s": 0.5,
+        "out_s": 1.5,
+        "duration_s": 1,
+        "speed": 1,
+        "zoom": 1.14,
+        "caption": "RAW FOOTAGE"
+      },
+      {
+        "clip_id": "ia_youtube-xHR-waPKp7c_seg02",
+        "in_s": 0.5,
+        "out_s": 1.5,
+        "duration_s": 1,
+        "speed": 1,
+        "zoom": 1.18,
+        "caption": "ACT 1 NOW"
+      }
+    ],
+    "chapters": [
+      {
+        "chapter_index": 1,
+        "title": "Act 1: Chess Sequence",
+        "start_s": 3,
+        "synth_energy": "ambient_pulse",
+        "segments": [
+          {
+            "clip_id": "wm_195476459_seg02",
+            "in_s": 0,
+            "out_s": 27.29,
+            "duration_s": 27.29,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #4",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "ACT STEP 1",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "ia_youtube-KP-eXmU_YGU_seg02",
+            "in_s": 0,
+            "out_s": 28.93,
+            "duration_s": 27.29,
+            "speed": 1.06,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.06
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #5",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "KEY SEQUENCE",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "wm_114881753_seg02",
+            "in_s": 0,
+            "out_s": 21.29,
+            "duration_s": 27.29,
+            "speed": 0.78,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.78
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #6",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "0.75X FRAME PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "wm_152528917_seg03",
+            "in_s": 0,
+            "out_s": 27.29,
+            "duration_s": 27.29,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #7",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "CHESS PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          }
+        ]
+      },
+      {
+        "chapter_index": 2,
+        "title": "Act 2: Chess Sequence",
+        "start_s": 112.2,
+        "synth_energy": "medium_pulse",
+        "segments": [
+          {
+            "clip_id": "ia_youtube-JpuMHjVS2_M_seg03",
+            "in_s": 0,
+            "out_s": 28.93,
+            "duration_s": 27.29,
+            "speed": 1.06,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.06
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #8",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "TURN POINT",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "pt_74e1b70e-78ab-4591-8c14-80d8bfb5bced_seg03",
+            "in_s": 0,
+            "out_s": 27.29,
+            "duration_s": 27.29,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #9",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "CRITICAL FRAME",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "pt_b8207797-648b-48fb-b799-eb74d91755a1_seg03",
+            "in_s": 0,
+            "out_s": 21.29,
+            "duration_s": 27.29,
+            "speed": 0.78,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.78
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #10",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "0.75X FRAME PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "ia_youtube-xHR-waPKp7c_seg09",
+            "in_s": 0,
+            "out_s": 28.93,
+            "duration_s": 27.29,
+            "speed": 1.06,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.06
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #11",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "ACT STEP 8",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          }
+        ]
+      },
+      {
+        "chapter_index": 3,
+        "title": "Act 3: Chess Sequence",
+        "start_s": 221.3,
+        "synth_energy": "driving_arp",
+        "segments": [
+          {
+            "clip_id": "wm_195476459_seg03",
+            "in_s": 0,
+            "out_s": 27.29,
+            "duration_s": 27.29,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #12",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "KEY SEQUENCE",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "ia_youtube-KP-eXmU_YGU_seg06",
+            "in_s": 0,
+            "out_s": 27.29,
+            "duration_s": 27.29,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #13",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "0.75X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "wm_152528917_seg04",
+            "in_s": 0,
+            "out_s": 21.29,
+            "duration_s": 27.29,
+            "speed": 0.78,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.78
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #14",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "0.75X FRAME PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "ia_youtube-JpuMHjVS2_M_seg04",
+            "in_s": 0,
+            "out_s": 27.29,
+            "duration_s": 27.29,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #15",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "TURN POINT",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          }
+        ]
+      },
+      {
+        "chapter_index": 4,
+        "title": "Act 4: Chess Sequence",
+        "start_s": 330.5,
+        "synth_energy": "sub_tension",
+        "segments": [
+          {
+            "clip_id": "pt_74e1b70e-78ab-4591-8c14-80d8bfb5bced_seg04",
+            "in_s": 0,
+            "out_s": 27.29,
+            "duration_s": 27.29,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #16",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "CRITICAL FRAME",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "pt_b8207797-648b-48fb-b799-eb74d91755a1_seg04",
+            "in_s": 0,
+            "out_s": 28.93,
+            "duration_s": 27.29,
+            "speed": 1.06,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.06
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #17",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "EXACT TIMING",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "ia_youtube-xHR-waPKp7c_seg10",
+            "in_s": 0,
+            "out_s": 21.29,
+            "duration_s": 27.29,
+            "speed": 0.78,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.78
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #18",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "0.75X FRAME PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "wm_152528917_seg05",
+            "in_s": 0,
+            "out_s": 27.29,
+            "duration_s": 27.29,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #19",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "KEY SEQUENCE",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          }
+        ]
+      },
+      {
+        "chapter_index": 5,
+        "title": "Act 5: Chess Sequence",
+        "start_s": 439.6,
+        "synth_energy": "climax_drop",
+        "segments": [
+          {
+            "clip_id": "ia_youtube-JpuMHjVS2_M_seg05",
+            "in_s": 0,
+            "out_s": 28.93,
+            "duration_s": 27.29,
+            "speed": 1.06,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.06
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #20",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "0.75X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "pt_74e1b70e-78ab-4591-8c14-80d8bfb5bced_seg05",
+            "in_s": 0,
+            "out_s": 27.29,
+            "duration_s": 27.29,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #21",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "CHESS PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "pt_b8207797-648b-48fb-b799-eb74d91755a1_seg05",
+            "in_s": 0,
+            "out_s": 21.29,
+            "duration_s": 27.29,
+            "speed": 0.78,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.78
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #22",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "0.75X FRAME PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "ia_youtube-xHR-waPKp7c_seg11",
+            "in_s": 0,
+            "out_s": 28.93,
+            "duration_s": 27.29,
+            "speed": 1.06,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.06
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #23",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "CRITICAL FRAME",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "wm_152528917_seg06",
+            "in_s": 0,
+            "out_s": 27.2,
+            "duration_s": 27.2,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "CHESS • #24",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "EXACT TIMING",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "title": "Chess: 5-Act Raw Breakdown & Moments",
+      "description": "24 unique verified Chess clips across 5 acts.\n\n00:03 Act 1: Chess Sequence\n01:52 Act 2: Chess Sequence\n03:41 Act 3: Chess Sequence\n05:30 Act 4: Chess Sequence\n07:19 Act 5: Chess Sequence\n\nCC BY-SA / CC-BY Attribution:\nMain dcroquefer channel (https://tube-sciences-technologies.apps.education.fr/videos/watch/74e1b70e-78ab-4591-8c14-80d8bfb5bced) - CC-BY | Main louisoliviervannes_ channel (https://tube-sciences-technologies.apps.education.fr/videos/watch/b8207797-648b-48fb-b799-eb74d91755a1) - CC-BY | Openminded Reporter (https://archive.org/details/youtube-xHR-waPKp7c) - CC-BY | Sgt. Ulalia Freeman (https://commons.wikimedia.org/wiki/File:20250115_Chess_Tournament_(950270).webm) - CC0 | media.ccc.de (https://archive.org/details/youtube-KP-eXmU_YGU) - CC-BY | Juraj Pecháč (https://commons.wikimedia.org/wiki/File:Open_18_6.8._IM_Bjerre_Jonas_Buhl_-_FM_Travadon_Loic_1_-_0.webm) - CC-BY | Voice of America (https://commons.wikimedia.org/wiki/File:Chess_academy_helps_children_learn_discipline,_problem-solving_skills.webm) - CC0 | החברתית (https://archive.org/details/youtube-JpuMHjVS2_M) - CC-BY | Main dcroquefer channel (https://tube-sciences-technologies.apps.education.fr/videos/watch/74e1b70e-78ab-4591-8c14-80d8bfb5bced) - CC-BY | Main louisoliviervannes_ channel (https://tube-sciences-technologies.apps.education.fr/videos/watch/b8207797-648b-48fb-b799-eb74d91755a1) - CC-BY | Openminded Reporter (https://archive.org/details/youtube-xHR-waPKp7c) - CC-BY | Sgt. Ulalia Freeman (https://commons.wikimedia.org/wiki/File:20250115_Chess_Tournament_(950270).webm) - CC0\n\n#Chess #Breakdown",
+      "hashtags": [
+        "#Chess",
+        "#Breakdown"
+      ],
+      "tags": [
+        "chess",
+        "chess breakdown",
+        "chess 1080p",
+        "chess raw",
+        "cc by sa footage",
+        "coderedengine"
+      ]
+    },
+    "thumbnail_spec": {
+      "source_clip_id": "pt_74e1b70e-78ab-4591-8c14-80d8bfb5bced_seg02",
+      "frame_sec": 4,
+      "crop_zoom": 1.18,
+      "badge_text_2_4_words": "CHESS 5-ACT"
+    }
+  },
+  "platform_metadata": {
+    "youtube_shorts": {
+      "title": "Chess: Top 12 Moments in 40s",
+      "description": "12 verified Chess raw moments.\n\nAttribution: Voice of America (https://commons.wikimedia.org/wiki/File:Chess_academy_helps_children_learn_discipline,_problem-solving_skills.webm) - CC0 | החברתית (https://archive.org/details/youtube-JpuMHjVS2_M) - CC-BY | Main dcroquefer channel (https://tube-sciences-technologies.apps.education.fr/videos/watch/74e1b70e-78ab-4591-8c14-80d8bfb5bced) - CC-BY | Main louisoliviervannes_ channel (https://tube-sciences-technologies.apps.education.fr/videos/watch/b8207797-648b-48fb-b799-eb74d91755a1) - CC-BY | Openminded Reporter (https://archive.org/details/youtube-xHR-waPKp7c) - CC-BY | Sgt. Ulalia Freeman (https://commons.wikimedia.org/wiki/File:20250115_Chess_Tournament_(950270).webm) - CC0 | media.ccc.de (https://archive.org/details/youtube-KP-eXmU_YGU) - CC-BY | Juraj Pecháč (https://commons.wikimedia.org/wiki/File:Open_18_6.8._IM_Bjerre_Jonas_Buhl_-_FM_Travadon_Loic_1_-_0.webm) - CC-BY | Gpkp (https://commons.wikimedia.org/wiki/File:The_Param_Science_Experience_Centre,_Whitefield,_Bengaluru_(2026)_10.webm) - CC-BY-SA | Akio_kurogane (https://archive.org/details/screenrecorder-20261121-191215) - CC0 | Voice of America (https://commons.wikimedia.org/wiki/File:Chess_academy_helps_children_learn_discipline,_problem-solving_skills.webm) - CC0 | החברתית (https://archive.org/details/youtube-JpuMHjVS2_M) - CC-BY\n\n#Chess #RawFootage #Shorts",
+      "hashtags": [
+        "#Chess",
+        "#RawFootage",
+        "#Shorts"
+      ],
+      "tags": [
+        "chess",
+        "chess highlights",
+        "shorts",
+        "codered"
+      ]
+    },
+    "youtube_long": {
+      "title": "Chess: 5-Act Raw Breakdown & Moments",
+      "description": "24 unique verified Chess clips across 5 acts.\n\n00:03 Act 1: Chess Sequence\n01:52 Act 2: Chess Sequence\n03:41 Act 3: Chess Sequence\n05:30 Act 4: Chess Sequence\n07:19 Act 5: Chess Sequence\n\nCC BY-SA / CC-BY Attribution:\nMain dcroquefer channel (https://tube-sciences-technologies.apps.education.fr/videos/watch/74e1b70e-78ab-4591-8c14-80d8bfb5bced) - CC-BY | Main louisoliviervannes_ channel (https://tube-sciences-technologies.apps.education.fr/videos/watch/b8207797-648b-48fb-b799-eb74d91755a1) - CC-BY | Openminded Reporter (https://archive.org/details/youtube-xHR-waPKp7c) - CC-BY | Sgt. Ulalia Freeman (https://commons.wikimedia.org/wiki/File:20250115_Chess_Tournament_(950270).webm) - CC0 | media.ccc.de (https://archive.org/details/youtube-KP-eXmU_YGU) - CC-BY | Juraj Pecháč (https://commons.wikimedia.org/wiki/File:Open_18_6.8._IM_Bjerre_Jonas_Buhl_-_FM_Travadon_Loic_1_-_0.webm) - CC-BY | Voice of America (https://commons.wikimedia.org/wiki/File:Chess_academy_helps_children_learn_discipline,_problem-solving_skills.webm) - CC0 | החברתית (https://archive.org/details/youtube-JpuMHjVS2_M) - CC-BY | Main dcroquefer channel (https://tube-sciences-technologies.apps.education.fr/videos/watch/74e1b70e-78ab-4591-8c14-80d8bfb5bced) - CC-BY | Main louisoliviervannes_ channel (https://tube-sciences-technologies.apps.education.fr/videos/watch/b8207797-648b-48fb-b799-eb74d91755a1) - CC-BY | Openminded Reporter (https://archive.org/details/youtube-xHR-waPKp7c) - CC-BY | Sgt. Ulalia Freeman (https://commons.wikimedia.org/wiki/File:20250115_Chess_Tournament_(950270).webm) - CC0\n\n#Chess #Breakdown",
+      "hashtags": [
+        "#Chess",
+        "#Breakdown"
+      ],
+      "tags": [
+        "chess",
+        "chess breakdown",
+        "chess 1080p",
+        "chess raw",
+        "cc by sa footage",
+        "coderedengine"
+      ]
+    },
+    "tiktok": {
+      "title": "ISS Earth Orbit 4K 12 raw moments in 1080p",
+      "description": "ISS Earth Orbit 4K 12 raw highlights #ISSEarthOrbit4K #issearth4k #rawfootage #highlights",
+      "hashtags": [
+        "#ISSEarthOrbit4K",
+        "#issearth4k",
+        "#rawfootage",
+        "#highlights"
+      ],
+      "tags": [
+        "iss-earth-4k",
+        "iss earth orbit 4k",
+        "rawfootage",
+        "highlights"
+      ]
+    },
+    "tiktok_long": {
+      "title": "ISS Earth Orbit 4K full 5-act showcase (no commentary, 1080p)",
+      "description": "ISS Earth Orbit 4K full 5-act raw showcase #ISSEarthOrbit4K #issearth4k #1080p #showcase",
+      "hashtags": [
+        "#ISSEarthOrbit4K",
+        "#issearth4k",
+        "#1080p",
+        "#showcase"
+      ],
+      "tags": [
+        "iss-earth-4k",
+        "iss earth orbit 4k",
+        "1080p",
+        "showcase"
+      ]
+    },
+    "rumble": {
+      "title": "Minecraft Unfiltered Short Highlights",
+      "description": "12 verified Minecraft moments.\n\nAttribution: https://www.youtube.com/@DaSbroTutorial (https://archive.org/details/how-to-play-minecraft-for-free-in-2026-aqca-zkl-74q-y) - CC0 | FuckYeaGames - Val (https://archive.org/details/5-coisas-que-o-kratos-faria-no-minecraft) - CC0 | Xbox MENA (https://commons.wikimedia.org/wiki/File:%D8%A5%D8%B9%D9%84%D8%A7%D9%86_%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB_%E2%80%93_Minecraft_Caves_%26_Cliffs_%E2%80%93_Part_II.webm) - CC-BY | Keewi (https://archive.org/details/youtube-2Huu6miuLAk) - CC-BY | XboxBR (https://commons.wikimedia.org/wiki/File:The_Wild_Update_-_Minecraft_Launch_Trailer.webm) - CC-BY | XBOXBR (https://commons.wikimedia.org/wiki/File:Minecraft_Avatar_Legends.webm) - CC-BY | XBOX México (https://commons.wikimedia.org/wiki/File:Bob_Esponja_llega_a_Minecraft.webm) - CC-BY | MemeJuice (https://archive.org/details/sheldon_202505) - CC0 | jctitan48 (https://archive.org/details/jctitan48-youtube-archive) - CC0 | Puuding (https://commons.wikimedia.org/wiki/File:YouTube_Apology_Video_Speedrun_(Parody).webm) - CC-BY | https://www.youtube.com/@DaSbroTutorial (https://archive.org/details/how-to-play-minecraft-for-free-in-2026-aqca-zkl-74q-y) - CC0 | FuckYeaGames - Val (https://archive.org/details/5-coisas-que-o-kratos-faria-no-minecraft) - CC0",
+      "hashtags": [
+        "#Minecraft",
+        "#rawfootage",
+        "#highlights",
+        "#codered"
+      ],
+      "tags": [
+        "minecraft",
+        "minecraft",
+        "raw",
+        "highlights"
+      ],
+      "category": "Gaming",
+      "licensing": "non_exclusive"
+    },
+    "rumble_long": {
+      "title": "Minecraft Full Uncut 5-Act Showcase",
+      "description": "24 unique Minecraft moments, raw footage only.\n\n00:03 Act 1: Minecraft Sequence\n01:52 Act 2: Minecraft Sequence\n03:41 Act 3: Minecraft Sequence\n05:30 Act 4: Minecraft Sequence\n07:19 Act 5: Minecraft Sequence\n\nAttribution: Xbox MENA (https://commons.wikimedia.org/wiki/File:%D8%A5%D8%B9%D9%84%D8%A7%D9%86_%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB_%E2%80%93_Minecraft_Caves_%26_Cliffs_%E2%80%93_Part_II.webm) - CC-BY | Keewi (https://archive.org/details/youtube-2Huu6miuLAk) - CC-BY | XboxBR (https://commons.wikimedia.org/wiki/File:The_Wild_Update_-_Minecraft_Launch_Trailer.webm) - CC-BY | XBOXBR (https://commons.wikimedia.org/wiki/File:Minecraft_Avatar_Legends.webm) - CC-BY | XBOX México (https://commons.wikimedia.org/wiki/File:Bob_Esponja_llega_a_Minecraft.webm) - CC-BY | MemeJuice (https://archive.org/details/sheldon_202505) - CC0 | jctitan48 (https://archive.org/details/jctitan48-youtube-archive) - CC0 | https://www.youtube.com/@DaSbroTutorial (https://archive.org/details/how-to-play-minecraft-for-free-in-2026-aqca-zkl-74q-y) - CC0 | FuckYeaGames - Val (https://archive.org/details/5-coisas-que-o-kratos-faria-no-minecraft) - CC0 | Xbox MENA (https://commons.wikimedia.org/wiki/File:%D8%A5%D8%B9%D9%84%D8%A7%D9%86_%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB_%E2%80%93_Minecraft_Caves_%26_Cliffs_%E2%80%93_Part_II.webm) - CC-BY | Keewi (https://archive.org/details/youtube-2Huu6miuLAk) - CC-BY | XboxBR (https://commons.wikimedia.org/wiki/File:The_Wild_Update_-_Minecraft_Launch_Trailer.webm) - CC-BY",
+      "hashtags": [
+        "#Minecraft",
+        "#uncut",
+        "#rawfootage",
+        "#codered"
+      ],
+      "tags": [
+        "minecraft",
+        "minecraft",
+        "uncut",
+        "raw"
+      ],
+      "category": "Gaming",
+      "licensing": "non_exclusive"
+    },
+    "odysee": {
+      "claim_slug": "spacex-launch-short-ep-real-go-check",
+      "title": "SpaceX Rocket Launches Raw Highlights (1080p)",
+      "description": "Verified SpaceX Rocket Launches raw clips.\n\nAttribution: Dave Taht (https://archive.org/details/youtube-wjur0RG-v-I) - CC-BY | Main kdoitteau channel (https://tube-langues-vivantes.apps.education.fr/videos/watch/09999d33-5a05-42e1-bd39-2140e6a6c01d) - CC-BY | Pichai Sundararajan (https://archive.org/details/StarshipEarthToEarth) - CC0 | NPS/Photo Lord (https://archive.org/details/nps-video-cana-cape-canaveral-launch-october-30-2019) - CC0 | 30th Space Wing Public Affairs (https://archive.org/details/DOD1062661371920x10806221k) - CC0 | Philosophy Workout - Johannes Thiesen (https://archive.org/details/youtube-2tZcVcvXSrI) - CC-BY | VOA News (https://archive.org/details/roadster_tesla01) - CC0 | U.S. Space Force video by Airman 1st Class Dakota Raub (https://commons.wikimedia.org/wiki/File:45th_Space_Wing_supports_SpaceX_Crew-2_Launch_(210423-X-WN929-1001).webm) - CC0 | Dave Taht (https://archive.org/details/youtube-wjur0RG-v-I) - CC-BY | Main kdoitteau channel (https://tube-langues-vivantes.apps.education.fr/videos/watch/09999d33-5a05-42e1-bd39-2140e6a6c01d) - CC-BY | Pichai Sundararajan (https://archive.org/details/StarshipEarthToEarth) - CC0 | NPS/Photo Lord (https://archive.org/details/nps-video-cana-cape-canaveral-launch-october-30-2019) - CC0",
+      "hashtags": [
+        "#rawfootage",
+        "#SpaceXRocketLaunches",
+        "#highlights",
+        "#ccbysa",
+        "#1080p"
+      ],
+      "tags": [
+        "spacex-launch",
+        "spacex rocket launches",
+        "rawfootage",
+        "highlights",
+        "1080p"
+      ]
+    },
+    "odysee_long": {
+      "claim_slug": "spacex-launch-long-ep-real-go-check",
+      "title": "SpaceX Rocket Launches 5-Act Technical & Visual Showcase",
+      "description": "24 coherent SpaceX Rocket Launches raw moments.\n\n00:03 Act 1: SpaceX Rocket Launches Sequence\n01:52 Act 2: SpaceX Rocket Launches Sequence\n03:41 Act 3: SpaceX Rocket Launches Sequence\n05:30 Act 4: SpaceX Rocket Launches Sequence\n07:19 Act 5: SpaceX Rocket Launches Sequence\n\nAttribution: 30th Space Wing Public Affairs (https://archive.org/details/DOD1062661371920x10806221k) - CC0 | Philosophy Workout - Johannes Thiesen (https://archive.org/details/youtube-2tZcVcvXSrI) - CC-BY | VOA News (https://archive.org/details/roadster_tesla01) - CC0 | Dave Taht (https://archive.org/details/youtube-wjur0RG-v-I) - CC-BY | Main kdoitteau channel (https://tube-langues-vivantes.apps.education.fr/videos/watch/09999d33-5a05-42e1-bd39-2140e6a6c01d) - CC-BY | Pichai Sundararajan (https://archive.org/details/StarshipEarthToEarth) - CC0 | NPS/Photo Lord (https://archive.org/details/nps-video-cana-cape-canaveral-launch-october-30-2019) - CC0 | 30th Space Wing Public Affairs (https://archive.org/details/DOD1062661371920x10806221k) - CC0 | Philosophy Workout - Johannes Thiesen (https://archive.org/details/youtube-2tZcVcvXSrI) - CC-BY | Dave Taht (https://archive.org/details/youtube-wjur0RG-v-I) - CC-BY | Main kdoitteau channel (https://tube-langues-vivantes.apps.education.fr/videos/watch/09999d33-5a05-42e1-bd39-2140e6a6c01d) - CC-BY | Pichai Sundararajan (https://archive.org/details/StarshipEarthToEarth) - CC0",
+      "hashtags": [
+        "#rawfootage",
+        "#SpaceXRocketLaunches",
+        "#showcase",
+        "#ccbysa",
+        "#1080p"
+      ],
+      "tags": [
+        "spacex-launch",
+        "spacex rocket launches",
+        "showcase",
+        "1080p",
+        "ccbysa"
+      ]
+    }
+  }
+}
