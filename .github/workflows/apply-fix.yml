@@ -18,10 +18,10 @@ jobs:
           curl -sSL -A 'Mozilla/5.0' "$URL" -o /tmp/fix.patch.gz
           echo "b32664a7fdd68d35233aad1b0151a7aeaab39b7fa2eaa26fae0169e93cb5cc59  /tmp/fix.patch.gz" | sha256sum -c -
           gunzip -c /tmp/fix.patch.gz > /tmp/fix.patch
-          git apply --whitespace=nowarn /tmp/fix.patch
+          git apply --whitespace=nowarn --exclude=.github/workflows/retry-pending.yml /tmp/fix.patch
           git rm .github/workflows/apply-fix.yml
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add .github/workflows/retry-pending.yml lib/upload/browser-bridge.mjs loop/browser/odysee.mjs loop/browser/rumble.mjs loop/browser/tiktok.mjs loop/publish-window.mjs loop/retry-pending-publish.mjs test/browser-fixes.test.mjs
+          git add lib/upload/browser-bridge.mjs loop/browser/odysee.mjs loop/browser/rumble.mjs loop/browser/tiktok.mjs loop/publish-window.mjs loop/retry-pending-publish.mjs test/browser-fixes.test.mjs
           git commit -m "fix(video): repair TikTok, Rumble and Odysee browser publishing"
           git push origin HEAD:main
