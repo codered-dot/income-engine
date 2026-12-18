@@ -1,6 +1,6 @@
 {
   "schema": "income-engine/reply-check-v1",
-  "checkedAt": "2026-12-18T17:32:18.000Z",
+  "checkedAt": "2026-12-18T21:22:43.000Z",
   "overall": {
     "ok": true,
     "status": "ok",
@@ -22,9 +22,9 @@
       "blocksRun": false,
       "ok": false,
       "needsHuman": true,
-      "error": "GMAIL_USER or GMAIL_APP_PASSWORD is not set in GitHub Actions; Gmail attestation is stale (26.4 h old, max 24 h).",
+      "error": "GMAIL_USER or GMAIL_APP_PASSWORD is not set in GitHub Actions; Gmail attestation is stale (30.3 h old, max 24 h).",
       "masterAction": "Add GMAIL_APP_PASSWORD (a Google app password for GMAIL_USER) to the repo Actions secrets to enable live IMAP; until then RAIL-Q2 checks Gmail with the connected Gmail account and refreshes freelance/sent/gmail-reply-attestation.json.",
-      "checkedAt": "2026-12-18T17:32:18.000Z"
+      "checkedAt": "2026-12-18T21:22:43.000Z"
     },
     "devto": {
       "channel": "devto",
@@ -35,7 +35,7 @@
       "comments": 0,
       "reactions": 0,
       "needsAttention": false,
-      "checkedAt": "2026-12-18T17:32:18.000Z",
+      "checkedAt": "2026-12-18T21:22:43.000Z",
       "method": "dev.to public API: GET /api/articles/:id and /api/comments?a_id=:id"
     },
     "freelancermap": {
@@ -44,12 +44,12 @@
       "independent": true,
       "blocksRun": false,
       "source": "freelance/sent/2026-12-16-D05-reply-check.json",
-      "reportCheckedAt": "2026-12-18T17:32:18.000Z",
+      "reportCheckedAt": "2026-12-18T21:22:43.000Z",
       "status": "unknown_session_dead",
       "replied": null,
       "ok": false,
       "needsHuman": true,
-      "lastCheckAt": "2026-12-18T17:32:17.000Z",
+      "lastCheckAt": "2026-12-18T21:22:42.000Z",
       "autoReplyStatus": null,
       "reason": "freelancermap answered with HTML, not JSON: the session cookie is spent or the request hit a bot wall",
       "note": "freelancermap reply state is UNKNOWN (session cookie spent or bot wall). This is its own independent status and does not fail the Gmail + dev.to reply check. Refresh FREELANCERMAP_COOKIE to restore it."
@@ -61,7 +61,7 @@
       "channel": "freelancermap",
       "replied": null,
       "status": "unknown_session_dead",
-      "checkedAt": "2026-12-18T17:32:17.000Z"
+      "checkedAt": "2026-12-18T21:22:42.000Z"
     }
   ],
   "files": {
