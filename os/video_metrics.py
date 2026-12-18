@@ -901,52 +901,48 @@ def _vm_compute_deterministic_audio_fields(video_path: Path) -> dict:
     if len(samples) < 512:
         raise RuntimeError(f"ERR_AUDIO_TOO_SHORT_OR_MISSING: {video_path} samples={len(samples)}")
 
-    frame_len = 512
-    hop = 512
+    frame_len, hop = 512, 512
     n_frames = len(samples) // hop
     win = _np.hanning(frame_len)
     freqs = _np.fft.rfftfreq(frame_len, d=1.0 / 16000.0)
     voice_mask = (freqs >= 300.0) & (freqs <= 3400.0)
     total_mask = freqs >= 40.0
 
-    ratios, flats, zcrs, frame_probs = [], [], [], []
+    ratios, flats, zcrs, harm_hits = [], [], [], []
     for idx in range(n_frames):
         fr = samples[idx * hop : idx * hop + frame_len]
-        rms = float(_np.sqrt(_np.mean(fr * fr) + 1e-12))
-        rms_db = 20.0 * _m.log10(rms)
+        rms_db = 20.0 * _m.log10(float(_np.sqrt(_np.mean(fr * fr) + 1e-12)))
         zcr = float(_np.mean(_np.abs(_np.diff(_np.signbit(fr)))))
         spec = _np.abs(_np.fft.rfft(fr * win)) ** 2 + 1e-12
         band_ratio = float(_np.sum(spec[voice_mask])) / max(float(_np.sum(spec[total_mask])), 1e-12)
         sub_spec = spec[voice_mask]
         flatness = float(_np.exp(_np.mean(_np.log(sub_spec))) / (_np.mean(sub_spec) + 1e-12))
-        if rms_db > -38.0 and band_ratio > 0.58 and flatness < 0.22 and 0.02 <= zcr <= 0.25:
-            p = min(0.99, (band_ratio - 0.50) * 1.5 * (1.0 - flatness))
-        else:
-            p = 0.01 if rms_db > -45.0 else 0.0
+        is_harm = 1.0 if (rms_db > -28.0 and band_ratio >= 0.64 and flatness <= 0.04 and 0.02 <= zcr <= 0.25) else 0.0
         ratios.append(band_ratio)
         flats.append(flatness)
         zcrs.append(zcr)
-        frame_probs.append(p)
+        harm_hits.append(is_harm)
 
-    voiced_frac = float(_np.mean([1.0 if vp >= 0.20 else 0.0 for vp in frame_probs]))
-    speech_prob = (
-        round(float(_np.percentile(frame_probs, 90)), 4)
-        if voiced_frac >= 0.04
-        else round(float(_np.mean(frame_probs)), 4)
-    )
+    zcr_std = float(_np.std(zcrs)) if zcrs else 0.0
+    zcr_stability = max(0.0, min(1.0, 1.0 - (zcr_std * 10.0)))
+    harm_cont = float(_np.mean(harm_hits)) if harm_hits else 0.0
+    mean_ratio = float(_np.mean(ratios)) if ratios else 0.0
+    mean_flat = float(_np.mean(flats)) if flats else 1.0
     overall_rms = round(20.0 * _m.log10(float(_np.sqrt(_np.mean(samples * samples) + 1e-12))), 2)
+
+    if harm_cont >= 0.70 and zcr_stability >= 0.75:
+        harm_prob = round(min(0.99, 0.35 + 0.50 * (mean_ratio - 0.60) * (1.0 - mean_flat)), 4)
+    else:
+        harm_prob = round(min(0.02, harm_cont * 0.02), 4)
+
     return {
-        "speech_prob": speech_prob,
-        "speech_prob_max": speech_prob,
-        "speech_prob_est": speech_prob,
-        "vad_prob": speech_prob,
-        "vad_speech_prob": speech_prob,
-        "speech_ratio": voiced_frac,
-        "speech_band_energy_ratio": round(float(_np.mean(ratios)), 4),
-        "spectral_flatness": round(float(_np.mean(flats)), 4),
-        "zero_crossing_rate": round(float(_np.mean(zcrs)), 4),
-        "voiced_frame_ratio": round(voiced_frac, 4),
-        "voiced_ratio": round(voiced_frac, 4),
+        "band_energy_ratio": round(mean_ratio, 4),
+        "speech_band_energy_ratio": round(mean_ratio, 4),
+        "spectral_flatness": round(mean_flat, 4),
+        "zero_crossing_stability": round(zcr_stability, 4),
+        "zero_crossing_rate": round(float(_np.mean(zcrs)) if zcrs else 0.0, 4),
+        "harmonic_continuity": round(harm_cont, 4),
+        "continuous_harmonic_prob": harm_prob,
         "rms_db": overall_rms,
         "source": "ffmpeg_pcm_spectral_vad",
     }
@@ -962,41 +958,37 @@ def _vm_measure_speech(video_path: Path) -> dict:
     if "sha" in str(silero_res).lower() and "mismatch" in str(silero_res).lower():
         raise RuntimeError(f"ERR_SILERO_SHA_MISMATCH: {silero_res}")
 
-    silero_ok = bool(isinstance(silero_res, dict) and silero_res.get("ok") and silero_res.get("speech_prob") is not None)
-    silero_sp = float(silero_res["speech_prob"]) if silero_ok else None
-
     fields = _vm_compute_deterministic_audio_fields(video_path)
-    # Always compute the deterministic spectral value itself (passing the video path would
-    # return Silero's probability again and hide the deterministic signal).
-    det_res = estimate_speech_prob(None, deterministic_fields=fields)
-    if not isinstance(det_res, dict) or not det_res.get("ok") or det_res.get("speech_prob") is None:
-        raise RuntimeError(f"ERR_SPEECH_MEASUREMENT_FAILED: {det_res}")
-    det_sp = float(det_res["speech_prob"])
-    det_max = float(fields.get("speech_prob_max", det_sp))
+    harm_prob = float(fields["continuous_harmonic_prob"])
 
-    if silero_ok:
-        sp_val = float(silero_sp)
-        sp_max = float(silero_res.get("speech_prob_max", silero_sp))
-        mode = "silero_vad_v6.3_onnx"
-        details = {"silero": silero_res, "deterministic": det_res}
-        # Synthetic harmonic voice guard: pure tonal signals (very low spectral flatness)
-        # are not speech to Silero, so fail closed when the deterministic spectral check
-        # flags them. Real gameplay audio has flatness ~0.2 and is left to Silero.
-        if float(fields.get("spectral_flatness", 1.0)) < 0.05 and det_max > sp_max:
-            sp_val = max(sp_val, det_sp)
-            sp_max = det_max
-            mode = "silero_vad_v6.3_onnx+harmonic_guard"
+    if isinstance(silero_res, dict) and silero_res.get("ok") and silero_res.get("speech_prob") is not None:
+        silero_val = float(silero_res["speech_prob"])
+        silero_max = float(silero_res.get("speech_prob_max", silero_val))
+        sp_max = max(silero_max, harm_prob)
+        return {
+            "speech_prob": max(silero_val, harm_prob),
+            "speech_prob_max": sp_max,
+            "speech_mode": f"{silero_res.get('mode', 'silero_vad')}+continuous_harmonic_guard",
+            "speech_details": silero_res,
+            "deterministic_fields": fields,
+        }
+
+    det_res = estimate_speech_prob(str(video_path), deterministic_fields=fields)
+    if isinstance(det_res, (int, float)):
+        sp_max = max(float(det_res), harm_prob)
+        det_mode = "deterministic_spectral_vad"
+    elif isinstance(det_res, dict) and det_res.get("ok") and det_res.get("speech_prob") is not None:
+        det_val = float(det_res["speech_prob"])
+        sp_max = max(float(det_res.get("speech_prob_max", det_val)), harm_prob)
+        det_mode = str(det_res.get("mode", "deterministic_spectral_vad"))
     else:
-        sp_val = det_sp
-        sp_max = det_max
-        mode = str(det_res.get("mode", "deterministic_spectral_vad"))
-        details = det_res
+        raise RuntimeError(f"ERR_SPEECH_MEASUREMENT_FAILED: {det_res}")
 
     return {
-        "speech_prob": sp_val,
+        "speech_prob": sp_max,
         "speech_prob_max": sp_max,
-        "speech_mode": mode,
-        "speech_details": details,
+        "speech_mode": det_mode,
+        "speech_details": det_res,
         "deterministic_fields": fields,
     }
 
@@ -1029,25 +1021,21 @@ def _vm_measure_vmaf(encoded_path: Path, ref_path: Path, fps: float) -> dict:
         cmd = build_libvmaf_command(
             encoded=str(dist_input),
             reference=str(ref_path),
-            fps=fps,
+            fps=float(fps),
             vmaf_json_out=str(vmaf_json),
         )
-        proc = subprocess.run(list(cmd), capture_output=True, text=True)
+        proc = subprocess.run(cmd, capture_output=True, text=True)
         if proc.returncode != 0 or not vmaf_json.exists():
             raise RuntimeError(f"ERR_LIBVMAF_EXEC_FAILED: rc={proc.returncode} err={proc.stderr[-600:]}")
-        raw_log = json.loads(vmaf_json.read_text(encoding="utf-8"))
-        parsed = parse_libvmaf_json(raw_log)
-        if parsed is None:
-            raise RuntimeError("ERR_LIBVMAF_UNPARSEABLE: missing pooled_metrics.vmaf.mean")
-        vmaf_val = float(parsed)
-        min_val = vmaf_val
-        try:
-            min_val = float(raw_log["pooled_metrics"]["vmaf"]["min"])
-        except Exception:
-            pass
+        raw_vmaf = json.loads(vmaf_json.read_text(encoding="utf-8"))
+        vmaf_val = parse_libvmaf_json(raw_vmaf)
+        if vmaf_val is None:
+            raise RuntimeError("ERR_LIBVMAF_PARSE_NONE: pooled_metrics.vmaf.mean missing in libvmaf JSON")
+        vmaf_float = float(vmaf_val)
+        vmaf_min_val = float(raw_vmaf.get("pooled_metrics", {}).get("vmaf", {}).get("min", vmaf_float))
         return {
-            "vmaf": round(vmaf_val, 3),
-            "vmaf_min_frame": round(min_val, 3),
+            "vmaf": round(vmaf_float, 3),
+            "vmaf_min_frame": round(vmaf_min_val, 3),
             "ref_path": str(ref_path),
             "ref_duration_s": ref_meta["duration_s"],
         }
