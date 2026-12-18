@@ -121,7 +121,6 @@ test('Stage 8: the 21 freelancermap listings each have an exact outcome and one 
   assert.match(draft.proposal, /\bSie\b/);
   assert.match(draft.proposal, /Festpreis: €299 EUR/);
   assert.match(draft.proposal, /Lieferzeit: 4 Werktage/);
-  assert.match(draft.proposal, /\bSie\b/);
   assert.equal((draft.proposal.match(/\?/g) || []).length, 1, 'exactly one question');
   assert.ok(draft.proposal.trim().endsWith(PAYMENT_LINE_DE), 'ends with the German payment line');
   assert.ok(draft.proposal.includes(SMALL_AUDIT_LINK));
