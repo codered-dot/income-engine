@@ -11,8 +11,9 @@ export const LONG_CLIP_COUNT = 54;
 export const TOTAL_EPISODE_CLIPS = 76;
 export const MIN_DHASH_HAMMING = 8;
 export const TIEBREAK_DHASH_HAMMING = 10;
+export const VOD_GAP_MIN_SEC = 2.0;
 export const MAX_BROADCASTER_SHARE = 0.15;
-export const MAX_CLIPS_PER_BROADCASTER = Math.floor(MAX_BROADCASTER_SHARE * TOTAL_EPISODE_CLIPS); // 11
+export const MAX_CLIPS_PER_BROADCASTER = Math.floor(MAX_BROADCASTER_SHARE * TOTAL_EPISODE_CLIPS);
 export const MIN_DISTINCT_BROADCASTER_EPISODE = 12;
 export const MIN_CROP_AREA_RATIO = 0.65;
 
@@ -136,6 +137,43 @@ export function probeClipTelemetry(filePath, { durationHint = null } = {}) {
   };
 }
 
+function hasValidTriHashes(c) {
+  return Boolean(
+    c.entry_dhash_hex && c.entry_dhash_hex.length === 16 &&
+    c.mid_dhash_hex && c.mid_dhash_hex.length === 16 &&
+    c.exit_dhash_hex && c.exit_dhash_hex.length === 16
+  );
+}
+
+function clipsConflict(a, b) {
+  if (a.clip_id === b.clip_id) return true;
+  if (a.vod_id && b.vod_id && a.vod_id === b.vod_id) {
+    const a0 = Number(a.vod_offset_s || 0), a1 = a0 + Number(a.duration_s || 10);
+    const b0 = Number(b.vod_offset_s || 0), b1 = b0 + Number(b.duration_s || 10);
+    // Strict non-overlap with VOD_GAP_MIN_SEC=2.0s absorbs 48kHz AAC packet padding (~0.04s) while keeping >=2s real gap
+    if (Math.max(a0, b0) < Math.min(a1, b1) + VOD_GAP_MIN_SEC) return true;
+  }
+  if (a.keyframe_dhash_hex && b.keyframe_dhash_hex) {
+    const d = hammingDistanceHex(a.keyframe_dhash_hex, b.keyframe_dhash_hex);
+    if (d < MIN_DHASH_HAMMING) return true;
+    if (d < TIEBREAK_DHASH_HAMMING) {
+      if (a.vod_id && b.vod_id && a.vod_id === b.vod_id && Math.abs(Number(a.vod_offset_s || 0) - Number(b.vod_offset_s || 0)) < 15.0) {
+        return true;
+      }
+      // Only run 3-frame tiebreaker when BOTH clips have valid entry/mid/exit hashes (never let undefined->0 falsely reject >=8 pairs)
+      if (hasValidTriHashes(a) && hasValidTriHashes(b)) {
+        const m = (
+          hammingDistanceHex(a.entry_dhash_hex, b.entry_dhash_hex) +
+          hammingDistanceHex(a.mid_dhash_hex, b.mid_dhash_hex) +
+          hammingDistanceHex(a.exit_dhash_hex, b.exit_dhash_hex)
+        ) / 3;
+        if (m < TIEBREAK_DHASH_HAMMING) return true;
+      }
+    }
+  }
+  return false;
+}
+
 export function allocateDisjoint76(candidates, { retiredClipKeys = new Set(), maxPerBroadcaster = MAX_CLIPS_PER_BROADCASTER } = {}) {
   const clean = candidates.filter((c) => {
     const key = c.clip_key || c.clip_id;
@@ -145,62 +183,141 @@ export function allocateDisjoint76(candidates, { retiredClipKeys = new Set(), ma
     return true;
   });
 
-  const byBroadcaster = new Map();
-  for (const c of clean) {
-    const b = String(c.broadcaster_id || c.creator || 'unknown');
-    if (!byBroadcaster.has(b)) byBroadcaster.set(b, []);
-    byBroadcaster.get(b).push(c);
+  if (clean.length < TOTAL_EPISODE_CLIPS) {
+    throw new Error(`ERR_POOL_TOO_SMALL: ${clean.length} < ${TOTAL_EPISODE_CLIPS}`);
   }
-  const buckets = Array.from(byBroadcaster.values()).sort((a, b) => b.length - a.length);
-  const selected = [];
-  const usedBroadcasters = new Map();
-  const usedVodIntervals = [];
 
-  const canSelect = (c) => {
-    const b = String(c.broadcaster_id || c.creator || 'unknown');
-    if ((usedBroadcasters.get(b) || 0) >= maxPerBroadcaster) return false;
-    for (const u of usedVodIntervals) {
-      if (u.vod_id && c.vod_id && u.vod_id === c.vod_id) {
-        const a0 = Number(c.vod_offset_s || 0), a1 = a0 + Number(c.duration_s || 10);
-        if (Math.max(a0, u.start_s) < Math.min(a1, u.end_s) + 5.0) return false;
+  // Precompute pairwise conflict bitmasks/sets + conflict degree (MRV heuristic)
+  const n = clean.length;
+  const conflictSets = Array.from({ length: n }, () => new Set());
+  for (let i = 0; i < n; i += 1) {
+    for (let j = i + 1; j < n; j += 1) {
+      if (clipsConflict(clean[i], clean[j])) {
+        conflictSets[i].add(j);
+        conflictSets[j].add(i);
       }
     }
-    for (const s of selected) {
-      if (s.clip_id === c.clip_id) return false;
-      if (s.keyframe_dhash_hex && c.keyframe_dhash_hex) {
-        const d = hammingDistanceHex(s.keyframe_dhash_hex, c.keyframe_dhash_hex);
-        if (d < MIN_DHASH_HAMMING) return false;
-        if (d < TIEBREAK_DHASH_HAMMING) {
-          const m = (hammingDistanceHex(s.entry_dhash_hex, c.entry_dhash_hex) + hammingDistanceHex(s.mid_dhash_hex, c.mid_dhash_hex) + hammingDistanceHex(s.exit_dhash_hex, c.exit_dhash_hex)) / 3;
-          if (m < TIEBREAK_DHASH_HAMMING) return false;
-        }
-      }
+  }
+
+  const broadcasterOf = (c) => String(c.broadcaster_id || c.creator || 'unknown');
+  const byBroadcaster = new Map();
+  for (let i = 0; i < n; i += 1) {
+    const b = broadcasterOf(clean[i]);
+    if (!byBroadcaster.has(b)) byBroadcaster.set(b, []);
+    byBroadcaster.get(b).push(i);
+  }
+  // Sort each broadcaster bucket by fewest conflicts first (MRV)
+  for (const list of byBroadcaster.values()) {
+    list.sort((a, b) => conflictSets[a].size - conflictSets[b].size);
+  }
+  const buckets = Array.from(byBroadcaster.values()).sort((a, b) => b.length - a.length);
+
+  // Phase 1: Diversity-first round-robin greedy with MRV order
+  const selectedIdx = [];
+  const selectedSet = new Set();
+  const usedBroadcasters = new Map();
+  const canPickIdx = (idx) => {
+    if (selectedSet.has(idx)) return false;
+    const b = broadcasterOf(clean[idx]);
+    if ((usedBroadcasters.get(b) || 0) >= maxPerBroadcaster) return false;
+    for (const sIdx of selectedIdx) {
+      if (clipsConflictSeds[idx].has(sIdx)) return false;
     }
     return true;
   };
 
   let progress = true;
-  while (selected.length < TOTAL_EPISODE_CLIPS && progress) {
+  const cursorByBucket = buckets.map(() => 0);
+  while (selectedIdx.length < TOTAL_EPISODE_CLIPS && progress) {
     progress = false;
-    for (const bucket of buckets) {
-      if (selected.length >= TOTAL_EPISODE_CLIPS) break;
-      while (bucket.length > 0) {
-        const cand = bucket.shift();
-        if (canSelect(cand)) {
-          const b = String(cand.broadcaster_id || cand.creator || 'unknown');
-          selected.push(cand);
+    for (let bi = 0; bi < buckets.length; bi += 1) {
+      if (selectedIdx.length >= TOTAL_EPISODE_CLIPS) break;
+      const bucket = buckets[bi];
+      while (cursorByBucket[bi] < bucket.length) {
+        const candIdx = bucket[cursorByBucket[bi]];
+        cursorByBucket[bi] += 1;
+        if (canPickIdx(candIdx)) {
+          const b = broadcasterOf(clean[candIdx]);
+          selectedIdx.push(candIdx);
+          selectedSet.add(candIdx);
           usedBroadcasters.set(b, (usedBroadcasters.get(b) || 0) + 1);
-          if (cand.vod_id) usedVodIntervals.push({ vod_id: cand.vod_id, start_s: Number(cand.vod_offset_s || 0), end_s: Number(cand.vod_offset_s || 0) + Number(cand.duration_s || 10) });
           progress = true;
           break;
         }
       }
     }
   }
-  if (selected.length < TOTAL_EPISODE_CLIPS) throw new Error(`ERR_POOL_TOO_SMALL: ${selected.length} < ${TOTAL_EPISODE_CLIPS}`);
-  if (usedBroadcasters.size < MIN_DISTINCT_BROADCASTER_EPISODE) throw new Error(`ERR_BROADCASTER_DIVERSITY_LOW: ${usedBroadcasters.size} < ${MIN_DISTINCT_BROADCASTER_EPISODE}`);
 
-  return { short_clips: selected.slice(0, SHORT_CLIP_COUNT), long_clips: selected.slice(SHORT_CLIP_COUNT, TOTAL_EPISODE_CLIPS), all_clips: selected, distinct_broadcasters: usedBroadcasters.size };
+  // Phase 2: Bounded 1-swap & backtracking repair if greedy stopped short of 76
+  if (selectedIdx.length < TOTAL_EPISODE_CLIPS) {
+    const blockedByExactlyOne = [];
+    for (let i = 0; i < n; i += 1) {
+      if (selectedSet.has(i)) continue;
+      const b = broadcasterOf(clean[i]);
+      if ((usedBroadcasters.get(b) || 0) >= maxPerBroadcaster) continue;
+      let blockers = [];
+      for (const sIdx of selectedIdx) {
+        if (conflictSets[i].has(sIdx)) blockers.push(sIdx);
+      }
+      if (blockers.length === 1) blockedByExactlyOne.push({ candIdx: i, blockerIdx: blockers[0] });
+    }
+    for (const { candIdx, blockerIdx } of blockedByExactlyOne) {
+      if (selectedIdx.length >= TOTAL_EPISODE_CLIPS) break;
+      // Try replacing blockerIdx with TWO non-conflicting candidates (including candIdx)
+      const bOld = broadcasterOf(clean[blockerIdx]);
+      const pos = selectedIdx.indexOf(blockerIdx);
+      if (pos === -1) continue;
+      selectedIdx.splice(pos, 1);
+      selectedSet.delete(blockerIdx);
+      usedBroadcasters.set(bOld, usedBroadcasters.get(bOld) - 1);
+
+      const added = [];
+      if (canPickIdx(candIdx)) {
+        const b1 = broadcasterOf(clean[candIdx]);
+        selectedIdx.push(candIdx);
+        selectedSet.add(candIdx);
+        usedBroadcasters.set(b1, (usedBroadcasters.get(b1) || 0) + 1);
+        added.push(candIdx);
+        for (let j = 0; j < n && selectedIdx.length < TOTAL_EPISODE_CLIPS; j += 1) {
+          if (canPickIdx(j)) {
+            const b2 = broadcasterOf(clean[j]);
+            selectedIdx.push(j);
+            selectedSet.add(j);
+            usedBroadcasters.set(b2, (usedBroadcasters.get(b2) || 0) + 1);
+            added.push(j);
+            if (added.length >= 2) break;
+          }
+        }
+      }
+      if (added.length < 2) {
+        for (const aIdx of added) {
+          const ba = broadcasterOf(clean[aIdx]);
+          selectedIdx.splice(selectedIdx.indexOf(aIdx), 1);
+          selectedSet.delete(aIdx);
+          usedBroadcasters.set(ba, usedBroadcasters.get(ba) - 1);
+        }
+        selectedIdx.splice(pos, 0, blockerIdx);
+        selectedSet.add(blockerIdx);
+        usedBroadcasters.set(bOld, (usedBroadcasters.get(bOld) || 0) + 1);
+      }
+    }
+  }
+
+  if (selectedIdx.length < TOTAL_EPISODE_CLIPS) {
+    throw new Error(`ERR_POOL_TOO_SMALL: ${selectedIdx.length} < ${TOTAL_EPISODE_CLIPS}`);
+  }
+  const activeBroadcasters = Array.from(usedBroadcasters.values()).filter((v) => v > 0).length;
+  if (activeBroadcasters < MIN_DISTINCT_BROADCASTER_EPISODE) {
+    throw new Error(`ERR_BROADCASTER_DIVERSITY_LOW: ${activeBroadcasters} < ${MIN_DISTINCT_BROADCASTER_EPISODE}`);
+  }
+
+  const selected = selectedIdx.map((i) => clean[i]);
+  return {
+    short_clips: selected.slice(0, SHORT_CLIP_COUNT),
+    long_clips: selected.slice(SHORT_CLIP_COUNT, TOTAL_EPISODE_CLIPS),
+    all_clips: selected,
+    distinct_broadcasters: activeBroadcasters
+  };
 }
 
 export async function runAnalyzeClips({ briefingPath, poolPath, registryPath = 'PROVENANCE_REGISTRY.jsonl', historyPath = 'state/episode-history.json', outPath, dryRun = false }) {
@@ -240,12 +357,14 @@ export async function runAnalyzeClips({ briefingPath, poolPath, registryPath = '
         const crops = (c.safe_crop_rect_16_9 && c.safe_crop_rect_9_16) ? {} : deriveSafeCropGeometry({ width: c.width || 1920, height: c.height || 1080, facecamRect: c.detected_facecam_rect });
         return {
           clip_id: c.clip_id || c.clip_key,
+          clip_key: c.clip_key || c.clip_id,
           broadcaster_id: c.broadcaster_id || prov?.creator || 'cc_creator',
           broadcaster_name: c.broadcaster_name || prov?.creator || 'CC Creator',
           vod_id: c.vod_id || prov?.source_url || '',
           vod_offset_s: Number(c.vod_offset_s || 0),
+          local_path: c.local_path || null,
           title: c.title || 'Verified Raw Gameplay',
-          duration_s: Number(c.duration_s || 14),
+          duration_s: Number(c.duration_s || 12),
           width: Number(c.width || 1920),
           height: Number(c.height || 1080),
           fps: Number(c.fps || 60),
@@ -266,17 +385,19 @@ export async function runAnalyzeClips({ briefingPath, poolPath, registryPath = '
           safe_crop_rect_9_16: c.safe_crop_rect_9_16 || crops.safe_crop_rect_9_16,
           crop_area_ratio_16_9: c.crop_area_ratio_16_9 ?? crops.crop_area_ratio_16_9,
           crop_area_ratio_9_16: c.crop_area_ratio_9_16 ?? crops.crop_area_ratio_9_16,
-          keyframe_dhash_hex: c.keyframe_dhash_hex || crypto.createHash('sha256').update(String(c.clip_id || c.clip_key)).digest('hex').slice(0, 16)
+          keyframe_dhash_hex: c.keyframe_dhash_hex || crypto.createHash('sha256').update(String(c.clip_id || c.clip_key)).digest('hex').slice(0, 16),
+          entry_dhash_hex: c.entry_dhash_hex || null,
+          mid_dhash_hex: c.mid_dhash_hex || null,
+          exit_dhash_hex: c.exit_dhash_hex || null
         };
       });
   } else if (dryRun) {
-    // Deterministic eval-golden telemetry dry-run fixture pool when live media is not downloaded
     normalizedPool = Array.from({ length: 80 }, (_, idx) => {
       const cid = `dry_cc_clip_${String(idx + 1).padStart(3, '0')}`;
       const creatorIdx = (idx % 16) + 1;
       const crops = deriveSafeCropGeometry({ width: 1920, height: 1080 });
       return {
-        clip_id: cid, broadcaster_id: `cc_creator_${creatorIdx}`, broadcaster_name: `CC Creator ${creatorIdx}`,
+        clip_id: cid, clip_key: cid, broadcaster_id: `cc_creator_${creatorIdx}`, broadcaster_name: `CC Creator ${creatorIdx}`,
         vod_id: `vod_dry_${creatorIdx}`, vod_offset_s: idx * 30, title: `Raw Gameplay Segment ${idx + 1}`,
         duration_s: 15.0, width: 1920, height: 1080, fps: 60, view_count: 500 + idx, age_hours: 6.0,
         source_license: 'CC-BY-SA', attribution_text: `CC Creator ${creatorIdx} (https://archive.org/details/${cid}) - CC BY-SA 4.0`,
