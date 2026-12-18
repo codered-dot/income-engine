@@ -124,7 +124,7 @@
       "primarySourceUrl": "https://www.freelancermap.de/projekt/google-sheets-apps-script-guard-2026",
       "explicitEmailInviteQuote": null,
       "rawBriefText": "We have an n8n pipeline writing customer order summaries into Google Sheets. Retries create duplicate rows and date strings fail validation. Looking for a clean Apps Script write guard with automated tests. Include token GUARD-14 in your bid.",
-      "draftText": "GUARD-14 — n8n retries insert duplicate order rows when your Google Sheets webhook lacks idempotency keys and date validation.\nWrite-point validation rejects malformed dates and duplicate IDs before appendRow.\n\nWe deploy an Apps Script guard backed by a 14/14 Agent Misuse Test on a Sheet copy.\n\nWorking guard and 17 passing tests: https://github.com/codered-dot/sheets-apps-script-repair-demo\nBefore/after cleanup (7 raw rows -> 5 clean rows): https://codered-dot.github.io/income-engine/freelance/agent-proof-case-study/\n\nFixed scope: €690 Core Agent-Proof Sheet (5 working days, 2 milestones, 2 revisions within spec; excludes n8n flow redesign and Workspace billing). Which n8n node currently writes to the Sheet—an Apps Script Web App URL or direct Sheets API credentials?",
+      "draftText": "GUARD-14 — n8n retries insert duplicate order rows when your Google Sheets webhook lacks idempotency keys and date validation.\nWrite-point validation rejects malformed dates and duplicate IDs before appendRow.\n\nWe deploy an Apps Script guard backed by a 14/14 Agent Misuse Test on a Sheet copy.\n\nWorking guard and 17 passing tests: https://github.com/codered-dot/sheets-apps-script-repair-demo\nBefore/after cleanup (7 raw rows -> 5 clean rows): https://codered-dot.github.io/income-engine/freelance/agent-proof-case-study/\n\nFixed scope: €690 Core Agent-Proof Sheet (5 working days, 2 milestones, 2 revisions within spec; excludes n8n workflow redesign and Workspace billing). Which n8n node currently writes to the Sheet—an Apps Script Web App URL or direct Sheets API credentials?",
       "priorProposals": [
         "Sie schrieben: \"Über uns Wir sind eine B2B Agentur und unterstützen mittelständische Industrieunternehmen aus Metallbearbeitung, Kunststofffertigung und Maschinenbau\". Ich schreibe für Ihre B2B-Kunden einen technisch fundierten SEO-/GEO-Text...",
         "Hi Evan, I saw your STL Sites job post looking for an n8n + AI voice developer. I do not build voice agents, so this is not a bid for that work. Fixed prices: €290 / €690 / €1,290.",
@@ -160,7 +160,7 @@
       "originalMessageId": "<msg-001@codered.engine>",
       "threadId": "thr_abc_001",
       "inReplyToMessageId": "<msg-001@codered.engine>",
-      "originalText": "Your n8n webhook writes customer orders into Google Sheets without duplicate protection or date validation. We install an Apps Script write guard verified with a 14/14 misuse test on a copy (€690, 5 working days). Which node writes directly to the Sheet today?",
+      "originalText": "Your n8n webhook writes customer order summaries into Google Sheets without duplicate protection or date validation. We install an Apps Script write guard verified with a 14/14 misuse test on a copy (€690, 5 working days). Which node writes directly to the Sheet today?",
       "existingFollowUpsCount": 0,
       "preSendCheck": {
         "checkedAt": "2026-12-18T01:45:00Z",
