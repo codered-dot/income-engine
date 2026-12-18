@@ -1,208 +1,69 @@
-name: auto publish loop
-
-# One closed cycle, no hand dispatch:
-#   retry a due row, or take the newest episode with work it can do now, or
-#   render the next stream pool; then publish the Short and the Long to all five
-#   platforms.
-#
-# The lock is loop/auto.lock (O_EXCL, six-hour stale takeover) and the workflow
-# also has a concurrency group. Two runs can never upload the same file twice.
-#
-# Dailymotion takes one file per 24 hours. The other file is withheld in
-# loop/upload-queue.json and the next window takes it first. YouTube reads
-# loop/youtube-upload-limit.json and the durable queue; a platform limit is
-# withheld with a wake-up time, never a lost link. YouTube custom thumbnails
-# wait in the same queue for the 403 window and are verified by API read-back.
-# A real failure is retried once on the next run; two runs is the cap.
-#
-# CADENCE (Master order, 2026-12-17): TEN randomised runs per day.
-# Each platform has its own checked rolling 24-hour ceiling in loop/cadence.mjs:
-#   YouTube: 14 videos = 7 Short + 7 Long per 24h (ledger: 16 uploads in 24h
-#     triggered uploadLimitExceeded on 2026-12-15; 14 keeps a 2-video margin).
-#   TikTok: 14 videos = 7 Short + 7 Long per 24h (Direct Post guidance ~15
-#     posts/day/creator; 14 stays below it).
-#   Rumble: 20 videos = 10 Short + 10 Long per 24h (no numeric cap published;
-#     ledger shows no limit incident).
-#   Odysee: 20 videos = 10 Short + 10 Long per 24h (no numeric cap published;
-#     ledger shows 14 uploads in a day with no limit incident).
-#   Dailymotion: 1 file per 24h on this account, paused until the appeal answer.
-# loop/cadence-schedule.mjs draws ten random slots over 24h (random gaps, no
-# fixed clock points); the first slot is the ARK window 2026-12-17T04:20:20.541Z.
-# Before every upload a per-platform trend check reads that platform's own free
-# public source and picks the due episode for that platform
-# (loop/platform-trend.mjs). A platform at its cap waits; the other platforms
-# keep going. Published videos are never deleted, replaced or uploaded twice.
-#
-# The loop polls every 15 minutes (minutes 0, 15, 30 and 45 UTC) and only
-# publishes when a random slot is due. Scheduled runs wait a random 0-180 s
-# before doing work. The 04:15 run plus its 3 min maximum jitter lands before
-# the 04:20:20Z ARK window; the first poll after the window opens is 04:30Z,
-# which publishes ARK on all four active platforms.
-# The loop skips platforms and kinds whose queue item is not due, so an idle
-# run stays fast. A manual run is only for a first proof or a recovery.
-
+name: codered-video-auto
 on:
-  schedule:
-    - cron: "*/15 * * * *"
   workflow_dispatch:
     inputs:
-      episode:
-        description: "episode folder (empty = retry, newest actionable, or render)"
-        default: ""
-      dry_run:
-        description: "plan only; upload nothing"
+      episode_id:
+        description: 'Episode ID (e.g. ep_20261218_0001_live)'
+        required: false
+        default: ''
+      execute_live:
+        description: 'Publish live after all fail-closed gates pass'
         type: boolean
         default: false
       no_render:
-        description: "do not render a pool; publish an existing episode only"
+        description: 'Skip FFmpeg render (briefing/plan dry-run check only)'
         type: boolean
         default: false
+  schedule:
+    - cron: '0 15 * * *'
+
+concurrency:
+  group: codered-ledger-main
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
-concurrency:
-  group: publish-loop
-  cancel-in-progress: false
-
 jobs:
-  auto:
+  video-pipeline:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
-
-      - name: install the browser
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies & verify ffmpeg
         run: |
-          npm install --no-audit --no-fund
-          npx playwright install --with-deps chromium
-
-      - name: install ffmpeg for thumbnails, first-frame check and render
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-
-      - name: collect the per-platform virality briefing (free, keyless)
-        continue-on-error: true
+          npm ci
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          ffmpeg -version
+      - name: Run unit, quality & resumable upload tests
         run: |
-          node scripts/briefing/collect-briefing.mjs --out stream/trends/virality-briefing.json || echo "BRIEFING_COLLECT_FAILED: the pre-render gate fails closed without a fresh briefing"
-
-      - name: run the automatic loop
-        id: run
+          npm test
+          node --test tests/upload-resumable.test.mjs tests/collect-cc-clips.test.mjs
+      - name: Execute codered Video Super-Agent
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          RUMBLE_COOKIES: ${{ secrets.RUMBLE_COOKIES }}
-          DAILYMOTION_COOKIES: ${{ secrets.DAILYMOTION_COOKIES }}
-          TIKTOK_COOKIES: ${{ secrets.TIKTOK_COOKIES }}
-          ODYSEE_COOKIES: ${{ secrets.ODYSEE_COOKIES }}
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          BROADCAST_SHOTS: ${{ github.workspace }}/loop/shots
-          FFMPEG: ffmpeg
-          FFPROBE: ffprobe
-          EPISODE: ${{ inputs.episode }}
-          DRY_RUN: ${{ inputs.dry_run }}
-          NO_RENDER: ${{ inputs.no_render }}
-          # Randomised rhythm: scheduled runs wait 0-180 s before doing work.
-          # The 3 min cap keeps the 04:15 poll before the 04:20:20Z ARK window.
-          AUTO_JITTER_MAX_SEC: ${{ github.event_name == 'schedule' && '180' || '0' }}
-        run: |
-          set +e
-          ARGS=""
-          if [ -n "$EPISODE" ]; then ARGS="$ARGS --episode $EPISODE"; fi
-          if [ "$DRY_RUN" = "true" ]; then ARGS="$ARGS --dry-run"; fi
-          if [ "$NO_RENDER" = "true" ]; then ARGS="$ARGS --no-render"; fi
-          node loop/auto.mjs $ARGS
-          CODE=$?
-          echo "code=$CODE" >> "$GITHUB_OUTPUT"
-          echo "auto exit $CODE"
-          exit 0
-
-      - name: read back the window public links
-        if: always()
-        run: node loop/window-readback.mjs
-
-      - name: measure published items
-        if: always()
-        continue-on-error: true
-        env:
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_CHANNEL_ID: ${{ secrets.YT_CHANNEL_ID }}
+          TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
+          DM_ACCESS_TOKEN: ${{ secrets.DM_ACCESS_TOKEN }}
           ODYSEE_AUTH_TOKEN: ${{ secrets.ODYSEE_AUTH_TOKEN }}
-          RUMBLE_COOKIES: ${{ secrets.RUMBLE_COOKIES }}
-          TIKTOK_COOKIES: ${{ secrets.TIKTOK_COOKIES }}
-          ODYSEE_COOKIES: ${{ secrets.ODYSEE_COOKIES }}
-        run: node loop/perf.mjs --due
-
-      - name: put the result on the run page
-        if: always()
+          ODYSEE_TUS_ENDPOINT: ${{ secrets.ODYSEE_TUS_ENDPOINT }}
+          FORBIDDEN_OWNER_NAMES: ${{ secrets.FORBIDDEN_OWNER_NAMES }}
         run: |
-          node -e '
-            const fs = require("fs");
-            const out = process.env.GITHUB_STEP_SUMMARY;
-            const lines = ["## auto publish loop"];
-            const autoPath = "loop/last-auto.json";
-            const broadcastPath = "loop/last-broadcast.json";
-            if (fs.existsSync(autoPath)) {
-              const a = JSON.parse(fs.readFileSync(autoPath, "utf8"));
-              lines.push("");
-              lines.push(`- episode: ${a.episode || "none"}`);
-              lines.push(`- source: ${a.source || "none"}`);
-              lines.push(`- broadcast exit: ${a.broadcastExit ?? "not run"}`);
-              lines.push(`- links: ${(a.links || []).length}`);
-              if (a.render && !a.render.ok) lines.push(`- render: ${a.render.reason} ${a.render.detail || ""}`);
-              if (a.skip && a.skip.length) lines.push(`- retry cap: ${a.skip.join(", ")}`);
-              const ts = a.thumbnailSummary;
-              if (ts && (ts.total || ts.skipped || ts.failed || ts.verified)) {
-                const skippedReasons = Object.entries(ts.skippedReasons || {}).map(([key, count]) => `${key}=${count}`).join(", ");
-                const failedReasons = Object.entries(ts.failedReasons || {}).map(([key, count]) => `${key}=${count}`).join(", ");
-                lines.push(`- thumbnails: ${ts.verified || 0} verified, ${ts.skipped || 0} skipped${skippedReasons ? ` (${skippedReasons})` : ""}, ${ts.failed || 0} failed${failedReasons ? ` (${failedReasons})` : ""}${(ts.requiredScopes || []).length ? `; required scope: ${ts.requiredScopes.join(", ")}` : ""}`);
-              }
-              if (a.exitCode != null && a.exitCode !== 0) lines.push(`- exit code: ${a.exitCode}`);
-            }
-            if (fs.existsSync(broadcastPath)) {
-              const r = JSON.parse(fs.readFileSync(broadcastPath, "utf8"));
-              lines.push("");
-              lines.push("| platform | kind | state | url |");
-              lines.push("| --- | --- | --- | --- |");
-              for (const row of r.rows || []) {
-                const state = row.ok ? (row.state || row.skipped || "ok") : (row.skipped || row.reason || "failed");
-                lines.push(`| ${row.platform} | ${row.kind} | ${state} | ${row.url || row.detail || ""} |`);
-              }
-              for (const row of (r.rows || []).filter((x) => x.skipped === "PLATFORM_LIMIT")) {
-                lines.push("");
-                lines.push(`- ${row.platform} ${row.kind}: ${row.reason}${row.nextAction ? `; ${row.nextAction}` : ""}`);
-              }
-              for (const row of (r.rows || []).filter((x) => x.skipped === "RETRY_CAP")) {
-                lines.push("");
-                lines.push(`- ${row.platform} ${row.kind}: RETRY_CAP; ${row.nextAction || "needs a person"}`);
-              }
-              for (const row of (r.rows || []).filter((x) => x.scope === "thumbnail" && !x.ok && (x.unavailable || x.skipped === "THUMBNAIL_UNAVAILABLE"))) {
-                lines.push("");
-                lines.push(`- thumbnail skipped (${row.platform} ${row.kind}): ${row.reason || "THUMBNAIL_UNAVAILABLE"}${row.requiredScope ? `; required scope ${row.requiredScope}` : ""}${row.nextAction ? `; ${row.nextAction}` : ""}`);
-              }
-            }
-            if (fs.existsSync(autoPath)) {
-              const a = JSON.parse(fs.readFileSync(autoPath, "utf8"));
-              const failed = (a.rows || []).filter((row) => !row.ok && row.skipped !== "PLATFORM_LIMIT" && row.skipped !== "RETRY_CAP" && row.skipped !== "THUMBNAIL_UNAVAILABLE" && row.unavailable !== true);
-              if (failed.length) {
-                lines.push("");
-                lines.push("- failed rows (reported, retried on the next run when retryable):");
-                for (const row of failed) {
-                  lines.push(`  - ${row.platform} ${row.kind}: ${row.reason || "FAILED"}${row.nextAction ? `; ${row.nextAction}` : ""}`);
-                }
-              }
-            }
-            fs.appendFileSync(out, lines.join("\n") + "\n");
-          '
-
+          EP_ID="${{ inputs.episode_id }}"
+          if [ -z "$EP_ID" ]; then EP_ID="ep_$(date -u +%Y%m%d_%H%M)_auto"; fi
+          FLAGS="--episode $EP_ID"
+          if [ "${{ inputs.execute_live }}" = "true" ]; then FLAGS="$FLAGS --execute"; else FLAGS="$FLAGS --dry-run"; fi
+          if [ "${{ inputs.no_render }}" = "true" ]; then FLAGS="$FLAGS --no-render"; fi
+          node loop/auto.mjs $FLAGS
       - name: keep the ledger, the report and the retry state
         if: always()
         continue-on-error: true
@@ -219,23 +80,12 @@ jobs:
           done
           node loop/commit-state.mjs --message "auto: $(date -u +%FT%TZ)"
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload self-analysis & human publish queue artifacts
         if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: auto-${{ github.run_id }}
+          name: codered-run-diagnostics
           path: |
-            loop/last-auto.json
-            loop/last-broadcast.json
-            loop/retry-state.json
-            loop/reports
-            loop/shots
-            loop/youtube-upload-limit.json
-            loop/upload-queue.json
-            loop/window-record.json
-            loop/window-readback.json
-          if-no-files-found: warn
-          retention-days: 30
-
-      - name: fail when the loop itself failed
-        if: always() && steps.run.outputs.code != '0' && steps.run.outputs.code != ''
-        run: exit 1
+            os/state/self-analysis-latest.json
+            os/state/human-publish-queue.json
+            bridge/out/self-analysis-tickets-*.md
