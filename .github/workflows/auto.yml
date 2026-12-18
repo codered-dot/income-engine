@@ -30,7 +30,7 @@ permissions:
 
 jobs:
   video-pipeline:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
@@ -52,7 +52,7 @@ jobs:
           ffmpeg -version
           ffmpeg -hide_banner -filters | grep -q libvmaf
           python3 -m pip install --no-cache-dir numpy onnxruntime yt-dlp
-          if [ "${{ inputs.enable_browser_publish }}" = "true" ] && [ "${{ inputs.no_render }}" != "true" ]; then npx --no-install playwright install chromium --with-deps || true; fi
+          if [ "${{ inputs.enable_browser_publish }}" = "true" ] && [ "${{ inputs.no_render }}" != "true" ]; then npx --no-install playwright install chromium --with-deps; fi
       - name: Run unit, quality, video-metrics & resumable upload tests
         run: |
           npm test
