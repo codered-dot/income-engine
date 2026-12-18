@@ -51,12 +51,16 @@ test('hook missing brief anchors or diagnostic tradeoff rejects', () => {
 });
 
 test('boundary hook exactly 220 chars passes while 221 chars fails', () => {
-  const exact220 = 'n8n Google Sheets retries break on bad dates: ' + 'x'.repeat(220 - 'n8n Google Sheets retries break on bad dates: '.length);
+  const line1 = 'n8n Google Sheets retries break on bad dates: ' + 'x'.repeat(100);
+  const line2Prefix = 'Apps Script validation stops duplicate rows: ';
+  const line2 = line2Prefix + 'y'.repeat(220 - line1.length - 1 - line2Prefix.length);
+  assert.equal(`${line1}\n${line2}`.length, 220);
+
   const pPass = clone(BASE);
-  pPass.draftText = exact220 + '\n\nClosing line.';
+  pPass.draftText = `${line1}\n${line2}\n\nClosing scope line.`;
   assert.equal(evaluate(pPass, { now: NOW }).ok, true);
 
   const pFail = clone(BASE);
-  pFail.draftText = exact220 + 'y\n\nClosing line.';
+  pFail.draftText = `${line1}\n${line2}z\n\nClosing scope line.`;
   assert.ok(evaluate(pFail, { now: NOW }).errors.some((e) => e.code === 'HOOK_TOO_LONG'));
 });

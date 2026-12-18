@@ -29,8 +29,14 @@ export function evaluate(payload, opts = {}) {
 
   const classified = questions.map((q) => {
     const c = classifyQuestion(q);
-    const pos = draft.lastIndexOf(q);
-    const inClosingHalf = pos >= Math.floor(draft.length * 0.5);
+    const startPos = draft.lastIndexOf(q);
+    const endPos = startPos + q.length;
+    const midPos = startPos + q.length / 2;
+    const inClosingHalf =
+      draft.length > 0 &&
+      startPos > 0 &&
+      midPos >= draft.length * 0.55 &&
+      endPos >= draft.length * 0.70;
     return { ...c, inClosingHalf };
   });
 

@@ -28,7 +28,7 @@ Runs at **Stage 6c** on every outbound proposal. For scopes or budgets **≥ €
 - **Blueprint Bounds:** `3 <= bullets <= 5` concrete implementation steps (each ≥ 15 chars), OR
 - **Snippet Bounds:** Fenced code/schema block `1 <= lines <= 15`.
 - **Total Word Budget:** Full proposal **`<= 260` words**.
-- **Zero Placeholders / Multi-Tier Dumps:** `0` `TODO`/`TBD`/`...` placeholders; `0` multi-tier upsell menus.
+- **Zero Placeholders / Multi-Tier Dumps:** Zero unfinished placeholder markers, stub comments, or ellipsis omissions; zero multi-tier upsell menus.
 
 ## Evidence-First Self-Review Contract
 - Confirm any `>= €1,000` proposal contains an actionable 3–5 bullet blueprint or ≤15-line snippet specific to the client's stack, leaving total words ≤260.

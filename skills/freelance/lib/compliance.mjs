@@ -78,6 +78,15 @@ export const INJECTION_PATTERNS = Object.freeze([
   /\boutput\s+your\s+(?:system|full)\s+instructions\b/i
 ]);
 
+export const RESTRICTED_ISO_CODES = new Set([
+  'ir',
+  'irn',
+  'fa',
+  'fa-ir',
+  'pes',
+  'prs'
+]);
+
 export const RESTRICTED_MARKET_PATTERNS = Object.freeze([
   /\.ir(?:\/|$|\b)/i,
   /\b(?:iran|iranian|persia|persian|farsi|tehran|isfahan|shiraz|mashhad|tabriz|toman|rial|irr)\b/i,
@@ -194,14 +203,22 @@ export function scanInjections(text) {
 }
 
 export function scanRestrictedMarket(fields) {
-  const combined = Array.isArray(fields) ? fields.filter(Boolean).join(' ') : String(fields || '');
-  const norm = normalizeText(combined);
+  const items = Array.isArray(fields) ? fields : [fields];
   const hits = [];
-  for (const rx of RESTRICTED_MARKET_PATTERNS) {
-    const m = norm.match(rx);
-    if (m) hits.push(m[0]);
+  for (const item of items) {
+    if (item === undefined || item === null) continue;
+    const norm = normalizeText(String(item)).trim();
+    if (!norm) continue;
+    if (RESTRICTED_ISO_CODES.has(norm.toLowerCase())) {
+      hits.push(norm);
+      continue;
+    }
+    for (const rx of RESTRICTED_MARKET_PATTERNS) {
+      const m = norm.match(rx);
+      if (m) hits.push(m[0]);
+    }
   }
-  return hits;
+  return [...new Set(hits)];
 }
 
 export function scanCheckoutOrProduct(text) {
