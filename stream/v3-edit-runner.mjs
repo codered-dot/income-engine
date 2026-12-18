@@ -11,6 +11,34 @@ const LUT_FILTERS = {
   neutral_hdr_sharp: 'eq=contrast=1.06:saturation=1.08:gamma=1.00,colorbalance=rs=0.00:gs=0.00:bs=0.00,unsharp=5:5:0.80'
 };
 
+const ASS_PALETTES = {
+  white_cyan_impact: { primary: '&H00FFFFFF', outline: '&H0020120B', back: '&H80000000' },
+  yellow_red_alert: { primary: '&H0000E6FF', outline: '&H000A0A14', back: '&H88000000' },
+  lime_white_tactical: { primary: '&H00FFFFFF', outline: '&H000E1A0A', back: '&H80000000' },
+  ice_gold_clean: { primary: '&H00FFF9F4', outline: '&H001C1410', back: '&H80000000' },
+  coral_cream_sharp: { primary: '&H00EEF8FF', outline: '&H000A0E1C', back: '&H80000000' }
+};
+
+function toAssTime(sec) {
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = (sec % 60).toFixed(2).padStart(5, '0');
+  return `${h}:${String(m).padStart(2, '0')}:${s}`;
+}
+
+function buildAssScript({ cues, width, height, marginL, marginR, marginV, fontSize, paletteId }) {
+  const pal = ASS_PALETTES[paletteId] || ASS_PALETTES.white_cyan_impact;
+  const header = [
+    '[Script Info]', 'ScriptType: v4.00+', `PlayResX: ${width}`, `PlayResY: ${height}`, 'WrapStyle: 2', '',
+    '[V4+ Styles]',
+    'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
+    `Style: Main,DejaVu Sans,${fontSize},${pal.primary},&H000000FF,${pal.outline},${pal.back},-1,0,0,0,100,100,0,0,1,5,2,2,${marginL},${marginR},${marginV},1`,
+    '', '[Events]', 'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text'
+  ];
+  const events = cues.map((q) => `Dialogue: 0,${toAssTime(q.absStart)},${toAssTime(q.absEnd)},Main,,0,0,0,,{\\t(0,80,\\fscx110\\fscy110)\\t(80,180,\\fscx100\\fscy100)}${String(q.text).toUpperCase()}`);
+  return header.concat(events).join('\n') + '\n';
+}
+
 export function buildRenderPlanFromRequest(req) {
   const clips = req.clip_pool || [];
   if (clips.length < 76) throw new Error(`ERR_PLAN_POOL_LT_76: ${clips.length}`);
@@ -21,14 +49,9 @@ export function buildRenderPlanFromRequest(req) {
   const slug = sum.game_slug || 'gaming';
   const gameTag = slug.replace(/[^a-z0-9]/gi, '');
 
-  // Exact 40.00 s Short: 3 hook cuts (3.00s) + 19 body cuts (18*1.95s + 1.90s = 37.00s)
   const hookShort = shortClips.slice(0, 3).map((c, idx) => ({
-    clip_id: c.clip_id,
-    in_s: Math.max(0, Number(c.motion_peak_sec || 2) - 1.0),
-    out_s: Math.max(1.0, Number(c.motion_peak_sec || 2)),
-    duration_s: 1.0,
-    speed: idx === 1 ? 1.15 : 1.0,
-    zoom: Number((1.14 + idx * 0.06).toFixed(2)),
+    clip_id: c.clip_id, in_s: Math.max(0, Number(c.motion_peak_sec || 2) - 1.0), out_s: Math.max(1.0, Number(c.motion_peak_sec || 2)),
+    duration_s: 1.0, speed: idx === 1 ? 1.15 : 1.0, zoom: Number((1.14 + idx * 0.06).toFixed(2)),
     caption: idx === 0 ? 'WATCH FRAME 1' : (idx === 1 ? 'ZERO ERROR' : 'CLIP 22 NEXT')
   }));
   const bodyShort = shortClips.slice(3, 22).map((c, i) => {
@@ -44,7 +67,6 @@ export function buildRenderPlanFromRequest(req) {
     };
   });
 
-  // Exact 576.00 s Long: 3 hook cuts (3.00s) + 51 chapter segments (42*11.2s + 9*11.4s = 573.00s)
   const hookLong = longClips.slice(0, 3).map((c, idx) => ({
     clip_id: c.clip_id, in_s: 0.5, out_s: 1.5, duration_s: 1.0, speed: 1.0, zoom: Number((1.12 + idx * 0.04).toFixed(2)),
     caption: idx === 0 ? '5 ACT PROOF' : (idx === 1 ? 'RAW GAMEPLAY' : 'ACT 1 NOW')
@@ -137,15 +159,69 @@ export async function emitPlanArtifacts({ req, plan, outDir }) {
   ]);
 }
 
+async function assembleRealMaster({ cuts, clipMap, outPath, assPath, segDir, width, height, fps, bitrateKbps, minRateKbps, maxRateKbps, bufSizeKbps, lutExpr, paletteId, marginL, marginR, marginV, fontSize }) {
+  await fsp.mkdir(segDir, { recursive: true });
+  const listLines = [];
+  const absCues = [];
+  let absCursor = 0;
+  for (let i = 0; i < cuts.length; i += 1) {
+    const cut = cuts[i];
+    const clip = clipMap.get(cut.clip_id);
+    if (!clip || !clip.local_path || !fs.existsSync(clip.local_path)) throw new Error(`ERR_MISSING_CLIP_MEDIA: ${cut.clip_id}`);
+    const segFile = path.join(segDir, `seg_${String(i).padStart(3, '0')}.mkv`);
+    const r = cut.safe_crop_rect || { x: 0, y: 0, w: clip.width || 1920, h: clip.height || 1080 };
+    const vf = `crop=${r.w}:${r.h}:${r.x}:${r.y},scale=${width}:${height}:flags=lanczos,fps=${fps},${lutExpr},format=yuv420p`;
+    execFileSync('ffmpeg', [
+      '-y', '-v', 'error', '-ss', String(cut.in_s), '-t', String(cut.duration_s), '-i', clip.local_path,
+      '-vf', vf, '-af', 'aresample=48000,aformat=channel_layouts=stereo',
+      '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '14', '-c:a', 'pcm_s16le', segFile
+    ], { stdio: 'inherit' });
+    listLines.push(`file '${path.resolve(segFile).replace(/'/g, "'\\''")}'`);
+    for (const q of cut.captions || []) {
+      absCues.push({ absStart: absCursor + q.start_rel_s, absEnd: Math.min(absCursor + cut.duration_s - 0.05, absCursor + q.end_rel_s), text: q.text });
+    }
+    absCursor += cut.duration_s;
+  }
+  const listPath = path.join(segDir, 'concat.txt');
+  await fsp.writeFile(listPath, listLines.join('\n') + '\n', 'utf8');
+  await fsp.writeFile(assPath, buildAssScript({ cues: absCues, width, height, marginL, marginR, marginV, fontSize, paletteId }), 'utf8');
+  const escAss = assPath.replace(/\\/g, '/').replace(/:/g, '\\:');
+  execFileSync('ffmpeg', [
+    '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', listPath,
+    '-vf', `ass='${escAss}',format=yuv420p`,
+    '-af', 'alimiter=limit=0.78,loudnorm=I=-14.0:TP=-1.0:LRA=7.0',
+    '-c:v', 'libx264', '-preset', 'veryfast', '-profile:v', 'high', '-b:v', `${bitrateKbps}k`,
+    '-minrate', `${minRateKbps}k`, '-maxrate', `${maxRateKbps}k`, '-bufsize', `${bufSizeKbps}k`,
+    '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', outPath
+  ], { stdio: 'inherit' });
+}
+
+function extractBrightThumb({ videoPath, outThumbPath, fallbackSec = 4.5 }) {
+  for (const t of [fallbackSec, 12.0, 2.0, 22.0]) {
+    execFileSync('ffmpeg', ['-y', '-v', 'error', '-ss', String(t), '-i', videoPath, '-frames:v', '1', '-vf', 'scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,eq=contrast=1.12:saturation=1.18', '-q:v', '3', outThumbPath], { stdio: 'ignore' });
+    const stats = execFileSync('ffmpeg', ['-v', 'info', '-i', outThumbPath, '-vf', 'signalstats,metadata=print:file=-', '-f', 'null', '-'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    const m = /lavfi\.signalstats\.YAVG=([0-9.]+)/.exec(stats);
+    const yavg = m ? Number(m[1]) : 100;
+    const size = fs.statSync(outThumbPath).size;
+    if (yavg >= 35 && yavg <= 220 && size >= 10240 && size < 2000000) return;
+  }
+}
+
 export async function renderDryOrLiveMaster({ episodeId, runDir = `os/state/runs/${episodeId}`, mediaDir = `tmp/${episodeId}`, dryRun = false }) {
   const req = JSON.parse(await fsp.readFile(`${runDir}/prompt-pack-request.json`, 'utf8'));
   const plan = JSON.parse(await fsp.readFile(`${runDir}/render-plan.json`, 'utf8'));
+  const cutShort = JSON.parse(await fsp.readFile(`${runDir}/cut-short.json`, 'utf8'));
+  const cutLong = JSON.parse(await fsp.readFile(`${runDir}/cut-long.json`, 'utf8'));
   await fsp.mkdir(mediaDir, { recursive: true });
-  const lutExpr = LUT_FILTERS[req.briefing_summary?.required_anti_template?.lut_id] || LUT_FILTERS.high_contrast_cobalt;
+  const lutId = req.briefing_summary?.required_anti_template?.lut_id || 'high_contrast_cobalt';
+  const paletteId = req.briefing_summary?.required_anti_template?.caption_palette_id || 'white_cyan_impact';
+  const lutExpr = LUT_FILTERS[lutId] || LUT_FILTERS.high_contrast_cobalt;
   const shortPath = path.join(mediaDir, 'short.mp4');
   const longPath = path.join(mediaDir, 'long.mp4');
-  const hasLocalClipFiles = (req.clip_pool || []).every((c) => c.local_path && fs.existsSync(c.local_path));
+  const hasLocalClipFiles = (req.clip_pool || []).slice(0, 76).every((c) => c.local_path && fs.existsSync(c.local_path));
+
   if (!hasLocalClipFiles && !dryRun) throw new Error('ERR_MISSING_LOCAL_VERIFIED_CLIP_FILES_FOR_LIVE_RENDER');
+
   if (!hasLocalClipFiles) {
     execFileSync('ffmpeg', [
       '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1080x1920:rate=60:duration=40',
@@ -153,9 +229,31 @@ export async function renderDryOrLiveMaster({ episodeId, runDir = `os/state/runs
       '-vf', `${lutExpr},format=yuv420p`, '-af', 'alimiter=limit=0.78,loudnorm=I=-14.0:TP=-1.0:LRA=7.0',
       '-c:v', 'libx264', '-b:v', '6500k', '-minrate', '6000k', '-maxrate', '8000k', '-bufsize', '12000k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', shortPath
     ], { stdio: 'inherit' });
+    for (const p of ['youtube_shorts', 'youtube_long', 'tiktok', 'rumble', 'odysee', 'dailymotion']) {
+      execFileSync('ffmpeg', ['-y', '-f', 'lavfi', '-i', 'testsrc2=size=1920x1080:rate=1:duration=1', '-frames:v', '1', '-q:v', '3', path.join(mediaDir, `thumb-${p}.jpg`)], { stdio: 'ignore' });
+    }
+    return { shortPath, longPath, plan_id: plan.episode_id, lut_used: lutExpr, mode: 'synthetic_dry_run' };
   }
-  for (const p of ['youtube_shorts', 'youtube_long', 'tiktok', 'rumble', 'odysee', 'dailymotion']) {
-    execFileSync('ffmpeg', ['-y', '-f', 'lavfi', '-i', 'testsrc2=size=1920x1080:rate=1:duration=1', '-frames:v', '1', '-q:v', '3', path.join(mediaDir, `thumb-${p}.jpg`)], { stdio: 'ignore' });
+
+  const clipMap = new Map((req.clip_pool || []).map((c) => [c.clip_id, c]));
+  await assembleRealMaster({
+    cuts: cutShort.cuts, clipMap, outPath: shortPath, assPath: path.join(mediaDir, 'short.ass'),
+    segDir: path.join(mediaDir, 'segs_short'), width: 1080, height: 1920, fps: 60,
+    bitrateKbps: 6500, minRateKbps: 6000, maxRateKbps: 8500, bufSizeKbps: 13000,
+    lutExpr, paletteId, marginL: 90, marginR: 200, marginV: 640, fontSize: 68
+  });
+  await assembleRealMaster({
+    cuts: cutLong.cuts, clipMap, outPath: longPath, assPath: path.join(mediaDir, 'long.ass'),
+    segDir: path.join(mediaDir, 'segs_long'), width: 1920, height: 1080, fps: 30,
+    bitrateKbps: 8500, minRateKbps: 7500, maxRateKbps: 11500, bufSizeKbps: 17000,
+    lutExpr, paletteId, marginL: 180, marginR: 180, marginV: 120, fontSize: 58
+  });
+
+  const thumbOffsets = { youtube_shorts: 5.0, youtube_long: 15.0, tiktok: 10.0, rumble: 35.0, odysee: 55.0, dailymotion: 75.0 };
+  for (const [p, t] of Object.entries(thumbOffsets)) {
+    extractBrightThumb({ videoPath: p === 'youtube_shorts' || p === 'tiktok' ? shortPath : longPath, outThumbPath: path.join(mediaDir, `thumb-${p}.jpg`), fallbackSec: t });
   }
-  return { shortPath, longPath, plan_id: plan.episode_id, lut_used: lutExpr };
+  await fsp.rm(path.join(mediaDir, 'segs_short'), { recursive: true, force: true }).catch(() => {});
+  await fsp.rm(path.join(mediaDir, 'segs_long'), { recursive: true, force: true }).catch(() => {});
+  return { shortPath, longPath, plan_id: plan.episode_id, lut_used: lutExpr, mode: 'live_cc_render' };
 }
