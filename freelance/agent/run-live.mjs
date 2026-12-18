@@ -46,6 +46,7 @@ function boolFlag(name) {
   return args.includes(`--${name}`);
 }
 
+const hasExplicitNow = args.includes('--now');
 const rawNow = argValue('--now', new Date().toISOString());
 const nowDate = new Date(rawNow);
 if (Number.isNaN(nowDate.getTime())) throw new Error(`invalid --now: ${rawNow}`);
@@ -58,8 +59,178 @@ const summaryFile = path.resolve(repoRoot, argValue('--summary-out', 'data/propo
 const refusalsFile = path.resolve(repoRoot, argValue('--refusals-out', 'data/proposals/refusals.json'));
 const autopilot = boolFlag('autopilot');
 const forceRhythm = boolFlag('force-rhythm') || autopilot;
+const rebuildToday = boolFlag('rebuild-today');
 
 const ledger = new Ledger(stateDir, { seedDir });
+const sentRoot = path.join(repoRoot, 'freelance', 'sent');
+const confirmedSentRecords = loadSentRecords(sentRoot);
+const queuedSendRecords = loadQueueRecords(path.join(sentRoot, 'queue'));
+
+function writeJson(file, data) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+}
+
+function normalizeTodayDraft(draft) {
+  // A proposal already sent and confirmed by the platform is locked: never edit,
+  // rewrite or remove it on a later pass. The send record under freelance/sent/
+  // is the authority.
+  if (draft && findSentRecord(draft, confirmedSentRecords)) return draft;
+  // A manual-safe queue draft is also locked: keep the exact text untouched and
+  // carry the rule/queue metadata so the human hand sees the same send.
+  const queued = draft && findQueueRecord(draft, queuedSendRecords);
+  if (queued) {
+    return {
+      ...draft,
+      sendDisposition: 'awaiting_human_hand',
+      queueRecord: path.relative(repoRoot, path.join(sentRoot, 'queue', queued.queueFile)).replace(/\\/g, '/'),
+      queueRule: queued.rule || null,
+      queuedAt: queued.queuedAt
+    };
+  }
+  if (draft && draft.sendDisposition === 'awaiting_human_hand') return draft;
+  if (!draft || !draft.jobId || !LIVE_SOURCE_IDS.includes(draft.source)) return null;
+  if (!SERVICES[draft.serviceId]) return null;
+  const expectedPayment = draft.language === 'de' ? PAYMENT_LINE_DE : PAYMENT_LINE_EN;
+  const checkJob = {
+    title: draft.title, description: draft.quote || '', platform: draft.source,
+    budget: { currency: draft.currency, min: draft.amountLocal, max: draft.amountLocal, basis: 'fixed' }
+  };
+  if (!projectListingFilter(checkJob).ok) return null;
+  if (stackRefusal(checkJob, draft.serviceId)) return null;
+  if (scoreJob(checkJob).status !== 'eligible') return null;
+  let proposal = String(draft.proposal || '').trim();
+  if (!proposal.endsWith(expectedPayment)) {
+    // An older draft that still matches the client's stack gets the new
+    // payment line. A stack mismatch is dropped so the live pass logs it.
+    proposal = `${proposal}\n\n${expectedPayment}`;
+  }
+  return { ...draft, proposal };
+}
+
+function buildTodayFunnel({ drafts, sameDayManualQueue, existingToday, sameDay, effectiveNowIso }) {
+  const sentDraftCount = drafts.filter((draft) => findSentRecord(draft, confirmedSentRecords)).length;
+  const awaitingInDrafts = drafts.filter((draft) => draft.sendDisposition === 'awaiting_human_hand');
+  const byPlatform = (records) => Object.fromEntries(
+    Object.entries(
+      records.reduce((acc, rec) => {
+        const key = rec.platform || rec.source;
+        if (key) acc[key] = (acc[key] || 0) + 1;
+        return acc;
+      }, {})
+    ).sort((a, b) => a[0].localeCompare(b[0]))
+  );
+  const sentByPlatform = byPlatform(confirmedSentRecords);
+  const queuedByPlatform = byPlatform(queuedSendRecords);
+  const sendAudit = (sameDay && existingToday?.sendAudit && Array.isArray(existingToday.sendAudit.queued))
+    ? existingToday.sendAudit
+    : {
+        at: effectiveNowIso,
+        sent: [],
+        refused: [],
+        failed: [],
+        skipped: [],
+        failureLog: `freelance/sent/failures/${effectiveNowIso.slice(0, 10)}.jsonl`,
+        queued: []
+      };
+  const queuedForHumanThisPass = sendAudit.queued.length;
+  const platformList = [...drafts, ...sameDayManualQueue].map((draft) => draft.source);
+  const sendFunnel = {
+    targetPerRun: SEND_TARGET_DAILY,
+    draftsInToday: drafts.length,
+    draftsReady: drafts.length,
+    alreadySentInToday: sentDraftCount,
+    awaitingHumanHand: awaitingInDrafts.length,
+    awaitingSendRail: Math.max(0, drafts.length - sentDraftCount - awaitingInDrafts.length),
+    queuedForHumanThisPass,
+    confirmedSentRecords: confirmedSentRecords.length,
+    confirmedByPlatform: sentByPlatform,
+    sentByPlatform,
+    queuedByPlatform,
+    sendablePlatforms: [...new Set(platformList.filter((id) => sendPolicyFor(id).autoSendSupported))],
+    manualOnlyPlatforms: [...new Set(platformList.filter((id) => !sendPolicyFor(id).autoSendSupported && sendPolicyFor(id).manualQueueAllowed))],
+    automationBlockedPlatforms: [...new Set(platformList.filter((id) => !sendPolicyFor(id).autoSendSupported && sendPolicyFor(id).manualQueueAllowed))]
+  };
+  return { sendFunnel, sendAudit };
+}
+
+if (rebuildToday) {
+  if (!fs.existsSync(proposalsFile)) {
+    throw new Error(`--rebuild-today requires existing proposals file: ${proposalsFile}`);
+  }
+  const existingToday = JSON.parse(fs.readFileSync(proposalsFile, 'utf8'));
+  const effectiveNowIso = hasExplicitNow ? nowIso : (existingToday.generatedAt || nowIso);
+  const drafts = (Array.isArray(existingToday.drafts) ? existingToday.drafts : [])
+    .map(normalizeTodayDraft)
+    .filter(Boolean);
+  const manualQueue = (Array.isArray(existingToday.manualQueue) ? existingToday.manualQueue : [])
+    .map((draft) => {
+      const queued = findQueueRecord(draft, queuedSendRecords);
+      if (!queued) return null;
+      return {
+        ...draft,
+        sendDisposition: 'awaiting_human_hand',
+        queueRecord: path.relative(repoRoot, path.join(sentRoot, 'queue', queued.queueFile)).replace(/\\/g, '/'),
+        queueRule: queued.rule || null,
+        queuedAt: queued.queuedAt
+      };
+    })
+    .filter(Boolean);
+  const outcomeMarks = ledger.outcomeMarks();
+  const outcomes = outcomeSummary(outcomeMarks);
+  const totals = { ...(existingToday.totals || {}), drafts: drafts.length };
+  const digest = buildDigest({
+    generatedAt: effectiveNowIso,
+    totals,
+    drafts,
+    outcomeMarks,
+    refusalBreakdown: existingToday.refusals || existingToday.digest?.refusals || null,
+    sourceRows: existingToday.sources || existingToday.digest?.sourceTable || [],
+    unavailableSources: existingToday.unavailableSources || UNAVAILABLE_SOURCES,
+    refusedSources: existingToday.refusedSources || REFUSED_SOURCES
+  });
+  const sameDay = String(existingToday.generatedAt || '').slice(0, 10) === effectiveNowIso.slice(0, 10);
+  const { sendFunnel, sendAudit } = buildTodayFunnel({
+    drafts, sameDayManualQueue: manualQueue, existingToday, sameDay, effectiveNowIso
+  });
+  const rebuiltToday = {
+    ...existingToday,
+    generatedAt: effectiveNowIso,
+    sendFunnel,
+    sendAudit,
+    digest,
+    totals,
+    outcomes,
+    drafts,
+    manualQueue
+  };
+  writeJson(proposalsFile, rebuiltToday);
+  if (fs.existsSync(summaryFile)) {
+    const existingSummary = JSON.parse(fs.readFileSync(summaryFile, 'utf8'));
+    writeJson(summaryFile, {
+      ...existingSummary,
+      generatedAt: effectiveNowIso,
+      sendFunnel,
+      sendAudit,
+      digest,
+      totals,
+      outcomes: {
+        new: outcomes.new, sent: outcomes.sent, replied: outcomes.replied, won: outcomes.won, lost: outcomes.lost,
+        winRate: outcomes.winRate, winRatePercent: outcomes.winRatePercent,
+        revenueWonEur: outcomes.revenueWonEur, pipelineValueEur: outcomes.pipelineValueEur,
+        averagePrice: outcomes.averagePrice
+      }
+    });
+  }
+  console.log(JSON.stringify({
+    rebuiltToday: true,
+    generatedAt: effectiveNowIso,
+    proposals: path.relative(repoRoot, proposalsFile),
+    sendFunnel,
+    sendAuditQueued: sendAudit.queued.length
+  }, null, 2));
+  process.exit(0);
+}
 
 function sourceTemplate(source) {
   return {
@@ -151,45 +322,6 @@ try {
 // Stage 8: carry only drafts that still pass today's source/policy rules. A
 // draft from a dropped source (arbeitnow) or an older draft without the
 // payment-line ending is not carried forward; it gets re-evaluated or logged.
-const sentRoot = path.join(repoRoot, 'freelance', 'sent');
-const confirmedSentRecords = loadSentRecords(sentRoot);
-const queuedSendRecords = loadQueueRecords(path.join(sentRoot, 'queue'));
-function normalizeTodayDraft(draft) {
-  // A proposal already sent and confirmed by the platform is locked: never edit,
-  // rewrite or remove it on a later pass. The send record under freelance/sent/
-  // is the authority.
-  if (draft && findSentRecord(draft, confirmedSentRecords)) return draft;
-  // A manual-safe queue draft is also locked: keep the exact text untouched and
-  // carry the rule/queue metadata so the human hand sees the same send.
-  const queued = draft && findQueueRecord(draft, queuedSendRecords);
-  if (queued) {
-    return {
-      ...draft,
-      sendDisposition: 'awaiting_human_hand',
-      queueRecord: path.relative(repoRoot, path.join(sentRoot, 'queue', queued.queueFile)).replace(/\\/g, '/'),
-      queueRule: queued.rule || null,
-      queuedAt: queued.queuedAt
-    };
-  }
-  if (draft && draft.sendDisposition === 'awaiting_human_hand') return draft;
-  if (!draft || !draft.jobId || !LIVE_SOURCE_IDS.includes(draft.source)) return null;
-  if (!SERVICES[draft.serviceId]) return null;
-  const expectedPayment = draft.language === 'de' ? PAYMENT_LINE_DE : PAYMENT_LINE_EN;
-  const checkJob = {
-    title: draft.title, description: draft.quote || '', platform: draft.source,
-    budget: { currency: draft.currency, min: draft.amountLocal, max: draft.amountLocal, basis: 'fixed' }
-  };
-  if (!projectListingFilter(checkJob).ok) return null;
-  if (stackRefusal(checkJob, draft.serviceId)) return null;
-  if (scoreJob(checkJob).status !== 'eligible') return null;
-  let proposal = String(draft.proposal || '').trim();
-  if (!proposal.endsWith(expectedPayment)) {
-    // An older draft that still matches the client's stack gets the new
-    // payment line. A stack mismatch is dropped so the live pass logs it.
-    proposal = `${proposal}\n\n${expectedPayment}`;
-  }
-  return { ...draft, proposal };
-}
 const sameDay = existingToday && String(existingToday.generatedAt || '').slice(0, 10) === nowIso.slice(0, 10);
 const sameDayBase = sameDay
   ? (Array.isArray(existingToday.drafts) ? existingToday.drafts : []).map(normalizeTodayDraft).filter(Boolean)
@@ -666,27 +798,9 @@ const digest = buildDigest({
   generatedAt: nowIso, totals, drafts, outcomeMarks, refusalBreakdown,
   sourceRows, unavailableSources: UNAVAILABLE_SOURCES, refusedSources: REFUSED_SOURCES
 });
-const sentDraftCount = drafts.filter((draft) => findSentRecord(draft, confirmedSentRecords)).length;
-const queuedDrafts = [...drafts, ...sameDayManualQueue].filter((draft) => draft.sendDisposition === 'awaiting_human_hand');
-const byPlatform = (records) => Object.fromEntries(Object.entries(records.reduce((acc, rec) => {
-  acc[rec.platform] = (acc[rec.platform] || 0) + 1;
-  return acc;
-}, {})).sort((a, b) => a[0].localeCompare(b[0])));
-const sentByPlatform = byPlatform(confirmedSentRecords);
-const sendFunnel = {
-  targetPerRun: SEND_TARGET_DAILY,
-  draftsReady: drafts.length,
-  alreadySentInToday: sentDraftCount,
-  awaitingHumanHand: queuedDrafts.length,
-  awaitingSendRail: drafts.length - sentDraftCount - queuedDrafts.length,
-  confirmedSentRecords: confirmedSentRecords.length,
-  confirmedByPlatform: sentByPlatform,
-  sentByPlatform,
-  queuedByPlatform: byPlatform(queuedDrafts),
-  sendablePlatforms: [...new Set(drafts.map((draft) => draft.source).filter((id) => sendPolicyFor(id).autoSendSupported))],
-  manualOnlyPlatforms: [...new Set(drafts.map((draft) => draft.source).filter((id) => !sendPolicyFor(id).autoSendSupported && sendPolicyFor(id).manualQueueAllowed))],
-  automationBlockedPlatforms: [...new Set(drafts.map((draft) => draft.source).filter((id) => sendPolicyFor(id).automationBanned))]
-};
+const { sendFunnel, sendAudit } = buildTodayFunnel({
+  drafts, sameDayManualQueue, existingToday, sameDay, effectiveNowIso: nowIso
+});
 
 const today = {
   schema: 'income-engine/proposals-v1',
@@ -696,6 +810,7 @@ const today = {
   note: 'The rail sends a draft only through a legal logged-in path, after fit, quality, dedupe and cap checks. A draft is marked sent only when the platform confirms it. Sent proposals are locked: never edit or resend; corrections go in the next message.',
   rhythm: rhythmInfo,
   sendFunnel,
+  sendAudit,
   digest,
   totals,
   outcomes,
@@ -714,6 +829,7 @@ const summary = {
   generatedAt: nowIso,
   state: 'autonomous_send_rail',
   sendFunnel,
+  sendAudit,
   rhythm: rhythmInfo,
   digest,
   totals,
@@ -746,11 +862,6 @@ const summary = {
     state: d.state, liveSendAllowed: d.liveSendAllowed, requiresHuman: d.requiresHuman
   }))
 };
-
-function writeJson(file, data) {
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
-}
 
 const archived = archiveExistingToday({ proposalsFile, now: nowIso });
 writeJson(proposalsFile, today);

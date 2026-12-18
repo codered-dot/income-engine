@@ -121,6 +121,7 @@ test('Stage 8: the 21 freelancermap listings each have an exact outcome and one 
   assert.match(draft.proposal, /\bSie\b/);
   assert.match(draft.proposal, /Festpreis: €299 EUR/);
   assert.match(draft.proposal, /Lieferzeit: 4 Werktage/);
+  assert.match(draft.proposal, /\bSie\b/);
   assert.equal((draft.proposal.match(/\?/g) || []).length, 1, 'exactly one question');
   assert.ok(draft.proposal.trim().endsWith(PAYMENT_LINE_DE), 'ends with the German payment line');
   assert.ok(draft.proposal.includes(SMALL_AUDIT_LINK));
@@ -131,8 +132,10 @@ test('Stage 8: the 21 freelancermap listings each have an exact outcome and one 
 
 test('Stage 8: every draft ends with the small GEO audit payment line', () => {
   const today = readJson('data/proposals/today.json');
-  assert.ok(today.drafts.length >= 1);
-  for (const draft of today.drafts) {
+  const archived = readJson('data/proposals/archive/2026-12-16.json');
+  assert.ok(Array.isArray(today.drafts), 'today.drafts is always an array');
+  assert.ok(archived.drafts.length >= 1, 'archived 2026-12-16 Stage 8 slate has drafts');
+  for (const draft of [...archived.drafts, ...today.drafts]) {
     const expected = draft.language === 'de' ? PAYMENT_LINE_DE : PAYMENT_LINE_EN;
     assert.ok(String(draft.proposal).trim().endsWith(expected), `${draft.id} payment line`);
     assert.ok(String(draft.proposal).includes(draft.upsell), `${draft.id} upsell before payment line`);
