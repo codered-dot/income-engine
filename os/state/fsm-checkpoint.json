@@ -1,0 +1,81 @@
+{
+  "episode_id": "ep_20261218_live01",
+  "state": "HALTED_FAIL_CLOSED",
+  "last_completed_stage": "RENDER",
+  "updated_at_utc": "2026-12-18T05:21:53.033Z",
+  "metadata": {
+    "error": "Command failed: python3 os/video_metrics.py --short=tmp/ep_20261218_live01/short.mp4 --long=tmp/ep_20261218_live01/long.mp4 --short-ref=tmp/ep_20261218_live01/short_ref.mkv --long-ref=tmp/ep_20261218_live01/long_ref.mkv --out=os/state/runs/ep_20261218_live01/video-metrics.json"
+  },
+  "history": [
+    {
+      "from": "IDLE",
+      "to": "PREFLIGHT",
+      "at": "2026-12-18T05:05:35.572Z"
+    },
+    {
+      "from": "PREFLIGHT",
+      "to": "PREFLIGHT",
+      "at": "2026-12-18T05:05:35.661Z"
+    },
+    {
+      "from": "PREFLIGHT",
+      "to": "BRIEFING",
+      "at": "2026-12-18T05:05:35.661Z"
+    },
+    {
+      "from": "BRIEFING",
+      "to": "BRIEFING",
+      "at": "2026-12-18T05:05:38.498Z"
+    },
+    {
+      "from": "BRIEFING",
+      "to": "PROVENANCE_CHECK",
+      "at": "2026-12-18T05:05:38.499Z"
+    },
+    {
+      "from": "PROVENANCE_CHECK",
+      "to": "PROVENANCE_CHECK",
+      "at": "2026-12-18T05:05:38.545Z"
+    },
+    {
+      "from": "PROVENANCE_CHECK",
+      "to": "ALLOCATE",
+      "at": "2026-12-18T05:05:38.546Z"
+    },
+    {
+      "from": "ALLOCATE",
+      "to": "ALLOCATE",
+      "at": "2026-12-18T05:05:38.547Z"
+    },
+    {
+      "from": "ALLOCATE",
+      "to": "PLAN",
+      "at": "2026-12-18T05:05:38.547Z"
+    },
+    {
+      "from": "PLAN",
+      "to": "PLAN",
+      "at": "2026-12-18T05:05:38.778Z"
+    },
+    {
+      "from": "PLAN",
+      "to": "RENDER",
+      "at": "2026-12-18T05:05:38.779Z"
+    },
+    {
+      "from": "RENDER",
+      "to": "RENDER",
+      "at": "2026-12-18T05:21:23.961Z"
+    },
+    {
+      "from": "RENDER",
+      "to": "GATE_VERIFY",
+      "at": "2026-12-18T05:21:23.962Z"
+    },
+    {
+      "from": "GATE_VERIFY",
+      "to": "HALTED_FAIL_CLOSED",
+      "at": "2026-12-18T05:21:53.033Z"
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "schema_version": "2026.12.1",
+  "ok": false,
+  "thresholds": {
+    "vmaf_min": 88.0,
+    "speech_prob_max": 0.05
+  },
+  "short": {
+    "path": "tmp/ep_20261218_live01/short.mp4",
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_s": 40.597,
+    "bitrate_bps": 6134841,
+    "size_bytes": 31132226,
+    "has_audio": true,
+    "vmaf": 27.975,
+    "vmaf_min_frame": 0.0,
+    "ref_path": "tmp/ep_20261218_live01/short_ref.mkv",
+    "ref_duration_s": 5.967,
+    "speech_prob": 0.0,
+    "speech_prob_max": 0.5139,
+    "speech_mode": "silero_vad_v6.3_onnx+deterministic_spectral_vad",
+    "speech_details": {
+      "silero": {
+        "ok": true,
+        "mode": "silero_vad_v6.3_onnx",
+        "speech_prob": 0.0,
+        "artifact": {
+          "version": "v6.3",
+          "commit": "63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01",
+          "path": "/home/runner/work/income-engine/income-engine/os/models/silero_vad.onnx",
+          "expected_sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+          "present": true,
+          "actual_sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+          "sha256_ok": true,
+          "ok": true
+        }
+      },
+      "deterministic": {
+        "ok": true,
+        "mode": "silero_vad_v6.3_onnx",
+        "speech_prob": 0.0,
+        "artifact": {
+          "version": "v6.3",
+          "commit": "63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01",
+          "path": "/home/runner/work/income-engine/income-engine/os/models/silero_vad.onnx",
+          "expected_sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+          "present": true,
+          "actual_sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+          "sha256_ok": true,
+          "ok": true
+        }
+      }
+    },
+    "deterministic_fields": {
+      "speech_prob": 0.5139,
+      "speech_prob_max": 0.5139,
+      "speech_prob_est": 0.5139,
+      "vad_prob": 0.5139,
+      "vad_speech_prob": 0.5139,
+      "speech_ratio": 0.2016,
+      "speech_band_energy_ratio": 0.4642,
+      "spectral_flatness": 0.2319,
+      "zero_crossing_rate": 0.1157,
+      "voiced_frame_ratio": 0.2016,
+      "voiced_ratio": 0.2016,
+      "rms_db": -18.44,
+      "source": "ffmpeg_pcm_spectral_vad"
+    }
+  },
+  "long": {
+    "path": "tmp/ep_20261218_live01/long.mp4",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "duration_s": 576.438,
+    "bitrate_bps": 8733570,
+    "size_bytes": 629295608,
+    "has_audio": true,
+    "vmaf": 6.031,
+    "vmaf_min_frame": 0.0,
+    "ref_path": "tmp/ep_20261218_live01/long_ref.mkv",
+    "ref_duration_s": 20.033,
+    "speech_prob": 0.0,
+    "speech_prob_max": 0.01,
+    "speech_mode": "silero_vad_v6.3_onnx+deterministic_spectral_vad",
+    "speech_details": {
+      "silero": {
+        "ok": true,
+        "mode": "silero_vad_v6.3_onnx",
+        "speech_prob": 0.0,
+        "artifact": {
+          "version": "v6.3",
+          "commit": "63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01",
+          "path": "/home/runner/work/income-engine/income-engine/os/models/silero_vad.onnx",
+          "expected_sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+          "present": true,
+          "actual_sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+          "sha256_ok": true,
+          "ok": true
+        }
+      },
+      "deterministic": {
+        "ok": true,
+        "mode": "silero_vad_v6.3_onnx",
+        "speech_prob": 0.0,
+        "artifact": {
+          "version": "v6.3",
+          "commit": "63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01",
+          "path": "/home/runner/work/income-engine/income-engine/os/models/silero_vad.onnx",
+          "expected_sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+          "present": true,
+          "actual_sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+          "sha256_ok": true,
+          "ok": true
+        }
+      }
+    },
+    "deterministic_fields": {
+      "speech_prob": 0.01,
+      "speech_prob_max": 0.01,
+      "speech_prob_est": 0.01,
+      "vad_prob": 0.01,
+      "vad_speech_prob": 0.01,
+      "speech_ratio": 0.0622997508009968,
+      "speech_band_energy_ratio": 0.3808,
+      "spectral_flatness": 0.2127,
+      "zero_crossing_rate": 0.12,
+      "voiced_frame_ratio": 0.0623,
+      "voiced_ratio": 0.0623,
+      "rms_db": -17.29,
+      "source": "ffmpeg_pcm_spectral_vad"
+    }
+  },
+  "failures": [
+    "short.vmaf=27.975 < 88.0",
+    "short.speech_prob_max=0.5139 >= 0.05",
+    "long.vmaf=6.031 < 88.0"
+  ]
+}
