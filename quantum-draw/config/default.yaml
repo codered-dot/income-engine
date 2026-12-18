@@ -1,0 +1,74 @@
+seed: 20261218
+game:
+  name: "powerball"
+  start_date: "2015-10-07"
+  foam_transition_date: "2020-09-30"
+  monday_draw_start_date: "2021-08-23"
+  white_min: 1
+  white_max: 69
+  white_count: 5
+  red_min: 1
+  red_max: 26
+  red_count: 1
+
+sources:
+  ny_json_url: "https://data.ny.gov/resource/d6yy-54nr.json"
+  ny_csv_url: "https://data.ny.gov/api/views/d6yy-54nr/rows.csv?accessType=DOWNLOAD"
+  tx_csv_url: "https://www.texaslottery.com/export/sites/lottery/Games/Powerball/Winning_Numbers/powerball.csv"
+  youtube_channel_url: "https://www.youtube.com/@Powerballofficial/videos"
+  internet_archive_search_url: "https://archive.org/advancedsearch.php"
+
+archive:
+  min_height: 1080
+  strict_1080p: false
+  min_duration_sec: 20.0
+  max_duration_sec: 240.0
+  target_width: 1920
+  target_height: 1080
+  target_fps: 30
+  video_crf: 23
+  video_preset: "veryfast"
+  audio_bitrate: "128k"
+  max_part_bytes: 1800000000
+  ytdlp_sleep_sec: 1.5
+  ytdlp_max_sleep_sec: 4.0
+
+cv:
+  pass1_fps: 5.0
+  pass2_fps: 30.0
+  rewind_pre_sec: 1.0
+  rewind_post_sec: 2.0
+  audio_sample_rate: 16000
+  audio_highpass_hz: 1200.0
+  min_ball_radius_px: 12
+  max_ball_radius_px: 95
+  max_track_link_px: 85.0
+  ocr_top_k: 5
+
+physics:
+  mode: "gravity_mix"
+  dt: 0.0025
+  chamber_radius_m: 0.24
+  chamber_height_m: 0.48
+  ball_radius_m: 0.025
+  ball_mass_kg: 0.012
+  gravity_mps2: 9.81
+  restitution: 0.84
+  wall_restitution: 0.86
+  friction_coeff: 0.18
+  paddle_omega_rad_s: 3.4
+  air_jet_speed_mps: 6.2
+  air_turbulence_mps: 1.1
+  portal_radius_m: 0.042
+  num_particles: 400
+  audio_weight: 2.5
+  visual_weight: 4.0
+  exit_time_weight: 1.5
+
+forecast:
+  warmup_draws: 200
+  ewma_decay: 0.992
+  dirichlet_prior_strength: 350.0
+  hedge_eta: 0.4
+  permutation_trials: 2000
+  significance_alpha: 0.05
