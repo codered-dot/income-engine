@@ -8,17 +8,25 @@ import { uploadYouTubeResumable, verifyYouTubeReadbackAndPublish, refreshYouTube
 import { uploadTikTokChunked, verifyTikTokReadback } from '../lib/upload/adapters/tiktok.mjs';
 import { uploadDailymotionChunked, verifyDailymotionReadback } from '../lib/upload/adapters/dailymotion.mjs';
 import { uploadOdyseeResumableOrStage, verifyOdyseeReadback } from '../lib/upload/adapters/odysee.mjs';
-import { stageRumbleStudioDropBundle } from '../lib/upload/adapters/rumble.mjs';
+import { stageHumanPublishItem } from '../lib/upload/human-queue.mjs';
+import { tryBrowserUpload } from '../lib/upload/browser-bridge.mjs';
+import { sha256File } from '../lib/upload/chunked-uploader.mjs';
 
 async function resolveYouTubeToken() {
   if (process.env.YT_ACCESS_TOKEN) return process.env.YT_ACCESS_TOKEN;
-  const clientId = process.env.YT_CLIENT_ID;
-  const clientSecret = process.env.YT_CLIENT_SECRET;
-  let refreshToken = process.env.YT_REFRESH_TOKEN;
+  const clientId = process.env.YT_CLIENT_ID || process.env.YOUTUBE_CLIENT_ID;
+  const clientSecret = process.env.YT_CLIENT_SECRET || process.env.YOUTUBE_CLIENT_SECRET;
+  let refreshToken = process.env.YT_REFRESH_TOKEN || process.env.YOUTUBE_REFRESH_TOKEN;
   if (!refreshToken && fs.existsSync('secrets/youtube-refresh.txt')) refreshToken = fs.readFileSync('secrets/youtube-refresh.txt', 'utf8').trim();
   if (!clientId || !clientSecret || !refreshToken) throw new Error('ERR_MISSING_YT_OAUTH_CREDENTIALS');
   const tok = await refreshYouTubeToken({ clientId, clientSecret, refreshToken });
   return tok.access_token;
+}
+
+function loadKnownLedgerIds(ledgerPath = 'published_ledger.jsonl') {
+  try {
+    return fs.readFileSync(ledgerPath, 'utf8').split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l).external_video_id).filter(Boolean);
+  } catch { return []; }
 }
 
 export async function publishEpisodeAllPlatforms({ episodeId, execute = false, runDir = `os/state/runs/${episodeId}`, mediaDir = `tmp/${episodeId}` }) {
@@ -26,6 +34,9 @@ export async function publishEpisodeAllPlatforms({ episodeId, execute = false, r
   const briefing = JSON.parse(await fsp.readFile(`${runDir}/virality-briefing.json`, 'utf8'));
   const plan = JSON.parse(await fsp.readFile(`${runDir}/render-plan.json`, 'utf8'));
   const release = JSON.parse(await fsp.readFile(`${runDir}/06-release-assets.json`, 'utf8'));
+  const req = JSON.parse(await fsp.readFile(`${runDir}/prompt-pack-request.json`, 'utf8').catch(() => '{"clip_pool":[]}'));
+  const attributionText = (req.clip_pool || []).slice(0, 12).map((c) => c.attribution_text).filter(Boolean).join(' | ').slice(0, 1400) || 'CC BY-SA 4.0 raw gameplay';
+  const knownIds = loadKnownLedgerIds();
   const slots = [];
   const epDate = new Date().toISOString().slice(0, 10).replace(/-/g, '');
 
@@ -46,22 +57,23 @@ export async function publishEpisodeAllPlatforms({ episodeId, execute = false, r
 
   for (const [platformKey, format] of jobs) {
     assertLegalPlatform(platformKey);
-    const pb = briefing.platform_briefings?.[platformKey] || briefing.platform_briefings?.[platformKey.replace('youtube', format === 'short' ? 'youtube_shorts' : 'youtube_long')];
-    const metaKey = platformKey === 'tiktok' || platformKey === 'rumble' || platformKey === 'odysee' || platformKey === 'dailymotion' ? platformKey : platformKey;
-    const meta = { ...(plan.platform_metadata?.[metaKey] || {}), episode_id: episodeId, episode_date: epDate, format };
+    const pb = briefing.platform_briefings?.[platformKey] || briefing.platform_briefings?.[platformKey === 'youtube_shorts' ? 'youtube_shorts' : platformKey];
+    const meta = { ...(plan.platform_metadata?.[platformKey] || {}), episode_id: episodeId, episode_date: epDate, format };
     assertIdentityAndNoOwnerName({ text: `${meta.title || ''} ${meta.description || ''}` });
 
     const filePath = path.join(mediaDir, `${format}.mp4`);
-    const thumbPath = path.join(mediaDir, `thumb-${metaKey}.jpg`);
+    const thumbPath = path.join(mediaDir, `thumb-${platformKey}.jpg`);
     const ckPath = `os/state/upload-checkpoints/${episodeId}_${platformKey}_${format}.json`;
+    const videoDigest = release[format]?.sha256 || (fs.existsSync(filePath) ? (await sha256File(filePath)).sha256 : '0'.repeat(64));
+    const thumbDigest = release.thumbnails?.[platformKey]?.sha256 || (fs.existsSync(thumbPath) ? (await sha256File(thumbPath)).sha256 : videoDigest);
     const relAsset = {
-      release_tag: release.release_tag,
+      release_tag: release.release_tag || `media-${episodeId}`,
       video_download_url: release[format]?.browser_download_url || '',
       video_local_path: filePath,
-      video_sha256: release[format]?.sha256 || '',
-      thumbnail_download_url: release.thumbnails?.[metaKey]?.browser_download_url || release.thumbnails?.youtube_shorts?.browser_download_url || '',
+      video_sha256: videoDigest,
+      thumbnail_download_url: release.thumbnails?.[platformKey]?.browser_download_url || release.thumbnails?.youtube_shorts?.browser_download_url || '',
       thumbnail_local_path: thumbPath,
-      thumbnail_sha256: release.thumbnails?.[metaKey]?.sha256 || release[format]?.sha256 || ''
+      thumbnail_sha256: thumbDigest
     };
 
     if (!execute) {
@@ -77,33 +89,62 @@ export async function publishEpisodeAllPlatforms({ episodeId, execute = false, r
     try {
       if (platformKey === 'youtube_shorts' || platformKey === 'youtube_long') {
         const ch = getChannelEntry('youtube');
-        const up = await uploadYouTubeResumable({ filePath, metadata: meta, accessToken: ytToken, channelConfig: { expected_channel_id: process.env.YT_CHANNEL_ID || undefined }, checkpointPath: ckPath });
+        const expectedCh = process.env.YT_CHANNEL_ID || process.env.YOUTUBE_CHANNEL_ID || undefined;
+        const up = await uploadYouTubeResumable({ filePath, metadata: meta, accessToken: ytToken, channelConfig: { expected_channel_id: expectedCh }, checkpointPath: ckPath });
         const rb = await verifyYouTubeReadbackAndPublish({ videoId: up.video_id, thumbnailPath: fs.existsSync(thumbPath) ? thumbPath : null, metadata: meta, accessToken: ytToken, makePublic: true });
-        slots.push({ platform: platformKey, format, status: 'verified_live', publish_mode: 'api_published', external_video_id: rb.video_id, external_url: format === 'short' ? ch.shorts_url_template.replace('{video_id}', rb.video_id) : rb.url, video_sha256: up.sha256, bytes: up.size, duration_ms: Date.now() - t0, title: meta.title });
+        slots.push({ platform: platformKey, format, status: 'verified_live', publish_mode: 'api_published', external_video_id: rb.video_id, external_url: format === 'short' ? ch.shorts_url_template.replace('{video_id}', rb.video_id) : rb.url, video_sha256: up.sha256, thumbnail_sha256: thumbDigest, bytes: up.size, duration_ms: Date.now() - t0, title: meta.title });
       } else if (platformKey === 'tiktok') {
         const ttToken = process.env.TIKTOK_ACCESS_TOKEN;
         const dur = format === 'short' ? 40 : 576;
-        if (!ttToken) throw new Error('ERR_MISSING_TIKTOK_ACCESS_TOKEN');
-        const up = await uploadTikTokChunked({ filePath, durationSec: dur, metadata: meta, accessToken: ttToken, checkpointPath: ckPath });
-        const rb = await verifyTikTokReadback({ publishId: up.publish_id, expectedSize: up.size, accessToken: ttToken });
-        slots.push({ platform: 'tiktok', format, status: 'verified_live', publish_mode: 'api_published', external_video_id: rb.video_id, external_url: rb.url || getChannelEntry('tiktok').channel_url, video_sha256: up.sha256, bytes: up.size, duration_ms: Date.now() - t0, title: meta.title });
+        if (ttToken) {
+          try {
+            const up = await uploadTikTokChunked({ filePath, durationSec: dur, metadata: meta, accessToken: ttToken, checkpointPath: ckPath });
+            const rb = await verifyTikTokReadback({ publishId: up.publish_id, expectedSize: up.size, accessToken: ttToken });
+            slots.push({ platform: 'tiktok', format, status: 'verified_live', publish_mode: 'api_published', external_video_id: rb.video_id, external_url: rb.url || getChannelEntry('tiktok').channel_url, video_sha256: up.sha256, thumbnail_sha256: thumbDigest, bytes: up.size, duration_ms: Date.now() - t0, title: meta.title });
+            continue;
+          } catch (apiErr) {
+            if (!/ERR_TT_DURATION_EXCEEDS_ACCOUNT_MAX/.test(String(apiErr.message))) throw apiErr;
+          }
+        }
+        const br = await tryBrowserUpload({ platform: 'tiktok', filePath, thumbnailPath: thumbPath, metadata: meta, knownIds });
+        if (br.ok && br.result?.id) {
+          slots.push({ platform: 'tiktok', format, status: 'verified_live', publish_mode: 'browser_studio', external_video_id: br.result.id, external_url: br.result.url, video_sha256: videoDigest, thumbnail_sha256: thumbDigest, bytes: (await fsp.stat(filePath)).size, duration_ms: Date.now() - t0, title: meta.title, evidence: br.result.evidence });
+        } else {
+          const staged = await stageHumanPublishItem({ episodeId, episodeDate: epDate, platform: 'tiktok', format, triggerReason: br.triggerReason || 'api_upload_lock', releaseAsset: relAsset, metadata: meta, attributionText });
+          slots.push({ platform: 'tiktok', format, status: 'staged_human', publish_mode: 'tiktok_staged_human_upload', queue_id: staged.queue_id, one_tap_upload_url: staged.one_tap_upload_url, video_sha256: videoDigest, thumbnail_sha256: thumbDigest, bytes: (await fsp.stat(filePath)).size, duration_ms: Date.now() - t0, title: meta.title, fallback_reason: br.error });
+        }
       } else if (platformKey === 'dailymotion') {
         const dmToken = process.env.DM_ACCESS_TOKEN;
         if (!dmToken) throw new Error('ERR_MISSING_DM_ACCESS_TOKEN');
         const up = await uploadDailymotionChunked({ filePath, metadata: meta, accessToken: dmToken, checkpointPath: ckPath });
         const rb = await verifyDailymotionReadback({ videoId: up.video_id, accessToken: dmToken });
-        slots.push({ platform: 'dailymotion', format, status: 'verified_live', publish_mode: 'api_published', external_video_id: rb.video_id, external_url: rb.url, video_sha256: up.sha256, bytes: up.size, duration_ms: Date.now() - t0, title: meta.title });
+        slots.push({ platform: 'dailymotion', format, status: 'verified_live', publish_mode: 'api_published', external_video_id: rb.video_id, external_url: rb.url, video_sha256: up.sha256, thumbnail_sha256: thumbDigest, bytes: up.size, duration_ms: Date.now() - t0, title: meta.title });
       } else if (platformKey === 'odysee') {
-        const od = await uploadOdyseeResumableOrStage({ filePath, metadata: { ...meta, claim_slug: meta.claim_slug || `${episodeId}-${format}` }, authToken: process.env.ODYSEE_AUTH_TOKEN, tusEndpoint: process.env.ODYSEE_TUS_ENDPOINT, releaseAsset: relAsset, checkpointPath: ckPath });
-        if (od.mode === 'ODYSEE_STAGED_HUMAN_UPLOAD') {
-          slots.push({ platform: 'odysee', format, status: 'staged_human', publish_mode: 'odysee_staged_human_upload', queue_id: od.staged.queue_id, one_tap_upload_url: od.staged.one_tap_upload_url, video_sha256: od.sha256, bytes: od.size, duration_ms: Date.now() - t0, title: meta.title });
+        const tusEp = process.env.ODYSEE_TUS_ENDPOINT;
+        const authTok = process.env.ODYSEE_AUTH_TOKEN;
+        if (authTok && tusEp) {
+          const od = await uploadOdyseeResumableOrStage({ filePath, metadata: { ...meta, claim_slug: meta.claim_slug || `${episodeId}-${format}` }, authToken: authTok, tusEndpoint: tusEp, releaseAsset: relAsset, checkpointPath: ckPath });
+          if (od.mode === 'ODYSEE_TUS_PUBLISHED') {
+            const rb = await verifyOdyseeReadback({ claimSlug: meta.claim_slug });
+            slots.push({ platform: 'odysee', format, status: 'verified_live', publish_mode: 'api_published', external_video_id: rb.claim_id, external_url: rb.url, video_sha256: od.sha256, thumbnail_sha256: thumbDigest, bytes: od.size, duration_ms: Date.now() - t0, title: meta.title });
+            continue;
+          }
+        }
+        const br = await tryBrowserUpload({ platform: 'odysee', filePath, thumbnailPath: thumbPath, metadata: meta, knownIds });
+        if (br.ok && br.result?.id) {
+          slots.push({ platform: 'odysee', format, status: 'verified_live', publish_mode: 'browser_studio', external_video_id: br.result.id, external_url: br.result.url, video_sha256: videoDigest, thumbnail_sha256: thumbDigest, bytes: (await fsp.stat(filePath)).size, duration_ms: Date.now() - t0, title: meta.title });
         } else {
-          const rb = await verifyOdyseeReadback({ claimSlug: meta.claim_slug });
-          slots.push({ platform: 'odysee', format, status: 'verified_live', publish_mode: 'api_published', external_video_id: rb.claim_id, external_url: rb.url, video_sha256: od.sha256, bytes: od.size, duration_ms: Date.now() - t0, title: meta.title });
+          const staged = await stageHumanPublishItem({ episodeId, episodeDate: epDate, platform: 'odysee', format, triggerReason: br.triggerReason || 'api_upload_lock', releaseAsset: relAsset, metadata: meta, attributionText });
+          slots.push({ platform: 'odysee', format, status: 'staged_human', publish_mode: 'odysee_staged_human_upload', queue_id: staged.queue_id, one_tap_upload_url: staged.one_tap_upload_url, video_sha256: videoDigest, thumbnail_sha256: thumbDigest, bytes: (await fsp.stat(filePath)).size, duration_ms: Date.now() - t0, title: meta.title, fallback_reason: br.error });
         }
       } else if (platformKey === 'rumble') {
-        const rm = await stageRumbleStudioDropBundle({ filePath, metadata: meta, releaseAsset: relAsset });
-        slots.push({ platform: 'rumble', format, status: 'staged_human', publish_mode: 'rumble_studio_drop_bundle', queue_id: rm.staged.queue_id, one_tap_upload_url: rm.staged.one_tap_upload_url, video_sha256: rm.sha256, bytes: rm.size, duration_ms: Date.now() - t0, title: meta.title });
+        const br = await tryBrowserUpload({ platform: 'rumble', filePath, thumbnailPath: thumbPath, metadata: meta, knownIds });
+        if (br.ok && br.result?.id) {
+          slots.push({ platform: 'rumble', format, status: 'verified_live', publish_mode: 'browser_studio', external_video_id: br.result.id, external_url: br.result.url, video_sha256: videoDigest, thumbnail_sha256: thumbDigest, bytes: (await fsp.stat(filePath)).size, duration_ms: Date.now() - t0, title: meta.title });
+        } else {
+          const staged = await stageHumanPublishItem({ episodeId, episodeDate: epDate, platform: 'rumble', format, triggerReason: br.triggerReason || 'api_upload_lock', releaseAsset: relAsset, metadata: meta, attributionText });
+          slots.push({ platform: 'rumble', format, status: 'staged_human', publish_mode: 'rumble_studio_drop_bundle', queue_id: staged.queue_id, one_tap_upload_url: staged.one_tap_upload_url, video_sha256: videoDigest, thumbnail_sha256: thumbDigest, bytes: (await fsp.stat(filePath)).size, duration_ms: Date.now() - t0, title: meta.title, fallback_reason: br.error });
+        }
       }
     } catch (err) {
       slots.push({ platform: platformKey, format, status: 'failed', error: String(err.message || err), duration_ms: Date.now() - t0, title: meta.title });
