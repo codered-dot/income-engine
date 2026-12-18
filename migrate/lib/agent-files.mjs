@@ -153,6 +153,9 @@ export async function writeAgentFiles({ outDir, origin }) {
   // 2. Complete the short index: 8 public Actors and the Store link, then the Machine files block.
   const llmsPath = join(outDir, "llms.txt");
   let llms = await readFile(llmsPath, "utf8");
+  // The old Cloudflare Watch landing is no longer the product; the GitHub Pages
+  // build at /watch/ is. Point the machine index at the live page.
+  llms = llms.replace("https://codered-watch.codered-engine.workers.dev/", `${base}/watch/`);
   let linked = false;
   let actorsAdded = false;
   if (!llms.includes("https://apify.com/codered_engine/agent-readiness-monitor")) {
@@ -198,7 +201,7 @@ export async function writeAgentFiles({ outDir, origin }) {
   const full = [
     "# CodeRed Engine — full machine index",
     "",
-    "> Free tools, an MCP server, an npm CLI and 18 public Apify Actors for one question: can AI agents read and use a website?",
+    "> Free tools, an MCP server, an npm CLI, 18 public Apify Actors and the open MandateScope standard for AI-agent purchase disputes.",
     "",
     `Canonical short index: ${base}/llms.txt`,
     `Sitemap index: ${base}/sitemap-index.xml`,
@@ -206,6 +209,16 @@ export async function writeAgentFiles({ outDir, origin }) {
     "## Site index (the content of llms.txt)",
     "",
     llms.trim(),
+    "",
+    "## MandateScope: AI-agent purchase disputes",
+    "",
+    `- Overview and CLI quickstart: ${base}/mandatescope/`,
+    `- Who pays when an AI agent buys the wrong thing? (six rules, worked cap-split example, FAQ): ${base}/mandatescope/ai-agent-purchase-dispute/`,
+    "- Spec MS/1: https://github.com/codered-dot/income-engine/blob/main/mandatescope/spec/mandate-scope-1.md",
+    "- Release v1.0.0: https://github.com/codered-dot/income-engine/releases/tag/v1.0.0",
+    "- Run from the release tag: git clone --depth 1 --branch v1.0.0 https://github.com/codered-dot/income-engine.git mandatescope-v1 && node mandatescope-v1/mandatescope/src/cli.js demo",
+    "- Policy MS-POLICY-1: inside the mandate the principal bears the amount; outside it the merchant bears it; above a cap the amount splits at the cap; without a valid approval where required the merchant bears it; incomplete or tampered evidence goes to human review.",
+    "- Licence MIT. Hosted API not open; self-host free. Not legal advice; card-network rules and applicable law prevail.",
     "",
     "## AgentReady MCP server",
     "",

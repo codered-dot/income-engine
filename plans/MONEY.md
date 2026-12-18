@@ -298,3 +298,24 @@ Rules for any new stream: legal, inside platform terms, no spend, no cold outrea
 - `agentready/DEPLOY.md`, `agentready/ROADMAP.md` — deploy paths and planned badge.
 - `traffic/posts/RELEASE` + `scripts/publish-devto.mjs` — how dev.to publishing works.
 - `docs/delivery/*.md`, `delivery/` — delivery kits for sold work.
+
+### 2026-12-18 — Round 17: conversion audit, answer page and owned-channel distribution
+
+Why: the engine looked idle; every paid path was live but the home page did not name the €149/€299/€499 tiers, the Data API Pro plans or MandateScope, and `/llms-full.txt` was a dead link.
+
+Found live on 2026-12-18 (GET, no spend):
+- Home `/` and `/de/`: 142 links, none to `/mandatescope/`; no Data API Pro price; the audit aside sat at the bottom. Stripe links for GEO Audit Small/Middle/High, Codered Watch, Data API monthly and yearly all answered HTTP 200 (Stripe Checkout page, no payment made).
+- `/llms-full.txt` returned 404 although the build has `migrate/lib/agent-files.mjs`; the module was never called from `migrate/build.mjs`. `llms.txt` did not list MandateScope and linked Watch to the old Cloudflare landing.
+- Data API pricing page live: $19/month or $190/year, 10,000 calls a month, 25 domains per compare, full history; the page states the last index scan was 2026-12-11 (167–168 scored of 300).
+- Six awesome-list PRs from 12–13 Dec 2026 remain open; no action (no contact with real people).
+
+Changes (commit on main, see the final Round 17 report for SHA):
+- `migrate/lib/conversion.mjs`: "Start here" band under the hero on `/` and `/de/` with the free check, €149/€299/€499 audit page, Data API Pro $19/month or $190/year (pricing page + both Stripe links) and MandateScope + answer page; `/tools/` links Data API Pro and MandateScope. Fixed a `$1` replacement-pattern bug that corrupted `$19`/`$190` in the tools offers block.
+- New answer page `/mandatescope/ai-agent-purchase-dispute/` ("Who pays when an AI agent buys the wrong thing?"): direct answer, six-rule table, worked €60 cap-split example, real demo output, comparison table, FAQPage + Article + BreadcrumbList JSON-LD, sources and limits. Linked from `/mandatescope/`, home band, `/tools/`, `llms.txt`, `llms-full.txt` and sitemap.
+- `migrate/lib/agent-files.mjs` wired in `migrate/build.mjs`: writes `/llms-full.txt` and `/.well-known/mcp/server-card.json`, adds the missing Apify actors and Machine files block to `llms.txt`, points Watch at `/watch/`.
+- Root README: MandateScope links and a "What we sell" price table. `mandatescope/README.md`: answer page link.
+- dev.to post `2026-12-18-mandatescope-who-pays` cross-posted with canonical to the answer page via the existing `DEVTO_API_KEY` pipeline; tags `abotwrotethis`, no paid links.
+- IndexNow re-run for all sitemap URLs after deploy; GitHub repo topics get `mcp-server`, `x402`, `ai-agent-security` if the API call succeeds.
+- Checks: local build, `node --test test/site.test.mjs test/inbox.test.mjs` (45/45), `node --test test/traffic-posts.test.mjs`, local smoke (99 URLs), `cd mandatescope && npm test` (110/110).
+
+Still needs Master (see `plans/waiting-on-master.md` rows 11–15): confirm `codered.engine@gmail.com` is read; refresh the Data API index; npm publish; wait on open awesome-list PRs.

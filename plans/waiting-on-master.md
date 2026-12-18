@@ -23,3 +23,17 @@
 - IndexNow submission for the MandateScope URL via the existing `indexnow` workflow and `scripts/indexnow-submit.mjs`.
 - Public launch docs and assets in `launch/mandatescope/`, and the `/mandatescope/` page update (CTA, CLI quickstart, links to spec and v1.0.0 release).
 - Standing law recorded in `freelance/RAIL-NOTES.md`; all work used self-built repo tools only, no downloaded skills.
+
+## Round 17 (2026-12-18): revenue audit and discovery
+
+No secrets, cookies, tokens or 2FA were requested or used. Items that need Master, new or still open:
+
+| # | Channel / action | What is needed from Master | Why it is blocked here | What happens until then |
+| --- | --- | --- | --- | --- |
+| 11 | Confirm `codered.engine@gmail.com` is read (or change it) | Confirm the mailbox behind the email address on `/hire/`, `/start/`, `/tools/` and the Stripe GEO tier confirmation receives mail; the connected Gmail app account is `tasdit44@gmail.com` | If a €149/€299/€499 buyer emails the site URL to an unread address, delivery stalls; only Master can confirm or change mailboxes / Stripe confirmation text | Page states the URL step and the address truthfully; no paid traffic is sent to the offer until confirmed |
+| 12 | Refresh the Data API index (168 scored of 300, last scan 2026-12-11; AI Index shows a different count) | Fix/rerun the ingest Worker + D1 (source not in this repo) | Home band now sells Data API Pro at $19/month or $190/year and links the live pricing page + Stripe checkout; stale scores are the biggest trust risk for a paying subscriber | Checkout links verified HTTP 200 (no payment made); pricing page shows "last index scan, on 2026-12-11" truthfully |
+| 13 | npm publish `mandatescope@1.0.0` (still open from #1) | npm token/2FA as in row 1 | Same | Round 17 dev.to post and new answer page use the v1.0.0 tag quickstart; switch to `npx -y mandatescope` only after publish |
+| 14 | Existing awesome-list PRs (6 on awesome-geo, awesome-aeo-geo, awesome-llms-txt, awesome-web-tools) | Maintainer review; nothing to do | Still open on 2026-12-18 (checked via GitHub API); no nudge sent (no contact with real people this round) | Wait; do not re-submit |
+| 15 | Data API Pro monthly/yearly checkout links (verified 200, no purchase) | Nothing now; optional test purchase if Master wants to verify fulfilment end to end | A real test purchase spends money; spend is closed | Links are on the home band and `/tools/`; pricing page has the same links |
+
+Round 17 done without Master: home/DE start band with visible prices and links to the €149/€299/€499 audit page, Data API Pro pricing and checkout links, MandateScope and the new answer page; `/tools/` developer/standard links; new answer page `/mandatescope/ai-agent-purchase-dispute/`; `llms-full.txt` 404 fixed and both MandateScope pages added to `llms.txt`/`llms-full.txt`; stale Watch link in `llms.txt` fixed; sitemap + IndexNow + dev.to cross-post; GitHub repo topics expanded (owned, no account secret needed). Not done on purpose: no new third-party PRs/issues/comments (rule: do not send messages to real people).

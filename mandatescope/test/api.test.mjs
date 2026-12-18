@@ -288,12 +288,15 @@ test('configFromEnv reads pay-door settings and disables x402 without a payTo ad
 });
 
 test('POST /v1/verify checks signatures; POST /v1/evaluate decides scope', async () => {
-  const verified = await call('/v1/verify', { method: 'POST', body: { jws: sBase.jws } });
+  // /v1/verify checks validity against the real clock, so use a mandate that is
+  // open now; the shared sBase fixture keeps its fixed 17–18 Dec 2026 window.
+  const sVerify = setup({ valid_until: '2099-01-01T00:00:00.000Z' });
+  const verified = await call('/v1/verify', { method: 'POST', body: { jws: sVerify.jws } });
   assert.equal(verified.status, 200);
   assert.equal(verified.json.valid, true);
   assert.equal(verified.json.typ, 'ms.mandate+jws');
   assert.equal(verified.json.mandate.valid, true);
-  assert.equal(verified.json.mandate.mandate_hash, sBase.mandate_hash);
+  assert.equal(verified.json.mandate.mandate_hash, sVerify.mandate_hash);
 
   const invalid = await call('/v1/verify', { method: 'POST', body: { jws: 'a.b.c' } });
   assert.equal(invalid.status, 200);

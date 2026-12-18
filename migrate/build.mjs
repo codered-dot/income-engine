@@ -12,7 +12,8 @@ import { writeInbox } from "./lib/inbox.mjs";
 import { writeAgentProofSheet } from "./lib/agent-proof-sheet.mjs";
 import { writeAgentProofLeadSheet } from "./lib/agent-proof-lead-sheet.mjs";
 import { writeAgentProofCaseStudy } from "./lib/agent-proof-case-study.mjs";
-import { writeMandatescopePage } from "./lib/mandatescope-page.mjs";
+import { writeMandatescopePage, MANDATESCOPE_ANSWER_PATH } from "./lib/mandatescope-page.mjs";
+import { writeAgentFiles } from "./lib/agent-files.mjs";
 import { writeGpsrFieldCheck } from "./lib/gpsr-field-check.mjs";
 import { injectHitBeacons } from "./lib/hit-beacon.mjs";
 import { applyConversion } from "./lib/conversion.mjs";
@@ -120,7 +121,7 @@ const mandatescopePage = await writeMandatescopePage({
   origin: ORIGIN,
   rootDir: ROOT,
 });
-console.log(`mandatescope page: /mandatescope/ (sitemap ${mandatescopePage.sitemapAdded ? "added" : "present"})`);
+console.log(`mandatescope pages: /mandatescope/ and ${MANDATESCOPE_ANSWER_PATH} (sitemap +${mandatescopePage.sitemapAdded}, llms.txt ${mandatescopePage.llmsListed ? "added" : "present"})`);
 
 const researchBrief = await writeGpsrFieldCheck({
   outDir: join(ROOT, "public"),
@@ -157,14 +158,17 @@ const offerInRootSitemap = await addRootSitemap("/freelance/agent-proof-sheet/")
 const leadSheetInRootSitemap = await addRootSitemap("/freelance/agent-proof-lead-sheet/");
 const caseStudyInRootSitemap = await addRootSitemap("/freelance/agent-proof-case-study/");
 const mandatescopeInRootSitemap = await addRootSitemap("/mandatescope/");
+const mandatescopeAnswerInRootSitemap = await addRootSitemap(MANDATESCOPE_ANSWER_PATH);
 const statsInToolsSitemap = await addSitemapUrl("tools/sitemap.xml", "/tools/stats/");
-console.log(`root sitemap: /start/de/ ${sitemapAdded["/start/de/"] ? "added" : "present"}, /hire/ ${sitemapAdded["/hire/"] ? "added" : "present"}, /proof/llms-robots/ ${sitemapAdded["/proof/llms-robots/"] ? "added" : "present"}, /tools/stats/ ${sitemapAdded["/tools/stats/"] ? "added" : "present"}, /freelance/agent-proof-sheet/ ${offerInRootSitemap ? "added" : "present"}, /freelance/agent-proof-lead-sheet/ ${leadSheetInRootSitemap ? "added" : "present"}, /freelance/agent-proof-case-study/ ${caseStudyInRootSitemap ? "added" : "present"}, /mandatescope/ ${mandatescopeInRootSitemap ? "added" : "present"}${statsInToolsSitemap ? " + added to tools sitemap" : " + present in tools sitemap"}`);
+console.log(`root sitemap: /start/de/ ${sitemapAdded["/start/de/"] ? "added" : "present"}, /hire/ ${sitemapAdded["/hire/"] ? "added" : "present"}, /proof/llms-robots/ ${sitemapAdded["/proof/llms-robots/"] ? "added" : "present"}, /tools/stats/ ${sitemapAdded["/tools/stats/"] ? "added" : "present"}, /freelance/agent-proof-sheet/ ${offerInRootSitemap ? "added" : "present"}, /freelance/agent-proof-lead-sheet/ ${leadSheetInRootSitemap ? "added" : "present"}, /freelance/agent-proof-case-study/ ${caseStudyInRootSitemap ? "added" : "present"}, /mandatescope/ ${mandatescopeInRootSitemap ? "added" : "present"}, ${MANDATESCOPE_ANSWER_PATH} ${mandatescopeAnswerInRootSitemap ? "added" : "present"}${statsInToolsSitemap ? " + added to tools sitemap" : " + present in tools sitemap"}`);
 
 console.log(`german sitemap: /hire/de/ ${sitemapAdded["/hire/de/"] ? "added" : "present"}, /hire/de/terms/ ${sitemapAdded["/hire/de/terms/"] ? "added" : "present"}, /hire/de/privacy/ ${sitemapAdded["/hire/de/privacy/"] ? "added" : "present"}`);
 
 await buildToolPages();
+const agentFiles = await writeAgentFiles({ outDir: join(ROOT, "public"), origin: ORIGIN });
+console.log(`agent files: llms-full.txt ${agentFiles.bytes} bytes, MCP server card, llms.txt actors ${agentFiles.actorsAdded ? "added" : "present"}`);
 await applyConversion({ outDir: join(ROOT, "public"), origin: ORIGIN });
-console.log("conversion: /hire/ and /tools/ next step, hourly offer and JSON-LD written");
+console.log("conversion: home start band, /hire/ and /tools/ next step, hourly offer and JSON-LD written");
 await writeFile(join(ROOT, "public", INDEXNOW_KEY_FILE), INDEXNOW_KEY + "\n");
 console.log(`indexnow key file: /${INDEXNOW_KEY_FILE}`);
 

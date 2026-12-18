@@ -10,6 +10,7 @@
 // clearly scoped implementation-help offer booked by email, with no invented
 // payment URL.
 
+import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -202,6 +203,117 @@ function serviceSchema(origin) {
   };
 }
 
+
+const DATA_API = "https://data.codered-engine.workers.dev/pricing";
+const DATA_MONTHLY = "https://buy.stripe.com/bJe5kGgmuawo9CV6hO4ko1d";
+const DATA_YEARLY = "https://buy.stripe.com/7sYfZk4DM33W8yR8pW4ko1e";
+
+// The home page is the blog index. A stranger who lands there sees articles and
+// the audit aside at the bottom; the two paid services, the Data API Pro plans
+// and MandateScope were not reachable from it. This band sits directly below
+// the hero and names every price and link without a click of guesswork.
+export const HOME_OFFERS = Object.freeze({
+  en: Object.freeze({
+    eyebrow: "Start here",
+    heading: "Check your site free. Pay when you want the work done.",
+    lead: "Free tools, two paid services and one open standard from CodeRed Engine. Every price and link is on this page; the free check needs no account.",
+    cards: [
+      {
+        title: "Free five-check test",
+        text: "llms.txt, robots.txt, security headers, JSON-LD and the sitemap in your browser. No signup, no email.",
+        links: [{ href: "tools/check/", label: "Run the free check" }],
+      },
+      {
+        title: "AI-readiness audit — €149, €299 or €499",
+        text: "Eleven checks on up to ten pages, a scored PDF report, a finished llms.txt and exact robots.txt lines. Small is delivered in 24 hours.",
+        links: [{ href: "hire/", label: "Compare the three audit tiers" }],
+      },
+      {
+        title: "Data API Pro — $19/month or $190/year",
+        text: "The AI Readiness Index as JSON: 10,000 calls a month, 25 domains per compare and full change history.",
+        links: [
+          { href: DATA_API, label: "Plans and pricing" },
+          { href: DATA_MONTHLY, label: "Buy monthly" },
+          { href: DATA_YEARLY, label: "Buy yearly" },
+        ],
+      },
+      {
+        title: "MandateScope — open standard",
+        text: "Prove what a human allowed when an AI agent buys. Deterministic verdicts for AI-agent purchase disputes. MIT.",
+        links: [
+          { href: "mandatescope/", label: "MandateScope" },
+          { href: "mandatescope/ai-agent-purchase-dispute/", label: "Who pays when an agent buys wrong?" },
+        ],
+      },
+    ],
+  }),
+  de: Object.freeze({
+    eyebrow: "Erste Schritte",
+    heading: "Website kostenlos prüfen. Bezahlen, wenn Sie die Arbeit abgeben wollen.",
+    lead: "Kostenlose Werkzeuge, zwei bezahlte Angebote und ein offener Standard von CodeRed Engine. Alle Preise und Links stehen hier; die kostenlose Prüfung braucht kein Konto.",
+    cards: [
+      {
+        title: "Kostenlos: Fünf-Punkte-Test",
+        text: "llms.txt, robots.txt, Security-Header, JSON-LD und Sitemap in Ihrem Browser. Ohne Anmeldung, ohne E-Mail.",
+        links: [{ href: "../tools/check/", label: "Kostenlose Prüfung starten (auf Englisch)" }],
+      },
+      {
+        title: "Audit zur KI-Lesbarkeit — 149 €, 299 € oder 499 €",
+        text: "Elf Prüfungen an bis zu zehn Seiten, bewerteter PDF-Bericht, fertige llms.txt und genaue robots.txt-Zeilen. Small kommt in 24 Stunden.",
+        links: [{ href: "../hire/de/", label: "Die drei Audit-Stufen vergleichen" }],
+      },
+      {
+        title: "Data API Pro — 19 US-Dollar pro Monat oder 190 US-Dollar pro Jahr",
+        text: "Der AI Readiness Index als JSON: 10.000 Aufrufe pro Monat, 25 Domains pro Vergleich und der volle Änderungsverlauf.",
+        links: [
+          { href: DATA_API, label: "Tarife und Preise" },
+          { href: DATA_MONTHLY, label: "Monatlich kaufen" },
+          { href: DATA_YEARLY, label: "Jährlich kaufen" },
+        ],
+      },
+      {
+        title: "MandateScope — offener Standard",
+        text: "Belegen Sie, was ein Mensch erlaubt hat, wenn ein KI-Agent kauft. Deterministische Urteile für Kaufstreitigkeiten. MIT, auf Englisch.",
+        links: [
+          { href: "../mandatescope/", label: "MandateScope" },
+          { href: "../mandatescope/ai-agent-purchase-dispute/", label: "Wer zahlt, wenn ein Agent falsch kauft?" },
+        ],
+      },
+    ],
+  }),
+});
+
+function renderHomeBand(lang) {
+  const c = HOME_OFFERS[lang === "de" ? "de" : "en"];
+  const cards = c.cards
+    .map(
+      (card) =>
+        `<li style="border:1px solid var(--line);border-radius:8px;padding:.8rem .9rem;background:#fafafa">` +
+        `<strong style="display:block;font-size:.96rem;line-height:1.3">${escapeHtml(card.title)}</strong>` +
+        `<span style="display:block;color:var(--muted);font-size:.88rem;line-height:1.45;margin:.25rem 0 .5rem">${escapeHtml(card.text)}</span>` +
+        `<span style="font-size:.9rem">${card.links.map((l) => `<a href="${escapeHtml(l.href)}" style="font-weight:600">${escapeHtml(l.label)}</a>`).join(" · ")}</span>` +
+        `</li>`,
+    )
+    .join("\n");
+  return `<section class="start-band" id="start-here" data-start-band aria-labelledby="start-band-heading" style="margin:1.9rem 0 0;padding:1.1rem 1.15rem 1.15rem;border:1px solid var(--line);border-radius:10px;background:#fff;font:400 .95rem/1.55 ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif">
+<p style="margin:0 0 .3rem;font:700 .72rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)">${c.eyebrow}</p>
+<h2 id="start-band-heading" style="margin:0 0 .35rem;font:650 1.2rem/1.3 ui-sans-serif,system-ui,sans-serif">${escapeHtml(c.heading)}</h2>
+<p style="margin:0 0 .8rem;color:var(--muted);max-width:48rem">${escapeHtml(c.lead)}</p>
+<ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.7rem">
+${cards}
+</ul>
+</section>
+`;
+}
+
+function patchHome(html, origin, lang) {
+  if (html.includes("data-start-band")) return html;
+  const band = renderHomeBand(lang);
+  const at = html.indexOf('<section class="block">');
+  if (at === -1) return html;
+  return html.slice(0, at) + band + html.slice(at);
+}
+
 function patchHire(html, origin) {
   const page = `${origin}/hire/`;
 
@@ -228,7 +340,7 @@ function patchTools(html, origin) {
       <p class="eyebrow" style="margin:0 0 4px">Next step</p>
       <p style="margin:0 0 10px;font-size:17px"><strong>Run the free five-check test on your site.</strong> It takes about two seconds, needs no account, and runs in your browser.</p>
       <p style="margin:0 0 10px"><a class="btn" href="#quick-check">Run the free 5-check now</a></p>
-      <p class="small" style="margin:0;color:var(--muted)">Paid options: <a href="#offers"><strong>GEO Audit Middle — €299</strong></a> (11-check audit + priority fixes + re-check, 3-day delivery) · <a href="#offers"><strong>Hourly implementation help — €95/hour</strong></a> (fixes applied; one-hour minimum) · <a href="${origin}/hire/#tiers">all audit tiers €149 / €299 / €499</a>.</p>
+      <p class="small" style="margin:0;color:var(--muted)">Paid options: <a href="#offers"><strong>GEO Audit Middle — €299</strong></a> (11-check audit + priority fixes + re-check, 3-day delivery) · <a href="#offers"><strong>Hourly implementation help — €95/hour</strong></a> (fixes applied; one-hour minimum) · <a href="${origin}/hire/#tiers">all audit tiers €149 / €299 / €499</a> · <a href="${DATA_API}"><strong>Data API Pro — $19/month</strong></a>.</p>
     </section>`;
 
   const paidNote = /<p class="paid-audit-note"[\s\S]*?<\/p>/;
@@ -268,10 +380,13 @@ function patchTools(html, origin) {
       </article>
     </div>
     <p class="small muted" style="margin:14px 0 0">All three audit tiers and the hourly offer are also on the <a href="${origin}/hire/">audit page</a>.</p>
+    <p class="small muted" style="margin:8px 0 0" data-developer-offers>For developers: <a href="${DATA_API}"><strong>Codered Data API Pro — $19/month or $190/year</strong></a> (JSON index, 10,000 calls a month, full history). Open standard: <a href="${origin}/mandatescope/"><strong>MandateScope</strong></a> and <a href="${origin}/mandatescope/ai-agent-purchase-dispute/">who pays when an AI agent buys the wrong thing?</a></p>
   </section>
 
 `;
-    html = html.replace(/(<section class="card" id="next-step")/, `${offersSection}$1`);
+    // Use a function so dollar amounts such as $19 and $190 in offersSection
+    // are not read as $1 replacement patterns.
+    html = html.replace(/(<section class="card" id="next-step")/, () => `${offersSection}$1`);
   }
 
   return html;
@@ -284,5 +399,13 @@ export async function applyConversion({ outDir, origin }) {
   const tools = patchTools(await readFile(toolsPath, "utf8"), origin);
   await writeFile(hirePath, hire);
   await writeFile(toolsPath, tools);
-  return { hirePath, toolsPath };
+  const homePaths = [];
+  for (const [rel, lang] of [["index.html", "en"], ["de/index.html", "de"]]) {
+    const file = join(outDir, rel);
+    if (!existsSync(file)) continue;
+    const html = await readFile(file, "utf8");
+    await writeFile(file, patchHome(html, origin, lang));
+    homePaths.push(file);
+  }
+  return { hirePath, toolsPath, homePaths };
 }

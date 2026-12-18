@@ -745,3 +745,132 @@ describe("the GPSR field-check research brief", () => {
     assert.equal((html.match(/<h1[\s>]/g) || []).length, 1);
   });
 });
+
+
+describe("Round 17 revenue conversion", () => {
+  const ANSWER = "/mandatescope/ai-agent-purchase-dispute/";
+
+  test("the home pages carry the start band with every price and working link", { skip }, async () => {
+    const en = await readFile(join(PUB, "index.html"), "utf8");
+    const de = await readFile(join(PUB, "de/index.html"), "utf8");
+    for (const [name, html] of [["EN", en], ["DE", de]]) {
+      assert.equal((html.match(/data-start-band/g) || []).length, 1, `${name} home has one start band`);
+      assert.ok(html.indexOf("data-start-band") < html.indexOf('<section class="block">'), `${name} band sits above the article list`);
+    }
+    for (const s of [
+      'href="tools/check/"',
+      'href="hire/"',
+      "€149, €299 or €499",
+      "Data API Pro — $19/month or $190/year",
+      "https://data.codered-engine.workers.dev/pricing",
+      "https://buy.stripe.com/bJe5kGgmuawo9CV6hO4ko1d",
+      "https://buy.stripe.com/7sYfZk4DM33W8yR8pW4ko1e",
+      'href="mandatescope/"',
+      'href="mandatescope/ai-agent-purchase-dispute/"',
+    ]) {
+      assert.ok(en.includes(s), `EN home band includes ${s}`);
+    }
+    for (const s of [
+      'href="../tools/check/"',
+      'href="../hire/de/"',
+      "149 €, 299 € oder 499 €",
+      "https://data.codered-engine.workers.dev/pricing",
+      "https://buy.stripe.com/bJe5kGgmuawo9CV6hO4ko1d",
+      "https://buy.stripe.com/7sYfZk4DM33W8yR8pW4ko1e",
+      'href="../mandatescope/"',
+      'href="../mandatescope/ai-agent-purchase-dispute/"',
+    ]) {
+      assert.ok(de.includes(s), `DE home band includes ${s}`);
+    }
+  });
+
+  test("/tools/ links the Data API Pro plans and MandateScope", { skip }, async () => {
+    const html = await readFile(join(PUB, "tools/index.html"), "utf8");
+    for (const s of [
+      "data-developer-offers",
+      "https://data.codered-engine.workers.dev/pricing",
+      "Data API Pro — $19/month or $190/year",
+      `${ORIGIN}/mandatescope/`,
+      `${ORIGIN}/mandatescope/ai-agent-purchase-dispute/`,
+    ]) {
+      assert.ok(html.includes(s), `tools page includes ${s}`);
+    }
+  });
+
+  test("the answer page exists, is indexable, canonical and carries Article and FAQ JSON-LD", { skip }, async () => {
+    const file = join(PUB, "mandatescope/ai-agent-purchase-dispute/index.html");
+    assert.ok(existsSync(file), "answer page is built");
+    const html = await readFile(file, "utf8");
+    assert.ok(!html.includes("__ORIGIN__"), "origin token is replaced");
+    assert.ok(html.includes(`<link rel="canonical" href="${ORIGIN}${ANSWER}">`));
+    assert.ok(html.includes(`<meta property="og:url" content="${ORIGIN}${ANSWER}">`));
+    assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, "one h1");
+    assert.ok(html.includes("Who pays when an AI agent <em>buys the wrong thing?</em>"));
+    assert.ok(html.includes("Under the open policy MS-POLICY-1, the signed spending mandate decides."));
+    for (const rule of ["MS-RULE-4", "HUMAN_APPROVAL_REQUIRED", "OUTSIDE_MANDATE", "PARTIAL_EXCESS", "HUMAN_REVIEW"]) {
+      assert.ok(html.includes(rule), `answer page names ${rule}`);
+    }
+    for (const piece of [
+      "3. split_at_total_cap",
+      "ord_C  SPLIT",
+      "principal=3200 merchant=2800",
+      "4. merchant_not_allowed",
+      "MERCHANT_BEARS  principal=0 merchant=2500",
+    ]) {
+      assert.ok(html.includes(piece), `answer page shows real demo output: ${piece}`);
+    }
+    assert.ok(html.includes("--branch v1.0.0"));
+    assert.ok(html.includes("npm publish is not done yet"));
+    assert.ok(html.includes("not legal advice"));
+    for (const href of [
+      'href="../"',
+      "https://github.com/codered-dot/income-engine/releases/tag/v1.0.0",
+      "https://github.com/codered-dot/income-engine/blob/main/mandatescope/spec/mandate-scope-1.md",
+      "https://dev.to/codered-engine/your-agent-said-it-was-allowed-prove-it-1ca",
+      "https://dev.to/codered-engine/rule-5-in-code-proving-a-human-approved-an-ai-agent-purchase-above-the-limit-36km",
+    ]) {
+      assert.ok(html.includes(href), `answer page links ${href}`);
+    }
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    assert.equal(blocks.length, 1, "answer page has one JSON-LD block");
+    const graph = JSON.parse(blocks[0][1])["@graph"];
+    const article = graph.find((n) => n["@type"] === "Article");
+    assert.ok(article, "Article node");
+    assert.equal(article.mainEntityOfPage["@id"], `${ORIGIN}${ANSWER}#page`);
+    assert.match(article.datePublished, /^\d{4}-\d{2}-\d{2}$/);
+    const faq = graph.find((n) => n["@type"] === "FAQPage");
+    assert.ok(faq && faq.mainEntity.length >= 6, "FAQPage with at least six questions");
+    for (const q of faq.mainEntity) {
+      assert.ok(html.includes(q.name), `visible question: ${q.name}`);
+      const esc = q.acceptedAnswer.text.replace(/&/g, "&amp;");
+      assert.ok(html.includes(esc), `visible answer for: ${q.name}`);
+    }
+    const crumbs = graph.find((n) => n["@type"] === "BreadcrumbList");
+    assert.equal(crumbs.itemListElement[1].item, `${ORIGIN}/mandatescope/`);
+    const sitemap = await readFile(join(PUB, "sitemap.xml"), "utf8");
+    assert.ok(sitemap.includes(`<loc>${ORIGIN}${ANSWER}</loc>`), "root sitemap lists the answer page");
+    const hub = await readFile(join(PUB, "mandatescope/index.html"), "utf8");
+    assert.ok(hub.includes('href="ai-agent-purchase-dispute/"'), "hub links the answer page");
+  });
+
+  test("llms.txt and llms-full.txt list MandateScope and the answer page", { skip }, async () => {
+    const llms = await readFile(join(PUB, "llms.txt"), "utf8");
+    const full = await readFile(join(PUB, "llms-full.txt"), "utf8");
+    for (const s of [
+      `${ORIGIN}/mandatescope/`,
+      `${ORIGIN}${ANSWER}`,
+      "https://github.com/codered-dot/income-engine/blob/main/mandatescope/spec/mandate-scope-1.md",
+      "https://github.com/codered-dot/income-engine/releases/tag/v1.0.0",
+    ]) {
+      assert.ok(llms.includes(s), `llms.txt lists ${s}`);
+      assert.ok(full.includes(s), `llms-full.txt lists ${s}`);
+    }
+    assert.ok(llms.includes(`${ORIGIN}/llms-full.txt`), "llms.txt points at the full index");
+    assert.ok(full.includes("## MandateScope: AI-agent purchase disputes"));
+    assert.ok(full.includes("MS-POLICY-1"));
+    assert.ok(!llms.includes("codered-watch.codered-engine.workers.dev"), "llms.txt points Watch at the live page");
+    assert.ok(llms.includes(`${ORIGIN}/watch/`), "llms.txt links the live Watch page");
+    const card = await json(".well-known/mcp/server-card.json");
+    assert.ok(Array.isArray(card.tools) && card.tools.length >= 4, "MCP server card is written");
+  });
+});

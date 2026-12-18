@@ -1,0 +1,197 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Who pays when an AI agent buys the wrong thing? — MandateScope</title><meta name="description" content="Direct answer under the open policy MS-POLICY-1: the signed spending mandate decides who pays when an AI agent buys the wrong thing. Six rules, a cap-split example, FAQ and a one-minute quickstart."><link rel="canonical" href="__ORIGIN__/mandatescope/ai-agent-purchase-dispute/"><meta property="og:type" content="article"><meta property="og:title" content="Who pays when an AI agent buys the wrong thing? — MandateScope"><meta property="og:description" content="Direct answer under the open policy MS-POLICY-1: inside the mandate the principal bears the amount; outside it, or without a required approval, the merchant bears it; above a cap the amount splits at the cap; weak evidence goes to human review."><meta property="og:url" content="__ORIGIN__/mandatescope/ai-agent-purchase-dispute/"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Who pays when an AI agent buys the wrong thing?"><meta name="twitter:description" content="The signed spending mandate decides. Six rules, a worked cap-split example, FAQ and a one-minute quickstart from MandateScope.">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"__ORIGIN__/mandatescope/ai-agent-purchase-dispute/#page","url":"__ORIGIN__/mandatescope/ai-agent-purchase-dispute/","name":"Who pays when an AI agent buys the wrong thing? — MandateScope","description":"Direct answer under the open policy MS-POLICY-1: the signed spending mandate decides who pays when an AI agent buys the wrong thing.","inLanguage":"en","isPartOf":{"@id":"__ORIGIN__/mandatescope/#webpage"},"about":{"@id":"__ORIGIN__/mandatescope/ai-agent-purchase-dispute/#article"},"breadcrumb":{"@id":"__ORIGIN__/mandatescope/ai-agent-purchase-dispute/#breadcrumb"}},{"@type":"Article","@id":"__ORIGIN__/mandatescope/ai-agent-purchase-dispute/#article","headline":"Who pays when an AI agent buys the wrong thing?","description":"Under MandateScope policy MS-POLICY-1 the signed spending mandate decides: inside the mandate the principal bears the amount; outside it the merchant bears it; above a cap the amount splits at the cap; without a required approval the merchant bears it; incomplete or tampered evidence goes to human review.","datePublished":"2026-12-18","dateModified":"2026-12-18","inLanguage":"en","author":{"@type":"Organization","name":"CodeRed Engineering","url":"__ORIGIN__/"},"publisher":{"@type":"Organization","name":"CodeRed Engineering","url":"__ORIGIN__/"},"mainEntityOfPage":{"@id":"__ORIGIN__/mandatescope/ai-agent-purchase-dispute/#page"}},{"@type":"FAQPage","@id":"__ORIGIN__/mandatescope/ai-agent-purchase-dispute/#faq","mainEntity":[{"@type":"Question","name":"Who pays when an AI agent buys the wrong thing?","acceptedAnswer":{"@type":"Answer","text":"Under the open policy MS-POLICY-1, the signed spending mandate decides. A purchase inside a valid mandate is the principal's: the principal bears the amount. A purchase outside the mandate is the merchant's: the merchant bears the amount. Above a cap, the two sides split at the cap: the principal bears the capped part and the merchant bears the excess. Without a valid principal approval where the mandate requires one, the merchant bears the amount. Incomplete, inconsistent or tampered evidence goes to human review."}},{"@type":"Question","name":"What is a signed spending mandate?","acceptedAnswer":{"@type":"Answer","text":"An Ed25519-signed token from the principal that names the agent, the allowed and denied merchants, the currency, the per-transaction and total caps, the allowed items and categories, the validity window and the human approval threshold. MandateScope checks one purchase against that signed record."}},{"@type":"Question","name":"Does MandateScope call a model or the network to decide?","acceptedAnswer":{"@type":"Answer","text":"No. Evaluation, bundle sealing and dispute review are pure functions plus Node's built-in crypto. The same inputs and the same time give the same verdict, offline."}},{"@type":"Question","name":"Is MS-POLICY-1 legal advice or a chargeback process?","acceptedAnswer":{"@type":"Answer","text":"No. MS-POLICY-1 is an opt-in evidence-allocation policy for private dispute resolution. Card-network rules, merchant terms and applicable law prevail. It is not legal advice and not a court."}},{"@type":"Question","name":"What happens if someone changes the evidence?","acceptedAnswer":{"@type":"Answer","text":"A sealed bundle carries one SHA-256 bundle_hash over the mandate, purchase, approvals, receipts and prior ledger. Any changed byte breaks the seal and review returns HUMAN_REVIEW with BUNDLE_SEAL_INVALID."}},{"@type":"Question","name":"Does MandateScope replace AP2, Mastercard Verifiable Intent or Stripe payment tokens?","acceptedAnswer":{"@type":"Answer","text":"No. It evaluates signed mandate records that fit the MS/1 schema and complements mandate formats, merchant defence tools and card-network rules. It is an evidence and allocation layer, not a wallet or a mandate issuer."}},{"@type":"Question","name":"Is there a hosted API?","acceptedAnswer":{"@type":"Answer","text":"No hosted API is open yet. The engine, CLI, MCP server and HTTP server are MIT open source and run locally on Node 20 or newer. A hosted review desk at $2 per case is prepared and tested locally; it is not open."}},{"@type":"Question","name":"How do I run it now?","acceptedAnswer":{"@type":"Answer","text":"Clone the v1.0.0 release tag and run node mandatescope/src/cli.js demo. npm publish is not done yet, so the release tag is the install path."}}]},{"@type":"BreadcrumbList","@id":"__ORIGIN__/mandatescope/ai-agent-purchase-dispute/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"CodeRed Engine","item":"__ORIGIN__/"},{"@type":"ListItem","position":2,"name":"MandateScope","item":"__ORIGIN__/mandatescope/"},{"@type":"ListItem","position":3,"name":"Who pays when an AI agent buys the wrong thing?","item":"__ORIGIN__/mandatescope/ai-agent-purchase-dispute/"}]}]}</script>
+<style>
+:root{--ink:#0b1220;--line:#26375a;--text:#e8eefb;--muted:#9fb0cf;--mint:#5ee0b5;--amber:#ffc56e;--rose:#ff8f9c;--sky:#8cc8ff;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--serif:"Iowan Old Style",Palatino,Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--text);font:17px/1.6 var(--sans)}
+a{color:var(--mint);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:min(960px,92vw);margin:0 auto}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.brand .mark{width:30px;height:30px;border-radius:8px;background:var(--mint);display:grid;place-items:center;color:#062019;font:800 .86rem var(--mono)}
+nav a{color:var(--muted);margin-left:18px;font-size:.92rem}
+.eyebrow{display:inline-block;font:.76rem var(--mono);text-transform:uppercase;color:var(--mint);border:1px solid var(--line);border-radius:999px;padding:6px 13px}
+h1{font:600 clamp(2.1rem,5vw,3.4rem)/1.06 var(--serif);letter-spacing:-.02em;margin:18px 0 14px}
+h1 em{color:var(--mint)}
+.lede{color:var(--muted);font-size:1.1rem;max-width:700px;margin:0 0 22px}
+.answer{background:#08101f;border:1px solid rgba(94,224,181,.45);border-left:4px solid var(--mint);border-radius:14px;padding:20px 22px;margin:0 0 16px}
+.answer .lab{font:.74rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--mint);display:block;margin-bottom:6px}
+.answer p{margin:0;font-size:1.06rem;color:var(--text)}
+.meta{color:var(--muted);font-size:.86rem;margin:0 0 6px}
+section{padding:40px 0;border-top:1px solid rgba(38,55,90,.55)}
+h2{font:600 clamp(1.55rem,3vw,2.1rem)/1.18 var(--serif);margin:0 0 12px}
+h3{font-size:1.05rem;margin:0 0 6px}
+.sub{color:var(--muted);max-width:740px;margin:0 0 22px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#121c31}
+table{width:100%;border-collapse:collapse;min-width:680px;font-size:.93rem}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid rgba(38,55,90,.75)}
+th{font:.74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--mint);font-weight:600}
+tr:last-child td{border-bottom:0}
+td b{color:var(--text)}
+td{color:var(--muted)}
+code.inline{font:.86em var(--mono);background:rgba(140,200,255,.1);padding:2px 6px;border-radius:5px;color:#cfe4ff}
+.terminal{background:#08101f;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:14px 0}
+.bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);background:#0c1629}
+.dot{width:10px;height:10px;border-radius:50%;background:#31456b}
+.title{margin-left:8px;font:.78rem var(--mono);color:var(--muted)}
+pre{font:.85rem/1.62 var(--mono);margin:0;padding:18px;overflow-x:auto;color:#d7e3f8}
+.good{color:var(--mint)}
+.warn{color:var(--amber)}
+.bad{color:var(--rose)}
+.info{color:var(--sky)}
+.muted{color:var(--muted)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:#121c31;border:1px solid var(--line);border-radius:14px;padding:20px}
+.card p{margin:0;color:var(--muted);font-size:.94rem}
+.tag{font:.72rem var(--mono);text-transform:uppercase;color:var(--mint);display:block;margin-bottom:8px}
+.note{border-left:3px solid var(--amber);padding:12px 16px;color:var(--muted);background:rgba(255,197,110,.06);border-radius:0 10px 10px 0;font-size:.93rem;margin:16px 0 0}
+.faq{display:grid;gap:12px}
+.faq details{background:#121c31;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.faq summary{cursor:pointer;font-weight:600;font-size:1rem}
+.faq p{margin:10px 0 0;color:var(--muted);font-size:.95rem}
+.linkrow{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-size:.95rem}
+.btn{display:inline-block;padding:11px 18px;border-radius:10px;font-weight:600;font-size:.95rem;border:1px solid var(--line)}
+.btn.primary{background:var(--mint);color:#062019;border-color:transparent}
+.sources{margin:0;padding-left:20px;color:var(--muted);font-size:.92rem}
+.sources li{margin:6px 0}
+footer{padding:30px 0 46px;color:var(--muted);font-size:.87rem;border-top:1px solid rgba(38,55,90,.55)}
+footer .row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{margin-left:14px}
+@media (max-width:820px){.grid-2,.grid-3{grid-template-columns:1fr}nav{display:none}}
+</style>
+</head><body><div class="wrap">
+<header class="top"><div class="brand"><span class="mark">MS</span> MandateScope</div><nav><a href="../">Overview</a><a href="../#how">How it works</a><a href="../#policy">Policy</a><a href="../#quickstart">Quickstart</a><a href="https://github.com/codered-dot/income-engine/tree/main/mandatescope">GitHub</a></nav></header>
+
+<p class="eyebrow">AI-agent purchase disputes · MS/1 · MS-POLICY-1</p>
+<h1>Who pays when an AI agent <em>buys the wrong thing?</em></h1>
+<p class="lede">A merchant has a payment record and the buyer has a prompt. Neither one proves what the human allowed. Here is the plain answer, the six rules behind it, and how to recompute the same verdict yourself.</p>
+
+<div class="answer">
+<span class="lab">Short answer</span>
+<p>Under the open policy MS-POLICY-1, the signed spending mandate decides. A purchase inside a valid mandate is the principal's: the principal bears the amount. A purchase outside the mandate is the merchant's: the merchant bears the amount. Above a cap, the two sides split at the cap: the principal bears the capped part and the merchant bears the excess. Without a valid principal approval where the mandate requires one, the merchant bears the amount. Incomplete, inconsistent or tampered evidence goes to human review.</p>
+</div>
+<p class="meta">MandateScope is an open evidence standard (MS/1), a deterministic verifier and policy MS-POLICY-1. It is not legal advice, not a card-network rule and not a court. Card-network rules, merchant terms and applicable law prevail.</p>
+<div class="linkrow"><a class="btn primary" href="../#quickstart">Run the 1-minute quickstart</a><a class="btn" href="https://github.com/codered-dot/income-engine/releases/tag/v1.0.0">Get v1.0.0 on GitHub</a><a class="btn" href="https://github.com/codered-dot/income-engine/blob/main/mandatescope/spec/mandate-scope-1.md">Read the MS/1 spec</a></div>
+
+<section id="rules">
+<h2>What the six rules decide, in one table</h2>
+<p class="sub">MS-POLICY-1 is published in the spec and served as code with citations to public sources. Amounts are allocated in integer minor units of one currency. No model is called in the decision path.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Rule</th><th>When it applies</th><th>Verdict</th><th>Who bears the amount</th></tr></thead>
+<tbody>
+<tr><td><b>1 · Signed authority</b></td><td>Authority comes from a valid signed mandate. Agent claims, tool responses and model output never prove it.</td><td>Without a valid mandate the purchase is not authorized under this policy.</td><td><b>The merchant bears.</b></td></tr>
+<tr><td><b>2 · Inside the mandate</b></td><td>The purchase fits every limit: allowed merchant, currency, items, agent, validity window, transaction count and caps.</td><td><code class="inline">WITHIN_MANDATE</code></td><td><b>The principal bears.</b> The merchant may contest with the mandate and evidence.</td></tr>
+<tr><td><b>3 · Outside the mandate</b></td><td>The purchase breaks a rule: disallowed merchant or item, wrong currency or agent, expired mandate, too many charges, duplicate purchase.</td><td><code class="inline">OUTSIDE_MANDATE</code></td><td><b>The merchant bears.</b></td></tr>
+<tr><td><b>4 · Above a cap</b></td><td>The amount exceeds a per-transaction or total cap.</td><td><code class="inline">PARTIAL_EXCESS</code></td><td><b>Split at the cap:</b> the principal bears the capped part, the merchant bears the excess.</td></tr>
+<tr><td><b>5 · Human approval threshold</b></td><td>The mandate requires human approval for this amount, and no valid principal approval is bound to this mandate and purchase.</td><td><code class="inline">HUMAN_APPROVAL_REQUIRED</code> before payment; merchant bears after.</td><td><b>The merchant bears.</b></td></tr>
+<tr><td><b>6 · Weak evidence</b></td><td>Evidence is incomplete, inconsistent or tampered.</td><td><code class="inline">HUMAN_REVIEW</code></td><td><b>A person decides.</b> Never an automatic guess.</td></tr>
+</tbody></table></div>
+<p class="note"><b>What a mandate is.</b> One Ed25519-signed token from the principal that names the agent, allowed and denied merchants, currency, per-transaction and total caps, items and categories, validity window and approval threshold. Keys prove possession, not identity; pin keys out of band for high-value use and always set a total cap, a transaction count and a short validity window.</p>
+</section>
+
+<section id="example">
+<h2>Worked example: a €60 cart with €32 left under the cap</h2>
+<p class="sub">The house rule for caps is simple arithmetic. A signed mandate allows €100.00 per transaction and €200.00 in total. Two earlier purchases were inside it: €74.00 and €94.00, so €168.00 is already authorized and €32.00 of the total cap remains. A third cart for €60.00 arrives.</p>
+<div class="grid-2">
+<div class="tablewrap"><table style="min-width:0">
+<thead><tr><th>Item</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Signed mandate</td><td>shop.example · EUR · 100.00 per txn · 200.00 total</td></tr>
+<tr><td>Already authorized</td><td>74.00 + 94.00 = 168.00</td></tr>
+<tr><td>New cart</td><td>60.00 · RUN-10 · footwear</td></tr>
+<tr><td>Remaining total cap</td><td>32.00</td></tr>
+<tr><td>Finding</td><td>AMOUNT_EXCEEDS_TOTAL · MS-RULE-4</td></tr>
+<tr><td>Principal bears</td><td><b>32.00</b></td></tr>
+<tr><td>Merchant bears</td><td><b>28.00</b></td></tr>
+</tbody></table></div>
+<div class="terminal"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">node mandatescope/src/cli.js demo</span></div>
+<pre><span class="muted">$ node mandatescope/src/cli.js demo</span>
+MandateScope demo (MS-POLICY-1)
+
+<span class="good">1. within_mandate</span>       ord_A  PRINCIPAL_BEARS principal=7400 merchant=0
+<span class="good">2. approved_purchase</span>    ord_B  PRINCIPAL_BEARS principal=9400 merchant=0
+<span class="warn">3. split_at_total_cap</span>   ord_C  SPLIT           principal=3200 merchant=2800
+<span class="bad">4. merchant_not_allowed</span> ord_D  MERCHANT_BEARS  principal=0 merchant=2500</pre></div>
+</div>
+<p class="sub" style="margin-top:16px;margin-bottom:0">Amounts print in integer minor units: <code class="inline">3200</code> is €32.00 and <code class="inline">2800</code> is €28.00. The four demo orders exercise Rule 2 (inside), Rule 5 (valid approval), Rule 4 (split at the total cap) and Rule 3 (merchant not allowed). The demo signs real Ed25519 keys and runs the real evaluator; nothing is mocked.</p>
+</section>
+
+<section id="what">
+<h2>What you get with MandateScope</h2>
+<p class="sub">A complete engine, not a slide. Everything runs locally on Node 20 or newer with zero runtime dependencies.</p>
+<div class="grid-3">
+<div class="card"><span class="tag">Standard</span><h3>MS/1 evidence</h3><p>Signed envelopes (MS/1), canonical JSON, Ed25519 keys and a sealed bundle with one SHA-256 <code class="inline">bundle_hash</code> over mandate, purchase, approvals, receipts and prior ledger.</p></div>
+<div class="card"><span class="tag">Policy</span><h3>MS-POLICY-1 as code</h3><p>Six rules with reason codes, rule citations and links to the public sources that motivated them. Pure functions; no model, no network call.</p></div>
+<div class="card"><span class="tag">Surfaces</span><h3>CLI, library, MCP, HTTP</h3><p>CLI, JavaScript library, stdio MCP server with five tools, and a zero-dependency HTTP server with free checks and a wired pay door.</p></div>
+<div class="card"><span class="tag">Proof</span><h3>Conformance vectors</h3><p>Nine signed vectors with public test keys. The generator recomputes every expected verdict from the engine and refuses a vector that disagrees.</p></div>
+<div class="card"><span class="tag">Register</span><h3>Anonymised precedents</h3><p>Outcome, amounts, reason codes and rules only: no ids, hosts, keys or hashes. An append-only JSONL register both sides can cite.</p></div>
+<div class="card"><span class="tag">Status</span><h3>MIT open source</h3><p>The engine, spec, CLI and MCP server are free today. The hosted review desk at $2 per case is prepared and tested locally, not open yet.</p></div>
+</div>
+</section>
+
+<section id="compare">
+<h2>How this differs from mandate formats, witness tools and dispute platforms</h2>
+<p class="sub">Adjacent work is real and useful. What is absent from adopted standards and public tools is the combination: a standalone open evidence format, a published deterministic cap-split policy with runnable reference and conformance vectors, and an anonymised precedent register.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Layer</th><th>Examples</th><th>What MandateScope adds</th></tr></thead>
+<tbody>
+<tr><td><b>Mandate formats and gates</b></td><td>Mandata MMF, AP2 v0.2, Mastercard Verifiable Intent, Stripe shared payment tokens, IETF RAR payment-mandate draft</td><td>Evaluates any signed mandate record that fits MS/1; ships rules-as-code policy MS-POLICY-1 and a sealed evidence bundle.</td></tr>
+<tr><td><b>Merchant-side defence tools</b></td><td>ProveTheBuy, Warrant, Keelson</td><td>Neutral and open source; works for principal, merchant, PSP or platform; publishes reasons and precedent.</td></tr>
+<tr><td><b>Witness and packet tools</b></td><td>Entpoind, Enruta</td><td>Deterministic verdict with split amounts, approval checks, receipt checks and tamper detection.</td></tr>
+<tr><td><b>Adjacent dispute platforms and proposals</b></td><td>TruceHQ (mediation), People's Court (binding AI arbitration for a fee), ATDRP (open ACP proposal, not adopted)</td><td>Open standard and MIT engine either side can run; sealed bundle, conformance vectors, cap-split policy and anonymised register. Deterministic dispute rules are not new (ATDRP proposes them); the standalone executable package and register are the contribution claimed here.</td></tr>
+<tr><td><b>Card-network rules</b></td><td>Visa Core Rules 4.1.23.10, Mastercard Agent Pay, Verifiable Intent</td><td>Complements the rules. Card-network rules and applicable law prevail; MS-POLICY-1 is an opt-in private evidence policy.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="quickstart">
+<h2>Run it in one minute, no install</h2>
+<p class="sub">Node 20 or newer, zero runtime dependencies. The commands run the real engine straight from the v1.0.0 release tag. There is no npm registry install yet; the tag is the current install path.</p>
+<div class="terminal"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">bash · from the v1.0.0 tag</span></div>
+<pre><span class="muted">$ git clone --depth 1 --branch v1.0.0 \</span>
+<span class="muted">    https://github.com/codered-dot/income-engine.git mandatescope-v1</span>
+<span class="muted">$ cd mandatescope-v1</span>
+<span class="muted">$ node mandatescope/src/cli.js demo</span>
+
+<span class="muted"># pre-flight scope check and sealed dispute review</span>
+<span class="muted">$ node mandatescope/src/cli.js check --mandate mandate.jws \</span>
+<span class="muted">    --purchase purchase.json --now 2026-12-18T12:00:00Z</span>
+<span class="muted">$ node mandatescope/src/cli.js bundle --mandate mandate.jws \</span>
+<span class="muted">    --purchase purchase.json --out bundle.json</span>
+<span class="muted">$ node mandatescope/src/cli.js review --bundle bundle.json --markdown</span></pre></div>
+<p class="sub" style="margin-top:14px;margin-bottom:0"><code class="inline">check</code> exit codes: 0 WITHIN_MANDATE, 1 OUTSIDE_MANDATE, 2 HUMAN_APPROVAL_REQUIRED, 3 PARTIAL_EXCESS, 4 INSUFFICIENT_EVIDENCE. <code class="inline">review</code> exit codes: 0 PRINCIPAL_BEARS, 1 MERCHANT_BEARS, 2 SPLIT, 3 HUMAN_REVIEW. Links: <a href="../">MandateScope overview and APIs</a> · <a href="https://github.com/codered-dot/income-engine/releases/tag/v1.0.0">release v1.0.0</a> · <a href="https://github.com/codered-dot/income-engine/blob/main/mandatescope/spec/mandate-scope-1.md">spec MS/1</a> · <a href="https://github.com/codered-dot/income-engine/tree/main/mandatescope">source and tests</a>.</p>
+</section>
+
+<section id="faq">
+<h2>Questions buyers and builders ask</h2>
+<div class="faq">
+<details open><summary>Who pays when an AI agent buys the wrong thing?</summary><p>Under the open policy MS-POLICY-1, the signed spending mandate decides. A purchase inside a valid mandate is the principal's: the principal bears the amount. A purchase outside the mandate is the merchant's: the merchant bears the amount. Above a cap, the two sides split at the cap: the principal bears the capped part and the merchant bears the excess. Without a valid principal approval where the mandate requires one, the merchant bears the amount. Incomplete, inconsistent or tampered evidence goes to human review.</p></details>
+<details><summary>What is a signed spending mandate?</summary><p>An Ed25519-signed token from the principal that names the agent, the allowed and denied merchants, the currency, the per-transaction and total caps, the allowed items and categories, the validity window and the human approval threshold. MandateScope checks one purchase against that signed record.</p></details>
+<details><summary>Does MandateScope call a model or the network to decide?</summary><p>No. Evaluation, bundle sealing and dispute review are pure functions plus Node's built-in crypto. The same inputs and the same time give the same verdict, offline.</p></details>
+<details><summary>Is MS-POLICY-1 legal advice or a chargeback process?</summary><p>No. MS-POLICY-1 is an opt-in evidence-allocation policy for private dispute resolution. Card-network rules, merchant terms and applicable law prevail. It is not legal advice and not a court.</p></details>
+<details><summary>What happens if someone changes the evidence?</summary><p>A sealed bundle carries one SHA-256 bundle_hash over the mandate, purchase, approvals, receipts and prior ledger. Any changed byte breaks the seal and review returns HUMAN_REVIEW with BUNDLE_SEAL_INVALID.</p></details>
+<details><summary>Does MandateScope replace AP2, Mastercard Verifiable Intent or Stripe payment tokens?</summary><p>No. It evaluates signed mandate records that fit the MS/1 schema and complements mandate formats, merchant defence tools and card-network rules. It is an evidence and allocation layer, not a wallet or a mandate issuer.</p></details>
+<details><summary>Is there a hosted API?</summary><p>No hosted API is open yet. The engine, CLI, MCP server and HTTP server are MIT open source and run locally on Node 20 or newer. A hosted review desk at $2 per case is prepared and tested locally; it is not open.</p></details>
+<details><summary>How do I run it now?</summary><p>Clone the v1.0.0 release tag and run node mandatescope/src/cli.js demo. npm publish is not done yet, so the release tag is the install path.</p></details>
+</div>
+</section>
+
+<section id="sources">
+<h2>Sources</h2>
+<p class="sub">The policy cites its sources in code. The full list with URLs is in the spec and in <code class="inline">GET /v1/policy</code>. Further reading from the CodeRed Engine team: <a href="https://dev.to/codered-engine/your-agent-said-it-was-allowed-prove-it-1ca">Your agent said it was allowed. Prove it.</a> and <a href="https://dev.to/codered-engine/rule-5-in-code-proving-a-human-approved-an-ai-agent-purchase-above-the-limit-36km">Rule 5 in code</a>.</p>
+<ul class="sources">
+<li>Anthemis, <i>Agentic Commerce: Demand Has Been Proven, Execution Has Not</i> (9 Dec 2026): names the open question of who pays when an authorized agent buys the wrong thing.</li>
+<li>SUERF Policy Brief No. 1635, <i>Know Your Agent: Accountability for payments made by AI agents</i> (10 Dec 2026): proposes signed mandates and a route to put a wrong purchase right.</li>
+<li>Forter Intelligence, <i>Agentic commerce statistics, live</i> (15 Dec 2026): agentic orders at 9.4× their level in the first week of the latest 90-day window, average order $233, 80% placed by scraper agents.</li>
+<li>AP2 specification v0.2, Dispute Evidence section: verifies mandates and receipts; sets no allocation rule.</li>
+<li>Agentic Commerce Protocol issue #303 (ATDRP, open proposal, not adopted): a deterministic per-line rule and fee shift.</li>
+<li>Verifiable Intent v0.1-draft, security model (18 Feb 2026): leaves chargeback routing, liability and arbitration to payment networks.</li>
+<li>Quinn Emanuel, <i>When AI Agents Do the Transaction</i> (26 Oct 2026): evidence of authorization may have to come from the parties' own records.</li>
+<li>Visa Core Rules 4.1.23.10 (edition of 24 Oct 2026), as reported: the agentic payment provider is treated as the cardholder. Read the official rules before relying on this.</li>
+</ul>
+<p class="note"><b>Limits.</b> Keys prove possession, not identity. MS-POLICY-1 is not legal advice and not a binding arbitration decision. It does not process card chargebacks, hold funds or issue mandates. Anyone can run the engine; the spec is the normative text when a detail here is shorter than it should be.</p>
+</section>
+
+<footer><div class="row"><span>MandateScope · MS/1 · policy MS-POLICY-1 · MIT licence · © 2026 CodeRed Engineering</span><span><a href="../">Overview</a><a href="https://github.com/codered-dot/income-engine/blob/main/mandatescope/spec/mandate-scope-1.md">Spec</a><a href="https://github.com/codered-dot/income-engine/releases/tag/v1.0.0">Release v1.0.0</a><a href="https://github.com/codered-dot/income-engine/tree/main/mandatescope">GitHub</a></span></div></footer>
+</div></body></html>

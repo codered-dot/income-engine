@@ -22,7 +22,8 @@ const POSTS_READY = [
 
 const MANDATESCOPE_SLUG = "2026-12-17-mandatescope-agent-purchase-evidence";
 const MANDATESCOPE_RULE5_SLUG = "2026-12-17-mandatescope-rule-5-in-code";
-const POSTS_RELEASE = [...POSTS_READY, MANDATESCOPE_SLUG, MANDATESCOPE_RULE5_SLUG];
+const MANDATESCOPE_WHOPAYS_SLUG = "2026-12-18-mandatescope-who-pays";
+const POSTS_RELEASE = [...POSTS_READY, MANDATESCOPE_SLUG, MANDATESCOPE_RULE5_SLUG, MANDATESCOPE_WHOPAYS_SLUG];
 
 function readRecord(slug) {
   return JSON.parse(readFileSync(join(POSTS, slug, "record.json"), "utf8"));
@@ -548,5 +549,84 @@ describe("MandateScope Rule 5 code post", () => {
     ]);
     for (const url of new Set([...urls, ...links])) assert.ok(allowed.has(url), `unexpected URL in article: ${url}`);
     assert.ok(!/v1\.0\.1|\$149|€149|buy\.stripe\.com|hire\.codered-engine\.workers\.dev/i.test(article), "no wrong version, paid offer or checkout link");
+  });
+});
+
+
+describe("MandateScope who-pays post", () => {
+  const slug = MANDATESCOPE_WHOPAYS_SLUG;
+  const record = readRecord(slug);
+  const article = readFileSync(join(POSTS, slug, "article.md"), "utf8");
+
+  test("record is complete, hashed and canonical points at the answer page", () => {
+    assert.equal(record.slug, slug);
+    assert.equal(record.venue, "dev.to");
+    assert.equal(record.account, "codered-engine");
+    assert.equal(record.canonicalUrl, "https://codered-dot.github.io/income-engine/mandatescope/ai-agent-purchase-dispute/");
+    assert.ok(["ready", "published"].includes(record.status));
+    assert.equal(record.tags.length, 4);
+    assert.ok(record.tags.includes("abotwrotethis"));
+    assert.equal(record.textSha256, sha256(article));
+    assert.equal(record.articleFile, `traffic/posts/${slug}/article.md`);
+    assert.ok(record.ruleChecked && record.ruleChecked.source.startsWith("https://dev.to/terms"));
+    for (const source of record.dataSources) assert.ok(existsSync(join(ROOT, source)), `data source exists: ${source}`);
+    if (record.status === "published") assert.match(record.liveUrl, /^https:\/\/dev\.to\//);
+    else assert.equal(record.liveUrl, null);
+  });
+
+  test("article stands alone with all six rules, real demo output, method, limits and a table", () => {
+    assert.match(article, /^# /m);
+    assert.match(article, /AI assistant/i);
+    assert.match(article, /## Method and sources/);
+    assert.match(article, /## Limits/);
+    assert.ok(/\|.*\|/.test(article), "has a Markdown table");
+    for (const s of ["MS-POLICY-1", "MS-RULE-4", "SPLIT", "HUMAN_APPROVAL_REQUIRED", "HUMAN_REVIEW"]) {
+      assert.ok(article.includes(s), `article includes ${s}`);
+    }
+    assert.ok(article.includes("PARTIAL_EXCESS"));
+    assert.ok(article.includes("AMOUNT_EXCEEDS_TOTAL"));
+    assert.ok(article.includes("principal €32.00, merchant €28.00"));
+    assert.ok(article.includes("1. within_mandate       ord_A  PRINCIPAL_BEARS principal=7400 merchant=0"));
+    assert.ok(article.includes("3. split_at_total_cap   ord_C  SPLIT           principal=3200 merchant=2800"));
+    assert.ok(article.includes("4. merchant_not_allowed ord_D  MERCHANT_BEARS  principal=0 merchant=2500"));
+    assert.ok(article.includes("node mandatescope/src/cli.js demo"));
+    assert.ok(article.includes("--branch v1.0.0"));
+    assert.ok(!article.includes("npx -y mandatescope"), "npm is not published; no unavailable npx command");
+    assert.match(article, /not legal advice/i);
+  });
+
+  test("article links only to the free MandateScope pages, release, spec and source", () => {
+    const urls = [...article.matchAll(/https?:\/\/[^\s)>\]]+/g)].map((m) => m[0].replace(/[.,;:]+$/, ""));
+    const links = [...article.matchAll(/\]\((https?:\/\/[^)]+)\)/g)].map((m) => m[1]);
+    const allowed = new Set([
+      "https://codered-dot.github.io/income-engine/mandatescope/",
+      "https://codered-dot.github.io/income-engine/mandatescope/ai-agent-purchase-dispute/",
+      "https://github.com/codered-dot/income-engine.git",
+      "https://github.com/codered-dot/income-engine/releases/tag/v1.0.0",
+      "https://github.com/codered-dot/income-engine/blob/main/mandatescope/spec/mandate-scope-1.md",
+      "https://github.com/codered-dot/income-engine/tree/main/mandatescope",
+    ]);
+    for (const url of new Set([...urls, ...links])) assert.ok(allowed.has(url), `unexpected URL in article: ${url}`);
+    assert.ok(!/€149|€299|€499|\$149|\$19|\$190|buy\.stripe\.com|hire\.codered-engine\.workers\.dev/i.test(article), "no paid offer, pricing or checkout link");
+  });
+
+  test("the cap-split numbers match the v1.0.0 demo and the stored conformance vectors", () => {
+    const src = readFileSync(join(ROOT, "mandatescope/src/cli.js"), "utf8");
+    assert.ok(src.includes("max_amount_per_txn: 10000"));
+    assert.ok(src.includes("max_amount_total: 20000"));
+    assert.ok(src.includes("approval_over_amount: 8000"));
+    assert.ok(src.includes("buy('ord_C', 'shop.example', 6000)"));
+    assert.ok(src.includes("review('split_at_total_cap', c, { prior_authorized: [priorOf(a), priorOf(b)] })"));
+    // The demo's cap split: 20000 total cap - (7400 + 9400) prior = 3200 remaining,
+    // so a 6000 cart splits 3200 principal / 2800 merchant.
+    assert.equal(20000 - (7400 + 9400), 3200);
+    assert.equal(6000 - 3200, 2800);
+    const vectors = JSON.parse(readFileSync(join(ROOT, "mandatescope/conformance/vectors.json"), "utf8")).vectors;
+    const cap = vectors.find((v) => v.id === "above_remaining_total_cap");
+    assert.ok(cap, "above_remaining_total_cap vector exists");
+    assert.equal(cap.expected.decision, "PARTIAL_EXCESS");
+    assert.equal(cap.expected.outcome, "SPLIT");
+    assert.equal(cap.expected.principal_amount, 5000);
+    assert.equal(cap.expected.merchant_amount, 3000);
   });
 });

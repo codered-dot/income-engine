@@ -26,7 +26,7 @@ What is still absent from adopted standards, network rules and public tools is t
 
 ## Quick start
 
-Live page: https://codered-dot.github.io/income-engine/mandatescope/ · Release: https://github.com/codered-dot/income-engine/releases/tag/v1.0.0
+Live page: https://codered-dot.github.io/income-engine/mandatescope/ · Answer page: https://codered-dot.github.io/income-engine/mandatescope/ai-agent-purchase-dispute/ · Release: https://github.com/codered-dot/income-engine/releases/tag/v1.0.0
 
 ```bash
 # In this folder (no install, zero dependencies)

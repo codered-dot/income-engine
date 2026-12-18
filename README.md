@@ -23,12 +23,27 @@ same run are published at https://dev.to/codered-engine.
 | Free five-check test: llms.txt, robots.txt, headers, JSON-LD, sitemap | https://codered-dot.github.io/income-engine/tools/ai-readiness-check/ |
 | AgentReady audit: 11 checks on one public page, no account | https://agentready.codered-engine.workers.dev/ |
 | AgentReady MCP server: Streamable HTTP, four tools, no key | https://agentready-mcp.codered-engine.workers.dev/mcp |
+| MandateScope: open evidence standard and verifier for AI-agent purchase disputes (MIT) | https://codered-dot.github.io/income-engine/mandatescope/ |
+| Who pays when an AI agent buys the wrong thing? Six rules, worked example, FAQ | https://codered-dot.github.io/income-engine/mandatescope/ai-agent-purchase-dispute/ |
 | AgentReady CLI on npm | https://www.npmjs.com/package/agentready-audit |
 | Free browser checks: llms.txt, robots.txt, headers, JSON-LD, sitemaps | https://codered-dot.github.io/income-engine/tools/ |
 | Apify Store: 18 public Actors with pay-per-event prices | https://apify.com/codered_engine |
 | Apify Actor directory: prices and one real sample row per Actor | https://actorlanding.codered-engine.workers.dev/directory |
 | AI Readiness Index: public sites scored for AI agent readiness | https://aiindex.codered-engine.workers.dev/ |
 | Machine index for agents | https://codered-dot.github.io/income-engine/llms.txt |
+
+## MandateScope: prove what the human allowed
+
+MandateScope is an open evidence standard (MS/1), a deterministic scope verifier and
+policy MS-POLICY-1 for AI-agent purchase disputes. A human signs a spending mandate;
+plain code decides who bears the amount when an agent buys wrong: principal, merchant,
+split at the cap, or human review. MIT, Node 20+, zero runtime dependencies, no model
+in the decision path.
+
+- Overview and CLI quickstart: https://codered-dot.github.io/income-engine/mandatescope/
+- Answer page: https://codered-dot.github.io/income-engine/mandatescope/ai-agent-purchase-dispute/
+- Spec MS/1: https://github.com/codered-dot/income-engine/blob/main/mandatescope/spec/mandate-scope-1.md
+- Release v1.0.0: https://github.com/codered-dot/income-engine/releases/tag/v1.0.0
 
 The AgentReady MCP server card is at
 https://agentready-mcp.codered-engine.workers.dev/.well-known/mcp/server-card.json.
@@ -60,6 +75,15 @@ page. See [MIGRATION.md](MIGRATION.md) for the old URL of every page.
 | `smoke.yml` | after a deploy, twice a day, manual | fetches the live URLs and fails on a bad one | 0 |
 
 That is the whole backend. No server, no Worker, no database, no paid service.
+
+## What we sell (all prices visible, no account needed to check)
+
+| Offer | Price | Link |
+| --- | --- | --- |
+| GEO Audit Small / Middle / High (AI-readiness audit of one site) | €149 / €299 / €499 one-time | https://codered-dot.github.io/income-engine/hire/ |
+| Codered Data API Pro: AI Readiness Index as JSON | $19/month or $190/year | https://data.codered-engine.workers.dev/pricing |
+| Codered Watch Pro: 50 site monitors, 5-minute checks | $9/month | https://codered-dot.github.io/income-engine/watch/ |
+| MandateScope engine, CLI, MCP and spec | Free, MIT; hosted review desk prepared, not open | https://codered-dot.github.io/income-engine/mandatescope/ |
 
 ## The paid path, end to end
 

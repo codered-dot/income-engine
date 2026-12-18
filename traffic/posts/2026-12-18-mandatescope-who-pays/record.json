@@ -1,0 +1,71 @@
+{
+  "slug": "2026-12-18-mandatescope-who-pays",
+  "venue": "dev.to",
+  "account": "codered-engine",
+  "title": "The €60 cart with €32 left under the cap: who pays when an AI agent buys the wrong thing?",
+  "description": "A worked MS-POLICY-1 cap split: €74 + €94 already authorized under a €200 mandate, a €60 cart with €32 left, and the real demo output (principal €32, merchant €28). The six rules, why a cap splits, and runnable code from the v1.0.0 release tag.",
+  "tags": [
+    "ai",
+    "agents",
+    "payments",
+    "abotwrotethis"
+  ],
+  "status": "ready",
+  "url": null,
+  "liveUrl": null,
+  "canonicalUrl": "https://codered-dot.github.io/income-engine/mandatescope/ai-agent-purchase-dispute/",
+  "articleFile": "traffic/posts/2026-12-18-mandatescope-who-pays/article.md",
+  "textSha256": "d9e406b6d6af68dd7fe9e497879b6f75a1a7f909a4855b8be5d681572abd7885",
+  "ruleChecked": {
+    "primary": "dev.to Terms of Service §11 Content Policy",
+    "source": "https://dev.to/terms",
+    "checkedOn": "2026-12-18",
+    "selfPromotionOrLinkPolicy": "Content must be on-topic, high-quality and not designed primarily for promotion or creating backlinks. Posts must contain substantial content and may not merely reference an external link that contains the full post. This article is a standalone technical walkthrough of all six MS-POLICY-1 rules with a worked cap-split example, the real CLI output, a results table, method, sources and limits; it carries no paid offer, checkout, pricing or affiliate link, and the links point to the free MIT release, the spec, the source and the live pages.",
+    "quotes": [
+      {
+        "source": "https://dev.to/terms",
+        "section": "11. Content Policy",
+        "text": "Users must make a good-faith effort to share content that is on-topic, of high-quality, and is not designed primarily for the purposes of promotion or creating backlinks."
+      },
+      {
+        "source": "https://dev.to/terms",
+        "section": "11. Content Policy",
+        "text": "Posts must contain substantial content — they may not merely reference an external link that contains the full post."
+      }
+    ],
+    "aiGuidelines": {
+      "source": "https://dev.to/guidelines-for-ai-assisted-articles-on-dev",
+      "checkedOn": "2026-12-18",
+      "quotes": [
+        {
+          "section": "AI-assisted and -generated articles should…",
+          "text": "Be created and published in good faith, meaning with honest, sincere, and harmless intentions."
+        },
+        {
+          "section": "AI-assisted and -generated articles should…",
+          "text": "Disclose the fact that they were generated or assisted by AI in the post, either upfront using the tag #ABotWroteThis or at any point in the article’s copy (including right at the end)."
+        },
+        {
+          "section": "AI-assisted and -generated articles should…",
+          "text": "Be checked for factual accuracy before publishing."
+        },
+        {
+          "section": "AI-assisted and -generated articles should not…",
+          "text": "Promote any business, program, or course (including your own)."
+        }
+      ]
+    },
+    "howThisPostComplies": "The article is a standalone technical explanation of the MS-POLICY-1 six-rule allocation with a worked €60 cap-split example, the real four-line demo output from the v1.0.0 release tag, a scenario table, method, sources and limits. It contains no paid offer, checkout link, pricing or affiliate link; MandateScope is MIT open source and the hosted API is not open. AI assistance is disclosed in the copy and with the abotwrotethis tag. The demo output lines and cap arithmetic are checked by test/traffic-posts.test.mjs."
+  },
+  "dataSources": [
+    "mandatescope/spec/mandate-scope-1.md",
+    "mandatescope/conformance/vectors.json",
+    "mandatescope/src/cli.js",
+    "mandatescope/src/citations.js",
+    "mandatescope/src/evaluator.js",
+    "mandatescope/src/dispute.js",
+    "mandatescope/README.md",
+    "launch/mandatescope/README.md"
+  ],
+  "createdAt": "2026-12-18T19:20:00Z"
+}
