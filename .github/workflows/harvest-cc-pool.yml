@@ -1,0 +1,64 @@
+name: codered-harvest-cc-pool
+on:
+  workflow_dispatch:
+    inputs:
+      query:
+        description: 'Search query (e.g. gameplay, xonotic, 0ad)'
+        default: 'gameplay'
+      enable_yt_dlp:
+        description: 'Use keyless YouTube CC search via yt-dlp'
+        type: boolean
+        default: true
+  schedule:
+    - cron: '30 12 * * *'
+
+concurrency:
+  group: codered-ledger-main
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install npm deps, ffmpeg & free yt-dlp
+        run: |
+          npm ci
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          python3 -m pip install --no-cache-dir yt-dlp
+      - name: Harvest >= 80 verified CC clips within 180 MiB cap
+        run: |
+          YT_FLAG=""
+          if [ "${{ inputs.enable_yt_dlp }}" = "true" ]; then YT_FLAG="--enable-yt-dlp"; fi
+          node scripts/provenance/collect-cc-clips.mjs --query="${{ inputs.query || 'gameplay' }}" --target=80 --max-source-mb=180 --max-total-mb=1536 --time-budget-sec=1500 $YT_FLAG
+      - name: Cache verified 12s .mp4 segments into GitHub Release (zero git bloat)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node -e "import('./lib/media/release-store.mjs').then(async m => { const fs = await import('node:fs'); const [o, r] = (process.env.GITHUB_REPOSITORY || 'codered-dot/income-engine').split('/'); const rel = await m.ensureGitHubRelease({ owner: o, repo: r, tag: 'cc-pool-cache-latest', token: process.env.GH_TOKEN }); const pool = JSON.parse(fs.readFileSync('stream/pools/cc-verified-pool.json', 'utf8')); for (const c of pool.clips) { await m.uploadReleaseAssetStream({ owner: o, repo: r, releaseId: rel.id, filePath: c.local_path, assetName: c.local_path.split('/').pop(), token: process.env.GH_TOKEN }); } })"
+      - name: Commit only PROVENANCE_REGISTRY.jsonl & metadata pool to main
+        run: |
+          git config user.name "codered-bot"
+          git config user.email "codered-bot@users.noreply.github.com"
+          git pull --rebase origin main
+          git add PROVENANCE_REGISTRY.jsonl stream/pools/cc-verified-pool.json
+          git diff --cached --quiet || git commit -m "provenance: harvest verified cc clip pool [skip ci]"
+          git push origin main
+      - name: Upload pool manifest diagnostic artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cc-pool-manifest
+          path: |
+            PROVENANCE_REGISTRY.jsonl
+            stream/pools/cc-verified-pool.json
