@@ -2,86 +2,11 @@
   "episode_id": "ep_real_go_check",
   "state": "HALTED_FAIL_CLOSED",
   "last_completed_stage": "RENDER",
-  "updated_at_utc": "2026-12-18T16:52:12.093Z",
+  "updated_at_utc": "2026-12-18T18:29:45.461Z",
   "metadata": {
-    "error": "Command failed: python3 os/video_metrics.py --short=tmp/ep_real_go_check/tiktok_short.mp4 --long=tmp/ep_real_go_check/tiktok_long.mp4 --short-ref=tmp/ep_real_go_check/tiktok_short_ref.mkv --long-ref=tmp/ep_real_go_check/tiktok_long_ref.mkv --out=os/state/runs/ep_real_go_check/video-metrics-tiktok.json"
+    "error": "Command failed: node scripts/gates/verify-pipeline-v3.mjs --stage=pre-publish --episode=ep_real_go_check --require-real-pool"
   },
   "history": [
-    {
-      "from": "LEDGER_COMMIT",
-      "to": "LEDGER_COMMIT",
-      "at": "2026-12-18T09:21:00.494Z"
-    },
-    {
-      "from": "LEDGER_COMMIT",
-      "to": "SELF_ANALYZE",
-      "at": "2026-12-18T09:21:00.495Z"
-    },
-    {
-      "from": "SELF_ANALYZE",
-      "to": "SELF_ANALYZE",
-      "at": "2026-12-18T09:21:00.497Z"
-    },
-    {
-      "from": "SELF_ANALYZE",
-      "to": "COMPLETED",
-      "at": "2026-12-18T09:21:00.497Z"
-    },
-    {
-      "from": "COMPLETED",
-      "to": "IDLE",
-      "at": "2026-12-18T15:49:08.025Z"
-    },
-    {
-      "from": "IDLE",
-      "to": "PREFLIGHT",
-      "at": "2026-12-18T15:49:08.027Z"
-    },
-    {
-      "from": "PREFLIGHT",
-      "to": "PREFLIGHT",
-      "at": "2026-12-18T15:49:08.160Z"
-    },
-    {
-      "from": "PREFLIGHT",
-      "to": "BRIEFING",
-      "at": "2026-12-18T15:49:08.161Z"
-    },
-    {
-      "from": "BRIEFING",
-      "to": "BRIEFING",
-      "at": "2026-12-18T15:49:13.425Z"
-    },
-    {
-      "from": "BRIEFING",
-      "to": "PROVENANCE_CHECK",
-      "at": "2026-12-18T15:49:13.426Z"
-    },
-    {
-      "from": "PROVENANCE_CHECK",
-      "to": "PROVENANCE_CHECK",
-      "at": "2026-12-18T15:49:13.511Z"
-    },
-    {
-      "from": "PROVENANCE_CHECK",
-      "to": "ALLOCATE",
-      "at": "2026-12-18T15:49:13.512Z"
-    },
-    {
-      "from": "ALLOCATE",
-      "to": "ALLOCATE",
-      "at": "2026-12-18T15:49:13.513Z"
-    },
-    {
-      "from": "ALLOCATE",
-      "to": "PLAN",
-      "at": "2026-12-18T15:49:13.514Z"
-    },
-    {
-      "from": "PLAN",
-      "to": "HALTED_FAIL_CLOSED",
-      "at": "2026-12-18T15:49:13.639Z"
-    },
     {
       "from": "HALTED_FAIL_CLOSED",
       "to": "IDLE",
@@ -156,6 +81,81 @@
       "from": "GATE_VERIFY",
       "to": "HALTED_FAIL_CLOSED",
       "at": "2026-12-18T16:52:12.093Z"
+    },
+    {
+      "from": "HALTED_FAIL_CLOSED",
+      "to": "IDLE",
+      "at": "2026-12-18T17:52:44.530Z"
+    },
+    {
+      "from": "IDLE",
+      "to": "PREFLIGHT",
+      "at": "2026-12-18T17:52:44.531Z"
+    },
+    {
+      "from": "PREFLIGHT",
+      "to": "PREFLIGHT",
+      "at": "2026-12-18T17:52:44.616Z"
+    },
+    {
+      "from": "PREFLIGHT",
+      "to": "BRIEFING",
+      "at": "2026-12-18T17:52:44.616Z"
+    },
+    {
+      "from": "BRIEFING",
+      "to": "BRIEFING",
+      "at": "2026-12-18T17:52:49.630Z"
+    },
+    {
+      "from": "BRIEFING",
+      "to": "PROVENANCE_CHECK",
+      "at": "2026-12-18T17:52:49.631Z"
+    },
+    {
+      "from": "PROVENANCE_CHECK",
+      "to": "PROVENANCE_CHECK",
+      "at": "2026-12-18T17:52:49.692Z"
+    },
+    {
+      "from": "PROVENANCE_CHECK",
+      "to": "ALLOCATE",
+      "at": "2026-12-18T17:52:49.692Z"
+    },
+    {
+      "from": "ALLOCATE",
+      "to": "ALLOCATE",
+      "at": "2026-12-18T17:52:49.693Z"
+    },
+    {
+      "from": "ALLOCATE",
+      "to": "PLAN",
+      "at": "2026-12-18T17:52:49.693Z"
+    },
+    {
+      "from": "PLAN",
+      "to": "PLAN",
+      "at": "2026-12-18T17:52:49.901Z"
+    },
+    {
+      "from": "PLAN",
+      "to": "RENDER",
+      "at": "2026-12-18T17:52:49.901Z"
+    },
+    {
+      "from": "RENDER",
+      "to": "RENDER",
+      "at": "2026-12-18T18:26:02.419Z"
+    },
+    {
+      "from": "RENDER",
+      "to": "GATE_VERIFY",
+      "at": "2026-12-18T18:26:02.419Z"
+    },
+    {
+      "from": "GATE_VERIFY",
+      "to": "HALTED_FAIL_CLOSED",
+      "at": "2026-12-18T18:29:45.461Z"
     }
   ]
 }

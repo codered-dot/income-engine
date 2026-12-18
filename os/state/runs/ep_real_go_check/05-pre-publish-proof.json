@@ -1,0 +1,77 @@
+{
+  "episode_dir": "os/state/runs/ep_real_go_check",
+  "stage": "pre-publish",
+  "real_pool_verified": true,
+  "passed_count": 8,
+  "total_count": 11,
+  "all_pass": false,
+  "gates": {
+    "G1": {
+      "pass": true,
+      "errors": []
+    },
+    "G2": {
+      "pass": true,
+      "errors": []
+    },
+    "G3": {
+      "pass": true,
+      "errors": []
+    },
+    "G11": {
+      "pass": true,
+      "errors": []
+    },
+    "G4": {
+      "pass": true,
+      "errors": []
+    },
+    "G5": {
+      "pass": true,
+      "errors": []
+    },
+    "G6": {
+      "pass": false,
+      "errors": [
+        "youtube_long failed bar",
+        "tiktok_long failed bar",
+        "rumble_long failed bar",
+        "odysee_long failed bar"
+      ]
+    },
+    "G7": {
+      "pass": false,
+      "errors": [
+        "youtube_short hook cuts < 3",
+        "youtube_long hook cuts < 3",
+        "tiktok_short hook cuts < 3",
+        "tiktok_long hook cuts < 3",
+        "rumble_short hook cuts < 3",
+        "rumble_long hook cuts < 3",
+        "odysee_short hook cuts < 3",
+        "odysee_long hook cuts < 3"
+      ]
+    },
+    "G8": {
+      "pass": false,
+      "errors": [
+        "youtube_short LUFS/TP fail: {\"lufs\":-99,\"true_peak_db\":0}",
+        "youtube_long LUFS/TP fail: {\"lufs\":-99,\"true_peak_db\":0}",
+        "tiktok_short LUFS/TP fail: {\"lufs\":-99,\"true_peak_db\":0}",
+        "tiktok_long LUFS/TP fail: {\"lufs\":-99,\"true_peak_db\":0}",
+        "rumble_short LUFS/TP fail: {\"lufs\":-99,\"true_peak_db\":0}",
+        "rumble_long LUFS/TP fail: {\"lufs\":-99,\"true_peak_db\":0}",
+        "odysee_short LUFS/TP fail: {\"lufs\":-99,\"true_peak_db\":0}",
+        "odysee_long LUFS/TP fail: {\"lufs\":-99,\"true_peak_db\":0}"
+      ]
+    },
+    "G9": {
+      "pass": true,
+      "errors": []
+    },
+    "G10": {
+      "pass": true,
+      "errors": []
+    }
+  }
+}

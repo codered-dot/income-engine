@@ -1,0 +1,95 @@
+{
+  "schema_version": "2026.12.1",
+  "ok": true,
+  "thresholds": {
+    "vmaf_min": 88.0,
+    "speech_prob_max": 0.05
+  },
+  "short": {
+    "path": "tmp/ep_real_go_check/rumble_short.mp4",
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_s": 40.126,
+    "bitrate_bps": 6218662,
+    "size_bytes": 31191565,
+    "has_audio": true,
+    "vmaf": 94.814,
+    "vmaf_min_frame": 69.773,
+    "ref_path": "tmp/ep_real_go_check/rumble_short_ref.mkv",
+    "ref_duration_s": 20.0,
+    "speech_prob": 0.0017,
+    "speech_prob_max": 0.0017,
+    "speech_mode": "silero_vad_v6.3_onnx+continuous_harmonic_guard",
+    "speech_details": {
+      "ok": true,
+      "mode": "silero_vad_v6.3_onnx",
+      "speech_prob": 0.0,
+      "artifact": {
+        "version": "v6.3",
+        "commit": "63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01",
+        "path": "/home/runner/work/income-engine/income-engine/os/models/silero_vad.onnx",
+        "expected_sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+        "present": true,
+        "actual_sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+        "sha256_ok": true,
+        "ok": true
+      }
+    },
+    "deterministic_fields": {
+      "band_energy_ratio": 0.4197,
+      "speech_band_energy_ratio": 0.4197,
+      "spectral_flatness": 0.1813,
+      "zero_crossing_stability": 0.0,
+      "zero_crossing_rate": 0.0941,
+      "harmonic_continuity": 0.0858,
+      "continuous_harmonic_prob": 0.0017,
+      "rms_db": -19.81,
+      "source": "ffmpeg_pcm_spectral_vad"
+    }
+  },
+  "long": {
+    "path": "tmp/ep_real_go_check/rumble_long.mp4",
+    "width": 1920,
+    "height": 1080,
+    "fps": 30.0,
+    "duration_s": 268.439,
+    "bitrate_bps": 8349316,
+    "size_bytes": 280160169,
+    "has_audio": true,
+    "vmaf": 96.462,
+    "vmaf_min_frame": 29.122,
+    "ref_path": "tmp/ep_real_go_check/rumble_long_ref.mkv",
+    "ref_duration_s": 20.0,
+    "speech_prob": 0.0015,
+    "speech_prob_max": 0.0015,
+    "speech_mode": "silero_vad_v6.3_onnx+continuous_harmonic_guard",
+    "speech_details": {
+      "ok": true,
+      "mode": "silero_vad_v6.3_onnx",
+      "speech_prob": 0.0,
+      "artifact": {
+        "version": "v6.3",
+        "commit": "63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01",
+        "path": "/home/runner/work/income-engine/income-engine/os/models/silero_vad.onnx",
+        "expected_sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+        "present": true,
+        "actual_sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
+        "sha256_ok": true,
+        "ok": true
+      }
+    },
+    "deterministic_fields": {
+      "band_energy_ratio": 0.4667,
+      "speech_band_energy_ratio": 0.4667,
+      "spectral_flatness": 0.1595,
+      "zero_crossing_stability": 0.1562,
+      "zero_crossing_rate": 0.0987,
+      "harmonic_continuity": 0.0769,
+      "continuous_harmonic_prob": 0.0015,
+      "rms_db": -17.29,
+      "source": "ffmpeg_pcm_spectral_vad"
+    }
+  },
+  "failures": []
+}

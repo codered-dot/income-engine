@@ -1,6 +1,6 @@
 {
   "schema_version": "2026.12.1",
-  "ok": false,
+  "ok": true,
   "thresholds": {
     "vmaf_min": 88.0,
     "speech_prob_max": 0.05
@@ -10,16 +10,16 @@
     "width": 1080,
     "height": 1920,
     "fps": 60.0,
-    "duration_s": 40.138,
-    "bitrate_bps": 5969179,
-    "size_bytes": 29948928,
+    "duration_s": 40.115,
+    "bitrate_bps": 6399160,
+    "size_bytes": 32087440,
     "has_audio": true,
-    "vmaf": 10.185,
-    "vmaf_min_frame": 0.0,
+    "vmaf": 95.15,
+    "vmaf_min_frame": 49.969,
     "ref_path": "tmp/ep_real_go_check/tiktok_short_ref.mkv",
     "ref_duration_s": 20.0,
-    "speech_prob": 0.0002,
-    "speech_prob_max": 0.0002,
+    "speech_prob": 0.0004,
+    "speech_prob_max": 0.0004,
     "speech_mode": "silero_vad_v6.3_onnx+continuous_harmonic_guard",
     "speech_details": {
       "ok": true,
@@ -37,14 +37,14 @@
       }
     },
     "deterministic_fields": {
-      "band_energy_ratio": 0.4253,
-      "speech_band_energy_ratio": 0.4253,
-      "spectral_flatness": 0.3493,
-      "zero_crossing_stability": 0.1053,
-      "zero_crossing_rate": 0.1309,
-      "harmonic_continuity": 0.0078,
-      "continuous_harmonic_prob": 0.0002,
-      "rms_db": -30.93,
+      "band_energy_ratio": 0.4435,
+      "speech_band_energy_ratio": 0.4435,
+      "spectral_flatness": 0.3368,
+      "zero_crossing_stability": 0.1166,
+      "zero_crossing_rate": 0.1302,
+      "harmonic_continuity": 0.0224,
+      "continuous_harmonic_prob": 0.0004,
+      "rms_db": -29.81,
       "source": "ffmpeg_pcm_spectral_vad"
     }
   },
@@ -53,16 +53,16 @@
     "width": 1920,
     "height": 1080,
     "fps": 30.0,
-    "duration_s": 312.138,
-    "bitrate_bps": 8353140,
-    "size_bytes": 325916606,
+    "duration_s": 267.947,
+    "bitrate_bps": 8446466,
+    "size_bytes": 282900336,
     "has_audio": true,
-    "vmaf": 17.241,
-    "vmaf_min_frame": 0.0,
+    "vmaf": 96.918,
+    "vmaf_min_frame": 49.844,
     "ref_path": "tmp/ep_real_go_check/tiktok_long_ref.mkv",
     "ref_duration_s": 20.0,
-    "speech_prob": 0.0019,
-    "speech_prob_max": 0.0019,
+    "speech_prob": 0.0023,
+    "speech_prob_max": 0.0023,
     "speech_mode": "silero_vad_v6.3_onnx+continuous_harmonic_guard",
     "speech_details": {
       "ok": true,
@@ -80,19 +80,16 @@
       }
     },
     "deterministic_fields": {
-      "band_energy_ratio": 0.4746,
-      "speech_band_energy_ratio": 0.4746,
-      "spectral_flatness": 0.2051,
-      "zero_crossing_stability": 0.0555,
-      "zero_crossing_rate": 0.1233,
-      "harmonic_continuity": 0.096,
-      "continuous_harmonic_prob": 0.0019,
-      "rms_db": -19.38,
+      "band_energy_ratio": 0.4805,
+      "speech_band_energy_ratio": 0.4805,
+      "spectral_flatness": 0.1747,
+      "zero_crossing_stability": 0.0116,
+      "zero_crossing_rate": 0.1205,
+      "harmonic_continuity": 0.117,
+      "continuous_harmonic_prob": 0.0023,
+      "rms_db": -18.82,
       "source": "ffmpeg_pcm_spectral_vad"
     }
   },
-  "failures": [
-    "short.vmaf=10.185 < 88.0",
-    "long.vmaf=17.241 < 88.0"
-  ]
+  "failures": []
 }
