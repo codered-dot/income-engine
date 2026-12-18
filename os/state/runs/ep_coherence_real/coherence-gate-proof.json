@@ -1,0 +1,21 @@
+{
+  "note": "Gate sanity checks use real clip ids from the existing pool (not harvested topic pools); no real harvested pool reached the 76-clip bar.",
+  "mismatched_title_topic": {
+    "platform": "youtube",
+    "format": "short",
+    "topic_slug": "chess",
+    "clip_id": "wm_146736091_seg02",
+    "ok": false,
+    "errors": [
+      "youtube/short: clip wm_146736091_seg02 lacks topic entity [chess]"
+    ]
+  },
+  "coherent_match": {
+    "platform": "youtube",
+    "format": "short",
+    "topic_slug": "minecraft",
+    "clip_id": "wm_204701425_seg01",
+    "ok": true,
+    "errors": []
+  }
+}
