@@ -13,10 +13,8 @@ jobs:
           python3 - <<'PY'
           p='stream/v3-edit-runner.mjs'
           s=open(p).read()
-          old='fscy110)}'+chr(92)*4+'t'
-          new='fscy110)'+chr(92)*4+'t'
-          assert old in s, 'v3 brace pattern missing'
-          open(p,'w').write(s.replace(old,new,1))
+          assert 'fscy110)}' in s, 'v3 brace pattern missing'
+          open(p,'w').write(s.replace('fscy110)}','fscy110)',1))
           p='tests/topic-coherence.test.mjs'
           s=open(p).read()
           assert 'duration_s: 12.0' in s
