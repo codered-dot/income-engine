@@ -221,7 +221,7 @@ export function allocateDisjoint76(candidates, { retiredClipKeys = new Set(), ma
     const b = broadcasterOf(clean[idx]);
     if ((usedBroadcasters.get(b) || 0) >= maxPerBroadcaster) return false;
     for (const sIdx of selectedIdx) {
-      if (clipsConflictSeds[idx].has(sIdx)) return false;
+      if (conflictSets[idx].has(sIdx)) return false;
     }
     return true;
   };
