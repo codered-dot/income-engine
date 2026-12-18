@@ -54,7 +54,7 @@ jobs:
           sudo tar xf /tmp/ffmpeg.tar.xz --strip-components=2 -C /usr/local/bin --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'
           rm -f /tmp/ffmpeg.tar.xz
           ffmpeg -hide_banner -filters | grep -q libvmaf
-          python3 -m pip install --no-cache-dir numpy onnxruntime opencv-python-headless yt-dlp
+          python3 -m pip install --no-cache-dir numpy onnxruntime 'opencv-python-headless==4.14.0.94' yt-dlp
           npx --no-install playwright install chromium --with-deps || true
       - name: Run unit, coherence, rhythm, video-metrics & resumable tests
         run: |

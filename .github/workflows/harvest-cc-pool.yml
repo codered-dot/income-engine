@@ -59,7 +59,7 @@ jobs:
           curl -fsSL -o /tmp/ffmpeg.tar.xz https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz
           sudo tar xf /tmp/ffmpeg.tar.xz --strip-components=2 -C /usr/local/bin --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'
           rm -f /tmp/ffmpeg.tar.xz
-          python3 -m pip install --no-cache-dir numpy onnxruntime opencv-python-headless yt-dlp
+          python3 -m pip install --no-cache-dir numpy onnxruntime 'opencv-python-headless==4.14.0.94' yt-dlp
       - name: Hydrate existing pool then audit and quarantine tainted or short clips
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
