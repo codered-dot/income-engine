@@ -1233,28 +1233,42 @@ function realProbeMedia(filePath) {
   };
 }
 
-function realCountHookSceneCuts(filePath, windowSec = 3.2) {
-  const out = execFileSync('ffmpeg', [
-    '-v', 'info', '-i', filePath, '-t', String(windowSec),
-    '-vf', "select='gt(scene,0.14)',showinfo", '-f', 'null', '-'
-  ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+export function parseHookSceneCutTimes(text, windowSec = 3.15) {
   const times = [];
-  for (const line of out.split(/\r?\n/)) {
+  for (const line of String(text || "").split(/\r?\n/)) {
     const m = /pts_time:([0-9.]+)/.exec(line);
-    if (m && Number(m[1]) <= 3.15) times.push(Number(m[1]));
+    if (m && Number(m[1]) <= windowSec) times.push(Number(m[1]));
   }
   return times;
 }
 
-function realMeasureLoudness(filePath) {
-  const out = execFileSync('ffmpeg', [
-    '-v', 'info', '-i', filePath, '-t', '120', '-af', 'ebur128=peak=true', '-f', 'null', '-'
-  ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  const matchesI = Array.from(out.matchAll(/I:\s*(-?[0-9.]+)\s*LUFS/g));
-  const matchesTp = Array.from(out.matchAll(/Peak:\s*(-?[0-9.]+)\s*dBFS/g));
-  const lufs = matchesI.length ? Number(matchesI[matchesI.length - 1][1]) : -99;
-  const tp = matchesTp.length ? Number(matchesTp[matchesTp.length - 1][1]) : 0;
+export function parseLoudnessSummary(text) {
+  const src = String(text || "");
+  const end = src.lastIndexOf("Integrated loudness:");
+  const tail = end >= 0 ? src.slice(end) : src;
+  const matchesI = Array.from(tail.matchAll(/I:\s*(-?[0-9.]+)\s*LUFS/g));
+  const matchesTp = Array.from(tail.matchAll(/Peak:\s*(-?[0-9.]+)\s*dBFS/g));
+  const lufs = matchesI.length ? Number(matchesI[0][1]) : -99;
+  const tp = matchesTp.length ? Number(matchesTp[0][1]) : 0;
   return { lufs, true_peak_db: tp };
+}
+
+function realCountHookSceneCuts(filePath, windowSec = 3.2) {
+  const r = run(FFMPEG, [
+    "-hide_banner", "-nostats", "-v", "info", "-i", filePath, "-t", String(windowSec),
+    "-vf", "select='gt(scene,0.14)',showinfo", "-an", "-f", "null", "-",
+  ], { timeout: 120000 });
+  if (r.error || r.status !== 0) throw new Error(`hook probe failed for ${filePath}: ${(r.stderr || String(r.error || "")).slice(0, 200)}`);
+  return parseHookSceneCutTimes(r.stderr, 3.15);
+}
+
+function realMeasureLoudness(filePath) {
+  const r = run(FFMPEG, [
+    "-hide_banner", "-nostats", "-v", "info", "-i", filePath, "-t", "120",
+    "-af", "ebur128=peak=true", "-vn", "-f", "null", "-",
+  ], { timeout: 180000 });
+  if (r.error || r.status !== 0) throw new Error(`loudness probe failed for ${filePath}: ${(r.stderr || String(r.error || "")).slice(0, 200)}`);
+  return parseLoudnessSummary(r.stderr);
 }
 
 function realCheckBlackBorders(filePath, expectedW, expectedH) {
@@ -1397,9 +1411,18 @@ export async function runVerifyPipeline({ stage = 'pre-render', episodeDir, dryR
     gates.G6 = { pass: g6Errors.length === 0, errors: g6Errors, measured: { short: sMeta, long: lMeta } };
 
     const g7Errors = [];
-    if (sMeta && realCountHookSceneCuts(shortMp4).length < 3) g7Errors.push('short hook scene cuts < 3 inside 3.15s');
-    if (lMeta && realCountHookSceneCuts(longMp4).length < 3) g7Errors.push('long hook scene cuts < 3 inside 3.15s');
-    gates.G7 = { pass: g7Errors.length === 0, errors: g7Errors };
+    const g7Measured = {};
+    for (const [lbl, meta, mp] of [['short', sMeta, shortMp4], ['long', lMeta, longMp4]]) {
+      if (!meta) continue;
+      try {
+        const cuts = realCountHookSceneCuts(mp);
+        g7Measured[lbl] = { cut_times: cuts, count_including_entry: cuts.length + 1 };
+        if (cuts.length + 1 < 3) g7Errors.push(`${lbl} hook scene cuts ${cuts.length} + entry < 3 inside 3.15s`);
+      } catch (err) {
+        g7Errors.push(`${lbl} hook probe failed: ${String(err.message || err).slice(0, 160)}`);
+      }
+    }
+    gates.G7 = { pass: g7Errors.length === 0, errors: g7Errors, measured: g7Measured };
 
     const g8Errors = [];
     if (!dryRun) {
@@ -1409,16 +1432,23 @@ export async function runVerifyPipeline({ stage = 'pre-render', episodeDir, dryR
       if (Number(metrics?.short?.speech_prob_max ?? 1) >= 0.05) g8Errors.push(`short.speech_prob_max=${metrics?.short?.speech_prob_max} >= 0.05`);
       if (Number(metrics?.long?.speech_prob_max ?? 1) >= 0.05) g8Errors.push(`long.speech_prob_max=${metrics?.long?.speech_prob_max} >= 0.05`);
     }
+    const g8Measured = {};
     for (const [lbl, mp] of [['short', shortMp4], ['long', longMp4]]) {
       if (fs.existsSync(mp)) {
-        const ld = realMeasureLoudness(mp);
-        if (ld.lufs < -15.5 || ld.lufs > -12.5) g8Errors.push(`${lbl} LUFS=${ld.lufs} out of [-15.5, -12.5]`);
-        if (ld.true_peak_db > -1.0) g8Errors.push(`${lbl} true_peak=${ld.true_peak_db} > -1.0`);
+        try {
+          const ld = realMeasureLoudness(mp);
+          g8Measured[lbl] = ld;
+          if (ld.lufs < -15.5 || ld.lufs > -12.5) g8Errors.push(`${lbl} LUFS=${ld.lufs} out of [-15.5, -12.5]`);
+          if (ld.true_peak_db > -1.0) g8Errors.push(`${lbl} true_peak=${ld.true_peak_db} > -1.0`);
+        } catch (err) {
+          g8Errors.push(`${lbl} loudness probe failed: ${String(err.message || err).slice(0, 160)}`);
+        }
       }
     }
     gates.G8 = {
       pass: g8Errors.length === 0,
       errors: g8Errors,
+      measured: g8Measured,
       metrics_summary: metrics ? {
         short: { vmaf: metrics.short?.vmaf, speech_prob_max: metrics.short?.speech_prob_max },
         long: { vmaf: metrics.long?.vmaf, speech_prob_max: metrics.long?.speech_prob_max }
