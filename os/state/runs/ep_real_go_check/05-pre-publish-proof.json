@@ -2,9 +2,9 @@
   "episode_dir": "os/state/runs/ep_real_go_check",
   "stage": "pre-publish",
   "real_pool_verified": true,
-  "passed_count": 10,
+  "passed_count": 11,
   "total_count": 11,
-  "all_pass": false,
+  "all_pass": true,
   "gates": {
     "G1": {
       "pass": true,
@@ -39,10 +39,8 @@
       "errors": []
     },
     "G8": {
-      "pass": false,
-      "errors": [
-        "tiktok_short LUFS/TP fail: {\"lufs\":-12.6,\"true_peak_db\":-0.1}"
-      ]
+      "pass": true,
+      "errors": []
     },
     "G9": {
       "pass": true,
