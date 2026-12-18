@@ -959,30 +959,35 @@ def _vm_measure_speech(video_path: Path) -> dict:
         if "sha" in str(exc).lower() and "mismatch" in str(exc).lower():
             raise
         silero_res = {"ok": False, "reason": str(exc)}
-
-    if isinstance(silero_res, dict) and silero_res.get("ok") and silero_res.get("speech_prob") is not None:
-        sp_val = float(silero_res["speech_prob"])
-        sp_max = float(silero_res.get("speech_prob_max", sp_val))
-        return {
-            "speech_prob": sp_val,
-            "speech_prob_max": sp_max,
-            "speech_mode": str(silero_res.get("mode", "silero_vad")),
-            "speech_details": silero_res,
-        }
     if "sha" in str(silero_res).lower() and "mismatch" in str(silero_res).lower():
         raise RuntimeError(f"ERR_SILERO_SHA_MISMATCH: {silero_res}")
+
+    silero_ok = bool(isinstance(silero_res, dict) and silero_res.get("ok") and silero_res.get("speech_prob") is not None)
+    silero_sp = float(silero_res["speech_prob"]) if silero_ok else None
 
     fields = _vm_compute_deterministic_audio_fields(video_path)
     det_res = estimate_speech_prob(str(video_path), deterministic_fields=fields)
     if not isinstance(det_res, dict) or not det_res.get("ok") or det_res.get("speech_prob") is None:
         raise RuntimeError(f"ERR_SPEECH_MEASUREMENT_FAILED: {det_res}")
-    sp_val = float(det_res["speech_prob"])
-    sp_max = float(det_res.get("speech_prob_max", max(sp_val, fields["speech_prob_max"])))
+    det_sp = float(det_res["speech_prob"])
+    det_max = float(det_res.get("speech_prob_max", max(det_sp, fields.get("speech_prob_max", det_sp))))
+
+    if silero_ok:
+        sp_val = max(float(silero_sp), det_sp)
+        sp_max = max(float(silero_res.get("speech_prob_max", silero_sp)), det_max)
+        mode = "silero_vad_v6.3_onnx+deterministic_spectral_vad"
+        details = {"silero": silero_res, "deterministic": det_res}
+    else:
+        sp_val = det_sp
+        sp_max = det_max
+        mode = str(det_res.get("mode", "deterministic_spectral_vad"))
+        details = det_res
+
     return {
         "speech_prob": sp_val,
         "speech_prob_max": sp_max,
-        "speech_mode": str(det_res.get("mode", "deterministic_spectral_vad")),
-        "speech_details": det_res,
+        "speech_mode": mode,
+        "speech_details": details,
         "deterministic_fields": fields,
     }
 
@@ -1012,16 +1017,28 @@ def _vm_measure_vmaf(encoded_path: Path, ref_path: Path, fps: float) -> dict:
             )
             dist_input = aligned_dist
 
-        cmd_obj = build_libvmaf_command(str(dist_input), str(ref_path), fps, str(vmaf_json))
-        cmd = cmd_obj["cmd"] if isinstance(cmd_obj, dict) else list(cmd_obj)
-        proc = subprocess.run(cmd, capture_output=True, text=True)
+        cmd = build_libvmaf_command(
+            encoded=str(dist_input),
+            reference=str(ref_path),
+            fps=fps,
+            vmaf_json_out=str(vmaf_json),
+        )
+        proc = subprocess.run(list(cmd), capture_output=True, text=True)
         if proc.returncode != 0 or not vmaf_json.exists():
             raise RuntimeError(f"ERR_LIBVMAF_EXEC_FAILED: rc={proc.returncode} err={proc.stderr[-600:]}")
-        parsed = parse_libvmaf_json(json.loads(vmaf_json.read_text(encoding="utf-8")))
-        vmaf_val = float(parsed["vmaf_mean"] if "vmaf_mean" in parsed else parsed.get("vmaf", parsed.get("mean")))
+        raw_log = json.loads(vmaf_json.read_text(encoding="utf-8"))
+        parsed = parse_libvmaf_json(raw_log)
+        if parsed is None:
+            raise RuntimeError("ERR_LIBVMAF_UNPARSEABLE: missing pooled_metrics.vmaf.mean")
+        vmaf_val = float(parsed)
+        min_val = vmaf_val
+        try:
+            min_val = float(raw_log["pooled_metrics"]["vmaf"]["min"])
+        except Exception:
+            pass
         return {
             "vmaf": round(vmaf_val, 3),
-            "vmaf_min_frame": round(float(parsed.get("vmaf_min", vmaf_val)), 3),
+            "vmaf_min_frame": round(min_val, 3),
             "ref_path": str(ref_path),
             "ref_duration_s": ref_meta["duration_s"],
         }
