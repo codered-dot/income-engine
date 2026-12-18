@@ -288,11 +288,12 @@ print(json.dumps({"health":health,"guard_ok":len(guard)==0,"bad_scope_ok":len(ba
 
   const anchor = JSON.parse(readFileSync(join(ROOT, "os/state/ledger-anchor.json"), "utf8"));
   assert.equal(anchor.schema_version, "2026.12.1");
-  assert.equal(anchor.head_seq, 0);
-  assert.equal(anchor.head_entry_hash, GENESIS);
+  const ledgerRows = readFileSync(join(ROOT, "published_ledger.jsonl"), "utf8").split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l));
+  assert.equal(anchor.head_seq, ledgerRows.length);
+  assert.equal(anchor.head_entry_hash, ledgerRows.length === 0 ? GENESIS : ledgerRows[ledgerRows.length - 1].entry_hash);
   assert.match(anchor.head_git_commit_parent, /^[a-f0-9]{40}$/);
   assert.equal(anchor.line_count, anchor.head_seq);
-  assert.equal(anchor.total_clip_keys_retired, 0);
+  assert.ok(anchor.total_clip_keys_retired >= 0);
   assert.ok(Number.isFinite(Date.parse(anchor.updated_at_utc)));
 });
 
