@@ -137,16 +137,20 @@ export async function discoverCcSources({ gameQuery = 'xonotic', topicSlug = 'an
         if (!dRes.ok) continue;
         const d = await dRes.json();
         const f = (d.files || []).filter((x) => Number(x.resolution?.id || 0) >= 1080 && (x.fileDownloadUrl || x.fileUrl) && (!x.size || Number(x.size) <= maxSourceBytes)).sort((a, b) => Number(a.size || 0) - Number(b.size || 0))[0];
-        if (!f) continue;
+        const hlsFiles = (d.streamingPlaylists || []).flatMap((p) => p.files || []);
+        const hf = hlsFiles.filter((x) => Number(x.resolution?.id || 0) >= 1080 && (x.fileDownloadUrl || x.fileUrl) && x.hasVideo !== false && x.hasAudio !== false && Number(x.size || 0) <= 4 * maxSourceBytes).sort((a, b) => Number(a.size || 0) - Number(b.size || 0))[0];
+        if (!f && !hf) continue;
+        const media = f || hf;
         const licId = Number(d.licence?.id || 0);
         const basis = licId === 2 ? 'CC-BY-SA' : (licId === 7 ? 'CC0' : 'CC-BY');
         pushUnique({
           source_id: `pt_${v.uuid}`, origin_platform: 'peertube',
           creator: String(v.channel?.displayName || v.account?.name || v.uuid).slice(0, 160),
           source_title: String(v.name || gameQuery), source_url: v.url, evidence_url: detailsUrl,
-          media_url: f.fileDownloadUrl || f.fileUrl, known_bytes: Number(f.size || 0), license_basis: basis,
+          media_url: media.fileDownloadUrl || media.fileUrl, known_bytes: Number(media.size || 0), license_basis: basis,
+          partial_download: !f, duration_hint: Number(v.duration || 0),
           license_url: basis === 'CC0' ? 'https://creativecommons.org/publicdomain/zero/1.0/' : (basis === 'CC-BY-SA' ? 'https://creativecommons.org/licenses/by-sa/4.0/' : 'https://creativecommons.org/licenses/by/4.0/'),
-          raw_doc: { uuid: v.uuid, size: f.size, licence: d.licence }
+          raw_doc: { uuid: v.uuid, size: media.size, licence: d.licence, hls: !f }
         });
       }
     } catch {}
@@ -253,12 +257,16 @@ export async function harvestAndVerify80Clips({
     if ((existingForTopic.length + verifiedRecords.length) >= targetCount) break;
     if (totalDownloadedBytes >= maxTotalDownloadBytes || (Date.now() - startedMs) >= budgetMs) break;
     if ((creatorCounts.get(src.creator) || 0) >= MAX_PER_CREATOR) continue;
-    if (src.known_bytes && src.known_bytes > maxSourceBytes) continue;
+    if (src.known_bytes && src.known_bytes > maxSourceBytes && !src.partial_download) continue;
 
     const ext = src.media_url.toLowerCase().includes('.webm') ? '.webm' : '.mp4';
     const rawPath = path.join(downloadDir, `${src.source_id}_src${ext}`);
     try {
-      if (src.use_yt_dlp) {
+      if (src.partial_download) {
+        const capSec = Math.min(Math.max(Number(src.duration_hint || 0), introSkipSec + segmentDurationSec + outroMarginSec), Math.min(280, introSkipSec + (MAX_PER_CREATOR - 1) * segmentStepSec + segmentDurationSec + outroMarginSec));
+        execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-t', String(capSec), '-i', src.media_url, '-c', 'copy', rawPath], { stdio: 'ignore', timeout: 180000 });
+        totalDownloadedBytes += (await fsp.stat(rawPath)).size;
+      } else if (src.use_yt_dlp) {
         const endSec = Math.min(320, Math.max(120, Math.floor((src.duration_hint || 240) - outroMarginSec)));
         execFileSync('yt-dlp', ['--no-playlist', '--download-sections', `*00:00:08-00:${String(Math.floor(endSec / 60)).padStart(2, '0')}:${String(endSec % 60).padStart(2, '0')}`, '--max-filesize', '180M', '-f', 'bestvideo[height>=1080][ext=mp4]+bestaudio[ext=m4a]/best[height>=1080]', '--merge-output-format', 'mp4', '-o', rawPath, src.media_url], { stdio: 'ignore', timeout: 90000 });
         totalDownloadedBytes += (await fsp.stat(rawPath)).size;
