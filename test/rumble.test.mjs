@@ -86,7 +86,7 @@ function gate(ctx, extra = []) {
     ...extra,
   ];
   try {
-    const stdout = execFileSync(process.execPath, args, { encoding: "utf8", env: { ...process.env, LOOP_ALLOW_LONG: "" } });
+    const stdout = execFileSync(process.execPath, args, { encoding: "utf8", env: { ...process.env, LOOP_ALLOW_LONG: "", FFPROBE: "/nonexistent/ffprobe" } });
     return { code: 0, out: JSON.parse(stdout) };
   } catch (err) {
     return { code: err.status ?? 1, stderr: String(err.stderr || ""), stdout: String(err.stdout || "") };
