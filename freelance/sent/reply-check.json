@@ -1,75 +1,30 @@
 {
   "schema": "income-engine/reply-check-v1",
-  "checkedAt": "2026-12-18T13:36:53.000Z",
+  "checkedAt": "2026-12-18T17:32:18.000Z",
   "overall": {
     "ok": true,
     "status": "ok",
-    "channelsOk": 2,
+    "channelsOk": 1,
     "channelsRequired": 2,
     "failedChannels": [],
     "unknownChannels": [
+      "gmail",
       "freelancermap"
     ],
     "needsHuman": true,
-    "summary": "Reply check passed. Gmail: ok (connected_gmail_attestation), 0 of 4 sent emails replied. dev.to: 0 comments. freelancermap: unknown_session_dead (independent, does not block). Independent/unknown: freelancermap."
+    "summary": "Reply check passed. Gmail: not_configured, 0 of 0 sent emails replied. dev.to: 0 comments. freelancermap: unknown_session_dead (independent, does not block). Independent/unknown: gmail, freelancermap."
   },
   "channels": {
     "gmail": {
       "channel": "gmail",
-      "status": "ok",
-      "ok": true,
-      "method": "connected_gmail_attestation",
-      "attestationFile": "freelance/sent/gmail-reply-attestation.json",
-      "attestationCheckedAt": "2026-12-17T15:06:10.000Z",
-      "attestationAgeHours": 22.5,
-      "attestationMaxAgeHours": 24,
-      "note": "GMAIL_APP_PASSWORD is not set in GitHub Actions. Gmail was checked through the connected Gmail account and attested in this file; add GMAIL_APP_PASSWORD to switch to live IMAP automatically.",
-      "messagesInWindow": null,
-      "sentChecked": 4,
-      "replied": 0,
-      "results": [
-        {
-          "draftId": "E01-FU1",
-          "recipient": "info@speedtoleadsites.com",
-          "channel": "gmail",
-          "replied": false,
-          "matchedAt": null,
-          "matchedMessageIdHeader": null,
-          "matchReason": null,
-          "checkedAt": "2026-12-17T15:06:10.000Z"
-        },
-        {
-          "draftId": "E01",
-          "recipient": "info@speedtoleadsites.com",
-          "channel": "gmail",
-          "replied": false,
-          "matchedAt": null,
-          "matchedMessageIdHeader": null,
-          "matchReason": null,
-          "checkedAt": "2026-12-17T15:06:10.000Z"
-        },
-        {
-          "draftId": "E02-FU1",
-          "recipient": "peria@eventai.fun",
-          "channel": "gmail",
-          "replied": false,
-          "matchedAt": null,
-          "matchedMessageIdHeader": null,
-          "matchReason": null,
-          "checkedAt": "2026-12-17T15:06:10.000Z"
-        },
-        {
-          "draftId": "E02",
-          "recipient": "peria@eventai.fun",
-          "channel": "gmail",
-          "replied": false,
-          "matchedAt": null,
-          "matchedMessageIdHeader": null,
-          "matchReason": null,
-          "checkedAt": "2026-12-17T15:06:10.000Z"
-        }
-      ],
-      "checkedAt": "2026-12-18T13:36:53.000Z"
+      "status": "not_configured",
+      "independent": true,
+      "blocksRun": false,
+      "ok": false,
+      "needsHuman": true,
+      "error": "GMAIL_USER or GMAIL_APP_PASSWORD is not set in GitHub Actions; Gmail attestation is stale (26.4 h old, max 24 h).",
+      "masterAction": "Add GMAIL_APP_PASSWORD (a Google app password for GMAIL_USER) to the repo Actions secrets to enable live IMAP; until then RAIL-Q2 checks Gmail with the connected Gmail account and refreshes freelance/sent/gmail-reply-attestation.json.",
+      "checkedAt": "2026-12-18T17:32:18.000Z"
     },
     "devto": {
       "channel": "devto",
@@ -80,7 +35,7 @@
       "comments": 0,
       "reactions": 0,
       "needsAttention": false,
-      "checkedAt": "2026-12-18T13:36:53.000Z",
+      "checkedAt": "2026-12-18T17:32:18.000Z",
       "method": "dev.to public API: GET /api/articles/:id and /api/comments?a_id=:id"
     },
     "freelancermap": {
@@ -89,12 +44,12 @@
       "independent": true,
       "blocksRun": false,
       "source": "freelance/sent/2026-12-16-D05-reply-check.json",
-      "reportCheckedAt": "2026-12-18T13:36:53.000Z",
+      "reportCheckedAt": "2026-12-18T17:32:18.000Z",
       "status": "unknown_session_dead",
       "replied": null,
       "ok": false,
       "needsHuman": true,
-      "lastCheckAt": "2026-12-18T13:36:52.000Z",
+      "lastCheckAt": "2026-12-18T17:32:17.000Z",
       "autoReplyStatus": null,
       "reason": "freelancermap answered with HTML, not JSON: the session cookie is spent or the request hit a bot wall",
       "note": "freelancermap reply state is UNKNOWN (session cookie spent or bot wall). This is its own independent status and does not fail the Gmail + dev.to reply check. Refresh FREELANCERMAP_COOKIE to restore it."
@@ -102,43 +57,11 @@
   },
   "sentReplies": [
     {
-      "draftId": "E01-FU1",
-      "recipient": "info@speedtoleadsites.com",
-      "channel": "gmail",
-      "replied": false,
-      "matchedAt": null,
-      "checkedAt": "2026-12-17T15:06:10.000Z"
-    },
-    {
-      "draftId": "E01",
-      "recipient": "info@speedtoleadsites.com",
-      "channel": "gmail",
-      "replied": false,
-      "matchedAt": null,
-      "checkedAt": "2026-12-17T15:06:10.000Z"
-    },
-    {
-      "draftId": "E02-FU1",
-      "recipient": "peria@eventai.fun",
-      "channel": "gmail",
-      "replied": false,
-      "matchedAt": null,
-      "checkedAt": "2026-12-17T15:06:10.000Z"
-    },
-    {
-      "draftId": "E02",
-      "recipient": "peria@eventai.fun",
-      "channel": "gmail",
-      "replied": false,
-      "matchedAt": null,
-      "checkedAt": "2026-12-17T15:06:10.000Z"
-    },
-    {
       "draftId": "D05",
       "channel": "freelancermap",
       "replied": null,
       "status": "unknown_session_dead",
-      "checkedAt": "2026-12-18T13:36:52.000Z"
+      "checkedAt": "2026-12-18T17:32:17.000Z"
     }
   ],
   "files": {

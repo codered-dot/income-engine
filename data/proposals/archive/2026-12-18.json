@@ -1,6 +1,6 @@
 {
   "schema": "income-engine/proposals-v1",
-  "generatedAt": "2026-12-18T09:13:14.913Z",
+  "generatedAt": "2026-12-18T13:36:04.365Z",
   "state": "autonomous_send_rail",
   "headline": "Autonomous send rail. Platform-confirmed sends only.",
   "note": "The rail sends a draft only through a legal logged-in path, after fit, quality, dedupe and cap checks. A draft is marked sent only when the platform confirms it. Sent proposals are locked: never edit or resend; corrections go in the next message.",
@@ -11,20 +11,20 @@
       "min": 6,
       "max": 12
     },
-    "nextPassAt": "2026-12-18T09:18:16.997Z",
-    "delayMinutes": 5.03,
+    "nextPassAt": "2026-12-18T13:44:35.881Z",
+    "delayMinutes": 8.53,
     "randomized": true
   },
   "sendFunnel": {
     "targetPerRun": 5,
-    "draftsInToday": 1,
+    "draftsInToday": 2,
     "qualityPassedThisPass": 0,
     "sentConfirmedThisPass": 0,
     "queuedForHumanThisPass": 0,
     "refusedBeforeSendThisPass": 0,
     "failedBeforeSendThisPass": 0,
     "alreadySentInToday": 0,
-    "awaitingHumanHand": 1,
+    "awaitingHumanHand": 2,
     "confirmedSentRecords": 1,
     "confirmedByPlatform": {
       "freelancermap": 1
@@ -38,7 +38,7 @@
     }
   },
   "sendAudit": {
-    "at": "2026-12-18T09:14:23.000Z",
+    "at": "2026-12-18T13:37:01.000Z",
     "sent": [],
     "queued": [],
     "refused": [],
@@ -49,17 +49,23 @@
         "outcome": "already_queued",
         "queueFile": "freelance/sent/queue/2026-12-17-D01.json",
         "status": "awaiting_human_hand"
+      },
+      {
+        "draftId": "D02",
+        "outcome": "already_queued",
+        "queueFile": "freelance/sent/queue/2026-12-17-D02.json",
+        "status": "awaiting_human_hand"
       }
     ],
     "failureLog": "freelance/sent/failures/2026-12-18.jsonl"
   },
   "digest": {
     "date": "2026-12-18",
-    "generatedAt": "2026-12-18T09:13:14.913Z",
-    "jobsSeen": 939,
-    "freshJobs": 204,
-    "draftsReady": 1,
-    "waitingOnMe": 1,
+    "generatedAt": "2026-12-18T13:36:04.365Z",
+    "jobsSeen": 921,
+    "freshJobs": 160,
+    "draftsReady": 2,
+    "waitingOnMe": 2,
     "newDrafts": 0,
     "sent": 1,
     "replied": 0,
@@ -70,7 +76,8 @@
     "revenueWonEur": 0,
     "pipelineValueEur": 299,
     "draftStatuses": {
-      "D01": "new"
+      "D01": "new",
+      "D02": "new"
     },
     "bestDraft": {
       "id": "D01",
@@ -95,23 +102,23 @@
         "status": "active",
         "dead": false,
         "dropped": false,
-        "seen": 693,
-        "fresh": 153,
-        "eligible": 0,
-        "drafted": 0,
-        "refused": 693,
+        "seen": 678,
+        "fresh": 122,
+        "eligible": 1,
+        "drafted": 1,
+        "refused": 677,
         "refusedByCode": {
-          "fit_reject": 154,
-          "below_floor": 2,
-          "too_old": 86,
-          "duplicate": 451
+          "fit_reject": 123,
+          "below_floor": 1,
+          "too_old": 75,
+          "duplicate": 478
         },
-        "lastFetchAt": "2026-12-18T09:13:14.913Z",
-        "lastJobAt": "2026-12-18T09:13:14.913Z",
+        "lastFetchAt": "2026-12-18T13:36:04.365Z",
+        "lastJobAt": "2026-12-18T13:36:04.365Z",
         "droppedAt": null,
         "dropReason": null,
         "consecutiveEmptyRuns": 0,
-        "runs": 13
+        "runs": 14
       },
       {
         "id": "freelancermap",
@@ -119,21 +126,21 @@
         "status": "active",
         "dead": false,
         "dropped": false,
-        "seen": 186,
-        "fresh": 25,
+        "seen": 183,
+        "fresh": 36,
         "eligible": 0,
         "drafted": 0,
-        "refused": 186,
+        "refused": 183,
         "refusedByCode": {
-          "fit_reject": 142,
-          "duplicate": 44
+          "fit_reject": 140,
+          "duplicate": 43
         },
-        "lastFetchAt": "2026-12-18T09:13:14.913Z",
-        "lastJobAt": "2026-12-18T09:13:14.913Z",
+        "lastFetchAt": "2026-12-18T13:36:04.365Z",
+        "lastJobAt": "2026-12-18T13:36:04.365Z",
         "droppedAt": null,
         "dropReason": null,
         "consecutiveEmptyRuns": 0,
-        "runs": 13
+        "runs": 14
       },
       {
         "id": "hn_who_is_hiring",
@@ -313,20 +320,20 @@
         "dead": false,
         "dropped": false,
         "seen": 60,
-        "fresh": 26,
+        "fresh": 2,
         "eligible": 1,
         "drafted": 1,
         "refused": 59,
         "refusedByCode": {
-          "fit_reject": 28,
-          "duplicate": 31
+          "fit_reject": 11,
+          "duplicate": 48
         },
-        "lastFetchAt": "2026-12-18T09:13:14.913Z",
-        "lastJobAt": "2026-12-18T09:13:14.913Z",
+        "lastFetchAt": "2026-12-18T13:36:04.365Z",
+        "lastJobAt": "2026-12-18T13:36:04.365Z",
         "droppedAt": null,
         "dropReason": null,
         "consecutiveEmptyRuns": 0,
-        "runs": 13
+        "runs": 14
       },
       {
         "id": "contra_public",
@@ -435,17 +442,17 @@
         {
           "code": "fit_reject",
           "label": "Fit reject",
-          "count": 324
+          "count": 274
         },
         {
           "code": "below_floor",
           "label": "Below floor",
-          "count": 2
+          "count": 1
         },
         {
           "code": "too_old",
           "label": "Too old",
-          "count": 86
+          "count": 75
         },
         {
           "code": "closed",
@@ -455,7 +462,7 @@
         {
           "code": "duplicate",
           "label": "Duplicate",
-          "count": 526
+          "count": 569
         },
         {
           "code": "cap",
@@ -468,49 +475,36 @@
           "count": 0
         }
       ],
-      "fitRejectTotal": 324,
+      "fitRejectTotal": 274,
       "topFitSubReasons": [
         {
           "reason": "outside our delivery ability: no real service match",
-          "count": 121
+          "count": 86
         },
         {
           "reason": "low fit score (below 65)",
-          "count": 39
+          "count": 32
         },
         {
           "reason": "STACK_NOT_OFFERED",
-          "count": 21
-        },
-        {
-          "reason": "creative scripted video or motion-graphics work is outside our pipeline",
-          "count": 10
+          "count": 19
         },
         {
           "reason": "sales, commission or business-development role is outside our fixed-scope service model",
-          "count": 9
+          "count": 7
+        },
+        {
+          "reason": "large platform build, ad-ops migration or AI consulting role is outside our service inventory",
+          "count": 5
         }
       ],
-      "otherFitRejects": 124,
-      "duplicatesWithinSource": 454,
+      "otherFitRejects": 125,
+      "duplicatesWithinSource": 470,
       "unusableSources": [
-        {
-          "id": "freelancer_rss",
-          "name": "Freelancer.com public RSS",
-          "seen": 693,
-          "eligible": 0,
-          "drafts": 0,
-          "historyDrafts": 20,
-          "status": "active",
-          "dropped": false,
-          "dead": false,
-          "dropReason": null,
-          "detail": "693 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
-        },
         {
           "id": "freelancermap",
           "name": "freelancermap.de projects",
-          "seen": 186,
+          "seen": 183,
           "eligible": 0,
           "drafts": 0,
           "historyDrafts": 2,
@@ -518,7 +512,7 @@
           "dropped": false,
           "dead": false,
           "dropReason": null,
-          "detail": "186 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+          "detail": "183 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
         },
         {
           "id": "hn_who_is_hiring",
@@ -721,19 +715,19 @@
     "activeSources": 3,
     "deadSources": 0,
     "droppedSources": 10,
-    "seen": 939,
-    "rawItems": 1393,
-    "duplicatesWithinSource": 454,
-    "newJobs": 204,
-    "ledgerDuplicates": 734,
+    "seen": 921,
+    "rawItems": 1391,
+    "duplicatesWithinSource": 470,
+    "newJobs": 160,
+    "ledgerDuplicates": 759,
     "staleRefused": 1,
     "rechecked": 0,
-    "eligible": 1,
-    "drafts": 1,
-    "refused": 938,
+    "eligible": 2,
+    "drafts": 2,
+    "refused": 919,
     "networkRequests": 74,
     "freshTarget": 200,
-    "freshTargetMet": true,
+    "freshTargetMet": false,
     "globalDraftCap": 5,
     "draftMaxAgeHours": 36
   },
@@ -800,52 +794,51 @@
     ]
   },
   "refusalReasons": {
-    "already_seen_current_policy": 498,
-    "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 126,
-    "outside our delivery ability: no real service match": 121,
-    "older_than_36_hours": 85,
-    "low fit score (below 65)": 48,
-    "EMPLOYMENT_OR_LEASING: listing is an employee-leasing (Arbeitnehmerüberlassung/ANÜ) role, not a fixed-scope freelance project": 21,
-    "title_already_seen": 12,
-    "creative scripted video or motion-graphics work is outside our pipeline": 10,
-    "sales, commission or business-development role is outside our fixed-scope service model": 9,
+    "already_seen_current_policy": 544,
+    "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 121,
+    "outside our delivery ability: no real service match": 86,
+    "older_than_36_hours": 74,
+    "low fit score (below 65)": 41,
+    "EMPLOYMENT_OR_LEASING: listing is an employee-leasing (Arbeitnehmerüberlassung/ANÜ) role, not a fixed-scope freelance project": 22,
+    "title_already_seen": 10,
     "content_hash_already_seen": 7,
-    "STACK_NOT_OFFERED: client asked for After Effects/Premiere/DaVinci/motion graphics; video covers ffmpeg batch editing pipeline only. The draft must not substitute a different product.": 7,
-    "proposal_already_drafted": 4,
-    "STACK_NOT_OFFERED: client asked for PHP/Laravel/Ruby/Django/Node web app; static_site covers hand-written HTML/CSS static pages only. The draft must not substitute a different product.": 4,
+    "sales, commission or business-development role is outside our fixed-scope service model": 7,
+    "STACK_NOT_OFFERED: client asked for PHP/Laravel/Ruby/Django/Node web app; static_site covers hand-written HTML/CSS static pages only. The draft must not substitute a different product.": 6,
+    "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 5,
     "daily_cap_reached": 3,
     "NO_PROJECT_SIGNAL: listing has none of the project/fixed-price words (fixed price, budget, project, auf Anfrage, hourly rate); it does not ask for a fixed-scope deliverable": 3,
-    "below_floor": 2,
+    "proposal_already_drafted": 3,
+    "creative scripted video or motion-graphics work is outside our pipeline": 2,
     "proposal_check_failed": 2,
+    "STACK_NOT_OFFERED: client asked for After Effects/Premiere/DaVinci/motion graphics; video covers ffmpeg batch editing pipeline only. The draft must not substitute a different product.": 2,
+    "STACK_NOT_OFFERED: client asked for Python/PHP/C#/Ruby/Go; node_script covers Node.js scripts only (Node 20, no paid dependencies). The draft must not substitute a different product.": 2,
     "AWS/Docker infrastructure work is outside our proof list": 1,
-    "incomplete job: title, URL or description missing": 1,
-    "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 1,
-    "large WordPress remediation/WCAG project is outside our service inventory": 1,
+    "below_floor": 1,
+    "bulk email or personal-data scraping is outside our delivery rules": 1,
+    "cold email outreach and lead-generation work is outside our service list": 1,
+    "off-platform payment, fake reviews or bypass request": 1,
     "older_than_30_days": 1,
-    "paid ads campaign management is outside our copy and build services": 1,
-    "STACK_NOT_OFFERED: client asked for Python/PHP/C#/Ruby/Go; node_script covers Node.js scripts only (Node 20, no paid dependencies). The draft must not substitute a different product.": 1,
-    "STACK_NOT_OFFERED: client asked for React/Next.js/Vue/Angular/Svelte; static_site covers hand-written HTML/CSS static pages only. The draft must not substitute a different product.": 1,
     "STACK_NOT_OFFERED: client asked for WordPress/Shopify/Webflow/Wix CMS; static_site covers hand-written HTML/CSS static pages only (WordPress-to-static export is covered). The draft must not substitute a different product.": 1
   },
   "refusals": {
     "schema": "income-engine/refusals-v1",
-    "generatedAt": "2026-12-18T09:13:14.913Z",
+    "generatedAt": "2026-12-18T13:36:04.365Z",
     "date": "2026-12-18",
     "codes": [
       {
         "code": "fit_reject",
         "label": "Fit reject",
-        "count": 324
+        "count": 274
       },
       {
         "code": "below_floor",
         "label": "Below floor",
-        "count": 2
+        "count": 1
       },
       {
         "code": "too_old",
         "label": "Too old",
-        "count": 86
+        "count": 75
       },
       {
         "code": "closed",
@@ -855,7 +848,7 @@
       {
         "code": "duplicate",
         "label": "Duplicate",
-        "count": 526
+        "count": 569
       },
       {
         "code": "cap",
@@ -869,35 +862,35 @@
       }
     ],
     "byCode": {
-      "fit_reject": 324,
-      "below_floor": 2,
-      "too_old": 86,
+      "fit_reject": 274,
+      "below_floor": 1,
+      "too_old": 75,
       "closed": 0,
-      "duplicate": 526,
+      "duplicate": 569,
       "cap": 0,
       "other": 0
     },
-    "fitRejectTotal": 324,
+    "fitRejectTotal": 274,
     "topFitSubReasons": [
       {
         "reason": "outside our delivery ability: no real service match",
-        "count": 121
+        "count": 86
       },
       {
         "reason": "low fit score (below 65)",
-        "count": 39
+        "count": 32
       },
       {
         "reason": "STACK_NOT_OFFERED",
-        "count": 21
-      },
-      {
-        "reason": "creative scripted video or motion-graphics work is outside our pipeline",
-        "count": 10
+        "count": 19
       },
       {
         "reason": "sales, commission or business-development role is outside our fixed-scope service model",
-        "count": 9
+        "count": 7
+      },
+      {
+        "reason": "large platform build, ad-ops migration or AI consulting role is outside our service inventory",
+        "count": 5
       }
     ],
     "refusedSources": [
@@ -912,32 +905,19 @@
         ]
       }
     ],
-    "otherFitRejects": 124,
-    "duplicatesWithinSource": 454,
+    "otherFitRejects": 125,
+    "duplicatesWithinSource": 470,
     "totals": {
-      "seen": 939,
-      "eligible": 1,
-      "drafts": 1,
-      "refused": 938
+      "seen": 921,
+      "eligible": 2,
+      "drafts": 2,
+      "refused": 919
     },
     "unusableSources": [
       {
-        "id": "freelancer_rss",
-        "name": "Freelancer.com public RSS",
-        "seen": 693,
-        "eligible": 0,
-        "drafts": 0,
-        "historyDrafts": 20,
-        "status": "active",
-        "dropped": false,
-        "dead": false,
-        "dropReason": null,
-        "detail": "693 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
-      },
-      {
         "id": "freelancermap",
         "name": "freelancermap.de projects",
-        "seen": 186,
+        "seen": 183,
         "eligible": 0,
         "drafts": 0,
         "historyDrafts": 2,
@@ -945,7 +925,7 @@
         "dropped": false,
         "dead": false,
         "dropReason": null,
-        "detail": "186 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+        "detail": "183 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
       },
       {
         "id": "hn_who_is_hiring",
@@ -1155,40 +1135,40 @@
         "status": "active",
         "dead": false,
         "dropped": false,
-        "seen": 693,
-        "fresh": 153,
-        "rawItems": 1147,
-        "duplicatesWithinSource": 454,
-        "eligible": 0,
-        "drafts": 0,
-        "drafted": 0,
-        "refused": 693,
+        "seen": 678,
+        "fresh": 122,
+        "rawItems": 1148,
+        "duplicatesWithinSource": 470,
+        "eligible": 1,
+        "drafts": 1,
+        "drafted": 1,
+        "refused": 677,
         "refusedByCode": {
-          "fit_reject": 154,
-          "below_floor": 2,
-          "too_old": 86,
+          "fit_reject": 123,
+          "below_floor": 1,
+          "too_old": 75,
           "closed": 0,
-          "duplicate": 451,
+          "duplicate": 478,
           "cap": 0,
           "other": 0
         },
         "dedupeReasons": {
-          "already_seen_current_policy": 426,
-          "older_than_36_hours": 85,
-          "title_already_seen": 11,
-          "content_hash_already_seen": 7,
+          "already_seen_current_policy": 457,
+          "older_than_36_hours": 74,
+          "title_already_seen": 9,
+          "content_hash_already_seen": 6,
           "daily_cap_reached": 3,
-          "proposal_already_drafted": 3,
-          "below_floor": 2,
-          "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 1,
+          "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 2,
+          "proposal_already_drafted": 2,
+          "below_floor": 1,
           "proposal_check_failed": 1
         },
-        "lastFetchAt": "2026-12-18T09:13:14.913Z",
-        "lastJobAt": "2026-12-18T09:13:14.913Z",
+        "lastFetchAt": "2026-12-18T13:36:04.365Z",
+        "lastJobAt": "2026-12-18T13:36:04.365Z",
         "dropReason": null,
         "droppedAt": null,
         "consecutiveEmptyRuns": 0,
-        "runs": 13,
+        "runs": 14,
         "errors": []
       },
       {
@@ -1197,36 +1177,37 @@
         "status": "active",
         "dead": false,
         "dropped": false,
-        "seen": 186,
-        "fresh": 25,
-        "rawItems": 186,
+        "seen": 183,
+        "fresh": 36,
+        "rawItems": 183,
         "duplicatesWithinSource": 0,
         "eligible": 0,
         "drafts": 0,
         "drafted": 0,
-        "refused": 186,
+        "refused": 183,
         "refusedByCode": {
-          "fit_reject": 142,
+          "fit_reject": 140,
           "below_floor": 0,
           "too_old": 0,
           "closed": 0,
-          "duplicate": 44,
+          "duplicate": 43,
           "cap": 0,
           "other": 0
         },
         "dedupeReasons": {
-          "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 100,
-          "already_seen_current_policy": 42,
-          "EMPLOYMENT_OR_LEASING: listing is an employee-leasing (Arbeitnehmerüberlassung/ANÜ) role, not a fixed-scope freelance project": 17,
+          "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 88,
+          "already_seen_current_policy": 40,
+          "EMPLOYMENT_OR_LEASING: listing is an employee-leasing (Arbeitnehmerüberlassung/ANÜ) role, not a fixed-scope freelance project": 16,
+          "content_hash_already_seen": 1,
           "proposal_already_drafted": 1,
           "proposal_check_failed": 1
         },
-        "lastFetchAt": "2026-12-18T09:13:14.913Z",
-        "lastJobAt": "2026-12-18T09:13:14.913Z",
+        "lastFetchAt": "2026-12-18T13:36:04.365Z",
+        "lastJobAt": "2026-12-18T13:36:04.365Z",
         "dropReason": null,
         "droppedAt": null,
         "consecutiveEmptyRuns": 0,
-        "runs": 13,
+        "runs": 14,
         "errors": []
       },
       {
@@ -1524,7 +1505,7 @@
         "dead": false,
         "dropped": false,
         "seen": 60,
-        "fresh": 26,
+        "fresh": 2,
         "rawItems": 60,
         "duplicatesWithinSource": 0,
         "eligible": 1,
@@ -1532,26 +1513,26 @@
         "drafted": 1,
         "refused": 59,
         "refusedByCode": {
-          "fit_reject": 28,
+          "fit_reject": 11,
           "below_floor": 0,
           "too_old": 0,
           "closed": 0,
-          "duplicate": 31,
+          "duplicate": 48,
           "cap": 0,
           "other": 0
         },
         "dedupeReasons": {
-          "already_seen_current_policy": 30,
-          "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 2,
-          "NO_PROJECT_SIGNAL: listing has none of the project/fixed-price words (fixed price, budget, project, auf Anfrage, hourly rate); it does not ask for a fixed-scope deliverable": 1,
+          "already_seen_current_policy": 47,
+          "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 6,
+          "NO_PROJECT_SIGNAL: listing has none of the project/fixed-price words (fixed price, budget, project, auf Anfrage, hourly rate); it does not ask for a fixed-scope deliverable": 3,
           "title_already_seen": 1
         },
-        "lastFetchAt": "2026-12-18T09:13:14.913Z",
-        "lastJobAt": "2026-12-18T09:13:14.913Z",
+        "lastFetchAt": "2026-12-18T13:36:04.365Z",
+        "lastJobAt": "2026-12-18T13:36:04.365Z",
         "dropReason": null,
         "droppedAt": null,
         "consecutiveEmptyRuns": 0,
-        "runs": 13,
+        "runs": 14,
         "errors": []
       },
       {
@@ -1609,15 +1590,15 @@
   ],
   "sourceHealth": {
     "schema": "income-engine/source-health-v1",
-    "generatedAt": "2026-12-18T09:13:14.913Z",
+    "generatedAt": "2026-12-18T13:36:04.365Z",
     "sources": {
       "freelancer_rss": {
         "id": "freelancer_rss",
         "firstSeenAt": "2026-12-16T08:16:37.000Z",
-        "lastRunAt": "2026-12-18T09:13:14.913Z",
-        "lastFetchAt": "2026-12-18T09:13:14.913Z",
-        "lastJobAt": "2026-12-18T09:13:14.913Z",
-        "runs": 13,
+        "lastRunAt": "2026-12-18T13:36:04.365Z",
+        "lastFetchAt": "2026-12-18T13:36:04.365Z",
+        "lastJobAt": "2026-12-18T13:36:04.365Z",
+        "runs": 14,
         "consecutiveEmptyRuns": 0,
         "dropped": false,
         "droppedAt": null,
@@ -1628,10 +1609,10 @@
       "freelancermap": {
         "id": "freelancermap",
         "firstSeenAt": "2026-12-16T08:16:37.000Z",
-        "lastRunAt": "2026-12-18T09:13:14.913Z",
-        "lastFetchAt": "2026-12-18T09:13:14.913Z",
-        "lastJobAt": "2026-12-18T09:13:14.913Z",
-        "runs": 13,
+        "lastRunAt": "2026-12-18T13:36:04.365Z",
+        "lastFetchAt": "2026-12-18T13:36:04.365Z",
+        "lastJobAt": "2026-12-18T13:36:04.365Z",
+        "runs": 14,
         "consecutiveEmptyRuns": 0,
         "dropped": false,
         "droppedAt": null,
@@ -1782,10 +1763,10 @@
       "twine": {
         "id": "twine",
         "firstSeenAt": "2026-12-16T08:16:37.000Z",
-        "lastRunAt": "2026-12-18T09:13:14.913Z",
-        "lastFetchAt": "2026-12-18T09:13:14.913Z",
-        "lastJobAt": "2026-12-18T09:13:14.913Z",
-        "runs": 13,
+        "lastRunAt": "2026-12-18T13:36:04.365Z",
+        "lastFetchAt": "2026-12-18T13:36:04.365Z",
+        "lastJobAt": "2026-12-18T13:36:04.365Z",
+        "runs": 14,
         "consecutiveEmptyRuns": 0,
         "dropped": false,
         "droppedAt": null,
@@ -1825,58 +1806,58 @@
         "daily": 5,
         "weekly": 25
       },
-      "seen": 693,
-      "rawItems": 1147,
-      "duplicatesWithinSource": 454,
-      "newJobs": 153,
-      "ledgerDuplicates": 539,
+      "seen": 678,
+      "rawItems": 1148,
+      "duplicatesWithinSource": 470,
+      "newJobs": 122,
+      "ledgerDuplicates": 555,
       "dedupeReasons": {
-        "already_seen_current_policy": 426,
-        "older_than_36_hours": 85,
-        "title_already_seen": 11,
-        "content_hash_already_seen": 7,
+        "already_seen_current_policy": 457,
+        "older_than_36_hours": 74,
+        "title_already_seen": 9,
+        "content_hash_already_seen": 6,
         "daily_cap_reached": 3,
-        "proposal_already_drafted": 3,
-        "below_floor": 2,
-        "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 1,
+        "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 2,
+        "proposal_already_drafted": 2,
+        "below_floor": 1,
         "proposal_check_failed": 1
       },
       "staleRefused": 1,
       "rechecked": 0,
-      "eligible": 0,
-      "drafts": 0,
-      "refused": 693,
+      "eligible": 1,
+      "drafts": 1,
+      "refused": 677,
       "refusalReasons": {
-        "already_seen_current_policy": 426,
-        "outside our delivery ability: no real service match": 104,
-        "older_than_36_hours": 85,
-        "low fit score (below 65)": 43,
-        "title_already_seen": 11,
-        "creative scripted video or motion-graphics work is outside our pipeline": 9,
-        "sales, commission or business-development role is outside our fixed-scope service model": 9,
-        "content_hash_already_seen": 7,
-        "STACK_NOT_OFFERED: client asked for After Effects/Premiere/DaVinci/motion graphics; video covers ffmpeg batch editing pipeline only. The draft must not substitute a different product.": 6,
-        "STACK_NOT_OFFERED: client asked for PHP/Laravel/Ruby/Django/Node web app; static_site covers hand-written HTML/CSS static pages only. The draft must not substitute a different product.": 4,
+        "already_seen_current_policy": 457,
+        "outside our delivery ability: no real service match": 84,
+        "older_than_36_hours": 74,
+        "low fit score (below 65)": 35,
+        "title_already_seen": 9,
+        "sales, commission or business-development role is outside our fixed-scope service model": 7,
+        "content_hash_already_seen": 6,
+        "STACK_NOT_OFFERED: client asked for PHP/Laravel/Ruby/Django/Node web app; static_site covers hand-written HTML/CSS static pages only. The draft must not substitute a different product.": 6,
+        "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 5,
         "daily_cap_reached": 3,
         "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 3,
-        "proposal_already_drafted": 3,
-        "below_floor": 2,
-        "incomplete job: title, URL or description missing": 1,
-        "large platform build, ad-ops migration or AI consulting role is outside our service inventory": 1,
-        "large WordPress remediation/WCAG project is outside our service inventory": 1,
+        "creative scripted video or motion-graphics work is outside our pipeline": 2,
+        "proposal_already_drafted": 2,
+        "STACK_NOT_OFFERED: client asked for After Effects/Premiere/DaVinci/motion graphics; video covers ffmpeg batch editing pipeline only. The draft must not substitute a different product.": 2,
+        "STACK_NOT_OFFERED: client asked for Python/PHP/C#/Ruby/Go; node_script covers Node.js scripts only (Node 20, no paid dependencies). The draft must not substitute a different product.": 2,
+        "AWS/Docker infrastructure work is outside our proof list": 1,
+        "below_floor": 1,
+        "bulk email or personal-data scraping is outside our delivery rules": 1,
+        "cold email outreach and lead-generation work is outside our service list": 1,
+        "off-platform payment, fake reviews or bypass request": 1,
         "older_than_30_days": 1,
-        "paid ads campaign management is outside our copy and build services": 1,
         "proposal_check_failed": 1,
-        "STACK_NOT_OFFERED: client asked for Python/PHP/C#/Ruby/Go; node_script covers Node.js scripts only (Node 20, no paid dependencies). The draft must not substitute a different product.": 1,
-        "STACK_NOT_OFFERED: client asked for React/Next.js/Vue/Angular/Svelte; static_site covers hand-written HTML/CSS static pages only. The draft must not substitute a different product.": 1,
         "STACK_NOT_OFFERED: client asked for WordPress/Shopify/Webflow/Wix CMS; static_site covers hand-written HTML/CSS static pages only (WordPress-to-static export is covered). The draft must not substitute a different product.": 1
       },
       "refusedByCode": {
-        "fit_reject": 154,
-        "below_floor": 2,
-        "too_old": 86,
+        "fit_reject": 123,
+        "below_floor": 1,
+        "too_old": 75,
         "closed": 0,
-        "duplicate": 451,
+        "duplicate": 478,
         "cap": 0,
         "other": 0
       },
@@ -1884,18 +1865,18 @@
       "downloaded": 44,
       "cached": 0,
       "errors": [],
-      "priorDraftedDuplicates": 3,
+      "priorDraftedDuplicates": 2,
       "status": "active",
       "dead": false,
       "dropped": false,
       "droppedAt": null,
       "dropReason": null,
-      "lastFetchAt": "2026-12-18T09:13:14.913Z",
-      "lastJobAt": "2026-12-18T09:13:14.913Z",
-      "runs": 13,
+      "lastFetchAt": "2026-12-18T13:36:04.365Z",
+      "lastJobAt": "2026-12-18T13:36:04.365Z",
+      "runs": 14,
       "consecutiveEmptyRuns": 0,
       "lastError": null,
-      "fresh": 153
+      "fresh": 122
     },
     {
       "id": "freelancermap",
@@ -1912,15 +1893,16 @@
         "daily": 2,
         "weekly": 6
       },
-      "seen": 186,
-      "rawItems": 186,
+      "seen": 183,
+      "rawItems": 183,
       "duplicatesWithinSource": 0,
-      "newJobs": 25,
-      "ledgerDuplicates": 161,
+      "newJobs": 36,
+      "ledgerDuplicates": 147,
       "dedupeReasons": {
-        "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 100,
-        "already_seen_current_policy": 42,
-        "EMPLOYMENT_OR_LEASING: listing is an employee-leasing (Arbeitnehmerüberlassung/ANÜ) role, not a fixed-scope freelance project": 17,
+        "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 88,
+        "already_seen_current_policy": 40,
+        "EMPLOYMENT_OR_LEASING: listing is an employee-leasing (Arbeitnehmerüberlassung/ANÜ) role, not a fixed-scope freelance project": 16,
+        "content_hash_already_seen": 1,
         "proposal_already_drafted": 1,
         "proposal_check_failed": 1
       },
@@ -1928,23 +1910,22 @@
       "rechecked": 0,
       "eligible": 0,
       "drafts": 0,
-      "refused": 186,
+      "refused": 183,
       "refusalReasons": {
-        "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 117,
-        "already_seen_current_policy": 42,
-        "EMPLOYMENT_OR_LEASING: listing is an employee-leasing (Arbeitnehmerüberlassung/ANÜ) role, not a fixed-scope freelance project": 21,
-        "low fit score (below 65)": 3,
-        "AWS/Docker infrastructure work is outside our proof list": 1,
-        "outside our delivery ability: no real service match": 1,
+        "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 112,
+        "already_seen_current_policy": 40,
+        "EMPLOYMENT_OR_LEASING: listing is an employee-leasing (Arbeitnehmerüberlassung/ANÜ) role, not a fixed-scope freelance project": 22,
+        "low fit score (below 65)": 6,
+        "content_hash_already_seen": 1,
         "proposal_already_drafted": 1,
         "proposal_check_failed": 1
       },
       "refusedByCode": {
-        "fit_reject": 142,
+        "fit_reject": 140,
         "below_floor": 0,
         "too_old": 0,
         "closed": 0,
-        "duplicate": 44,
+        "duplicate": 43,
         "cap": 0,
         "other": 0
       },
@@ -1958,12 +1939,12 @@
       "dropped": false,
       "droppedAt": null,
       "dropReason": null,
-      "lastFetchAt": "2026-12-18T09:13:14.913Z",
-      "lastJobAt": "2026-12-18T09:13:14.913Z",
-      "runs": 13,
+      "lastFetchAt": "2026-12-18T13:36:04.365Z",
+      "lastJobAt": "2026-12-18T13:36:04.365Z",
+      "runs": 14,
       "consecutiveEmptyRuns": 0,
       "lastError": null,
-      "fresh": 25
+      "fresh": 36
     },
     {
       "id": "hn_who_is_hiring",
@@ -2460,12 +2441,12 @@
       "seen": 60,
       "rawItems": 60,
       "duplicatesWithinSource": 0,
-      "newJobs": 26,
-      "ledgerDuplicates": 34,
+      "newJobs": 2,
+      "ledgerDuplicates": 57,
       "dedupeReasons": {
-        "already_seen_current_policy": 30,
-        "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 2,
-        "NO_PROJECT_SIGNAL: listing has none of the project/fixed-price words (fixed price, budget, project, auf Anfrage, hourly rate); it does not ask for a fixed-scope deliverable": 1,
+        "already_seen_current_policy": 47,
+        "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 6,
+        "NO_PROJECT_SIGNAL: listing has none of the project/fixed-price words (fixed price, budget, project, auf Anfrage, hourly rate); it does not ask for a fixed-scope deliverable": 3,
         "title_already_seen": 1
       },
       "staleRefused": 0,
@@ -2474,21 +2455,18 @@
       "drafts": 1,
       "refused": 59,
       "refusalReasons": {
-        "already_seen_current_policy": 30,
-        "outside our delivery ability: no real service match": 16,
+        "already_seen_current_policy": 47,
         "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 6,
         "NO_PROJECT_SIGNAL: listing has none of the project/fixed-price words (fixed price, budget, project, auf Anfrage, hourly rate); it does not ask for a fixed-scope deliverable": 3,
-        "low fit score (below 65)": 2,
-        "creative scripted video or motion-graphics work is outside our pipeline": 1,
-        "STACK_NOT_OFFERED: client asked for After Effects/Premiere/DaVinci/motion graphics; video covers ffmpeg batch editing pipeline only. The draft must not substitute a different product.": 1,
+        "outside our delivery ability: no real service match": 2,
         "title_already_seen": 1
       },
       "refusedByCode": {
-        "fit_reject": 28,
+        "fit_reject": 11,
         "below_floor": 0,
         "too_old": 0,
         "closed": 0,
-        "duplicate": 31,
+        "duplicate": 48,
         "cap": 0,
         "other": 0
       },
@@ -2496,18 +2474,18 @@
       "downloaded": 6,
       "cached": 0,
       "errors": [],
-      "priorDraftedDuplicates": 0,
+      "priorDraftedDuplicates": 1,
       "status": "active",
       "dead": false,
       "dropped": false,
       "droppedAt": null,
       "dropReason": null,
-      "lastFetchAt": "2026-12-18T09:13:14.913Z",
-      "lastJobAt": "2026-12-18T09:13:14.913Z",
-      "runs": 13,
+      "lastFetchAt": "2026-12-18T13:36:04.365Z",
+      "lastJobAt": "2026-12-18T13:36:04.365Z",
+      "runs": 14,
       "consecutiveEmptyRuns": 0,
       "lastError": null,
-      "fresh": 26
+      "fresh": 2
     },
     {
       "id": "contra_public",
@@ -2609,6 +2587,52 @@
         "quote": "You agree that you will not use any robot, spider, scraper or other automated means to access the Website via any means, including for the avoidance of doubt access to our API or application programming interface, for any purpose without our express written permission."
       },
       "queuedAt": "2026-12-17T05:18:49.000Z"
+    },
+    {
+      "jobId": "job_a793ee0eda37",
+      "source": "freelancer_rss",
+      "sourceName": "Freelancer.com public RSS",
+      "sourceHomepage": "https://www.freelancer.com/",
+      "title": "Product Research and Data Collection Automation for Naver Shopping",
+      "company": null,
+      "url": "https://freelancer.com/projects/data-collection/product-research-data-collection",
+      "publishedAt": "2026-12-18T11:20:31.000Z",
+      "score": 65,
+      "serviceId": "apify",
+      "serviceName": "Apify public-data collection",
+      "price": "$499 USD",
+      "amountLocal": 499,
+      "amountEur": 499,
+      "currency": "USD",
+      "tier": "high",
+      "tierName": "High package",
+      "nextTierName": "Retainer package",
+      "upsell": "The next tier is the Retainer package: it delivers the same scope and monitoring for one site each month.",
+      "delivery": "7 days",
+      "wordCount": 183,
+      "language": "en",
+      "proposal": "You wrote: \"Build a reusable tool that searches keywords with the overseas direct purchase filter on Naver Shopping, collects Naver Smart Store product data into\". I would build a small Apify Actor for the public pages you name, test it on a sample, keep only public listings, and deliver a clean Excel/CSV with dedupe and a short run report.\n\nI have 10 public Apify Actors in my store, with 16 built in total: https://apify.com/codered_engine. I use public data only and do not bypass logins or CAPTCHAs.\n\nFixed price: $499 USD, delivery in 7 days. I do not collect private personal data.\n\nThis high package adds two Actors or up to 2,000 rows with dedupe, schedule notes and a run report and the Actor set plus 30 days of run monitoring and one schedule check.\n\nCan you send one sample page URL and the exact columns you need?\n\nThe next tier is the Retainer package: it delivers the same scope and monitoring for one site each month.\n\nIf you want a paid start today, book the small GEO audit (€149, 24-hour delivery) here: https://buy.stripe.com/7sY5kGdaigUM4iBcGc4ko1l",
+      "quote": "Build a reusable tool that searches keywords with the overseas direct purchase filter on Naver Shopping, collects Naver Smart Store product data into",
+      "attribution": "Project from Freelancer.com public RSS. Source: Freelancer.com.",
+      "termsNote": "Official public project RSS feeds (rss.xml and per-skill job_*.xml). No login, no page scraping. Freelancer bid-form automation needs express written permission, so the rail sends only where a legal logged-in send path exists and never bids without a session.",
+      "channel": "freelancer_rss_public_apply_draft",
+      "state": "manual_send_required",
+      "stateLabel": "MANUAL — platform/session blocker",
+      "gateReason": "public_feed_draft_only_human_applies",
+      "liveSendAllowed": false,
+      "requiresHuman": true,
+      "sendChannel": null,
+      "rank": 2,
+      "id": "D02",
+      "sendPack": "SEND-READY PACK — D02 · Freelancer.com public RSS\nJob: Product Research and Data Collection Automation for Naver Shopping\nURL: https://freelancer.com/projects/data-collection/product-research-data-collection\nPrice: $499 USD (€499 EUR)\nTier: High package\nCurrency: USD\nPlatform: Freelancer.com public RSS\nDelivery: 7 days\nLanguage: English\n--- PROPOSAL (copy everything below this line) ---\nYou wrote: \"Build a reusable tool that searches keywords with the overseas direct purchase filter on Naver Shopping, collects Naver Smart Store product data into\". I would build a small Apify Actor for the public pages you name, test it on a sample, keep only public listings, and deliver a clean Excel/CSV with dedupe and a short run report.\n\nI have 10 public Apify Actors in my store, with 16 built in total: https://apify.com/codered_engine. I use public data only and do not bypass logins or CAPTCHAs.\n\nFixed price: $499 USD, delivery in 7 days. I do not collect private personal data.\n\nThis high package adds two Actors or up to 2,000 rows with dedupe, schedule notes and a run report and the Actor set plus 30 days of run monitoring and one schedule check.\n\nCan you send one sample page URL and the exact columns you need?\n\nThe next tier is the Retainer package: it delivers the same scope and monitoring for one site each month.\n\nIf you want a paid start today, book the small GEO audit (€149, 24-hour delivery) here: https://buy.stripe.com/7sY5kGdaigUM4iBcGc4ko1l\n--- END PROPOSAL ---\nThe autonomous rail sends only through a legal logged-in path after fit, quality, dedupe and cap checks. Sent proposals are locked and never resent.",
+      "sendDisposition": "awaiting_human_hand",
+      "queueRecord": "freelance/sent/queue/2026-12-17-D02.json",
+      "queueRule": {
+        "name": "Freelancer User Agreement §33 (Access and Interference)",
+        "url": "https://www.freelancer.com/about/terms",
+        "quote": "You agree that you will not use any robot, spider, scraper or other automated means to access the Website via any means, including for the avoidance of doubt access to our API or application programming interface, for any purpose without our express written permission."
+      },
+      "queuedAt": "2026-12-17T00:21:36.000Z"
     }
   ],
   "manualQueue": []
