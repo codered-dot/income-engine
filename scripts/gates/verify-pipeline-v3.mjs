@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
@@ -22,40 +22,47 @@ function readJsonIfExists(p) {
   try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; }
 }
 
+function runFfmpegSync(bin, args) {
+  return spawnSync(bin, args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+}
+
 function probeMedia(filePath) {
-  const raw = execFileSync('ffprobe', ['-v', 'error', '-show_format', '-show_streams', '-of', 'json', filePath], { encoding: 'utf8' });
-  const info = JSON.parse(raw);
+  const r = runFfmpegSync('ffprobe', ['-v', 'error', '-show_format', '-show_streams', '-of', 'json', filePath]);
+  const info = JSON.parse(r.stdout || '{}');
   const vs = (info.streams || []).find((s) => s.codec_type === 'video');
   const [num, den] = String(vs?.r_frame_rate || '30/1').split('/').map(Number);
   return { width: Number(vs?.width || 0), height: Number(vs?.height || 0), fps: den ? num / den : 30, duration_s: Number(info.format?.duration || 0), bitrate_bps: Number(info.format?.bit_rate || 0), size_bytes: fs.statSync(filePath).size };
 }
 
-function ffmpegInfoLog(args) {
-  const r = spawnSync('ffmpeg', args, { encoding: 'utf8', timeout: 180000, maxBuffer: 32 * 1024 * 1024 });
-  if (r.error) throw r.error;
-  if (r.status !== 0) throw new Error(`ffmpeg failed: ${String(r.stderr || '').slice(-300)}`);
-  return `${r.stdout || ''}${r.stderr || ''}`;
-}
-
 function countHookSceneCuts(filePath, windowSec = 3.2) {
-  const out = ffmpegInfoLog(['-hide_banner', '-nostats', '-v', 'info', '-i', filePath, '-t', String(windowSec), '-vf', "select='gt(scene,0.14)',showinfo", '-an', '-f', 'null', '-']);
-  return out.split(/\r?\n/).map((l) => /pts_time:([0-9.]+)/.exec(l)).filter((m) => m && Number(m[1]) <= 3.15).map((m) => Number(m[1]));
+  const r = runFfmpegSync('ffmpeg', ['-v', 'info', '-i', filePath, '-t', String(windowSec), '-vf', "select='gt(scene,0.14)',showinfo", '-f', 'null', '-']);
+  const combined = `${r.stdout || ''}\n${r.stderr || ''}`;
+  return combined.split(/\r?\n/).map((l) => /pts_time:([0-9.]+)/.exec(l)).filter((m) => m && Number(m[1]) <= 3.15).map((m) => Number(m[1]));
 }
 
 function measureLoudnessEbur128(filePath) {
-  const out = ffmpegInfoLog(['-hide_banner', '-nostats', '-v', 'info', '-i', filePath, '-t', '120', '-af', 'ebur128=peak=true', '-vn', '-f', 'null', '-']);
-  const summary = out.slice(out.lastIndexOf('Summary:'));
-  const matchesI = Array.from(summary.matchAll(/I:\s*(-?[0-9.]+)\s*LUFS/g));
-  const matchesTp = Array.from(summary.matchAll(/Peak:\s*(-?[0-9.]+)\s*dBFS/g));
+  const r = runFfmpegSync('ffmpeg', ['-v', 'info', '-i', filePath, '-t', '120', '-af', 'ebur128=peak=true', '-f', 'null', '-']);
+  const combined = `${r.stdout || ''}\n${r.stderr || ''}`;
+  const matchesI = Array.from(combined.matchAll(/I:\s*(-?[0-9.]+)\s*LUFS/g));
+  const matchesTp = Array.from(combined.matchAll(/Peak:\s*(-?[0-9.]+)\s*dBFS/g));
   return { lufs: matchesI.length ? Number(matchesI[matchesI.length - 1][1]) : -99, true_peak_db: matchesTp.length ? Number(matchesTp[matchesTp.length - 1][1]) : 0 };
+}
+
+function checkBlackBorders(filePath, expectedW, expectedH) {
+  const r = runFfmpegSync('ffmpeg', ['-v', 'info', '-ss', '1.5', '-i', filePath, '-t', '2', '-vf', 'cropdetect=limit=24:round=2:skip=0', '-f', 'null', '-']);
+  const combined = `${r.stdout || ''}\n${r.stderr || ''}`;
+  const matches = Array.from(combined.matchAll(/crop=([0-9]+):([0-9]+):([0-9]+):([0-9]+)/g));
+  if (!matches.length) return true;
+  const last = matches[matches.length - 1];
+  return Number(last[1]) >= expectedW - 12 && Number(last[2]) >= expectedH - 12;
 }
 
 function checkThumbNonBlack(thumbPath) {
   if (!fs.existsSync(thumbPath)) return { ok: false, reason: `missing ${thumbPath}` };
   const size = fs.statSync(thumbPath).size;
   if (size < 10240 || size >= 2000000) return { ok: false, reason: `thumb size=${size} out of [10240, 2000000)` };
-  const stats = execFileSync('ffmpeg', ['-v', 'info', '-i', thumbPath, '-vf', 'signalstats,metadata=print:file=-', '-f', 'null', '-'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  const m = /lavfi\.signalstats\.YAVG=([0-9.]+)/.exec(stats);
+  const r = runFfmpegSync('ffmpeg', ['-v', 'info', '-i', thumbPath, '-vf', 'signalstats,metadata=print:file=-', '-f', 'null', '-']);
+  const m = /lavfi\.signalstats\.YAVG=([0-9.]+)/.exec(`${r.stdout || ''}\n${r.stderr || ''}`);
   const yavg = m ? Number(m[1]) : 0;
   if (yavg < 35 || yavg > 220) return { ok: false, reason: `thumb YAVG=${yavg} out of [35..220]` };
   return { ok: true, size, yavg };
@@ -92,7 +99,7 @@ export async function runVerifyPipeline({ stage = 'pre-render', episodeDir, dryR
   }
   gates.G1 = { pass: g1Errors.length === 0, errors: g1Errors };
 
-  const g2Errors = [], g3Errors = [], g11Errors = [];
+  const g2Errors = [], g3Errors = [], g11Errors = [], g12Errors = [];
   const pPlans = renderPlan?.platform_plans || {};
   const pAllocs = req?.platform_allocations || {};
   const pEntries = Object.entries(pPlans);
@@ -119,12 +126,24 @@ export async function runVerifyPipeline({ stage = 'pre-render', episodeDir, dryR
       }
       if (g2Errors.length > 5) break;
     }
+
+    const alloc = pAllocs[p] || {};
+    const clipMap = new Map([...(alloc.short_clips || []), ...(alloc.long_clips || [])].map((c) => [c.clip_id, c]));
     const bCounts = new Map();
-    for (const c of allCuts) bCounts.set(c.broadcaster_id || 'unknown', (bCounts.get(c.broadcaster_id || 'unknown') || 0) + 1);
+    for (const c of allCuts) {
+      bCounts.set(c.broadcaster_id || 'unknown', (bCounts.get(c.broadcaster_id || 'unknown') || 0) + 1);
+      const srcClip = clipMap.get(c.clip_id);
+      if (requireRealPool && srcClip && srcClip.visual_audit_passed !== true) {
+        g12Errors.push(`${p}: clip ${c.clip_id} missing visual_audit_passed=true`);
+      }
+      const needSrc = Number(c.duration_s || 0) * Number(c.speed || 1.0);
+      if (srcClip && Number(srcClip.duration_s || 0) > 0 && needSrc > Number(srcClip.duration_s) + 0.25) {
+        g12Errors.push(`${p}: clip ${c.clip_id} would loop (need=${needSrc.toFixed(2)}s > clip=${srcClip.duration_s}s)`);
+      }
+    }
     if (bCounts.size < MIN_DISTINCT_BROADCASTER_EPISODE) g3Errors.push(`${p}: distinct_broadcasters=${bCounts.size} < ${MIN_DISTINCT_BROADCASTER_EPISODE}`);
     for (const [b, cnt] of bCounts) if (cnt > MAX_CLIPS_PER_BROADCASTER) g3Errors.push(`${p}: broadcaster ${b} count=${cnt} > ${MAX_CLIPS_PER_BROADCASTER}`);
 
-    const alloc = pAllocs[p] || {};
     const sRes = verifyTopicCoherence({
       platform: p, format: 'short', topic: pPlan.topic, clips: alloc.short_clips || [],
       metadata: pPlan.short_plan.metadata,
@@ -145,6 +164,7 @@ export async function runVerifyPipeline({ stage = 'pre-render', episodeDir, dryR
   gates.G2 = { pass: g2Errors.length === 0, errors: g2Errors };
   gates.G3 = { pass: g3Errors.length === 0, errors: g3Errors };
   gates.G11 = { pass: g11Errors.length === 0, errors: g11Errors };
+  gates.G12 = { pass: g12Errors.length === 0, errors: g12Errors };
 
   const g4Errors = [];
   const hist = readJsonIfExists('state/episode-history.json') || [];
@@ -170,7 +190,7 @@ export async function runVerifyPipeline({ stage = 'pre-render', episodeDir, dryR
   }
   gates.G5 = { pass: g5Errors.length === 0, errors: g5Errors };
 
-  const stageGates = ['G1', 'G2', 'G3', 'G4', 'G5', 'G11'];
+  const stageGates = ['G1', 'G2', 'G3', 'G4', 'G5', 'G11', 'G12'];
   if (stage === 'pre-publish') {
     const mediaDir = `tmp/${epId}`;
     const g6Errors = [], g7Errors = [], g8Errors = [], g9Errors = [], g10Errors = [];
@@ -185,6 +205,7 @@ export async function runVerifyPipeline({ stage = 'pre-render', episodeDir, dryR
         if (countHookSceneCuts(sMp4).length < 3) g7Errors.push(`${p}_short hook cuts < 3`);
         const ld = measureLoudnessEbur128(sMp4);
         if (ld.lufs < -15.5 || ld.lufs > -12.5 || ld.true_peak_db > -1.0) g8Errors.push(`${p}_short LUFS/TP fail: ${JSON.stringify(ld)}`);
+        if (!checkBlackBorders(sMp4, 1080, 1920)) g9Errors.push(`${p}_short black border`);
       }
       if (!fs.existsSync(lMp4)) g6Errors.push(`missing ${lMp4}`);
       else {
@@ -193,6 +214,7 @@ export async function runVerifyPipeline({ stage = 'pre-render', episodeDir, dryR
         if (countHookSceneCuts(lMp4).length < 3) g7Errors.push(`${p}_long hook cuts < 3`);
         const ld = measureLoudnessEbur128(lMp4);
         if (ld.lufs < -15.5 || ld.lufs > -12.5 || ld.true_peak_db > -1.0) g8Errors.push(`${p}_long LUFS/TP fail: ${JSON.stringify(ld)}`);
+        if (!checkBlackBorders(lMp4, 1920, 1080)) g9Errors.push(`${p}_long black border`);
       }
       if (!dryRun) {
         if (!metrics || !metrics.ok || Number(metrics.short?.vmaf || 0) < 88 || Number(metrics.long?.vmaf || 0) < 88 || Number(metrics.short?.speech_prob_max ?? 1) >= 0.05 || Number(metrics.long?.speech_prob_max ?? 1) >= 0.05) {

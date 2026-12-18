@@ -54,11 +54,12 @@ jobs:
           sudo tar xf /tmp/ffmpeg.tar.xz --strip-components=2 -C /usr/local/bin --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'
           rm -f /tmp/ffmpeg.tar.xz
           ffmpeg -hide_banner -filters | grep -q libvmaf
-          python3 -m pip install --no-cache-dir numpy onnxruntime yt-dlp
+          python3 -m pip install --no-cache-dir numpy onnxruntime opencv-python-headless yt-dlp
           npx --no-install playwright install chromium --with-deps || true
       - name: Run unit, coherence, rhythm, video-metrics & resumable tests
         run: |
           npm test
+          node --test tests/visual-audit-and-no-loop.test.mjs tests/topic-coherence.test.mjs tests/random-rhythm.test.mjs
           node --test tests/topic-coherence.test.mjs tests/random-rhythm.test.mjs tests/upload-resumable.test.mjs tests/collect-cc-clips.test.mjs tests/persist-rebase.test.mjs
           python3 -m unittest -v tests.test_video_metrics_cli
       - name: Check Definite-GO Approval & Randomized Schedule Jitter
