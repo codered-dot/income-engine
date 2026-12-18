@@ -277,12 +277,12 @@ async function assembleRealMaster({ cuts, clipMap, outPath, refOutPath, assPath,
     const r = cut.safe_crop_rect || { x: 0, y: 0, w: clip.width || 1920, h: clip.height || 1080 };
     const totalFrames = Math.max(1, Math.round(cut.duration_s * fps));
     const zoomStep = (0.12 / totalFrames).toFixed(6);
-    const vf = `crop=${r.w}:${r.h}:${r.x}:${r.y},scale=${width}:${height}:flags=lanczos,setpts=(PTS-STARTPTS)/${spd},zoompan=z='min(zoom+${zoomStep},1.14)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${width}x${height}:fps=${fps},${lutExpr},format=yuv420p`;
+    const vf = `crop=${r.w}:${r.h}:${r.x}:${r.y},scale=${width}:${height}:flags=lanczos,setsar=1,fps=${fps},zoompan=z='min(zoom+${zoomStep},1.14)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${width}x${height}:fps=${fps},setpts=(PTS-STARTPTS)/${spd},fps=${fps},${lutExpr},format=yuv420p`;
     const af = `atempo=${spd.toFixed(3)},aresample=48000,aformat=channel_layouts=stereo`;
 
     execFileSync('ffmpeg', [
       '-y', '-v', 'error', '-ss', String(cut.in_s), '-t', String(srcDur), '-i', clip.local_path,
-      '-vf', vf, '-af', af,
+      '-vf', vf, '-af', af, '-t', String(cut.duration_s),
       '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '14', '-c:a', 'pcm_s16le', segFile
     ], { stdio: 'inherit' });
     listLines.push(`file '${path.resolve(segFile).replace(/'/g, "'\\''")}'`);
@@ -313,15 +313,20 @@ async function assembleRealMaster({ cuts, clipMap, outPath, refOutPath, assPath,
     audioChain = `${audioChain};[abase]loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true[aout]`;
   }
 
-  const filterComplex = `[0:v]ass='${escAss}',format=yuv420p,split=2[vmain][vref_raw];[vref_raw]trim=duration=20,setpts=PTS-STARTPTS[vref];${audioChain}`;
+  const filterComplex = `[0:v]ass='${escAss}',fps=${fps},setsar=1,format=yuv420p[vmain];${audioChain}`;
   execFileSync('ffmpeg', [
     ...inputs,
     '-filter_complex', filterComplex,
-    '-map', '[vmain]', '-map', '[aout]',
+    '-map', '[vmain]', '-map', '[aout]', '-r', String(fps),
     '-c:v', 'libx264', '-preset', 'veryfast', '-profile:v', 'high', '-b:v', `${bitrateKbps}k`,
     '-minrate', `${minRateKbps}k`, '-maxrate', `${maxRateKbps}k`, '-bufsize', `${bufSizeKbps}k`,
-    '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', outPath,
-    '-map', '[vref]', '-an', '-c:v', 'ffv1', '-level', '3', '-g', '1', resolvedRef
+    '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', outPath
+  ], { stdio: 'inherit' });
+  execFileSync('ffmpeg', [
+    '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', listPath,
+    '-filter_complex', `[0:v]ass='${escAss}',fps=${fps},setsar=1,format=yuv420p[vref]`,
+    '-map', '[vref]', '-an', '-r', String(fps), '-t', '20',
+    '-c:v', 'ffv1', '-level', '3', '-g', '1', resolvedRef
   ], { stdio: 'inherit' });
 }
 
