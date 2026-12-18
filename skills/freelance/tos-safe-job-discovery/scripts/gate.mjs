@@ -1,157 +1,172 @@
-#!/usr/bin/env node
-/**
- * Skill 3 — tos-safe-job-discovery.
- * Only real, open jobs on the five platforms we hold accounts on. Reads only
- * through legal, primary-source channels; checks the platform rule and quota;
- * rejects stale, crowded, mirrored, off-market or duplicate listings.
- */
-import { fail, iso, nowOf, result, runGate } from '../../lib/gate.mjs';
-import {
-  ACCOUNT_PLATFORMS, ALLOWED_LANGUAGES, ALLOWED_MARKETS, CHANNEL_LANES,
-  PLATFORM_CHANNELS, PLATFORM_DOMAINS,
-} from '../../lib/catalog.mjs';
-import { complianceErrors } from '../../lib/compliance.mjs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { getPlatform } from '../../lib/catalog.mjs';
+import { MIRROR_AGGREGATOR_HOSTS, scanBotOrIllegal, scanRestrictedMarket } from '../../lib/compliance.mjs';
+import { addError, makeResult, parseIsoMs, requireFields, resolveNowMs, runGateMain } from '../../lib/gate.mjs';
+import { getHostname } from '../../lib/text.mjs';
 
-const SKILL = 'tos-safe-job-discovery';
-const MAX_AGE_HOURS = 72;
-const CROWDED_AGE_HOURS = 12;
-const CROWDED_BIDS = 25;
-const SCAM_RE = /\b(?:training fee|registration fee|pay (?:a|an) [\w ]{0,20}fee|security deposit|whatsapp us|telegram us|contact (?:me|us) on (?:whatsapp|telegram)|crypto only|gift cards? only|bank transfer only|pay (?:me|us) outside|no experience.{0,20}high pay|buy (?:an? )?account|share your (?:login|password)|solve (?:a )?captcha)\b/i;
+export const SKILL_NAME = 'tos-safe-job-discovery';
 
-runGate(SKILL, (pack, args) => check(pack, args));
-
-function check(pack, args) {
+export function evaluate(payload, opts = {}) {
   const errors = [];
-  const job = pack.job || {};
-  const now = nowOf(pack, args);
-  if (!now) errors.push(fail('NOW_INVALID', 'pack.now or --now must be an ISO date'));
-  errors.push(...complianceErrors(pack, { phase: 'proposal', channel: job.channel }));
-
-  const platform = String(job.platform || '');
-  if (!ACCOUNT_PLATFORMS.includes(platform)) {
-    errors.push(fail('JOB_PLATFORM_UNKNOWN', `platform "${platform}" is not one of the five account platforms`));
+  const { nowMs, nowIso } = resolveNowMs(opts.now, errors);
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    addError(errors, 'MISSING_REQUIRED_FIELD', 'Payload must be an object.', 'payload');
+    return makeResult(SKILL_NAME, errors, {});
   }
 
-  // URL and primary source evidence
-  let host = '';
-  try {
-    const u = new URL(String(job.url || ''));
-    host = u.hostname.toLowerCase();
-    if (u.protocol !== 'https:') errors.push(fail('JOB_URL_INSECURE', 'job url must be https'));
-  } catch {
-    errors.push(fail('JOB_URL_INVALID', 'job.url must be a valid URL'));
+  const hasCore = requireFields(
+    payload,
+    ['channel', 'jobId', 'title', 'language', 'market', 'primarySourceUrl', 'primarySourceReadAt', 'postedAt', 'ruleCheckedAt', 'rawBriefText'],
+    errors
+  );
+  if (!payload.quotaUsage || typeof payload.quotaUsage !== 'object') {
+    addError(errors, 'MISSING_REQUIRED_FIELD', 'Missing quotaUsage object.', 'quotaUsage');
   }
-  if (platform && host && PLATFORM_DOMAINS[platform] && !PLATFORM_DOMAINS[platform].includes(host)) {
-    errors.push(fail('JOB_HOST_MISMATCH', `job url host ${host} is not a ${platform} domain`, { host }));
+  if (!Array.isArray(payload.seenJobKeys)) {
+    addError(errors, 'MISSING_REQUIRED_FIELD', 'Missing seenJobKeys array.', 'seenJobKeys');
   }
-  if (job.evidence?.primarySource !== true) errors.push(fail('JOB_NOT_PRIMARY_SOURCE', 'job must be read from the primary platform page, not a mirror'));
-  if (job.evidence?.sourceType === 'mirror' || job.evidence?.mirrorOnly === true) errors.push(fail('JOB_NOT_PRIMARY_SOURCE', 'mirror listings are refused'));
-  if (![200, 201].includes(Number(job.evidence?.pageHttpStatus))) errors.push(fail('JOB_NOT_LIVE', 'job page must return HTTP 200 or 201'));
-  if (!iso(job.evidence?.checkedAt)) errors.push(fail('JOB_EVIDENCE_UNDATED', 'evidence.checkedAt is required'));
-
-  // Account must exist and be verified
-  if (job.account?.exists !== true) errors.push(fail('JOB_ACCOUNT_MISSING', 'no verified account on this platform'));
-  if (!String(job.account?.handle || '').trim()) errors.push(fail('JOB_ACCOUNT_HANDLE_MISSING', 'account.handle is required'));
-  const accAt = iso(job.account?.verifiedAt);
-  if (!accAt) errors.push(fail('JOB_ACCOUNT_UNVERIFIED', 'account.verifiedAt is required'));
-  else if (now && (now.getTime() - new Date(accAt).getTime()) / 86400000 > 120) errors.push(fail('JOB_ACCOUNT_STALE', 'account verification is older than 120 days'));
-
-  if (job.status !== 'open') errors.push(fail('JOB_NOT_OPEN', `job status "${job.status}" is not open`));
-  if (job.engagement !== 'freelance') errors.push(fail('JOB_NOT_FREELANCE', `engagement "${job.engagement}" is not a freelance contract`));
-  if (job.loginBypassed === true || job.captchaBypassed === true || job.scrapedBehindLogin === true) {
-    errors.push(fail('JOB_BYPASS_FORBIDDEN', 'login, captcha or behind-login access is forbidden'));
-  }
-  if (!['official_api', 'native_alert', 'public_feed', 'manual_browse'].includes(job.discoveryMethod)) {
-    errors.push(fail('JOB_DISCOVERY_METHOD', `discoveryMethod "${job.discoveryMethod}" is not a legal read path`));
+  if (typeof payload.spendCents !== 'number' || !Number.isFinite(payload.spendCents)) {
+    addError(errors, 'MISSING_REQUIRED_FIELD', 'Missing numeric spendCents.', 'spendCents');
+  } else if (payload.spendCents !== 0) {
+    addError(errors, 'SPEND_FORBIDDEN', 'Zero-spend law forbids any non-zero fee, credit, or deposit.', String(payload.spendCents));
   }
 
-  // Platform rule and legal channel
-  const allowedChannels = PLATFORM_CHANNELS[platform] || [];
-  const channel = String(job.channel || '');
-  if (!allowedChannels.includes(channel)) {
-    errors.push(fail('JOB_CHANNEL_FORBIDDEN', `channel "${channel}" is not allowed on ${platform}`, { platform, allowedChannels }));
-  }
-  const expectedLane = CHANNEL_LANES[channel];
-  if (expectedLane && job.lane !== expectedLane) {
-    errors.push(fail('JOB_LANE_MISMATCH', `lane "${job.lane}" does not match channel "${channel}" (expected ${expectedLane})`));
-  }
-  const rule = job.rule || {};
-  if (String(rule.name || '').length < 4) errors.push(fail('JOB_RULE_MISSING', 'rule.name is required'));
-  if (!/^https?:\/\//.test(String(rule.url || ''))) errors.push(fail('JOB_RULE_URL_MISSING', 'rule.url is required'));
-  const ruleAt = iso(rule.checkedAt);
-  if (!ruleAt) errors.push(fail('JOB_RULE_UNDATED', 'rule.checkedAt is required'));
-  else if (now && (now.getTime() - new Date(ruleAt).getTime()) / 86400000 > 180) errors.push(fail('JOB_RULE_STALE', 'platform rule check is older than 180 days'));
-  if (platform === 'freelancermap' && rule.allowsSinglePersonalApplication !== true) {
-    errors.push(fail('JOB_RULE_SINGLE_APPLICATION', 'freelancermap needs rule.allowsSinglePersonalApplication=true for one personal application'));
-  }
-  if (channel === 'official_api' && rule.writtenPermission !== true) {
-    errors.push(fail('JOB_WRITTEN_PERMISSION_MISSING', 'official_api channel needs recorded written permission'));
-  }
-  if (platform === 'hubstaff' && channel !== 'human_click_queue') {
-    errors.push(fail('JOB_HUBSTAFF_MANUAL_ONLY', 'Hubstaff Talent allows human-submit drafts only'));
+  const platform = getPlatform(payload.channel);
+  if (!platform) {
+    addError(errors, 'UNAPPROVED_PLATFORM_OR_ACCOUNT', `Unknown or unapproved channel "${payload.channel}".`, String(payload.channel || ''));
+    return makeResult(SKILL_NAME, errors, { evaluatedAt: nowIso });
   }
 
-  // Quota and caps
-  const q = job.quota || {};
-  for (const k of ['remaining', 'max', 'dailyCap', 'weeklyCap', 'monthlyCap', 'sentToday', 'sentWeek', 'sentMonth']) {
-    if (!Number.isFinite(Number(q[k]))) errors.push(fail('JOB_QUOTA_MISSING', `quota.${k} must be a number`));
+  if (platform.id === 'upwork') {
+    addError(errors, 'UNCONFIRMED_PLATFORM_DISABLED', platform.blockedReason || 'Upwork is unconfirmed and disabled.', 'upwork');
+  } else if (platform.id === 'apify') {
+    addError(errors, 'PROOF_CHANNEL_NOT_JOB_BOARD', 'Apify is a public proof/actor channel, not a job marketplace.', 'apify');
+  } else if (platform.id === 'freelancer' && payload.writtenApiPermissionAndDepositApproved !== true) {
+    addError(errors, 'PLATFORM_TOS_AND_DEPOSIT_BLOCKED', platform.blockedReason, 'freelancer');
   }
-  if (Number(q.remaining) <= 0) errors.push(fail('JOB_QUOTA_EMPTY', 'no applications left this period'));
-  if (Number(q.sentToday) >= Number(q.dailyCap)) errors.push(fail('JOB_CAP_DAILY', 'daily cap is already used'));
-  if (Number(q.sentWeek) >= Number(q.weeklyCap)) errors.push(fail('JOB_CAP_WEEKLY', 'weekly cap is already used'));
-  if (Number(q.sentMonth) >= Number(q.monthlyCap)) errors.push(fail('JOB_CAP_MONTHLY', 'monthly cap is already used'));
 
-  // Freshness and crowding
-  const postedAt = iso(job.postedAt);
-  const fetchedAt = iso(job.fetchedAt);
-  if (!postedAt) errors.push(fail('JOB_POSTED_AT_MISSING', 'job.postedAt is required'));
-  if (!fetchedAt) errors.push(fail('JOB_FETCHED_AT_MISSING', 'job.fetchedAt is required'));
-  if (postedAt && now) {
-    const ageHours = (now.getTime() - new Date(postedAt).getTime()) / 3600000;
-    if (ageHours < -0.25) errors.push(fail('JOB_POSTED_IN_FUTURE', `postedAt is ${(-ageHours).toFixed(2)}h in the future`));
-    if (ageHours > MAX_AGE_HOURS) errors.push(fail('JOB_TOO_OLD', `job is ${ageHours.toFixed(1)}h old (max ${MAX_AGE_HOURS}h)`, { ageHours }));
-    const bids = Number(job.proposalsCount);
-    if (!Number.isFinite(bids) || bids < 0) errors.push(fail('JOB_PROPOSALS_COUNT_MISSING', 'job.proposalsCount must be a number'));
-    if (ageHours > CROWDED_AGE_HOURS && bids > CROWDED_BIDS) {
-      errors.push(fail('JOB_STALE_CROWDED', `job is ${ageHours.toFixed(1)}h old with ${bids} proposals (max ${CROWDED_BIDS})`));
+  if (platform.requiresVerifiedHandle && !platform.verifiedHandle && !payload.verifiedHandle) {
+    addError(errors, 'UNVERIFIED_ACCOUNT_HANDLE', `Platform "${platform.id}" requires a verified handle before discovery/drafting.`, platform.id);
+  }
+
+  if (platform.requiresHealthySession) {
+    const sh = payload.sessionHealth;
+    if (!sh || typeof sh !== 'object' || sh.ok !== true) {
+      addError(errors, 'SESSION_UNVERIFIED_FAIL_CLOSED', `Session cookie health for "${platform.id}" is unverified or dead.`, String(sh?.status || 'missing'));
+    } else if (nowMs !== null) {
+      const checkedMs = parseIsoMs(sh.checkedAt, 'sessionHealth.checkedAt', errors);
+      if (checkedMs !== null && (nowMs - checkedMs) > 6 * 3600 * 1000) {
+        addError(errors, 'SESSION_UNVERIFIED_FAIL_CLOSED', 'Session health check is older than 6 hours.', sh.checkedAt);
+      }
     }
   }
 
-  // Market, language, budget, clarity
-  if (!ALLOWED_MARKETS.includes(String(job.country || '').toUpperCase())) {
-    errors.push(fail('JOB_MARKET_OUTSIDE', `country "${job.country}" is outside the English-speaking and European markets`));
-  }
-  if (!ALLOWED_LANGUAGES.includes(String(job.language || '').toLowerCase())) {
-    errors.push(fail('JOB_LANGUAGE_OUTSIDE', `job language "${job.language}" is outside English/German`));
-  }
-  const reqLangs = Array.isArray(job.requiredLanguages) ? job.requiredLanguages : [];
-  if (!reqLangs.length) errors.push(fail('JOB_REQUIRED_LANGUAGES_MISSING', 'job.requiredLanguages must list the languages the job demands'));
-  for (const l of reqLangs) {
-    if (!ALLOWED_LANGUAGES.includes(String(l).toLowerCase())) {
-      errors.push(fail('JOB_LANGUAGE_GAP', `job requires language "${l}" that we do not serve`));
+  if (platform.requiresPrimaryEmailInvite) {
+    if (typeof payload.explicitEmailInviteQuote !== 'string' || payload.explicitEmailInviteQuote.trim().length < 10) {
+      addError(errors, 'COLD_EMAIL_FORBIDDEN', 'Email outreach requires verbatim explicit email invitation quote from the primary job post.', 'explicitEmailInviteQuote');
+    }
+    if (payload.attestationOrImapOk !== true) {
+      addError(errors, 'ATTESTATION_EXPIRED', 'Email monitoring requires live IMAP or valid unexpired Gmail reply attestation.', 'attestationOrImapOk');
+    } else if (payload.attestationExpiresAt && nowMs !== null) {
+      const expMs = parseIsoMs(payload.attestationExpiresAt, 'attestationExpiresAt', errors);
+      if (expMs !== null && nowMs >= expMs) {
+        addError(errors, 'ATTESTATION_EXPIRED', 'Gmail reply attestation has expired; email channel halted.', payload.attestationExpiresAt);
+      }
     }
   }
-  const desc = String(job.description || '').trim();
-  if (desc.length < 80) errors.push(fail('JOB_SPEC_VAGUE', 'job description is shorter than 80 characters'));
-  const fixed = Number(job.budget?.fixedEur ?? job.budget?.amountEur);
-  if (!Number.isFinite(fixed) || fixed <= 0) errors.push(fail('JOB_BUDGET_MISSING', 'job.budget.fixedEur must be a positive number'));
-  if (job.budget?.paymentVerified !== true && job.client?.paymentVerified !== true) {
-    errors.push(fail('JOB_PAYMENT_UNVERIFIED', 'client payment must be verified'));
-  }
-  if (SCAM_RE.test(`${job.title || ''} ${desc}`)) errors.push(fail('JOB_SCAM_MARKER', 'job text contains a fee, off-platform or credential scam marker'));
 
-  // Dedupe
-  const d = job.dedupe || {};
-  if (d.alreadySent === true || d.alreadyQueued === true || d.contentHashSeen === true) {
-    errors.push(fail('JOB_DUPLICATE', 'job is already sent, queued or seen by content hash'));
+  const ruleMs = parseIsoMs(payload.ruleCheckedAt, 'ruleCheckedAt', errors);
+  const readMs = parseIsoMs(payload.primarySourceReadAt, 'primarySourceReadAt', errors);
+  const postedMs = parseIsoMs(payload.postedAt, 'postedAt', errors);
+
+  if (nowMs !== null && ruleMs !== null) {
+    const ruleAgeHours = (nowMs - ruleMs) / 3600000;
+    if (ruleAgeHours > 168 || ruleAgeHours < -0.1) {
+      addError(errors, 'RULE_CHECK_STALE', `Platform rule check is stale (${ruleAgeHours.toFixed(1)}h > 168h).`, payload.ruleCheckedAt);
+    }
   }
 
-  return result(SKILL, errors, {
-    platform,
-    channel,
-    lane: job.lane,
-    ageHours: postedAt && now ? Number(((now.getTime() - new Date(postedAt).getTime()) / 3600000).toFixed(2)) : null,
-    proposalsCount: job.proposalsCount ?? null,
-    remainingQuota: q.remaining ?? null,
+  const primaryHost = getHostname(payload.primarySourceUrl || '');
+  if (!primaryHost || !/^https:\/\//i.test(String(payload.primarySourceUrl || ''))) {
+    addError(errors, 'INVALID_PRIMARY_SOURCE_URL', 'primarySourceUrl must be a valid https:// URL.', String(payload.primarySourceUrl || ''));
+  } else if (MIRROR_AGGREGATOR_HOSTS.has(primaryHost)) {
+    addError(errors, 'MIRROR_ONLY_UNVERIFIED', `Aggregator mirror "${primaryHost}" cannot act as primary solicitation source.`, payload.primarySourceUrl);
+  }
+
+  if (nowMs !== null && readMs !== null) {
+    const readAgeHours = (nowMs - readMs) / 3600000;
+    if (readAgeHours > 24 || readAgeHours < -0.1) {
+      addError(errors, 'PRIMARY_SOURCE_STALE_OR_UNREAD', `Primary source read age (${readAgeHours.toFixed(1)}h) exceeds 24h limit.`, payload.primarySourceReadAt);
+    }
+  }
+
+  let ageHours = null;
+  if (nowMs !== null && postedMs !== null) {
+    ageHours = Number(((nowMs - postedMs) / 3600000).toFixed(2));
+    if (ageHours < -0.1) {
+      addError(errors, 'INVALID_TIMESTAMP', 'postedAt cannot be in the future.', payload.postedAt);
+    } else {
+      const proposalCount = typeof payload.proposalCount === 'number' ? payload.proposalCount : 0;
+      if (ageHours > 12 && proposalCount > 25) {
+        addError(errors, 'STALE_CROWDED_JOB', `Job is ${ageHours}h old with ${proposalCount} proposals (>12h and >25 proposals).`, `${ageHours}h/${proposalCount}`);
+      }
+      if (ageHours > 168 || (ageHours > 72 && payload.confirmedStillOpen !== true)) {
+        addError(errors, 'JOB_EXPIRED', `Job age ${ageHours}h exceeds freshness window without active open confirmation.`, `${ageHours}h`);
+      }
+    }
+  }
+
+  const marketHits = scanRestrictedMarket([payload.market, payload.language, payload.title, payload.company, payload.primarySourceUrl, payload.rawBriefText]);
+  if (marketHits.length > 0) {
+    addError(errors, 'RESTRICTED_MARKET_VIOLATION', 'Iranian/Persian market or currency is strictly forbidden.', marketHits.join(', '));
+  }
+
+  const lang = String(payload.language || '').toLowerCase();
+  const reqLangs = Array.isArray(payload.requiredLanguages) ? payload.requiredLanguages.map((l) => String(l).toLowerCase()) : [lang];
+  if (!['en', 'de'].includes(lang) || reqLangs.some((l) => !['en', 'de'].includes(l))) {
+    addError(errors, 'LANGUAGE_REQUIREMENT_MISMATCH', 'Only EN/DE languages are supported.', JSON.stringify(reqLangs));
+  }
+
+  const botHits = scanBotOrIllegal(payload.rawBriefText || '');
+  if (botHits.length > 0) {
+    addError(errors, 'BOT_OR_BYPASS_FORBIDDEN', 'Brief asks for forbidden scraping, bypass, fake engagement, or guarantee.', botHits.join(', '));
+  }
+
+  if (payload.quotaUsage && typeof payload.quotaUsage === 'object') {
+    const q = payload.quotaUsage;
+    const c = platform.caps;
+    if (
+      (typeof q.day === 'number' && q.day >= c.perDay) ||
+      (typeof q.week === 'number' && q.week >= c.perWeek) ||
+      (typeof q.month === 'number' && q.month >= c.perMonth) ||
+      (c.minCooldownMinutes > 0 && typeof q.minutesSinceLastAction === 'number' && q.minutesSinceLastAction < c.minCooldownMinutes)
+    ) {
+      addError(errors, 'QUOTA_CAP_EXCEEDED', `Platform "${platform.id}" daily/weekly/monthly cap or cooldown reached.`, JSON.stringify(q));
+    }
+  }
+
+  const companyNorm = String(payload.company || '').trim().toLowerCase();
+  const titleNorm = String(payload.title || '').trim().toLowerCase();
+  const urlNorm = String(payload.primarySourceUrl || '').trim().toLowerCase();
+  const dedupeKey = `${platform.id}|${companyNorm}|${titleNorm}|${urlNorm}`;
+  if (hasCore && Array.isArray(payload.seenJobKeys)) {
+    const normalizedSeen = new Set(payload.seenJobKeys.map((k) => String(k).trim().toLowerCase()));
+    if (normalizedSeen.has(dedupeKey)) {
+      addError(errors, 'DUPLICATE_JOB', 'Opportunity matches an already recorded 30-day job key.', dedupeKey);
+    }
+  }
+
+  return makeResult(SKILL_NAME, errors, {
+    evaluatedAt: nowIso,
+    channel: platform.id,
+    lane: platform.lane,
+    requiresHumanConfirm: platform.requiresHumanConfirm,
+    ageHours,
+    dedupeKey
   });
+}
+
+if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+  runGateMain(SKILL_NAME, evaluate);
 }
