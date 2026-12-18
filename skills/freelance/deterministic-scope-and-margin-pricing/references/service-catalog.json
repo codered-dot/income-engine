@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "2026-12-18.1",
+  "canonicalCurrency": "EUR",
+  "targetHourlyEurCents": 6500,
+  "riskBufferMultiplier": 1.25,
+  "services": {
+    "ai_readiness_audit": { "id": "ai_readiness_audit", "name": "AI-Readiness / GEO Audit", "floorCents": 14900, "estHours": 2.0, "tags": ["geo", "ai-readiness", "audit", "llms.txt", "robots.txt", "seo"] },
+    "llms_robots": { "id": "llms_robots", "name": "llms.txt + robots.txt Implementation", "floorCents": 12900, "estHours": 1.5, "tags": ["llms.txt", "robots.txt", "geo", "ai-readiness"] },
+    "audit_plus_impl": { "id": "audit_plus_impl", "name": "AI-Readiness Audit + Implementation", "floorCents": 39000, "estHours": 4.5, "tags": ["geo", "ai-readiness", "llms.txt", "robots.txt", "schema", "json-ld"] },
+    "recheck_addon": { "id": "recheck_addon", "name": "AI-Readiness Re-Check Add-on", "floorCents": 6900, "estHours": 0.75, "addOnOnly": true, "tags": ["geo", "audit", "recheck"] },
+    "schema_jsonld": { "id": "schema_jsonld", "name": "Schema / JSON-LD Structured Data", "floorCents": 14900, "estHours": 2.0, "tags": ["schema", "json-ld", "seo", "geo"] },
+    "gh_pages_site": { "id": "gh_pages_site", "name": "GitHub Pages Static Site", "floorCents": 34900, "estHours": 4.0, "tags": ["github-pages", "static-site", "html", "ci"] },
+    "gh_actions_automation": { "id": "gh_actions_automation", "name": "GitHub Actions Automation", "floorCents": 24900, "estHours": 3.0, "tags": ["github-actions", "ci", "automation", "workflow"] },
+    "node_script_cli": { "id": "node_script_cli", "name": "Node.js Script / CLI", "floorCents": 14900, "estHours": 2.0, "tags": ["nodejs", "cli", "script", "automation", "api"] },
+    "node_multi_step": { "id": "node_multi_step", "name": "Multi-Step Node.js Pipeline", "floorCents": 29900, "estHours": 3.5, "tags": ["nodejs", "pipeline", "automation", "webhook", "api"] },
+    "sheets_apps_script_repair": { "id": "sheets_apps_script_repair", "name": "Google Sheets / Apps Script Repair", "floorCents": 14900, "estHours": 2.0, "tags": ["google-sheets", "apps-script", "repair", "automation"] },
+    "apify_public_collection": { "id": "apify_public_collection", "name": "Apify Public-Data Collection", "floorCents": 19900, "estHours": 2.5, "tags": ["apify", "public-data", "etl", "json"] },
+    "video_edit_short": { "id": "video_edit_short", "name": "Short-Form Video Editing", "floorCents": 14900, "estHours": 2.0, "tags": ["video", "editing", "shorts", "ffmpeg"] },
+    "video_edit_long_short": { "id": "video_edit_long_short", "name": "Long + Short Video Editing Package", "floorCents": 34900, "estHours": 4.5, "tags": ["video", "editing", "youtube", "shorts"] },
+    "tech_writing_en_de": { "id": "tech_writing_en_de", "name": "Technical Writing (EN/DE ≤1,200 words + €0.12/word)", "floorCents": 14900, "estHours": 2.0, "maxWordsIncluded": 1200, "extraWordCents": 12, "tags": ["technical-writing", "documentation", "de", "en", "geo", "b2b"] },
+    "cloudflare_worker_api": { "id": "cloudflare_worker_api", "name": "Cloudflare Worker / Edge API", "floorCents": 29900, "estHours": 3.5, "tags": ["cloudflare-worker", "api", "webhook", "edge"] },
+    "agent_proof_rescue": { "id": "agent_proof_rescue", "name": "Agent-Proof Sheet — Rescue", "floorCents": 29000, "estHours": 3.5, "deliveryDays": 3, "revisionsIncluded": 1, "fiverrUsdCents": 32000, "flagship": true, "tags": ["google-sheets", "apps-script", "agent-guard", "validation", "n8n", "webhook"] },
+    "agent_proof_core": { "id": "agent_proof_core", "name": "Agent-Proof Sheet — Core", "floorCents": 69000, "estHours": 8.0, "deliveryDays": 5, "revisionsIncluded": 2, "fiverrUsdCents": 76000, "flagship": true, "tags": ["google-sheets", "apps-script", "agent-guard", "misuse-test", "n8n", "ai-agent"] },
+    "agent_proof_back_office": { "id": "agent_proof_back_office", "name": "Agent-Proof Back Office", "floorCents": 129000, "estHours": 15.0, "deliveryDays": 10, "revisionsIncluded": 2, "warrantyDays": 14, "fiverrUsdCents": 142000, "flagship": true, "tags": ["google-sheets", "apps-script", "agent-guard", "back-office", "multi-sheet", "automation"] },
+    "agent_proof_extra_sheet": { "id": "agent_proof_extra_sheet", "name": "Agent-Proof Extra Sheet Add-on", "floorCents": 24000, "estHours": 2.5, "addOnOnly": true, "tags": ["google-sheets", "apps-script", "agent-guard"] },
+    "agent_proof_retest": { "id": "agent_proof_retest", "name": "Agent-Proof Re-Test After Change", "floorCents": 19000, "estHours": 2.0, "addOnOnly": true, "tags": ["google-sheets", "apps-script", "misuse-test", "qa"] }
+  }
+}
