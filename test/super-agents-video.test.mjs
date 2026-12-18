@@ -167,11 +167,13 @@ test("S1 pinned Silero VAD artifact and S2 CC0 non-musical foley manifest with r
 });
 
 test("S3 PROVENANCE_REGISTRY validator enforces exact schema, fails closed on empty/bad/duplicate, and rejects the 88 rob-run Twitch clips", () => {
-  const empty = run("python3", ["os/gates/verify_provenance.py", "--validate-registry"]);
+  const tmp = mkdtempSync(join(tmpdir(), "prov-"));
+  const emptyReg = join(tmp, "empty.jsonl");
+  writeFileSync(emptyReg, "");
+  const empty = run("python3", ["os/gates/verify_provenance.py", "--registry", emptyReg, "--validate-registry"]);
   assert.equal(empty.code, 1);
   assert.equal(JSON.parse(empty.stdout).errors[0].code, "PROVENANCE_REGISTRY_EMPTY");
 
-  const tmp = mkdtempSync(join(tmpdir(), "prov-"));
   const hash = "a".repeat(64);
   const base = {
     schema_version: "2026.12.1",
@@ -225,7 +227,9 @@ test("S3 PROVENANCE_REGISTRY validator enforces exact schema, fails closed on em
   const parsed = JSON.parse(rejected.stdout);
   assert.equal(parsed.ok, false);
   assert.equal(parsed.errors.filter((e) => e.code === "PROVENANCE_CLIP_UNREGISTERED").length, 88);
-  assert.equal(existsSync(join(ROOT, "PROVENANCE_REGISTRY.jsonl")) && readFileSync(join(ROOT, "PROVENANCE_REGISTRY.jsonl"), "utf8").trim(), "");
+  const committed = run("python3", ["os/gates/verify_provenance.py", "--validate-registry"]);
+  assert.equal(committed.code, 0, "committed verified pool registry validates");
+  assert.ok(JSON.parse(committed.stdout).evidence.entries >= 80);
 });
 
 test("HARD-NO-DELETE blocks DELETE requests and adapter mutations; S4 JCS ledger is append-only, tamper-detecting, and anchor-schema exact", () => {
@@ -528,7 +532,9 @@ test("workflow triggers on skills/agents/prompt_slots changes and committed ledg
   assert.ok(existsSync(join(ROOT, "published_ledger.jsonl")));
   assert.ok(existsSync(join(ROOT, "decisions/ledger.jsonl")));
   assert.ok(existsSync(join(ROOT, "os/state/ledger-anchor.json")));
-  assert.equal(run("python3", ["os/gates/verify_provenance.py", "--validate-registry"]).code, 1, "empty provenance registry stays fail-closed");
+  const emptyReg = join(mkdtempSync(join(tmpdir(), "prov-empty-")), "empty.jsonl");
+  writeFileSync(emptyReg, "");
+  assert.equal(run("python3", ["os/gates/verify_provenance.py", "--registry", emptyReg, "--validate-registry"]).code, 1, "empty provenance registry stays fail-closed");
   assert.equal(run("python3", ["os/gates/verify_append_only.py", "--anchor", "os/state/ledger-anchor.json"]).code, 0);
   const prompt = readFileSync(join(ROOT, "bridge/out/2026-12-17-super-agents-open-questions-prompt.md"), "utf8");
   assert.match(prompt, /Gemini 4 Hydrogen/);
