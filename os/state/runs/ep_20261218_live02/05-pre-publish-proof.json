@@ -1,0 +1,107 @@
+{
+  "episode_dir": "os/state/runs/ep_20261218_live02",
+  "stage": "pre-publish",
+  "passed_count": 10,
+  "total_count": 10,
+  "all_pass": true,
+  "gates": {
+    "G1": {
+      "pass": true,
+      "errors": []
+    },
+    "G2": {
+      "pass": true,
+      "errors": []
+    },
+    "G3": {
+      "pass": true,
+      "errors": []
+    },
+    "G4": {
+      "pass": true,
+      "errors": []
+    },
+    "G5": {
+      "pass": true,
+      "errors": []
+    },
+    "G6": {
+      "pass": true,
+      "errors": [],
+      "measured": {
+        "short": {
+          "width": 1080,
+          "height": 1920,
+          "fps": 60,
+          "duration_s": 40.566667,
+          "bitrate_bps": 6711061,
+          "size_bytes": 34030677
+        },
+        "long": {
+          "width": 1920,
+          "height": 1080,
+          "fps": 30,
+          "duration_s": 576.501625,
+          "bitrate_bps": 8629579,
+          "size_bytes": 621870849
+        }
+      }
+    },
+    "G7": {
+      "pass": true,
+      "errors": [],
+      "measured": {
+        "short": {
+          "cut_times": [
+            1.016667,
+            2.05,
+            3.066667
+          ],
+          "count_including_entry": 4
+        },
+        "long": {
+          "cut_times": [
+            1.033333,
+            2.066667,
+            2.833333,
+            3.066667,
+            3.1
+          ],
+          "count_including_entry": 6
+        }
+      }
+    },
+    "G8": {
+      "pass": true,
+      "errors": [],
+      "measured": {
+        "short": {
+          "lufs": -14.3,
+          "true_peak_db": -1.8
+        },
+        "long": {
+          "lufs": -13.8,
+          "true_peak_db": -1.6
+        }
+      },
+      "metrics_summary": {
+        "short": {
+          "vmaf": 94.869,
+          "speech_prob_max": 0
+        },
+        "long": {
+          "vmaf": 97.455,
+          "speech_prob_max": 0
+        }
+      }
+    },
+    "G9": {
+      "pass": true,
+      "errors": []
+    },
+    "G10": {
+      "pass": true,
+      "errors": []
+    }
+  }
+}
