@@ -1,0 +1,53 @@
+name: temp-clean-pool
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix NASA source topic filter and remove cross-topic contaminated clips from pool
+        run: |
+          node --input-type=module -e "
+          import fs from 'node:fs';
+          const { TOPIC_CATALOG, containsEntity } = await import('./scripts/gates/topic-coherence.mjs');
+          let src = fs.readFileSync('scripts/provenance/collect-cc-clips.mjs', 'utf8');
+          const needle = 'const txt = \`\${data.title || ""} \${data.description || ""} \${(data.keywords || []).join(" ")}\`;';
+          const oldCall = 'if (!sourceMatchesTopic(txt, topicSlug, topicTerms)) continue;';
+          const newCall = 'if (!sourceMatchesTopic(\`\${txt} \${data.center || ""} images.nasa.gov\`, topicSlug, topicTerms)) continue;';
+          if (src.includes(oldCall)) src = src.replace(oldCall, newCall);
+          fs.writeFileSync('scripts/provenance/collect-cc-clips.mjs', src);
+          const poolPath = 'stream/pools/cc-verified-pool.json';
+          const pool = JSON.parse(fs.readFileSync(poolPath, 'utf8'));
+          const before = pool.clips.length;
+          const kept = [];
+          const removed = [];
+          for (const c of pool.clips) {
+            const topic = TOPIC_CATALOG.find(t => t.topic_slug === c.topic_slug);
+            let bad = false;
+            if (topic) {
+              const txt = [c.source_title, c.title, c.attribution_text, ...(c.topic_tags || [])].join(' ');
+              for (const other of TOPIC_CATALOG) {
+                if (other.topic_slug === c.topic_slug) continue;
+                for (const e of other.topic_entities) {
+                  if ((topic.topic_entities || []).includes(e)) continue;
+                  if (containsEntity(txt, e)) { bad = true; break; }
+                }
+                if (bad) break;
+              }
+            }
+            if (bad) removed.push(c.clip_key); else kept.push(c);
+          }
+          pool.clips = kept;
+          pool.count = kept.length;
+          fs.writeFileSync(poolPath, JSON.stringify(pool, null, 2) + '\\n');
+          console.log(JSON.stringify({ before, after: kept.length, removed }));
+          "
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add scripts/provenance/collect-cc-clips.mjs stream/pools/cc-verified-pool.json
+          git diff --cached --quiet || git commit -m "provenance: filter NASA-source clips from non-ISS topics [skip ci]"
+          git pull --rebase --autostash origin main || true
+          git push origin HEAD:main
