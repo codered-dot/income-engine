@@ -1,82 +1,139 @@
-#!/usr/bin/env node
-/**
- * Run all ten FREELANCE skill gates on one case pack.
- * Usage: node skills/freelance/lib/run-gates.mjs --input <pack.json> [--now ISO]
- * Prints one JSON report. Exit 0 only when all ten gates pass.
- */
-import { spawnSync } from 'node:child_process';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { readJson, result } from './gate.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { evaluate as evalDiscovery } from '../tos-safe-job-discovery/scripts/gate.mjs';
+import { evaluate as evalQualification } from '../lead-qualification-and-fit-scoring/scripts/gate.mjs';
+import { evaluate as evalBrief } from '../brief-deconstruction-and-pain-mining/scripts/gate.mjs';
+import { evaluate as evalProof } from '../verified-proof-matching/scripts/gate.mjs';
+import { evaluate as evalPricing } from '../deterministic-scope-and-margin-pricing/scripts/gate.mjs';
+import { evaluate as evalPackaging } from '../platform-and-gig-offer-packaging/scripts/gate.mjs';
+import { evaluate as evalHook } from '../first-two-line-diagnostic-hook/scripts/gate.mjs';
+import { evaluate as evalMicro } from '../micro-deliverable-or-spec-sketch/scripts/gate.mjs';
+import { evaluate as evalQuestions } from '../qualifying-question-craft/scripts/gate.mjs';
+import { evaluate as evalCompliance } from '../compliance-and-tos-guardrail/scripts/gate.mjs';
+import { evaluate as evalReply } from '../reply-triage-and-scope-defense/scripts/gate.mjs';
+import { evaluate as evalFollowUp } from '../follow-up-cadence/scripts/gate.mjs';
+import { evaluate as evalPipeline } from '../pipeline-and-contract-tracker/scripts/gate.mjs';
+import { SKILLS_ROOT } from './fixtures.mjs';
 
-const HERE = dirname(fileURLToPath(import.meta.url));
-const ROOT = resolve(HERE, '..');
-const GATE_SKILLS = [
-  'offer-positioning-and-proof-index',
-  'scope-and-margin-pricing',
-  'tos-safe-job-discovery',
-  'compliance-and-tos-guardrail',
-  'lead-qualification-and-fit-scoring',
-  'brief-deconstruction-and-pain-mining',
-  'diagnostic-proposal-craft',
-  'reply-triage-and-scope-defense',
-  'follow-up-cadence',
-  'contract-and-paid-handoff-tracking',
-];
+export const GATE_EVALUATORS = Object.freeze({
+  'tos-safe-job-discovery': evalDiscovery,
+  'lead-qualification-and-fit-scoring': evalQualification,
+  'brief-deconstruction-and-pain-mining': evalBrief,
+  'verified-proof-matching': evalProof,
+  'deterministic-scope-and-margin-pricing': evalPricing,
+  'platform-and-gig-offer-packaging': evalPackaging,
+  'first-two-line-diagnostic-hook': evalHook,
+  'micro-deliverable-or-spec-sketch': evalMicro,
+  'qualifying-question-craft': evalQuestions,
+  'compliance-and-tos-guardrail': evalCompliance,
+  'reply-triage-and-scope-defense': evalReply,
+  'follow-up-cadence': evalFollowUp,
+  'pipeline-and-contract-tracker': evalPipeline
+});
 
-export function runQualityGates(inputPath, { now = null, timeoutMs = 60000 } = {}) {
-  const absolute = resolve(inputPath);
-  const pack = readJson(absolute);
-  if (!pack) {
-    return { version: 1, ok: false, gates: [], failures: [{ skill: '*', code: 'INPUT_INVALID', message: `not JSON: ${inputPath}` }] };
+export const STAGE_PIPELINES = Object.freeze({
+  discovery: ['tos-safe-job-discovery', 'lead-qualification-and-fit-scoring'],
+  scoping: ['brief-deconstruction-and-pain-mining', 'verified-proof-matching', 'deterministic-scope-and-margin-pricing'],
+  proposal: [
+    'tos-safe-job-discovery',
+    'lead-qualification-and-fit-scoring',
+    'brief-deconstruction-and-pain-mining',
+    'verified-proof-matching',
+    'deterministic-scope-and-margin-pricing',
+    'platform-and-gig-offer-packaging',
+    'first-two-line-diagnostic-hook',
+    'micro-deliverable-or-spec-sketch',
+    'qualifying-question-craft',
+    'compliance-and-tos-guardrail'
+  ],
+  offer: ['deterministic-scope-and-margin-pricing', 'platform-and-gig-offer-packaging', 'compliance-and-tos-guardrail'],
+  reply: ['reply-triage-and-scope-defense', 'compliance-and-tos-guardrail'],
+  followup: ['follow-up-cadence', 'compliance-and-tos-guardrail'],
+  pipeline: ['pipeline-and-contract-tracker']
+});
+
+export function runSkillGate(skillName, payload, opts = {}) {
+  const fn = GATE_EVALUATORS[skillName];
+  if (!fn) {
+    return {
+      skill: skillName,
+      ok: false,
+      errors: [{ code: 'UNKNOWN_SKILL_GATE', message: `No evaluator registered for "${skillName}".`, evidence: skillName }],
+      evidence: {}
+    };
   }
-  const gates = [];
-  const failures = [];
-  for (const skill of GATE_SKILLS) {
-    const script = join(ROOT, skill, 'scripts', 'gate.mjs');
-    const args = [script, '--input', absolute];
-    if (now) args.push('--now', now);
-    const r = spawnSync(process.execPath, args, { encoding: 'utf8', timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024 });
-    let parsed = null;
-    try {
-      parsed = JSON.parse(String(r.stdout || '').trim());
-    } catch {
-      parsed = null;
-    }
-    if (!parsed) {
-      const row = { skill, ok: false, errors: [{ code: 'GATE_OUTPUT_INVALID', message: String(r.stderr || r.stdout || `exit ${r.status}`).slice(0, 400) }], evidence: {} };
-      gates.push(row);
-      failures.push({ skill, code: 'GATE_OUTPUT_INVALID', message: row.errors[0].message });
+  return fn(payload, opts);
+}
+
+export function runStagePipeline(stageName, packBySkill, opts = {}) {
+  const skills = STAGE_PIPELINES[stageName];
+  if (!skills) {
+    return {
+      stage: stageName,
+      ok: false,
+      errors: [{ code: 'UNKNOWN_PIPELINE_STAGE', message: `Unknown stage "${stageName}".`, evidence: stageName }],
+      results: []
+    };
+  }
+  const results = [];
+  const errors = [];
+  for (const skill of skills) {
+    const payload = packBySkill?.[skill];
+    if (!payload || typeof payload !== 'object') {
+      const fail = {
+        skill,
+        ok: false,
+        errors: [{ code: 'MISSING_STAGE_PAYLOAD', message: `Missing input slice for "${skill}".`, evidence: skill }],
+        evidence: {}
+      };
+      results.push(fail);
+      errors.push(...fail.errors.map((e) => ({ skill, ...e })));
       continue;
     }
-    const ok = r.status === 0 && parsed.ok === true;
-    gates.push({ ...parsed, ok });
-    if (!ok) for (const e of parsed.errors || []) failures.push({ skill, code: e.code, message: e.message });
+    const res = runSkillGate(skill, payload, opts);
+    results.push(res);
+    if (!res.ok) {
+      errors.push(...res.errors.map((e) => ({ skill, ...e })));
+    }
   }
   return {
-    version: 1,
-    ok: failures.length === 0,
-    skillCount: GATE_SKILLS.length,
-    passed: gates.filter((g) => g.ok).length,
-    gates,
-    failures,
+    stage: stageName,
+    ok: errors.length === 0,
+    passedCount: results.filter((r) => r.ok).length,
+    totalGates: results.length,
+    errors,
+    results
   };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
-  const argv = process.argv.slice(2);
-  let input = null;
-  let now = null;
+export function runAllGatesOnPack(pack, opts = {}) {
+  const skillsObj = pack?.skills || pack;
+  const results = [];
+  for (const skill of Object.keys(GATE_EVALUATORS)) {
+    const payload = skillsObj?.[skill];
+    if (!payload) {
+      results.push({
+        skill,
+        ok: false,
+        errors: [{ code: 'MISSING_PACK_ENTRY', message: `Golden pack missing "${skill}".`, evidence: skill }],
+        evidence: {}
+      });
+    } else {
+      results.push(runSkillGate(skill, payload, opts));
+    }
+  }
+  return {
+    ok: results.every((r) => r.ok),
+    passedCount: results.filter((r) => r.ok).length,
+    totalGates: results.length,
+    results
+  };
+}
+
+function parseRunnerArgs(argv) {
+  const out = { all: false, stage: null, skill: null, pack: null, input: null, now: null };
   for (let i = 0; i < argv.length; i += 1) {
-    if (argv[i] === '--input' || argv[i] === '-i') input = argv[++i] || null;
-    else if (argv[i].startsWith('--input=')) input = argv[i].slice(8);
-    else if (argv[i] === '--now') now = argv[++i] || null;
+    const out = { all: false, stage: null, skill: null, pack: null, input: null, now: null };
   }
-  if (!input) {
-    process.stdout.write(`${JSON.stringify(result('run-gates', [{ code: 'INPUT_REQUIRED', message: 'give --input <pack.json>' }]), null, 2)}\n`);
-    process.exit(1);
-  }
-  const report = runQualityGates(input, { now });
-  process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
-  process.exit(report.ok ? 0 : 1);
 }
