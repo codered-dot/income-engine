@@ -17,10 +17,12 @@
   },
   "sendFunnel": {
     "targetPerRun": 5,
+    "draftsInToday": 0,
     "draftsReady": 0,
     "alreadySentInToday": 0,
     "awaitingHumanHand": 0,
     "awaitingSendRail": 0,
+    "queuedForHumanThisPass": 0,
     "confirmedSentRecords": 1,
     "confirmedByPlatform": {
       "freelancermap": 1
@@ -28,7 +30,10 @@
     "sentByPlatform": {
       "freelancermap": 1
     },
-    "queuedByPlatform": {},
+    "queuedByPlatform": {
+      "freelancer_rss": 3,
+      "upwork": 1
+    },
     "sendablePlatforms": [],
     "manualOnlyPlatforms": [],
     "automationBlockedPlatforms": []
@@ -2551,5 +2556,14 @@
     }
   ],
   "drafts": [],
-  "manualQueue": []
+  "manualQueue": [],
+  "sendAudit": {
+    "at": "2026-12-18T01:31:04.659Z",
+    "sent": [],
+    "refused": [],
+    "failed": [],
+    "skipped": [],
+    "failureLog": "freelance/sent/failures/2026-12-18.jsonl",
+    "queued": []
+  }
 }
