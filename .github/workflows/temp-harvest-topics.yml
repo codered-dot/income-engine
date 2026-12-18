@@ -1,0 +1,61 @@
+name: temp-harvest-topics
+on:
+  push:
+    paths:
+      - '.github/workflows/temp-harvest-topics.yml'
+
+concurrency:
+  group: codered-ledger-main
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  harvest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install npm deps, ffmpeg & yt-dlp
+        run: |
+          npm ci
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          python3 -m pip install --no-cache-dir yt-dlp
+      - name: Harvest coherent topic pools
+        run: |
+          run_harvest() {
+            SLUG="$1"; QUERY="$2"; NAME="$3"; TERMS="$4"
+            echo "=== HARVEST $SLUG query=$QUERY ==="
+            node scripts/provenance/collect-cc-clips.mjs --query="$QUERY" --topic-slug="$SLUG" --topic-name="$NAME" --topic-terms="$TERMS" --target=80 --max-source-mb=180 --max-total-mb=1536 --time-budget-sec=600 --enable-yt-dlp || echo "HARVEST_FAILED_$SLUG"
+          }
+          run_harvest chess 'chess' 'Chess' 'chess,grandmaster,blitz,checkmate,fide'
+          run_harvest spacex-launch 'spacex rocket launch' 'SpaceX Rocket Launches' 'spacex,starship,falcon 9,rocket launch,booster'
+          run_harvest iss-earth-4k 'nasa space station' 'ISS Earth Orbit 4K' 'international space station,iss,earth from space,orbital,nasa'
+          run_harvest sim-racing 'rally racing' 'Sim Racing & Motorsport' 'racing,rally,formula,motorsport,nurburgring,torcs,speed dreams'
+      - name: Commit verified pool metadata to main
+        run: |
+          git config user.name "codered-bot"
+          git config user.email "codered-bot@users.noreply.github.com"
+          git status --short
+          git add PROVENANCE_REGISTRY.jsonl stream/pools/cc-verified-pool.json
+          git diff --cached --quiet || git commit -m "provenance: harvest coherent topic pools [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main || { git rebase --abort 2>/dev/null || true; sleep 4; continue; }
+            if git push origin HEAD:main; then break; fi
+            sleep 4
+          done
+      - name: Upload pool manifest diagnostic artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cc-pool-manifest-temp
+          path: |
+            PROVENANCE_REGISTRY.jsonl
+            stream/pools/cc-verified-pool.json
