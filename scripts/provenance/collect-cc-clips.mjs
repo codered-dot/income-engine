@@ -42,7 +42,7 @@ async function fetchNasaVideoLibrary(topicQuery, topicSlug, topicTerms, maxSourc
       const nasaId = data.nasa_id;
       if (!nasaId || !item.href) continue;
       const txt = `${data.title || ''} ${data.description || ''} ${(data.keywords || []).join(' ')}`;
-      if (!sourceMatchesTopic(txt, topicSlug, topicTerms)) continue;
+      if (!sourceMatchesTopic(`${txt} ${data.center || ''} images.nasa.gov`, topicSlug, topicTerms)) continue;
       try {
         const mRes = await fetchImpl(item.href, { headers: { 'User-Agent': 'codered-cc-harvester/4.0' } });
         if (!mRes.ok) continue;
