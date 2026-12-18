@@ -1,88 +1,131 @@
-/**
- * Shared helpers for the ten FREELANCE quality gates.
- *
- * Every gate is a deterministic script. It reads one JSON case pack
- * (`--input pack.json`) and prints one JSON object to stdout:
- *
- *   { skill, ok, errors: [{ code, message, evidence }], evidence: {...} }
- *
- * Exit code 0 = pass, 1 = fail closed. A missing input, missing field or
- * missing evidence is a failure, never a pass. The gates never call the
- * network, never send, never spend and never trust a prose claim alone.
- */
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import fs from 'node:fs';
+import path from 'node:path';
+import { RULE_VERSION } from './catalog.mjs';
 
-export function parseArgs(argv = process.argv.slice(2)) {
-  const out = { input: null, now: null, write: false, noWrite: false, help: false };
+export function parseCliArgs(argv) {
+  const args = { input: null, now: null, pretty: false, strict: false };
   for (let i = 0; i < argv.length; i += 1) {
-    const a = argv[i];
-    if (a === '--input' || a === '-i') out.input = argv[++i] || null;
-    else if (a.startsWith('--input=')) out.input = a.slice(8);
-    else if (a === '--now') out.now = argv[++i] || null;
-    else if (a.startsWith('--now=')) out.now = a.slice(6);
-    else if (a === '--write') out.write = true;
-    else if (a === '--no-write') out.noWrite = true;
-    else if (a === '--help' || a === '-h') out.help = true;
-  }
-  return out;
-}
-
-export function readJson(path, fallback = null) {
-  try {
-    return JSON.parse(readFileSync(path, 'utf8'));
-  } catch {
-    return fallback;
-  }
-}
-
-export function fail(code, message, evidence = null) {
-  return { code, message, ...(evidence !== null ? { evidence } : {}) };
-}
-
-export function result(skill, errors, evidence = {}) {
-  return { skill, ok: errors.length === 0, errors, evidence };
-}
-
-export function emit(res) {
-  process.stdout.write(`${JSON.stringify(res, null, 2)}\n`);
-  process.exit(res.ok ? 0 : 1);
-}
-
-export function runGate(skill, check) {
-  const args = parseArgs();
-  if (args.help) {
-    process.stdout.write(`${skill}: node skills/freelance/${skill}/scripts/gate.mjs --input <pack.json> [--now ISO] [--no-write]\n`);
-    process.exit(0);
+    const token = argv[i];
+    if (token === '--input') {
+      args.input = argv[i + 1] ?? null;
+      i += 1;
+    } else if (token === '--now') {
+      args.now = argv[i + 1] ?? null;
+      i += 1;
+    } else if (token === '--pretty') {
+      args.pretty = true;
+    } else if (token === '--strict') {
+      args.strict = true;
+    } else {
+      throw new Error(`UNKNOWN_CLI_ARG:${token}`);
+    }
   }
   if (!args.input) {
-    emit(result(skill, [fail('INPUT_REQUIRED', 'give --input <pack.json>')]));
+    throw new Error('MISSING_CLI_INPUT_FLAG');
   }
-  const pack = readJson(resolve(args.input));
-  if (!pack || typeof pack !== 'object') {
-    emit(result(skill, [fail('INPUT_INVALID', `not a JSON object: ${args.input}`)]));
+  if (/^(?:https?|ftp):\/\//i.test(args.input)) {
+    throw new Error('NETWORK_FORBIDDEN_IN_GATE');
   }
-  let res;
+  return args;
+}
+
+export function readInputJson(inputPath) {
+  let raw;
+  if (inputPath === '-') {
+    raw = fs.readFileSync(0, 'utf8');
+  } else {
+    const resolved = path.resolve(inputPath);
+    if (!fs.existsSync(resolved)) {
+      throw new Error(`INPUT_FILE_NOT_FOUND:${inputPath}`);
+    }
+    raw = fs.readFileSync(resolved, 'utf8');
+  }
+  const parsed = JSON.parse(raw);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('INPUT_MUST_BE_JSON_OBJECT');
+  }
+  return parsed;
+}
+
+export function parseIsoMs(value, fieldName, errors) {
+  if (typeof value !== 'string' || !value.trim()) {
+    addError(errors, 'MISSING_REQUIRED_FIELD', `Missing timestamp field "${fieldName}".`, fieldName);
+    return null;
+  }
+  const isoStrict = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+  if (!isoStrict.test(value.trim())) {
+    addError(errors, 'INVALID_TIMESTAMP', `Field "${fieldName}" must be full ISO-8601 with timezone.`, value);
+    return null;
+  }
+  const ms = Date.parse(value);
+  if (!Number.isFinite(ms)) {
+    addError(errors, 'INVALID_TIMESTAMP', `Field "${fieldName}" is not a valid date.`, value);
+    return null;
+  }
+  return ms;
+}
+
+export function addError(errors, code, message, evidence = '') {
+  const ev = typeof evidence === 'string' ? evidence.slice(0, 240) : JSON.stringify(evidence ?? '').slice(0, 240);
+  const exists = errors.some((e) => e.code === code && e.evidence === ev);
+  if (!exists) {
+    errors.push({ code, message, evidence: ev });
+  }
+}
+
+export function requireFields(obj, fields, errors, prefix = '') {
+  let allPresent = true;
+  for (const field of fields) {
+    const val = obj?.[field];
+    const missing =
+      val === undefined ||
+      val === null ||
+      (typeof val === 'string' && val.trim().length === 0) ||
+      (typeof val === 'number' && !Number.isFinite(val));
+    if (missing) {
+      addError(errors, 'MISSING_REQUIRED_FIELD', `Missing required field "${prefix}${field}".`, `${prefix}${field}`);
+      allPresent = false;
+    }
+  }
+  return allPresent;
+}
+
+export function makeResult(skill, errors, evidence = {}) {
+  return {
+    skill,
+    ruleVersion: RULE_VERSION,
+    ok: errors.length === 0,
+    errors,
+    evidence
+  };
+}
+
+export function resolveNowMs(nowArg, errors) {
+  if (nowArg) {
+    const ms = parseIsoMs(nowArg, '--now', errors);
+    return ms === null ? { nowMs: null, nowIso: null } : { nowMs: ms, nowIso: new Date(ms).toISOString() };
+  }
+  const ms = Date.now();
+  return { nowMs: ms, nowIso: new Date(ms).toISOString() };
+}
+
+export function runGateMain(skillName, evaluateFn) {
+  let pretty = false;
   try {
-    res = check(pack, args);
+    const args = parseCliArgs(process.argv.slice(2));
+    pretty = args.pretty;
+    const payload = readInputJson(args.input);
+    const result = evaluateFn(payload, { now: args.now, strict: args.strict });
+    process.stdout.write(`${JSON.stringify(result, null, pretty ? 2 : 0)}\n`);
+    process.exitCode = result.ok ? 0 : 1;
   } catch (err) {
-    res = result(skill, [fail('GATE_CRASHED', String(err?.message || err).slice(0, 500))]);
+    const code = String(err?.message || 'GATE_INTERNAL_ERROR').split(':')[0];
+    const fail = makeResult(
+      skillName,
+      [{ code, message: String(err?.message || err), evidence: '' }],
+      { failedClosed: true }
+    );
+    process.stdout.write(`${JSON.stringify(fail, null, pretty ? 2 : 0)}\n`);
+    process.exitCode = 1;
   }
-  emit(res);
-}
-
-export function nowOf(pack, args = {}) {
-  const raw = args.now || pack?.now || null;
-  const d = raw ? new Date(raw) : new Date();
-  return Number.isNaN(d.getTime()) ? null : d;
-}
-
-export function iso(value) {
-  if (!value) return null;
-  const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? null : d.toISOString();
-}
-
-export function hoursBetween(a, b) {
-  return (new Date(b).getTime() - new Date(a).getTime()) / 3600000;
 }
