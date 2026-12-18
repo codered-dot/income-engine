@@ -2,9 +2,9 @@
   "episode_id": "ep_20261218_live01",
   "state": "HALTED_FAIL_CLOSED",
   "last_completed_stage": "RENDER",
-  "updated_at_utc": "2026-12-18T05:21:53.033Z",
+  "updated_at_utc": "2026-12-18T06:07:35.202Z",
   "metadata": {
-    "error": "Command failed: python3 os/video_metrics.py --short=tmp/ep_20261218_live01/short.mp4 --long=tmp/ep_20261218_live01/long.mp4 --short-ref=tmp/ep_20261218_live01/short_ref.mkv --long-ref=tmp/ep_20261218_live01/long_ref.mkv --out=os/state/runs/ep_20261218_live01/video-metrics.json"
+    "error": "Command failed: node scripts/gates/verify-pipeline.mjs --stage=pre-publish --episode=ep_20261218_live01"
   },
   "history": [
     {
@@ -76,6 +76,81 @@
       "from": "GATE_VERIFY",
       "to": "HALTED_FAIL_CLOSED",
       "at": "2026-12-18T05:21:53.033Z"
+    },
+    {
+      "from": "HALTED_FAIL_CLOSED",
+      "to": "IDLE",
+      "at": "2026-12-18T05:49:54.272Z"
+    },
+    {
+      "from": "IDLE",
+      "to": "PREFLIGHT",
+      "at": "2026-12-18T05:49:54.273Z"
+    },
+    {
+      "from": "PREFLIGHT",
+      "to": "PREFLIGHT",
+      "at": "2026-12-18T05:49:54.378Z"
+    },
+    {
+      "from": "PREFLIGHT",
+      "to": "BRIEFING",
+      "at": "2026-12-18T05:49:54.379Z"
+    },
+    {
+      "from": "BRIEFING",
+      "to": "BRIEFING",
+      "at": "2026-12-18T05:49:57.422Z"
+    },
+    {
+      "from": "BRIEFING",
+      "to": "PROVENANCE_CHECK",
+      "at": "2026-12-18T05:49:57.423Z"
+    },
+    {
+      "from": "PROVENANCE_CHECK",
+      "to": "PROVENANCE_CHECK",
+      "at": "2026-12-18T05:49:57.476Z"
+    },
+    {
+      "from": "PROVENANCE_CHECK",
+      "to": "ALLOCATE",
+      "at": "2026-12-18T05:49:57.476Z"
+    },
+    {
+      "from": "ALLOCATE",
+      "to": "ALLOCATE",
+      "at": "2026-12-18T05:49:57.477Z"
+    },
+    {
+      "from": "ALLOCATE",
+      "to": "PLAN",
+      "at": "2026-12-18T05:49:57.478Z"
+    },
+    {
+      "from": "PLAN",
+      "to": "PLAN",
+      "at": "2026-12-18T05:49:57.752Z"
+    },
+    {
+      "from": "PLAN",
+      "to": "RENDER",
+      "at": "2026-12-18T05:49:57.753Z"
+    },
+    {
+      "from": "RENDER",
+      "to": "RENDER",
+      "at": "2026-12-18T06:06:46.328Z"
+    },
+    {
+      "from": "RENDER",
+      "to": "GATE_VERIFY",
+      "at": "2026-12-18T06:06:46.329Z"
+    },
+    {
+      "from": "GATE_VERIFY",
+      "to": "HALTED_FAIL_CLOSED",
+      "at": "2026-12-18T06:07:35.202Z"
     }
   ]
 }

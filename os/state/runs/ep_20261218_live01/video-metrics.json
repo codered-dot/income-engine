@@ -1,6 +1,6 @@
 {
   "schema_version": "2026.12.1",
-  "ok": false,
+  "ok": true,
   "thresholds": {
     "vmaf_min": 88.0,
     "speech_prob_max": 0.05
@@ -11,16 +11,16 @@
     "height": 1920,
     "fps": 60.0,
     "duration_s": 40.597,
-    "bitrate_bps": 6134841,
-    "size_bytes": 31132226,
+    "bitrate_bps": 6131322,
+    "size_bytes": 31114371,
     "has_audio": true,
-    "vmaf": 27.975,
+    "vmaf": 95.848,
     "vmaf_min_frame": 0.0,
     "ref_path": "tmp/ep_20261218_live01/short_ref.mkv",
-    "ref_duration_s": 5.967,
+    "ref_duration_s": 20.0,
     "speech_prob": 0.0,
-    "speech_prob_max": 0.5139,
-    "speech_mode": "silero_vad_v6.3_onnx+deterministic_spectral_vad",
+    "speech_prob_max": 0.0,
+    "speech_mode": "silero_vad_v6.3_onnx",
     "speech_details": {
       "silero": {
         "ok": true,
@@ -39,8 +39,8 @@
       },
       "deterministic": {
         "ok": true,
-        "mode": "silero_vad_v6.3_onnx",
-        "speech_prob": 0.0,
+        "mode": "deterministic_spectral_vad_fallback",
+        "speech_prob": 0.2797543681818182,
         "artifact": {
           "version": "v6.3",
           "commit": "63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01",
@@ -75,16 +75,16 @@
     "height": 1080,
     "fps": 30.0,
     "duration_s": 576.438,
-    "bitrate_bps": 8733570,
-    "size_bytes": 629295608,
+    "bitrate_bps": 8733173,
+    "size_bytes": 629266997,
     "has_audio": true,
-    "vmaf": 6.031,
-    "vmaf_min_frame": 0.0,
+    "vmaf": 94.937,
+    "vmaf_min_frame": 30.182,
     "ref_path": "tmp/ep_20261218_live01/long_ref.mkv",
-    "ref_duration_s": 20.033,
+    "ref_duration_s": 20.0,
     "speech_prob": 0.0,
-    "speech_prob_max": 0.01,
-    "speech_mode": "silero_vad_v6.3_onnx+deterministic_spectral_vad",
+    "speech_prob_max": 0.0,
+    "speech_mode": "silero_vad_v6.3_onnx",
     "speech_details": {
       "silero": {
         "ok": true,
@@ -103,8 +103,8 @@
       },
       "deterministic": {
         "ok": true,
-        "mode": "silero_vad_v6.3_onnx",
-        "speech_prob": 0.0,
+        "mode": "deterministic_spectral_vad_fallback",
+        "speech_prob": 0.23000422272727278,
         "artifact": {
           "version": "v6.3",
           "commit": "63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01",
@@ -133,9 +133,5 @@
       "source": "ffmpeg_pcm_spectral_vad"
     }
   },
-  "failures": [
-    "short.vmaf=27.975 < 88.0",
-    "short.speech_prob_max=0.5139 >= 0.05",
-    "long.vmaf=6.031 < 88.0"
-  ]
+  "failures": []
 }
