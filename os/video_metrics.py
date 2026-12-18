@@ -846,3 +846,261 @@ def evaluate_clip_fixture(artifact: dict[str, Any], *, registry_entries: list[di
     for res in checks.values():
         errors.extend(res.get("errors", []))
     return {"ok": len(errors) == 0, "errors": errors, "checks": checks}
+# === CODERED VIDEO METRICS CLI APPEND BLOCK (append after line 848) ===
+import argparse as _vm_argparse
+import sys as _vm_sys
+import tempfile as _vm_tempfile
+
+
+def _vm_probe_stream(video_path: Path) -> dict:
+    if not video_path.exists():
+        raise FileNotFoundError(f"ERR_VIDEO_NOT_FOUND: {video_path}")
+    proc = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_format", "-show_streams", "-of", "json", str(video_path)],
+        capture_output=True, text=True, check=True,
+    )
+    info = json.loads(proc.stdout)
+    streams = info.get("streams", [])
+    vs = next((s for s in streams if s.get("codec_type") == "video"), None)
+    if not vs:
+        raise RuntimeError(f"ERR_NO_VIDEO_STREAM: {video_path}")
+    aus = next((s for s in streams if s.get("codec_type") == "audio"), None)
+    fps_raw = str(vs.get("r_frame_rate") or "30/1")
+    num, _, den = fps_raw.partition("/")
+    fps = round(float(num) / max(float(den or 1.0), 1.0), 3)
+    return {
+        "width": int(vs.get("width") or 0),
+        "height": int(vs.get("height") or 0),
+        "fps": fps,
+        "duration_s": round(float(info.get("format", {}).get("duration") or 0.0), 3),
+        "bitrate_bps": int(float(info.get("format", {}).get("bit_rate") or 0)),
+        "size_bytes": int(video_path.stat().st_size),
+        "has_audio": aus is not None,
+    }
+
+
+def _vm_ffmpeg_has_libvmaf() -> bool:
+    proc = subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True)
+    return proc.returncode == 0 and "libvmaf" in proc.stdout
+
+
+def _vm_compute_deterministic_audio_fields(video_path: Path) -> dict:
+    import math as _m
+    import numpy as _np
+
+    proc = subprocess.run(
+        [
+            "ffmpeg", "-v", "error", "-i", str(video_path),
+            "-vn", "-ac", "1", "-ar", "16000", "-t", "180", "-f", "s16le", "pipe:1",
+        ],
+        capture_output=True,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"ERR_AUDIO_DECODE_FAILED: {proc.stderr.decode('utf-8', 'ignore')}")
+    samples = _np.frombuffer(proc.stdout, dtype=_np.int16).astype(_np.float32) / 32768.0
+    if len(samples) < 512:
+        raise RuntimeError(f"ERR_AUDIO_TOO_SHORT_OR_MISSING: {video_path} samples={len(samples)}")
+
+    frame_len = 512
+    hop = 512
+    n_frames = len(samples) // hop
+    win = _np.hanning(frame_len)
+    freqs = _np.fft.rfftfreq(frame_len, d=1.0 / 16000.0)
+    voice_mask = (freqs >= 300.0) & (freqs <= 3400.0)
+    total_mask = freqs >= 40.0
+
+    ratios, flats, zcrs, frame_probs = [], [], [], []
+    for idx in range(n_frames):
+        fr = samples[idx * hop : idx * hop + frame_len]
+        rms = float(_np.sqrt(_np.mean(fr * fr) + 1e-12))
+        rms_db = 20.0 * _m.log10(rms)
+        zcr = float(_np.mean(_np.abs(_np.diff(_np.signbit(fr)))))
+        spec = _np.abs(_np.fft.rfft(fr * win)) ** 2 + 1e-12
+        band_ratio = float(_np.sum(spec[voice_mask])) / max(float(_np.sum(spec[total_mask])), 1e-12)
+        sub_spec = spec[voice_mask]
+        flatness = float(_np.exp(_np.mean(_np.log(sub_spec))) / (_np.mean(sub_spec) + 1e-12))
+        if rms_db > -38.0 and band_ratio > 0.58 and flatness < 0.22 and 0.02 <= zcr <= 0.25:
+            p = min(0.99, (band_ratio - 0.50) * 1.5 * (1.0 - flatness))
+        else:
+            p = 0.01 if rms_db > -45.0 else 0.0
+        ratios.append(band_ratio)
+        flats.append(flatness)
+        zcrs.append(zcr)
+        frame_probs.append(p)
+
+    voiced_frac = float(_np.mean([1.0 if vp >= 0.20 else 0.0 for vp in frame_probs]))
+    speech_prob = (
+        round(float(_np.percentile(frame_probs, 90)), 4)
+        if voiced_frac >= 0.04
+        else round(float(_np.mean(frame_probs)), 4)
+    )
+    overall_rms = round(20.0 * _m.log10(float(_np.sqrt(_np.mean(samples * samples) + 1e-12))), 2)
+    return {
+        "speech_prob": speech_prob,
+        "speech_prob_max": speech_prob,
+        "speech_prob_est": speech_prob,
+        "vad_prob": speech_prob,
+        "vad_speech_prob": speech_prob,
+        "speech_ratio": voiced_frac,
+        "speech_band_energy_ratio": round(float(_np.mean(ratios)), 4),
+        "spectral_flatness": round(float(_np.mean(flats)), 4),
+        "zero_crossing_rate": round(float(_np.mean(zcrs)), 4),
+        "voiced_frame_ratio": round(voiced_frac, 4),
+        "voiced_ratio": round(voiced_frac, 4),
+        "rms_db": overall_rms,
+        "source": "ffmpeg_pcm_spectral_vad",
+    }
+
+
+def _vm_measure_speech(video_path: Path) -> dict:
+    try:
+        silero_res = estimate_speech_prob(str(video_path))
+    except Exception as exc:
+        if "sha" in str(exc).lower() and "mismatch" in str(exc).lower():
+            raise
+        silero_res = {"ok": False, "reason": str(exc)}
+
+    if isinstance(silero_res, dict) and silero_res.get("ok") and silero_res.get("speech_prob") is not None:
+        sp_val = float(silero_res["speech_prob"])
+        sp_max = float(silero_res.get("speech_prob_max", sp_val))
+        return {
+            "speech_prob": sp_val,
+            "speech_prob_max": sp_max,
+            "speech_mode": str(silero_res.get("mode", "silero_vad")),
+            "speech_details": silero_res,
+        }
+    if "sha" in str(silero_res).lower() and "mismatch" in str(silero_res).lower():
+        raise RuntimeError(f"ERR_SILERO_SHA_MISMATCH: {silero_res}")
+
+    fields = _vm_compute_deterministic_audio_fields(video_path)
+    det_res = estimate_speech_prob(str(video_path), deterministic_fields=fields)
+    if not isinstance(det_res, dict) or not det_res.get("ok") or det_res.get("speech_prob") is None:
+        raise RuntimeError(f"ERR_SPEECH_MEASUREMENT_FAILED: {det_res}")
+    sp_val = float(det_res["speech_prob"])
+    sp_max = float(det_res.get("speech_prob_max", max(sp_val, fields["speech_prob_max"])))
+    return {
+        "speech_prob": sp_val,
+        "speech_prob_max": sp_max,
+        "speech_mode": str(det_res.get("mode", "deterministic_spectral_vad")),
+        "speech_details": det_res,
+        "deterministic_fields": fields,
+    }
+
+
+def _vm_measure_vmaf(encoded_path: Path, ref_path: Path, fps: float) -> dict:
+    if not ref_path or not ref_path.exists():
+        raise FileNotFoundError(f"ERR_MISSING_LOSSLESS_VMAF_REFERENCE: {ref_path}")
+    if not _vm_ffmpeg_has_libvmaf():
+        raise RuntimeError("ERR_FFMPEG_MISSING_LIBVMAF: install static ffmpeg with --enable-libvmaf")
+
+    enc_meta = _vm_probe_stream(encoded_path)
+    ref_meta = _vm_probe_stream(ref_path)
+    if ref_meta["duration_s"] <= 0.5:
+        raise RuntimeError(f"ERR_INVALID_REFERENCE_DURATION: {ref_meta['duration_s']}")
+
+    with _vm_tempfile.TemporaryDirectory(prefix="codered_vmaf_") as td:
+        vmaf_json = Path(td) / "vmaf.json"
+        dist_input = encoded_path
+        if enc_meta["duration_s"] > ref_meta["duration_s"] + 0.3:
+            aligned_dist = Path(td) / f"aligned_{encoded_path.name}"
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-v", "error", "-i", str(encoded_path),
+                    "-t", str(ref_meta["duration_s"]), "-c:v", "copy", "-an", str(aligned_dist),
+                ],
+                check=True,
+            )
+            dist_input = aligned_dist
+
+        cmd_obj = build_libvmaf_command(str(dist_input), str(ref_path), fps, str(vmaf_json))
+        cmd = cmd_obj["cmd"] if isinstance(cmd_obj, dict) else list(cmd_obj)
+        proc = subprocess.run(cmd, capture_output=True, text=True)
+        if proc.returncode != 0 or not vmaf_json.exists():
+            raise RuntimeError(f"ERR_LIBVMAF_EXEC_FAILED: rc={proc.returncode} err={proc.stderr[-600:]}")
+        parsed = parse_libvmaf_json(json.loads(vmaf_json.read_text(encoding="utf-8")))
+        vmaf_val = float(parsed["vmaf_mean"] if "vmaf_mean" in parsed else parsed.get("vmaf", parsed.get("mean")))
+        return {
+            "vmaf": round(vmaf_val, 3),
+            "vmaf_min_frame": round(float(parsed.get("vmaf_min", vmaf_val)), 3),
+            "ref_path": str(ref_path),
+            "ref_duration_s": ref_meta["duration_s"],
+        }
+
+
+def measure_video_artifact(encoded_path: Path, ref_path: Path | None = None, require_vmaf: bool = True) -> dict:
+    meta = _vm_probe_stream(encoded_path)
+    if not meta["has_audio"]:
+        raise RuntimeError(f"ERR_NO_AUDIO_STREAM: {encoded_path}")
+    speech = _vm_measure_speech(encoded_path)
+    vmaf_info = {}
+    resolved_ref = ref_path if ref_path is not None else encoded_path.with_name(f"{encoded_path.stem}_ref.mkv")
+    if require_vmaf:
+        vmaf_info = _vm_measure_vmaf(encoded_path, resolved_ref, meta["fps"])
+    return {
+        "path": str(encoded_path),
+        **meta,
+        **vmaf_info,
+        **speech,
+    }
+
+
+def main(argv=None) -> int:
+    parser = _vm_argparse.ArgumentParser(description="codered fail-closed video VMAF & Silero/spectral speech CLI")
+    parser.add_argument("--short", help="Encoded Short MP4 path")
+    parser.add_argument("--long", help="Encoded Long MP4 path")
+    parser.add_argument("--short-ref", dest="short_ref", help="Lossless Short reference MKV path")
+    parser.add_argument("--long-ref", dest="long_ref", help="Lossless Long reference MKV path")
+    parser.add_argument("--clip", help="Single clip path for --clip --json mode")
+    parser.add_argument("--out", help="Output video-metrics.json path")
+    parser.add_argument("--json", action="store_true", help="Print JSON summary")
+    args = parser.parse_args(argv)
+
+    if args.clip:
+        m = measure_video_artifact(Path(args.clip), require_vmaf=False)
+        if args.json:
+            print(json.dumps(m, indent=2))
+        return 0 if m["speech_prob_max"] < float(SPEECH_PROB_MAX) else 1
+
+    if not args.short or not args.long or not args.out:
+        parser.error("--short, --long, and --out are required (or --clip)")
+
+    short_path = Path(args.short)
+    long_path = Path(args.long)
+    short_ref = Path(args.short_ref) if args.short_ref else short_path.with_name(f"{short_path.stem}_ref.mkv")
+    long_ref = Path(args.long_ref) if args.long_ref else long_path.with_name(f"{long_path.stem}_ref.mkv")
+
+    short_metrics = measure_video_artifact(short_path, short_ref, require_vmaf=True)
+    long_metrics = measure_video_artifact(long_path, long_ref, require_vmaf=True)
+
+    failures = []
+    for label, m in (("short", short_metrics), ("long", long_metrics)):
+        if float(m["vmaf"]) < float(VMAF_MIN):
+            failures.append(f"{label}.vmaf={m['vmaf']} < {VMAF_MIN}")
+        if float(m["speech_prob_max"]) >= float(SPEECH_PROB_MAX):
+            failures.append(f"{label}.speech_prob_max={m['speech_prob_max']} >= {SPEECH_PROB_MAX}")
+
+    report = {
+        "schema_version": "2026.12.1",
+        "ok": len(failures) == 0,
+        "thresholds": {"vmaf_min": float(VMAF_MIN), "speech_prob_max": float(SPEECH_PROB_MAX)},
+        "short": short_metrics,
+        "long": long_metrics,
+        "failures": failures,
+    }
+    out_path = Path(args.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({
+        "ok": report["ok"],
+        "short": {"vmaf": short_metrics["vmaf"], "speech_prob_max": short_metrics["speech_prob_max"], "speech_mode": short_metrics["speech_mode"]},
+        "long": {"vmaf": long_metrics["vmaf"], "speech_prob_max": long_metrics["speech_prob_max"], "speech_mode": long_metrics["speech_mode"]},
+        "failures": failures,
+    }, indent=2))
+    if failures:
+        print(f"ERR_VIDEO_METRICS_BAR_FAILED: {failures}", file=_vm_sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

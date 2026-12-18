@@ -159,7 +159,7 @@ export async function emitPlanArtifacts({ req, plan, outDir }) {
   ]);
 }
 
-async function assembleRealMaster({ cuts, clipMap, outPath, assPath, segDir, width, height, fps, bitrateKbps, minRateKbps, maxRateKbps, bufSizeKbps, lutExpr, paletteId, marginL, marginR, marginV, fontSize }) {
+async function assembleRealMaster({ cuts, clipMap, outPath, refOutPath, assPath, segDir, width, height, fps, bitrateKbps, minRateKbps, maxRateKbps, bufSizeKbps, lutExpr, paletteId, marginL, marginR, marginV, fontSize }) {
   await fsp.mkdir(segDir, { recursive: true });
   const listLines = [];
   const absCues = [];
@@ -186,13 +186,17 @@ async function assembleRealMaster({ cuts, clipMap, outPath, assPath, segDir, wid
   await fsp.writeFile(listPath, listLines.join('\n') + '\n', 'utf8');
   await fsp.writeFile(assPath, buildAssScript({ cues: absCues, width, height, marginL, marginR, marginV, fontSize, paletteId }), 'utf8');
   const escAss = assPath.replace(/\\/g, '/').replace(/:/g, '\\:');
+  const resolvedRef = refOutPath || outPath.replace(/\.mp4$/i, '_ref.mkv');
+  const filterComplex = `[0:v]ass='${escAss}',format=yuv420p,split=2[vmain][vref_raw];[vref_raw]trim=duration=20,setpts=PTS-STARTPTS[vref]`;
   execFileSync('ffmpeg', [
     '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', listPath,
-    '-vf', `ass='${escAss}',format=yuv420p`,
-    '-af', 'alimiter=limit=0.78,loudnorm=I=-14.0:TP=-1.0:LRA=7.0',
+    '-filter_complex', filterComplex,
+    '-map', '[vmain]', '-map', '0:a',
+    '-af', 'loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true',
     '-c:v', 'libx264', '-preset', 'veryfast', '-profile:v', 'high', '-b:v', `${bitrateKbps}k`,
     '-minrate', `${minRateKbps}k`, '-maxrate', `${maxRateKbps}k`, '-bufsize', `${bufSizeKbps}k`,
-    '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', outPath
+    '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', outPath,
+    '-map', '[vref]', '-an', '-c:v', 'ffv1', '-level', '3', '-g', '1', resolvedRef
   ], { stdio: 'inherit' });
 }
 
@@ -218,6 +222,8 @@ export async function renderDryOrLiveMaster({ episodeId, runDir = `os/state/runs
   const lutExpr = LUT_FILTERS[lutId] || LUT_FILTERS.high_contrast_cobalt;
   const shortPath = path.join(mediaDir, 'short.mp4');
   const longPath = path.join(mediaDir, 'long.mp4');
+  const shortRefPath = path.join(mediaDir, 'short_ref.mkv');
+  const longRefPath = path.join(mediaDir, 'long_ref.mkv');
   const hasLocalClipFiles = (req.clip_pool || []).slice(0, 76).every((c) => c.local_path && fs.existsSync(c.local_path));
 
   if (!hasLocalClipFiles && !dryRun) throw new Error('ERR_MISSING_LOCAL_VERIFIED_CLIP_FILES_FOR_LIVE_RENDER');
@@ -226,24 +232,27 @@ export async function renderDryOrLiveMaster({ episodeId, runDir = `os/state/runs
     execFileSync('ffmpeg', [
       '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1080x1920:rate=60:duration=40',
       '-f', 'lavfi', '-i', 'anoisesrc=color=pink:amplitude=0.04:duration=40,aresample=48000',
-      '-vf', `${lutExpr},format=yuv420p`, '-af', 'alimiter=limit=0.78,loudnorm=I=-14.0:TP=-1.0:LRA=7.0',
-      '-c:v', 'libx264', '-b:v', '6500k', '-minrate', '6000k', '-maxrate', '8000k', '-bufsize', '12000k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', shortPath
+      '-filter_complex', `[0:v]${lutExpr},format=yuv420p,split=2[vmain][vref_raw];[vref_raw]trim=duration=20,setpts=PTS-STARTPTS[vref]`,
+      '-map', '[vmain]', '-map', '1:a',
+      '-af', 'loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true',
+      '-c:v', 'libx264', '-b:v', '6500k', '-minrate', '6000k', '-maxrate', '8000k', '-bufsize', '12000k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', shortPath,
+      '-map', '[vref]', '-an', '-c:v', 'ffv1', '-level', '3', '-g', '1', shortRefPath
     ], { stdio: 'inherit' });
     for (const p of ['youtube_shorts', 'youtube_long', 'tiktok', 'rumble', 'odysee', 'dailymotion']) {
       execFileSync('ffmpeg', ['-y', '-f', 'lavfi', '-i', 'testsrc2=size=1920x1080:rate=1:duration=1', '-frames:v', '1', '-q:v', '3', path.join(mediaDir, `thumb-${p}.jpg`)], { stdio: 'ignore' });
     }
-    return { shortPath, longPath, plan_id: plan.episode_id, lut_used: lutExpr, mode: 'synthetic_dry_run' };
+    return { shortPath, longPath, shortRefPath, longRefPath, plan_id: plan.episode_id, lut_used: lutExpr, mode: 'synthetic_dry_run' };
   }
 
   const clipMap = new Map((req.clip_pool || []).map((c) => [c.clip_id, c]));
   await assembleRealMaster({
-    cuts: cutShort.cuts, clipMap, outPath: shortPath, assPath: path.join(mediaDir, 'short.ass'),
+    cuts: cutShort.cuts, clipMap, outPath: shortPath, refOutPath: shortRefPath, assPath: path.join(mediaDir, 'short.ass'),
     segDir: path.join(mediaDir, 'segs_short'), width: 1080, height: 1920, fps: 60,
     bitrateKbps: 6500, minRateKbps: 6000, maxRateKbps: 8500, bufSizeKbps: 13000,
     lutExpr, paletteId, marginL: 90, marginR: 200, marginV: 640, fontSize: 68
   });
   await assembleRealMaster({
-    cuts: cutLong.cuts, clipMap, outPath: longPath, assPath: path.join(mediaDir, 'long.ass'),
+    cuts: cutLong.cuts, clipMap, outPath: longPath, refOutPath: longRefPath, assPath: path.join(mediaDir, 'long.ass'),
     segDir: path.join(mediaDir, 'segs_long'), width: 1920, height: 1080, fps: 30,
     bitrateKbps: 8500, minRateKbps: 7500, maxRateKbps: 11500, bufSizeKbps: 17000,
     lutExpr, paletteId, marginL: 180, marginR: 180, marginV: 120, fontSize: 58
@@ -255,5 +264,5 @@ export async function renderDryOrLiveMaster({ episodeId, runDir = `os/state/runs
   }
   await fsp.rm(path.join(mediaDir, 'segs_short'), { recursive: true, force: true }).catch(() => {});
   await fsp.rm(path.join(mediaDir, 'segs_long'), { recursive: true, force: true }).catch(() => {});
-  return { shortPath, longPath, plan_id: plan.episode_id, lut_used: lutExpr, mode: 'live_cc_render' };
+  return { shortPath, longPath, shortRefPath, longRefPath, plan_id: plan.episode_id, lut_used: lutExpr, mode: 'live_cc_render' };
 }

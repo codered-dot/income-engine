@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { parseCliArgs } from '../os/core/cli-args.mjs';
@@ -44,8 +45,19 @@ export async function runAutoEpisode({ episodeId, dryRun = false, noRender = fal
       },
       gateVerify: async () => {
         if (noRender || dryRun) return;
-        execFileSync('python3', ['os/video_metrics.py', `--short=tmp/${episodeId}/short.mp4`, `--long=tmp/${episodeId}/long.mp4`, `--out=${runDir}/video-metrics.json`], { stdio: 'inherit' });
+        const shortRef = `tmp/${episodeId}/short_ref.mkv`;
+        const longRef = `tmp/${episodeId}/long_ref.mkv`;
+        execFileSync('python3', [
+          'os/video_metrics.py',
+          `--short=tmp/${episodeId}/short.mp4`,
+          `--long=tmp/${episodeId}/long.mp4`,
+          `--short-ref=${shortRef}`,
+          `--long-ref=${longRef}`,
+          `--out=${runDir}/video-metrics.json`
+        ], { stdio: 'inherit' });
         runNode('scripts/gates/verify-pipeline.mjs', ['--stage=pre-publish', `--episode=${episodeId}`]);
+        fs.rmSync(shortRef, { force: true });
+        fs.rmSync(longRef, { force: true });
       },
       releaseStage: async () => (livePublish ? stageEpisodeToGitHubRelease({ episodeId, runDir }) : null),
       upload: async () => (noRender || dryRun ? null : publishEpisodeAllPlatforms({ episodeId, execute: livePublish, runDir })),
