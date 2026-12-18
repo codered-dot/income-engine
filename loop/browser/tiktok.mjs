@@ -16,7 +16,7 @@
  * focused, type in short bursts with real key events, then read the field back
  * and compare its length with the text before Post is pressed.
  */
-import { readFile } from "node:fs/promises";
+import { stat } from "node:fs/promises";
 import { basename } from "node:path";
 import { open, Retry, Stop } from "./session.mjs";
 import { attachImage, click, dismiss, fieldLine, hasFileInput, waitDone } from "./forms.mjs";
@@ -120,8 +120,8 @@ async function waitUploadScreen(page, timeout = 120_000) {
   return false;
 }
 
-/** Send the file buffer to the first file input that will take it. */
-async function tryFileInputs(page, fileName, buffer) {
+/** Send the file by path to the first file input that will take it. */
+async function tryFileInputs(page, fileName, filePath, size) {
   for (const frame of page.frames()) {
     const inputs = frame.locator('input[type="file"]');
     const count = Math.min(await inputs.count().catch(() => 0), 6);
@@ -130,46 +130,47 @@ async function tryFileInputs(page, fileName, buffer) {
       const accept = (await input.getAttribute("accept").catch(() => "")) || "";
       if (accept && !/video|\*|mp4|quicktime|\./i.test(accept)) continue;
       const took = await input
-        .setInputFiles({ name: fileName, mimeType: "video/mp4", buffer }, { timeout: 12_000 })
+        .setInputFiles(filePath, { timeout: 60_000 })
         .then(() => true)
         .catch(() => false);
-      if (took) return { how: `input ${i + 1} in ${frame.url() || "main frame"} took ${fileName} (${buffer.length} bytes)`, bytes: buffer.length };
+      if (took) return { how: `input ${i + 1} in ${frame.url() || "main frame"} took ${fileName} (${size} bytes)`, bytes: size };
     }
   }
   return null;
 }
 
-/** Attach the file buffer: press Select video first, then chooser or hidden input. */
-async function putFile(page, filePath) {
-  const buffer = await readFile(filePath);
+/** Attach the file by path: press Select video first, then chooser or hidden input. */
+export async function putFile(page, filePath) {
+  // Pass the path, not a Buffer: a 621 MB Long can time out or exhaust memory when copied into the browser as one buffer.
+  const size = (await stat(filePath)).size;
   const fileName = basename(filePath);
   const button = page.getByRole("button", { name: /^Select video$/i }).first();
   const hasButton = (await button.count().catch(() => 0)) && (await button.isVisible().catch(() => false));
 
   if (hasButton) {
-    const chooserPromise = page.waitForEvent("filechooser", { timeout: 12_000 }).catch(() => null);
+    const chooserPromise = page.waitForEvent("filechooser", { timeout: 15_000 }).catch(() => null);
     await button.click({ timeout: 10_000 }).catch(async () => {
       await button.click({ timeout: 10_000, force: true }).catch(() => {});
     });
     const chooser = await chooserPromise;
     if (chooser) {
       const took = await chooser
-        .setFiles({ name: fileName, mimeType: "video/mp4", buffer })
+        .setFiles(filePath)
         .then(() => true)
         .catch(() => false);
-      if (took) return { how: `Select video filechooser took ${fileName} (${buffer.length} bytes)`, bytes: buffer.length };
+      if (took) return { how: `Select video filechooser took ${fileName} (${size} bytes)`, bytes: size };
     }
     // Some builds mount or enable the input late; poll for it after the click.
-    for (let round = 0; round < 15; round += 1) {
+    for (let round = 0; round < 30; round += 1) {
       await page.waitForTimeout(1000);
-      const late = await tryFileInputs(page, fileName, buffer);
+      const late = await tryFileInputs(page, fileName, filePath, size);
       if (late) return { ...late, how: `Select video pressed, then ${late.how}` };
     }
     return null;
   }
 
-  for (let round = 0; round < 15; round += 1) {
-    const late = await tryFileInputs(page, fileName, buffer);
+  for (let round = 0; round < 30; round += 1) {
+    const late = await tryFileInputs(page, fileName, filePath, size);
     if (late) return late;
     await page.waitForTimeout(1000);
   }
@@ -389,7 +390,7 @@ async function clearEditorPopups(page) {
 }
 
 /** Attach the episode's own bright cover to the post. No cover, no post. */
-async function setCover(page, thumbPath, check) {
+export async function setCover(page, thumbPath, check) {
   const label = basename(thumbPath);
   const m = check?.measured || {};
   const proof = `mean luma ${m.meanLuma}, range ${m.range}, sharpness ${m.sharpness ?? "n/a"}`;
@@ -413,31 +414,54 @@ async function setCover(page, thumbPath, check) {
   }
   await page.waitForTimeout(1200);
   await clearEditorPopups(page);
-  const dialogs = page.locator('[role="dialog"], dialog[open]').filter({ visible: true });
-  const scope = (await dialogs.count().catch(() => 0)) > 0 ? dialogs.first() : page;
+  const visibleDialogs = () => page.locator('[role="dialog"], dialog[open]').filter({ visible: true });
+  const currentScope = async () => ((await visibleDialogs().count().catch(() => 0)) > 0 ? visibleDialogs().first() : page);
+  let scope = await currentScope();
+  const chooserOn = async (candidate, where, waitMs = 4000) => {
+    if (!(await candidate.count().catch(() => 0)) || !(await candidate.isVisible().catch(() => false))) return null;
+    const chooserPromise = page.waitForEvent("filechooser", { timeout: waitMs }).catch(() => null);
+    await candidate.click({ timeout: 6000 }).catch(async () => {
+      await candidate.click({ timeout: 6000, force: true }).catch(() => {});
+    });
+    const chooser = await chooserPromise;
+    if (!chooser) return null;
+    const took = await chooser.setFiles(thumbPath).then(() => true).catch(() => false);
+    return took ? { ok: true, where, detail: `attached ${label}` } : null;
+  };
   // Some builds hide the image input behind an Upload cover tab inside the dialog.
   const uploadTab = scope.getByText(/^(Upload cover|Upload|Upload image|Upload photo)$/i).filter({ visible: true }).first();
-  if ((await uploadTab.count().catch(() => 0)) && (await uploadTab.isVisible().catch(() => false))) {
-    await uploadTab.click({ timeout: 5000 }).catch(() => {});
-    await page.waitForTimeout(700);
-  }
-  let attached = await attachImage(page, thumbPath, { allowEmptyAccept: true });
+  let attached = (await chooserOn(uploadTab, "Upload cover filechooser", 1500)) || { ok: false, where: null, detail: "upload tab did not open a chooser" };
   if (!attached.ok) {
-    // Last chance: a visible button that opens the image chooser.
-    const chooserButton = scope.getByRole("button", { name: /Upload (cover|image|photo)|Choose (cover|image|file)|Select (cover|image)/i }).filter({ visible: true }).first();
-    if ((await chooserButton.count().catch(() => 0)) && (await chooserButton.isVisible().catch(() => false))) {
-      const chooserPromise = page.waitForEvent("filechooser", { timeout: 10000 }).catch(() => null);
-      await chooserButton.click({ timeout: 6000 }).catch(() => {});
-      const chooser = await chooserPromise;
-      if (chooser) {
-        const took = await chooser.setFiles(thumbPath).then(() => true).catch(() => false);
-        if (took) attached = { ok: true, where: "cover filechooser", detail: `attached ${label}` };
+    await page.waitForTimeout(700);
+    await page.waitForTimeout(300);
+    scope = await currentScope();
+  }
+  // The image input can mount late after the cover dialog opens; poll for it.
+  let triedChooser = false;
+  const deadline = Date.now() + 18_000;
+  while (!attached.ok && Date.now() < deadline) {
+    attached = await attachImage(page, thumbPath, { allowEmptyAccept: true });
+    if (attached.ok) break;
+    if (!triedChooser || Date.now() > deadline - 9000) {
+      scope = await currentScope();
+      const chooserButton = scope
+        .getByRole("button", { name: /Upload (cover|image|photo)|Choose (cover|image|file)|Select (cover|image)|Upload/i })
+        .filter({ visible: true })
+        .first();
+      const byChooser = await chooserOn(chooserButton, "cover filechooser");
+      if (byChooser) {
+        attached = byChooser;
+        break;
       }
+      triedChooser = true;
     }
+    await page.waitForTimeout(600);
   }
   if (!attached.ok) {
     throw new Stop("TIKTOK_COVER_ATTACH", `tiktok: cover control opened but no image input took ${label} (${attached.detail}); refusing to post without a cover`);
   }
+  scope = await currentScope();
+  const dialogs = visibleDialogs();
   await page.waitForTimeout(1500);
   // Confirm/Save must close the cover dialog before Post is allowed.
   let confirmed = false;

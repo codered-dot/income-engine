@@ -501,85 +501,100 @@ async function chooseRadio(page, groupName, radioPattern, what) {
   return { checked, picked, choices };
 }
 
-async function choosePrimaryCategory(page, meta, step) {
+export async function choosePrimaryCategory(page, meta, step) {
   const wanted = String(meta.category || "Gaming").trim() || "Gaming";
   const candidates = [wanted];
   if (/^gaming$/i.test(wanted)) candidates.push("Video Games");
-  // The primary category can already hold an auto-picked value, so find it by its section first.
   const dropdowns = page.locator('[data-sentry-component="CIDropdown"]');
-  const sectionByText = page.locator('[data-sentry-element="CIFormFieldSection"]').filter({ hasText: /^\s*Category\b/ }).first();
-  let dropdown = sectionByText.locator('[data-sentry-component="CIDropdown"]').first();
-  if (!(await dropdown.count().catch(() => 0)) || !(await dropdown.isVisible().catch(() => false))) {
-    const sectionByChild = page
-      .locator('[data-sentry-element="CIFormFieldSection"]')
-      .filter({ has: page.getByText("Category", { exact: true }) })
-      .first();
-    dropdown = sectionByChild.locator('[data-sentry-component="CIDropdown"]').first();
-  }
-  if (!(await dropdown.count().catch(() => 0)) || !(await dropdown.isVisible().catch(() => false))) {
-    dropdown = page.locator('[data-sentry-component="CIDropdown"]').filter({ hasText: /Primary category/i }).first();
-  }
-  if (!(await dropdown.count().catch(() => 0)) || !(await dropdown.isVisible().catch(() => false))) {
-    // Primary and secondary categories are the first two dropdowns in the details form.
-    dropdown = dropdowns.first();
-  }
-  if (!(await dropdown.count().catch(() => 0)) || !(await dropdown.isVisible().catch(() => false))) {
-    throw new Stop("RUMBLE_CATEGORY_CONTROL_MISSING", 'details form shows no primary Category dropdown');
-  }
-  const trigger = dropdown.locator("button").first();
-  await trigger.waitFor({ state: "visible", timeout: 15_000 });
+  const visibleCategoryDropdown = async () => {
+    const options = [
+      page.locator('[data-sentry-element="CIFormFieldSection"]').filter({ hasText: /^\s*Category\b/ }).first().locator('[data-sentry-component="CIDropdown"]').first(),
+      page.locator('[data-sentry-element="CIFormFieldSection"]').filter({ has: page.getByText("Category", { exact: true }) }).first().locator('[data-sentry-component="CIDropdown"]').first(),
+      dropdowns.filter({ hasText: /Primary category/i }).first(),
+      dropdowns.first(),
+    ];
+    for (const candidate of options) {
+      if ((await candidate.count().catch(() => 0)) && (await candidate.isVisible().catch(() => false))) return candidate;
+    }
+    return null;
+  };
+  const dropdownText = async () => {
+    // Re-find the dropdown every time: after a pick the placeholder text changes
+    // ("Primary category" -> "Gaming"), so a locator filtered by placeholder is stale.
+    const fresh = await visibleCategoryDropdown();
+    if (!fresh) return "";
+    const button = fresh.locator("button").first();
+    return (
+      flat(await button.innerText().catch(() => "")) ||
+      flat(await button.textContent().catch(() => "")) ||
+      flat(await fresh.innerText().catch(() => ""))
+    );
+  };
+  let dropdown = await visibleCategoryDropdown();
+  if (!dropdown) throw new Stop("RUMBLE_CATEGORY_CONTROL_MISSING", 'details form shows no primary Category dropdown');
   const search = page.locator('[data-sentry-component="CISearchInput"] input').first();
   const options = page.locator("div.cursor-pointer.select-none").filter({ visible: true });
   let allOptions = [];
   let lastProblem = "";
 
   // The file is already uploading here. The saved shot for this run shows
-  // "Gaming" and "Checks complete" while the readback was blank: the value can
-  // land late. Re-read in place; never reload and upload the same file again.
+  // "Gaming" and "Checks complete" while the readback was blank. Re-find the
+  // trigger in place; never reload and upload the same file again.
   for (let attempt = 1; attempt <= CATEGORY_ATTEMPTS; attempt += 1) {
     lastProblem = "";
-    await trigger.click({ timeout: 10_000 });
-    await page.waitForTimeout(600);
-    const hasSearch = (await search.count().catch(() => 0)) > 0 && (await search.isVisible().catch(() => false));
+    dropdown = await visibleCategoryDropdown();
+    if (!dropdown) {
+      lastProblem = "primary Category dropdown disappeared";
+      break;
+    }
+    const trigger = dropdown.locator("button").first();
+    const clicked = await trigger.click({ timeout: 10_000 }).then(() => true).catch(() => false);
+    if (!clicked) {
+      lastProblem = "primary Category dropdown did not open";
+    } else {
+      await page.waitForTimeout(600);
+      const hasSearch = (await search.count().catch(() => 0)) > 0 && (await search.isVisible().catch(() => false));
 
-    for (const candidate of candidates) {
-      if (hasSearch) await search.fill(candidate).catch(() => {});
-      await page.waitForTimeout(400);
-      for (let waitRound = 0; waitRound < 20; waitRound += 1) {
-        const texts = (await options.allInnerTexts().catch(() => [])).map(flat).filter(Boolean);
-        if (texts.length) {
-          const index = texts.findIndex(
-            (text) => text.toLowerCase() === candidate.toLowerCase() || text.toLowerCase().startsWith(`${candidate.toLowerCase()} `),
-          );
-          if (index >= 0) {
-            await options.nth(index).click({ timeout: 10_000 });
-            let buttonText = "";
-            const pickDeadline = Date.now() + 8000;
-            while (Date.now() < pickDeadline) {
-              await page.waitForTimeout(300);
-              buttonText =
-                flat(await trigger.innerText().catch(() => "")) ||
-                flat(await trigger.textContent().catch(() => "")) ||
-                flat(await dropdown.innerText().catch(() => ""));
-              if (new RegExp(escapeRe(texts[index]), "i").test(buttonText)) break;
-            }
-            if (!new RegExp(escapeRe(texts[index]), "i").test(buttonText)) {
-              lastProblem = `clicked category "${texts[index]}" but the dropdown now shows "${buttonText}"`;
-              break;
-            }
-            const summary = `Primary category "${texts[index]}" selected (from meta category "${wanted}"); dropdown now "${buttonText}"; secondary category left blank (optional)`;
-            step("category", summary);
-            return { chosen: texts[index], buttonText, options: texts, requested: wanted };
-          }
-          break;
-        }
-        await page.waitForTimeout(500);
-      }
-      if (lastProblem) break;
-      if (hasSearch) {
-        await search.fill("").catch(() => {});
+      for (const candidate of candidates) {
+        if (hasSearch) await search.fill(candidate).catch(() => {});
         await page.waitForTimeout(400);
-        allOptions = (await options.allInnerTexts().catch(() => [])).map(flat).filter(Boolean);
+        for (let waitRound = 0; waitRound < 20; waitRound += 1) {
+          const texts = (await options.allInnerTexts().catch(() => [])).map(flat).filter(Boolean);
+          if (texts.length) {
+            const index = texts.findIndex(
+              (text) => text.toLowerCase() === candidate.toLowerCase() || text.toLowerCase().startsWith(`${candidate.toLowerCase()} `),
+            );
+            if (index >= 0) {
+              const picked = await options.nth(index).click({ timeout: 10_000 }).then(() => true).catch(() => false);
+              if (!picked) {
+                lastProblem = `category option "${texts[index]}" did not accept the click`;
+                break;
+              }
+              let buttonText = "";
+              const pickDeadline = Date.now() + 8000;
+              while (Date.now() < pickDeadline) {
+                await page.waitForTimeout(300);
+                buttonText = await dropdownText();
+                if (new RegExp(escapeRe(texts[index]), "i").test(buttonText)) break;
+              }
+              if (!new RegExp(escapeRe(texts[index]), "i").test(buttonText)) {
+                lastProblem = `clicked category "${texts[index]}" but the dropdown now shows "${buttonText}"`;
+                break;
+              }
+              const summary = `Primary category "${texts[index]}" selected (from meta category "${wanted}"); dropdown now "${buttonText}"; secondary category left blank (optional)`;
+              step("category", summary);
+              return { chosen: texts[index], buttonText, options: texts, requested: wanted };
+            }
+            break;
+          }
+          await page.waitForTimeout(500);
+        }
+        if (lastProblem) break;
+        if (hasSearch) {
+          await search.fill("").catch(() => {});
+          await page.waitForTimeout(400);
+          allOptions = (await options.allInnerTexts().catch(() => [])).map(flat).filter(Boolean);
+        }
       }
     }
 

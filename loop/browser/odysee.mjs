@@ -594,7 +594,10 @@ async function snapshotChannel(page) {
 }
 
 export async function upload({ page, video, meta, box, knownIds = [], episode = "" }) {
-  const expectedName = expectedClaimName(video);
+  const wantedSlug = String(meta?.claimSlug || meta?.claim_slug || "").trim();
+  const baseName = wantedSlug || expectedClaimName(video);
+  const kind = String(video?.kind || "").toLowerCase();
+  const expectedName = wantedSlug && kind && !new RegExp(`-${kind}$`, "i").test(wantedSlug) ? `${wantedSlug}-${kind}` : baseName;
   // A claim from an earlier aborted attempt may confirm late. If the channel
   // already holds this exact claim name, reconcile to it and never start a
   // second upload over it.
@@ -683,13 +686,19 @@ export async function upload({ page, video, meta, box, knownIds = [], episode = 
   let titleFilled = false;
   let published = false;
   const steps = [];
-  for (let round = 0; round < 14 && !published; round += 1) {
+  // Upload and processing can outlast a fixed round count (a 621 MB Long needs
+  // more than 28 s). Keep advancing and waiting until Publish is enabled or the
+  // explicit wizard deadline passes.
+  const wizardMs = Number(process.env.ODYSEE_WIZARD_MS || 15 * 60_000);
+  const wizardDeadline = Date.now() + wizardMs;
+  let lastNote = "";
+  while (!published && Date.now() < wizardDeadline) {
     await dismiss(page, 1);
 
     // The facts step: the first visible text box that is not the site search.
     if (!titleFilled) {
       try {
-        const hit = await fillText(page, ["Title", "Titel", "Name", "Add a title", "Video title"], meta.title, { timeout: 2500 });
+        const hit = await fillText(page, ["Title", "Titel", "Name", "Add a title", "Video title"], meta.title, { timeout: 1800 });
         titleFilled = true;
         steps.push(`title by ${hit}`);
         const description = page.locator('textarea, [contenteditable="true"]').filter({ visible: true }).first();
@@ -698,7 +707,7 @@ export async function upload({ page, video, meta, box, knownIds = [], episode = 
         }
         await fillText(page, ["Tags"], (meta.tags || []).slice(0, 10).join(", "), { timeout: 4000 }).catch(() => {});
       } catch {
-        steps.push(`round ${round}: no title field yet`);
+        lastNote = "no title field yet";
       }
     }
 
@@ -706,7 +715,7 @@ export async function upload({ page, video, meta, box, knownIds = [], episode = 
     const publishVisible = (await publish.count().catch(() => 0)) && (await publish.isVisible().catch(() => false));
     if (publishVisible && !(await publish.isDisabled().catch(() => true))) {
       if (!titleFilled) {
-        await fillFirstField(page, meta.title, { timeout: 15_000, skip: ["search"] }).catch(() => {});
+        await fillFirstField(page, meta.title, { timeout: 15000, skip: ["search"] }).catch(() => {});
         titleFilled = true;
         steps.push("title by order");
       }
@@ -718,18 +727,26 @@ export async function upload({ page, video, meta, box, knownIds = [], episode = 
     }
 
     const next = page.getByRole("button", { name: /^Next$/i }).first();
-    if ((await next.count().catch(() => 0)) && (await next.isVisible().catch(() => false)) && !(await next.isDisabled().catch(() => true))) {
-      await next.click({ timeout: 8000 }).catch(() => {});
-      steps.push("next clicked");
-      await page.waitForTimeout(2500);
-      continue;
+    if ((await next.count().catch(() => 0)) && (await next.isVisible().catch(() => false))) {
+      if (!(await next.isDisabled().catch(() => true))) {
+        await next.click({ timeout: 8000 }).catch(() => {});
+        steps.push("next clicked");
+        await page.waitForTimeout(1800);
+        continue;
+      }
+      lastNote = "Next disabled (waiting for upload or a required field)";
+    } else if (publishVisible) {
+      lastNote = "Publish visible but disabled (waiting for processing)";
+    } else {
+      lastNote = "waiting for the wizard controls";
     }
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(1500);
   }
+  if (!published) steps.push(`deadline ${Math.round(wizardMs / 1000)} s: ${lastNote || "no enabled Next/Publish"}`);
 
   if (!published) {
     page.off("response", onPublishResponse);
-    throw new Retry("WIZARD_STUCK", `odysee: no Publish button became enabled (${steps.join(", ")}; attached ${attached}); ${await fieldLine(page)}`);
+    throw new Retry("WIZARD_STUCK", `odysee: no Publish button became enabled (${steps.join(", ")}; attached ${attached}); ${await fieldLine(page)}; page ${page.url()}`);
   }
 
   // Only an id that is new against the snapshot and the ledger is accepted.

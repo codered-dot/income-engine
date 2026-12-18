@@ -106,7 +106,7 @@ export async function publishEpisodeAllPlatforms({ episodeId, execute = false, r
             if (!/ERR_TT_DURATION_EXCEEDS_ACCOUNT_MAX/.test(String(apiErr.message))) throw apiErr;
           }
         }
-        const br = await tryBrowserUpload({ platform: 'tiktok', filePath, thumbnailPath: thumbPath, metadata: meta, knownIds });
+        const br = await tryBrowserUpload({ platform: 'tiktok', filePath, thumbnailPath: thumbPath, metadata: meta, knownIds, kind: format, claimName: meta.claim_slug || `ep-${episodeId.replace(/^ep_?/i, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-${format}`.slice(0, 60) });
         if (br.ok && br.result?.id) {
           slots.push({ platform: 'tiktok', format, status: 'verified_live', publish_mode: 'browser_studio', external_video_id: br.result.id, external_url: br.result.url, video_sha256: videoDigest, thumbnail_sha256: thumbDigest, bytes: (await fsp.stat(filePath)).size, duration_ms: Date.now() - t0, title: meta.title, evidence: br.result.evidence });
         } else {
@@ -130,7 +130,7 @@ export async function publishEpisodeAllPlatforms({ episodeId, execute = false, r
             continue;
           }
         }
-        const br = await tryBrowserUpload({ platform: 'odysee', filePath, thumbnailPath: thumbPath, metadata: meta, knownIds });
+        const br = await tryBrowserUpload({ platform: 'odysee', filePath, thumbnailPath: thumbPath, metadata: meta, knownIds, kind: format, claimName: meta.claim_slug || `ep-${episodeId.replace(/^ep_?/i, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-${format}`.slice(0, 60) });
         if (br.ok && br.result?.id) {
           slots.push({ platform: 'odysee', format, status: 'verified_live', publish_mode: 'browser_studio', external_video_id: br.result.id, external_url: br.result.url, video_sha256: videoDigest, thumbnail_sha256: thumbDigest, bytes: (await fsp.stat(filePath)).size, duration_ms: Date.now() - t0, title: meta.title });
         } else {
@@ -138,7 +138,7 @@ export async function publishEpisodeAllPlatforms({ episodeId, execute = false, r
           slots.push({ platform: 'odysee', format, status: 'staged_human', publish_mode: 'odysee_staged_human_upload', queue_id: staged.queue_id, one_tap_upload_url: staged.one_tap_upload_url, video_sha256: videoDigest, thumbnail_sha256: thumbDigest, bytes: (await fsp.stat(filePath)).size, duration_ms: Date.now() - t0, title: meta.title, fallback_reason: br.error });
         }
       } else if (platformKey === 'rumble') {
-        const br = await tryBrowserUpload({ platform: 'rumble', filePath, thumbnailPath: thumbPath, metadata: meta, knownIds });
+        const br = await tryBrowserUpload({ platform: 'rumble', filePath, thumbnailPath: thumbPath, metadata: meta, knownIds, kind: format, claimName: meta.claim_slug || `ep-${episodeId.replace(/^ep_?/i, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-${format}`.slice(0, 60) });
         if (br.ok && br.result?.id) {
           slots.push({ platform: 'rumble', format, status: 'verified_live', publish_mode: 'browser_studio', external_video_id: br.result.id, external_url: br.result.url, video_sha256: videoDigest, thumbnail_sha256: thumbDigest, bytes: (await fsp.stat(filePath)).size, duration_ms: Date.now() - t0, title: meta.title });
         } else {
