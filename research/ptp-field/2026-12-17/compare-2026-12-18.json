@@ -1,0 +1,38 @@
+{
+  "generatedAt": "2026-12-18T09:24:57Z",
+  "run": "run.json",
+  "recheck": "recheck-2026-12-18.json",
+  "total": 50,
+  "identical": 49,
+  "changed": 1,
+  "G3": {
+    "measured": 49,
+    "outOf": 50,
+    "grade": "PASS"
+  },
+  "firstFetchRange": [
+    "2026-12-17T09:07:16Z",
+    "2026-12-17T09:08:50Z"
+  ],
+  "recheckRange": [
+    "2026-12-18T09:23:13Z",
+    "2026-12-18T09:24:55Z"
+  ],
+  "diffs": [
+    {
+      "id": "B22",
+      "before": {
+        "state": "UNVERIFIED",
+        "reasons": "authority_record_missing,identity_missing_or_invalid"
+      },
+      "after": {
+        "state": "CONFLICT",
+        "reasons": "authority_record_missing,gtin_conflict"
+      },
+      "sameState": false,
+      "sameReasons": false,
+      "httpBefore": 429,
+      "httpAfter": 200
+    }
+  ]
+}
