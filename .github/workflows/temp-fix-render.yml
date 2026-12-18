@@ -1,0 +1,19 @@
+name: temp-fix-render
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply CFR/segment/VMAF reference render fixes
+        run: |
+          node scripts/temp-fix-render.mjs
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add stream/v3-edit-runner.mjs
+          git diff --cached --quiet || git commit -m "fix(render): normalize segment fps and build lossless VMAF reference separately [skip ci]"
+          git pull --rebase --autostash origin main || true
+          git push origin HEAD:main
