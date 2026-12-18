@@ -2,86 +2,11 @@
   "episode_id": "ep_real_go_check",
   "state": "HALTED_FAIL_CLOSED",
   "last_completed_stage": "RENDER",
-  "updated_at_utc": "2026-12-18T18:29:45.461Z",
+  "updated_at_utc": "2026-12-18T19:48:30.011Z",
   "metadata": {
     "error": "Command failed: node scripts/gates/verify-pipeline-v3.mjs --stage=pre-publish --episode=ep_real_go_check --require-real-pool"
   },
   "history": [
-    {
-      "from": "HALTED_FAIL_CLOSED",
-      "to": "IDLE",
-      "at": "2026-12-18T16:17:29.242Z"
-    },
-    {
-      "from": "IDLE",
-      "to": "PREFLIGHT",
-      "at": "2026-12-18T16:17:29.243Z"
-    },
-    {
-      "from": "PREFLIGHT",
-      "to": "PREFLIGHT",
-      "at": "2026-12-18T16:17:29.347Z"
-    },
-    {
-      "from": "PREFLIGHT",
-      "to": "BRIEFING",
-      "at": "2026-12-18T16:17:29.347Z"
-    },
-    {
-      "from": "BRIEFING",
-      "to": "BRIEFING",
-      "at": "2026-12-18T16:17:36.397Z"
-    },
-    {
-      "from": "BRIEFING",
-      "to": "PROVENANCE_CHECK",
-      "at": "2026-12-18T16:17:36.397Z"
-    },
-    {
-      "from": "PROVENANCE_CHECK",
-      "to": "PROVENANCE_CHECK",
-      "at": "2026-12-18T16:17:36.468Z"
-    },
-    {
-      "from": "PROVENANCE_CHECK",
-      "to": "ALLOCATE",
-      "at": "2026-12-18T16:17:36.469Z"
-    },
-    {
-      "from": "ALLOCATE",
-      "to": "ALLOCATE",
-      "at": "2026-12-18T16:17:36.470Z"
-    },
-    {
-      "from": "ALLOCATE",
-      "to": "PLAN",
-      "at": "2026-12-18T16:17:36.471Z"
-    },
-    {
-      "from": "PLAN",
-      "to": "PLAN",
-      "at": "2026-12-18T16:17:36.719Z"
-    },
-    {
-      "from": "PLAN",
-      "to": "RENDER",
-      "at": "2026-12-18T16:17:36.719Z"
-    },
-    {
-      "from": "RENDER",
-      "to": "RENDER",
-      "at": "2026-12-18T16:51:06.858Z"
-    },
-    {
-      "from": "RENDER",
-      "to": "GATE_VERIFY",
-      "at": "2026-12-18T16:51:06.859Z"
-    },
-    {
-      "from": "GATE_VERIFY",
-      "to": "HALTED_FAIL_CLOSED",
-      "at": "2026-12-18T16:52:12.093Z"
-    },
     {
       "from": "HALTED_FAIL_CLOSED",
       "to": "IDLE",
@@ -156,6 +81,81 @@
       "from": "GATE_VERIFY",
       "to": "HALTED_FAIL_CLOSED",
       "at": "2026-12-18T18:29:45.461Z"
+    },
+    {
+      "from": "HALTED_FAIL_CLOSED",
+      "to": "IDLE",
+      "at": "2026-12-18T18:42:02.174Z"
+    },
+    {
+      "from": "IDLE",
+      "to": "PREFLIGHT",
+      "at": "2026-12-18T18:42:02.175Z"
+    },
+    {
+      "from": "PREFLIGHT",
+      "to": "PREFLIGHT",
+      "at": "2026-12-18T18:42:02.260Z"
+    },
+    {
+      "from": "PREFLIGHT",
+      "to": "BRIEFING",
+      "at": "2026-12-18T18:42:02.260Z"
+    },
+    {
+      "from": "BRIEFING",
+      "to": "BRIEFING",
+      "at": "2026-12-18T18:42:09.171Z"
+    },
+    {
+      "from": "BRIEFING",
+      "to": "PROVENANCE_CHECK",
+      "at": "2026-12-18T18:42:09.171Z"
+    },
+    {
+      "from": "PROVENANCE_CHECK",
+      "to": "PROVENANCE_CHECK",
+      "at": "2026-12-18T18:42:09.234Z"
+    },
+    {
+      "from": "PROVENANCE_CHECK",
+      "to": "ALLOCATE",
+      "at": "2026-12-18T18:42:09.235Z"
+    },
+    {
+      "from": "ALLOCATE",
+      "to": "ALLOCATE",
+      "at": "2026-12-18T18:42:09.235Z"
+    },
+    {
+      "from": "ALLOCATE",
+      "to": "PLAN",
+      "at": "2026-12-18T18:42:09.236Z"
+    },
+    {
+      "from": "PLAN",
+      "to": "PLAN",
+      "at": "2026-12-18T18:42:09.447Z"
+    },
+    {
+      "from": "PLAN",
+      "to": "RENDER",
+      "at": "2026-12-18T18:42:09.448Z"
+    },
+    {
+      "from": "RENDER",
+      "to": "RENDER",
+      "at": "2026-12-18T19:45:19.554Z"
+    },
+    {
+      "from": "RENDER",
+      "to": "GATE_VERIFY",
+      "at": "2026-12-18T19:45:19.555Z"
+    },
+    {
+      "from": "GATE_VERIFY",
+      "to": "HALTED_FAIL_CLOSED",
+      "at": "2026-12-18T19:48:30.011Z"
     }
   ]
 }
