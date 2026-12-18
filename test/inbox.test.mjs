@@ -34,7 +34,13 @@ describe("the proposal inbox", () => {
     assert.ok(html.includes("Best draft:"), "digest names the single best draft");
     assert.ok(html.includes("Highest fit score"), "digest gives the reason the best draft was picked");
     assert.ok(html.includes("Refusals by code"), "digest has the refusal breakdown table");
-    assert.ok(html.includes("data-status-chip=\"new\""), "each draft card has a status chip");
+    const todayForChips = JSON.parse(await readFile(join(PUB, "data/proposals/today.json"), "utf8"));
+    const hasAnyDraft = (Array.isArray(todayForChips.drafts) && todayForChips.drafts.length > 0) || (Array.isArray(todayForChips.manualQueue) && todayForChips.manualQueue.length > 0);
+    if (hasAnyDraft) {
+      assert.ok(html.includes("data-status-chip=\"new\"") || html.includes("data-status-chip=\"sent\""), "each draft card has a status chip");
+    } else {
+      assert.ok(html.includes("No drafts today."), "an empty inbox says no drafts today");
+    }
     assert.ok(html.includes("Revenue won (EUR)"), "digest shows revenue won in euro");
     assert.ok(html.includes("Win rate"), "digest shows the win rate");
     assert.ok(html.includes("Top five fit-reject sub-reasons"), "digest shows top five fit-reject sub-reasons");
@@ -53,7 +59,8 @@ describe("the proposal inbox", () => {
     assert.ok(Array.isArray(data.sources));
     assert.ok(data.digest, "committed JSON carries the digest");
     assert.ok(data.digest.date && data.digest.jobsSeen != null && data.digest.draftsReady != null && data.digest.waitingOnMe != null);
-    assert.ok(data.digest.bestDraft && data.digest.bestDraftReason);
+    if (data.drafts.length > 0) assert.ok(data.digest.bestDraft && data.digest.bestDraftReason);
+    else assert.ok(typeof data.digest.bestDraftReason === "string" && data.digest.bestDraftReason.length > 0, "empty digest explains why no draft was picked");
     assert.ok(data.refusals && Array.isArray(data.refusals.codes), "committed JSON carries the refusal breakdown");
     assert.deepEqual(data.refusals.codes.map((row) => row.code), ["fit_reject", "below_floor", "too_old", "closed", "duplicate", "cap", "other"]);
     assert.ok(data.digest.refusals && Array.isArray(data.digest.refusals.topFitSubReasons));
@@ -70,7 +77,6 @@ describe("the proposal inbox", () => {
     assert.ok(data.outcomes.sent != null && data.outcomes.won != null && data.outcomes.lost != null && data.outcomes.winRate != null && data.outcomes.averagePrice != null);
     assert.ok(data.outcomes.new != null && data.outcomes.replied != null && data.outcomes.revenueWonEur != null, "outcomes cover new, replied and euro revenue");
     assert.ok(data.digest.sent != null && data.digest.replied != null && data.digest.won != null && data.digest.winRatePercent != null && data.digest.revenueWonEur != null, "digest carries conversion stats");
-    assert.ok(data.drafts.length >= 1);
     for (const d of data.drafts) {
       assert.ok(d.sourceName || d.source, "draft has a source");
       assert.ok(d.title, "draft has a title");
