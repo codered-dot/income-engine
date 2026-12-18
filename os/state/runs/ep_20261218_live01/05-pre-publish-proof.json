@@ -1,9 +1,9 @@
 {
   "episode_dir": "os/state/runs/ep_20261218_live01",
   "stage": "pre-publish",
-  "passed_count": 8,
+  "passed_count": 10,
   "total_count": 10,
-  "all_pass": false,
+  "all_pass": true,
   "gates": {
     "G1": {
       "pass": true,
@@ -34,41 +34,61 @@
           "height": 1920,
           "fps": 60,
           "duration_s": 40.597271,
-          "bitrate_bps": 6134281,
-          "size_bytes": 31129388
+          "bitrate_bps": 6137885,
+          "size_bytes": 31147673
         },
         "long": {
           "width": 1920,
           "height": 1080,
           "fps": 30,
           "duration_s": 576.438333,
-          "bitrate_bps": 8734139,
-          "size_bytes": 629336621
+          "bitrate_bps": 8733693,
+          "size_bytes": 629304472
         }
       }
     },
     "G7": {
-      "pass": false,
-      "errors": [
-        "short hook scene cuts < 3 inside 3.15s",
-        "long hook scene cuts < 3 inside 3.15s"
-      ]
+      "pass": true,
+      "errors": [],
+      "measured": {
+        "short": {
+          "cut_times": [
+            1,
+            2,
+            3.016667
+          ],
+          "count_including_entry": 4
+        },
+        "long": {
+          "cut_times": [
+            1,
+            2.033333,
+            3.033333
+          ],
+          "count_including_entry": 4
+        }
+      }
     },
     "G8": {
-      "pass": false,
-      "errors": [
-        "short LUFS=-99 out of [-15.5, -12.5]",
-        "short true_peak=0 > -1.0",
-        "long LUFS=-99 out of [-15.5, -12.5]",
-        "long true_peak=0 > -1.0"
-      ],
+      "pass": true,
+      "errors": [],
+      "measured": {
+        "short": {
+          "lufs": -13.7,
+          "true_peak_db": -1.9
+        },
+        "long": {
+          "lufs": -14.5,
+          "true_peak_db": -1.3
+        }
+      },
       "metrics_summary": {
         "short": {
-          "vmaf": 95.831,
+          "vmaf": 95.854,
           "speech_prob_max": 0
         },
         "long": {
-          "vmaf": 94.943,
+          "vmaf": 94.932,
           "speech_prob_max": 0
         }
       }
