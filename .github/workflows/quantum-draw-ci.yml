@@ -1,0 +1,73 @@
+name: Quantum Draw CI & Audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'quantum-draw/**'
+      - '.github/workflows/quantum-draw-ci.yml'
+  pull_request:
+    paths:
+      - 'quantum-draw/**'
+  workflow_dispatch:
+    inputs:
+      fetch_live_data:
+        description: 'Fetch live NY/TX draw history and produce statistical forecast report'
+        type: boolean
+        default: true
+
+jobs:
+  verify-and-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: quantum-draw
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python 3.12 & Node 24
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: quantum-draw/requirements.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install FFmpeg & Python Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Python Unit & Synthetic Video-Physics Tests
+        run: pytest -v
+
+      - name: Run Node.js 24 Orchestrator Tests
+        run: node --test tests/test_orchestrator.mjs
+
+      - name: Run Synthetic Astra-Style Demo
+        run: python3 -m qd.cli synth-demo --out-dir artifacts/demo
+
+      - name: Fetch Live Official Data & Run Walk-Forward Backtest
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.fetch_live_data || github.event_name == 'push' }}
+        run: |
+          python3 -m qd.cli fetch-data --out-dir artifacts/data
+          python3 -m qd.cli forecast --draws artifacts/data/draws_canonical.json --out-dir artifacts/reports
+          cat artifacts/reports/forecast_report.md
+
+      - name: Upload Statistical Audit & Demo Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: quantum-draw-audit-artifacts
+          path: |
+            quantum-draw/artifacts/demo/demo_summary.json
+            quantum-draw/artifacts/data/draws_canonical.json
+            quantum-draw/artifacts/data/rule_history.json
+            quantum-draw/artifacts/reports/forecast_report.json
+            quantum-draw/artifacts/reports/forecast_report.md
+          if-no-files-found: ignore

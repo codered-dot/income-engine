@@ -1,0 +1,94 @@
+name: Quantum Draw Archive Shard Builder
+
+on:
+  workflow_dispatch:
+    inputs:
+      start_year:
+        description: 'Start year inclusive (e.g. 2015)'
+        required: true
+        default: '2015'
+      end_year:
+        description: 'End year inclusive (e.g. 2016)'
+        required: true
+        default: '2016'
+      max_clips:
+        description: 'Optional cap on clips per shard for quick testing (blank = all)'
+        required: false
+        default: ''
+      strict_1080p:
+        description: 'Reject clips under 1080p instead of archival upscaling'
+        type: boolean
+        default: false
+      release_tag:
+        description: 'GitHub Release tag to attach <=1.8 GiB archive parts'
+        required: true
+        default: 'quantum-draw-archive-v1'
+
+jobs:
+  build-video-shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: quantum-draw
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free Runner Disk Space (Keep <=14 GB SSD Safe)
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          df -h
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: quantum-draw/requirements.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install FFmpeg & Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install -r requirements.txt
+
+      - name: Fetch Canonical Draws & Discover Videos
+        run: |
+          python3 -m qd.cli fetch-data --out-dir artifacts/data
+          python3 -m qd.cli discover-videos --draws artifacts/data/draws_canonical.json --out artifacts/data/video_catalog.json --archive-fallback
+
+      - name: Build Sharded Normalized Video Archive & Extract Features
+        env:
+          YTDLP_COOKIES_B64: ${{ secrets.YTDLP_COOKIES_B64 }}
+        run: |
+          mkdir -p artifacts/shards/${{ inputs.start_year }}_${{ inputs.end_year }}
+          FLAGS="--catalog artifacts/data/video_catalog.json --out-dir artifacts/shards/${{ inputs.start_year }}_${{ inputs.end_year }} --start-year ${{ inputs.start_year }} --end-year ${{ inputs.end_year }}"
+          if [ "${{ inputs.strict_1080p }}" != "true" ]; then
+            FLAGS="$FLAGS --allow-archival-fallback"
+          fi
+          if [ -n "${{ inputs.max_clips }}" ]; then
+            FLAGS="$FLAGS --max-clips ${{ inputs.max_clips }}"
+          fi
+          node orchestrator/cli.mjs run-shard $FLAGS
+
+      - name: Upload Shard Manifest & Parts to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHARD_DIR="artifacts/shards/${{ inputs.start_year }}_${{ inputs.end_year }}"
+          TAG="${{ inputs.release_tag }}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Quantum Draw Archive Parts" --notes "Ordered <=1.8 GiB Powerball draw archive shards (2015-10-07+)."
+          mv "$SHARD_DIR/archive_manifest.json" "$SHARD_DIR/shard_${{ inputs.start_year }}_${{ inputs.end_year }}_manifest.json"
+          gh release upload "$TAG" "$SHARD_DIR/shard_${{ inputs.start_year }}_${{ inputs.end_year }}_manifest.json" --clobber
+          for f in "$SHARD_DIR"/parts/*.mp4; do
+            [ -e "$f" ] || continue
+            BASE=$(basename "$f")
+            RENAMED="${SHARD_DIR}/parts/${{ inputs.start_year }}_${{ inputs.end_year }}_${BASE}"
+            mv "$f" "$RENAMED"
+            gh release upload "$TAG" "$RENAMED" --clobber
+          done
