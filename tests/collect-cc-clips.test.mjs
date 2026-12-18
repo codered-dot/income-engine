@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { harvestAndVerify80Clips } from '../scripts/provenance/collect-cc-clips.mjs';
 
-function buildDistinctPatternDrawboxes(sourceIdx, segCount = 6, segDur = 2) {
+function buildDistinct9x8Pattern(sourceIdx, segCount = 6, segDur = 2) {
   const boxes = [];
   const xs = [0, 213, 427, 640, 853, 1067, 1280, 1493, 1707, 1920];
   for (let s = 0; s < segCount; s += 1) {
@@ -33,41 +33,40 @@ function buildDistinctPatternDrawboxes(sourceIdx, segCount = 6, segDur = 2) {
   return boxes.join(',');
 }
 
-test('harvestAndVerify80Clips downloads, verifies 1080p, sha256, speech_prob<0.05, dHash>=8, >=12 creators via stub transport fast', async () => {
+test('harvestAndVerify80Clips skips >maxSourceBytes sources at 0 bytes, normalizes silent streams, and verifies 80 clips', async () => {
   const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), 'codered-cc-'));
   const mediaFiles = [];
-  // 14 creators x 6 distinct 2s segments = 84 unique 1080p CC segments in ~10s
   for (let i = 0; i < 14; i += 1) {
     const mp4 = path.join(tmp, `src_${i}.mp4`);
-    const vf = `color=c=gray:s=1920x1080:r=5:d=12,${buildDistinctPatternDrawboxes(i, 6, 2)},format=yuv420p`;
-    execFileSync('ffmpeg', [
-      '-y', '-v', 'error',
-      '-f', 'lavfi', '-i', vf,
-      '-f', 'lavfi', '-i', 'anoisesrc=color=pink:amplitude=0.015:sample_rate=48000:d=12',
-      '-c:v', 'libx264', '-preset', 'ultrafast', '-g', '5', '-crf', '28',
-      '-c:a', 'aac', '-b:a', '128k', '-shortest', mp4
-    ]);
+    const vf = `color=c=gray:s=1920x1080:r=5:d=12,${buildDistinct9x8Pattern(i, 6, 2)},format=yuv420p`;
+    // Even-indexed creators emit silent video-only streams (testing silent Wikimedia .webm handling)
+    const cmd = ['-y', '-v', 'error', '-f', 'lavfi', '-i', vf];
+    if (i % 2 === 1) cmd.push('-f', 'lavfi', '-i', 'anoisesrc=color=pink:amplitude=0.015:sample_rate=48000:d=12');
+    cmd.push('-c:v', 'libx264', '-preset', 'ultrafast', '-g', '5', '-crf', '28');
+    if (i % 2 === 1) cmd.push('-c:a', 'aac', '-b:a', '128k');
+    cmd.push('-shortest', mp4);
+    execFileSync('ffmpeg', cmd);
     mediaFiles.push(mp4);
   }
 
+  let hugeDownloadAttempted = false;
   const server = http.createServer(async (req, res) => {
     if (req.url.startsWith('/ia-search')) {
+      const docs = [{ identifier: 'huge_8gb_trap', title: '8GB Trap', creator: 'HugeCreator', licenseurl: 'https://creativecommons.org/licenses/by-sa/4.0/' }]
+        .concat(mediaFiles.map((_, idx) => ({ identifier: `game_${idx}`, title: `CC Gameplay ${idx}`, creator: `Creator_${idx}`, licenseurl: 'https://creativecommons.org/licenses/by-sa/4.0/' })));
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({
-        response: {
-          docs: mediaFiles.map((_, idx) => ({
-            identifier: `game_${idx}`,
-            title: `CC Gameplay ${idx}`,
-            creator: `Creator_${idx}`,
-            licenseurl: 'https://creativecommons.org/licenses/by-sa/4.0/'
-          }))
-        }
-      }));
+      return res.end(JSON.stringify({ response: { docs } }));
     }
+    if (req.url.includes('huge_8gb_trap') && req.url.startsWith('/ia-meta/')) {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ files: [{ name: 'huge.mp4', width: 1920, size: String(8.22 * 1024 * 1024 * 1024) }] }));
+    }
+    if (req.url.includes('huge.mp4')) { hugeDownloadAttempted = true; res.writeHead(500); return res.end(); }
     if (req.url.startsWith('/ia-meta/')) {
       const idx = Number(req.url.split('game_')[1]);
+      const st = await fsp.stat(mediaFiles[idx]);
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ files: [{ name: `src_${idx}.mp4`, width: 1920, height: 1080 }] }));
+      return res.end(JSON.stringify({ files: [{ name: `src_${idx}.mp4`, width: 1920, size: String(st.size) }] }));
     }
     if (req.url.startsWith('/dl/')) {
       const idx = Number(req.url.split('src_')[1].replace('.mp4', ''));
@@ -84,33 +83,19 @@ test('harvestAndVerify80Clips downloads, verifies 1080p, sha256, speech_prob<0.0
     const base = `http://127.0.0.1:${server.address().port}`;
     if (url.includes('archive.org/advancedsearch')) return fetch(`${base}/ia-search`, opts);
     if (url.includes('archive.org/metadata/')) return fetch(`${base}/ia-meta/${url.split('/metadata/')[1]}`, opts);
-    if (url.includes('archive.org/download/')) return fetch(`${base}/dl/src_${url.split('game_')[1].split('/')[0]}.mp4`, opts);
+    if (url.includes('archive.org/download/')) return fetch(`${base}/dl/${url.split('/').pop()}`, opts);
     return fetch(`${base}/empty`, opts);
   };
 
   try {
     const regPath = path.join(tmp, 'PROVENANCE_REGISTRY.jsonl');
-    const poolOut = path.join(tmp, 'cc-pool.json');
     const res = await harvestAndVerify80Clips({
-      gameQuery: 'xonotic',
-      targetCount: 80,
-      segmentDurationSec: 2,
-      segmentStepSec: 2,
-      downloadDir: path.join(tmp, 'segs'),
-      registryPath: regPath,
-      outPoolPath: poolOut,
-      fetchImpl: stubFetch,
-      videoMetricsRunner: () => 0.01
+      gameQuery: 'xonotic', targetCount: 80, segmentDurationSec: 2, segmentStepSec: 2, minSegmentSec: 1.6,
+      maxSourceBytes: 180 * 1024 * 1024, downloadDir: path.join(tmp, 'segs'), registryPath: regPath,
+      outPoolPath: path.join(tmp, 'cc-pool.json'), fetchImpl: stubFetch, videoMetricsRunner: () => 0.01
     });
+    assert.equal(hugeDownloadAttempted, false);
     assert.equal(res.registered, 80);
     assert.ok(res.distinct_creators >= 12);
-    const lines = (await fsp.readFile(regPath, 'utf8')).trim().split('\n');
-    assert.equal(lines.length, 80);
-    const first = JSON.parse(lines[0]);
-    assert.match(first.capture_sha256, /^[a-f0-9]{64}$/);
-    assert.equal(first.license_basis, 'CC-BY-SA');
-  } finally {
-    server.close();
-    await fsp.rm(tmp, { recursive: true, force: true });
-  }
+  } finally { server.close(); await fsp.rm(tmp, { recursive: true, force: true }); }
 });

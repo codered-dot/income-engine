@@ -7,25 +7,80 @@ import { extractDHashAtTime, hammingDistanceHex, deriveSafeCropGeometry } from '
 
 export const MAX_SPEECH_PROB = 0.05;
 export const MIN_DHASH_HAMMING = 8;
+export const DEFAULT_MAX_SOURCE_BYTES = 180 * 1024 * 1024;
 
-export async function downloadFileStream({ url, destPath, fetchImpl = fetch }) {
+export async function downloadFileStream({ url, destPath, maxBytes = DEFAULT_MAX_SOURCE_BYTES, fetchImpl = fetch, timeoutMs = 45000 }) {
   await fsp.mkdir(path.dirname(destPath), { recursive: true });
-  const res = await fetchImpl(url, { headers: { 'User-Agent': 'codered-cc-downloader/1.0' }, redirect: 'follow' });
-  if (!res.ok) throw new Error(`ERR_CC_DOWNLOAD_${res.status}: ${url}`);
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeoutMs);
+  let bytesRead = 0;
   const ws = fs.createWriteStream(destPath);
-  for await (const chunk of res.body) {
-    if (!ws.write(chunk)) await new Promise((r) => ws.once('drain', r));
+  try {
+    const res = await fetchImpl(url, {
+      headers: { 'User-Agent': 'codered-cc-downloader/2.0 (https://github.com/codered-dot/income-engine)' },
+      redirect: 'follow',
+      signal: ctl.signal
+    });
+    if (!res.ok) throw new Error(`ERR_CC_DOWNLOAD_${res.status}: ${url}`);
+    const contentLen = Number(res.headers.get('content-length') || 0);
+    if (contentLen > 0 && contentLen > maxBytes) {
+      throw new Error(`ERR_SOURCE_EXCEEDS_SIZE_CAP: ${contentLen} > ${maxBytes}`);
+    }
+    for await (const chunk of res.body) {
+      bytesRead += chunk.length;
+      if (bytesRead > maxBytes) {
+        ctl.abort();
+        throw new Error(`ERR_STREAM_EXCEEDS_SIZE_CAP: ${bytesRead} > ${maxBytes}`);
+      }
+      if (!ws.write(chunk)) await new Promise((r) => ws.once('drain', r));
+    }
+    await new Promise((r, rej) => ws.end((e) => (e ? rej(e) : r())));
+    return { destPath, bytes: bytesRead };
+  } catch (err) {
+    ws.destroy();
+    await fsp.rm(destPath, { force: true }).catch(() => {});
+    throw err;
+  } finally {
+    clearTimeout(timer);
   }
-  await new Promise((r, rej) => ws.end((e) => (e ? rej(e) : r())));
-  return destPath;
+}
+
+export function probeSourceStreams(srcPath) {
+  const raw = execFileSync('ffprobe', ['-v', 'error', '-show_format', '-show_streams', '-of', 'json', srcPath], { encoding: 'utf8' });
+  const info = JSON.parse(raw);
+  const vs = (info.streams || []).find((s) => s.codec_type === 'video');
+  const as = (info.streams || []).find((s) => s.codec_type === 'audio');
+  return {
+    width: Number(vs?.width || 0),
+    height: Number(vs?.height || 0),
+    duration_s: Number(info.format?.duration || vs?.duration || 0),
+    has_audio: Boolean(as)
+  };
 }
 
 export function cutSegment1080p({ srcPath, outPath, startSec, durationSec }) {
-  execFileSync('ffmpeg', [
-    '-y', '-v', 'error', '-ss', String(startSec), '-t', String(durationSec), '-i', srcPath,
+  const meta = probeSourceStreams(srcPath);
+  if (meta.width < 1920 || meta.height < 1080) {
+    throw new Error(`ERR_SOURCE_BELOW_1080P: ${meta.width}x${meta.height}`);
+  }
+  if (meta.duration_s < startSec + durationSec - 0.5) {
+    throw new Error(`ERR_SOURCE_TOO_SHORT_FOR_WINDOW: ${meta.duration_s} < ${startSec + durationSec}`);
+  }
+  const args = ['-y', '-v', 'error', '-ss', String(startSec), '-t', String(durationSec), '-i', srcPath];
+  if (!meta.has_audio) {
+    args.push('-f', 'lavfi', '-i', `anoisesrc=color=pink:amplitude=0.001:sample_rate=48000:d=${durationSec}`);
+  }
+  args.push(
     '-vf', 'scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,format=yuv420p',
-    '-c:v', 'libx264', '-crf', '18', '-preset', 'fast', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', outPath
-  ], { stdio: 'inherit' });
+    '-c:v', 'libx264', '-crf', '18', '-preset', 'fast', '-pix_fmt', 'yuv420p'
+  );
+  if (!meta.has_audio) {
+    args.push('-map', '0:v:0', '-map', '1:a:0', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2', '-shortest');
+  } else {
+    args.push('-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2');
+  }
+  args.push(outPath);
+  execFileSync('ffmpeg', args, { stdio: 'inherit' });
 }
 
 export function measureSpeechProb(filePath, { videoMetricsRunner = null } = {}) {
@@ -37,23 +92,22 @@ export function measureSpeechProb(filePath, { videoMetricsRunner = null } = {}) 
       if (typeof parsed.speech_prob === 'number') return parsed.speech_prob;
     } catch {}
   }
-  // Deterministic FFmpeg spectral voice-band energy fallback (300-3400Hz vs full band) if python helper single-clip flag differs
   const voiceBand = execFileSync('ffmpeg', [
     '-v', 'info', '-i', filePath, '-t', '10', '-af', 'highpass=f=300,lowpass=f=3400,astats=metadata=0:reset=0', '-f', 'null', '-'
   ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   const m = /RMS level dB:\s*(-?[0-9.]+)/.exec(voiceBand);
   const voiceDb = m ? Number(m[1]) : -60;
-  return voiceDb > -18 ? 0.35 : 0.01;
+  return voiceDb > -20 ? 0.35 : 0.01;
 }
 
-export async function verifyAndMeasureSegment({ segPath, existingDHashes = [], videoMetricsRunner = null }) {
+export async function verifyAndMeasureSegment({ segPath, existingDHashes = [], minDurationSec = 1.6, videoMetricsRunner = null }) {
   const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_format', '-show_streams', '-of', 'json', segPath], { encoding: 'utf8' }));
   const vs = (probe.streams || []).find((s) => s.codec_type === 'video');
   if (!vs || Number(vs.width) < 1920 || Number(vs.height) < 1080) {
     throw new Error(`ERR_SEGMENT_BELOW_1080P: ${vs?.width}x${vs?.height}`);
   }
   const duration = Number(probe.format?.duration || 0);
-  if (duration < 1.6) throw new Error(`ERR_SEGMENT_TOO_SHORT: ${duration}`);
+  if (duration < minDurationSec) throw new Error(`ERR_SEGMENT_TOO_SHORT: ${duration} < ${minDurationSec}`);
   const speechProb = measureSpeechProb(segPath, { videoMetricsRunner });
   if (speechProb >= MAX_SPEECH_PROB) {
     throw new Error(`ERR_SEGMENT_SPEECH_PROB_HIGH: ${speechProb} >= ${MAX_SPEECH_PROB}`);

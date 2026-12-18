@@ -497,9 +497,10 @@ test("S6 libvmaf proof rule, S7 human-publish-queue schema/state, and zero-byte-
   ]);
   assert.equal(schema.additionalProperties, false);
   assert.equal(schema.properties.schema_version.const, "2026.12.1");
-  assert.deepEqual(schema.properties.platform.enum, ["rumble", "odysee"]);
+  assert.deepEqual(schema.properties.platform.enum, ["rumble", "odysee", "tiktok"]);
+  assert.deepEqual(schema.properties.fallback_mode.enum, ["RUMBLE_STUDIO_DROP_BUNDLE", "ODYSEE_STAGED_HUMAN_UPLOAD", "TIKTOK_STAGED_HUMAN_UPLOAD"]);
   assert.deepEqual(schema.properties.status.enum, ["PENDING_HUMAN", "COMPLETED_BY_HUMAN", "EXPIRED"]);
-  assert.deepEqual(schema.properties.one_tap_upload_url.enum, ["https://rumble.com/upload.php", "https://odysee.com/$/upload"]);
+  assert.deepEqual(schema.properties.one_tap_upload_url.enum, ["https://rumble.com/upload.php", "https://odysee.com/$/upload", "https://www.tiktok.com/tiktokstudio/upload"]);
 
   // S5: synthetic smoke clip generator, zero bytes in git, into /tmp.
   const help = run("node", ["scripts/evals/generate-smoke-clip.mjs", "--help"]);
