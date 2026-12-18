@@ -59,7 +59,7 @@ import fsp from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseCliArgs } from "../os/core/cli-args.mjs";
-import { buildRenderPlanFromRequest, renderDryOrLiveMaster } from "./v3-edit-runner.mjs";
+import { buildRenderPlanFromRequest, emitPlanArtifacts, renderDryOrLiveMaster } from "./v3-edit-runner.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -77,8 +77,7 @@ export async function runV3EditCli(argv = process.argv) {
     const req = JSON.parse(await fsp.readFile(reqPath, 'utf8'));
     const plan = buildRenderPlanFromRequest(req);
     const outPath = flags.out || `os/state/runs/${plan.episode_id}/render-plan.json`;
-    await fsp.mkdir(path.dirname(outPath), { recursive: true });
-    await fsp.writeFile(outPath, JSON.stringify(plan, null, 2) + '\n', 'utf8');
+    await emitPlanArtifacts({ req, plan, outDir: path.dirname(outPath) });
     return { mode: 'plan-only', outPath };
   }
   if (flags.render) {

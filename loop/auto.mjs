@@ -48,7 +48,7 @@ export async function runAutoEpisode({ episodeId, dryRun = false, noRender = fal
         runNode('scripts/gates/verify-pipeline.mjs', ['--stage=pre-publish', `--episode=${episodeId}`]);
       },
       releaseStage: async () => (livePublish ? stageEpisodeToGitHubRelease({ episodeId, runDir }) : null),
-      upload: async () => (noRender ? null : publishEpisodeAllPlatforms({ episodeId, execute: livePublish, runDir })),
+      upload: async () => (noRender || dryRun ? null : publishEpisodeAllPlatforms({ episodeId, execute: livePublish, runDir })),
       readbackVerify: async () => {},
       ledgerCommit: async () => (livePublish ? appendEpisodeToLedger({ episodeId, runDir }) : null),
       selfAnalyze: async () => runSelfAnalysis({ episodeId, runDir })

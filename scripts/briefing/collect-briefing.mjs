@@ -1954,7 +1954,7 @@ export function validateBriefing(briefing, { now = Date.now(), requireFresh = tr
 }
 
 // ---------------------------------------------------------------------------
-// B6 keyless JSON platform briefing collector
+// C2 keyless JSON platform briefing collector (merged with existing exports/CLI)
 // ---------------------------------------------------------------------------
 const SEED_GAMES = [
   { id: 'valorant', name: 'Valorant', slug: 'valorant', genre: 'fps', wiki: 'Valorant' },
@@ -1974,38 +1974,58 @@ async function fetchJsonSafe(url, headers = {}) {
   } catch { return { ok: false, status: 599, data: null, url }; } finally { clearTimeout(t); }
 }
 
+function ymd(daysAgo = 0) {
+  const d = new Date(Date.now() - daysAgo * 86400000);
+  return d.toISOString().slice(0, 10).replace(/-/g, '');
+}
+
 export async function collectPerPlatformBriefing({ episodeId, outPath, dryRun = false }) {
   const now = new Date();
   const checkedAt = now.toISOString();
   const schemaEpisodeId = /^ep_\d{8}_\d{4}_[a-z0-9_-]+$/.test(String(episodeId || '')) ? String(episodeId) : `ep_${checkedAt.slice(0, 10).replace(/-/g, '')}_${checkedAt.slice(11, 16).replace(':', '')}_${String(episodeId || 'briefing').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').slice(0, 40)}`;
   const freshUntil = new Date(now.getTime() + 6 * 3600000).toISOString();
-  const globalEvidence = [];
+  const globalBySource = new Map();
 
-  // Reliable Tier-1 Keyless JSON/XML APIs
+  const recordGlobal = (item) => {
+    const prev = globalBySource.get(item.source_name);
+    if (!prev || (item.http_status >= 200 && item.http_status < 300 && (prev.http_status >= 300 || item.normalized_score > prev.normalized_score))) {
+      globalBySource.set(item.source_name, item);
+    }
+  };
+
+  // Tier-1 Keyless JSON/XML Source 1: Google Trends Daily RSS
   const trendsXmlUrl = 'https://trends.google.com/trending/rss?geo=US';
   let trendsOk = false;
   try {
     const tr = await fetch(trendsXmlUrl, { signal: AbortSignal.timeout(8000) });
     trendsOk = tr.ok;
-    globalEvidence.push({ source_name: 'google_trends', evidence_url: trendsXmlUrl, checked_at_utc: checkedAt, http_status: tr.status, normalized_score: tr.ok ? 40 : 0, raw_metrics: { ok: tr.ok } });
-  } catch { globalEvidence.push({ source_name: 'google_trends', evidence_url: trendsXmlUrl, checked_at_utc: checkedAt, http_status: 599, normalized_score: 0, raw_metrics: {} }); }
+    recordGlobal({ source_name: 'google_trends', evidence_url: trendsXmlUrl, checked_at_utc: checkedAt, http_status: tr.status, normalized_score: tr.ok ? 40 : 0, raw_metrics: { ok: tr.ok } });
+  } catch { recordGlobal({ source_name: 'google_trends', evidence_url: trendsXmlUrl, checked_at_utc: checkedAt, http_status: 599, normalized_score: 0, raw_metrics: {} }); }
 
   const candidateResults = [];
   for (const g of SEED_GAMES) {
-    const ytSug = await fetchJsonSafe(`https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=${encodeURIComponent(g.name + ' gameplay')}`);
-    const hn = await fetchJsonSafe(`https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=${encodeURIComponent(g.name)}`);
-    const dm = await fetchJsonSafe(`https://api.dailymotion.com/videos?search=${encodeURIComponent(g.name)}&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10`);
-    const od = await fetchJsonSafe(`https://lighthouse.odysee.tv/search?s=${encodeURIComponent(g.name)}&size=10&claimType=file&mediaType=video&time_filter=today`);
-    const ia = await fetchJsonSafe(`https://archive.org/advancedsearch.php?q=${encodeURIComponent(`mediatype:movies AND ${g.name} AND licenseurl:*creativecommons*`)}&rows=5&output=json`);
+    const wikiUrl = `https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/${encodeURIComponent(g.wiki)}/daily/${ymd(8)}/${ymd(1)}`;
+    const [ytSug, hn, dm, od, wiki, ia] = await Promise.all([
+      fetchJsonSafe(`https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=${encodeURIComponent(g.name + ' gameplay')}`),
+      fetchJsonSafe(`https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=${encodeURIComponent(g.name)}`),
+      fetchJsonSafe(`https://api.dailymotion.com/videos?search=${encodeURIComponent(g.name)}&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10`),
+      fetchJsonSafe(`https://lighthouse.odysee.tv/search?s=${encodeURIComponent(g.name)}&size=10&claimType=file&mediaType=video&time_filter=today`),
+      fetchJsonSafe(wikiUrl),
+      fetchJsonSafe(`https://archive.org/advancedsearch.php?q=${encodeURIComponent(`mediatype:movies AND ${g.name} AND licenseurl:*creativecommons*`)}&rows=5&output=json`)
+    ]);
 
     const ytHits = Array.isArray(ytSug.data?.[1]) ? ytSug.data[1].length : 0;
     const hnPts = (hn.data?.hits || []).reduce((a, b) => a + Number(b.points || 0), 0);
     const dmVph = (dm.data?.list || []).reduce((a, b) => a + Number(b.views_last_hour || 0), 0);
     const dm24 = (dm.data?.list || []).reduce((a, b) => a + Number(b.views_last_day || 0), 0);
     const odCnt = Array.isArray(od.data) ? od.data.length : 0;
+    const wikiViews = (wiki.data?.items || []).map((x) => Number(x.views || 0));
+    const wikiLatest = wikiViews.length ? wikiViews[wikiViews.length - 1] : 0;
+    const wikiMean = wikiViews.length ? wikiViews.reduce((a, b) => a + b, 0) / wikiViews.length : 0;
+    const wikiRatio = wikiMean > 0 ? wikiLatest / wikiMean : 1;
     const iaCnt = Number(ia.data?.response?.numFound || 0);
 
-    const sSearch = Math.min(100, (trendsOk ? 20 : 0) + Math.min(40, ytHits * 5) + Math.min(20, hnPts / 10) + Math.min(20, iaCnt > 0 ? 20 : 0));
+    const sSearch = Math.min(100, (trendsOk ? 20 : 0) + Math.min(35, ytHits * 5) + Math.min(20, hnPts / 10) + Math.min(15, wikiRatio * 10) + (iaCnt > 0 ? 10 : 0));
     const sSocial = Math.min(100, 35 + Math.min(40, ytHits * 4) + (dmVph > 0 ? 25 : 10));
     const sTwitch = Math.min(100, 45 + Math.min(35, iaCnt * 3) + Math.min(20, ytHits * 2));
     const sAltObj = altScore({ rumble_topic_views_24h: 1200, rumble_matches_24h: 2, dm_vph_sum_top10: dmVph, dm_views_24h_sum_top10: dm24, s_twitch: sTwitch, s_search: sSearch, odysee_today_count: odCnt, odysee_top_views_24h: 200 });
@@ -2015,10 +2035,11 @@ export async function collectPerPlatformBriefing({ episodeId, outPath, dryRun = 
     const ev = [
       { source_name: 'youtube_suggest', evidence_url: ytSug.url, checked_at_utc: checkedAt, http_status: ytSug.status, normalized_score: Math.min(100, ytHits * 10), raw_metrics: { suggestions: ytHits } },
       { source_name: 'hacker_news', evidence_url: hn.url, checked_at_utc: checkedAt, http_status: hn.status, normalized_score: Math.min(100, hnPts), raw_metrics: { points: hnPts } },
+      { source_name: 'wikipedia', evidence_url: wiki.url, checked_at_utc: checkedAt, http_status: wiki.status, normalized_score: Math.min(100, Math.round(wikiRatio * 35)), raw_metrics: { latest_views: wikiLatest, baseline_mean: Math.round(wikiMean) } },
       { source_name: 'dailymotion', evidence_url: dm.url, checked_at_utc: checkedAt, http_status: dm.status, normalized_score: Math.min(100, dmVph + (dm24 / 100)), raw_metrics: { dmVph, dm24 } },
       { source_name: 'odysee', evidence_url: od.url, checked_at_utc: checkedAt, http_status: od.status, normalized_score: Math.max(20, 80 - odCnt * 8), raw_metrics: { today_results: odCnt } }
     ];
-    globalEvidence.push(...ev.slice(0, 2));
+    for (const item of ev) recordGlobal(item);
     candidateResults.push({
       game: g, heat_score: heat,
       sub_scores: { s_twitch: sTwitch, s_social: sSocial, s_search: sSearch, s_alt: sAlt },
@@ -2030,11 +2051,15 @@ export async function collectPerPlatformBriefing({ episodeId, outPath, dryRun = 
     });
   }
 
+  const globalEvidence = Array.from(globalBySource.values());
+  const freshGlobalOk = globalEvidence.filter((e) => e.http_status >= 200 && e.http_status < 300).length;
+  if (freshGlobalOk < 4) throw new Error(`ERR_BRIEFING_TOO_FEW_FRESH_GLOBAL_SOURCES: ${freshGlobalOk} < 4`);
+
   candidateResults.sort((a, b) => b.heat_score - a.heat_score);
   const best = candidateResults.find((c) => c.accepted) || candidateResults[0];
   if (!best.accepted) throw new Error(`ERR_BRIEFING_NO_CANDIDATE_ABOVE_52: best=${best.heat_score}`);
 
-  const dmUnpaused = (() => { try { return JSON.parse(fs.readFileSync('state/dailymotion-unpause-proof.json', 'utf8')).unpause_approved === true; } catch { return false; } })();
+  const dmUnpaused = (() => { try { return JSON.parse(readFileSync('state/dailymotion-unpause-proof.json', 'utf8')).unpause_approved === true; } catch { return false; } })();
   const buildPlatform = (platform, format, targetDur, maxTitle, minTitle, hMin, hMax, windowUtc, uploadEnabled, loopCfg) => ({
     platform, upload_enabled: uploadEnabled, category: 'gaming', checked_at_utc: checkedAt,
     timestamps: { collected_at_utc: checkedAt, fresh_until_utc: freshUntil, max_age_hours: 6.0 },
@@ -2078,7 +2103,6 @@ export async function collectPerPlatformBriefing({ episodeId, outPath, dryRun = 
   }
   return doc;
 }
-
 
 // ---------------------------------------------------------------------------
 // CLI
