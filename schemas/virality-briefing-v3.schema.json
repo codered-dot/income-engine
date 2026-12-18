@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://codered.local/schemas/virality-briefing-v3.schema.json",
+  "title": "ViralityBriefingV3",
+  "type": "object",
+  "required": ["schema_version", "run_meta", "global_evidence_sources", "platform_briefings", "master_broadcast_decision"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": { "type": "string", "minLength": 1 },
+    "run_meta": {
+      "type": "object",
+      "required": ["episode_id", "checked_at_utc", "operating_model"],
+      "properties": {
+        "episode_id": { "type": "string", "minLength": 1 },
+        "checked_at_utc": { "type": "string", "format": "date-time" },
+        "operating_model": { "type": "string", "const": "per_platform_independent_topic_masters" }
+      }
+    },
+    "global_evidence_sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["source_name", "checked_at_utc", "http_status"],
+        "properties": {
+          "source_name": { "type": "string" },
+          "checked_at_utc": { "type": "string", "format": "date-time" },
+          "http_status": { "type": "number" }
+        }
+      }
+    },
+    "platform_briefings": { "type": "object", "minProperties": 1 },
+    "master_broadcast_decision": { "type": "object" }
+  }
+}

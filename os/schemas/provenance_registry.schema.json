@@ -41,6 +41,9 @@
     "evidence_url": { "type": "string", "format": "uri" },
     "evidence_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
     "license_scope_verified": { "type": "boolean", "const": true },
-    "registered_at_utc": { "type": "string", "format": "date-time" }
+    "registered_at_utc": { "type": "string", "format": "date-time" },
+    "topic_slug": { "type": "string" },
+    "topic_name": { "type": "string" },
+    "topic_tags": { "type": "array", "items": { "type": "string" } }
   }
 }
