@@ -187,7 +187,7 @@ async function assembleRealMaster({ cuts, clipMap, outPath, refOutPath, assPath,
   await fsp.writeFile(assPath, buildAssScript({ cues: absCues, width, height, marginL, marginR, marginV, fontSize, paletteId }), 'utf8');
   const escAss = assPath.replace(/\\/g, '/').replace(/:/g, '\\:');
   const resolvedRef = refOutPath || outPath.replace(/\.mp4$/i, '_ref.mkv');
-  const filterComplex = `[0:v]ass='${escAss}',format=yuv420p,split=2[vmain][vref_raw];[vref_raw]trim=duration=20,setpts=PTS-STARTPTS[vref]`;
+  const filterComplex = `[0:v]ass='${escAss}',format=yuv420p[vmain]`;
   execFileSync('ffmpeg', [
     '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', listPath,
     '-filter_complex', filterComplex,
@@ -195,8 +195,14 @@ async function assembleRealMaster({ cuts, clipMap, outPath, refOutPath, assPath,
     '-af', 'loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true',
     '-c:v', 'libx264', '-preset', 'veryfast', '-profile:v', 'high', '-b:v', `${bitrateKbps}k`,
     '-minrate', `${minRateKbps}k`, '-maxrate', `${maxRateKbps}k`, '-bufsize', `${bufSizeKbps}k`,
-    '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', outPath,
-    '-map', '[vref]', '-an', '-c:v', 'ffv1', '-level', '3', '-g', '1', resolvedRef
+    '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', outPath
+  ], { stdio: 'inherit' });
+  // Lossless VMAF reference: re-run the identical filtergraph for the first 20 s as a separate
+  // single-output pass (the split/trim multi-output form produced truncated references).
+  execFileSync('ffmpeg', [
+    '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', listPath,
+    '-t', '20', '-vf', `ass='${escAss}',format=yuv420p`,
+    '-an', '-c:v', 'ffv1', '-level', '3', '-g', '1', resolvedRef
   ], { stdio: 'inherit' });
 }
 

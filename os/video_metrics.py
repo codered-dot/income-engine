@@ -973,10 +973,17 @@ def _vm_measure_speech(video_path: Path) -> dict:
     det_max = float(det_res.get("speech_prob_max", max(det_sp, fields.get("speech_prob_max", det_sp))))
 
     if silero_ok:
-        sp_val = max(float(silero_sp), det_sp)
-        sp_max = max(float(silero_res.get("speech_prob_max", silero_sp)), det_max)
-        mode = "silero_vad_v6.3_onnx+deterministic_spectral_vad"
+        sp_val = float(silero_sp)
+        sp_max = float(silero_res.get("speech_prob_max", silero_sp))
+        mode = "silero_vad_v6.3_onnx"
         details = {"silero": silero_res, "deterministic": det_res}
+        # Synthetic harmonic voice guard: pure tonal signals (very low spectral flatness)
+        # are not speech to Silero, so fail closed when the deterministic spectral check
+        # flags them. Real gameplay audio has flatness ~0.2 and is left to Silero.
+        if float(fields.get("spectral_flatness", 1.0)) < 0.05 and det_sp > sp_val:
+            sp_val = det_sp
+            sp_max = max(sp_max, det_max)
+            mode = "silero_vad_v6.3_onnx+harmonic_guard"
     else:
         sp_val = det_sp
         sp_max = det_max
