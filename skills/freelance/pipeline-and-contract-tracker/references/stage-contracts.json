@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "2026-12-18.1",
+  "allowedTransitions": {
+    "DISCOVERED": ["SOURCE_VALIDATED", "REJECTED_GATE"],
+    "SOURCE_VALIDATED": ["QUALIFIED", "REJECTED_GATE"],
+    "QUALIFIED": ["DECONSTRUCTED", "REJECTED_GATE"],
+    "DECONSTRUCTED": ["SCOPED_AND_PRICED", "REJECTED_GATE"],
+    "SCOPED_AND_PRICED": ["DRAFTED", "REJECTED_GATE"],
+    "DRAFTED": ["COMPLIANT", "REJECTED_GATE"],
+    "COMPLIANT": ["QUEUED_FOR_HUMAN", "SENT", "REJECTED_GATE"],
+    "QUEUED_FOR_HUMAN": ["SENT", "CLOSED_LOST"],
+    "SENT": ["FOLLOWED_UP", "REPLIED", "EXPIRED_NO_REPLY", "CLOSED_LOST"],
+    "FOLLOWED_UP": ["REPLIED", "EXPIRED_NO_REPLY", "CLOSED_LOST"],
+    "REPLIED": ["SCOPING", "CONTRACTED", "CLOSED_LOST"],
+    "SCOPING": ["CONTRACTED", "CLOSED_LOST"],
+    "CONTRACTED": ["DELIVERED", "DISPUTED_OR_REFUNDED", "CLOSED_LOST"],
+    "DELIVERED": ["PAID", "DISPUTED_OR_REFUNDED"],
+    "PAID": ["DISPUTED_OR_REFUNDED"]
+  },
+  "requiredProofFields": {
+    "SOURCE_VALIDATED": ["primarySourceUrl", "ruleCheckedAt", "dedupeKey"],
+    "QUALIFIED": ["fitScore", "qualificationReportHash"],
+    "COMPLIANT": ["complianceGateOk"],
+    "SENT": ["sentAt", "messageSha256", "platformConfirmRef"],
+    "FOLLOWED_UP": ["followUpSentAt", "sameThreadConfirmed"],
+    "REPLIED": ["replyDetectedAt", "replyEvidenceRef"],
+    "CONTRACTED": ["contractId", "platformOrderOrSignedRef"],
+    "DELIVERED": ["contractId", "deliveryArtifactUrlOrHash", "deliveredAt", "testsPassedCount"],
+    "PAID": ["contractId", "deliveryArtifactUrlOrHash", "deliveredAt", "paymentSettledAt", "settlementRef"]
+  }
+}
