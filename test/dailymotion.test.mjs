@@ -20,6 +20,7 @@ import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:http";
+import { chromium } from "playwright";
 
 const MEDIA_PAGE = `<!doctype html><html><body>
 <h1>Media</h1>
@@ -162,7 +163,7 @@ function runUpload({ withPlatform, dailymotion, file }) {
   );
 }
 
-const NO_BROWSER_DEPS = !process.env.CI && !existsSync("/usr/lib/x86_64-linux-gnu/libglib-2.0.so.0");
+const NO_BROWSER_DEPS = !existsSync(chromium.executablePath()) || !existsSync("/usr/lib/x86_64-linux-gnu/libglib-2.0.so.0");
 test("dailymotion removes only the DRAFT rows and returns the public video after API read-back", { skip: (process.env.PW_NO_BROWSER === "1" || NO_BROWSER_DEPS) && "no browser on this machine", timeout: 240_000 }, async () => {
   apiMode = "ok";
   const env = await setupEnv();
