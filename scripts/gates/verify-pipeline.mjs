@@ -1214,6 +1214,10 @@ function readJsonIfExists(p) {
   try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return null; }
 }
 
+function realReadJsonIfExists(filePath) {
+  try { return JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { return null; }
+}
+
 function realProbeMedia(filePath) {
   const raw = execFileSync('ffprobe', ['-v', 'error', '-show_format', '-show_streams', '-of', 'json', filePath], { encoding: 'utf8' });
   const info = JSON.parse(raw);
@@ -1278,6 +1282,7 @@ function realCheckThumbNonBlack(thumbPath) {
 
 export async function runVerifyPipeline({ stage = 'pre-render', episodeDir, dryRun = false }) {
   if (!episodeDir) throw new Error('ERR_USAGE: provide --stage pre-render|pre-publish --episode <id_or_dir>');
+  const epId = path.basename(path.resolve(episodeDir));
   const briefing = readJsonIfExists(path.join(episodeDir, 'virality-briefing.json')) || readJsonIfExists('state/virality-briefing.json');
   const cutShort = readJsonIfExists(path.join(episodeDir, 'cut-short.json'));
   const cutLong = readJsonIfExists(path.join(episodeDir, 'cut-long.json'));
