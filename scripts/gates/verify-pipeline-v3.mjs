@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
@@ -30,15 +30,23 @@ function probeMedia(filePath) {
   return { width: Number(vs?.width || 0), height: Number(vs?.height || 0), fps: den ? num / den : 30, duration_s: Number(info.format?.duration || 0), bitrate_bps: Number(info.format?.bit_rate || 0), size_bytes: fs.statSync(filePath).size };
 }
 
+function ffmpegInfoLog(args) {
+  const r = spawnSync('ffmpeg', args, { encoding: 'utf8', timeout: 180000, maxBuffer: 32 * 1024 * 1024 });
+  if (r.error) throw r.error;
+  if (r.status !== 0) throw new Error(`ffmpeg failed: ${String(r.stderr || '').slice(-300)}`);
+  return `${r.stdout || ''}${r.stderr || ''}`;
+}
+
 function countHookSceneCuts(filePath, windowSec = 3.2) {
-  const out = execFileSync('ffmpeg', ['-v', 'info', '-i', filePath, '-t', String(windowSec), '-vf', "select='gt(scene,0.14)',showinfo", '-f', 'null', '-'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const out = ffmpegInfoLog(['-hide_banner', '-nostats', '-v', 'info', '-i', filePath, '-t', String(windowSec), '-vf', "select='gt(scene,0.14)',showinfo", '-an', '-f', 'null', '-']);
   return out.split(/\r?\n/).map((l) => /pts_time:([0-9.]+)/.exec(l)).filter((m) => m && Number(m[1]) <= 3.15).map((m) => Number(m[1]));
 }
 
 function measureLoudnessEbur128(filePath) {
-  const out = execFileSync('ffmpeg', ['-v', 'info', '-i', filePath, '-t', '120', '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  const matchesI = Array.from(out.matchAll(/I:\s*(-?[0-9.]+)\s*LUFS/g));
-  const matchesTp = Array.from(out.matchAll(/Peak:\s*(-?[0-9.]+)\s*dBFS/g));
+  const out = ffmpegInfoLog(['-hide_banner', '-nostats', '-v', 'info', '-i', filePath, '-t', '120', '-af', 'ebur128=peak=true', '-vn', '-f', 'null', '-']);
+  const summary = out.slice(out.lastIndexOf('Summary:'));
+  const matchesI = Array.from(summary.matchAll(/I:\s*(-?[0-9.]+)\s*LUFS/g));
+  const matchesTp = Array.from(summary.matchAll(/Peak:\s*(-?[0-9.]+)\s*dBFS/g));
   return { lufs: matchesI.length ? Number(matchesI[matchesI.length - 1][1]) : -99, true_peak_db: matchesTp.length ? Number(matchesTp[matchesTp.length - 1][1]) : 0 };
 }
 

@@ -281,7 +281,7 @@ async function assembleRealMaster({ cuts, clipMap, outPath, refOutPath, assPath,
     const af = `atempo=${spd.toFixed(3)},aresample=48000,aformat=channel_layouts=stereo`;
 
     execFileSync('ffmpeg', [
-      '-y', '-v', 'error', '-ss', String(cut.in_s), '-t', String(srcDur), '-i', clip.local_path,
+      '-y', '-v', 'error', '-stream_loop', '-1', '-ss', String(cut.in_s), '-t', String(srcDur), '-i', clip.local_path,
       '-vf', vf, '-af', af, '-t', String(cut.duration_s),
       '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '14', '-c:a', 'pcm_s16le', segFile
     ], { stdio: 'inherit' });
@@ -308,9 +308,9 @@ async function assembleRealMaster({ cuts, clipMap, outPath, refOutPath, assPath,
   if (sfxEvents.length > 0) {
     const delayedLabels = sfxEvents.map((s, idx) => `[${idx + 1}:a]adelay=${s.atMs}|${s.atMs},volume=0.35[sfx${idx}]`);
     const mixTags = ['[abase]', ...sfxEvents.map((_, idx) => `[sfx${idx}]`)].join('');
-    audioChain = `${audioChain};${delayedLabels.join(';')};${mixTags}amix=inputs=${sfxEvents.length + 1}:duration=first:normalize=0,loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true[aout]`;
+    audioChain = `${audioChain};${delayedLabels.join(';')};${mixTags}amix=inputs=${sfxEvents.length + 1}:duration=first:normalize=0,loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true,loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true,loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true[aout]`;
   } else {
-    audioChain = `${audioChain};[abase]loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true[aout]`;
+    audioChain = `${audioChain};[abase]loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true,loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true,loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true[aout]`;
   }
 
   const filterComplex = `[0:v]ass='${escAss}',fps=${fps},setsar=1,format=yuv420p[vmain];${audioChain}`;
@@ -392,7 +392,7 @@ export async function renderDryOrLiveMaster({ episodeId, runDir = `os/state/runs
       await assembleRealMaster({
         cuts: cutLong.cuts, clipMap, outPath: longPath, refOutPath: longRefPath, assPath: path.join(mediaDir, `${p}_long.ass`),
         segDir: path.join(mediaDir, `segs_${p}_long`), foleyMap, width: 1920, height: 1080, fps: 30,
-        bitrateKbps: 8500, minRateKbps: 7500, maxRateKbps: 11500, bufSizeKbps: 17000,
+        bitrateKbps: 10500, minRateKbps: 9000, maxRateKbps: 13000, bufSizeKbps: 21000,
         lutExpr, paletteId, marginL: 180, marginR: 180, marginV: 120, fontSize: 58
       });
       extractBadgedBrightThumb({ videoPath: shortPath, outThumbPath: thumbShort, badgeText: pPlan.short_plan.thumbnail_spec?.badge_text_2_4_words, accentHex, fallbackSec: 5.0 });
