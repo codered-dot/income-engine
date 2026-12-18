@@ -308,9 +308,9 @@ async function assembleRealMaster({ cuts, clipMap, outPath, refOutPath, assPath,
   if (sfxEvents.length > 0) {
     const delayedLabels = sfxEvents.map((s, idx) => `[${idx + 1}:a]adelay=${s.atMs}|${s.atMs},volume=0.35[sfx${idx}]`);
     const mixTags = ['[abase]', ...sfxEvents.map((_, idx) => `[sfx${idx}]`)].join('');
-    audioChain = `${audioChain};${delayedLabels.join(';')};${mixTags}amix=inputs=${sfxEvents.length + 1}:duration=first:normalize=0,loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true,loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true,loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true[aout]`;
+    audioChain = `${audioChain};${delayedLabels.join(';')};${mixTags}amix=inputs=${sfxEvents.length + 1}:duration=first:normalize=0,loudnorm=I=-14.0:TP=-2.0:LRA=7.0,alimiter=limit=0.60:level=disabled:asc=true,loudnorm=I=-14.0:TP=-2.0:LRA=7.0,alimiter=limit=0.60:level=disabled:asc=true,loudnorm=I=-14.0:TP=-2.0:LRA=7.0,alimiter=limit=0.60:level=disabled:asc=true[aout]`;
   } else {
-    audioChain = `${audioChain};[abase]loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true,loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true,loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true[aout]`;
+    audioChain = `${audioChain};[abase]loudnorm=I=-14.0:TP=-2.0:LRA=7.0,alimiter=limit=0.60:level=disabled:asc=true,loudnorm=I=-14.0:TP=-2.0:LRA=7.0,alimiter=limit=0.60:level=disabled:asc=true,loudnorm=I=-14.0:TP=-2.0:LRA=7.0,alimiter=limit=0.60:level=disabled:asc=true[aout]`;
   }
 
   const filterComplex = `[0:v]ass='${escAss}',fps=${fps},setsar=1,format=yuv420p[vmain];${audioChain}`;
@@ -373,7 +373,7 @@ export async function renderDryOrLiveMaster({ episodeId, runDir = `os/state/runs
         '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1080x1920:rate=60:duration=40',
         '-f', 'lavfi', '-i', 'anoisesrc=color=pink:amplitude=0.04:duration=40,aresample=48000',
         '-filter_complex', `[0:v]${lutExpr},format=yuv420p,split=2[vmain][vref_raw];[vref_raw]trim=duration=20,setpts=PTS-STARTPTS[vref]`,
-        '-map', '[vmain]', '-map', '1:a', '-af', 'loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true',
+        '-map', '[vmain]', '-map', '1:a', '-af', 'loudnorm=I=-14.0:TP=-2.0:LRA=7.0,alimiter=limit=0.60:level=disabled:asc=true',
         '-c:v', 'libx264', '-b:v', '6500k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', shortPath,
         '-map', '[vref]', '-an', '-c:v', 'ffv1', '-level', '3', '-g', '1', shortRefPath
       ], { stdio: 'inherit' });
