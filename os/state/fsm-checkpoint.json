@@ -1,65 +1,12 @@
 {
-  "episode_id": "ep_20261218_live02",
-  "state": "COMPLETED",
-  "last_completed_stage": "COMPLETED",
-  "updated_at_utc": "2026-12-18T09:21:00.497Z",
-  "metadata": {},
+  "episode_id": "ep_real_go_check",
+  "state": "HALTED_FAIL_CLOSED",
+  "last_completed_stage": "ALLOCATE",
+  "updated_at_utc": "2026-12-18T15:49:13.639Z",
+  "metadata": {
+    "error": "Command failed: node stream/edit.mjs --plan-only --request=os/state/runs/ep_real_go_check/prompt-pack-request.json --out=os/state/runs/ep_real_go_check/render-plan.json"
+  },
   "history": [
-    {
-      "from": "UPLOAD",
-      "to": "READBACK_VERIFY",
-      "at": "2026-12-18T07:34:00.572Z"
-    },
-    {
-      "from": "READBACK_VERIFY",
-      "to": "READBACK_VERIFY",
-      "at": "2026-12-18T07:34:00.573Z"
-    },
-    {
-      "from": "READBACK_VERIFY",
-      "to": "LEDGER_COMMIT",
-      "at": "2026-12-18T07:34:00.573Z"
-    },
-    {
-      "from": "LEDGER_COMMIT",
-      "to": "HALTED_FAIL_CLOSED",
-      "at": "2026-12-18T07:34:00.645Z"
-    },
-    {
-      "from": "HALTED_FAIL_CLOSED",
-      "to": "IDLE",
-      "at": "2026-12-18T08:56:02.448Z"
-    },
-    {
-      "from": "IDLE",
-      "to": "PREFLIGHT",
-      "at": "2026-12-18T08:56:02.449Z"
-    },
-    {
-      "from": "PREFLIGHT",
-      "to": "PREFLIGHT",
-      "at": "2026-12-18T08:56:02.529Z"
-    },
-    {
-      "from": "PREFLIGHT",
-      "to": "BRIEFING",
-      "at": "2026-12-18T08:56:02.529Z"
-    },
-    {
-      "from": "BRIEFING",
-      "to": "BRIEFING",
-      "at": "2026-12-18T08:56:05.848Z"
-    },
-    {
-      "from": "BRIEFING",
-      "to": "PROVENANCE_CHECK",
-      "at": "2026-12-18T08:56:05.849Z"
-    },
-    {
-      "from": "PROVENANCE_CHECK",
-      "to": "PROVENANCE_CHECK",
-      "at": "2026-12-18T08:56:05.889Z"
-    },
     {
       "from": "PROVENANCE_CHECK",
       "to": "ALLOCATE",
@@ -154,6 +101,61 @@
       "from": "SELF_ANALYZE",
       "to": "COMPLETED",
       "at": "2026-12-18T09:21:00.497Z"
+    },
+    {
+      "from": "COMPLETED",
+      "to": "IDLE",
+      "at": "2026-12-18T15:49:08.025Z"
+    },
+    {
+      "from": "IDLE",
+      "to": "PREFLIGHT",
+      "at": "2026-12-18T15:49:08.027Z"
+    },
+    {
+      "from": "PREFLIGHT",
+      "to": "PREFLIGHT",
+      "at": "2026-12-18T15:49:08.160Z"
+    },
+    {
+      "from": "PREFLIGHT",
+      "to": "BRIEFING",
+      "at": "2026-12-18T15:49:08.161Z"
+    },
+    {
+      "from": "BRIEFING",
+      "to": "BRIEFING",
+      "at": "2026-12-18T15:49:13.425Z"
+    },
+    {
+      "from": "BRIEFING",
+      "to": "PROVENANCE_CHECK",
+      "at": "2026-12-18T15:49:13.426Z"
+    },
+    {
+      "from": "PROVENANCE_CHECK",
+      "to": "PROVENANCE_CHECK",
+      "at": "2026-12-18T15:49:13.511Z"
+    },
+    {
+      "from": "PROVENANCE_CHECK",
+      "to": "ALLOCATE",
+      "at": "2026-12-18T15:49:13.512Z"
+    },
+    {
+      "from": "ALLOCATE",
+      "to": "ALLOCATE",
+      "at": "2026-12-18T15:49:13.513Z"
+    },
+    {
+      "from": "ALLOCATE",
+      "to": "PLAN",
+      "at": "2026-12-18T15:49:13.514Z"
+    },
+    {
+      "from": "PLAN",
+      "to": "HALTED_FAIL_CLOSED",
+      "at": "2026-12-18T15:49:13.639Z"
     }
   ]
 }
