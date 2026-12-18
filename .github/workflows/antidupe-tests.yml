@@ -37,29 +37,26 @@ jobs:
       - name: run the whole test suite
         run: node --test "test/*.test.mjs"
 
-      - name: prove zero overlap on the real PUBG pool
+      - name: consumed legacy PUBG pool must fail closed (fewer than 76 clean clips after history)
         run: |
           TMP=$(mktemp -d)
           EP="clip-2026-12-16-pubg-battlegrounds"
+          set +e
           node stream/plan.mjs \
             --episode "$EP" \
             --pool stream/pools/2026-12-16-pubg-battlegrounds.json \
             --episodes-dir "$TMP/episodes" \
-            --history stream/history/used-clips.json > "$TMP/plan.json"
-          cat "$TMP/plan.json"
-          node stream/guard.mjs \
-            --episode "$EP" \
-            --short "$TMP/episodes/$EP/cut-short.json" \
-            --long "$TMP/episodes/$EP/cut-long.json" \
-            --episodes-dir "$TMP/episodes" \
-            --history stream/history/used-clips.json \
-            --mode plan --json > "$TMP/guard.json"
-          node -e '
-            const fs = require("fs");
-            const r = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-            if (!r.ok || r.stats.sharedClipCount !== 0 || r.stats.pastEpisodeOverlapCount !== 0) {
-              console.error(JSON.stringify(r, null, 2));
-              process.exit(2);
-            }
-            console.log(JSON.stringify({ ok: r.ok, status: r.status, stats: r.stats }, null, 2));
-          ' "$TMP/guard.json"
+            --history stream/history/used-clips.json > "$TMP/plan.out" 2> "$TMP/plan.err"
+          code=$?
+          set -e
+          cat "$TMP/plan.out" "$TMP/plan.err"
+          if [ "$code" -eq 0 ]; then
+            echo "ERR: plan succeeded on a pool that has fewer than 76 clean clips after history" >&2
+            exit 2
+          fi
+          grep -q "ERR_POOL_TOO_SMALL" "$TMP/plan.err"
+          if [ -e "$TMP/episodes/$EP/cut-short.json" ] || [ -e "$TMP/episodes/$EP/cut-long.json" ]; then
+            echo "ERR: fail-closed plan still wrote cut files" >&2
+            exit 2
+          fi
+          echo "OK: legacy pool refused fail-closed with ERR_POOL_TOO_SMALL and no cut files written"
