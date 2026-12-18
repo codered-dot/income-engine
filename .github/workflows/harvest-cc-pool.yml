@@ -22,7 +22,7 @@ permissions:
 jobs:
   harvest:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,7 +40,7 @@ jobs:
         run: |
           YT_FLAG=""
           if [ "${{ inputs.enable_yt_dlp }}" = "true" ]; then YT_FLAG="--enable-yt-dlp"; fi
-          node scripts/provenance/collect-cc-clips.mjs --query="${{ inputs.query || 'gameplay' }}" --target=80 --max-source-mb=180 --max-total-mb=1536 --time-budget-sec=1500 $YT_FLAG
+          node scripts/provenance/collect-cc-clips.mjs --query="${{ inputs.query || 'gameplay' }}" --target=80 --max-source-mb=180 --max-total-mb=1536 --time-budget-sec=2700 $YT_FLAG
       - name: Cache verified 12s .mp4 segments into GitHub Release (zero git bloat)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

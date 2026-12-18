@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { parseCliArgs } from '../../os/core/cli-args.mjs';
+import { searchCommons } from '../../stream/commons.mjs';
 import { downloadFileStream, cutSegment1080p, probeSourceStreams, verifyAndMeasureSegment, DEFAULT_MAX_SOURCE_BYTES } from './download-and-verify.mjs';
 
 const MAX_PER_CREATOR = 11;
@@ -62,6 +63,36 @@ export async function discoverCcSources({ gameQuery = 'gameplay', targetVideos =
   const seenCats = new Set();
   for (const cat of ['Category:Videos_of_video_game_gameplay', 'Category:Videos_of_gameplay', 'Category:Videos_of_games', 'Category:Videos_of_gameplay_trailers']) {
     try { await fetchWmCategory(cat, 1, maxSourceBytes, fetchImpl, sources, seenCats); } catch {}
+  }
+
+  // 1b. Wikimedia Commons search (same licence/HD/size filters as the category pass).
+  // Categories alone are a small fixed set; search opens the wider CC video catalogue.
+  const wmQueries = [gameQuery, 'gameplay', 'gaming', 'speedrun', 'walkthrough', 'game trailer', 'gameplay trailer', 'lets play', 'playthrough', 'indie game', 'arcade game', 'racing game', 'fighting game', 'strategy game', 'minecraft', 'fortnite'];
+  const seenWm = new Set(sources.map((s) => s.source_id));
+  for (const q of wmQueries) {
+    try {
+      const rows = await searchCommons(q, { limit: 50, fetchImpl });
+      for (const r of rows) {
+        const sourceId = `wm_${r.file_id}`;
+        if (seenWm.has(sourceId)) continue;
+        seenWm.add(sourceId);
+        const lic = String(r.licence || '');
+        const licUrl = String(r.licence_url || '');
+        const basis = /BY-SA/i.test(lic) || /by-sa/i.test(licUrl) ? 'CC-BY-SA' : (/CC0|zero|PD/i.test(lic) ? 'CC0' : 'CC-BY');
+        sources.push({
+          source_id: sourceId,
+          origin_platform: 'wikimedia',
+          creator: String(r.creator || `Wikimedia_${r.file_id}`).slice(0, 160),
+          source_url: r.source_url || r.page,
+          evidence_url: `https://commons.wikimedia.org/?curid=${r.file_id}`,
+          media_url: r.download_url,
+          known_bytes: Number(r.original_bytes || 0),
+          license_basis: basis,
+          license_url: licUrl || 'https://creativecommons.org/licenses/by-sa/4.0/',
+          raw_doc: { pageid: Number(r.file_id), title: r.title, size: r.original_bytes, licShort: lic, licUrl }
+        });
+      }
+    } catch {}
   }
 
   // 2. PeerTube SepiaSearch (CC-BY=1, CC-BY-SA=2, CC0=7) filtering files <= maxSourceBytes
@@ -191,6 +222,8 @@ export async function harvestAndVerify80Clips({
   registryPath = 'PROVENANCE_REGISTRY.jsonl',
   outPoolPath = 'stream/pools/cc-verified-pool.json',
   schemaPath = 'os/schemas/provenance_registry.schema.json',
+  excludePoolPath = null,
+  agentMemoryPath = 'os/state/agent-memory.json',
   fetchImpl = fetch,
   videoMetricsRunner = null
 }) {
@@ -206,15 +239,37 @@ export async function harvestAndVerify80Clips({
     for (const l of fs.readFileSync(registryPath, 'utf8').split(/\r?\n/).filter(Boolean)) existingKeys.add(JSON.parse(l).clip_key);
   } catch {}
 
-  const sources = await discoverCcSources({ gameQuery, targetVideos: 140, maxSourceBytes, enableYtDlp, fetchImpl });
+  // A fresh pool must not reuse a source or a visual moment from the previous pool.
+  const excludedSourceUrls = new Set();
   const dhashes = [];
+  if (excludePoolPath) {
+    try {
+      const oldPool = JSON.parse(fs.readFileSync(excludePoolPath, 'utf8'));
+      for (const c of oldPool.clips || []) {
+        if (c.vod_id) excludedSourceUrls.add(c.vod_id);
+        if (c.source_url) excludedSourceUrls.add(c.source_url);
+        if (c.keyframe_dhash_hex) dhashes.push(c.keyframe_dhash_hex);
+      }
+    } catch {}
+  }
+  const retiredKeys = new Set();
+  try {
+    const memory = JSON.parse(fs.readFileSync(agentMemoryPath, 'utf8'));
+    for (const k of memory.retired_clip_keys || []) retiredKeys.add(k);
+  } catch {}
+
+  const sources = await discoverCcSources({ gameQuery, targetVideos: 140, maxSourceBytes, enableYtDlp, fetchImpl });
   const creatorCounts = new Map();
   const verifiedRecords = [];
   const poolClips = [];
   let totalDownloadedBytes = 0;
   await fsp.mkdir(downloadDir, { recursive: true });
+  const seenSources = new Set();
 
   for (const src of sources) {
+    if (seenSources.has(src.source_id)) continue;
+    seenSources.add(src.source_id);
+    if (excludedSourceUrls.has(src.source_url)) continue;
     if (verifiedRecords.length >= targetCount) break;
     if (totalDownloadedBytes >= maxTotalDownloadBytes) break;
     if ((Date.now() - startedMs) >= budgetMs) break;
@@ -238,7 +293,7 @@ export async function harvestAndVerify80Clips({
       for (let s = 0; s < Math.max(1, maxSlices) && verifiedRecords.length < targetCount; s += 1) {
         if ((creatorCounts.get(src.creator) || 0) >= MAX_PER_CREATOR) break;
         const clipKey = `${src.source_id}_seg${String(s + 1).padStart(2, '0')}`.replace(/[^A-Za-z0-9_.:-]/g, '_');
-        if (existingKeys.has(clipKey)) continue;
+        if (existingKeys.has(clipKey) || retiredKeys.has(clipKey)) continue;
         const startSec = s * segmentStepSec;
         const segPath = path.join(downloadDir, `${clipKey}.mp4`);
         try {
@@ -293,7 +348,9 @@ if (isMain) {
     enableYtDlp: Boolean(flags['enable-yt-dlp']),
     downloadDir: flags['download-dir'] || 'tmp/cc-pool',
     registryPath: flags.registry || 'PROVENANCE_REGISTRY.jsonl',
-    outPoolPath: flags['out-pool'] || 'stream/pools/cc-verified-pool.json'
+    outPoolPath: flags['out-pool'] || 'stream/pools/cc-verified-pool.json',
+    excludePoolPath: flags['exclude-pool'] || 'stream/pools/cc-verified-pool.json',
+    agentMemoryPath: flags['agent-memory'] || 'os/state/agent-memory.json'
   });
   console.log(JSON.stringify({ ok: true, ...out }, null, 2));
 }
