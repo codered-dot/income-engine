@@ -12,9 +12,9 @@ permissions:
   contents: write
 
 jobs:
-  harvest:
+  discover:
     runs-on: ubuntu-24.04
-    timeout-minutes: 110
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,34 +28,50 @@ jobs:
           npm ci
           sudo apt-get update && sudo apt-get install -y ffmpeg
           python3 -m pip install --no-cache-dir yt-dlp
-      - name: Harvest coherent topic pools
+      - name: Discover topic sources on runner
         run: |
-          run_harvest() {
+          mkdir -p os/state/runs/ep_coherence_real
+          : > /tmp/topics.jsonl
+          discover_one() {
             SLUG="$1"; QUERY="$2"; NAME="$3"; TERMS="$4"
-            echo "=== HARVEST $SLUG query=$QUERY ==="
-            node scripts/provenance/collect-cc-clips.mjs --query="$QUERY" --topic-slug="$SLUG" --topic-name="$NAME" --topic-terms="$TERMS" --target=80 --max-source-mb=180 --max-total-mb=1536 --time-budget-sec=600 --enable-yt-dlp || echo "HARVEST_FAILED_$SLUG"
+            echo "=== $SLUG ==="
+            timeout 150s node --input-type=module -e "
+              import { discoverCcSources } from './scripts/provenance/collect-cc-clips.mjs';
+              const [slug,query,name,termsCsv] = process.argv.slice(1);
+              const t0=Date.now();
+              try {
+                const s = await discoverCcSources({ gameQuery: query, topicSlug: slug, topicTerms: termsCsv.split(','), targetVideos: 140, enableYtDlp: true });
+                const by={}; for(const x of s) by[x.origin_platform]=(by[x.origin_platform]||0)+1;
+                console.log(JSON.stringify({slug,query,name,ok:true,total:s.length,by,creators:new Set(s.map(x=>x.creator)).size,sec:Math.round((Date.now()-t0)/1000),samples:s.slice(0,5).map(x=>({p:x.origin_platform,c:x.creator,t:String(x.source_title).slice(0,80)}))}));
+              } catch(e) { console.log(JSON.stringify({slug,query,name,ok:false,error:String(e),sec:Math.round((Date.now()-t0)/1000)})); }
+            " "$SLUG" "$QUERY" "$NAME" "$TERMS" | tee -a /tmp/topics.jsonl || echo "{\"slug\":\"$SLUG\",\"ok\":false,\"error\":\"TIMEOUT_OR_FAIL\"}" >> /tmp/topics.jsonl
           }
-          run_harvest chess 'chess' 'Chess' 'chess,grandmaster,blitz,checkmate,fide'
-          run_harvest spacex-launch 'spacex rocket launch' 'SpaceX Rocket Launches' 'spacex,starship,falcon 9,rocket launch,booster'
-          run_harvest iss-earth-4k 'nasa space station' 'ISS Earth Orbit 4K' 'international space station,iss,earth from space,orbital,nasa'
-          run_harvest sim-racing 'rally racing' 'Sim Racing & Motorsport' 'racing,rally,formula,motorsport,nurburgring,torcs,speed dreams'
-      - name: Commit verified pool metadata to main
+          discover_one chess 'chess' 'Chess' 'chess,grandmaster,blitz,checkmate,fide'
+          discover_one sim-racing 'rally' 'Sim Racing & Motorsport' 'racing,rally,formula,motorsport,nurburgring,torcs,speed dreams'
+          discover_one minecraft 'minecraft game' 'Minecraft' 'minecraft,luanti,minetest,speedrun'
+          discover_one spacex-launch 'spacex' 'SpaceX Rocket Launches' 'spacex,starship,falcon 9,rocket launch,booster'
+          discover_one iss-earth-4k 'nasa' 'ISS Earth Orbit 4K' 'international space station,iss,earth from space,orbital,nasa'
+          discover_one counter-strike-2 'counter strike' 'Counter-Strike 2' 'counter-strike,cs2,csgo,mirage,inferno'
+          python3 - <<'PY'
+          import json
+          rows=[]
+          for line in open('/tmp/topics.jsonl', encoding='utf-8'):
+              line=line.strip()
+              if not line: continue
+              try: rows.append(json.loads(line))
+              except Exception: pass
+          out={'captured_at_utc': __import__('datetime').datetime.utcnow().isoformat()+'Z','runner':'github-actions','rows':rows}
+          open('os/state/runs/ep_coherence_real/harvest-discovery.json','w').write(json.dumps(out,indent=2)+'\n')
+          print(json.dumps(out,indent=2))
+          PY
+      - name: Commit discovery manifest to main
         run: |
           git config user.name "codered-bot"
           git config user.email "codered-bot@users.noreply.github.com"
-          git status --short
-          git add PROVENANCE_REGISTRY.jsonl stream/pools/cc-verified-pool.json
-          git diff --cached --quiet || git commit -m "provenance: harvest coherent topic pools [skip ci]"
+          git add os/state/runs/ep_coherence_real/harvest-discovery.json
+          git diff --cached --quiet || git commit -m "chore(harvest): record topic source discovery counts [skip ci]"
           for i in 1 2 3 4 5; do
             git pull --rebase origin main || { git rebase --abort 2>/dev/null || true; sleep 4; continue; }
             if git push origin HEAD:main; then break; fi
             sleep 4
           done
-      - name: Upload pool manifest diagnostic artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: cc-pool-manifest-temp
-          path: |
-            PROVENANCE_REGISTRY.jsonl
-            stream/pools/cc-verified-pool.json
