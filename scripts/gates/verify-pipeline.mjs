@@ -1272,11 +1272,13 @@ function realMeasureLoudness(filePath) {
 }
 
 function realCheckBlackBorders(filePath, expectedW, expectedH) {
-  const out = execFileSync('ffmpeg', [
-    '-v', 'info', '-ss', '1.5', '-i', filePath, '-t', '2', '-vf', 'cropdetect=limit=24:round=2:skip=0', '-f', 'null', '-'
-  ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-  const matches = Array.from(out.matchAll(/crop=([0-9]+):([0-9]+):([0-9]+):([0-9]+)/g));
-  if (!matches.length) return true;
+  const r = run(FFMPEG, [
+    "-hide_banner", "-nostats", "-v", "info", "-ss", "1.5", "-i", filePath, "-t", "2",
+    "-vf", "cropdetect=limit=24:round=2:skip=0", "-an", "-f", "null", "-",
+  ], { timeout: 120000 });
+  if (r.error || r.status !== 0) return false;
+  const matches = Array.from(r.stderr.matchAll(/crop=([0-9]+):([0-9]+):([0-9]+):([0-9]+)/g));
+  if (!matches.length) return false;
   const last = matches[matches.length - 1];
   const cw = Number(last[1]), ch = Number(last[2]);
   return cw >= expectedW - 12 && ch >= expectedH - 12;
@@ -1535,4 +1537,4 @@ if (isMain) {
   console.log(JSON.stringify(res, null, 2));
 }
 
-export { checkG1, checkG2, checkG3, checkG4, checkG5, checkG6, checkG7, checkG8, checkG9, checkG10 };
+export { checkG1, checkG2, checkG3, checkG4, checkG5, checkG6, checkG7, checkG8, checkG9, checkG10, realCountHookSceneCuts, realMeasureLoudness, realCheckBlackBorders };
