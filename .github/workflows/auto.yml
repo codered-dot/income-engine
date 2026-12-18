@@ -14,6 +14,10 @@ on:
         description: 'Skip FFmpeg render (briefing/plan dry-run check only)'
         type: boolean
         default: false
+      enable_browser_publish:
+        description: 'Attempt cookie-based studio browser upload before staging human queue'
+        type: boolean
+        default: true
   schedule:
     - cron: '0 15 * * *'
 
@@ -36,50 +40,63 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install dependencies & verify ffmpeg
+      - name: Install dependencies, ffmpeg, fonts & browser tools
         run: |
           npm ci
-          sudo apt-get update && sudo apt-get install -y ffmpeg
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python3 -m pip install --no-cache-dir yt-dlp
+          if [ "${{ inputs.enable_browser_publish }}" = "true" ] && [ "${{ inputs.no_render }}" != "true" ]; then npx --no-install playwright install chromium --with-deps || true; fi
           ffmpeg -version
       - name: Run unit, quality & resumable upload tests
         run: |
           npm test
           node --test tests/upload-resumable.test.mjs tests/collect-cc-clips.test.mjs
+      - name: Hydrate 80 verified CC clips from cc-pool-cache-latest
+        if: inputs.no_render != true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/provenance/hydrate-pool.mjs --pool=stream/pools/cc-verified-pool.json --tag=cc-pool-cache-latest
       - name: Execute codered Video Super-Agent
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-          YT_CHANNEL_ID: ${{ secrets.YT_CHANNEL_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID || secrets.YOUTUBE_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET || secrets.YOUTUBE_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN || secrets.YOUTUBE_REFRESH_TOKEN }}
+          YT_CHANNEL_ID: ${{ secrets.YT_CHANNEL_ID || secrets.YOUTUBE_CHANNEL_ID }}
           TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
-          DM_ACCESS_TOKEN: ${{ secrets.DM_ACCESS_TOKEN }}
+          TIKTOK_COOKIES: ${{ secrets.TIKTOK_COOKIES }}
+          RUMBLE_COOKIES: ${{ secrets.RUMBLE_COOKIES }}
+          ODYSEE_COOKIES: ${{ secrets.ODYSEE_COOKIES }}
           ODYSEE_AUTH_TOKEN: ${{ secrets.ODYSEE_AUTH_TOKEN }}
           ODYSEE_TUS_ENDPOINT: ${{ secrets.ODYSEE_TUS_ENDPOINT }}
+          DM_ACCESS_TOKEN: ${{ secrets.DM_ACCESS_TOKEN }}
+          ENABLE_BROWSER_PUBLISH: ${{ inputs.enable_browser_publish }}
           FORBIDDEN_OWNER_NAMES: ${{ secrets.FORBIDDEN_OWNER_NAMES }}
         run: |
           EP_ID="${{ inputs.episode_id }}"
-          if [ -z "$EP_ID" ]; then EP_ID="ep_$(date -u +%Y%m%d_%H%M)_auto"; fi
+          if [ -z "$EP_ID" ]; then EP_ID="ep_$(date -u +%Y%m%d%HMM)_auto"; fi
           FLAGS="--episode $EP_ID"
           if [ "${{ inputs.execute_live }}" = "true" ]; then FLAGS="$FLAGS --execute"; else FLAGS="$FLAGS --dry-run"; fi
           if [ "${{ inputs.no_render }}" = "true" ]; then FLAGS="$FLAGS --no-render"; fi
           node loop/auto.mjs $FLAGS
-      - name: keep the ledger, the report and the retry state
+      - name: Persist SHA-chained ledger, human queue, episode history & reports
         if: always()
         continue-on-error: true
         run: |
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
+          git pull --rebase origin main || true
           for path in \
+            published_ledger.jsonl os/state/ledger-anchor.json os/state/human-publish-queue.json \
+            os/state/agent-memory.json os/state/self-analysis-latest.json state/episode-history.json \
+            os/state/runs bridge/out/self-analysis-tickets-*.md \
             loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/upload-queue.json loop/reports \
-            loop/shots loop/youtube-upload-limit.json loop/youtube-thumb-refusal.json loop/perf.json \
-            loop/playbooks loop/published-meta.json loop/refusal-log.jsonl loop/refused-episodes.json loop/episode-window.json \
-            loop/window-record.json loop/window-readback.json loop/last-auto.json loop/retry-state.json loop/render-state.json \
-            loop/cadence-schedule.json footage stream/episodes stream/pools stream/trends stream/subjects.json; do
+            loop/last-auto.json loop/retry-state.json; do
             if [ -e "$path" ]; then git add "$path" 2>/dev/null || true; fi
           done
-          node loop/commit-state.mjs --message "auto: $(date -u +%FT%TZ)"
-
+          git diff --cached --quiet || git commit -m "auto: $(date -u +%FT%TZ) [skip ci]"
+          git push origin main || true
       - name: Upload self-analysis & human publish queue artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -88,4 +105,6 @@ jobs:
           path: |
             os/state/self-analysis-latest.json
             os/state/human-publish-queue.json
+            os/state/runs/
+            published_ledger.jsonl
             bridge/out/self-analysis-tickets-*.md
