@@ -27,6 +27,12 @@ jobs:
           git config user.name "codered-engine"
           git config user.email "codered-engine@users.noreply.github.com"
           git am /tmp/followup4-d1.patch
+          for i in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then break; fi
+            sleep 4
+          done
           git push origin HEAD:main
       - name: verify on pushed head
         run: |
