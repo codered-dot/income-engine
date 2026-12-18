@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "2026-12-18.1",
+  "revisionPolicy": {
+    "tier1": 1,
+    "tier2": 2,
+    "tier3": 2
+  },
+  "offers": {
+    "agent_proof_sheet": {
+      "offerId": "agent_proof_sheet",
+      "title": "Agent-Proof Sheet",
+      "canonicalCurrency": "EUR",
+      "tiers": [
+        {
+          "tier": "rescue",
+          "serviceId": "agent_proof_rescue",
+          "priceEurCents": 29000,
+          "fiverrUsdCents": 32000,
+          "deliveryDays": 3,
+          "revisionsIncluded": 1,
+          "deliverables": [
+            "Repair one broken write step",
+            "Add write-point validation guard",
+            "Run 14-case Agent Misuse Test on copy",
+            "Code + test file + per-case report"
+          ]
+        },
+        {
+          "tier": "core",
+          "serviceId": "agent_proof_core",
+          "priceEurCents": 69000,
+          "fiverrUsdCents": 76000,
+          "deliveryDays": 5,
+          "revisionsIncluded": 2,
+          "deliverables": [
+            "Full write-path guard for 1 Sheet workflow",
+            "Idempotency + injection + formula + date checks",
+            "14-case Agent Misuse Test suite",
+            "Code + test report + handover notes"
+          ]
+        },
+        {
+          "tier": "back_office",
+          "serviceId": "agent_proof_back_office",
+          "priceEurCents": 129000,
+          "fiverrUsdCents": 142000,
+          "deliveryDays": 10,
+          "revisionsIncluded": 2,
+          "warrantyDays": 14,
+          "deliverables": [
+            "Up to 2 Sheets or 5 Apps Script functions",
+            "Cross-sheet dedupe + schema guard + audit log",
+            "Expanded misuse test suite",
+            "Handover runbook + 14-day guard bug warranty"
+          ]
+        }
+      ],
+      "outOfScope": [
+        "AI voice or chat agent prompt engineering",
+        "Google Workspace admin / billing setup",
+        "Custom UI design or mobile apps"
+      ]
+    },
+    "ai_readiness_geo": {
+      "offerId": "ai_readiness_geo",
+      "title": "AI-Readiness & GEO Package",
+      "canonicalCurrency": "EUR",
+      "tiers": [
+        {
+          "tier": "starter",
+          "serviceId": "llms_robots",
+          "priceEurCents": 12900,
+          "fiverrUsdCents": 16500,
+          "deliveryDays": 2,
+          "revisionsIncluded": 1,
+          "deliverables": [
+            "Verified llms.txt specification",
+            "Updated robots.txt crawl policy",
+            "Header check summary"
+          ]
+        },
+        {
+          "tier": "core",
+          "serviceId": "ai_readiness_audit",
+          "priceEurCents": 14900,
+          "fiverrUsdCents": 19000,
+          "deliveryDays": 3,
+          "revisionsIncluded": 2,
+          "deliverables": [
+            "Full technical AI-readiness & GEO audit",
+            "Prioritized JSON-LD & crawl fix backlog",
+            "Exact code snippets for implementation"
+          ]
+        },
+        {
+          "tier": "complete",
+          "serviceId": "audit_plus_impl",
+          "priceEurCents": 39000,
+          "fiverrUsdCents": 49000,
+          "deliveryDays": 5,
+          "revisionsIncluded": 2,
+          "deliverables": [
+            "Full AI-readiness audit",
+            "Deployed llms.txt, robots.txt & JSON-LD schema",
+            "Verification re-check report"
+          ]
+        }
+      ],
+      "outOfScope": [
+        "Guaranteed search rankings or AI citations",
+        "Paid ads or backlink outreach",
+        "Brand visual redesign"
+      ]
+    }
+  }
+}
