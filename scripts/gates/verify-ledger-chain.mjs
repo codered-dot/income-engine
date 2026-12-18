@@ -134,10 +134,6 @@ export async function appendEpisodeToLedger({
   const provLines = fs.readFileSync(provenancePath, 'utf8').split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l));
   const provMap = new Map(provLines.map((r) => [r.clip_key, r]));
 
-  const shortKeys = (req.clip_pool || []).filter((c) => (receipts.short_clip_ids || []).includes(c.clip_id)).map((c) => c.clip_key || c.clip_id);
-  const longKeys = (req.clip_pool || []).filter((c) => (receipts.long_clip_ids || []).includes(c.clip_id)).map((c) => c.clip_key || c.clip_id);
-  const fallbackAll = (req.clip_pool || []).map((c) => c.clip_key || c.clip_id);
-
   const appendLines = [];
   let seq = state.head_seq;
   let prevHash = state.head_entry_hash;
@@ -147,9 +143,8 @@ export async function appendEpisodeToLedger({
     if (!['published', 'verified_live', 'staged_human'].includes(slot.status)) continue;
     const slotKey = `${episodeId}:${slot.platform}:${slot.format}`;
     if (state.seen_slots.has(slotKey)) continue;
-    const keys = slot.format === 'short'
-      ? (shortKeys.length === 22 ? shortKeys : fallbackAll.slice(0, 22))
-      : (longKeys.length === 54 ? longKeys : fallbackAll.slice(22, 76));
+    const base = slot.platform.replace(/_(shorts|long)$/, '');
+    const keys = (req.platform_allocations?.[base]?.[`${slot.format}_clips`] || []).map((c) => c.clip_key || c.clip_id);
     if (keys.length < 22) throw new Error(`ERR_LEDGER_INSUFFICIENT_CLIP_KEYS: ${keys.length}`);
     const provHashes = keys.map((k) => {
       const rec = provMap.get(k);
@@ -170,8 +165,8 @@ export async function appendEpisodeToLedger({
       publish_mode: slot.publish_mode || (slot.status === 'staged_human' ? (slot.platform === 'rumble' ? 'rumble_studio_drop_bundle' : 'odysee_staged_human_upload') : 'api_published'),
       external_video_id: String(slot.external_video_id || slot.queue_id || 'pending_human'),
       external_url: slot.external_url || slot.one_tap_upload_url,
-      video_sha256: slot.video_sha256 || (slot.format === 'short' ? rel.short?.sha256 : rel.long?.sha256),
-      thumbnail_sha256: slot.thumbnail_sha256 || rel.thumbnails?.[slot.platform]?.sha256 || rel.short?.sha256,
+      video_sha256: slot.video_sha256 || rel.platforms?.[base]?.[slot.format]?.sha256,
+      thumbnail_sha256: slot.thumbnail_sha256 || rel.platforms?.[base]?.[`thumb_${slot.format}`]?.sha256,
       clip_keys: keys,
       provenance_hashes: provHashes,
       title: slot.title,

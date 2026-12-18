@@ -32,6 +32,12 @@ after(() => {
   for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true });
 });
 
+function makeFreshWindowDir() {
+  const dir = makeTempDir();
+  copyFileSync(path.join(EVIDENCE_DIR, "run.json"), path.join(dir, "run.json"));
+  return dir;
+}
+
 function copyEvidenceForCompare() {
   const dir = makeTempDir();
   for (const name of ["run.json", "compare.mjs", "lib.mjs"]) {
@@ -85,18 +91,19 @@ test("date gate: no fetch before 2026-12-18T09:07:16Z; run at or after it", () =
   assert.equal(window.windowOpenAt, "2026-12-18T09:07:16Z");
   assert.equal(window.safeOpenAt, "2026-12-18T09:08:50Z");
 
-  assert.equal(g3Decision({ now: "2026-12-17T09:07:16Z" }).action, "before_window");
-  assert.equal(g3Decision({ now: "2026-12-18T09:07:15.999Z" }).action, "before_window");
+  const freshDir = makeFreshWindowDir();
+  assert.equal(g3Decision({ now: "2026-12-17T09:07:16Z", dir: freshDir }).action, "before_window");
+  assert.equal(g3Decision({ now: "2026-12-18T09:07:15.999Z", dir: freshDir }).action, "before_window");
 
-  const atOpen = g3Decision({ now: "2026-12-18T09:07:16Z" });
+  const atOpen = g3Decision({ now: "2026-12-18T09:07:16Z", dir: freshDir });
   assert.equal(atOpen.action, "run");
   assert.equal(atOpen.date, "2026-12-18");
 
-  const after = g3Decision({ now: "2026-12-18T11:42:10Z" });
+  const after = g3Decision({ now: "2026-12-18T11:42:10Z", dir: freshDir });
   assert.equal(after.action, "run");
   assert.equal(after.date, "2026-12-18");
 
-  const nextDay = g3Decision({ now: "2026-12-19T00:00:00Z" });
+  const nextDay = g3Decision({ now: "2026-12-19T00:00:00Z", dir: freshDir });
   assert.equal(nextDay.action, "run");
   assert.equal(nextDay.date, "2026-12-19");
 });
@@ -108,8 +115,10 @@ test("runner makes no fetch and writes nothing before the window or in a dry run
     return 0;
   };
   const lines = [];
+  const freshDir = makeFreshWindowDir();
   const before = await runScheduledG3({
     now: "2026-12-18T09:07:15Z",
+    dir: freshDir,
     runRecheck: fake,
     log: (line) => lines.push(line),
     env: {},
@@ -122,6 +131,7 @@ test("runner makes no fetch and writes nothing before the window or in a dry run
 
   const dryBefore = await runScheduledG3({
     now: "2026-12-18T09:00:00Z",
+    dir: freshDir,
     dryRun: true,
     runRecheck: fake,
     log: () => {},
@@ -132,6 +142,7 @@ test("runner makes no fetch and writes nothing before the window or in a dry run
 
   const dryAfter = await runScheduledG3({
     now: "2026-12-18T09:15:00Z",
+    dir: freshDir,
     dryRun: true,
     runRecheck: fake,
     log: () => {},
@@ -147,6 +158,7 @@ test("runner waits for the last first-run fetch + 24 h before calling recheck.sh
   let calls = 0;
   const res = await runScheduledG3({
     now: "2026-12-18T09:08:00Z",
+    dir: makeFreshWindowDir(),
     runRecheck: () => {
       calls += 1;
       return 0;
