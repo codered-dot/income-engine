@@ -5,7 +5,7 @@
  */
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:http";
@@ -107,7 +107,8 @@ before(async () => {
 after(() => server.close());
 
 // Run with PW_NO_BROWSER=1 on a machine without the Chromium system libraries.
-test("the browser layer closes the banner, uses the hidden input, ticks both boxes and reads the address", { skip: process.env.PW_NO_BROWSER === "1" && "no browser on this machine", timeout: 180_000 }, async () => {
+const NO_BROWSER_DEPS = !process.env.CI && !existsSync("/usr/lib/x86_64-linux-gnu/libglib-2.0.so.0");
+test("the browser layer closes the banner, uses the hidden input, ticks both boxes and reads the address", { skip: (process.env.PW_NO_BROWSER === "1" || NO_BROWSER_DEPS) && "no browser on this machine", timeout: 180_000 }, async () => {
   process.env.RUMBLE_COOKIES = JSON.stringify([
     { name: "sid", value: "test", domain: "127.0.0.1", path: "/", expires: -1, httpOnly: true, secure: false, sameSite: "Lax" },
   ]);

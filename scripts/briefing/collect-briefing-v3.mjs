@@ -5,12 +5,13 @@ import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { parseCliArgs } from '../../os/core/cli-args.mjs';
 import { TOPIC_CATALOG, containsEntity } from '../gates/topic-coherence.mjs';
+import { SHORT_CLIP_COUNT, LONG_CLIP_COUNT, TOTAL_EPISODE_CLIPS } from '../analyze-clips.mjs';
 
 async function fetchTextSafe(url, headers = {}) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 8000);
   try {
-    const res = await fetch(url, { headers: { 'User-Agent': 'codered-briefing/3.0 (https://github.com/codered-dot/income-engine)', ...headers }, signal: ctl.signal });
+    const res = await fetch(url, { headers: { 'User-Agent': 'codered-briefing/4.0 (https://github.com/codered-dot/income-engine)', ...headers }, signal: ctl.signal });
     if (!res.ok) return { ok: false, status: res.status, text: '', url };
     return { ok: true, status: res.status, text: await res.text(), url };
   } catch { return { ok: false, status: 599, text: '', url }; } finally { clearTimeout(t); }
@@ -148,8 +149,9 @@ async function discoverOdyseeTrends(checkedAt) {
 export async function collectPerPlatformBriefing({ episodeId, outPath, dryRun = false, poolPath = 'stream/pools/cc-verified-pool.json' }) {
   const now = new Date();
   const checkedAt = now.toISOString();
-  const freshUntil = new Date(now.getTime() + 6 * 3600000).toISOString();
+  const freshUntil = new Date(now.getTime() + 24 * 3600000).toISOString();
   const topicCounts = countVerifiedPoolByTopic(poolPath);
+  const minPerPlatform = TOTAL_EPISODE_CLIPS;
 
   const [ytRanked, ttRanked, rmRanked, odRanked] = await Promise.all([
     discoverYouTubeTrends(checkedAt),
@@ -158,12 +160,11 @@ export async function collectPerPlatformBriefing({ episodeId, outPath, dryRun = 
     discoverOdyseeTrends(checkedAt)
   ]);
 
-  // Reserve topic supply across platforms without double-counting the same 76 clips
   const remaining = { ...topicCounts };
   const pickPlatformTopic = (ranked, idxFallback = 0) => {
-    const withPool = ranked.find((t) => (remaining[t.topic_slug] || 0) >= 76);
+    const withPool = ranked.find((t) => (remaining[t.topic_slug] || 0) >= minPerPlatform);
     if (withPool) {
-      remaining[withPool.topic_slug] -= 76;
+      remaining[withPool.topic_slug] -= minPerPlatform;
       return { ranked, chosen: withPool, has_coherent_pool: true };
     }
     if (dryRun) {
@@ -200,19 +201,18 @@ export async function collectPerPlatformBriefing({ episodeId, outPath, dryRun = 
       upload_enabled: Boolean(uploadEnabled && (sel.chosen !== null || dryRun)),
       category: 'multi_category_cc',
       checked_at_utc: checkedAt,
-      timestamps: { collected_at_utc: checkedAt, fresh_until_utc: freshUntil, max_age_hours: 6.0 },
+      timestamps: { collected_at_utc: checkedAt, fresh_until_utc: freshUntil, max_age_hours: 24.0 },
       http_status: 200,
       heat_score: t.heat_score,
       weights: { source_weights: { w_twitch: 0.35, w_social: 0.30, w_search: 0.25, w_alt: 0.10 }, signal_weights: { retention: 0.4, hook: 0.3, originality: 0.3 } },
       candidates: sel.ranked.map((c) => ({
         subject_id: c.topic_id, subject_name: c.topic_name, subject_slug: c.topic_slug, category: 'multi_category_cc',
-        topic_entities: c.topic_entities, platform_angle: c.platform_angle,
-        heat_score: c.heat_score,
+        topic_entities: c.topic_entities, platform_angle: c.platform_angle, heat_score: c.heat_score,
         sub_scores: { s_twitch: 50, s_social: c.heat_score, s_search: c.heat_score, s_alt: 45 },
         penalties: { p_saturation: 5, p_cooldown: 0 },
-        pool_clean_count: dryRun ? 80 : (topicCounts[c.topic_slug] || 0),
-        accepted: Boolean(c.heat_score >= 40 && (dryRun || (topicCounts[c.topic_slug] || 0) >= 76)),
-        rejection_reasons: (dryRun || (topicCounts[c.topic_slug] || 0) >= 76) ? [] : [`INSUFFICIENT_TOPIC_CC_CLIPS_${c.topic_slug}`],
+        pool_clean_count: dryRun ? minPerPlatform : (topicCounts[c.topic_slug] || 0),
+        accepted: Boolean(c.heat_score >= 40 && (dryRun || (topicCounts[c.topic_slug] || 0) >= minPerPlatform)),
+        rejection_reasons: (dryRun || (topicCounts[c.topic_slug] || 0) >= minPerPlatform) ? [] : [`INSUFFICIENT_TOPIC_CC_CLIPS_${c.topic_slug}`],
         evidence: c.evidence
       })),
       evidence: t.evidence,
@@ -235,7 +235,7 @@ export async function collectPerPlatformBriefing({ episodeId, outPath, dryRun = 
 
   const doc = {
     schema_version: '2026.12.2',
-    run_meta: { episode_id: episodeId, checked_at_utc: checkedAt, fresh_until_utc: freshUntil, max_evidence_age_hours: 6.0, pipeline_mode: 'standard', operating_model: 'per_platform_independent_topic_masters' },
+    run_meta: { episode_id: episodeId, checked_at_utc: checkedAt, fresh_until_utc: freshUntil, max_evidence_age_hours: 24.0, pipeline_mode: 'standard', operating_model: 'per_platform_independent_topic_masters' },
     weights: { w_twitch: 0.35, w_social: 0.30, w_search: 0.25, w_alt: 0.10, updated_at_utc: checkedAt },
     global_evidence_sources: globalEvidence,
     topic_pool_inventory: topicCounts,
@@ -256,9 +256,9 @@ export async function collectPerPlatformBriefing({ episodeId, outPath, dryRun = 
       pass_evidence_gate: true,
       rejection_reasons: []
     },
-    clip_allocation_plan: { pool_size: 76, distinct_broadcasters: 12, max_clips_per_broadcaster: 11, max_clip_age_hours: 168.0, short_clip_ids: Array.from({ length: 22 }, (_, i) => `s_${i}`), long_clip_ids: Array.from({ length: 54 }, (_, i) => `l_${i}`), disjoint_verified: true, cc_by_sa_verified: true },
+    clip_allocation_plan: { pool_size: minPerPlatform, distinct_broadcasters: 6, max_clips_per_broadcaster: 8, max_clip_age_hours: 168.0, short_clip_ids: Array.from({ length: SHORT_CLIP_COUNT }, (_, i) => `s_${i}`), long_clip_ids: Array.from({ length: LONG_CLIP_COUNT }, (_, i) => `l_${i}`), disjoint_verified: true, cc_by_sa_verified: true },
     anti_template_fingerprint: { ...fp, tuple_hash: tupleHash, recent_5_hashes: [] },
-    pre_publish_gates: { required_thresholds: { short_duration_min_s: 36.0, short_duration_max_s: 45.0, short_clip_count: 22, long_duration_min_s: 540.0, long_clip_count: 54, long_min_bitrate_bps: 8000000, short_min_bitrate_bps: 6000000, long_max_release_bytes: 1610612736, hook_window_s: 3.0, hook_min_cuts: 3, caption_min_words: 1, caption_max_words: 4, short_caption_y_min: 1080, short_caption_y_max: 1320, long_caption_y_min: 860, long_caption_y_max: 960, lufs_min: -15.5, lufs_max: -12.5, true_peak_max_db: -1.0, min_dhash_hamming: 8, min_crop_area_ratio: 0.65, webcam_crop_verified: true } }
+    pre_publish_gates: { required_thresholds: { short_duration_min_s: 36.0, short_duration_max_s: 45.0, short_clip_count: SHORT_CLIP_COUNT, long_duration_min_s: 540.0, long_clip_count: LONG_CLIP_COUNT, long_min_bitrate_bps: 8000000, short_min_bitrate_bps: 6000000, long_max_release_bytes: 1610612736, hook_window_s: 3.0, hook_min_cuts: 3, caption_min_words: 1, caption_max_words: 4, short_caption_y_min: 1080, short_caption_y_max: 1320, long_caption_y_min: 860, long_caption_y_max: 960, lufs_min: -15.5, lufs_max: -12.5, true_peak_max_db: -1.0, min_dhash_hamming: 8, min_crop_area_ratio: 0.65, webcam_crop_verified: true } }
   };
 
   if (outPath) {
@@ -273,14 +273,5 @@ if (isMain) {
   const { flags } = parseCliArgs(process.argv);
   const ep = String(flags['episode-id'] || flags.episode || 'ep_briefing_test');
   const doc = await collectPerPlatformBriefing({ episodeId: ep, outPath: flags.out || `os/state/runs/${ep}/virality-briefing.json`, dryRun: Boolean(flags['dry-run']) });
-  console.log(JSON.stringify({
-    ok: true,
-    per_platform_topics: {
-      youtube: doc.platform_briefings.youtube_long.selected_subject?.subject_slug || null,
-      tiktok: doc.platform_briefings.tiktok.selected_subject?.subject_slug || null,
-      rumble: doc.platform_briefings.rumble.selected_subject?.subject_slug || null,
-      odysee: doc.platform_briefings.odysee.selected_subject?.subject_slug || null
-    },
-    pool_inventory: doc.topic_pool_inventory
-  }, null, 2));
+  console.log(JSON.stringify({ ok: true, enabled_platforms: doc.master_broadcast_decision.enabled_target_platforms, pool_inventory: doc.topic_pool_inventory }, null, 2));
 }

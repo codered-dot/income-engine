@@ -35,7 +35,10 @@ export async function runAutoEpisode({ episodeId, dryRun = false, noRender = fal
       allocate: async () => {},
       plan: async () => {
         runNode('stream/edit.mjs', ['--plan-only', `--request=${runDir}/prompt-pack-request.json`, `--out=${runDir}/render-plan.json`]);
-        runNode('scripts/gates/verify-pipeline-v3.mjs', ['--stage=pre-render', `--episode=${episodeId}`]);
+        const vArgs = ['--stage=pre-render', `--episode=${episodeId}`];
+        if (dryRun) vArgs.push('--dry-run');
+        else vArgs.push('--require-real-pool');
+        runNode('scripts/gates/verify-pipeline-v3.mjs', vArgs);
       },
       render: async () => {
         if (noRender) return;
@@ -62,7 +65,7 @@ export async function runAutoEpisode({ episodeId, dryRun = false, noRender = fal
           ], { stdio: 'inherit' });
         }
         if (platforms.length) fs.copyFileSync(`${runDir}/video-metrics-${platforms[0]}.json`, `${runDir}/video-metrics.json`);
-        runNode('scripts/gates/verify-pipeline-v3.mjs', ['--stage=pre-publish', `--episode=${episodeId}`]);
+        runNode('scripts/gates/verify-pipeline-v3.mjs', ['--stage=pre-publish', `--episode=${episodeId}`, '--require-real-pool']);
         for (const p of platforms) {
           fs.rmSync(`tmp/${episodeId}/${p}_short_ref.mkv`, { force: true });
           fs.rmSync(`tmp/${episodeId}/${p}_long_ref.mkv`, { force: true });

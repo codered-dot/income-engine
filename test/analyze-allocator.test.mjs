@@ -30,7 +30,7 @@ function poolOf80() {
 
 test("allocateDisjoint76 packs 76 disjoint clips from an 80-clip pool with 17s segments", () => {
   const pool = poolOf80();
-  const alloc = allocateDisjoint76(pool);
+  const alloc = allocateDisjoint76(pool, { shortCount: 22, longCount: 54, minBroadcasters: 12, maxPerBroadcaster: 11 });
   assert.equal(alloc.all_clips.length, 76);
   assert.equal(alloc.short_clips.length, 22);
   assert.equal(alloc.long_clips.length, 54);

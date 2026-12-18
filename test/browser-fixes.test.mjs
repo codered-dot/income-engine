@@ -8,12 +8,14 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
 import { putFile, setCover } from "../loop/browser/tiktok.mjs";
 import { choosePrimaryCategory } from "../loop/browser/rumble.mjs";
+
+const NO_BROWSER_DEPS = !process.env.CI && !existsSync("/usr/lib/x86_64-linux-gnu/libglib-2.0.so.0");
 
 async function withBrowser(fn) {
   let browser;
@@ -30,7 +32,7 @@ async function withBrowser(fn) {
   }
 }
 
-test("TikTok putFile uses the file path and attaches through Select video", async (t) => {
+test("TikTok putFile uses the file path and attaches through Select video", { skip: NO_BROWSER_DEPS && process.env.REQUIRE_BROWSER_FIXTURES !== "1" }, async (t) => {
   const res = await withBrowser(async (browser) => {
     const dir = mkdtempSync(join(tmpdir(), "tt-fixture-"));
     const video = join(dir, "clip-short.mp4");
@@ -48,7 +50,7 @@ test("TikTok putFile uses the file path and attaches through Select video", asyn
   assert.equal(res.bytes, 4096);
 });
 
-test("TikTok setCover polls for a late-mounted cover input and confirms the dialog", async (t) => {
+test("TikTok setCover polls for a late-mounted cover input and confirms the dialog", { skip: NO_BROWSER_DEPS && process.env.REQUIRE_BROWSER_FIXTURES !== "1" }, async (t) => {
   const res = await withBrowser(async (browser) => {
     const dir = mkdtempSync(join(tmpdir(), "tt-cover-"));
     const thumb = join(dir, "thumb.jpg");
@@ -81,7 +83,7 @@ test("TikTok setCover polls for a late-mounted cover input and confirms the dial
   assert.match(res, /and confirmed/);
 });
 
-test("Rumble category succeeds when the dropdown placeholder changes after the pick", async (t) => {
+test("Rumble category succeeds when the dropdown placeholder changes after the pick", { skip: NO_BROWSER_DEPS && process.env.REQUIRE_BROWSER_FIXTURES !== "1" }, async (t) => {
   const res = await withBrowser(async (browser) => {
     const page = await browser.newPage();
     await page.setContent(`<!doctype html>

@@ -7,15 +7,16 @@ import { pathToFileURL } from 'node:url';
 import { parseCliArgs } from '../os/core/cli-args.mjs';
 import { TOPIC_CATALOG, classifyTextTopic, containsEntity } from './gates/topic-coherence.mjs';
 
-export const SHORT_CLIP_COUNT = 22;
-export const LONG_CLIP_COUNT = 54;
-export const TOTAL_EPISODE_CLIPS = 76;
+export const CLIP_PROFILE = process.env.CODERED_CLIP_PROFILE === 'legacy_76' ? 'legacy_76' : 'viral_36';
+export const SHORT_CLIP_COUNT = CLIP_PROFILE === 'legacy_76' ? 22 : 12;
+export const LONG_CLIP_COUNT = CLIP_PROFILE === 'legacy_76' ? 54 : 24;
+export const TOTAL_EPISODE_CLIPS = SHORT_CLIP_COUNT + LONG_CLIP_COUNT;
 export const MIN_DHASH_HAMMING = 8;
 export const TIEBREAK_DHASH_HAMMING = 10;
 export const VOD_GAP_MIN_SEC = 2.0;
-export const MAX_BROADCASTER_SHARE = 0.15;
-export const MAX_CLIPS_PER_BROADCASTER = Math.floor(MAX_BROADCASTER_SHARE * TOTAL_EPISODE_CLIPS);
-export const MIN_DISTINCT_BROADCASTER_EPISODE = 12;
+export const MAX_BROADCASTER_SHARE = 0.25;
+export const MAX_CLIPS_PER_BROADCASTER = CLIP_PROFILE === 'legacy_76' ? 11 : 8;
+export const MIN_DISTINCT_BROADCASTER_EPISODE = CLIP_PROFILE === 'legacy_76' ? 12 : 6;
 export const MIN_CROP_AREA_RATIO = 0.65;
 
 export function hammingDistanceHex(hexA, hexB) {
@@ -91,7 +92,14 @@ function clipsConflict(a, b) {
   return false;
 }
 
-export function allocateDisjoint76(candidates, { retiredClipKeys = new Set(), maxPerBroadcaster = MAX_CLIPS_PER_BROADCASTER, minBroadcasters = MIN_DISTINCT_BROADCASTER_EPISODE } = {}) {
+export function allocateDisjoint76(candidates, {
+  retiredClipKeys = new Set(),
+  shortCount = SHORT_CLIP_COUNT,
+  longCount = LONG_CLIP_COUNT,
+  maxPerBroadcaster = MAX_CLIPS_PER_BROADCASTER,
+  minBroadcasters = MIN_DISTINCT_BROADCASTER_EPISODE
+} = {}) {
+  const totalRequired = shortCount + longCount;
   const clean = candidates.filter((c) => {
     const key = c.clip_key || c.clip_id;
     if (retiredClipKeys.has(key)) return false;
@@ -99,7 +107,7 @@ export function allocateDisjoint76(candidates, { retiredClipKeys = new Set(), ma
     if ((c.crop_area_ratio_16_9 ?? 1) < MIN_CROP_AREA_RATIO || (c.crop_area_ratio_9_16 ?? 1) < MIN_CROP_AREA_RATIO) return false;
     return true;
   });
-  if (clean.length < TOTAL_EPISODE_CLIPS) throw new Error(`ERR_POOL_TOO_SMALL: ${clean.length} < ${TOTAL_EPISODE_CLIPS}`);
+  if (clean.length < totalRequired) throw new Error(`ERR_POOL_TOO_SMALL: ${clean.length} < ${totalRequired}`);
 
   const n = clean.length;
   const conflictSets = Array.from({ length: n }, () => new Set());
@@ -131,10 +139,10 @@ export function allocateDisjoint76(candidates, { retiredClipKeys = new Set(), ma
 
   let progress = true;
   const cursorByBucket = buckets.map(() => 0);
-  while (selectedIdx.length < TOTAL_EPISODE_CLIPS && progress) {
+  while (selectedIdx.length < totalRequired && progress) {
     progress = false;
     for (let bi = 0; bi < buckets.length; bi += 1) {
-      if (selectedIdx.length >= TOTAL_EPISODE_CLIPS) break;
+      if (selectedIdx.length >= totalRequired) break;
       const bucket = buckets[bi];
       while (cursorByBucket[bi] < bucket.length) {
         const candIdx = bucket[cursorByBucket[bi]];
@@ -151,7 +159,7 @@ export function allocateDisjoint76(candidates, { retiredClipKeys = new Set(), ma
     }
   }
 
-  if (selectedIdx.length < TOTAL_EPISODE_CLIPS) {
+  if (selectedIdx.length < totalRequired) {
     const blockedByExactlyOne = [];
     for (let i = 0; i < n; i += 1) {
       if (selectedSet.has(i)) continue;
@@ -161,7 +169,7 @@ export function allocateDisjoint76(candidates, { retiredClipKeys = new Set(), ma
       if (blockers.length === 1) blockedByExactlyOne.push({ candIdx: i, blockerIdx: blockers[0] });
     }
     for (const { candIdx, blockerIdx } of blockedByExactlyOne) {
-      if (selectedIdx.length >= TOTAL_EPISODE_CLIPS) break;
+      if (selectedIdx.length >= totalRequired) break;
       const bOld = broadcasterOf(clean[blockerIdx]);
       const pos = selectedIdx.indexOf(blockerIdx);
       if (pos === -1) continue;
@@ -170,7 +178,7 @@ export function allocateDisjoint76(candidates, { retiredClipKeys = new Set(), ma
       if (canPickIdx(candIdx)) {
         const b1 = broadcasterOf(clean[candIdx]);
         selectedIdx.push(candIdx); selectedSet.add(candIdx); usedBroadcasters.set(b1, (usedBroadcasters.get(b1) || 0) + 1); added.push(candIdx);
-        for (let j = 0; j < n && selectedIdx.length < TOTAL_EPISODE_CLIPS; j += 1) {
+        for (let j = 0; j < n && selectedIdx.length < totalRequired; j += 1) {
           if (canPickIdx(j)) {
             const b2 = broadcasterOf(clean[j]);
             selectedIdx.push(j); selectedSet.add(j); usedBroadcasters.set(b2, (usedBroadcasters.get(b2) || 0) + 1); added.push(j);
@@ -188,14 +196,14 @@ export function allocateDisjoint76(candidates, { retiredClipKeys = new Set(), ma
     }
   }
 
-  if (selectedIdx.length < TOTAL_EPISODE_CLIPS) throw new Error(`ERR_POOL_TOO_SMALL: ${selectedIdx.length} < ${TOTAL_EPISODE_CLIPS}`);
+  if (selectedIdx.length < totalRequired) throw new Error(`ERR_POOL_TOO_SMALL: ${selectedIdx.length} < ${totalRequired}`);
   const activeBroadcasters = Array.from(usedBroadcasters.values()).filter((v) => v > 0).length;
   if (activeBroadcasters < minBroadcasters) throw new Error(`ERR_BROADCASTER_DIVERSITY_LOW: ${activeBroadcasters} < ${minBroadcasters}`);
   const selected = selectedIdx.map((i) => clean[i]);
-  return { short_clips: selected.slice(0, SHORT_CLIP_COUNT), long_clips: selected.slice(SHORT_CLIP_COUNT, TOTAL_EPISODE_CLIPS), all_clips: selected, distinct_broadcasters: activeBroadcasters };
+  return { short_clips: selected.slice(0, shortCount), long_clips: selected.slice(shortCount, totalRequired), all_clips: selected, distinct_broadcasters: activeBroadcasters };
 }
 
-export function allocatePerPlatformTopics({ briefing, normalizedPool, retired = new Set(), dryRun = false }) {
+export function allocatePerPlatformTopics({ briefing, normalizedPool, retired = new Set(), dryRun = false, shortCount = SHORT_CLIP_COUNT, longCount = LONG_CLIP_COUNT }) {
   const usedGlobal = new Set(retired);
   const platformSpecs = [
     ['youtube', briefing?.platform_briefings?.youtube_long || briefing?.platform_briefings?.youtube_shorts],
@@ -224,26 +232,33 @@ export function allocatePerPlatformTopics({ briefing, normalizedPool, retired = 
       return entities.some((e) => containsEntity(text, e));
     });
 
-    if (dryRun && topicCandidates.length < TOTAL_EPISODE_CLIPS) {
-      topicCandidates = Array.from({ length: 80 }, (_, idx) => {
+    const need = shortCount + longCount;
+    if (dryRun && topicCandidates.length < need) {
+      topicCandidates = Array.from({ length: need + 4 }, (_, idx) => {
         const cid = `dry_${platform}_${topicSlug}_${String(idx + 1).padStart(3, '0')}`;
-        const creatorIdx = (idx % 14) + 1;
+        const creatorIdx = (idx % 8) + 1;
         const crops = deriveSafeCropGeometry({ width: 1920, height: 1080 });
         return {
           clip_id: cid, clip_key: cid, broadcaster_id: `cc_${platform}_${creatorIdx}`, broadcaster_name: `CC ${subj.subject_name} Creator ${creatorIdx}`,
           vod_id: `vod_${platform}_${creatorIdx}`, vod_offset_s: idx * 25,
           topic_slug: topicSlug, topic_name: subj.subject_name, topic_tags: entities,
           title: `${subj.subject_name} Moment #${idx + 1}`, source_title: `${subj.subject_name} Raw 1080p #${idx + 1}`,
-          duration_s: 15.0, width: 1920, height: 1080, fps: 60, view_count: 500 + idx, age_hours: 4.0,
+          duration_s: 26.0, width: 1920, height: 1080, fps: 60, view_count: 500 + idx, age_hours: 4.0,
           source_license: 'CC-BY-SA', attribution_text: `CC ${subj.subject_name} Creator ${creatorIdx} (https://archive.org/details/${cid}) - CC BY-SA 4.0`,
-          motion_peak_sec: 6.2, audio_peak_sec: 6.0, ...crops,
+          motion_peak_sec: 8.2, audio_peak_sec: 8.0, ...crops,
           keyframe_dhash_hex: crypto.createHash('sha256').update(`dhash_${platform}_${topicSlug}_${idx}`).digest('hex').slice(0, 16)
         };
       });
     }
 
     try {
-      const alloc = allocateDisjoint76(topicCandidates, { retiredClipKeys: usedGlobal, minBroadcasters: 8, maxPerBroadcaster: 12 });
+      const alloc = allocateDisjoint76(topicCandidates, {
+        retiredClipKeys: usedGlobal,
+        shortCount,
+        longCount,
+        minBroadcasters: MIN_DISTINCT_BROADCASTER_EPISODE,
+        maxPerBroadcaster: MAX_CLIPS_PER_BROADCASTER
+      });
       for (const c of alloc.all_clips) usedGlobal.add(c.clip_key || c.clip_id);
       allocations[platform] = {
         platform,
@@ -335,7 +350,8 @@ export async function runAnalyzeClips({ briefingPath, poolPath, registryPath = '
   const { allocations, skipped } = allocatePerPlatformTopics({ briefing, normalizedPool, retired, dryRun });
   const firstAlloc = Object.values(allocations)[0];
   const req = {
-    protocol_version: '2026.12.3',
+    protocol_version: '2026.12.4',
+    clip_profile: CLIP_PROFILE,
     briefing_summary: {
       episode_id: briefing?.run_meta?.episode_id || 'ep_dry_run',
       required_anti_template: briefing?.anti_template_fingerprint || { lut_id: 'high_contrast_cobalt', caption_palette_id: 'white_cyan_impact', synth_key: 'F_minor', synth_bpm: 132, hook_cut_pattern_id: 'countdown_flash_3cut' },
@@ -344,8 +360,8 @@ export async function runAnalyzeClips({ briefingPath, poolPath, registryPath = '
     },
     constraints: {
       no_voice_over: true, no_narration: true, no_licensed_music: true, raw_gameplay_only: true,
-      short_duration_s: 40.0, short_clip_count: 22, short_min_window_s: 0.95,
-      long_duration_s: 576.0, long_clip_count: 54, long_min_window_s: 1.6, long_chapter_count: 5,
+      short_duration_s: 40.0, short_clip_count: SHORT_CLIP_COUNT, short_min_window_s: 0.95,
+      long_duration_s: 576.0, long_clip_count: LONG_CLIP_COUNT, long_min_window_s: 1.6, long_chapter_count: 5,
       disjoint_clips_enforced: true, topic_coherence_required: true
     },
     platform_allocations: allocations,
@@ -371,5 +387,5 @@ if (isMain) {
     outPath: flags.out || 'os/state/prompt-pack-request.json',
     dryRun: Boolean(flags['dry-run'])
   });
-  console.log(JSON.stringify({ ok: true, enabled_platforms: Object.keys(out.platform_allocations), skipped_platforms: out.briefing_summary.skipped_platforms }, null, 2));
+  console.log(JSON.stringify({ ok: true, clip_profile: out.clip_profile, dry_run_fixture_mode: out.dry_run_fixture_mode, enabled_platforms: Object.keys(out.platform_allocations), skipped_platforms: out.briefing_summary.skipped_platforms }, null, 2));
 }

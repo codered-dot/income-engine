@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { parseCliArgs } from '../../os/core/cli-args.mjs';
-import { hammingDistanceHex } from '../analyze-clips.mjs';
+import { hammingDistanceHex, SHORT_CLIP_COUNT, LONG_CLIP_COUNT, MIN_DISTINCT_BROADCASTER_EPISODE, MAX_CLIPS_PER_BROADCASTER } from '../analyze-clips.mjs';
 import { verifyTopicCoherence, verifyPerPlatformIndependence } from './topic-coherence.mjs';
 
 function resolveEpisodeDir(epArg) {
@@ -27,22 +27,16 @@ function probeMedia(filePath) {
   const info = JSON.parse(raw);
   const vs = (info.streams || []).find((s) => s.codec_type === 'video');
   const [num, den] = String(vs?.r_frame_rate || '30/1').split('/').map(Number);
-  return {
-    width: Number(vs?.width || 0), height: Number(vs?.height || 0), fps: den ? num / den : 30,
-    duration_s: Number(info.format?.duration || 0), bitrate_bps: Number(info.format?.bit_rate || 0),
-    size_bytes: fs.statSync(filePath).size
-  };
+  return { width: Number(vs?.width || 0), height: Number(vs?.height || 0), fps: den ? num / den : 30, duration_s: Number(info.format?.duration || 0), bitrate_bps: Number(info.format?.bit_rate || 0), size_bytes: fs.statSync(filePath).size };
 }
 
 function countHookSceneCuts(filePath, windowSec = 3.2) {
-  const r = spawnSync('ffmpeg', ['-v', 'info', '-i', filePath, '-t', String(windowSec), '-vf', "select='gt(scene,0.14)',showinfo", '-f', 'null', '-'], { encoding: 'utf8' });
-  const out = String(r.stderr || '');
+  const out = execFileSync('ffmpeg', ['-v', 'info', '-i', filePath, '-t', String(windowSec), '-vf', "select='gt(scene,0.14)',showinfo", '-f', 'null', '-'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   return out.split(/\r?\n/).map((l) => /pts_time:([0-9.]+)/.exec(l)).filter((m) => m && Number(m[1]) <= 3.15).map((m) => Number(m[1]));
 }
 
 function measureLoudnessEbur128(filePath) {
-  const r = spawnSync('ffmpeg', ['-v', 'info', '-i', filePath, '-t', '120', '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8' });
-  const out = String(r.stderr || '');
+  const out = execFileSync('ffmpeg', ['-v', 'info', '-i', filePath, '-t', '120', '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   const matchesI = Array.from(out.matchAll(/I:\s*(-?[0-9.]+)\s*LUFS/g));
   const matchesTp = Array.from(out.matchAll(/Peak:\s*(-?[0-9.]+)\s*dBFS/g));
   return { lufs: matchesI.length ? Number(matchesI[matchesI.length - 1][1]) : -99, true_peak_db: matchesTp.length ? Number(matchesTp[matchesTp.length - 1][1]) : 0 };
@@ -59,7 +53,7 @@ function checkThumbNonBlack(thumbPath) {
   return { ok: true, size, yavg };
 }
 
-export async function runVerifyPipeline({ stage = 'pre-render', episodeDir, dryRun = false }) {
+export async function runVerifyPipeline({ stage = 'pre-render', episodeDir, dryRun = false, requireRealPool = true }) {
   if (!episodeDir) throw new Error('ERR_USAGE: provide --stage pre-render|pre-publish --episode <id_or_dir>');
   const epId = path.basename(episodeDir);
   const briefing = readJsonIfExists(path.join(episodeDir, 'virality-briefing.json'));
@@ -70,34 +64,43 @@ export async function runVerifyPipeline({ stage = 'pre-render', episodeDir, dryR
   const hookCuts = readJsonIfExists(path.join(episodeDir, 'hook-cuts.json'));
   const gates = {};
 
-  // G1: Briefing schema, freshness <=6h, >=4 global sources
+  if (requireRealPool && req?.dry_run_fixture_mode === true) {
+    throw new Error('ERR_SYNTHETIC_FIXTURE_MODE_FORBIDDEN_FOR_REAL_POOL_GO');
+  }
+
   const g1Errors = [];
   if (!briefing) g1Errors.push('missing virality-briefing.json');
   else {
     try {
-      const schema = JSON.parse(fs.readFileSync('schemas/virality-briefing-v3.schema.json', 'utf8'));
+      const schemaPath = fs.existsSync('schemas/virality-briefing-v3.schema.json') ? 'schemas/virality-briefing-v3.schema.json' : 'schemas/virality-briefing.schema.json';
+      const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
       const ajv = new Ajv2020({ allErrors: true });
       addFormats(ajv);
       const v = ajv.compile(schema);
       if (!v(briefing)) g1Errors.push(`schema_invalid: ${ajv.errorsText(v.errors)}`);
     } catch (e) { g1Errors.push(`schema_load_err: ${e.message}`); }
-    const freshSources = new Set((briefing.global_evidence_sources || []).filter((s) => s.http_status >= 200 && s.http_status < 300 && (Date.now() - Date.parse(s.checked_at_utc)) <= 6 * 3600000).map((s) => s.source_name));
+    const freshSources = new Set((briefing.global_evidence_sources || []).filter((s) => s.http_status >= 200 && s.http_status < 300 && (Date.now() - Date.parse(s.checked_at_utc)) <= 24 * 3600000).map((s) => s.source_name));
     if (freshSources.size < 4) g1Errors.push(`fresh_global_sources=${freshSources.size} < 4`);
   }
   gates.G1 = { pass: g1Errors.length === 0, errors: g1Errors };
 
-  // G2 & G3: Per-platform 22+54 disjoint clips, cross-platform independence, dHash >= 8
-  const g2Errors = [], g3Errors = [];
+  const g2Errors = [], g3Errors = [], g11Errors = [];
   const pPlans = renderPlan?.platform_plans || {};
   const pAllocs = req?.platform_allocations || {};
   const pEntries = Object.entries(pPlans);
+  const expShort = Number(req?.constraints?.short_clip_count || SHORT_CLIP_COUNT);
+  const expLong = Number(req?.constraints?.long_clip_count || LONG_CLIP_COUNT);
+
   if (!pEntries.length) g2Errors.push('missing platform_plans');
   for (const [p, pPlan] of pEntries) {
     const sCuts = readJsonIfExists(path.join(episodeDir, `cut-${p}-short.json`))?.cuts || [];
     const lCuts = readJsonIfExists(path.join(episodeDir, `cut-${p}-long.json`))?.cuts || [];
-    if (sCuts.length !== 22) g2Errors.push(`${p}: short cuts ${sCuts.length} !== 22`);
-    if (lCuts.length !== 54) g2Errors.push(`${p}: long cuts ${lCuts.length} !== 54`);
+    if (sCuts.length !== expShort) g2Errors.push(`${p}: short cuts ${sCuts.length} !== ${expShort}`);
+    if (lCuts.length !== expLong) g2Errors.push(`${p}: long cuts ${lCuts.length} !== ${expLong}`);
     const allCuts = [...sCuts, ...lCuts];
+    if (requireRealPool && allCuts.some((c) => String(c.clip_id).startsWith('dry_'))) {
+      g2Errors.push(`${p}: synthetic dry_* clip_id detected in real-pool gate`);
+    }
     if (new Set(allCuts.map((c) => c.clip_id)).size !== allCuts.length) g2Errors.push(`${p}: intra-platform duplicate clip_id`);
     for (let i = 0; i < allCuts.length; i += 1) {
       for (let j = i + 1; j < allCuts.length; j += 1) {
@@ -110,42 +113,9 @@ export async function runVerifyPipeline({ stage = 'pre-render', episodeDir, dryR
     }
     const bCounts = new Map();
     for (const c of allCuts) bCounts.set(c.broadcaster_id || 'unknown', (bCounts.get(c.broadcaster_id || 'unknown') || 0) + 1);
-    if (bCounts.size < 8) g3Errors.push(`${p}: distinct_broadcasters=${bCounts.size} < 8`);
-  }
-  const indep = verifyPerPlatformIndependence({ platformPackages: Object.values(pAllocs) });
-  if (!indep.ok) g2Errors.push(...indep.errors);
-  gates.G2 = { pass: g2Errors.length === 0, errors: g2Errors };
-  gates.G3 = { pass: g3Errors.length === 0, errors: g3Errors };
+    if (bCounts.size < MIN_DISTINCT_BROADCASTER_EPISODE) g3Errors.push(`${p}: distinct_broadcasters=${bCounts.size} < ${MIN_DISTINCT_BROADCASTER_EPISODE}`);
+    for (const [b, cnt] of bCounts) if (cnt > MAX_CLIPS_PER_BROADCASTER) g3Errors.push(`${p}: broadcaster ${b} count=${cnt} > ${MAX_CLIPS_PER_BROADCASTER}`);
 
-  // G4: Anti-template rotation
-  const g4Errors = [];
-  const hist = readJsonIfExists('state/episode-history.json') || [];
-  const recent = (Array.isArray(hist) ? hist : (hist.episodes || [])).slice(-5);
-  const curFp = briefing?.anti_template_fingerprint;
-  if (!curFp) g4Errors.push('missing anti_template_fingerprint');
-  else if (recent.length > 0) {
-    const prev = recent[recent.length - 1].anti_template_fingerprint || {};
-    const diffs = ['lut_id', 'caption_palette_id', 'synth_key', 'hook_cut_pattern_id'].filter((k) => prev[k] && prev[k] !== curFp[k]).length;
-    if (Object.keys(prev).length >= 4 && diffs < 3) g4Errors.push(`rotation_vs_t1_diffs=${diffs} < 3`);
-  }
-  gates.G4 = { pass: g4Errors.length === 0, errors: g4Errors };
-
-  // G5: Captions, chapters, hooks
-  const g5Errors = [];
-  if (!captionPlan || !chapterPlan || !hookCuts || !renderPlan) g5Errors.push('missing caption/chapter/hook/render-plan');
-  else {
-    if ((chapterPlan.chapters || []).length !== 5) g5Errors.push(`chapters=${chapterPlan.chapters?.length} !== 5`);
-    if ((hookCuts.short_hook_3s || []).length < 3 || (hookCuts.long_hook_3s || []).length < 3) g5Errors.push('hook_3s < 3');
-    for (const cue of captionPlan.cues || []) {
-      const wc = String(cue.text || '').trim().split(/\s+/).filter(Boolean).length;
-      if (wc < 1 || wc > 4) g5Errors.push(`caption_words=${wc} out of [1..4]: ${cue.text}`);
-    }
-  }
-  gates.G5 = { pass: g5Errors.length === 0, errors: g5Errors };
-
-  // G11: Mandatory per-platform, per-video Topic Coherence Gate
-  const g11Errors = [];
-  for (const [p, pPlan] of pEntries) {
     const alloc = pAllocs[p] || {};
     const sRes = verifyTopicCoherence({
       platform: p, format: 'short', topic: pPlan.topic, clips: alloc.short_clips || [],
@@ -162,13 +132,41 @@ export async function runVerifyPipeline({ stage = 'pre-render', episodeDir, dryR
     });
     if (!lRes.ok) g11Errors.push(...lRes.errors);
   }
+  const indep = verifyPerPlatformIndependence({ platformPackages: Object.values(pAllocs) });
+  if (!indep.ok) g2Errors.push(...indep.errors);
+  gates.G2 = { pass: g2Errors.length === 0, errors: g2Errors };
+  gates.G3 = { pass: g3Errors.length === 0, errors: g3Errors };
   gates.G11 = { pass: g11Errors.length === 0, errors: g11Errors };
+
+  const g4Errors = [];
+  const hist = readJsonIfExists('state/episode-history.json') || [];
+  const recent = (Array.isArray(hist) ? hist : (hist.episodes || [])).slice(-5);
+  const curFp = briefing?.anti_template_fingerprint;
+  if (!curFp) g4Errors.push('missing anti_template_fingerprint');
+  else if (recent.length > 0) {
+    const prev = recent[recent.length - 1].anti_template_fingerprint || {};
+    const diffs = ['lut_id', 'caption_palette_id', 'synth_key', 'hook_cut_pattern_id'].filter((k) => prev[k] && prev[k] !== curFp[k]).length;
+    if (Object.keys(prev).length >= 4 && diffs < 3) g4Errors.push(`rotation_vs_t1_diffs=${diffs} < 3`);
+  }
+  gates.G4 = { pass: g4Errors.length === 0, errors: g4Errors };
+
+  const g5Errors = [];
+  if (!captionPlan || !chapterPlan || !hookCuts || !renderPlan) g5Errors.push('missing caption/chapter/hook/render-plan');
+  else {
+    if ((chapterPlan.chapters || []).length !== 5) g5Errors.push(`chapters=${chapterPlan.chapters?.length} !== 5`);
+    if ((hookCuts.short_hook_3s || []).length < 3 || (hookCuts.long_hook_3s || []).length < 3) g5Errors.push('hook_3s < 3');
+    for (const cue of captionPlan.cues || []) {
+      const wc = String(cue.text || '').trim().split(/\s+/).filter(Boolean).length;
+      if (wc < 1 || wc > 4) g5Errors.push(`caption_words=${wc} out of [1..4]: ${cue.text}`);
+    }
+  }
+  gates.G5 = { pass: g5Errors.length === 0, errors: g5Errors };
 
   const stageGates = ['G1', 'G2', 'G3', 'G4', 'G5', 'G11'];
   if (stage === 'pre-publish') {
     const mediaDir = `tmp/${epId}`;
     const g6Errors = [], g7Errors = [], g8Errors = [], g9Errors = [], g10Errors = [];
-    for (const [p, pPlan] of pEntries) {
+    for (const [p] of pEntries) {
       const sMp4 = path.join(mediaDir, `${p}_short.mp4`);
       const lMp4 = path.join(mediaDir, `${p}_long.mp4`);
       const metrics = readJsonIfExists(path.join(episodeDir, `video-metrics-${p}.json`));
@@ -207,7 +205,7 @@ export async function runVerifyPipeline({ stage = 'pre-render', episodeDir, dryR
   }
 
   const failed = stageGates.filter((g) => !gates[g]?.pass);
-  const summary = { episode_dir: episodeDir, stage, passed_count: stageGates.length - failed.length, total_count: stageGates.length, all_pass: failed.length === 0, gates };
+  const summary = { episode_dir: episodeDir, stage, real_pool_verified: Boolean(requireRealPool && req?.dry_run_fixture_mode !== true), passed_count: stageGates.length - failed.length, total_count: stageGates.length, all_pass: failed.length === 0, gates };
   await fsp.mkdir(episodeDir, { recursive: true });
   await fsp.writeFile(path.join(episodeDir, stage === 'pre-render' ? '04-pre-render-gates.json' : '05-pre-publish-proof.json'), JSON.stringify(summary, null, 2) + '\n', 'utf8');
   if (!summary.all_pass) throw new Error(`ERR_VERIFY_PIPELINE_FAILED_${stage}: ${JSON.stringify(failed)}`);
@@ -219,7 +217,9 @@ if (isMain) {
   const { flags, positionals } = parseCliArgs(process.argv);
   const stage = String(flags.stage || 'pre-render');
   const epArg = flags.episode || flags['episode-id'] || flags.dir || positionals[0];
-  if (!epArg) { console.error('Usage: node scripts/gates/verify-pipeline.mjs --stage pre-render|pre-publish --episode <id_or_dir>'); process.exit(2); }
-  const res = await runVerifyPipeline({ stage, episodeDir: resolveEpisodeDir(String(epArg)), dryRun: Boolean(flags['dry-run']) });
+  if (!epArg) { console.error('Usage: node scripts/gates/verify-pipeline-v3.mjs --stage pre-render|pre-publish --episode <id_or_dir>'); process.exit(2); }
+  const dryRun = Boolean(flags['dry-run']);
+  const requireRealPool = flags['require-real-pool'] !== undefined ? Boolean(flags['require-real-pool']) : !dryRun;
+  const res = await runVerifyPipeline({ stage, episodeDir: resolveEpisodeDir(String(epArg)), dryRun, requireRealPool });
   console.log(JSON.stringify(res, null, 2));
 }

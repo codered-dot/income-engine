@@ -16,7 +16,7 @@
  */
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:http";
@@ -162,7 +162,8 @@ function runUpload({ withPlatform, dailymotion, file }) {
   );
 }
 
-test("dailymotion removes only the DRAFT rows and returns the public video after API read-back", { skip: process.env.PW_NO_BROWSER === "1" && "no browser on this machine", timeout: 240_000 }, async () => {
+const NO_BROWSER_DEPS = !process.env.CI && !existsSync("/usr/lib/x86_64-linux-gnu/libglib-2.0.so.0");
+test("dailymotion removes only the DRAFT rows and returns the public video after API read-back", { skip: (process.env.PW_NO_BROWSER === "1" || NO_BROWSER_DEPS) && "no browser on this machine", timeout: 240_000 }, async () => {
   apiMode = "ok";
   const env = await setupEnv();
   const out = await runUpload(env);
@@ -180,7 +181,7 @@ test("dailymotion removes only the DRAFT rows and returns the public video after
   assert.ok(saved.bytes > 8000, `the file bytes reached the form: got ${saved.bytes}`);
 });
 
-test("dailymotion rejects a partner/media URL from the public API as NOT_A_PUBLIC_LINK", { skip: process.env.PW_NO_BROWSER === "1" && "no browser on this machine", timeout: 240_000 }, async () => {
+test("dailymotion rejects a partner/media URL from the public API as NOT_A_PUBLIC_LINK", { skip: (process.env.PW_NO_BROWSER === "1" || NO_BROWSER_DEPS) && "no browser on this machine", timeout: 240_000 }, async () => {
   apiMode = "poison";
   const env = await setupEnv();
   await assert.rejects(
@@ -193,7 +194,7 @@ test("dailymotion rejects a partner/media URL from the public API as NOT_A_PUBLI
   );
 });
 
-test("dailymotion without a new video id ends NO_VIDEO_ID_AFTER_UPLOAD with the page's own words", { skip: process.env.PW_NO_BROWSER === "1" && "no browser on this machine", timeout: 240_000 }, async () => {
+test("dailymotion without a new video id ends NO_VIDEO_ID_AFTER_UPLOAD with the page's own words", { skip: (process.env.PW_NO_BROWSER === "1" || NO_BROWSER_DEPS) && "no browser on this machine", timeout: 240_000 }, async () => {
   apiMode = "noid";
   const env = await setupEnv();
   process.env.DAILYMOTION_ID_WAIT_MS = "400";

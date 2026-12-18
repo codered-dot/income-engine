@@ -13,11 +13,11 @@ const LUT_FILTERS = {
 };
 
 const ASS_PALETTES = {
-  white_cyan_impact: { primary: '&H00FFFFFF', outline: '&H0020120B', back: '&H80000000' },
-  yellow_red_alert: { primary: '&H0000E6FF', outline: '&H000A0A14', back: '&H88000000' },
-  lime_white_tactical: { primary: '&H00FFFFFF', outline: '&H000E1A0A', back: '&H80000000' },
-  ice_gold_clean: { primary: '&H00FFF9F4', outline: '&H001C1410', back: '&H80000000' },
-  coral_cream_sharp: { primary: '&H00EEF8FF', outline: '&H000A0E1C', back: '&H80000000' }
+  white_cyan_impact: { primary: '&H00FFFFFF', outline: '&H0020120B', back: '&H80000000', hex: '#00E5FF' },
+  yellow_red_alert: { primary: '&H0000E6FF', outline: '&H000A0A14', back: '&H88000000', hex: '#FFE600' },
+  lime_white_tactical: { primary: '&H00FFFFFF', outline: '&H000E1A0A', back: '&H80000000', hex: '#39FF14' },
+  ice_gold_clean: { primary: '&H00FFF9F4', outline: '&H001C1410', back: '&H80000000', hex: '#FFB800' },
+  coral_cream_sharp: { primary: '&H00EEF8FF', outline: '&H000A0E1C', back: '&H80000000', hex: '#FF6B4A' }
 };
 
 function toAssTime(sec) {
@@ -40,56 +40,107 @@ function buildAssScript({ cues, width, height, marginL, marginR, marginV, fontSi
   return header.concat(events).join('\n') + '\n';
 }
 
+function ensureNonMusicalCc0Foley(foleyDir) {
+  fs.mkdirSync(foleyDir, { recursive: true });
+  const specs = {
+    impact_punch: { expr: '0.6*sin(2*PI*72*t)*exp(-9*t)', dur: 0.45 },
+    riser_whoosh: { expr: '0.18*random(0)*(t/0.6)*sin(2*PI*(180+1400*t)*t)', dur: 0.6 },
+    ui_click_tick: { expr: '0.45*sin(2*PI*1450*t)*exp(-45*t)', dur: 0.15 },
+    hit_marker: { expr: '0.5*sin(2*PI*1180*t)*exp(-24*t)', dur: 0.22 }
+  };
+  const out = {};
+  for (const [id, s] of Object.entries(specs)) {
+    const wavPath = path.join(foleyDir, `${id}.wav`);
+    if (!fs.existsSync(wavPath)) {
+      execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', `aevalsrc=${s.expr}:s=48000:d=${s.dur}`, '-ac', '2', '-c:a', 'pcm_s16le', wavPath], { stdio: 'ignore' });
+    }
+    out[id] = wavPath;
+  }
+  return out;
+}
+
+function variedAnalyticalCaption(idx, total, topicWord, isSlowMo, isShort) {
+  const remaining = total - idx;
+  if (isSlowMo) return '0.75X FRAME PROOF';
+  const bank = isShort
+    ? [`#${remaining}: ${topicWord}`, 'LOOK CLOSELY', 'SPLIT SECOND', 'UNREAL TIMING', 'FRAME CHECK', 'NO MARGIN LEFT', 'WATCH CENTER', 'PRECISION MOVE']
+    : [`ACT STEP ${idx + 1}`, 'KEY SEQUENCE', '0.75X DETAIL', `${topicWord} PROOF`, 'TURN POINT', 'CRITICAL FRAME', 'EXACT TIMING'];
+  return bank[idx % bank.length].slice(0, 26);
+}
+
 function buildSinglePlatformPackage({ episodeId, platform, alloc }) {
   const shortClips = alloc.short_clips || [];
   const longClips = alloc.long_clips || [];
-  if (shortClips.length < 22 || longClips.length < 54) {
+  if (shortClips.length < 12 || longClips.length < 24) {
     throw new Error(`ERR_PLATFORM_POOL_TOO_SMALL_${platform}: short=${shortClips.length} long=${longClips.length}`);
   }
   const topic = alloc.topic;
   const topicName = topic.topic_name;
   const slug = topic.topic_slug;
   const tagWord = topicName.replace(/[^a-z0-9]/gi, '');
-  const upperTopic = topicName.toUpperCase().slice(0, 14);
+  const upperTopic = topicName.toUpperCase().slice(0, 12);
 
   const hookShort = shortClips.slice(0, 3).map((c, idx) => ({
-    clip_id: c.clip_id, in_s: Math.max(0, Number(c.motion_peak_sec || 2) - 1.0), out_s: Math.max(1.0, Number(c.motion_peak_sec || 2)),
-    duration_s: 1.0, speed: idx === 1 ? 1.15 : 1.0, zoom: Number((1.14 + idx * 0.06).toFixed(2)),
-    caption: idx === 0 ? `${upperTopic} #1` : (idx === 1 ? 'FRAME PROOF' : 'NEXT MOMENT')
+    clip_id: c.clip_id,
+    in_s: Math.max(0, Number(c.motion_peak_sec || 2) - 1.0),
+    out_s: Math.max(1.0, Number(c.motion_peak_sec || 2)),
+    duration_s: 1.0,
+    speed: idx === 1 ? 1.15 : 1.0,
+    zoom: Number((1.12 + idx * 0.04).toFixed(2)),
+    caption: idx === 0 ? `${upperTopic}: #1` : (idx === 1 ? 'WAIT FOR END' : 'WATCH CLOSELY')
   }));
-  const bodyShort = shortClips.slice(3, 22).map((c, i) => {
-    const dur = i === 18 ? 1.9 : 1.95;
-    const inS = Math.max(0, Number(c.motion_peak_sec || 2) - (dur * 0.5));
+
+  const bodySClips = shortClips.slice(3);
+  const baseBodyDur = Number((37.0 / bodySClips.length).toFixed(2));
+  let sAccum = 0;
+  const bodyShort = bodySClips.map((c, i) => {
+    const dur = i === bodySClips.length - 1 ? Number((37.0 - sAccum).toFixed(2)) : baseBodyDur;
+    sAccum += dur;
+    const isSlow = i % 3 === 1;
+    const spd = isSlow ? 0.78 : (i % 2 === 0 ? 1.08 : 1.0);
+    const inS = Math.max(0, Number(c.motion_peak_sec || 2) - (dur * spd * 0.5));
     return {
-      clip_id: c.clip_id, in_s: Number(inS.toFixed(2)), out_s: Number((inS + dur).toFixed(2)), duration_s: dur,
-      speed_keyframes: [{ at_rel_s: 0, speed: 1.0 }],
-      zoom_pan: { start_zoom: 1.02, end_zoom: 1.14, focus_x_norm: 0.5, focus_y_norm: 0.48 },
-      telemetry_badge: `${upperTopic} ${i + 4}/22`,
-      captions: [{ start_rel_s: 0.2, end_rel_s: 1.4, text: i % 2 === 0 ? upperTopic : 'PEAK MOMENT', style: 'metric' }]
+      clip_id: c.clip_id, in_s: Number(inS.toFixed(2)), out_s: Number((inS + dur * spd).toFixed(2)),
+      duration_s: dur, speed: spd, speed_keyframes: [{ at_rel_s: 0, speed: spd }],
+      zoom_pan: { start_zoom: 1.0, end_zoom: isSlow ? 1.15 : 1.10, focus_x_norm: 0.5, focus_y_norm: 0.48 },
+      telemetry_badge: `${upperTopic} ${i + 4}/${shortClips.length}`,
+      captions: [{ start_rel_s: 0.2, end_rel_s: Math.min(dur - 0.1, 1.8), text: variedAnalyticalCaption(i, bodySClips.length, upperTopic, isSlow, true), style: isSlow ? 'metric' : 'impact' }],
+      sfx_type: isSlow ? 'hit_marker' : (i === 0 ? 'riser_whoosh' : 'impact_punch')
     };
   });
 
   const hookLong = longClips.slice(0, 3).map((c, idx) => ({
-    clip_id: c.clip_id, in_s: 0.5, out_s: 1.5, duration_s: 1.0, speed: 1.0, zoom: Number((1.12 + idx * 0.04).toFixed(2)),
-    caption: idx === 0 ? `${upperTopic} ACT 1` : (idx === 1 ? 'RAW 1080P' : 'FULL PROOF')
+    clip_id: c.clip_id, in_s: 0.5, out_s: 1.5, duration_s: 1.0, speed: 1.0, zoom: Number((1.10 + idx * 0.04).toFixed(2)),
+    caption: idx === 0 ? `${upperTopic} PROOF` : (idx === 1 ? 'RAW FOOTAGE' : 'ACT 1 NOW')
   }));
-  const bodyLongClips = longClips.slice(3, 54);
-  const sliceCounts = [10, 10, 10, 10, 11];
-  let offset = 0;
+
+  const bodyLClips = longClips.slice(3);
+  const numChapters = 5;
+  const perChap = Math.floor(bodyLClips.length / numChapters);
+  let lOffset = 0;
   let tCursor = 3.0;
-  const chapters = sliceCounts.map((cnt, chIdx) => {
-    const chClips = bodyLongClips.slice(offset, offset + cnt);
+  const baseLongSegDur = Number((573.0 / bodyLClips.length).toFixed(2));
+  let lAccum = 0;
+  const chapters = Array.from({ length: numChapters }, (_, chIdx) => {
+    const cnt = chIdx === numChapters - 1 ? (bodyLClips.length - lOffset) : perChap;
+    const chClips = bodyLClips.slice(lOffset, lOffset + cnt);
     const startS = Number(tCursor.toFixed(1));
     const segments = chClips.map((c) => {
-      const dur = offset < 42 ? 11.2 : 11.4;
-      offset += 1;
+      const idxGlobal = lOffset;
+      const isLast = lOffset === bodyLClips.length - 1;
+      const dur = isLast ? Number((573.0 - lAccum).toFixed(2)) : baseLongSegDur;
+      lOffset += 1;
+      lAccum += dur;
       tCursor += dur;
+      const isSlow = idxGlobal % 4 === 2;
+      const spd = isSlow ? 0.78 : (idxGlobal % 3 === 1 ? 1.06 : 1.0);
       return {
-        clip_id: c.clip_id, in_s: 0.0, out_s: dur, duration_s: dur,
-        speed_keyframes: [{ at_rel_s: 0.0, speed: 1.0 }, { at_rel_s: 5.5, speed: 0.5 }, { at_rel_s: 7.0, speed: 1.0 }],
+        clip_id: c.clip_id, in_s: 0.0, out_s: Number((dur * spd).toFixed(2)), duration_s: dur, speed: spd,
+        speed_keyframes: [{ at_rel_s: 0.0, speed: spd }],
         zoom_pan: { start_zoom: 1.0, end_zoom: 1.12, focus_x_norm: 0.5, focus_y_norm: 0.48 },
-        telemetry_badge: `${upperTopic} • #${offset + 3}`,
-        captions: [{ start_rel_s: 5.5, end_rel_s: 7.0, text: '0.5X DETAIL', style: 'metric' }]
+        telemetry_badge: `${upperTopic} • #${idxGlobal + 4}`,
+        captions: [{ start_rel_s: 1.2, end_rel_s: Math.min(dur - 0.5, 3.2), text: variedAnalyticalCaption(idxGlobal, bodyLClips.length, upperTopic, isSlow, false), style: 'metric' }],
+        sfx_type: isSlow ? 'hit_marker' : 'ui_click_tick'
       };
     });
     return { chapter_index: chIdx + 1, title: `Act ${chIdx + 1}: ${topicName} Sequence`, start_s: startS, synth_energy: ['ambient_pulse', 'medium_pulse', 'driving_arp', 'sub_tension', 'climax_drop'][chIdx], segments };
@@ -99,20 +150,20 @@ function buildSinglePlatformPackage({ episodeId, platform, alloc }) {
   const tsBlock = chapters.map((ch) => `${String(Math.floor(ch.start_s / 60)).padStart(2, '0')}:${String(Math.floor(ch.start_s % 60)).padStart(2, '0')} ${ch.title}`).join('\n');
 
   const shortMetaByPlatform = {
-    youtube: { title: `${topicName}: 22 Real Highlights in 40s`.slice(0, 50), description: `22 verified ${topicName} raw moments.\n\nAttribution: ${allAttr(shortClips)}\n\n#${tagWord} #RawFootage #Shorts`, hashtags: [`#${tagWord}`, '#RawFootage', '#Shorts'], tags: [slug, `${topicName.toLowerCase()} highlights`, 'shorts', 'codered'] },
-    tiktok: { title: `${topicName} 22 raw highlights in 1080p`, description: `${topicName} 22 raw moments from today's trend #${tagWord} #${slug.replace(/-/g, '')} #rawfootage #highlights`, hashtags: [`#${tagWord}`, `#${slug.replace(/-/g, '')}`, '#rawfootage', '#highlights'], tags: [slug, topicName.toLowerCase(), 'rawfootage', 'highlights'] },
-    rumble: { title: `${topicName} Unfiltered Short Highlights`, description: `22 verified ${topicName} moments.\n\nAttribution: ${allAttr(shortClips)}`, hashtags: [`#${tagWord}`, '#rawfootage', '#highlights', '#codered'], tags: [slug, topicName.toLowerCase(), 'raw', 'highlights'], category: 'Gaming', licensing: 'non_exclusive' },
+    youtube: { title: `${topicName}: Top ${shortClips.length} Moments in 40s`.slice(0, 50), description: `${shortClips.length} verified ${topicName} raw moments.\n\nAttribution: ${allAttr(shortClips)}\n\n#${tagWord} #RawFootage #Shorts`, hashtags: [`#${tagWord}`, '#RawFootage', '#Shorts'], tags: [slug, `${topicName.toLowerCase()} highlights`, 'shorts', 'codered'] },
+    tiktok: { title: `${topicName} ${shortClips.length} raw moments in 1080p`, description: `${topicName} ${shortClips.length} raw highlights #${tagWord} #${slug.replace(/-/g, '')} #rawfootage #highlights`, hashtags: [`#${tagWord}`, `#${slug.replace(/-/g, '')}`, '#rawfootage', '#highlights'], tags: [slug, topicName.toLowerCase(), 'rawfootage', 'highlights'] },
+    rumble: { title: `${topicName} Unfiltered Short Highlights`, description: `${shortClips.length} verified ${topicName} moments.\n\nAttribution: ${allAttr(shortClips)}`, hashtags: [`#${tagWord}`, '#rawfootage', '#highlights', '#codered'], tags: [slug, topicName.toLowerCase(), 'raw', 'highlights'], category: 'Gaming', licensing: 'non_exclusive' },
     odysee: { claim_slug: `${slug}-short-${episodeId}`.toLowerCase().replace(/[^a-z0-9-]+/g, '-').slice(0, 60), title: `${topicName} Raw Highlights (1080p)`, description: `Verified ${topicName} raw clips.\n\nAttribution: ${allAttr(shortClips)}`, hashtags: ['#rawfootage', `#${tagWord}`, '#highlights', '#ccbysa', '#1080p'], tags: [slug, topicName.toLowerCase(), 'rawfootage', 'highlights', '1080p'] }
   };
   const longMetaByPlatform = {
-    youtube: { title: `${topicName}: 5-Act Raw Breakdown & Moments`.slice(0, 58), description: `54 unique verified ${topicName} clips across 5 acts.\n\n${tsBlock}\n\nCC BY-SA / CC-BY Attribution:\n${allAttr(longClips)}\n\n#${tagWord} #Breakdown`, hashtags: [`#${tagWord}`, '#Breakdown'], tags: [slug, `${topicName.toLowerCase()} breakdown`, `${topicName.toLowerCase()} 1080p`, `${topicName.toLowerCase()} raw`, 'cc by sa footage', 'coderedengine'] },
+    youtube: { title: `${topicName}: 5-Act Raw Breakdown & Moments`.slice(0, 58), description: `${longClips.length} unique verified ${topicName} clips across 5 acts.\n\n${tsBlock}\n\nCC BY-SA / CC-BY Attribution:\n${allAttr(longClips)}\n\n#${tagWord} #Breakdown`, hashtags: [`#${tagWord}`, '#Breakdown'], tags: [slug, `${topicName.toLowerCase()} breakdown`, `${topicName.toLowerCase()} 1080p`, `${topicName.toLowerCase()} raw`, 'cc by sa footage', 'coderedengine'] },
     tiktok: { title: `${topicName} full 5-act showcase (no commentary, 1080p)`, description: `${topicName} full 5-act raw showcase #${tagWord} #${slug.replace(/-/g, '')} #1080p #showcase`, hashtags: [`#${tagWord}`, `#${slug.replace(/-/g, '')}`, '#1080p', '#showcase'], tags: [slug, topicName.toLowerCase(), '1080p', 'showcase'] },
-    rumble: { title: `${topicName} Full Uncut 5-Act Showcase`, description: `54 unique ${topicName} moments, raw footage only.\n\n${tsBlock}\n\nAttribution: ${allAttr(longClips)}`, hashtags: [`#${tagWord}`, '#uncut', '#rawfootage', '#codered'], tags: [slug, topicName.toLowerCase(), 'uncut', 'raw'], category: 'Gaming', licensing: 'non_exclusive' },
-    odysee: { claim_slug: `${slug}-long-${episodeId}`.toLowerCase().replace(/[^a-z0-9-]+/g, '-').slice(0, 60), title: `${topicName} 5-Act Technical & Visual Showcase`, description: `54 coherent ${topicName} raw moments.\n\n${tsBlock}\n\nAttribution: ${allAttr(longClips)}`, hashtags: ['#rawfootage', `#${tagWord}`, '#showcase', '#ccbysa', '#1080p'], tags: [slug, topicName.toLowerCase(), 'showcase', '1080p', 'ccbysa'] }
+    rumble: { title: `${topicName} Full Uncut 5-Act Showcase`, description: `${longClips.length} unique ${topicName} moments, raw footage only.\n\n${tsBlock}\n\nAttribution: ${allAttr(longClips)}`, hashtags: [`#${tagWord}`, '#uncut', '#rawfootage', '#codered'], tags: [slug, topicName.toLowerCase(), 'uncut', 'raw'], category: 'Gaming', licensing: 'non_exclusive' },
+    odysee: { claim_slug: `${slug}-long-${episodeId}`.toLowerCase().replace(/[^a-z0-9-]+/g, '-').slice(0, 60), title: `${topicName} 5-Act Technical & Visual Showcase`, description: `${longClips.length} coherent ${topicName} raw moments.\n\n${tsBlock}\n\nAttribution: ${allAttr(longClips)}`, hashtags: ['#rawfootage', `#${tagWord}`, '#showcase', '#ccbysa', '#1080p'], tags: [slug, topicName.toLowerCase(), 'showcase', '1080p', 'ccbysa'] }
   };
 
-  const shortThumbSpec = { source_clip_id: shortClips[2].clip_id, frame_sec: 1.5, crop_zoom: 1.15, badge_text_2_4_words: `${upperTopic}` };
-  const longThumbSpec = { source_clip_id: longClips[0].clip_id, frame_sec: 4.0, crop_zoom: 1.18, badge_text_2_4_words: `${upperTopic}` };
+  const shortThumbSpec = { source_clip_id: shortClips[2].clip_id, frame_sec: 1.5, crop_zoom: 1.15, badge_text_2_4_words: `${upperTopic} #1` };
+  const longThumbSpec = { source_clip_id: longClips[0].clip_id, frame_sec: 4.0, crop_zoom: 1.18, badge_text_2_4_words: `${upperTopic} 5-ACT` };
   const shortCaptions = [...hookShort.map((h) => ({ text: h.caption })), ...bodyShort.flatMap((b) => b.captions)];
   const longCaptions = [...hookLong.map((h) => ({ text: h.caption })), ...chapters.flatMap((ch) => ch.segments.flatMap((s) => s.captions))];
 
@@ -141,7 +192,7 @@ export function buildRenderPlanFromRequest(req) {
   if (!indep.ok) throw new Error(`ERR_PLATFORM_INDEPENDENCE: ${indep.errors.join(' | ')}`);
   const primary = platformPlans.youtube || Object.values(platformPlans)[0];
   return {
-    schema_version: '2026.12.3', episode_id: epId, platform_plans: platformPlans,
+    schema_version: '2026.12.4', episode_id: epId, platform_plans: platformPlans,
     short_plan: primary.short_plan, long_plan: primary.long_plan,
     platform_metadata: {
       youtube_shorts: (platformPlans.youtube || primary).short_plan.metadata,
@@ -168,7 +219,9 @@ export async function emitPlanArtifacts({ req, plan, outDir }) {
         clip_id: seg.clip_id, clip_key: c.clip_key || seg.clip_id, broadcaster_id: c.broadcaster_id || 'unknown',
         topic_slug: c.topic_slug, topic_name: c.topic_name, source_title: c.source_title,
         vod_id: c.vod_id || '', vod_offset_s: Number(c.vod_offset_s || 0),
-        in_s: seg.in_s, out_s: seg.out_s, duration_s: Number((seg.out_s - seg.in_s).toFixed(3)),
+        in_s: seg.in_s, out_s: seg.out_s, duration_s: Number(seg.duration_s || (seg.out_s - seg.in_s).toFixed(3)),
+        speed: Number(seg.speed || 1.0),
+        sfx_type: seg.sfx_type || (isHook ? 'impact_punch' : 'ui_click_tick'),
         safe_crop_rect: format === 'short' ? c.safe_crop_rect_9_16 : c.safe_crop_rect_16_9,
         crop_area_ratio: format === 'short' ? (c.crop_area_ratio_9_16 ?? 1) : (c.crop_area_ratio_16_9 ?? 1),
         keyframe_dhash_hex: c.keyframe_dhash_hex, entry_dhash_hex: c.entry_dhash_hex, mid_dhash_hex: c.mid_dhash_hex, exit_dhash_hex: c.exit_dhash_hex,
@@ -207,40 +260,64 @@ export async function emitPlanArtifacts({ req, plan, outDir }) {
   ]);
 }
 
-async function assembleRealMaster({ cuts, clipMap, outPath, refOutPath, assPath, segDir, width, height, fps, bitrateKbps, minRateKbps, maxRateKbps, bufSizeKbps, lutExpr, paletteId, marginL, marginR, marginV, fontSize }) {
+async function assembleRealMaster({ cuts, clipMap, outPath, refOutPath, assPath, segDir, foleyMap, width, height, fps, bitrateKbps, minRateKbps, maxRateKbps, bufSizeKbps, lutExpr, paletteId, marginL, marginR, marginV, fontSize }) {
   await fsp.mkdir(segDir, { recursive: true });
   const listLines = [];
   const absCues = [];
+  const sfxEvents = [];
   let absCursor = 0;
+
   for (let i = 0; i < cuts.length; i += 1) {
     const cut = cuts[i];
     const clip = clipMap.get(cut.clip_id);
     if (!clip || !clip.local_path || !fs.existsSync(clip.local_path)) throw new Error(`ERR_MISSING_CLIP_MEDIA: ${cut.clip_id}`);
     const segFile = path.join(segDir, `seg_${String(i).padStart(3, '0')}.mkv`);
+    const spd = Math.max(0.5, Math.min(1.5, Number(cut.speed || 1.0)));
+    const srcDur = Math.max(1.0, Number((cut.duration_s * spd).toFixed(3)));
     const r = cut.safe_crop_rect || { x: 0, y: 0, w: clip.width || 1920, h: clip.height || 1080 };
-    const vf = `crop=${r.w}:${r.h}:${r.x}:${r.y},scale=${width}:${height}:flags=lanczos,fps=${fps},${lutExpr},format=yuv420p`;
+    const totalFrames = Math.max(1, Math.round(cut.duration_s * fps));
+    const zoomStep = (0.12 / totalFrames).toFixed(6);
+    const vf = `crop=${r.w}:${r.h}:${r.x}:${r.y},scale=${width}:${height}:flags=lanczos,setpts=(PTS-STARTPTS)/${spd},zoompan=z='min(zoom+${zoomStep},1.14)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${width}x${height}:fps=${fps},${lutExpr},format=yuv420p`;
+    const af = `atempo=${spd.toFixed(3)},aresample=48000,aformat=channel_layouts=stereo`;
+
     execFileSync('ffmpeg', [
-      '-y', '-v', 'error', '-ss', String(cut.in_s), '-t', String(cut.duration_s), '-i', clip.local_path,
-      '-vf', vf, '-af', 'aresample=48000,aformat=channel_layouts=stereo',
+      '-y', '-v', 'error', '-ss', String(cut.in_s), '-t', String(srcDur), '-i', clip.local_path,
+      '-vf', vf, '-af', af,
       '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '14', '-c:a', 'pcm_s16le', segFile
     ], { stdio: 'inherit' });
     listLines.push(`file '${path.resolve(segFile).replace(/'/g, "'\\''")}'`);
+    if (foleyMap[cut.sfx_type] && sfxEvents.length < 18) {
+      sfxEvents.push({ atMs: Math.round(absCursor * 1000), wav: foleyMap[cut.sfx_type] });
+    }
     for (const q of cut.captions || []) {
       absCues.push({ absStart: absCursor + q.start_rel_s, absEnd: Math.min(absCursor + cut.duration_s - 0.05, absCursor + q.end_rel_s), text: q.text });
     }
     absCursor += cut.duration_s;
   }
+
   const listPath = path.join(segDir, 'concat.txt');
   await fsp.writeFile(listPath, listLines.join('\n') + '\n', 'utf8');
   await fsp.writeFile(assPath, buildAssScript({ cues: absCues, width, height, marginL, marginR, marginV, fontSize, paletteId }), 'utf8');
   const escAss = assPath.replace(/\\/g, '/').replace(/:/g, '\\:');
   const resolvedRef = refOutPath || outPath.replace(/\.mp4$/i, '_ref.mkv');
-  const filterComplex = `[0:v]ass='${escAss}',format=yuv420p,split=2[vmain][vref_raw];[vref_raw]trim=duration=20,setpts=PTS-STARTPTS[vref]`;
+
+  const inputs = ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', listPath];
+  for (const sfx of sfxEvents) inputs.push('-i', sfx.wav);
+
+  let audioChain = `[0:a]aresample=48000,aformat=channel_layouts=stereo[abase]`;
+  if (sfxEvents.length > 0) {
+    const delayedLabels = sfxEvents.map((s, idx) => `[${idx + 1}:a]adelay=${s.atMs}|${s.atMs},volume=0.35[sfx${idx}]`);
+    const mixTags = ['[abase]', ...sfxEvents.map((_, idx) => `[sfx${idx}]`)].join('');
+    audioChain = `${audioChain};${delayedLabels.join(';')};${mixTags}amix=inputs=${sfxEvents.length + 1}:duration=first:normalize=0,loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true[aout]`;
+  } else {
+    audioChain = `${audioChain};[abase]loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true[aout]`;
+  }
+
+  const filterComplex = `[0:v]ass='${escAss}',format=yuv420p,split=2[vmain][vref_raw];[vref_raw]trim=duration=20,setpts=PTS-STARTPTS[vref];${audioChain}`;
   execFileSync('ffmpeg', [
-    '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', listPath,
+    ...inputs,
     '-filter_complex', filterComplex,
-    '-map', '[vmain]', '-map', '0:a',
-    '-af', 'loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true',
+    '-map', '[vmain]', '-map', '[aout]',
     '-c:v', 'libx264', '-preset', 'veryfast', '-profile:v', 'high', '-b:v', `${bitrateKbps}k`,
     '-minrate', `${minRateKbps}k`, '-maxrate', `${maxRateKbps}k`, '-bufsize', `${bufSizeKbps}k`,
     '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', outPath,
@@ -248,9 +325,11 @@ async function assembleRealMaster({ cuts, clipMap, outPath, refOutPath, assPath,
   ], { stdio: 'inherit' });
 }
 
-function extractBrightThumbFromVideo({ videoPath, outThumbPath, fallbackSec = 4.5 }) {
+function extractBadgedBrightThumb({ videoPath, outThumbPath, badgeText, accentHex = '#00E5FF', fallbackSec = 4.5 }) {
+  const safeBadge = String(badgeText || 'PROOF').replace(/[:'\\]/g, '').toUpperCase().slice(0, 22);
   for (const t of [fallbackSec, 12.0, 2.0, 22.0]) {
-    execFileSync('ffmpeg', ['-y', '-v', 'error', '-ss', String(t), '-i', videoPath, '-frames:v', '1', '-vf', 'scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,eq=contrast=1.12:saturation=1.18', '-q:v', '3', outThumbPath], { stdio: 'ignore' });
+    const vf = `scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,eq=contrast=1.15:saturation=1.20,drawbox=x=0:y=0:w=1920:h=18:color=${accentHex}:t=fill,drawbox=x=72:y=72:w=960:h=150:color=black@0.72:t=fill,drawtext=font='DejaVu Sans':text='${safeBadge}':fontcolor=white:fontsize=92:x=108:y=102:borderw=4:bordercolor=black`;
+    execFileSync('ffmpeg', ['-y', '-v', 'error', '-ss', String(t), '-i', videoPath, '-frames:v', '1', '-vf', vf, '-q:v', '3', outThumbPath], { stdio: 'ignore' });
     const stats = execFileSync('ffmpeg', ['-v', 'info', '-i', outThumbPath, '-vf', 'signalstats,metadata=print:file=-', '-f', 'null', '-'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
     const m = /lavfi\.signalstats\.YAVG=([0-9.]+)/.exec(stats);
     const yavg = m ? Number(m[1]) : 100;
@@ -266,12 +345,14 @@ export async function renderDryOrLiveMaster({ episodeId, runDir = `os/state/runs
   const lutId = req.briefing_summary?.required_anti_template?.lut_id || 'high_contrast_cobalt';
   const paletteId = req.briefing_summary?.required_anti_template?.caption_palette_id || 'white_cyan_impact';
   const lutExpr = LUT_FILTERS[lutId] || LUT_FILTERS.high_contrast_cobalt;
+  const accentHex = (ASS_PALETTES[paletteId] || ASS_PALETTES.white_cyan_impact).hex;
+  const foleyMap = ensureNonMusicalCc0Foley(path.join(mediaDir, 'foley'));
   const rendered = { episode_id: episodeId, platforms: {}, mode: 'live_cc_render' };
 
   for (const [p, pPlan] of Object.entries(plan.platform_plans || {})) {
     const alloc = req.platform_allocations?.[p];
     const clips = alloc?.all_clips || [];
-    const hasLocal = clips.slice(0, 76).every((c) => c.local_path && fs.existsSync(c.local_path));
+    const hasLocal = clips.every((c) => c.local_path && fs.existsSync(c.local_path));
     if (!hasLocal && !dryRun) throw new Error(`ERR_MISSING_LOCAL_CLIPS_FOR_${p}`);
 
     const shortPath = path.join(mediaDir, `${p}_short.mp4`);
@@ -283,22 +364,13 @@ export async function renderDryOrLiveMaster({ episodeId, runDir = `os/state/runs
 
     if (!hasLocal) {
       rendered.mode = 'synthetic_dry_run';
-      const cutBoxes = "drawbox=x=0:y=0:w=iw:h=ih:color=blue:t=fill:enable='between(t,0.4,0.9)',drawbox=x=0:y=0:w=iw:h=ih:color=red:t=fill:enable='between(t,1.1,1.7)',drawbox=x=0:y=0:w=iw:h=ih:color=green:t=fill:enable='between(t,2.0,2.5)'";
       execFileSync('ffmpeg', [
-        '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1080x1920:rate=5:duration=40',
+        '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1080x1920:rate=60:duration=40',
         '-f', 'lavfi', '-i', 'anoisesrc=color=pink:amplitude=0.04:duration=40,aresample=48000',
-        '-filter_complex', `[0:v]${lutExpr},${cutBoxes},format=yuv420p,split=2[vmain][vref_raw];[vref_raw]trim=duration=20,setpts=PTS-STARTPTS[vref]`,
+        '-filter_complex', `[0:v]${lutExpr},format=yuv420p,split=2[vmain][vref_raw];[vref_raw]trim=duration=20,setpts=PTS-STARTPTS[vref]`,
         '-map', '[vmain]', '-map', '1:a', '-af', 'loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true',
-        '-c:v', 'libx264', '-preset', 'ultrafast', '-b:v', '6500k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', shortPath,
+        '-c:v', 'libx264', '-b:v', '6500k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', shortPath,
         '-map', '[vref]', '-an', '-c:v', 'ffv1', '-level', '3', '-g', '1', shortRefPath
-      ], { stdio: 'inherit' });
-      execFileSync('ffmpeg', [
-        '-y', '-f', 'lavfi', '-i', 'testsrc2=size=1920x1080:rate=2:duration=576',
-        '-f', 'lavfi', '-i', 'anoisesrc=color=pink:amplitude=0.04:duration=576,aresample=48000',
-        '-filter_complex', `[0:v]${lutExpr},${cutBoxes},format=yuv420p,split=2[vmain][vref_raw];[vref_raw]trim=duration=20,setpts=PTS-STARTPTS[vref]`,
-        '-map', '[vmain]', '-map', '1:a', '-af', 'loudnorm=I=-14.0:TP=-1.5:LRA=7.0,alimiter=limit=0.78:level=disabled:asc=true',
-        '-c:v', 'libx264', '-preset', 'ultrafast', '-b:v', '8500k', '-minrate', '8500k', '-maxrate', '8500k', '-bufsize', '17000k', '-x264-params', 'nal-hrd=cbr', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', longPath,
-        '-map', '[vref]', '-an', '-c:v', 'ffv1', '-level', '3', '-g', '1', longRefPath
       ], { stdio: 'inherit' });
       execFileSync('ffmpeg', ['-y', '-f', 'lavfi', '-i', 'testsrc2=size=1920x1080:rate=1:duration=1', '-frames:v', '1', '-q:v', '3', thumbShort], { stdio: 'ignore' });
       execFileSync('ffmpeg', ['-y', '-f', 'lavfi', '-i', 'testsrc2=size=1920x1080:rate=1:duration=1', '-frames:v', '1', '-q:v', '3', thumbLong], { stdio: 'ignore' });
@@ -308,18 +380,18 @@ export async function renderDryOrLiveMaster({ episodeId, runDir = `os/state/runs
       const clipMap = new Map(clips.map((c) => [c.clip_id, c]));
       await assembleRealMaster({
         cuts: cutShort.cuts, clipMap, outPath: shortPath, refOutPath: shortRefPath, assPath: path.join(mediaDir, `${p}_short.ass`),
-        segDir: path.join(mediaDir, `segs_${p}_short`), width: 1080, height: 1920, fps: 60,
+        segDir: path.join(mediaDir, `segs_${p}_short`), foleyMap, width: 1080, height: 1920, fps: 60,
         bitrateKbps: 6500, minRateKbps: 6000, maxRateKbps: 8500, bufSizeKbps: 13000,
         lutExpr, paletteId, marginL: 90, marginR: 200, marginV: 640, fontSize: 68
       });
       await assembleRealMaster({
         cuts: cutLong.cuts, clipMap, outPath: longPath, refOutPath: longRefPath, assPath: path.join(mediaDir, `${p}_long.ass`),
-        segDir: path.join(mediaDir, `segs_${p}_long`), width: 1920, height: 1080, fps: 30,
+        segDir: path.join(mediaDir, `segs_${p}_long`), foleyMap, width: 1920, height: 1080, fps: 30,
         bitrateKbps: 8500, minRateKbps: 7500, maxRateKbps: 11500, bufSizeKbps: 17000,
         lutExpr, paletteId, marginL: 180, marginR: 180, marginV: 120, fontSize: 58
       });
-      extractBrightThumbFromVideo({ videoPath: shortPath, outThumbPath: thumbShort, fallbackSec: 5.0 });
-      extractBrightThumbFromVideo({ videoPath: longPath, outThumbPath: thumbLong, fallbackSec: 15.0 });
+      extractBadgedBrightThumb({ videoPath: shortPath, outThumbPath: thumbShort, badgeText: pPlan.short_plan.thumbnail_spec?.badge_text_2_4_words, accentHex, fallbackSec: 5.0 });
+      extractBadgedBrightThumb({ videoPath: longPath, outThumbPath: thumbLong, badgeText: pPlan.long_plan.thumbnail_spec?.badge_text_2_4_words, accentHex, fallbackSec: 15.0 });
       await fsp.rm(path.join(mediaDir, `segs_${p}_short`), { recursive: true, force: true }).catch(() => {});
       await fsp.rm(path.join(mediaDir, `segs_${p}_long`), { recursive: true, force: true }).catch(() => {});
     }
