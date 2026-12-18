@@ -10,6 +10,10 @@ on:
         description: 'Publish live after all fail-closed gates pass'
         type: boolean
         default: false
+      allow_live_publish:
+        description: 'Owner approval gate: must be true AND execute_live=true to publish live'
+        type: boolean
+        default: false
       no_render:
         description: 'Skip FFmpeg render (briefing/plan dry-run check only)'
         type: boolean
@@ -31,7 +35,7 @@ permissions:
 jobs:
   video-pipeline:
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,7 +60,7 @@ jobs:
       - name: Run unit, quality, video-metrics & resumable upload tests
         run: |
           npm test
-          node --test tests/upload-resumable.test.mjs tests/collect-cc-clips.test.mjs tests/persist-rebase.test.mjs
+          node --test tests/topic-coherence.test.mjs tests/upload-resumable.test.mjs tests/collect-cc-clips.test.mjs tests/persist-rebase.test.mjs
           python3 -m unittest -v tests.test_video_metrics_cli
       - name: Hydrate 80 verified CC clips from cc-pool-cache-latest
         if: inputs.no_render != true
@@ -79,6 +83,7 @@ jobs:
           ODYSEE_TUS_ENDPOINT: ${{ secrets.ODYSEE_TUS_ENDPOINT }}
           DM_ACCESS_TOKEN: ${{ secrets.DM_ACCESS_TOKEN }}
           ENABLE_BROWSER_PUBLISH: ${{ inputs.enable_browser_publish }}
+          ALLOW_LIVE_PUBLISH: ${{ inputs.allow_live_publish }}
           FORBIDDEN_OWNER_NAMES: ${{ secrets.FORBIDDEN_OWNER_NAMES }}
         run: |
           EP_ID="${{ inputs.episode_id }}"

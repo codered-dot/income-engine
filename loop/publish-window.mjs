@@ -30,12 +30,14 @@ function loadKnownLedgerIds(ledgerPath = 'published_ledger.jsonl') {
 }
 
 export async function publishEpisodeAllPlatforms({ episodeId, execute = false, runDir = `os/state/runs/${episodeId}`, mediaDir = `tmp/${episodeId}` }) {
+  if (execute && String(process.env.ALLOW_LIVE_PUBLISH || '').toLowerCase() !== 'true') {
+    throw new Error('ERR_PUBLISHING_ON_HOLD_OWNER_APPROVAL_REQUIRED');
+  }
   const reg = loadChannelRegistry();
   const briefing = JSON.parse(await fsp.readFile(`${runDir}/virality-briefing.json`, 'utf8'));
   const plan = JSON.parse(await fsp.readFile(`${runDir}/render-plan.json`, 'utf8'));
   const release = JSON.parse(await fsp.readFile(`${runDir}/06-release-assets.json`, 'utf8'));
   const req = JSON.parse(await fsp.readFile(`${runDir}/prompt-pack-request.json`, 'utf8').catch(() => '{"clip_pool":[]}'));
-  const attributionText = (req.clip_pool || []).slice(0, 12).map((c) => c.attribution_text).filter(Boolean).join(' | ').slice(0, 1400) || 'CC BY-SA 4.0 raw gameplay';
   const knownIds = loadKnownLedgerIds();
   const slots = [];
   const epDate = new Date().toISOString().slice(0, 10).replace(/-/g, '');
@@ -57,21 +59,27 @@ export async function publishEpisodeAllPlatforms({ episodeId, execute = false, r
 
   for (const [platformKey, format] of jobs) {
     assertLegalPlatform(platformKey);
-    const pb = briefing.platform_briefings?.[platformKey] || briefing.platform_briefings?.[platformKey === 'youtube_shorts' ? 'youtube_shorts' : platformKey];
-    const meta = { ...(plan.platform_metadata?.[platformKey] || {}), episode_id: episodeId, episode_date: epDate, format };
+    const base = platformKey.replace(/_(shorts|long)$/, '');
+    const platformPlan = plan.platform_plans?.[base];
+    if (!platformPlan) throw new Error(`ERR_MISSING_PLATFORM_TOPIC_PLAN: ${base}`);
+    const pb = briefing.platform_briefings?.[platformKey];
+    const meta = { ...(platformPlan?.[`${format}_plan`]?.metadata || {}), episode_id: episodeId, episode_date: epDate, format };
     assertIdentityAndNoOwnerName({ text: `${meta.title || ''} ${meta.description || ''}` });
+    const attributionText = (req.platform_allocations?.[base]?.[`${format}_clips`] || []).slice(0, 12).map((c) => c.attribution_text).filter(Boolean).join(' | ').slice(0, 1400) || 'CC BY-SA 4.0 raw gameplay';
 
-    const filePath = path.join(mediaDir, `${format}.mp4`);
-    const thumbPath = path.join(mediaDir, `thumb-${platformKey}.jpg`);
+    const filePath = path.join(mediaDir, `${base}_${format}.mp4`);
+    const thumbPath = path.join(mediaDir, `thumb-${base}-${format}.jpg`);
     const ckPath = `os/state/upload-checkpoints/${episodeId}_${platformKey}_${format}.json`;
-    const videoDigest = release[format]?.sha256 || (fs.existsSync(filePath) ? (await sha256File(filePath)).sha256 : '0'.repeat(64));
-    const thumbDigest = release.thumbnails?.[platformKey]?.sha256 || (fs.existsSync(thumbPath) ? (await sha256File(thumbPath)).sha256 : videoDigest);
+    const relVideo = release.platforms?.[base]?.[format];
+    const relThumb = release.platforms?.[base]?.[`thumb_${format}`];
+    const videoDigest = relVideo?.sha256 || (fs.existsSync(filePath) ? (await sha256File(filePath)).sha256 : '0'.repeat(64));
+    const thumbDigest = relThumb?.sha256 || (fs.existsSync(thumbPath) ? (await sha256File(thumbPath)).sha256 : videoDigest);
     const relAsset = {
       release_tag: release.release_tag || `media-${episodeId}`,
-      video_download_url: release[format]?.browser_download_url || '',
+      video_download_url: relVideo?.browser_download_url || '',
       video_local_path: filePath,
       video_sha256: videoDigest,
-      thumbnail_download_url: release.thumbnails?.[platformKey]?.browser_download_url || release.thumbnails?.youtube_shorts?.browser_download_url || '',
+      thumbnail_download_url: relThumb?.browser_download_url || '',
       thumbnail_local_path: thumbPath,
       thumbnail_sha256: thumbDigest
     };

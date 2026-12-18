@@ -5,6 +5,15 @@ on:
       query:
         description: 'Search query (e.g. gameplay, xonotic, 0ad)'
         default: 'gameplay'
+      topic_slug:
+        description: 'Topic slug enforced for harvested clips (e.g. xonotic, 0-ad)'
+        default: 'any'
+      topic_name:
+        description: 'Topic display name (e.g. Xonotic, 0 A.D.)'
+        default: ''
+      topic_terms:
+        description: 'Comma-separated entities to match (e.g. xonotic,nexuiz)'
+        default: ''
       enable_yt_dlp:
         description: 'Use keyless YouTube CC search via yt-dlp'
         type: boolean
@@ -40,7 +49,7 @@ jobs:
         run: |
           YT_FLAG=""
           if [ "${{ inputs.enable_yt_dlp }}" = "true" ]; then YT_FLAG="--enable-yt-dlp"; fi
-          node scripts/provenance/collect-cc-clips.mjs --query="${{ inputs.query || 'gameplay' }}" --target=80 --max-source-mb=180 --max-total-mb=1536 --time-budget-sec=2700 $YT_FLAG
+          node scripts/provenance/collect-cc-clips.mjs --query="${{ inputs.query || 'gameplay' }}" --topic-slug="${{ inputs.topic_slug || 'any' }}" --topic-name="${{ inputs.topic_name || '' }}" --topic-terms="${{ inputs.topic_terms || '' }}" --target=80 --max-source-mb=180 --max-total-mb=1536 --time-budget-sec=2700 $YT_FLAG
       - name: Cache verified 12s .mp4 segments into GitHub Release (zero git bloat)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
