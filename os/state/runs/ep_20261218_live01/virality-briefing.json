@@ -1,0 +1,3112 @@
+{
+  "schema_version": "2026.12.2",
+  "run_meta": {
+    "episode_id": "ep_20261218_0335_ep_20261218_live01",
+    "checked_at_utc": "2026-12-18T03:35:40.158Z",
+    "fresh_until_utc": "2026-12-18T09:35:40.158Z",
+    "max_evidence_age_hours": 6,
+    "pipeline_mode": "standard",
+    "operating_model": "hybrid_platform_gated_master"
+  },
+  "weights": {
+    "w_twitch": 0.35,
+    "w_social": 0.3,
+    "w_search": 0.25,
+    "w_alt": 0.1,
+    "updated_at_utc": "2026-12-18T03:35:40.158Z"
+  },
+  "global_evidence_sources": [
+    {
+      "source_name": "google_trends",
+      "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+      "checked_at_utc": "2026-12-18T03:35:40.158Z",
+      "http_status": 200,
+      "normalized_score": 40,
+      "raw_metrics": {
+        "ok": true
+      }
+    },
+    {
+      "source_name": "youtube_suggest",
+      "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Valorant%20gameplay",
+      "checked_at_utc": "2026-12-18T03:35:40.158Z",
+      "http_status": 200,
+      "normalized_score": 100,
+      "raw_metrics": {
+        "suggestions": 10
+      }
+    },
+    {
+      "source_name": "hacker_news",
+      "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Valorant",
+      "checked_at_utc": "2026-12-18T03:35:40.158Z",
+      "http_status": 200,
+      "normalized_score": 100,
+      "raw_metrics": {
+        "points": 139
+      }
+    },
+    {
+      "source_name": "wikipedia",
+      "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Xonotic/daily/20261210/20261217",
+      "checked_at_utc": "2026-12-18T03:35:40.158Z",
+      "http_status": 200,
+      "normalized_score": 37,
+      "raw_metrics": {
+        "latest_views": 69,
+        "baseline_mean": 65
+      }
+    },
+    {
+      "source_name": "dailymotion",
+      "evidence_url": "https://api.dailymotion.com/videos?search=Valorant&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+      "checked_at_utc": "2026-12-18T03:35:40.158Z",
+      "http_status": 200,
+      "normalized_score": 0,
+      "raw_metrics": {
+        "dmVph": 0,
+        "dm24": 0
+      }
+    },
+    {
+      "source_name": "odysee",
+      "evidence_url": "https://lighthouse.odysee.tv/search?s=Valorant&size=10&claimType=file&mediaType=video&time_filter=today",
+      "checked_at_utc": "2026-12-18T03:35:40.158Z",
+      "http_status": 200,
+      "normalized_score": 80,
+      "raw_metrics": {
+        "today_results": 0
+      }
+    }
+  ],
+  "platform_briefings": {
+    "youtube_shorts": {
+      "platform": "youtube_shorts",
+      "upload_enabled": true,
+      "category": "gaming",
+      "checked_at_utc": "2026-12-18T03:35:40.158Z",
+      "timestamps": {
+        "collected_at_utc": "2026-12-18T03:35:40.158Z",
+        "fresh_until_utc": "2026-12-18T09:35:40.158Z",
+        "max_age_hours": 6
+      },
+      "http_status": 200,
+      "heat_score": 80.06,
+      "weights": {
+        "source_weights": {
+          "w_twitch": 0.35,
+          "w_social": 0.3,
+          "w_search": 0.25,
+          "w_alt": 0.1
+        },
+        "signal_weights": {
+          "retention": 0.4,
+          "hook": 0.3,
+          "originality": 0.3
+        }
+      },
+      "candidates": [
+        {
+          "subject_id": "valorant",
+          "subject_name": "Valorant",
+          "subject_slug": "valorant",
+          "category": "gaming",
+          "heat_score": 80.06,
+          "sub_scores": {
+            "s_twitch": 100,
+            "s_social": 85,
+            "s_search": 86.05249822401137,
+            "s_alt": 50.4662
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Valorant%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Valorant",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 139
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Valorant/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 25,
+              "raw_metrics": {
+                "latest_views": 863,
+                "baseline_mean": 1207
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Valorant&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Valorant&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "minecraft",
+          "subject_name": "Minecraft",
+          "subject_slug": "minecraft",
+          "category": "gaming",
+          "heat_score": 78.94,
+          "sub_scores": {
+            "s_twitch": 100,
+            "s_social": 85,
+            "s_search": 88.82220838522208,
+            "s_alt": 32.3162
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Minecraft%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Minecraft",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 143
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Minecraft/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 33,
+              "raw_metrics": {
+                "latest_views": 6554,
+                "baseline_mean": 6883
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Minecraft&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Minecraft&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 24,
+              "raw_metrics": {
+                "today_results": 7
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "cs2",
+          "subject_name": "Counter-Strike 2",
+          "subject_slug": "counter-strike-2",
+          "category": "gaming",
+          "heat_score": 77.87,
+          "sub_scores": {
+            "s_twitch": 100,
+            "s_social": 85,
+            "s_search": 77.63494481579357,
+            "s_alt": 49.5862
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Counter-Strike%202%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Counter-Strike%202",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 102
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Counter-Strike_2/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 9,
+              "raw_metrics": {
+                "latest_views": 979,
+                "baseline_mean": 4021
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Counter-Strike%202&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Counter-Strike%202&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "0ad",
+          "subject_name": "0 A.D.",
+          "subject_slug": "0-ad",
+          "category": "gaming",
+          "heat_score": 73.19,
+          "sub_scores": {
+            "s_twitch": 92,
+            "s_social": 69,
+            "s_search": 89.16170903190914,
+            "s_alt": 49.9562
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=0%20A.D.%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 60,
+              "raw_metrics": {
+                "suggestions": 6
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=0%20A.D.",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 1304
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/0_A.D._(video_game)/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 32,
+              "raw_metrics": {
+                "latest_views": 242,
+                "baseline_mean": 264
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=0%20A.D.&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=0%20A.D.&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "xonotic",
+          "subject_name": "Xonotic",
+          "subject_slug": "xonotic",
+          "category": "gaming",
+          "heat_score": 63.17,
+          "sub_scores": {
+            "s_twitch": 84,
+            "s_social": 57,
+            "s_search": 75.61538461538461,
+            "s_alt": 47.6962
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Xonotic%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 30,
+              "raw_metrics": {
+                "suggestions": 3
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Xonotic",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 1213
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Xonotic/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 37,
+              "raw_metrics": {
+                "latest_views": 69,
+                "baseline_mean": 65
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Xonotic&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Xonotic&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source_name": "youtube_suggest",
+          "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Valorant%20gameplay",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 100,
+          "raw_metrics": {
+            "suggestions": 10
+          }
+        },
+        {
+          "source_name": "hacker_news",
+          "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Valorant",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 100,
+          "raw_metrics": {
+            "points": 139
+          }
+        },
+        {
+          "source_name": "wikipedia",
+          "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Valorant/daily/20261210/20261217",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 25,
+          "raw_metrics": {
+            "latest_views": 863,
+            "baseline_mean": 1207
+          }
+        },
+        {
+          "source_name": "dailymotion",
+          "evidence_url": "https://api.dailymotion.com/videos?search=Valorant&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "dmVph": 0,
+            "dm24": 0
+          }
+        },
+        {
+          "source_name": "odysee",
+          "evidence_url": "https://lighthouse.odysee.tv/search?s=Valorant&size=10&claimType=file&mediaType=video&time_filter=today",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 80,
+          "raw_metrics": {
+            "today_results": 0
+          }
+        }
+      ],
+      "selected_subject": {
+        "subject_id": "valorant",
+        "subject_name": "Valorant",
+        "subject_slug": "valorant",
+        "heat_score": 80.06,
+        "platform_trend_supported": true
+      },
+      "playbook": {
+        "format": "short_9_16",
+        "target_duration_s": 40,
+        "min_title_chars": 28,
+        "max_title_chars": 50,
+        "hashtag_min": 3,
+        "hashtag_max": 4,
+        "banned_tags": [
+          "#fyp",
+          "#foryou",
+          "#foryoupage",
+          "#viral"
+        ],
+        "post_window_utc": "15:00-21:00",
+        "loops": {
+          "seamless_loop_enabled": true,
+          "loop_bridge_window_s": 0.45,
+          "target_rewatch_multiplier": 1.15,
+          "end_to_start_audio_crossfade_ms": 180
+        }
+      }
+    },
+    "youtube_long": {
+      "platform": "youtube_long",
+      "upload_enabled": true,
+      "category": "gaming",
+      "checked_at_utc": "2026-12-18T03:35:40.158Z",
+      "timestamps": {
+        "collected_at_utc": "2026-12-18T03:35:40.158Z",
+        "fresh_until_utc": "2026-12-18T09:35:40.158Z",
+        "max_age_hours": 6
+      },
+      "http_status": 200,
+      "heat_score": 80.06,
+      "weights": {
+        "source_weights": {
+          "w_twitch": 0.35,
+          "w_social": 0.3,
+          "w_search": 0.25,
+          "w_alt": 0.1
+        },
+        "signal_weights": {
+          "retention": 0.4,
+          "hook": 0.3,
+          "originality": 0.3
+        }
+      },
+      "candidates": [
+        {
+          "subject_id": "valorant",
+          "subject_name": "Valorant",
+          "subject_slug": "valorant",
+          "category": "gaming",
+          "heat_score": 80.06,
+          "sub_scores": {
+            "s_twitch": 100,
+            "s_social": 85,
+            "s_search": 86.05249822401137,
+            "s_alt": 50.4662
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Valorant%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Valorant",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 139
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Valorant/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 25,
+              "raw_metrics": {
+                "latest_views": 863,
+                "baseline_mean": 1207
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Valorant&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Valorant&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "minecraft",
+          "subject_name": "Minecraft",
+          "subject_slug": "minecraft",
+          "category": "gaming",
+          "heat_score": 78.94,
+          "sub_scores": {
+            "s_twitch": 100,
+            "s_social": 85,
+            "s_search": 88.82220838522208,
+            "s_alt": 32.3162
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Minecraft%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Minecraft",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 143
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Minecraft/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 33,
+              "raw_metrics": {
+                "latest_views": 6554,
+                "baseline_mean": 6883
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Minecraft&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Minecraft&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 24,
+              "raw_metrics": {
+                "today_results": 7
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "cs2",
+          "subject_name": "Counter-Strike 2",
+          "subject_slug": "counter-strike-2",
+          "category": "gaming",
+          "heat_score": 77.87,
+          "sub_scores": {
+            "s_twitch": 100,
+            "s_social": 85,
+            "s_search": 77.63494481579357,
+            "s_alt": 49.5862
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Counter-Strike%202%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Counter-Strike%202",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 102
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Counter-Strike_2/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 9,
+              "raw_metrics": {
+                "latest_views": 979,
+                "baseline_mean": 4021
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Counter-Strike%202&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Counter-Strike%202&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "0ad",
+          "subject_name": "0 A.D.",
+          "subject_slug": "0-ad",
+          "category": "gaming",
+          "heat_score": 73.19,
+          "sub_scores": {
+            "s_twitch": 92,
+            "s_social": 69,
+            "s_search": 89.16170903190914,
+            "s_alt": 49.9562
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=0%20A.D.%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 60,
+              "raw_metrics": {
+                "suggestions": 6
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=0%20A.D.",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 1304
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/0_A.D._(video_game)/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 32,
+              "raw_metrics": {
+                "latest_views": 242,
+                "baseline_mean": 264
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=0%20A.D.&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=0%20A.D.&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "xonotic",
+          "subject_name": "Xonotic",
+          "subject_slug": "xonotic",
+          "category": "gaming",
+          "heat_score": 63.17,
+          "sub_scores": {
+            "s_twitch": 84,
+            "s_social": 57,
+            "s_search": 75.61538461538461,
+            "s_alt": 47.6962
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Xonotic%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 30,
+              "raw_metrics": {
+                "suggestions": 3
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Xonotic",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 1213
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Xonotic/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 37,
+              "raw_metrics": {
+                "latest_views": 69,
+                "baseline_mean": 65
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Xonotic&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Xonotic&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source_name": "youtube_suggest",
+          "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Valorant%20gameplay",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 100,
+          "raw_metrics": {
+            "suggestions": 10
+          }
+        },
+        {
+          "source_name": "hacker_news",
+          "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Valorant",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 100,
+          "raw_metrics": {
+            "points": 139
+          }
+        },
+        {
+          "source_name": "wikipedia",
+          "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Valorant/daily/20261210/20261217",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 25,
+          "raw_metrics": {
+            "latest_views": 863,
+            "baseline_mean": 1207
+          }
+        },
+        {
+          "source_name": "dailymotion",
+          "evidence_url": "https://api.dailymotion.com/videos?search=Valorant&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "dmVph": 0,
+            "dm24": 0
+          }
+        },
+        {
+          "source_name": "odysee",
+          "evidence_url": "https://lighthouse.odysee.tv/search?s=Valorant&size=10&claimType=file&mediaType=video&time_filter=today",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 80,
+          "raw_metrics": {
+            "today_results": 0
+          }
+        }
+      ],
+      "selected_subject": {
+        "subject_id": "valorant",
+        "subject_name": "Valorant",
+        "subject_slug": "valorant",
+        "heat_score": 80.06,
+        "platform_trend_supported": true
+      },
+      "playbook": {
+        "format": "long_16_9",
+        "target_duration_s": 576,
+        "min_title_chars": 48,
+        "max_title_chars": 58,
+        "hashtag_min": 0,
+        "hashtag_max": 2,
+        "banned_tags": [
+          "#fyp",
+          "#foryou",
+          "#foryoupage",
+          "#viral"
+        ],
+        "post_window_utc": "15:00-17:00",
+        "loops": {
+          "seamless_loop_enabled": false,
+          "loop_bridge_window_s": 0,
+          "target_rewatch_multiplier": 1,
+          "end_to_start_audio_crossfade_ms": 0
+        }
+      }
+    },
+    "tiktok": {
+      "platform": "tiktok",
+      "upload_enabled": true,
+      "category": "gaming",
+      "checked_at_utc": "2026-12-18T03:35:40.158Z",
+      "timestamps": {
+        "collected_at_utc": "2026-12-18T03:35:40.158Z",
+        "fresh_until_utc": "2026-12-18T09:35:40.158Z",
+        "max_age_hours": 6
+      },
+      "http_status": 200,
+      "heat_score": 80.06,
+      "weights": {
+        "source_weights": {
+          "w_twitch": 0.35,
+          "w_social": 0.3,
+          "w_search": 0.25,
+          "w_alt": 0.1
+        },
+        "signal_weights": {
+          "retention": 0.4,
+          "hook": 0.3,
+          "originality": 0.3
+        }
+      },
+      "candidates": [
+        {
+          "subject_id": "valorant",
+          "subject_name": "Valorant",
+          "subject_slug": "valorant",
+          "category": "gaming",
+          "heat_score": 80.06,
+          "sub_scores": {
+            "s_twitch": 100,
+            "s_social": 85,
+            "s_search": 86.05249822401137,
+            "s_alt": 50.4662
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Valorant%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Valorant",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 139
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Valorant/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 25,
+              "raw_metrics": {
+                "latest_views": 863,
+                "baseline_mean": 1207
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Valorant&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Valorant&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "minecraft",
+          "subject_name": "Minecraft",
+          "subject_slug": "minecraft",
+          "category": "gaming",
+          "heat_score": 78.94,
+          "sub_scores": {
+            "s_twitch": 100,
+            "s_social": 85,
+            "s_search": 88.82220838522208,
+            "s_alt": 32.3162
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Minecraft%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Minecraft",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 143
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Minecraft/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 33,
+              "raw_metrics": {
+                "latest_views": 6554,
+                "baseline_mean": 6883
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Minecraft&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Minecraft&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 24,
+              "raw_metrics": {
+                "today_results": 7
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "cs2",
+          "subject_name": "Counter-Strike 2",
+          "subject_slug": "counter-strike-2",
+          "category": "gaming",
+          "heat_score": 77.87,
+          "sub_scores": {
+            "s_twitch": 100,
+            "s_social": 85,
+            "s_search": 77.63494481579357,
+            "s_alt": 49.5862
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Counter-Strike%202%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Counter-Strike%202",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 102
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Counter-Strike_2/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 9,
+              "raw_metrics": {
+                "latest_views": 979,
+                "baseline_mean": 4021
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Counter-Strike%202&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Counter-Strike%202&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "0ad",
+          "subject_name": "0 A.D.",
+          "subject_slug": "0-ad",
+          "category": "gaming",
+          "heat_score": 73.19,
+          "sub_scores": {
+            "s_twitch": 92,
+            "s_social": 69,
+            "s_search": 89.16170903190914,
+            "s_alt": 49.9562
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=0%20A.D.%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 60,
+              "raw_metrics": {
+                "suggestions": 6
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=0%20A.D.",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 1304
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/0_A.D._(video_game)/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 32,
+              "raw_metrics": {
+                "latest_views": 242,
+                "baseline_mean": 264
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=0%20A.D.&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=0%20A.D.&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "xonotic",
+          "subject_name": "Xonotic",
+          "subject_slug": "xonotic",
+          "category": "gaming",
+          "heat_score": 63.17,
+          "sub_scores": {
+            "s_twitch": 84,
+            "s_social": 57,
+            "s_search": 75.61538461538461,
+            "s_alt": 47.6962
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Xonotic%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 30,
+              "raw_metrics": {
+                "suggestions": 3
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Xonotic",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 1213
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Xonotic/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 37,
+              "raw_metrics": {
+                "latest_views": 69,
+                "baseline_mean": 65
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Xonotic&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Xonotic&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source_name": "youtube_suggest",
+          "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Valorant%20gameplay",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 100,
+          "raw_metrics": {
+            "suggestions": 10
+          }
+        },
+        {
+          "source_name": "hacker_news",
+          "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Valorant",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 100,
+          "raw_metrics": {
+            "points": 139
+          }
+        },
+        {
+          "source_name": "wikipedia",
+          "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Valorant/daily/20261210/20261217",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 25,
+          "raw_metrics": {
+            "latest_views": 863,
+            "baseline_mean": 1207
+          }
+        },
+        {
+          "source_name": "dailymotion",
+          "evidence_url": "https://api.dailymotion.com/videos?search=Valorant&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "dmVph": 0,
+            "dm24": 0
+          }
+        },
+        {
+          "source_name": "odysee",
+          "evidence_url": "https://lighthouse.odysee.tv/search?s=Valorant&size=10&claimType=file&mediaType=video&time_filter=today",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 80,
+          "raw_metrics": {
+            "today_results": 0
+          }
+        }
+      ],
+      "selected_subject": {
+        "subject_id": "valorant",
+        "subject_name": "Valorant",
+        "subject_slug": "valorant",
+        "heat_score": 80.06,
+        "platform_trend_supported": true
+      },
+      "playbook": {
+        "format": "short_9_16",
+        "target_duration_s": 40,
+        "min_title_chars": 40,
+        "max_title_chars": 100,
+        "hashtag_min": 4,
+        "hashtag_max": 5,
+        "banned_tags": [
+          "#fyp",
+          "#foryou",
+          "#foryoupage",
+          "#viral"
+        ],
+        "post_window_utc": "22:00-02:00",
+        "loops": {
+          "seamless_loop_enabled": true,
+          "loop_bridge_window_s": 0.55,
+          "target_rewatch_multiplier": 1.25,
+          "end_to_start_audio_crossfade_ms": 180
+        }
+      }
+    },
+    "rumble": {
+      "platform": "rumble",
+      "upload_enabled": true,
+      "category": "gaming",
+      "checked_at_utc": "2026-12-18T03:35:40.158Z",
+      "timestamps": {
+        "collected_at_utc": "2026-12-18T03:35:40.158Z",
+        "fresh_until_utc": "2026-12-18T09:35:40.158Z",
+        "max_age_hours": 6
+      },
+      "http_status": 200,
+      "heat_score": 80.06,
+      "weights": {
+        "source_weights": {
+          "w_twitch": 0.35,
+          "w_social": 0.3,
+          "w_search": 0.25,
+          "w_alt": 0.1
+        },
+        "signal_weights": {
+          "retention": 0.4,
+          "hook": 0.3,
+          "originality": 0.3
+        }
+      },
+      "candidates": [
+        {
+          "subject_id": "valorant",
+          "subject_name": "Valorant",
+          "subject_slug": "valorant",
+          "category": "gaming",
+          "heat_score": 80.06,
+          "sub_scores": {
+            "s_twitch": 100,
+            "s_social": 85,
+            "s_search": 86.05249822401137,
+            "s_alt": 50.4662
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Valorant%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Valorant",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 139
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Valorant/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 25,
+              "raw_metrics": {
+                "latest_views": 863,
+                "baseline_mean": 1207
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Valorant&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Valorant&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "minecraft",
+          "subject_name": "Minecraft",
+          "subject_slug": "minecraft",
+          "category": "gaming",
+          "heat_score": 78.94,
+          "sub_scores": {
+            "s_twitch": 100,
+            "s_social": 85,
+            "s_search": 88.82220838522208,
+            "s_alt": 32.3162
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Minecraft%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Minecraft",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 143
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Minecraft/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 33,
+              "raw_metrics": {
+                "latest_views": 6554,
+                "baseline_mean": 6883
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Minecraft&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Minecraft&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 24,
+              "raw_metrics": {
+                "today_results": 7
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "cs2",
+          "subject_name": "Counter-Strike 2",
+          "subject_slug": "counter-strike-2",
+          "category": "gaming",
+          "heat_score": 77.87,
+          "sub_scores": {
+            "s_twitch": 100,
+            "s_social": 85,
+            "s_search": 77.63494481579357,
+            "s_alt": 49.5862
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Counter-Strike%202%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Counter-Strike%202",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 102
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Counter-Strike_2/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 9,
+              "raw_metrics": {
+                "latest_views": 979,
+                "baseline_mean": 4021
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Counter-Strike%202&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Counter-Strike%202&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "0ad",
+          "subject_name": "0 A.D.",
+          "subject_slug": "0-ad",
+          "category": "gaming",
+          "heat_score": 73.19,
+          "sub_scores": {
+            "s_twitch": 92,
+            "s_social": 69,
+            "s_search": 89.16170903190914,
+            "s_alt": 49.9562
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=0%20A.D.%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 60,
+              "raw_metrics": {
+                "suggestions": 6
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=0%20A.D.",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 1304
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/0_A.D._(video_game)/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 32,
+              "raw_metrics": {
+                "latest_views": 242,
+                "baseline_mean": 264
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=0%20A.D.&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=0%20A.D.&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "xonotic",
+          "subject_name": "Xonotic",
+          "subject_slug": "xonotic",
+          "category": "gaming",
+          "heat_score": 63.17,
+          "sub_scores": {
+            "s_twitch": 84,
+            "s_social": 57,
+            "s_search": 75.61538461538461,
+            "s_alt": 47.6962
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Xonotic%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 30,
+              "raw_metrics": {
+                "suggestions": 3
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Xonotic",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 1213
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Xonotic/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 37,
+              "raw_metrics": {
+                "latest_views": 69,
+                "baseline_mean": 65
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Xonotic&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Xonotic&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source_name": "youtube_suggest",
+          "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Valorant%20gameplay",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 100,
+          "raw_metrics": {
+            "suggestions": 10
+          }
+        },
+        {
+          "source_name": "hacker_news",
+          "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Valorant",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 100,
+          "raw_metrics": {
+            "points": 139
+          }
+        },
+        {
+          "source_name": "wikipedia",
+          "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Valorant/daily/20261210/20261217",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 25,
+          "raw_metrics": {
+            "latest_views": 863,
+            "baseline_mean": 1207
+          }
+        },
+        {
+          "source_name": "dailymotion",
+          "evidence_url": "https://api.dailymotion.com/videos?search=Valorant&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "dmVph": 0,
+            "dm24": 0
+          }
+        },
+        {
+          "source_name": "odysee",
+          "evidence_url": "https://lighthouse.odysee.tv/search?s=Valorant&size=10&claimType=file&mediaType=video&time_filter=today",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 80,
+          "raw_metrics": {
+            "today_results": 0
+          }
+        }
+      ],
+      "selected_subject": {
+        "subject_id": "valorant",
+        "subject_name": "Valorant",
+        "subject_slug": "valorant",
+        "heat_score": 80.06,
+        "platform_trend_supported": true
+      },
+      "playbook": {
+        "format": "dual",
+        "target_duration_s": 576,
+        "min_title_chars": 30,
+        "max_title_chars": 65,
+        "hashtag_min": 4,
+        "hashtag_max": 5,
+        "banned_tags": [
+          "#fyp",
+          "#foryou",
+          "#foryoupage",
+          "#viral"
+        ],
+        "post_window_utc": "18:00-23:00",
+        "loops": {
+          "seamless_loop_enabled": false,
+          "loop_bridge_window_s": 0,
+          "target_rewatch_multiplier": 1,
+          "end_to_start_audio_crossfade_ms": 0
+        }
+      }
+    },
+    "odysee": {
+      "platform": "odysee",
+      "upload_enabled": true,
+      "category": "gaming",
+      "checked_at_utc": "2026-12-18T03:35:40.158Z",
+      "timestamps": {
+        "collected_at_utc": "2026-12-18T03:35:40.158Z",
+        "fresh_until_utc": "2026-12-18T09:35:40.158Z",
+        "max_age_hours": 6
+      },
+      "http_status": 200,
+      "heat_score": 80.06,
+      "weights": {
+        "source_weights": {
+          "w_twitch": 0.35,
+          "w_social": 0.3,
+          "w_search": 0.25,
+          "w_alt": 0.1
+        },
+        "signal_weights": {
+          "retention": 0.4,
+          "hook": 0.3,
+          "originality": 0.3
+        }
+      },
+      "candidates": [
+        {
+          "subject_id": "valorant",
+          "subject_name": "Valorant",
+          "subject_slug": "valorant",
+          "category": "gaming",
+          "heat_score": 80.06,
+          "sub_scores": {
+            "s_twitch": 100,
+            "s_social": 85,
+            "s_search": 86.05249822401137,
+            "s_alt": 50.4662
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Valorant%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Valorant",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 139
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Valorant/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 25,
+              "raw_metrics": {
+                "latest_views": 863,
+                "baseline_mean": 1207
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Valorant&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Valorant&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "minecraft",
+          "subject_name": "Minecraft",
+          "subject_slug": "minecraft",
+          "category": "gaming",
+          "heat_score": 78.94,
+          "sub_scores": {
+            "s_twitch": 100,
+            "s_social": 85,
+            "s_search": 88.82220838522208,
+            "s_alt": 32.3162
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Minecraft%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Minecraft",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 143
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Minecraft/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 33,
+              "raw_metrics": {
+                "latest_views": 6554,
+                "baseline_mean": 6883
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Minecraft&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Minecraft&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 24,
+              "raw_metrics": {
+                "today_results": 7
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "cs2",
+          "subject_name": "Counter-Strike 2",
+          "subject_slug": "counter-strike-2",
+          "category": "gaming",
+          "heat_score": 77.87,
+          "sub_scores": {
+            "s_twitch": 100,
+            "s_social": 85,
+            "s_search": 77.63494481579357,
+            "s_alt": 49.5862
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Counter-Strike%202%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Counter-Strike%202",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 102
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Counter-Strike_2/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 9,
+              "raw_metrics": {
+                "latest_views": 979,
+                "baseline_mean": 4021
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Counter-Strike%202&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Counter-Strike%202&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "0ad",
+          "subject_name": "0 A.D.",
+          "subject_slug": "0-ad",
+          "category": "gaming",
+          "heat_score": 73.19,
+          "sub_scores": {
+            "s_twitch": 92,
+            "s_social": 69,
+            "s_search": 89.16170903190914,
+            "s_alt": 49.9562
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=0%20A.D.%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 60,
+              "raw_metrics": {
+                "suggestions": 6
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=0%20A.D.",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 1304
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/0_A.D._(video_game)/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 32,
+              "raw_metrics": {
+                "latest_views": 242,
+                "baseline_mean": 264
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=0%20A.D.&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=0%20A.D.&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "xonotic",
+          "subject_name": "Xonotic",
+          "subject_slug": "xonotic",
+          "category": "gaming",
+          "heat_score": 63.17,
+          "sub_scores": {
+            "s_twitch": 84,
+            "s_social": 57,
+            "s_search": 75.61538461538461,
+            "s_alt": 47.6962
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Xonotic%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 30,
+              "raw_metrics": {
+                "suggestions": 3
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Xonotic",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 1213
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Xonotic/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 37,
+              "raw_metrics": {
+                "latest_views": 69,
+                "baseline_mean": 65
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Xonotic&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Xonotic&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source_name": "youtube_suggest",
+          "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Valorant%20gameplay",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 100,
+          "raw_metrics": {
+            "suggestions": 10
+          }
+        },
+        {
+          "source_name": "hacker_news",
+          "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Valorant",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 100,
+          "raw_metrics": {
+            "points": 139
+          }
+        },
+        {
+          "source_name": "wikipedia",
+          "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Valorant/daily/20261210/20261217",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 25,
+          "raw_metrics": {
+            "latest_views": 863,
+            "baseline_mean": 1207
+          }
+        },
+        {
+          "source_name": "dailymotion",
+          "evidence_url": "https://api.dailymotion.com/videos?search=Valorant&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "dmVph": 0,
+            "dm24": 0
+          }
+        },
+        {
+          "source_name": "odysee",
+          "evidence_url": "https://lighthouse.odysee.tv/search?s=Valorant&size=10&claimType=file&mediaType=video&time_filter=today",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 80,
+          "raw_metrics": {
+            "today_results": 0
+          }
+        }
+      ],
+      "selected_subject": {
+        "subject_id": "valorant",
+        "subject_name": "Valorant",
+        "subject_slug": "valorant",
+        "heat_score": 80.06,
+        "platform_trend_supported": true
+      },
+      "playbook": {
+        "format": "dual",
+        "target_duration_s": 576,
+        "min_title_chars": 36,
+        "max_title_chars": 75,
+        "hashtag_min": 5,
+        "hashtag_max": 5,
+        "banned_tags": [
+          "#fyp",
+          "#foryou",
+          "#foryoupage",
+          "#viral"
+        ],
+        "post_window_utc": "14:00-20:00",
+        "loops": {
+          "seamless_loop_enabled": false,
+          "loop_bridge_window_s": 0,
+          "target_rewatch_multiplier": 1,
+          "end_to_start_audio_crossfade_ms": 0
+        }
+      }
+    },
+    "dailymotion": {
+      "platform": "dailymotion",
+      "upload_enabled": false,
+      "category": "gaming",
+      "checked_at_utc": "2026-12-18T03:35:40.158Z",
+      "timestamps": {
+        "collected_at_utc": "2026-12-18T03:35:40.158Z",
+        "fresh_until_utc": "2026-12-18T09:35:40.158Z",
+        "max_age_hours": 6
+      },
+      "http_status": 200,
+      "heat_score": 80.06,
+      "weights": {
+        "source_weights": {
+          "w_twitch": 0.35,
+          "w_social": 0.3,
+          "w_search": 0.25,
+          "w_alt": 0.1
+        },
+        "signal_weights": {
+          "retention": 0.4,
+          "hook": 0.3,
+          "originality": 0.3
+        }
+      },
+      "candidates": [
+        {
+          "subject_id": "valorant",
+          "subject_name": "Valorant",
+          "subject_slug": "valorant",
+          "category": "gaming",
+          "heat_score": 80.06,
+          "sub_scores": {
+            "s_twitch": 100,
+            "s_social": 85,
+            "s_search": 86.05249822401137,
+            "s_alt": 50.4662
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Valorant%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Valorant",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 139
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Valorant/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 25,
+              "raw_metrics": {
+                "latest_views": 863,
+                "baseline_mean": 1207
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Valorant&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Valorant&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "minecraft",
+          "subject_name": "Minecraft",
+          "subject_slug": "minecraft",
+          "category": "gaming",
+          "heat_score": 78.94,
+          "sub_scores": {
+            "s_twitch": 100,
+            "s_social": 85,
+            "s_search": 88.82220838522208,
+            "s_alt": 32.3162
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Minecraft%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Minecraft",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 143
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Minecraft/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 33,
+              "raw_metrics": {
+                "latest_views": 6554,
+                "baseline_mean": 6883
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Minecraft&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Minecraft&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 24,
+              "raw_metrics": {
+                "today_results": 7
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "cs2",
+          "subject_name": "Counter-Strike 2",
+          "subject_slug": "counter-strike-2",
+          "category": "gaming",
+          "heat_score": 77.87,
+          "sub_scores": {
+            "s_twitch": 100,
+            "s_social": 85,
+            "s_search": 77.63494481579357,
+            "s_alt": 49.5862
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Counter-Strike%202%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Counter-Strike%202",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 102
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Counter-Strike_2/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 9,
+              "raw_metrics": {
+                "latest_views": 979,
+                "baseline_mean": 4021
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Counter-Strike%202&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Counter-Strike%202&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "0ad",
+          "subject_name": "0 A.D.",
+          "subject_slug": "0-ad",
+          "category": "gaming",
+          "heat_score": 73.19,
+          "sub_scores": {
+            "s_twitch": 92,
+            "s_social": 69,
+            "s_search": 89.16170903190914,
+            "s_alt": 49.9562
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=0%20A.D.%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 60,
+              "raw_metrics": {
+                "suggestions": 6
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=0%20A.D.",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 1304
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/0_A.D._(video_game)/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 32,
+              "raw_metrics": {
+                "latest_views": 242,
+                "baseline_mean": 264
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=0%20A.D.&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=0%20A.D.&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "xonotic",
+          "subject_name": "Xonotic",
+          "subject_slug": "xonotic",
+          "category": "gaming",
+          "heat_score": 63.17,
+          "sub_scores": {
+            "s_twitch": 84,
+            "s_social": 57,
+            "s_search": 75.61538461538461,
+            "s_alt": 47.6962
+          },
+          "penalties": {
+            "p_saturation": 7,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Xonotic%20gameplay",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 30,
+              "raw_metrics": {
+                "suggestions": 3
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Xonotic",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "points": 1213
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Xonotic/daily/20261210/20261217",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 37,
+              "raw_metrics": {
+                "latest_views": 69,
+                "baseline_mean": 65
+              }
+            },
+            {
+              "source_name": "dailymotion",
+              "evidence_url": "https://api.dailymotion.com/videos?search=Xonotic&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "dmVph": 0,
+                "dm24": 0
+              }
+            },
+            {
+              "source_name": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Xonotic&size=10&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-18T03:35:40.158Z",
+              "http_status": 200,
+              "normalized_score": 80,
+              "raw_metrics": {
+                "today_results": 0
+              }
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source_name": "youtube_suggest",
+          "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Valorant%20gameplay",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 100,
+          "raw_metrics": {
+            "suggestions": 10
+          }
+        },
+        {
+          "source_name": "hacker_news",
+          "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Valorant",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 100,
+          "raw_metrics": {
+            "points": 139
+          }
+        },
+        {
+          "source_name": "wikipedia",
+          "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Valorant/daily/20261210/20261217",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 25,
+          "raw_metrics": {
+            "latest_views": 863,
+            "baseline_mean": 1207
+          }
+        },
+        {
+          "source_name": "dailymotion",
+          "evidence_url": "https://api.dailymotion.com/videos?search=Valorant&channel=videogames&sort=trending&fields=id,views_last_hour,views_last_day&limit=10",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "dmVph": 0,
+            "dm24": 0
+          }
+        },
+        {
+          "source_name": "odysee",
+          "evidence_url": "https://lighthouse.odysee.tv/search?s=Valorant&size=10&claimType=file&mediaType=video&time_filter=today",
+          "checked_at_utc": "2026-12-18T03:35:40.158Z",
+          "http_status": 200,
+          "normalized_score": 80,
+          "raw_metrics": {
+            "today_results": 0
+          }
+        }
+      ],
+      "selected_subject": {
+        "subject_id": "valorant",
+        "subject_name": "Valorant",
+        "subject_slug": "valorant",
+        "heat_score": 80.06,
+        "platform_trend_supported": true
+      },
+      "playbook": {
+        "format": "long_16_9",
+        "target_duration_s": 576,
+        "min_title_chars": 42,
+        "max_title_chars": 60,
+        "hashtag_min": 6,
+        "hashtag_max": 8,
+        "banned_tags": [
+          "#fyp",
+          "#foryou",
+          "#foryoupage",
+          "#viral"
+        ],
+        "post_window_utc": "16:00-19:30",
+        "loops": {
+          "seamless_loop_enabled": false,
+          "loop_bridge_window_s": 0,
+          "target_rewatch_multiplier": 1,
+          "end_to_start_audio_crossfade_ms": 0
+        }
+      }
+    }
+  },
+  "master_broadcast_decision": {
+    "game_id": "valorant",
+    "game_name": "Valorant",
+    "game_slug": "valorant",
+    "genre": "fps",
+    "narrative_angle": "impossible_clutch_analysis",
+    "short_archetype": "impossible_clutch_countdown",
+    "long_archetype": "tournament_clutch_chronicle",
+    "heat_score": 80.06,
+    "enabled_target_platforms": [
+      "youtube_shorts",
+      "youtube_long",
+      "tiktok",
+      "rumble",
+      "odysee"
+    ],
+    "skipped_platforms": [
+      {
+        "platform": "dailymotion",
+        "reason": "paused_until_10_clean_yt_runs"
+      }
+    ],
+    "pass_evidence_gate": true,
+    "rejection_reasons": []
+  },
+  "clip_allocation_plan": {
+    "pool_size": 76,
+    "distinct_broadcasters": 12,
+    "max_clips_per_broadcaster": 11,
+    "max_clip_age_hours": 168,
+    "short_clip_ids": [
+      "s_0",
+      "s_1",
+      "s_2",
+      "s_3",
+      "s_4",
+      "s_5",
+      "s_6",
+      "s_7",
+      "s_8",
+      "s_9",
+      "s_10",
+      "s_11",
+      "s_12",
+      "s_13",
+      "s_14",
+      "s_15",
+      "s_16",
+      "s_17",
+      "s_18",
+      "s_19",
+      "s_20",
+      "s_21"
+    ],
+    "long_clip_ids": [
+      "l_0",
+      "l_1",
+      "l_2",
+      "l_3",
+      "l_4",
+      "l_5",
+      "l_6",
+      "l_7",
+      "l_8",
+      "l_9",
+      "l_10",
+      "l_11",
+      "l_12",
+      "l_13",
+      "l_14",
+      "l_15",
+      "l_16",
+      "l_17",
+      "l_18",
+      "l_19",
+      "l_20",
+      "l_21",
+      "l_22",
+      "l_23",
+      "l_24",
+      "l_25",
+      "l_26",
+      "l_27",
+      "l_28",
+      "l_29",
+      "l_30",
+      "l_31",
+      "l_32",
+      "l_33",
+      "l_34",
+      "l_35",
+      "l_36",
+      "l_37",
+      "l_38",
+      "l_39",
+      "l_40",
+      "l_41",
+      "l_42",
+      "l_43",
+      "l_44",
+      "l_45",
+      "l_46",
+      "l_47",
+      "l_48",
+      "l_49",
+      "l_50",
+      "l_51",
+      "l_52",
+      "l_53"
+    ],
+    "disjoint_verified": true,
+    "cc_by_sa_verified": true
+  },
+  "anti_template_fingerprint": {
+    "lut_id": "high_contrast_cobalt",
+    "caption_palette_id": "white_cyan_impact",
+    "synth_key": "F_minor",
+    "synth_bpm": 132,
+    "hook_cut_pattern_id": "countdown_flash_3cut",
+    "tuple_hash": "76d8c2a9676e07712f812c79afdaa9767d082b8790596424f22adb73a931d81d",
+    "recent_5_hashes": []
+  },
+  "pre_publish_gates": {
+    "required_thresholds": {
+      "short_duration_min_s": 36,
+      "short_duration_max_s": 45,
+      "short_clip_count": 22,
+      "long_duration_min_s": 540,
+      "long_clip_count": 54,
+      "long_min_bitrate_bps": 8000000,
+      "short_min_bitrate_bps": 6000000,
+      "long_max_release_bytes": 1610612736,
+      "hook_window_s": 3,
+      "hook_min_cuts": 3,
+      "caption_min_words": 1,
+      "caption_max_words": 4,
+      "short_caption_y_min": 1080,
+      "short_caption_y_max": 1320,
+      "long_caption_y_min": 860,
+      "long_caption_y_max": 960,
+      "lufs_min": -15.5,
+      "lufs_max": -12.5,
+      "true_peak_max_db": -1,
+      "min_dhash_hamming": 8,
+      "min_crop_area_ratio": 0.65,
+      "webcam_crop_verified": true
+    }
+  }
+}
