@@ -3,19 +3,31 @@ on:
   workflow_dispatch:
     inputs:
       query:
-        description: 'Search query (e.g. gameplay, xonotic, 0ad)'
-        default: 'gameplay'
+        description: 'Topic search query (e.g. spacex, nasa, minecraft game, chess, xonotic)'
+        required: true
+        default: 'spacex'
       topic_slug:
-        description: 'Topic slug enforced for harvested clips (e.g. xonotic, 0-ad)'
-        default: 'any'
+        description: 'Canonical topic slug from TOPIC_CATALOG'
+        required: true
+        default: 'spacex-launch'
       topic_name:
-        description: 'Topic display name (e.g. Xonotic, 0 A.D.)'
-        default: ''
+        description: 'Human-readable topic name'
+        required: false
+        default: 'SpaceX Rocket Launches'
       topic_terms:
-        description: 'Comma-separated entities to match (e.g. xonotic,nexuiz)'
-        default: ''
+        description: 'Comma-separated required title/entity tokens'
+        required: true
+        default: 'spacex,starship,falcon 9,rocket launch,booster'
+      target:
+        description: 'Target clips for this topic'
+        required: false
+        default: '45'
+      strict_target:
+        description: 'Fail job if below target (false keeps incremental verified clips)'
+        type: boolean
+        default: false
       enable_yt_dlp:
-        description: 'Use keyless YouTube CC search via yt-dlp'
+        description: 'Enable keyless YouTube CC search via yt-dlp'
         type: boolean
         default: true
   schedule:
@@ -31,47 +43,50 @@ permissions:
 jobs:
   harvest:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install npm deps, ffmpeg & free yt-dlp
+      - name: Install npm deps, static ffmpeg, numpy & free yt-dlp
         run: |
           npm ci
-          sudo apt-get update && sudo apt-get install -y ffmpeg
-          python3 -m pip install --no-cache-dir yt-dlp
-      - name: Harvest >= 80 verified CC clips within 180 MiB cap
+          sudo apt-get update && sudo apt-get install -y xz-utils curl
+          curl -fsSL -o /tmp/ffmpeg.tar.xz https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz
+          sudo tar xf /tmp/ffmpeg.tar.xz --strip-components=2 -C /usr/local/bin --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'
+          rm -f /tmp/ffmpeg.tar.xz
+          python3 -m pip install --no-cache-dir numpy onnxruntime yt-dlp
+      - name: Harvest topic-verified CC/PD clips incrementally
         run: |
+          STRICT_FLAG=""
           YT_FLAG=""
+          if [ "${{ inputs.strict_target }}" = "true" ]; then STRICT_FLAG="--strict-target"; fi
           if [ "${{ inputs.enable_yt_dlp }}" = "true" ]; then YT_FLAG="--enable-yt-dlp"; fi
-          node scripts/provenance/collect-cc-clips.mjs --query="${{ inputs.query || 'gameplay' }}" --topic-slug="${{ inputs.topic_slug || 'any' }}" --topic-name="${{ inputs.topic_name || '' }}" --topic-terms="${{ inputs.topic_terms || '' }}" --target=80 --max-source-mb=180 --max-total-mb=1536 --time-budget-sec=2700 $YT_FLAG
-      - name: Cache verified 12s .mp4 segments into GitHub Release (zero git bloat)
+          node scripts/provenance/collect-cc-clips.mjs \
+            --query="${{ inputs.query || 'spacex' }}" \
+            --topic-slug="${{ inputs.topic_slug || 'spacex-launch' }}" \
+            --topic-name="${{ inputs.topic_name || 'SpaceX Rocket Launches' }}" \
+            --topic-terms="${{ inputs.topic_terms || 'spacex,starship,falcon 9,rocket launch,booster' }}" \
+            --target="${{ inputs.target || '45' }}" \
+            --max-source-mb=180 --max-total-mb=2048 --time-budget-sec=1500 \
+            $STRICT_FLAG $YT_FLAG
+      - name: Cache verified .mp4 segments into GitHub Release cc-pool-cache-latest
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          node -e "import('./lib/media/release-store.mjs').then(async m => { const fs = await import('node:fs'); const [o, r] = (process.env.GITHUB_REPOSITORY || 'codered-dot/income-engine').split('/'); const rel = await m.ensureGitHubRelease({ owner: o, repo: r, tag: 'cc-pool-cache-latest', token: process.env.GH_TOKEN }); const pool = JSON.parse(fs.readFileSync('stream/pools/cc-verified-pool.json', 'utf8')); for (const c of pool.clips) { await m.uploadReleaseAssetStream({ owner: o, repo: r, releaseId: rel.id, filePath: c.local_path, assetName: c.local_path.split('/').pop(), token: process.env.GH_TOKEN }); } })"
-      - name: Commit only PROVENANCE_REGISTRY.jsonl & metadata pool to main
+          node -e "import('./lib/media/release-store.mjs').then(async m => { const fs = await import('node:fs'); const [o, r] = (process.env.GITHUB_REPOSITORY || 'codered-dot/income-engine').split('/'); const rel = await m.ensureGitHubRelease({ owner: o, repo: r, tag: 'cc-pool-cache-latest', token: process.env.GH_TOKEN }); const existing = new Set((rel.assets || []).map(a => a.name)); const pool = JSON.parse(fs.readFileSync('stream/pools/cc-verified-pool.json', 'utf8')); for (const c of pool.clips) { if (!c.local_path || !fs.existsSync(c.local_path)) continue; const name = c.local_path.split('/').pop(); if (existing.has(name)) continue; await m.uploadReleaseAssetStream({ owner: o, repo: r, releaseId: rel.id, filePath: c.local_path, assetName: name, token: process.env.GH_TOKEN }); } })"
+      - name: Commit incremental PROVENANCE_REGISTRY.jsonl & metadata pool to main
         run: |
-          git config user.name "codered-bot"
-          git config user.email "codered-bot@users.noreply.github.com"
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
           git add PROVENANCE_REGISTRY.jsonl stream/pools/cc-verified-pool.json
-          git diff --cached --quiet || git commit -m "provenance: harvest verified cc clip pool [skip ci]"
-          for i in 1 2 3 4 5; do
-            git pull --rebase origin main
-            if git push origin HEAD:main; then break; fi
-            sleep 4
+          git diff --cached --quiet || git commit -m "provenance: harvest topic=${{ inputs.topic_slug || 'spacex-launch' }} [skip ci]"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main || true
+            if git push origin main; then break; fi
+            sleep $((attempt * 3))
           done
-          git push origin HEAD:main
-      - name: Upload pool manifest diagnostic artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: cc-pool-manifest
-          path: |
-            PROVENANCE_REGISTRY.jsonl
-            stream/pools/cc-verified-pool.json
