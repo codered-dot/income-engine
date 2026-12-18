@@ -245,7 +245,7 @@
         "step": 5,
         "name": "Deterministic FFmpeg Render + Foley + VMAF + Silero-VAD + Pre-Publish Gate (G6-G10)",
         "command": "node stream/edit.mjs --render --episode=$EP_ID && python3 os/video_metrics.py --short=tmp/$EP_ID/short.mp4 --long=tmp/$EP_ID/long.mp4 --out=os/state/runs/$EP_ID/video-metrics.json && node scripts/gates/verify-pipeline.mjs --stage=pre-publish --episode=$EP_ID",
-        "verified": "Short=40s 1080x1920 >=6Mbps (y=1120..1280 captions); Long=576s 1920x1080 >=8.5Mbps; VMAF >= 88.0; Silero speech_prob within bar; 0% music/vocals verified against os/foley_manifest.json; -14 LUFS; non-black thumbnails <= 50MB; 0 static corner watermarks.",
+        "verified": "Short=40s 1080x1920 >=6Mbps (y=1120..1280 captions); Long=576s 1920x1080 >=8.5Mbps; VMAF >= 88.0; Silero speech_prob within bar; 0% music/vocals verified against os/foley_manifest.json; -14 LUFS; Thumbnails MUST be >= 10,240 bytes (10 KiB) and < 2,000,000 bytes (< 2 MB) — the strict pipeline intersection satisfying G10 (2 MB), YouTube (50 MB platform ceiling), TikTok, Rumble, Odysee, and Dailymotion.; 0 static corner watermarks.",
         "fail_closed_behavior": "Aborts before Release upload or external publish if any numeric bar fails.",
         "proof_artifact": "os/state/runs/$EP_ID/05-pre-publish-proof.json"
       },

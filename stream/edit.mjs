@@ -55,6 +55,11 @@ import { preflightYouTubeThumbnailScope } from "../loop/youtube-thumbnail-prefli
 import { videoPHash } from "../skills/video/lib/media.mjs";
 import { runQualityGates } from "../skills/video/lib/run-gates.mjs";
 import { checkG1 } from "../scripts/gates/verify-pipeline.mjs";
+import fsp from "node:fs/promises";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { parseCliArgs } from "../os/core/cli-args.mjs";
+import { buildRenderPlanFromRequest, renderDryOrLiveMaster } from "./v3-edit-runner.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -63,6 +68,36 @@ const FFPROBE = process.env.FFPROBE ?? (existsSync("/tmp/bin/ffprobe") ? "/tmp/b
 const FONT_DIR = join(HERE, "assets", "fonts");
 const EPISODES_DIR = join(HERE, "episodes");
 const HISTORY_PATH = join(HERE, "history", "used-clips.json");
+
+
+export async function runV3EditCli(argv = process.argv) {
+  const { flags } = parseCliArgs(argv);
+  if (flags['plan-only']) {
+    const reqPath = flags.request || `os/state/runs/${flags.episode}/prompt-pack-request.json`;
+    const req = JSON.parse(await fsp.readFile(reqPath, 'utf8'));
+    const plan = buildRenderPlanFromRequest(req);
+    const outPath = flags.out || `os/state/runs/${plan.episode_id}/render-plan.json`;
+    await fsp.mkdir(path.dirname(outPath), { recursive: true });
+    await fsp.writeFile(outPath, JSON.stringify(plan, null, 2) + '\n', 'utf8');
+    return { mode: 'plan-only', outPath };
+  }
+  if (flags.render) {
+    const ep = String(flags.episode || flags['episode-id'] || '');
+    if (!ep) throw new Error('ERR_MISSING_EPISODE_FOR_RENDER');
+    return renderDryOrLiveMaster({ episodeId: ep, dryRun: Boolean(flags['dry-run']) });
+  }
+  return null;
+}
+
+const isV3Cli = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isV3Cli) {
+  const { flags } = parseCliArgs(process.argv);
+  if (flags['plan-only'] || flags.render) {
+    const r = await runV3EditCli(process.argv);
+    console.log(JSON.stringify({ ok: true, ...r }, null, 2));
+    process.exit(0);
+  }
+}
 
 const argv = process.argv.slice(2);
 const flag = (n, d = null) => {
