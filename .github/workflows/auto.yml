@@ -92,7 +92,7 @@ jobs:
             os/state/agent-memory.json os/state/self-analysis-latest.json state/episode-history.json \
             os/state/runs bridge/out/self-analysis-tickets-*.md \
             loop/ledger.json loop/publish-log.jsonl loop/last-broadcast.json loop/upload-queue.json loop/reports \
-            loop/last-auto.json loop/retry-state.json; do
+            loop/last-auto.json loop/retry-state.json loop/refused-episodes.json; do
             if [ -e "$path" ]; then git add "$path" 2>/dev/null || true; fi
           done
           git diff --cached --quiet || git commit -m "auto: $(date -u +%FT%TZ) [skip ci]"
