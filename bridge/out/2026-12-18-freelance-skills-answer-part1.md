@@ -137,7 +137,8 @@ node --test skills/freelance/*/evals/adversarial.test.mjs skills/freelance/evals
 node skills/freelance/lib/run-gates.mjs --all --pack skills/freelance/fixtures/golden-pack.json --now 2026-12-18T02:00:00Z
 
 # Run a single gate
-node skills/freelance/compliance-and-tos-guardrail/scripts/gate.mjs --input /tmp/payload.json --now 2026-12-18T02:00:00Z code Codedownloadcontent_copyexpand_less### FILE: skills/freelance/RESEARCH.md
+node skills/freelance/compliance-and-tos-guardrail/scripts/gate.mjs --input /tmp/payload.json --now 2026-12-18T02:00:00Z
+### FILE: skills/freelance/RESEARCH.md
 ```markdown
 # Read-Only 13-Repository Reverse-Engineering & Provenance Log
 
