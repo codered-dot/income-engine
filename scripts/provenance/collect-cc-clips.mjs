@@ -178,7 +178,7 @@ function collectWmPagesIntoOut(pages, topicSlug, topicTerms, maxSourceBytes, out
 async function fetchWmTopicPaginated(topicQuery, topicSlug, topicTerms, maxSourceBytes, fetchImpl, out) {
   let gsrOffset = 0;
   const searchQuery = /filemime:/i.test(topicQuery) ? topicQuery : `${topicQuery} filemime:video`;
-  for (let page = 0; page < 3; page += 1) {
+  for (let page = 0; page < 5; page += 1) {
     const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=${encodeURIComponent(searchQuery)}&gsrlimit=50&gsroffset=${gsrOffset}&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Credit|ImageDescription|Categories&format=json`;
     const res = await fetchImpl(url, { headers: { 'User-Agent': USER_AGENT, 'Api-User-Agent': USER_AGENT } });
     if (!res.ok) break;
@@ -484,13 +484,15 @@ async function searchArchiveOrgEntityCc({ entity, tokens, fetchImpl, maxSourceBy
   const words = (tokens.length ? tokens : String(entity).split(/\s+/)).map((w) => String(w || '').replace(/[^a-z0-9]/gi, '')).filter((w) => w.length >= 2).slice(0, 6);
   const tokenClause = words.length ? words.map((w) => `"${w}"`).join(' OR ') : `"${String(entity).replace(/"/g, '')}"`;
   const q = `mediatype:movies AND (${tokenClause}) AND (licenseurl:*creativecommons* OR licenseurl:*publicdomain*) AND -licenseurl:*nc* AND -licenseurl:*nd*`;
-  const searchUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier,title,description,subject,creator,licenseurl&rows=40&page=1&output=json`;
   try {
-    searchAttempts += 1;
-    const res = await fetchImpl(searchUrl, { headers: { 'User-Agent': USER_AGENT, accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
-    if (!res.ok) { error = `archive.org advancedsearch HTTP ${res.status}`; return { sources, check, searchAttempts, rejected, error }; }
-    const docs = (await res.json())?.response?.docs || [];
-    for (const doc of docs) {
+    for (let page = 1; page <= 3; page += 1) {
+      const searchUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier,title,description,subject,creator,licenseurl&rows=40&page=${page}&output=json`;
+      searchAttempts += 1;
+      const res = await fetchImpl(searchUrl, { headers: { 'User-Agent': USER_AGENT, accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
+      if (!res.ok) { error = `archive.org advancedsearch HTTP ${res.status}`; break; }
+      const docs = (await res.json())?.response?.docs || [];
+      if (!docs.length) break;
+      for (const doc of docs) {
       if (!doc?.identifier) continue;
       const licUrl = String(Array.isArray(doc.licenseurl) ? doc.licenseurl[0] : (doc.licenseurl || ''));
       if (!ALLOWED_CC_URL_RE.test(licUrl) || FORBIDDEN_LIC_RE.test(licUrl)) { rejected.license_not_cc_or_missing += 1; continue; }
@@ -517,6 +519,8 @@ async function searchArchiveOrgEntityCc({ entity, tokens, fetchImpl, maxSourceBy
           cc_check: check, raw_doc: { identifier: doc.identifier, title: doc.title, licenseurl: licUrl, file: vidFile.name }
         });
       } catch {}
+      }
+      if (docs.length < 40) break;
     }
   } catch (err) { error = String(err?.message || err).slice(0, 240); }
   return { sources, check, searchAttempts, rejected, error };
@@ -549,13 +553,21 @@ async function searchPeerTubeEntityCc({ entity, tokens, fetchImpl, maxSourceByte
   let searchAttempts = 0;
   let error = null;
   try {
-    searchAttempts += 1;
-    const params = new URLSearchParams({ search: entity, isLive: 'false', nsfw: 'false', durationMin: '24', count: '30', start: '0' });
-    for (const l of ['1', '2', '7']) params.append('licenceOneOf', l);
-    const ptUrl = `https://sepiasearch.org/api/v1/search/videos?${params.toString()}`;
-    const res = await fetchImpl(ptUrl, { headers: { 'User-Agent': USER_AGENT, accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
-    if (!res.ok) { error = `sepiasearch HTTP ${res.status}`; return { sources, check, searchAttempts, rejected, error }; }
-    const data = (await res.json()).data || [];
+    const seenUuids = new Set();
+    const data = [];
+    for (const start of [0, 50]) {
+      searchAttempts += 1;
+      const params = new URLSearchParams({ search: entity, isLive: 'false', nsfw: 'false', durationMin: '24', count: '50', start: String(start) });
+      for (const l of ['1', '2', '7']) params.append('licenceOneOf', l);
+      const ptUrl = `https://sepiasearch.org/api/v1/search/videos?${params.toString()}`;
+      const res = await fetchImpl(ptUrl, { headers: { 'User-Agent': USER_AGENT, accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
+      if (!res.ok) { error = `sepiasearch HTTP ${res.status}`; break; }
+      const pageData = (await res.json()).data || [];
+      for (const v of pageData) {
+        if (v?.uuid && !seenUuids.has(v.uuid)) { seenUuids.add(v.uuid); data.push(v); }
+      }
+      if (pageData.length < 50) break;
+    }
     for (const v of data) {
       if (!v?.uuid || v.isLive || v.nsfw) continue;
       const text = `${v.name || ''} ${v.description || ''}`;
@@ -595,9 +607,9 @@ export async function discoverLiveTrendCcSources({ entityName = '', entityTokens
     : await searchYoutubeCreativeCommonsKeyless({ entity, tokens });
   const [ody, ia, wm, pt] = await Promise.all([
     searchOdyseeEntityCc({ entity, tokens, fetchImpl }),
-    withTimeout(searchArchiveOrgEntityCc({ entity, tokens, fetchImpl }), 25000, { sources: [], check: ARCHIVE_ORG_CC_CHECK, searchAttempts: 1, rejected: { archive_search_timeout: 1 }, error: 'archive.org search timeout' }),
-    withTimeout(searchWikimediaEntityCc({ entity, tokens, fetchImpl }), 25000, { sources: [], check: WIKIMEDIA_CC_CHECK, searchAttempts: 1, rejected: { wikimedia_search_timeout: 1 }, error: 'wikimedia search timeout' }),
-    withTimeout(searchPeerTubeEntityCc({ entity, tokens, fetchImpl }), 25000, { sources: [], check: PEERTUBE_CC_CHECK, searchAttempts: 1, rejected: { peertube_search_timeout: 1 }, error: 'peertube search timeout' })
+    withTimeout(searchArchiveOrgEntityCc({ entity, tokens, fetchImpl }), 45000, { sources: [], check: ARCHIVE_ORG_CC_CHECK, searchAttempts: 1, rejected: { archive_search_timeout: 1 }, error: 'archive.org search timeout' }),
+    withTimeout(searchWikimediaEntityCc({ entity, tokens, fetchImpl }), 45000, { sources: [], check: WIKIMEDIA_CC_CHECK, searchAttempts: 1, rejected: { wikimedia_search_timeout: 1 }, error: 'wikimedia search timeout' }),
+    withTimeout(searchPeerTubeEntityCc({ entity, tokens, fetchImpl }), 45000, { sources: [], check: PEERTUBE_CC_CHECK, searchAttempts: 1, rejected: { peertube_search_timeout: 1 }, error: 'peertube search timeout' })
   ]);
   const titleOverlapRejected = [];
   const all = [...yt.sources, ...ody.sources, ...ia.sources, ...wm.sources, ...pt.sources];
@@ -898,7 +910,7 @@ export async function harvestAndVerify80Clips({
     let strategyAttempts = [];
     try {
       if (src.partial_download) {
-        const capSec = Math.min(Math.max(Number(src.duration_hint || 0), introSkipSec + segmentDurationSec + outroMarginSec), 180);
+        const capSec = Math.min(Math.max(Number(src.duration_hint || 0), introSkipSec + segmentDurationSec + outroMarginSec), 130);
         execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-user_agent', USER_AGENT, '-t', String(capSec), '-i', src.media_url, '-c', 'copy', rawPath], { stdio: 'ignore', timeout: 180000 });
         totalDownloadedBytes += (await fsp.stat(rawPath)).size;
         downloadRoute = { strategy: 'direct_ffmpeg_partial', instance: null };
