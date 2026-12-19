@@ -1,0 +1,169 @@
+diff --git a/tests/collect-cc-clips.test.mjs b/tests/collect-cc-clips.test.mjs
+index fd868a6..913fbec 100644
+--- a/tests/collect-cc-clips.test.mjs
++++ b/tests/collect-cc-clips.test.mjs
+@@ -8,6 +8,7 @@ import path from 'node:path';
+ import crypto from 'node:crypto';
+ import { execFileSync } from 'node:child_process';
+ import { harvestAndVerify80Clips, discoverLiveTrendCcSources, keylessYtDlpLicenseAllowed, botBlockRateExceeded, titleHasEntityTokenOverlap } from '../scripts/provenance/collect-cc-clips.mjs';
++import { downloadYoutubeVideoWithStrategies, validateDownloadedMediaFile, parseInvidiousInstances, parsePipedInstances } from '../scripts/provenance/free-download-strategies.mjs';
+ import { resolvePlatformBriefingSubjectsWithHarvest, resolvePlatformBriefingSubjectsSettled } from '../scripts/trends/live-trend-subject-resolver.mjs';
+ 
+ function buildDistinct9x8Pattern(sourceIdx, segCount = 6, segDur = 2) {
+@@ -251,3 +252,100 @@ test('keyless path records the metadata check used and bot-block rate threshold
+   assert.equal(botBlockRateExceeded(1, 1), true);
+   assert.equal(botBlockRateExceeded(0, 0), false);
+ });
++
++test('new free CC sources keep the licence gate: wrong licence rejected, valid CC accepted', async () => {
++  const fetchImpl = async (url) => {
++    const u = String(url);
++    if (u.includes('youtube/v3/search')) return { ok: true, status: 200, json: async () => ({ items: [] }) };
++    if (u.includes('odysee')) return { ok: true, status: 200, json: async () => ({ result: { items: [] } }) };
++    if (u.includes('archive.org/advancedsearch')) {
++      return { ok: true, status: 200, json: async () => ({ response: { docs: [
++        { identifier: 'bad_nc', title: 'Minecraft Gameplay NC', description: 'Minecraft gameplay', creator: 'BadCreator', licenseurl: 'https://creativecommons.org/licenses/by-nc/4.0/' },
++        { identifier: 'good_by', title: 'Minecraft Gameplay CC', description: 'Minecraft gameplay', creator: 'GoodIACreator', licenseurl: 'https://creativecommons.org/licenses/by/4.0/' }
++      ] } }) };
++    }
++    if (u.includes('archive.org/metadata/good_by')) {
++      return { ok: true, status: 200, json: async () => ({ files: [{ name: 'game.mp4', width: 1920, height: 1080, length: '40', size: '1024' }] }) };
++    }
++    if (u.includes('archive.org/metadata/bad_nc')) return { ok: true, status: 200, json: async () => ({ files: [] }) };
++    if (u.includes('commons.wikimedia.org')) {
++      return { ok: true, status: 200, json: async () => ({ query: { pages: {
++        1: { pageid: 1, title: 'File:Minecraft gameplay closed.webm', imageinfo: [{ url: 'https://commons.wikimedia.org/closed.webm', mime: 'video/webm', width: 1920, height: 1080, duration: 40, size: 1024, descriptionurl: 'https://commons.wikimedia.org/wiki/File:1', extmetadata: { LicenseShortName: { value: 'All rights reserved' }, LicenseUrl: { value: '' }, ImageDescription: { value: 'Minecraft gameplay' } } }] },
++        2: { pageid: 2, title: 'File:Minecraft gameplay open.webm', imageinfo: [{ url: 'https://commons.wikimedia.org/open.webm', mime: 'video/webm', width: 1920, height: 1080, duration: 40, size: 1024, descriptionurl: 'https://commons.wikimedia.org/wiki/File:2', extmetadata: { LicenseShortName: { value: 'CC BY-SA 4.0' }, LicenseUrl: { value: 'https://creativecommons.org/licenses/by-sa/4.0/' }, ImageDescription: { value: 'Minecraft gameplay' } } }] }
++      } } }) };
++    }
++    if (u.includes('sepiasearch.org')) {
++      return { ok: true, status: 200, json: async () => ({ data: [
++        { uuid: 'pt_bad', name: 'Minecraft Gameplay NC', description: 'Minecraft gameplay', account: { host: 'pt.example' }, duration: 40, url: 'https://pt.example/w/bad' },
++        { uuid: 'pt_good', name: 'Minecraft Gameplay CC', description: 'Minecraft gameplay', account: { host: 'pt.example' }, duration: 40, url: 'https://pt.example/w/good' }
++      ] }) };
++    }
++    if (u === 'https://pt.example/api/v1/videos/pt_bad') {
++      return { ok: true, status: 200, json: async () => ({ licence: { id: 3 }, files: [{ resolution: { id: 1080 }, fileDownloadUrl: 'https://pt.example/bad.mp4', size: 1024 }] }) };
++    }
++    if (u === 'https://pt.example/api/v1/videos/pt_good') {
++      return { ok: true, status: 200, json: async () => ({ licence: { id: 1 }, files: [{ resolution: { id: 1080 }, fileDownloadUrl: 'https://pt.example/good.mp4', size: 1024 }] }) };
++    }
++    return { ok: false, status: 404, json: async () => ({}), text: async () => '' };
++  };
++  const live = await discoverLiveTrendCcSources({
++    entityName: 'Minecraft Gameplay', entityTokens: ['minecraft', 'gameplay'], fetchImpl, youtubeApiKey: 'test-key'
++  });
++  const ids = live.sources.map((s) => s.source_id);
++  assert.equal(ids.includes('ia_bad_nc'), false, 'archive.org non-CC licence must be rejected');
++  assert.equal(ids.includes('ia_good_by'), true, 'archive.org CC-BY item must be accepted');
++  assert.equal(live.sources.some((s) => s.source_id === 'wm_1'), false, 'Wikimedia all-rights item must be rejected');
++  assert.equal(live.sources.some((s) => s.source_id === 'wm_2'), true, 'Wikimedia CC-BY-SA item must be accepted');
++  assert.equal(ids.includes('pt_pt_bad'), false, 'PeerTube non-CC licence must be rejected');
++  assert.equal(ids.includes('pt_pt_good'), true, 'PeerTube CC-BY item must be accepted');
++  assert.equal(live.rejected.license_not_cc_or_missing >= 2, true);
++  assert.equal(live.candidate_counts_by_source.internet_archive, 1);
++  assert.equal(live.candidate_counts_by_source.wikimedia >= 1, true);
++  assert.equal(live.candidate_counts_by_source.peertube, 1);
++});
++
++test('free download layer falls back from yt-dlp to a working Invidious instance and validates the file', async () => {
++  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), 'free-dl-'));
++  const srcMp4 = path.join(tmp, 'sample.mp4');
++  execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'color=c=gray:s=1920x1080:r=4:d=3', '-c:v', 'libx264', '-preset', 'ultrafast', '-pix_fmt', 'yuv420p', srcMp4]);
++  const buf = await fsp.readFile(srcMp4);
++  const calls = [];
++  const server = http.createServer((req, res) => {
++    calls.push(req.url);
++    if (req.url === '/inv1/api/v1/videos/vid12345678') { res.writeHead(500); return res.end('down'); }
++    if (req.url === '/inv2/api/v1/videos/vid12345678') {
++      res.writeHead(200, { 'Content-Type': 'application/json' });
++      const base = `http://127.0.0.1:${server.address().port}`;
++      return res.end(JSON.stringify({ title: 'Minecraft gameplay', formatStreams: [{ url: `${base}/media.mp4`, height: '1080', container: 'mp4' }], adaptiveFormats: [] }));
++    }
++    if (req.url === '/media.mp4') { res.writeHead(200, { 'Content-Type': 'video/mp4', 'Content-Length': String(buf.length) }); return res.end(buf); }
++    res.writeHead(404); res.end();
++  });
++  await new Promise((r) => server.listen(0, '127.0.0.1', r));
++  const base = `http://127.0.0.1:${server.address().port}`;
++  try {
++    const dest = path.join(tmp, 'out.mp4');
++    const stats = {};
++    const result = await downloadYoutubeVideoWithStrategies({
++      videoId: 'vid12345678', destPath: dest, fetchImpl: fetch,
++      ytDlpRunner: () => { const e = new Error('Sign in to confirm you are not a bot'); e.stderr = 'ERROR: bot check'; throw e; },
++      invidiousInstances: [`${base}/inv1`, `${base}/inv2`], pipedInstances: [],
++      timeoutMs: 3000, mediaTimeoutMs: 10000, minDurationSec: 1, strategyStats: stats
++    });
++    assert.equal(result.route, 'invidious');
++    assert.equal(result.instance, `${base}/inv2`);
++    assert.equal(result.media.width, 1920);
++    assert.equal(result.media.height, 1080);
++    assert.equal(stats.yt_dlp.failures, 1);
++    assert.equal(stats.invidious.attempts, 2);
++    assert.equal(stats.invidious.successes, 1);
++    assert.equal(stats.invidious.failures, 1);
++    assert.equal(result.attempts.length, 3);
++    assert.match(result.attempts[0].error, /not a bot/);
++    const bad = path.join(tmp, 'notvideo.mp4');
++    await fsp.writeFile(bad, 'not a video');
++    assert.throws(() => validateDownloadedMediaFile(bad), /ERR_MEDIA_/);
++    assert.deepEqual(parseInvidiousInstances([['a.example', { uri: 'https://a.example', type: 'https', api: true }]]), ['https://a.example']);
++    assert.deepEqual(parsePipedInstances([{ api_url: 'https://p.example' }]), ['https://p.example']);
++  } finally { server.close(); await fsp.rm(tmp, { recursive: true, force: true }); }
++});
+diff --git a/tests/same-day-live-trend-gate.test.mjs b/tests/same-day-live-trend-gate.test.mjs
+index a37d19e..3e9fb47 100644
+--- a/tests/same-day-live-trend-gate.test.mjs
++++ b/tests/same-day-live-trend-gate.test.mjs
+@@ -374,6 +374,51 @@ test('one platform error is recorded in the platforms map and day file while the
+   fs.rmSync(tmp, { recursive: true, force: true });
+ });
+ 
++test('brief 36 ranks trend entities by candidate supply and records per-entity candidate counts', async () => {
++  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trend-score-'));
++  const poolFile = path.join(tmp, 'pool.json');
++  fs.writeFileSync(poolFile, JSON.stringify({ clips: [] }));
++  const scoreCalls = [];
++  const harvestCalls = [];
++  const res = await resolvePlatformBriefingSubjectsSettled({
++    poolPath: poolFile, rootDir: tmp, todayUtc: '2026-12-19',
++    trendLoader: async ({ platform }) => [
++      makeEvidence(platform, 'poorentity', '2026-12-19', 1),
++      makeEvidence(platform, 'richentity', '2026-12-19', 2)
++    ],
++    candidateScoreFn: async ({ subject_slug }) => {
++      scoreCalls.push(subject_slug);
++      if (subject_slug === 'richentity') return { total: 12, by_source: { internet_archive: 6, peertube: 6 } };
++      return { total: 2, by_source: { internet_archive: 2 } };
++    },
++    harvestFn: async (req) => {
++      harvestCalls.push(req.topicSlug);
++      const cur = JSON.parse(fs.readFileSync(poolFile, 'utf8'));
++      cur.clips.push(...makeResolverClips('richentity', 12));
++      fs.writeFileSync(poolFile, JSON.stringify(cur));
++      return {
++        newly_added: 12, cc_checks_used: ['archive_org_licenseurl_creative_commons_or_public_domain'],
++        download_strategy_stats: { yt_dlp: { attempts: 0, successes: 0, failures: 0 }, invidious: { attempts: 1, successes: 1, failures: 0 }, piped: { attempts: 0, successes: 0, failures: 0 } },
++        download_routes: [{ source_id: 'ia_x', strategy: 'direct_http', instance: null }]
++      };
++    },
++    allocateFn: baseAlloc
++  });
++  assert.equal(res.platforms.youtube.status, 'resolved');
++  assert.equal(res.platforms.youtube.subject_slug, 'richentity');
++  assert.equal(harvestCalls[0], 'richentity', `harvestCalls=${JSON.stringify(harvestCalls)}`);
++  assert.deepEqual(scoreCalls.slice(0, 2), ['poorentity', 'richentity'], `scoreCalls=${JSON.stringify(scoreCalls)}`);
++  const counts = res.platforms.youtube.candidate_counts;
++  assert.equal(Array.isArray(counts), true);
++  assert.equal(counts.length, 2);
++  assert.equal(counts.find((c) => c.subject_slug === 'richentity').total_candidates, 12);
++  assert.equal(counts.find((c) => c.subject_slug === 'poorentity').total_candidates, 2);
++  assert.equal(counts[0].subject_slug, 'richentity');
++  assert.deepEqual(res.platforms.youtube.download_strategy_stats.invidious, { attempts: 1, successes: 1, failures: 0 });
++  assert.equal(res.platforms.youtube.download_routes[0].strategy, 'direct_http');
++  fs.rmSync(tmp, { recursive: true, force: true });
++});
++
+ test('resolvePlatformBriefingSubjectsWithHarvest fails closed when no candidate clears the floor', async () => {
+   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trend-empty-'));
+   const poolFile = path.join(tmp, 'pool.json');
