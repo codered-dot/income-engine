@@ -1,49 +1,126 @@
 export const TOPIC_CATALOG = [
   {
     topic_id: 'iss-earth-4k', topic_slug: 'iss-earth-4k', topic_name: 'ISS Earth Orbit', short_label: 'ISS ORBIT',
-    topic_entities: ['international space station', 'earth from space', 'orbital view', 'iss expedition', 'aurora from space'],
-    required_context: ['space', 'earth', 'orbit', 'station', 'nasa', 'esa', 'astronaut', 'aurora'],
-    exclude_terms: ['telomerase', 'biology', 'cell division', 'medical', 'interview', 'podcast', 'tinelli', 'conference', 'briefing', 'press']
+    topic_entities: ['international space station', 'earth from space', 'orbital view', 'iss expedition', 'aurora from space', 'iss cupola', 'iss timelapse', 'earth orbit', 'spacewalk'],
+    foreign_block_entities: ['international space station', 'iss expedition', 'iss cupola'],
+    required_context: ['space', 'earth', 'orbit', 'station', 'nasa', 'esa', 'astronaut', 'aurora', 'cupola', 'timelapse'],
+    exclude_terms: ['telomerase', 'biology', 'cell division', 'medical', 'interview', 'podcast', 'tinelli', 'conference', 'briefing', 'press', 'panel', 'webinar']
   },
   {
     topic_id: 'spacex-launch', topic_slug: 'spacex-launch', topic_name: 'SpaceX Launches', short_label: 'SPACEX',
     topic_entities: ['spacex', 'falcon 9', 'falcon heavy', 'starship', 'crew dragon', 'rocket launch'],
+    foreign_block_entities: ['spacex', 'falcon 9', 'falcon heavy', 'starship', 'crew dragon'],
     required_context: ['launch', 'liftoff', 'booster', 'rocket', 'pad', 'orbit', 'landing', 'engine'],
     exclude_terms: ['guitar', 'song', 'singing', 'vogons', 'ietf', 'boring company', 'tesla', 'model s', 'interview', 'podcast', 'chief', 'sso-a slide']
   },
   {
+    topic_id: 'earth-storms-nature', topic_slug: 'earth-storms-nature', topic_name: 'Earth Storms & Nature', short_label: 'EARTH 4K',
+    topic_entities: [
+      'clouds', 'cloud', 'storm', 'thunderstorm', 'lightning', 'hurricane', 'cyclone', 'tornado',
+      'cumulonimbus', 'volcano', 'volcanic', 'lava', 'eruption', 'ocean', 'waves', 'waterfall',
+      'glacier', 'geyser', 'sunrise', 'sunset', 'mountain', 'river', 'forest', 'nature', 'wildlife',
+      'aurora borealis', 'northern lights', 'timelapse', 'time-lapse', 'time lapse', 'earth storms'
+    ],
+    foreign_block_entities: ['volcanic eruption', 'lava flow', 'cumulonimbus', 'tornado', 'waterfall', 'earth storms'],
+    required_context: [
+      'timelapse', 'time-lapse', 'time lapse', 'clouds', 'storm', 'thunderstorm', 'lightning',
+      'hurricane', 'tornado', 'volcano', 'volcanic', 'lava', 'eruption', 'ocean', 'waves',
+      'waterfall', 'glacier', 'aurora', 'nature', 'sky', 'sunset', 'sunrise', '4k', 'uhd',
+      '1080p', 'webm', 'mp4', 'footage', 'noaa', 'earth'
+    ],
+    exclude_terms: [
+      'interview', 'podcast', 'lecture', 'keynote', 'panel', 'webinar', 'symposium', 'conference',
+      'press briefing', 'press conference', 'speech', 'sermon', 'guitar', 'singing', 'song',
+      'music video', 'telomerase', 'biology', 'medical', 'foreign policy', 'trailer', 'teaser',
+      'promo', 'commercial', 'pegi', 'gcam', 'esrb', 'age rating', 'slideshow', 'presentation',
+      'tutorial', 'reaction', 'vlog', 'webcam', 'facecam', 'tinelli'
+    ]
+  },
+  {
+    topic_id: 'deep-space-cosmos', topic_slug: 'deep-space-cosmos', topic_name: 'Deep Space Cosmos', short_label: 'COSMOS 4K',
+    topic_entities: [
+      'solar dynamics observatory', 'sdo', 'solar flare', 'coronal mass ejection', 'sunspot', 'sun',
+      'mars', 'perseverance', 'curiosity', 'ingenuity', 'moon', 'lunar', 'lro', 'apollo',
+      'james webb', 'jwst', 'nebula', 'galaxy', 'jupiter', 'saturn', 'pluto', 'comet', 'asteroid',
+      'cosmos', 'deep space', 'supernova', 'exoplanet'
+    ],
+    foreign_block_entities: ['solar dynamics observatory', 'james webb', 'jwst', 'mars perseverance', 'perseverance rover', 'deep space cosmos'],
+    required_context: [
+      'solar', 'flare', 'corona', 'sun', 'mars', 'rover', 'moon', 'lunar', 'orbit', 'flyover',
+      'crater', 'nebula', 'galaxy', 'webb', 'jwst', 'telescope', 'planet', 'jupiter', 'saturn',
+      'nasa', 'esa', 'sdo', 'cosmos', 'space', '4k', '1080p', 'webm', 'mp4', 'visualization'
+    ],
+    exclude_terms: [
+      'interview', 'podcast', 'lecture', 'keynote', 'panel', 'webinar', 'symposium', 'conference',
+      'press briefing', 'press conference', 'town hall', 'remarks', 'speech', 'guitar', 'singing',
+      'song', 'telomerase', 'biology', 'medical', 'foreign policy', 'trailer', 'teaser', 'promo',
+      'pegi', 'gcam', 'esrb', 'slideshow', 'presentation', 'tutorial', 'reaction', 'vlog', 'facecam'
+    ]
+  },
+  {
+    topic_id: 'aviation-flight-4k', topic_slug: 'aviation-flight-4k', topic_name: 'Aviation & Flight 4K', short_label: 'AVIATION',
+    topic_entities: [
+      'aircraft', 'airplane', 'airbus', 'boeing', 'jet', 'fighter jet', 'helicopter', 'cockpit',
+      'runway', 'landing', 'takeoff', 'take-off', 'aviation', 'aircraft carrier', 'supersonic',
+      'fpv', 'glider', 'flight test'
+    ],
+    foreign_block_entities: ['airbus', 'boeing', 'aircraft landing', 'aircraft carrier', 'helicopter', 'aviation flight'],
+    required_context: [
+      'landing', 'takeoff', 'take-off', 'runway', 'cockpit', 'flight', 'aviation', 'aerial',
+      'airport', 'carrier', 'jet', 'helicopter', 'aircraft', 'wing', '1080p', '4k', 'webm', 'mp4'
+    ],
+    exclude_terms: [
+      'interview', 'podcast', 'lecture', 'panel', 'webinar', 'conference', 'press', 'speech',
+      'guitar', 'singing', 'song', 'trailer', 'teaser', 'promo', 'commercial', 'pegi', 'gcam',
+      'slideshow', 'presentation', 'tutorial', 'reaction', 'vlog', 'facecam', 'crash investigation'
+    ]
+  },
+  {
+    topic_id: 'open-sandbox-gameplay', topic_slug: 'open-sandbox-gameplay', topic_name: 'Open Sandbox Gameplay', short_label: 'GAMEPLAY',
+    topic_entities: ['minetest', 'luanti', 'minecraft', 'supertuxkart', 'xonotic', '0 a.d.', 'flightgear', 'openarena', 'sandbox gameplay'],
+    foreign_block_entities: ['minetest', 'luanti', 'supertuxkart', 'xonotic', '0 a.d.'],
+    required_context: ['gameplay', 'longplay', 'speedrun', 'race', 'duel', 'match', 'build', 'world', 'track', 'kart', 'flight', 'arena', '4k', '1080p', 'webm', 'mp4'],
+    exclude_terms: ['pegi', 'gcam', 'esrb', 'age rating', 'countdown', 'spongebob', 'hulk', 'trailer', 'promo', 'teaser', 'song', 'parody', 'interview', 'podcast', 'reaction', 'facecam', 'lecture']
+  },
+  {
     topic_id: 'minecraft', topic_slug: 'minecraft', topic_name: 'Minecraft', short_label: 'MINECRAFT',
     topic_entities: ['minecraft', 'luanti', 'minetest'],
+    foreign_block_entities: ['minecraft'],
     required_context: ['gameplay', 'longplay', 'speedrun', 'parkour', 'survival', 'build', 'shaders', 'world'],
     exclude_terms: ['pegi', 'gcam', 'age rating', 'countdown', 'spongebob', 'hulk', 'trailer', 'promo', 'teaser', 'song', 'parody', 'interview', 'reaction']
   },
   {
     topic_id: 'chess', topic_slug: 'chess', topic_name: 'Chess', short_label: 'CHESS',
     topic_entities: ['chess'],
+    foreign_block_entities: ['chess', 'chessboard'],
     required_context: ['chessboard', 'tournament', 'blitz', 'rapid', 'checkmate', 'grandmaster', 'match', 'board', 'gameplay'],
     exclude_terms: ['chess.js', 'pygame', 'minimax', 'python', 'github', 'foreign policy', 'podcast', 'interview', 'turk', 'mannequin', 'lecture', 'tutorial', 'afn']
   },
   {
     topic_id: 'xonotic', topic_slug: 'xonotic', topic_name: 'Xonotic', short_label: 'XONOTIC',
     topic_entities: ['xonotic', 'nexuiz', 'arena fps'],
+    foreign_block_entities: ['xonotic', 'nexuiz'],
     required_context: ['gameplay', 'duel', 'match', 'frag', 'ctf', 'arena'],
     exclude_terms: ['interview', 'podcast', 'tutorial', 'presentation', 'slide']
   },
   {
     topic_id: '0-ad', topic_slug: '0-ad', topic_name: '0 A.D.', short_label: '0 A.D.',
     topic_entities: ['0 a.d.', '0ad', '0-ad', 'wildfire games'],
+    foreign_block_entities: ['0 a.d.', 'wildfire games'],
     required_context: ['gameplay', 'siege', 'skirmish', 'battle', 'rts', 'match'],
     exclude_terms: ['interview', 'podcast', 'lecture', 'slide']
   },
   {
     topic_id: 'supertuxkart', topic_slug: 'supertuxkart', topic_name: 'SuperTuxKart', short_label: 'SUPERTUXKART',
     topic_entities: ['supertuxkart', 'tuxkart'],
+    foreign_block_entities: ['supertuxkart', 'tuxkart'],
     required_context: ['gameplay', 'race', 'track', 'kart', 'grand prix'],
     exclude_terms: ['interview', 'podcast', 'slide', 'tutorial']
   },
   {
     topic_id: 'sim-racing', topic_slug: 'sim-racing', topic_name: 'Sim Racing', short_label: 'SIM RACING',
     topic_entities: ['sim racing', 'rally', 'formula', 'nurburgring', 'torcs', 'speed dreams', 'motorsport'],
+    foreign_block_entities: ['sim racing', 'nurburgring', 'speed dreams'],
     required_context: ['cockpit', 'lap', 'track', 'race', 'drift', 'onboard', 'gameplay'],
     exclude_terms: ['interview', 'podcast', 'press conference', 'commercial', 'car review']
   }
@@ -113,7 +190,8 @@ export function verifyTopicCoherence({ platform, format, topic, clips = [], meta
     const pol = passesTopicTextPolicy(clipText, cat);
     if (!pol.ok) errors.push(`${platform}/${format}: clip ${c.clip_id} failed text policy (${pol.reason})`);
     for (const ft of foreignTopics) {
-      const fHit = ft.topic_entities.find((fe) => !allowedEntities.includes(fe) && containsEntity(clipText, fe));
+      const fList = ft.foreign_block_entities || ft.topic_entities || [];
+      const fHit = fList.find((fe) => !allowedEntities.includes(normalizeText(fe)) && containsEntity(clipText, fe));
       if (fHit) errors.push(`${platform}/${format}: clip ${c.clip_id} contaminated with foreign topic '${ft.topic_slug}' (${fHit})`);
     }
   }
@@ -126,13 +204,15 @@ export function verifyTopicCoherence({ platform, format, topic, clips = [], meta
   if (!topicWords.some((e) => containsEntity(desc, e))) errors.push(`${platform}/${format}: description lacks topic ${topic.topic_name}`);
   if (!topicWords.some((e) => containsEntity(tagText, e))) errors.push(`${platform}/${format}: tags/hashtags lack topic ${topic.topic_name}`);
   for (const ft of foreignTopics) {
-    const fTitle = ft.topic_entities.find((fe) => !allowedEntities.includes(fe) && containsEntity(title + ' ' + tagText, fe));
+    const fList = ft.foreign_block_entities || ft.topic_entities || [];
+    const fTitle = fList.find((fe) => !allowedEntities.includes(normalizeText(fe)) && containsEntity(title + ' ' + tagText, fe));
     if (fTitle) errors.push(`${platform}/${format}: metadata mentions foreign topic '${ft.topic_slug}' (${fTitle})`);
   }
   for (const cap of captions || []) {
     const ct = String(cap.text || '');
     for (const ft of foreignTopics) {
-      const fCap = ft.topic_entities.find((fe) => !allowedEntities.includes(fe) && containsEntity(ct, fe));
+      const fList = ft.foreign_block_entities || ft.topic_entities || [];
+      const fCap = fList.find((fe) => !allowedEntities.includes(normalizeText(fe)) && containsEntity(ct, fe));
       if (fCap) errors.push(`${platform}/${format}: caption '${ct}' references foreign topic '${ft.topic_slug}'`);
     }
   }

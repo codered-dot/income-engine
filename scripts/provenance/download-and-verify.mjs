@@ -8,8 +8,9 @@ import { extractDHashAtTime, hammingDistanceHex, deriveSafeCropGeometry } from '
 export const MAX_SPEECH_PROB = 0.05;
 export const MIN_DHASH_HAMMING = 8;
 export const DEFAULT_MAX_SOURCE_BYTES = 180 * 1024 * 1024;
+const USER_AGENT = 'CoderedVideoEngine/2.0 (https://github.com/codered-dot/income-engine; cc-harvester)';
 
-export async function downloadFileStream({ url, destPath, maxBytes = DEFAULT_MAX_SOURCE_BYTES, fetchImpl = fetch, timeoutMs = 45000 }) {
+export async function downloadFileStream({ url, destPath, maxBytes = DEFAULT_MAX_SOURCE_BYTES, fetchImpl = fetch, timeoutMs = 60000 }) {
   await fsp.mkdir(path.dirname(destPath), { recursive: true });
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeoutMs);
@@ -17,7 +18,10 @@ export async function downloadFileStream({ url, destPath, maxBytes = DEFAULT_MAX
   const ws = fs.createWriteStream(destPath);
   try {
     const res = await fetchImpl(url, {
-      headers: { 'User-Agent': 'codered-cc-downloader/3.0 (https://github.com/codered-dot/income-engine)' },
+      headers: {
+        'User-Agent': USER_AGENT,
+        'Api-User-Agent': USER_AGENT
+      },
       redirect: 'follow',
       signal: ctl.signal
     });

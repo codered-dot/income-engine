@@ -3,21 +3,21 @@ on:
   workflow_dispatch:
     inputs:
       query:
-        description: 'Topic search query (e.g. spacex, nasa, minecraft game, chess, xonotic)'
+        description: 'Topic search query (or pipe-separated queries, e.g. timelapse nature|volcano eruption)'
         required: true
-        default: 'spacex'
+        default: 'timelapse clouds|volcano eruption|aurora borealis|ocean waves'
       topic_slug:
-        description: 'Canonical topic slug from TOPIC_CATALOG'
+        description: 'Canonical topic slug (iss-earth-4k, spacex-launch, earth-storms-nature, deep-space-cosmos, aviation-flight-4k)'
         required: true
-        default: 'spacex-launch'
+        default: 'earth-storms-nature'
       topic_name:
         description: 'Human-readable topic name'
         required: false
-        default: 'SpaceX Rocket Launches'
+        default: 'Earth Storms & Nature'
       topic_terms:
         description: 'Comma-separated required title/entity tokens'
         required: true
-        default: 'spacex,starship,falcon 9,rocket launch,booster'
+        default: 'clouds,storm,volcano,lava,aurora,ocean,timelapse'
       target:
         description: 'Target clips for this topic'
         required: false
@@ -27,18 +27,22 @@ on:
         type: boolean
         default: false
       enable_yt_dlp:
-        description: 'Enable keyless YouTube CC search via yt-dlp'
+        description: 'Enable keyless YouTube CC search via yt-dlp (false recommended when YouTube bot-blocks CI)'
         type: boolean
-        default: true
+        default: false
       skip_existing_audit:
         description: 'Skip hydrate and audit of existing pool for incremental runs'
+        type: boolean
+        default: false
+      auto_fill_all_core:
+        description: 'When true, automatically top up all 4 core topics (<45 clips) in one run'
         type: boolean
         default: false
   schedule:
     - cron: '30 12 * * *'
 
 concurrency:
-  group: codered-harvest-${{ github.run_id }}
+  group: codered-harvest-pool
   cancel-in-progress: false
 
 permissions:
@@ -47,7 +51,7 @@ permissions:
 jobs:
   harvest:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 85
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,7 +60,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install npm deps, static ffmpeg, numpy, opencv & free yt-dlp
+      - name: Install npm deps, static ffmpeg, numpy, opencv & yt-dlp
         run: |
           npm ci
           sudo apt-get update && sudo apt-get install -y xz-utils curl
@@ -77,26 +81,92 @@ jobs:
           YT_FLAG=""
           if [ "${{ inputs.strict_target }}" = "true" ]; then STRICT_FLAG="--strict-target"; fi
           if [ "${{ inputs.enable_yt_dlp }}" = "true" ]; then YT_FLAG="--enable-yt-dlp"; fi
-          node scripts/provenance/collect-cc-clips.mjs \
-            --query="${{ inputs.query || 'spacex' }}" \
-            --topic-slug="${{ inputs.topic_slug || 'spacex-launch' }}" \
-            --topic-name="${{ inputs.topic_name || 'SpaceX Rocket Launches' }}" \
-            --topic-terms="${{ inputs.topic_terms || 'spacex,starship,falcon 9,rocket launch,booster' }}" \
-            --target="${{ inputs.target || '45' }}" \
-            --seg-dur=26 --seg-step=32 --intro-skip=8 --min-seg-dur=24.5 \
-            --max-source-mb=180 --max-total-mb=8192 --time-budget-sec=2700 \
-            $STRICT_FLAG $YT_FLAG
-      - name: Cache verified .mp4 segments into GitHub Release cc-pool-cache-latest
+
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.auto_fill_all_core }}" = "true" ]; then
+            node scripts/provenance/collect-cc-clips.mjs \
+              --query="timelapse clouds|volcano eruption|aurora borealis|ocean waves" \
+              --topic-slug="earth-storms-nature" \
+              --topic-name="Earth Storms & Nature" \
+              --topic-terms="clouds,storm,volcano,lava,aurora,ocean,timelapse" \
+              --target="46" --seg-dur=26 --seg-step=42 --intro-skip=8 --min-seg-dur=24.5 \
+              --max-source-mb=180 --max-total-mb=4096 --time-budget-sec=1500 $YT_FLAG
+            node scripts/provenance/collect-cc-clips.mjs \
+              --query="Solar Dynamics Observatory|Mars Perseverance|Moon lunar surface|James Webb" \
+              --topic-slug="deep-space-cosmos" \
+              --topic-name="Deep Space Cosmos" \
+              --topic-terms="solar,flare,mars,perseverance,moon,lunar,webb,cosmos" \
+              --target="46" --seg-dur=26 --seg-step=42 --intro-skip=8 --min-seg-dur=24.5 \
+              --max-source-mb=180 --max-total-mb=4096 --time-budget-sec=1500 $YT_FLAG
+            node scripts/provenance/collect-cc-clips.mjs \
+              --query="International Space Station Earth|ISS cupola" \
+              --topic-slug="iss-earth-4k" \
+              --topic-name="ISS Earth Orbit" \
+              --topic-terms="international space station,earth,orbit,cupola" \
+              --target="46" --seg-dur=26 --seg-step=42 --intro-skip=8 --min-seg-dur=24.5 \
+              --max-source-mb=180 --max-total-mb=2048 --time-budget-sec=600 $YT_FLAG
+            node scripts/provenance/collect-cc-clips.mjs \
+              --query="SpaceX Falcon 9 launch|rocket liftoff" \
+              --topic-slug="spacex-launch" \
+              --topic-name="SpaceX Launches" \
+              --topic-terms="spacex,falcon 9,rocket launch,liftoff" \
+              --target="46" --seg-dur=26 --seg-step=42 --intro-skip=8 --min-seg-dur=24.5 \
+              --max-source-mb=180 --max-total-mb=2048 --time-budget-sec=600 $YT_FLAG
+          else
+            node scripts/provenance/collect-cc-clips.mjs \
+              --query="${{ inputs.query || 'timelapse clouds|volcano eruption|aurora borealis|ocean waves' }}" \
+              --topic-slug="${{ inputs.topic_slug || 'earth-storms-nature' }}" \
+              --topic-name="${{ inputs.topic_name || 'Earth Storms & Nature' }}" \
+              --topic-terms="${{ inputs.topic_terms || 'clouds,storm,volcano,lava,aurora,ocean,timelapse' }}" \
+              --target="${{ inputs.target || '45' }}" \
+              --seg-dur=26 --seg-step=42 --intro-skip=8 --min-seg-dur=24.5 \
+              --max-source-mb=180 --max-total-mb=8192 --time-budget-sec=2700 \
+              $STRICT_FLAG $YT_FLAG
+          fi
+      - name: Cache verified .mp4 segments into GitHub Release cc-pool-cache-latest (throttled & retry-safe)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          node -e "import('./lib/media/release-store.mjs').then(async m => { const fs = await import('node:fs'); const [o, r] = (process.env.GITHUB_REPOSITORY || 'codered-dot/income-engine').split('/'); const rel = await m.ensureGitHubRelease({ owner: o, repo: r, tag: 'cc-pool-cache-latest', token: process.env.GH_TOKEN }); const assets = new Map((rel.assets || []).map(a => [a.name, a])); const pool = JSON.parse(fs.readFileSync('stream/pools/cc-verified-pool.json', 'utf8')); for (const c of pool.clips) { if (!c.local_path || !fs.existsSync(c.local_path)) continue; if (Number(c.duration_s || 0) < 24.5) continue; const name = c.local_path.split('/').pop(); const st = fs.statSync(c.local_path); const asset = assets.get(name); if (asset) { if (asset.size === st.size) continue; const del = await fetch('https://api.github.com/repos/' + o + '/' + r + '/releases/assets/' + asset.id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + process.env.GH_TOKEN, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'codered-engine' } }); if (!del.ok && del.status !== 404) throw new Error('ERR_CACHE_ASSET_DELETE_' + del.status); } await m.uploadReleaseAssetStream({ owner: o, repo: r, releaseId: rel.id, filePath: c.local_path, assetName: name, token: process.env.GH_TOKEN }); } })"
-      - name: Commit incremental PROVENANCE_REGISTRY.jsonl & metadata pool to main
+          node -e "
+          import('./lib/media/release-store.mjs').then(async m => {
+            const fs = await import('node:fs');
+            const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+            const [o, r] = (process.env.GITHUB_REPOSITORY || 'codered-dot/income-engine').split('/');
+            const rel = await m.ensureGitHubRelease({ owner: o, repo: r, tag: 'cc-pool-cache-latest', token: process.env.GH_TOKEN });
+            const assets = new Map((rel.assets || []).map(a => [a.name, a]));
+            const pool = JSON.parse(fs.readFileSync('stream/pools/cc-verified-pool.json', 'utf8'));
+            for (const c of pool.clips) {
+              if (!c.local_path || !fs.existsSync(c.local_path)) continue;
+              if (Number(c.duration_s || 0) < 24.5) continue;
+              const name = c.local_path.split('/').pop();
+              const st = fs.statSync(c.local_path);
+              const asset = assets.get(name);
+              if (asset && asset.size === st.size) continue;
+              if (asset) {
+                const del = await fetch('https://api.github.com/repos/' + o + '/' + r + '/releases/assets/' + asset.id, {
+                  method: 'DELETE',
+                  headers: { Authorization: 'Bearer ' + process.env.GH_TOKEN, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'codered-engine' }
+                });
+                if (!del.ok && del.status !== 404) throw new Error('ERR_CACHE_ASSET_DELETE_' + del.status);
+              }
+              for (let tryN = 1; tryN <= 4; tryN++) {
+                try {
+                  await m.uploadReleaseAssetStream({ owner: o, repo: r, releaseId: rel.id, filePath: c.local_path, assetName: name, token: process.env.GH_TOKEN });
+                  break;
+                } catch (e) {
+                  if (tryN === 4) throw e;
+                  await sleep(tryN * 4000);
+                }
+              }
+              await sleep(250);
+            }
+          })
+          "
+      - name: Commit incremental PROVENANCE_REGISTRY.jsonl, pool & negative URL cache to main
         run: |
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
           cat > /tmp/merge_pool.py <<'PY'
-          import json
+          import json, os
           def ok(c): return float(c.get('duration_s') or 0) >= 24.5
           local=json.load(open('stream/pools/cc-verified-pool.json'))
           remote=json.load(open('/tmp/remote-pool.json'))
@@ -115,17 +185,24 @@ jobs:
               if k in seen: continue
               seen.add(k); out.append(line)
           open('PROVENANCE_REGISTRY.jsonl','w').write('\n'.join(out)+'\n')
+          if os.path.exists('stream/pools/rejected-urls-cache.json') and os.path.exists('/tmp/remote-rej.json'):
+              rej_r=json.load(open('/tmp/rejected-urls-cache.json')) if False else json.load(open('/tmp/remote-rej.json'))
+              rej_l=json.load(open('stream/pools/rejected-urls-cache.json'))
+              rej_r.update(rej_l)
+              json.dump(rej_r,open('stream/pools/rejected-urls-cache.json','w'),indent=1)
           PY
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
             git fetch origin main
             git read-tree origin/main
             git show origin/main:stream/pools/cc-verified-pool.json > /tmp/remote-pool.json
             git show origin/main:PROVENANCE_REGISTRY.jsonl > /tmp/remote-reg.jsonl
+            git show origin/main:stream/pools/rejected-urls-cache.json > /tmp/remote-rej.json 2>/dev/null || echo '{}' > /tmp/remote-rej.json
             python3 /tmp/merge_pool.py
             git add PROVENANCE_REGISTRY.jsonl stream/pools/cc-verified-pool.json
+            if [ -f stream/pools/rejected-urls-cache.json ]; then git add stream/pools/rejected-urls-cache.json; fi
             if git diff --cached --quiet; then break; fi
             TREE=$(git write-tree)
-            NEW=$(git commit-tree "$TREE" -p origin/main -m "provenance: harvest topic=${{ inputs.topic_slug || 'spacex-launch' }} [skip ci]")
+            NEW=$(git commit-tree "$TREE" -p origin/main -m "provenance: harvest topic=${{ inputs.topic_slug || 'auto-core' }} [skip ci]")
             if git push origin "$NEW:main"; then break; fi
             sleep $((attempt * 3))
           done
