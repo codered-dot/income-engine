@@ -1,0 +1,357 @@
+diff --git a/scripts/provenance/collect-cc-clips.mjs b/scripts/provenance/collect-cc-clips.mjs
+index 3118b1b..a401bf0 100644
+--- a/scripts/provenance/collect-cc-clips.mjs
++++ b/scripts/provenance/collect-cc-clips.mjs
+@@ -9,7 +9,11 @@ import addFormats from 'ajv-formats';
+ import { parseCliArgs } from '../../os/core/cli-args.mjs';
+ import { TOPIC_CATALOG, passesTopicTextPolicy, classifyTextTopic } from '../gates/topic-coherence.mjs';
+ import { downloadFileStream, cutSegment1080p, probeSourceStreams, verifyAndMeasureSegment, DEFAULT_MAX_SOURCE_BYTES } from './download-and-verify.mjs';
++import { resolveFreeInstanceLists, downloadYoutubeVideoWithStrategies, emptyStrategyStats } from './free-download-strategies.mjs';
+ 
++// Brief 36 constants: clip lengths in seconds stay SHORT=12 and LONG=24.
++export const SHORT_CLIP_SECONDS = 12;
++export const LONG_CLIP_SECONDS = 24;
+ const MAX_PER_CREATOR = 8;
+ const MAX_SEGMENTS_PER_SOURCE = 3;
+ const MIN_CREATORS = 6;
+@@ -238,6 +242,24 @@ function persistCcDiagnostic() {
+ 
+ function sleepMs(ms) { return new Promise((resolve) => setTimeout(resolve, Math.max(0, Number(ms) || 0))); }
+ 
++function sumRejected(...objs) {
++  const out = {};
++  for (const obj of objs) {
++    for (const [k, v] of Object.entries(obj || {})) {
++      if (typeof v === 'number') out[k] = (out[k] || 0) + v;
++      else if (v !== undefined && out[k] === undefined) out[k] = v;
++    }
++  }
++  return out;
++}
++
++function withTimeout(promise, ms, fallback) {
++  return Promise.race([
++    Promise.resolve(promise).catch(() => fallback),
++    new Promise((resolve) => setTimeout(() => resolve(fallback), ms))
++  ]);
++}
++
+ export function botBlockRateExceeded(attempts, botBlocks) {
+   const total = Number(attempts) || 0;
+   const blocked = Number(botBlocks) || 0;
+@@ -449,20 +471,146 @@ async function searchOdyseeEntityCc({ entity, tokens, fetchImpl }) {
+   return { sources, check, searchAttempts, botBlockErrors, rejected };
+ }
+ 
++const ARCHIVE_ORG_CC_CHECK = 'archive_org_licenseurl_creative_commons_or_public_domain';
++const WIKIMEDIA_CC_CHECK = 'wikimedia_commons_extmetadata_license_short_url_cc';
++const PEERTUBE_CC_CHECK = 'sepiasearch_detail_licence_creative_commons_1_2_7';
++
++async function searchArchiveOrgEntityCc({ entity, tokens, fetchImpl, maxSourceBytes = DEFAULT_MAX_SOURCE_BYTES }) {
++  const check = ARCHIVE_ORG_CC_CHECK;
++  const sources = [];
++  const rejected = { license_not_cc_or_missing: 0, negative_content: 0, entity_text_mismatch: 0, no_video_file: 0 };
++  let searchAttempts = 0;
++  let error = null;
++  const words = (tokens.length ? tokens : String(entity).split(/\s+/)).map((w) => String(w || '').replace(/[^a-z0-9]/gi, '')).filter((w) => w.length >= 2).slice(0, 6);
++  const tokenClause = words.length ? words.map((w) => `"${w}"`).join(' OR ') : `"${String(entity).replace(/"/g, '')}"`;
++  const q = `mediatype:movies AND (${tokenClause}) AND (licenseurl:*creativecommons* OR licenseurl:*publicdomain*) AND -licenseurl:*nc* AND -licenseurl:*nd*`;
++  const searchUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier,title,description,subject,creator,licenseurl&rows=40&page=1&output=json`;
++  try {
++    searchAttempts += 1;
++    const res = await fetchImpl(searchUrl, { headers: { 'User-Agent': USER_AGENT, accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
++    if (!res.ok) { error = `archive.org advancedsearch HTTP ${res.status}`; return { sources, check, searchAttempts, rejected, error }; }
++    const docs = (await res.json())?.response?.docs || [];
++    for (const doc of docs) {
++      if (!doc?.identifier) continue;
++      const licUrl = String(Array.isArray(doc.licenseurl) ? doc.licenseurl[0] : (doc.licenseurl || ''));
++      if (!ALLOWED_CC_URL_RE.test(licUrl) || FORBIDDEN_LIC_RE.test(licUrl)) { rejected.license_not_cc_or_missing += 1; continue; }
++      const docText = `${doc.title || ''} ${doc.description || ''} ${Array.isArray(doc.subject) ? doc.subject.join(' ') : (doc.subject || '')}`;
++      if (NEG_CONTENT_RE.test(docText)) { rejected.negative_content += 1; continue; }
++      if (!textHasEntity(docText, entity, tokens)) { rejected.entity_text_mismatch += 1; continue; }
++      try {
++        const metaUrl = `https://archive.org/metadata/${encodeURIComponent(doc.identifier)}`;
++        const mRes = await fetchImpl(metaUrl, { headers: { 'User-Agent': USER_AGENT, accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
++        if (!mRes.ok) continue;
++        const meta = await mRes.json();
++        const vidFile = (meta.files || []).filter((f) => /\.(mp4|webm|mkv)$/i.test(f.name || '') && (f.width === undefined || Number(f.width) >= 1920) && (f.height === undefined || Number(f.height) >= 1080) && (f.length === undefined || Number(f.length) >= 24.5) && Number(f.size || 0) > 0 && Number(f.size) <= 4 * maxSourceBytes)
++          .sort((a, b) => Number(a.size) - Number(b.size))[0];
++        if (!vidFile) { rejected.no_video_file += 1; continue; }
++        const basis = /by-sa/i.test(licUrl) ? 'CC-BY-SA' : (/zero|mark/i.test(licUrl) ? 'CC0' : 'CC-BY');
++        sources.push({
++          source_id: `ia_${doc.identifier}`, origin_platform: 'internet_archive',
++          creator: String(Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || doc.identifier)).slice(0, 160),
++          source_title: String(doc.title || doc.identifier),
++          source_url: `https://archive.org/details/${encodeURIComponent(doc.identifier)}`, evidence_url: metaUrl,
++          media_url: `https://archive.org/download/${encodeURIComponent(doc.identifier)}/${encodeURIComponent(vidFile.name)}`,
++          known_bytes: Number(vidFile.size), license_basis: basis, license_url: licUrl,
++          partial_download: Number(vidFile.size) > maxSourceBytes, duration_hint: Number(vidFile.length || 0),
++          cc_check: check, raw_doc: { identifier: doc.identifier, title: doc.title, licenseurl: licUrl, file: vidFile.name }
++        });
++      } catch {}
++    }
++  } catch (err) { error = String(err?.message || err).slice(0, 240); }
++  return { sources, check, searchAttempts, rejected, error };
++}
++
++async function searchWikimediaEntityCc({ entity, tokens, fetchImpl, maxSourceBytes = DEFAULT_MAX_SOURCE_BYTES }) {
++  const check = WIKIMEDIA_CC_CHECK;
++  const raw = [];
++  const sources = [];
++  const rejected = { negative_content: 0, entity_text_mismatch: 0 };
++  let searchAttempts = 0;
++  let error = null;
++  try {
++    searchAttempts += 1;
++    await fetchWmTopicPaginated(entity, 'any', tokens, maxSourceBytes, fetchImpl, raw);
++    for (const s of raw) {
++      const text = String(s.source_title || '');
++      if (NEG_CONTENT_RE.test(text)) { rejected.negative_content += 1; continue; }
++      if (!textHasEntity(text, entity, tokens)) { rejected.entity_text_mismatch += 1; continue; }
++      sources.push({ ...s, cc_check: check });
++    }
++  } catch (err) { error = String(err?.message || err).slice(0, 240); }
++  return { sources, check, searchAttempts, rejected, error };
++}
++
++async function searchPeerTubeEntityCc({ entity, tokens, fetchImpl, maxSourceBytes = DEFAULT_MAX_SOURCE_BYTES }) {
++  const check = PEERTUBE_CC_CHECK;
++  const sources = [];
++  const rejected = { license_not_cc_or_missing: 0, negative_content: 0, entity_text_mismatch: 0, no_video_file: 0 };
++  let searchAttempts = 0;
++  let error = null;
++  try {
++    searchAttempts += 1;
++    const params = new URLSearchParams({ search: entity, isLive: 'false', nsfw: 'false', durationMin: '24', count: '30', start: '0' });
++    for (const l of ['1', '2', '7']) params.append('licenceOneOf', l);
++    const ptUrl = `https://sepiasearch.org/api/v1/search/videos?${params.toString()}`;
++    const res = await fetchImpl(ptUrl, { headers: { 'User-Agent': USER_AGENT, accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
++    if (!res.ok) { error = `sepiasearch HTTP ${res.status}`; return { sources, check, searchAttempts, rejected, error }; }
++    const data = (await res.json()).data || [];
++    for (const v of data) {
++      if (!v?.uuid || v.isLive || v.nsfw) continue;
++      const text = `${v.name || ''} ${v.description || ''}`;
++      if (NEG_CONTENT_RE.test(text)) { rejected.negative_content += 1; continue; }
++      if (!textHasEntity(text, entity, tokens)) { rejected.entity_text_mismatch += 1; continue; }
++      try {
++        const detailsUrl = `https://${v.account?.host}/api/v1/videos/${v.uuid}`;
++        const dRes = await fetchImpl(detailsUrl, { headers: { 'User-Agent': USER_AGENT, accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
++        if (!dRes.ok) continue;
++        const d = await dRes.json();
++        const licId = Number(d.licence?.id || 0);
++        if (![1, 2, 7].includes(licId)) { rejected.license_not_cc_or_missing += 1; continue; }
++        const f = (d.files || []).filter((x) => Number(x.resolution?.id || 0) >= 1080 && (x.fileDownloadUrl || x.fileUrl) && (!x.size || Number(x.size) <= 4 * maxSourceBytes))
++          .sort((a, b) => Number(a.size || 0) - Number(b.size || 0))[0];
++        if (!f) { rejected.no_video_file += 1; continue; }
++        const basis = licId === 2 ? 'CC-BY-SA' : (licId === 7 ? 'CC0' : 'CC-BY');
++        sources.push({
++          source_id: `pt_${v.uuid}`, origin_platform: 'peertube',
++          creator: String(v.channel?.displayName || v.account?.name || v.uuid).slice(0, 160),
++          source_title: String(v.name || entity), source_url: v.url, evidence_url: detailsUrl,
++          media_url: f.fileDownloadUrl || f.fileUrl, known_bytes: Number(f.size || 0), license_basis: basis,
++          partial_download: Number(f.size || 0) > maxSourceBytes, duration_hint: Number(v.duration || 0),
++          license_url: basis === 'CC0' ? 'https://creativecommons.org/publicdomain/zero/1.0/' : (basis === 'CC-BY-SA' ? 'https://creativecommons.org/licenses/by-sa/4.0/' : 'https://creativecommons.org/licenses/by/4.0/'),
++          cc_check: check, raw_doc: { uuid: v.uuid, licence: d.licence, file: f.fileDownloadUrl || f.fileUrl }
++        });
++      } catch {}
++    }
++  } catch (err) { error = String(err?.message || err).slice(0, 240); }
++  return { sources, check, searchAttempts, rejected, error };
++}
++
+ export async function discoverLiveTrendCcSources({ entityName = '', entityTokens = [], fetchImpl = fetch, youtubeApiKey = process.env.YOUTUBE_API_KEY || process.env.YT_API_KEY || process.env.YOUTUBE_DATA_API_KEY || '', platform = '' } = {}) {
+   const entity = String(entityName || (entityTokens || []).join(' ') || '').trim();
+   const tokens = (entityTokens || []).map((t) => String(t || '').trim()).filter(Boolean);
+   const yt = youtubeApiKey
+     ? await searchYoutubeCreativeCommons({ entity, tokens, fetchImpl, apiKey: youtubeApiKey })
+     : await searchYoutubeCreativeCommonsKeyless({ entity, tokens });
+-  const ody = await searchOdyseeEntityCc({ entity, tokens, fetchImpl });
++  const [ody, ia, wm, pt] = await Promise.all([
++    searchOdyseeEntityCc({ entity, tokens, fetchImpl }),
++    withTimeout(searchArchiveOrgEntityCc({ entity, tokens, fetchImpl }), 25000, { sources: [], check: ARCHIVE_ORG_CC_CHECK, searchAttempts: 1, rejected: { archive_search_timeout: 1 }, error: 'archive.org search timeout' }),
++    withTimeout(searchWikimediaEntityCc({ entity, tokens, fetchImpl }), 25000, { sources: [], check: WIKIMEDIA_CC_CHECK, searchAttempts: 1, rejected: { wikimedia_search_timeout: 1 }, error: 'wikimedia search timeout' }),
++    withTimeout(searchPeerTubeEntityCc({ entity, tokens, fetchImpl }), 25000, { sources: [], check: PEERTUBE_CC_CHECK, searchAttempts: 1, rejected: { peertube_search_timeout: 1 }, error: 'peertube search timeout' })
++  ]);
+   const titleOverlapRejected = [];
+-  const sources = [...yt.sources, ...ody.sources].filter((s) => {
++  const all = [...yt.sources, ...ody.sources, ...ia.sources, ...wm.sources, ...pt.sources];
++  const sources = all.filter((s) => {
+     if (titleHasEntityTokenOverlap(s.source_title, entity, tokens)) return true;
+     titleOverlapRejected.push(s.source_id);
+     return false;
+   });
+-  const ccChecksUsed = [yt.check, ody.check];
++  const candidateCountsBySource = { youtube_cc: 0, odysee_cc: 0, internet_archive: 0, wikimedia: 0, peertube: 0 };
++  for (const s of sources) candidateCountsBySource[s.origin_platform] = (candidateCountsBySource[s.origin_platform] || 0) + 1;
++  const preTitleCountsBySource = {};
++  for (const s of all) preTitleCountsBySource[s.origin_platform] = (preTitleCountsBySource[s.origin_platform] || 0) + 1;
++  const ccChecksUsed = [yt.check, ody.check, ia.check, wm.check, pt.check];
+   if (yt.rejected?.licensed_content_unverifiable !== undefined) ccChecksUsed.push('youtube_keyless_contentDetails.licensedContent_unavailable_recorded');
+   return {
+     sources,
+@@ -470,11 +618,16 @@ export async function discoverLiveTrendCcSources({ entityName = '', entityTokens
+     cc_check_used: youtubeApiKey ? YT_CC_SEARCH_LICENSE_CHECK : YT_CC_KEYLESS_CHECK,
+     youtube_check: youtubeApiKey ? YT_CC_SEARCH_LICENSE_CHECK : YT_CC_KEYLESS_CHECK,
+     odysee_check: ODYSEE_CC_LICENSE_CHECK,
+-    search_attempts: Number(yt.searchAttempts || 0) + Number(ody.searchAttempts || 0),
++    archive_org_check: ARCHIVE_ORG_CC_CHECK,
++    wikimedia_check: WIKIMEDIA_CC_CHECK,
++    peertube_check: PEERTUBE_CC_CHECK,
++    candidate_counts_by_source: candidateCountsBySource,
++    pre_title_candidate_counts_by_source: preTitleCountsBySource,
++    search_attempts: Number(yt.searchAttempts || 0) + Number(ody.searchAttempts || 0) + Number(ia.searchAttempts || 0) + Number(wm.searchAttempts || 0) + Number(pt.searchAttempts || 0),
+     bot_block_search_errors: Number(yt.botBlockErrors || 0) + Number(ody.botBlockErrors || 0),
+-    rejected: { ...yt.rejected, ...ody.rejected, title_no_entity_overlap: titleOverlapRejected.length },
++    rejected: { ...sumRejected(yt.rejected, ody.rejected, ia.rejected, wm.rejected, pt.rejected), title_no_entity_overlap: titleOverlapRejected.length },
+     title_overlap_rejected_source_ids: titleOverlapRejected,
+-    errors: [yt.error, ody.error].filter(Boolean),
++    errors: [yt.error, ody.error, ia.error, wm.error, pt.error].filter(Boolean),
+     platform
+   };
+ }
+@@ -693,6 +846,17 @@ export async function harvestAndVerify80Clips({
+   let totalDownloadedBytes = 0;
+   let rejectCacheDirty = false;
+   await fsp.mkdir(downloadDir, { recursive: true });
++  const freeInstanceLists = harvestLiveTrend
++    ? await resolveFreeInstanceLists({ fetchImpl, timeoutMs: 20000 })
++    : { invidious: [], piped: [], sources: {} };
++  const downloadStrategyStats = emptyStrategyStats();
++  const downloadRoutes = [];
++  const downloadAttemptDetails = [];
++  if (ccDiagnostic) {
++    ccDiagnostic.free_instance_lists = ccDiagnostic.free_instance_lists || [];
++    ccDiagnostic.free_instance_lists.push({ platform, entityName, ...freeInstanceLists.sources });
++    persistCcDiagnostic();
++  }
+ 
+   for (const src of sources) {
+     if (botBlockAborted) break;
+@@ -714,29 +878,51 @@ export async function harvestAndVerify80Clips({
+     }
+     downloadAttempts += 1;
+     let ytDlpArgv = null;
++    let downloadRoute = null;
++    let strategyAttempts = [];
+     try {
+       if (src.partial_download) {
+         const capSec = Math.min(Math.max(Number(src.duration_hint || 0), introSkipSec + segmentDurationSec + outroMarginSec), 180);
+         execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-user_agent', USER_AGENT, '-t', String(capSec), '-i', src.media_url, '-c', 'copy', rawPath], { stdio: 'ignore', timeout: 180000 });
+         totalDownloadedBytes += (await fsp.stat(rawPath)).size;
++        downloadRoute = { strategy: 'direct_ffmpeg_partial', instance: null };
+       } else if (src.use_yt_dlp) {
+-        const endSec = Math.min(320, Math.max(120, Math.floor((src.duration_hint || 240) - outroMarginSec)));
+-        ytDlpArgv = ['--no-playlist', '--download-sections', `*00:00:08-00:${String(Math.floor(endSec / 60)).padStart(2, '0')}:${String(endSec % 60).padStart(2, '0')}`, '--max-filesize', '180M', '-f', 'bestvideo[height>=1080][ext=mp4]+bestaudio[ext=m4a]/best[height>=1080]', '--merge-output-format', 'mp4', '-o', rawPath, src.media_url];
+-        if (ccDiagnostic) {
+-          const run = spawnSync('yt-dlp', ytDlpArgv, { encoding: 'utf8', timeout: 90000, maxBuffer: 64 * 1024 * 1024 });
+-          if (run.error) { run.error.status = run.status; run.error.signal = run.signal; run.error.stdout = run.stdout; run.error.stderr = run.stderr; throw run.error; }
+-          if (run.status !== 0) {
+-            const err = new Error(`Command failed: yt-dlp ${ytDlpArgv.join(' ')}`);
+-            err.status = run.status; err.signal = run.signal; err.stdout = run.stdout; err.stderr = run.stderr;
+-            throw err;
++        const videoId = src.raw_doc?.id || (/(?:v=|youtu\.be\/|\/shorts\/)([A-Za-z0-9_-]{11})/.exec(String(src.source_url || '')) || [])[1] || null;
++        const ytDlpRunner = (outPath) => {
++          const endSec = Math.min(320, Math.max(120, Math.floor((src.duration_hint || 240) - outroMarginSec)));
++          ytDlpArgv = ['--no-playlist', '--download-sections', `*00:00:08-00:${String(Math.floor(endSec / 60)).padStart(2, '0')}:${String(endSec % 60).padStart(2, '0')}`, '--max-filesize', '180M', '-f', 'bestvideo[height>=1080][ext=mp4]+bestaudio[ext=m4a]/best[height>=1080]', '--merge-output-format', 'mp4', '-o', outPath, src.media_url];
++          if (ccDiagnostic) {
++            const run = spawnSync('yt-dlp', ytDlpArgv, { encoding: 'utf8', timeout: 90000, maxBuffer: 64 * 1024 * 1024 });
++            if (run.error) { run.error.status = run.status; run.error.signal = run.signal; run.error.stdout = run.stdout; run.error.stderr = run.stderr; throw run.error; }
++            if (run.status !== 0) {
++              const err = new Error(`Command failed: yt-dlp ${ytDlpArgv.join(' ')}`);
++              err.status = run.status; err.signal = run.signal; err.stdout = run.stdout; err.stderr = run.stderr;
++              throw err;
++            }
++          } else {
++            execFileSync('yt-dlp', ytDlpArgv, { stdio: 'ignore', timeout: 90000 });
+           }
+-        } else {
+-          execFileSync('yt-dlp', ytDlpArgv, { stdio: 'ignore', timeout: 90000 });
++          return outPath;
++        };
++        const dl = await downloadYoutubeVideoWithStrategies({
++          videoId, destPath: rawPath, fetchImpl, ytDlpRunner,
++          invidiousInstances: freeInstanceLists.invidious, pipedInstances: freeInstanceLists.piped,
++          timeoutMs: 20000, mediaTimeoutMs: 90000, maxBytes: maxSourceBytes, minDurationSec: 1,
++          strategyStats: downloadStrategyStats
++        });
++        strategyAttempts = dl.attempts;
++        downloadRoute = { strategy: dl.strategy, instance: dl.instance };
++        downloadAttemptDetails.push({ source_id: src.source_id, video_id: videoId, attempts: dl.attempts });
++        if (ccDiagnostic) {
++          ccDiagnostic.download_routes = ccDiagnostic.download_routes || [];
++          ccDiagnostic.download_routes.push({ source_id: src.source_id, video_id: videoId, route: dl.route, strategy: dl.strategy, instance: dl.instance, title: src.source_title, creator: src.creator });
++          persistCcDiagnostic();
+         }
+         totalDownloadedBytes += (await fsp.stat(rawPath)).size;
+       } else {
+         const dl = await downloadFileStream({ url: src.media_url, destPath: rawPath, maxBytes: maxSourceBytes, fetchImpl });
+         totalDownloadedBytes += dl.bytes;
++        downloadRoute = { strategy: 'direct_http', instance: null };
+       }
+ 
+       const srcMeta = probeSourceStreams(rawPath);
+@@ -803,8 +989,11 @@ export async function harvestAndVerify80Clips({
+             vod_id: src.source_url, vod_offset_s: startSec, local_path: segPath, media_url: src.media_url,
+             source_title: src.source_title || gameQuery, title: src.source_title || gameQuery,
+             topic_slug: cls.topic_slug, topic_name: cls.topic_name, topic_tags: cls.hits || [],
+-            source_license: src.license_basis, attribution_text: entry.attribution, ...metrics
++            source_license: src.license_basis, attribution_text: entry.attribution,
++            download_route: downloadRoute?.strategy || null, download_instance: downloadRoute?.instance || null,
++            ...metrics
+           });
++          downloadRoutes.push({ source_id: src.source_id, clip_key: clipKey, strategy: downloadRoute?.strategy || null, instance: downloadRoute?.instance || null });
+         } catch (e) {
+           const rKey = classifyRejectReason(e.message);
+           rejectionStats[rKey] = (rejectionStats[rKey] || 0) + 1;
+@@ -825,7 +1014,16 @@ export async function harvestAndVerify80Clips({
+       const fullMsg = `${e?.message || ''} ${e?.stderr || ''}`;
+       if (isBotBlockError(fullMsg)) botBlockAttempts += 1;
+       console.log('CC_SRC_FAIL', src.source_id, '|', rKey, '|', src.creator, '|', src.source_title, '|', String(e.message).slice(0, 160));
+-      if (ccDiagnostic && ccDiagnostic.download_failures.length < 10) {
++      if (ccDiagnostic) {
++        ccDiagnostic.download_strategy_failures = ccDiagnostic.download_strategy_failures || [];
++        if (ccDiagnostic.download_strategy_failures.length < 30) {
++          ccDiagnostic.download_strategy_failures.push({
++            source_id: src.source_id, source_title: src.source_title, creator: src.creator, media_url: src.media_url,
++            attempts: e?.attempts || strategyAttempts || [], classified_reason: rKey, bot_block_detected: isBotBlockError(fullMsg)
++          });
++        }
++      }
++      if (ccDiagnostic && ccDiagnostic.download_failures.length < 30) {
+         ccDiagnostic.download_failures.push({
+           source_id: src.source_id,
+           source_title: src.source_title,
+@@ -837,6 +1035,7 @@ export async function harvestAndVerify80Clips({
+           stderr: e?.stderr === undefined || e?.stderr === null ? null : String(e.stderr),
+           stdout: e?.stdout === undefined || e?.stdout === null ? null : String(e.stdout),
+           error_message: String(e?.message || ''),
++          strategy_attempts: e?.attempts || strategyAttempts || [],
+           classified_reason: rKey,
+           bot_block_detected: isBotBlockError(fullMsg)
+         });
+@@ -867,7 +1066,10 @@ export async function harvestAndVerify80Clips({
+       download_attempts: downloadAttempts, clean_matches: verifiedRecords.length,
+       distinct_creators: creatorCounts.size, newly_added: verifiedRecords.length,
+       rejection_stats: rejectionStats, bot_block_attempts: botBlockAttempts,
+-      bot_block_aborted: botBlockAborted, abort_reason: botAbortReason
++      bot_block_aborted: botBlockAborted, abort_reason: botAbortReason,
++      candidate_counts_by_source: liveDiscovery?.candidate_counts_by_source || null,
++      download_strategy_stats: downloadStrategyStats, download_routes: downloadRoutes,
++      free_instance_lists: freeInstanceLists.sources
+     });
+     persistCcDiagnostic();
+   }
+@@ -905,7 +1107,12 @@ export async function harvestAndVerify80Clips({
+       : 0,
+     bot_block_aborted: botBlockAborted,
+     abort_reason: botAbortReason,
+-    discovery_errors: liveDiscovery?.errors || []
++    discovery_errors: liveDiscovery?.errors || [],
++    candidate_counts_by_source: liveDiscovery?.candidate_counts_by_source || null,
++    download_strategy_stats: downloadStrategyStats,
++    download_routes: downloadRoutes,
++    download_attempt_details: downloadAttemptDetails,
++    free_instance_lists: freeInstanceLists.sources
+   };
+ }
+ 
