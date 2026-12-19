@@ -6,7 +6,8 @@ import { pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { parseCliArgs } from '../../os/core/cli-args.mjs';
-import { hammingDistanceHex, SHORT_CLIP_COUNT, LONG_CLIP_COUNT, MIN_DISTINCT_BROADCASTER_EPISODE, MAX_CLIPS_PER_BROADCASTER } from '../analyze-clips.mjs';
+import { hammingDistanceHex, SHORT_CLIP_COUNT, LONG_CLIP_COUNT, MIN_DISTINCT_BROADCASTER_EPISODE, MAX_CLIPS_PER_BROADCASTER, assertAllocationReadiness } from '../analyze-clips.mjs';
+import { emitPublishSamples } from './emit-publish-samples.mjs';
 import { verifyTopicCoherence, verifyPerPlatformIndependence } from './topic-coherence.mjs';
 
 function resolveEpisodeDir(epArg) {
@@ -107,6 +108,19 @@ export async function runVerifyPipeline({ stage = 'pre-render', episodeDir, dryR
   const expLong = Number(req?.constraints?.long_clip_count || LONG_CLIP_COUNT);
 
   if (!pEntries.length) g2Errors.push('missing platform_plans');
+  try {
+    assertAllocationReadiness({
+      allocations: pAllocs,
+      skipped: req?.briefing_summary?.skipped_platforms || {},
+      shortCount: expShort,
+      longCount: expLong
+    });
+  } catch (err) {
+    g2Errors.push(String(err.message || err));
+  }
+  const planKeys = Object.keys(pPlans).sort();
+  const allocKeys = Object.keys(pAllocs).sort();
+  if (planKeys.join(',') !== allocKeys.join(',')) g2Errors.push(`platform_plans/allocation mismatch plans=${planKeys.join(',')} allocations=${allocKeys.join(',')}`);
   for (const [p, pPlan] of pEntries) {
     const sCuts = readJsonIfExists(path.join(episodeDir, `cut-${p}-short.json`))?.cuts || [];
     const lCuts = readJsonIfExists(path.join(episodeDir, `cut-${p}-long.json`))?.cuts || [];
@@ -225,6 +239,11 @@ export async function runVerifyPipeline({ stage = 'pre-render', episodeDir, dryR
         const tr = checkThumbNonBlack(path.join(mediaDir, `thumb-${p}-${f}.jpg`));
         if (!tr.ok) g10Errors.push(`${p}/${f}: ${tr.reason}`);
       }
+    }
+    try {
+      await emitPublishSamples({ episodeDir, mediaDir });
+    } catch (err) {
+      g10Errors.push(`samples_emit_failed: ${String(err.message || err)}`);
     }
     gates.G6 = { pass: g6Errors.length === 0, errors: g6Errors };
     gates.G7 = { pass: g7Errors.length === 0, errors: g7Errors };
