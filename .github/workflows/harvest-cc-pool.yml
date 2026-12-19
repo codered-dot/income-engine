@@ -30,6 +30,10 @@ on:
         description: 'Enable keyless YouTube CC search via yt-dlp'
         type: boolean
         default: true
+      skip_existing_audit:
+        description: 'Skip hydrate and audit of existing pool for incremental runs'
+        type: boolean
+        default: false
   schedule:
     - cron: '30 12 * * *'
 
@@ -61,6 +65,7 @@ jobs:
           rm -f /tmp/ffmpeg.tar.xz
           python3 -m pip install --no-cache-dir numpy onnxruntime 'opencv-python-headless==4.14.0.94' yt-dlp
       - name: Hydrate existing pool then audit and quarantine tainted or short clips
+        if: ${{ !inputs.skip_existing_audit }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
