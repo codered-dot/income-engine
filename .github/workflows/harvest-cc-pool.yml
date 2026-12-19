@@ -76,6 +76,8 @@ jobs:
           node scripts/provenance/hydrate-pool.mjs --pool=stream/pools/cc-verified-pool.json --tag=cc-pool-cache-latest
           node scripts/provenance/audit-existing-pool.mjs --pool=stream/pools/cc-verified-pool.json --min-dur=24.5
       - name: Harvest topic-verified CC/PD clips incrementally
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: |
           STRICT_FLAG=""
           YT_FLAG=""
