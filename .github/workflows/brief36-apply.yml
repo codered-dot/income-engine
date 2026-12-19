@@ -19,11 +19,16 @@ jobs:
         run: |
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
+          PATCH="${{ inputs.patch_path }}"
+          if ! head -c 5 "$PATCH" | grep -q '^diff '; then
+            base64 -d "$PATCH" > /tmp/decoded.patch
+            PATCH=/tmp/decoded.patch
+          fi
           for attempt in 1 2 3 4 5; do
             git fetch origin main
             git reset --hard origin/main
-            if git apply --check "${{ inputs.patch_path }}"; then
-              git apply "${{ inputs.patch_path }}"
+            if git apply --check "$PATCH"; then
+              git apply "$PATCH"
               git add scripts tests
               git commit -m "${{ inputs.message }}"
               if git push origin HEAD:main; then exit 0; fi
