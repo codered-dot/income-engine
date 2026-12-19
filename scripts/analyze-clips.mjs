@@ -18,6 +18,8 @@ export const MAX_BROADCASTER_SHARE = 0.25;
 export const MAX_CLIPS_PER_BROADCASTER = CLIP_PROFILE === 'legacy_76' ? 11 : 8;
 export const MIN_DISTINCT_BROADCASTER_EPISODE = CLIP_PROFILE === 'legacy_76' ? 12 : 6;
 export const MIN_CROP_AREA_RATIO = 0.65;
+export const ACTIVE_READINESS_TOPICS = ['iss-earth-4k', 'spacex-launch', 'earth-storms-nature', 'deep-space-cosmos'];
+export const REQUIRED_READINESS_PLATFORMS = ['youtube', 'tiktok', 'rumble', 'odysee'];
 
 export function hammingDistanceHex(hexA, hexB) {
   if (!hexA || !hexB || hexA.length !== 16 || hexB.length !== 16) return 0;
@@ -68,10 +70,17 @@ export function deriveSafeCropGeometry({ width = 1920, height = 1080, facecamRec
 }
 
 function hasValidTriHashes(c) {
-  return Boolean(c.entry_dhash_hex?.length === 16 && c.mid_dhash_hex?.length === 16 && c.exit_dhash_hex?.length === 16);
+  return Boolean(c?.entry_dhash_hex?.length === 16 && c?.mid_dhash_hex?.length === 16 && c?.exit_dhash_hex?.length === 16);
 }
 
-function clipsConflict(a, b) {
+// Missing entry/mid/exit tri-hashes are unknown (null), never distance 0.
+// Callers must not invent a conflict or a pass from an absent hash.
+export function triHashMeanDistance(a, b) {
+  if (!hasValidTriHashes(a) || !hasValidTriHashes(b)) return null;
+  return (hammingDistanceHex(a.entry_dhash_hex, b.entry_dhash_hex) + hammingDistanceHex(a.mid_dhash_hex, b.mid_dhash_hex) + hammingDistanceHex(a.exit_dhash_hex, b.exit_dhash_hex)) / 3;
+}
+
+export function clipsConflict(a, b) {
   if (a.clip_id === b.clip_id) return true;
   if (a.vod_id && b.vod_id && a.vod_id === b.vod_id) {
     const a0 = Number(a.vod_offset_s || 0), a1 = a0 + Number(a.duration_s || 10);
@@ -83,10 +92,8 @@ function clipsConflict(a, b) {
     if (d < MIN_DHASH_HAMMING) return true;
     if (d < TIEBREAK_DHASH_HAMMING) {
       if (a.vod_id && b.vod_id && a.vod_id === b.vod_id && Math.abs(Number(a.vod_offset_s || 0) - Number(b.vod_offset_s || 0)) < 15.0) return true;
-      if (hasValidTriHashes(a) && hasValidTriHashes(b)) {
-        const m = (hammingDistanceHex(a.entry_dhash_hex, b.entry_dhash_hex) + hammingDistanceHex(a.mid_dhash_hex, b.mid_dhash_hex) + hammingDistanceHex(a.exit_dhash_hex, b.exit_dhash_hex)) / 3;
-        if (m < TIEBREAK_DHASH_HAMMING) return true;
-      }
+      const m = triHashMeanDistance(a, b);
+      if (m !== null && m < TIEBREAK_DHASH_HAMMING) return true;
     }
   }
   return false;
@@ -203,7 +210,45 @@ export function allocateDisjoint76(candidates, {
   return { short_clips: selected.slice(0, shortCount), long_clips: selected.slice(shortCount, totalRequired), all_clips: selected, distinct_broadcasters: activeBroadcasters };
 }
 
-export function allocatePerPlatformTopics({ briefing, normalizedPool, retired = new Set(), dryRun = false, shortCount = SHORT_CLIP_COUNT, longCount = LONG_CLIP_COUNT }) {
+export function assertAllocationReadiness({ allocations = {}, skipped = {}, shortCount = SHORT_CLIP_COUNT, longCount = LONG_CLIP_COUNT } = {}) {
+  const errors = [];
+  const skippedKeys = Object.keys(skipped || {});
+  if (skippedKeys.length > 0) errors.push(`skipped_platforms_non_empty ${JSON.stringify(skipped)}`);
+  const platforms = Object.keys(allocations || {});
+  if (platforms.length < 4) errors.push(`active_platforms=${platforms.length} < 4`);
+  else if (platforms.length !== 4) errors.push(`active_platforms=${platforms.length} !== 4`);
+  for (const p of REQUIRED_READINESS_PLATFORMS) {
+    if (!platforms.includes(p)) errors.push(`missing_platform=${p}`);
+  }
+  const topicsByPlatform = [];
+  for (const p of platforms) {
+    const alloc = allocations[p] || {};
+    const topicSlug = alloc.topic?.topic_slug || alloc.topic_slug || null;
+    topicsByPlatform.push(topicSlug);
+    if (!ACTIVE_READINESS_TOPICS.includes(topicSlug)) {
+      errors.push(`${p}: topic_slug=${topicSlug} not in ${ACTIVE_READINESS_TOPICS.join(',')}`);
+    }
+    const shortClips = Array.isArray(alloc.short_clips) ? alloc.short_clips : [];
+    const longClips = Array.isArray(alloc.long_clips) ? alloc.long_clips : [];
+    const idOf = (c) => c?.clip_id || c?.clip_key || null;
+    const shortIds = new Set(shortClips.map(idOf).filter(Boolean));
+    const longIds = new Set(longClips.map(idOf).filter(Boolean));
+    const uniqueTotal = new Set([...shortIds, ...longIds]);
+    if (shortIds.size < shortCount) errors.push(`${p}: unique_short_clips=${shortIds.size} < ${shortCount}`);
+    if (longIds.size < longCount) errors.push(`${p}: unique_long_clips=${longIds.size} < ${longCount}`);
+    if (uniqueTotal.size < shortCount + longCount) errors.push(`${p}: unique_total_clips=${uniqueTotal.size} < ${shortCount + longCount}`);
+  }
+  const topicSet = new Set(topicsByPlatform.filter(Boolean));
+  if (topicSet.size !== ACTIVE_READINESS_TOPICS.length || !ACTIVE_READINESS_TOPICS.every((t) => topicSet.has(t))) {
+    errors.push(`topics=${JSON.stringify(topicsByPlatform)} must be exactly ${JSON.stringify(ACTIVE_READINESS_TOPICS)} one distinct subject per platform`);
+  } else if (topicSet.size !== topicsByPlatform.length) {
+    errors.push(`duplicate_subject_per_platform topics=${JSON.stringify(topicsByPlatform)}`);
+  }
+  if (errors.length > 0) throw new Error(`ERR_OFFLINE_READINESS_FAILED: ${errors.join('; ')}`);
+  return true;
+}
+
+export function allocatePerPlatformTopics({ briefing, normalizedPool, retired = new Set(), dryRun = false, shortCount = SHORT_CLIP_COUNT, longCount = LONG_CLIP_COUNT, failClosed = false }) {
   const usedGlobal = new Set(retired);
   const platformSpecs = [
     ['youtube', briefing?.platform_briefings?.youtube_long || briefing?.platform_briefings?.youtube_shorts],
@@ -273,7 +318,9 @@ export function allocatePerPlatformTopics({ briefing, normalizedPool, retired = 
       skipped[platform] = String(err.message || err);
     }
   }
-  if (Object.keys(allocations).length === 0) {
+  if (failClosed) {
+    assertAllocationReadiness({ allocations, skipped, shortCount, longCount });
+  } else if (Object.keys(allocations).length === 0) {
     throw new Error(`ERR_NO_COHERENT_PLATFORM_READY: ${JSON.stringify(skipped)}`);
   }
   return { allocations, skipped };
@@ -347,7 +394,7 @@ export async function runAnalyzeClips({ briefingPath, poolPath, registryPath = '
       };
     });
 
-  const { allocations, skipped } = allocatePerPlatformTopics({ briefing, normalizedPool, retired, dryRun });
+  const { allocations, skipped } = allocatePerPlatformTopics({ briefing, normalizedPool, retired, dryRun, failClosed: !dryRun });
   const firstAlloc = Object.values(allocations)[0];
   const req = {
     protocol_version: '2026.12.4',
