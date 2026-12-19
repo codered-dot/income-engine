@@ -1,0 +1,55 @@
+name: brief38-dry-run
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install deps
+        run: |
+          npm ci
+          sudo apt-get update && sudo apt-get install -y fonts-dejavu-core xz-utils curl
+          curl -fsSL -o /tmp/ffmpeg.tar.xz https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz
+          sudo tar xf /tmp/ffmpeg.tar.xz --strip-components=2 -C /usr/local/bin --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'
+          rm -f /tmp/ffmpeg.tar.xz
+          python3 -m pip install --no-cache-dir numpy onnxruntime 'opencv-python-headless==4.14.0.94' 'yt-dlp[default]'
+          curl -fsSL https://deno.land/install.sh | sh -s -- -y
+          echo "$HOME/.deno/bin" >> "$GITHUB_PATH"
+      - name: Run keyed dry run (no render, no publish)
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          ALLOW_LIVE_PUBLISH: 'false'
+          TREND_HARVEST_TIME_BUDGET_SEC: '1200'
+          TREND_CANDIDATE_SCORE_LIMIT: '8'
+          CC_DIAGNOSTIC_JSON: tmp/brief38/diagnosis.json
+        run: |
+          mkdir -p tmp/brief38
+          set +e
+          node loop/auto.mjs --episode ep_trend_first_check_v3 --no-render > tmp/brief38/auto.log 2>&1
+          code=$?
+          set -e
+          echo "$code" > tmp/brief38/exit_code.txt
+          echo "EXIT_CODE=$code"
+          tail -120 tmp/brief38/auto.log
+      - name: Upload brief38 dry run artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: brief38-dry-run-artifacts
+          if-no-files-found: ignore
+          path: |
+            stream/trends/platform-*.json
+            stream/pools/cc-verified-pool.json
+            PROVENANCE_REGISTRY.jsonl
+            state/episode-history.json
+            os/state/runs/ep_trend_first_check_v3/
+            tmp/brief38/
