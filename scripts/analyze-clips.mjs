@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { parseCliArgs } from '../os/core/cli-args.mjs';
-import { TOPIC_CATALOG, classifyTextTopic, containsEntity } from './gates/topic-coherence.mjs';
+import { TOPIC_CATALOG, classifyTextTopic, containsEntity, passesTopicTextPolicy, normalizeText } from './gates/topic-coherence.mjs';
 
 export const CLIP_PROFILE = process.env.CODERED_CLIP_PROFILE === 'legacy_76' ? 'legacy_76' : 'viral_36';
 export const SHORT_CLIP_COUNT = CLIP_PROFILE === 'legacy_76' ? 22 : 12;
@@ -248,6 +248,20 @@ export function assertAllocationReadiness({ allocations = {}, skipped = {}, shor
   return true;
 }
 
+export function clipPassesTopicCoherence(clip, topicSlug) {
+  const cat = TOPIC_CATALOG.find((t) => t.topic_slug === topicSlug);
+  if (!cat) return false;
+  const text = [clip.source_title, clip.title, clip.attribution_text, ...(clip.topic_tags || [])].join(' ');
+  if (!passesTopicTextPolicy(text, cat).ok) return false;
+  const allowed = (cat.topic_entities || []).map(normalizeText);
+  for (const ft of TOPIC_CATALOG) {
+    if (ft.topic_slug === topicSlug) continue;
+    const fList = ft.foreign_block_entities || ft.topic_entities || [];
+    if (fList.some((fe) => !allowed.includes(normalizeText(fe)) && containsEntity(text, fe))) return false;
+  }
+  return true;
+}
+
 export function allocatePerPlatformTopics({ briefing, normalizedPool, retired = new Set(), dryRun = false, shortCount = SHORT_CLIP_COUNT, longCount = LONG_CLIP_COUNT, failClosed = false }) {
   const usedGlobal = new Set(retired);
   const platformSpecs = [
@@ -273,6 +287,7 @@ export function allocatePerPlatformTopics({ briefing, normalizedPool, retired = 
       const key = c.clip_key || c.clip_id;
       if (usedGlobal.has(key)) return false;
       if (c.topic_slug !== topicSlug) return false;
+      if (!clipPassesTopicCoherence(c, topicSlug)) return false;
       const text = [c.source_title, c.title, c.attribution_text, ...(c.topic_tags || [])].join(' ');
       return entities.some((e) => containsEntity(text, e));
     });
@@ -375,6 +390,7 @@ export async function runAnalyzeClips({ briefingPath, poolPath, registryPath = '
         source_title: c.source_title || c.title || prov?.attribution || c.clip_id,
         title: c.title || c.source_title || 'Verified Footage',
         duration_s: Number(c.duration_s || 12),
+        visual_audit_passed: c.visual_audit_passed === true,
         width: Number(c.width || 1920),
         height: Number(c.height || 1080),
         fps: Number(c.fps || 60),
