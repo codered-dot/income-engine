@@ -21,19 +21,28 @@ export async function populateLivePlatformBriefings({
     normalizeFn: normalizePoolClips,
     allocateFn: allocateDisjoint76,
     // Brief 36: rank trend entities by how many title-matching CC candidates the free sources can supply.
-    candidateScoreFn: async ({ platform, subject_name, subject_slug, entity_tokens, normalized_keywords }) => {
+    candidateScoreFn: async ({ platform, entity_kind, subject_name, subject_slug, entity_tokens, normalized_keywords }) => {
       const d = await discoverLiveTrendCcSources({
         entityName: subject_name || subject_slug,
         entityTokens: entity_tokens || normalized_keywords || String(subject_slug).split('-'),
+        entityKind: entity_kind || 'primary',
         fetchImpl,
         youtubeApiKey: process.env.YOUTUBE_API_KEY || process.env.YT_API_KEY || process.env.YOUTUBE_DATA_API_KEY || '',
         platform
       });
-      return { total: (d.sources || []).length, by_source: d.candidate_counts_by_source, rejected: d.rejected, errors: d.errors };
+      return {
+        total: (d.sources || []).length,
+        by_source: d.candidate_counts_by_source,
+        rejected: d.rejected,
+        errors: d.errors,
+        expected_clean_candidates: d.visual_supply?.expected_clean_candidates ?? null,
+        visual_supply: d.visual_supply || null
+      };
     },
-    harvestFn: async ({ platform, gameQuery, entityName, entityTokens, topicSlug, topicName, topicTerms, targetCount, timeBudgetSec }) =>
+    harvestFn: async ({ platform, entityKind, gameQuery, entityName, entityTokens, topicSlug, topicName, topicTerms, targetCount, timeBudgetSec }) =>
       harvestAndVerify80Clips({
         platform,
+        entityKind: entityKind || 'primary',
         gameQuery: entityName || gameQuery,
         entityName: entityName || gameQuery,
         entityTokens: entityTokens || topicTerms || [],

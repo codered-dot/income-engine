@@ -333,6 +333,7 @@ export function allocatePerPlatformTopics({
   ];
   const allocations = {};
   const skipped = {};
+  const failures = [];
   const todayUtc = new Date().toISOString().slice(0, 10);
 
   for (const [platform, pb] of platformSpecs) {
@@ -341,6 +342,7 @@ export function allocatePerPlatformTopics({
       skipped[platform] = skipInfo;
       continue;
     }
+    try {
     const master = resolvePlatformTopicMaster({ briefing, platform, pb, todayUtc });
     const subj = master.subj;
     const evidence = master.evidence;
@@ -404,12 +406,33 @@ export function allocatePerPlatformTopics({
       all_clips: alloc.all_clips,
       distinct_broadcasters: alloc.distinct_broadcasters
     };
+    } catch (error) {
+      if (!failClosed) throw error;
+      const msg = String(error?.message || error);
+      const code = (msg.match(/ERR_[A-Z0-9_]+/) || [`ERR_ALLOCATION_FAILED_${platform.toUpperCase()}`])[0];
+      const failure = { platform, code, message: msg };
+      failures.push(failure);
+      skipped[platform] = {
+        status: 'failed_underfloor',
+        reason: code,
+        errorCode: code,
+        detail: msg
+      };
+    }
   }
 
+  if (failures.length) {
+    const err = new Error(failures[0].message);
+    err.code = failures[0].code;
+    err.failures = failures;
+    err.allocations = allocations;
+    err.skipped = skipped;
+    throw err;
+  }
   if (failClosed) {
     assertAllocationReadiness({ allocations, skipped, shortCount, longCount, todayUtc });
   }
-  return { allocations, skipped };
+  return { allocations, skipped, failures };
 }
 
 export function assertAllocationReadiness({
@@ -519,39 +542,92 @@ export async function runAnalyzeClips({ briefingPath, poolPath, registryPath = '
     rawPool = Array.isArray(parsed) ? parsed : (parsed.clips || []);
   }
 
-  if (!dryRun && provEntries.length < TOTAL_EPISODE_CLIPS) {
-    throw new Error(`ERR_PROVENANCE_UNVERIFIED_POOL_TOO_SMALL: ${provEntries.length} < ${TOTAL_EPISODE_CLIPS}`);
-  }
-
-  const normalizedPool = normalizePoolClips(rawPool, provEntries, { filterByProvenance: !dryRun });
-
-  const { allocations, skipped } = allocatePerPlatformTopics({ briefing, normalizedPool, retired, dryRun, failClosed: !dryRun });
-  const firstAlloc = Object.values(allocations)[0];
-  const req = {
-    protocol_version: '2026.12.4',
-    clip_profile: CLIP_PROFILE,
-    briefing_summary: {
-      episode_id: briefing?.run_meta?.episode_id || 'ep_dry_run',
-      required_anti_template: briefing?.anti_template_fingerprint || { lut_id: 'high_contrast_cobalt', caption_palette_id: 'white_cyan_impact', synth_key: 'F_minor', synth_bpm: 132, hook_cut_pattern_id: 'countdown_flash_3cut' },
-      enabled_platforms: Object.keys(allocations),
-      skipped_platforms: skipped
-    },
-    constraints: {
-      no_voice_over: true, no_narration: true, no_licensed_music: true, raw_gameplay_only: true,
-      short_duration_s: 40.0, short_clip_count: SHORT_CLIP_COUNT, short_min_window_s: 0.95,
-      long_duration_s: 576.0, long_clip_count: LONG_CLIP_COUNT, long_min_window_s: 1.6, long_chapter_count: 5,
-      disjoint_clips_enforced: true, topic_coherence_required: true
-    },
-    platform_allocations: allocations,
-    clip_pool: firstAlloc.all_clips,
-    dry_run_fixture_mode: Boolean(dryRun && firstAlloc.all_clips[0]?.clip_id?.startsWith('dry_'))
+  const buildRequest = ({ allocations = {}, skipped = {}, failures = [], status = 'ok', error = null }) => {
+    const firstAlloc = Object.values(allocations)[0] || null;
+    const perPlatformMap = briefing?.platforms || {};
+    const rejectionStats = {};
+    for (const [platform, entry] of Object.entries(perPlatformMap)) {
+      rejectionStats[platform] = {
+        status: entry?.status ?? null,
+        errorCode: entry?.errorCode ?? null,
+        subject: entry?.subject ?? null,
+        subject_slug: entry?.subject_slug ?? null,
+        chosen_entity: entry?.chosen_entity ?? null,
+        chosen_entity_why: entry?.chosen_entity_why ?? null,
+        rejection_stats: entry?.rejection_stats ?? null,
+        download_attempts: entry?.download_attempts ?? null,
+        candidates_found: entry?.candidates_found ?? null,
+        candidate_counts_by_source: entry?.candidate_counts_by_source ?? null,
+        download_strategy_stats: entry?.download_strategy_stats ?? null,
+        entity_selection: entry?.entity_selection ?? null
+      };
+    }
+    const errorMessage = error ? String(error?.message || error) : null;
+    const errorCode = errorMessage ? ((errorMessage.match(/ERR_[A-Z0-9_]+/) || [null])[0]) : null;
+    return {
+      protocol_version: '2026.12.4',
+      clip_profile: CLIP_PROFILE,
+      briefing_summary: {
+        episode_id: briefing?.run_meta?.episode_id || 'ep_dry_run',
+        required_anti_template: briefing?.anti_template_fingerprint || { lut_id: 'high_contrast_cobalt', caption_palette_id: 'white_cyan_impact', synth_key: 'F_minor', synth_bpm: 132, hook_cut_pattern_id: 'countdown_flash_3cut' },
+        status,
+        error_code: errorCode,
+        error_message: errorMessage,
+        enabled_platforms: Object.keys(allocations),
+        skipped_platforms: skipped,
+        failed_platforms: failures,
+        per_platform_map: perPlatformMap,
+        rejection_stats: rejectionStats
+      },
+      constraints: {
+        no_voice_over: true, no_narration: true, no_licensed_music: true, raw_gameplay_only: true,
+        short_duration_s: 40.0, short_clip_count: SHORT_CLIP_COUNT, short_min_window_s: 0.95,
+        long_duration_s: 576.0, long_clip_count: LONG_CLIP_COUNT, long_min_window_s: 1.6, long_chapter_count: 5,
+        disjoint_clips_enforced: true, topic_coherence_required: true
+      },
+      platform_allocations: allocations,
+      clip_pool: firstAlloc?.all_clips || [],
+      dry_run_fixture_mode: Boolean(dryRun && firstAlloc?.all_clips?.[0]?.clip_id?.startsWith('dry_'))
+    };
   };
-
-  if (outPath) {
+  const writeRequest = async (req) => {
+    if (!outPath) return;
     await fsp.mkdir(path.dirname(outPath), { recursive: true });
     await fsp.writeFile(outPath, JSON.stringify(req, null, 2) + '\n', 'utf8');
+  };
+  const fallbackSkipped = () => {
+    const out = {};
+    for (const platform of ['youtube', 'tiktok', 'rumble', 'odysee']) {
+      const pb = platform === 'youtube'
+        ? (briefing?.platform_briefings?.youtube_long || briefing?.platform_briefings?.youtube_shorts)
+        : briefing?.platform_briefings?.[platform];
+      const info = platformSkipInfo({ briefing, platform, pb });
+      if (info) out[platform] = info;
+    }
+    return out;
+  };
+
+  try {
+    if (!dryRun && provEntries.length < TOTAL_EPISODE_CLIPS) {
+      throw new Error(`ERR_PROVENANCE_UNVERIFIED_POOL_TOO_SMALL: ${provEntries.length} < ${TOTAL_EPISODE_CLIPS}`);
+    }
+
+    const normalizedPool = normalizePoolClips(rawPool, provEntries, { filterByProvenance: !dryRun });
+
+    const { allocations, skipped, failures = [] } = allocatePerPlatformTopics({ briefing, normalizedPool, retired, dryRun, failClosed: !dryRun });
+    const req = buildRequest({ allocations, skipped, failures, status: 'ok', error: null });
+    await writeRequest(req);
+    return req;
+  } catch (error) {
+    const allocations = error?.allocations || {};
+    const skipped = error?.skipped || fallbackSkipped();
+    const failures = Array.isArray(error?.failures) && error.failures.length
+      ? error.failures
+      : [{ platform: null, code: ((String(error?.message || error).match(/ERR_[A-Z0-9_]+/) || [null])[0]), message: String(error?.message || error) }];
+    const req = buildRequest({ allocations, skipped, failures, status: 'aborted', error });
+    await writeRequest(req);
+    throw error;
   }
-  return req;
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;

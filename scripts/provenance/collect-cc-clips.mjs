@@ -170,7 +170,7 @@ function collectWmPagesIntoOut(pages, topicSlug, topicTerms, maxSourceBytes, out
       source_url: ii.descriptionurl || ii.url, evidence_url: `https://commons.wikimedia.org/?curid=${pg.pageid}`,
       media_url: ii.url, known_bytes: fileBytes, license_basis: basis, partial_download: fileBytes > maxSourceBytes, duration_hint: Number(ii.duration || 0),
       license_url: licUrl || 'https://creativecommons.org/licenses/by-sa/4.0/',
-      raw_doc: { pageid: pg.pageid, title: pg.title, size: fileBytes, licShort }
+      raw_doc: { pageid: pg.pageid, title: pg.title, size: fileBytes, licShort, mime, description: cleanDesc.slice(0, 1000), categories: catMeta.slice(0, 1000) }
     });
   }
 }
@@ -505,7 +505,7 @@ const WIKIMEDIA_CC_CHECK = 'wikimedia_commons_extmetadata_license_short_url_cc';
 const PEERTUBE_CC_CHECK = 'sepiasearch_detail_licence_creative_commons_1_2_7';
 const NASA_VIDEO_CC_CHECK = 'nasa_video_library_public_domain_video';
 
-async function searchArchiveOrgEntityCc({ entity, tokens, fetchImpl, maxSourceBytes = DEFAULT_MAX_SOURCE_BYTES }) {
+async function searchArchiveOrgEntityCc({ entity, tokens, fetchImpl, maxSourceBytes = DEFAULT_MAX_SOURCE_BYTES, entityKind = 'primary' }) {
   const check = ARCHIVE_ORG_CC_CHECK;
   const sources = [];
   const rejected = { license_not_cc_or_missing: 0, negative_content: 0, entity_text_mismatch: 0, title_no_entity_overlap: 0, no_video_file: 0 };
@@ -513,31 +513,41 @@ async function searchArchiveOrgEntityCc({ entity, tokens, fetchImpl, maxSourceBy
   let error = null;
   const words = (tokens.length ? tokens : String(entity).split(/\s+/)).map((w) => String(w || '').replace(/[^a-z0-9]/gi, '')).filter((w) => w.length >= 2).slice(0, 6);
   const titleClause = words.length ? words.map((w) => `title:("${w}")`).join(' OR ') : `title:("${String(entity).replace(/"/g, '').replace(/[()]/g, ' ')}")`;
-  const q = `mediatype:movies AND (${titleClause}) AND (licenseurl:*creativecommons* OR licenseurl:*publicdomain*) AND -licenseurl:*nc* AND -licenseurl:*nd*`;
-  const MAX_ARCHIVE_DOCS = 36;
+  // Brief 38: game-title entities also search archive.org game subject categories.
+  // Keep the title query first so the expanded category query never crowds out title matches.
+  const safeEntity = String(entity).replace(/"/g, '').replace(/[()]/g, ' ').trim();
+  const licenceClause = '(licenseurl:*creativecommons* OR licenseurl:*publicdomain*) AND -licenseurl:*nc* AND -licenseurl:*nd*';
+  const archiveQueries = [`mediatype:movies AND (${titleClause}) AND ${licenceClause}`];
+  if (entityKind === 'game' && safeEntity) {
+    archiveQueries.push(`mediatype:movies AND (subject:("${safeEntity}") OR subject:("video games")) AND (${titleClause}) AND ${licenceClause}`);
+  }
+  const MAX_ARCHIVE_DOCS = 48;
   const candidateDocs = [];
   const seenIds = new Set();
   try {
-    for (let page = 1; page <= 3; page += 1) {
-      const searchUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier,title,description,subject,creator,licenseurl&rows=40&page=${page}&output=json`;
-      searchAttempts += 1;
-      const res = await fetchImpl(searchUrl, { headers: { 'User-Agent': USER_AGENT, accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
-      if (!res.ok) { error = `archive.org advancedsearch HTTP ${res.status}`; break; }
-      const docs = (await res.json())?.response?.docs || [];
-      if (!docs.length) break;
-      for (const doc of docs) {
-        if (!doc?.identifier || seenIds.has(doc.identifier)) continue;
-        seenIds.add(doc.identifier);
-        const licUrl = String(Array.isArray(doc.licenseurl) ? doc.licenseurl[0] : (doc.licenseurl || ''));
-        if (!ALLOWED_CC_URL_RE.test(licUrl) || FORBIDDEN_LIC_RE.test(licUrl)) { rejected.license_not_cc_or_missing += 1; continue; }
-        const docText = `${doc.title || ''} ${doc.description || ''} ${Array.isArray(doc.subject) ? doc.subject.join(' ') : (doc.subject || '')}`;
-        if (NEG_CONTENT_RE.test(docText)) { rejected.negative_content += 1; continue; }
-        if (!textHasEntity(docText, entity, tokens)) { rejected.entity_text_mismatch += 1; continue; }
-        if (!titleHasEntityTokenOverlap(doc.title || '', entity, tokens)) { rejected.title_no_entity_overlap += 1; continue; }
-        candidateDocs.push({ doc, licUrl });
+    for (const q of archiveQueries) {
+      for (let page = 1; page <= 3; page += 1) {
         if (candidateDocs.length >= MAX_ARCHIVE_DOCS) break;
+        const searchUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier,title,description,subject,creator,licenseurl,collection,mediatype&rows=40&page=${page}&output=json`;
+        searchAttempts += 1;
+        const res = await fetchImpl(searchUrl, { headers: { 'User-Agent': USER_AGENT, accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
+        if (!res.ok) { error = `archive.org advancedsearch HTTP ${res.status}`; break; }
+        const docs = (await res.json())?.response?.docs || [];
+        if (!docs.length) break;
+        for (const doc of docs) {
+          if (!doc?.identifier || seenIds.has(doc.identifier)) continue;
+          seenIds.add(doc.identifier);
+          const licUrl = String(Array.isArray(doc.licenseurl) ? doc.licenseurl[0] : (doc.licenseurl || ''));
+          if (!ALLOWED_CC_URL_RE.test(licUrl) || FORBIDDEN_LIC_RE.test(licUrl)) { rejected.license_not_cc_or_missing += 1; continue; }
+          const docText = `${doc.title || ''} ${doc.description || ''} ${Array.isArray(doc.subject) ? doc.subject.join(' ') : (doc.subject || '')}`;
+          if (NEG_CONTENT_RE.test(docText)) { rejected.negative_content += 1; continue; }
+          if (!textHasEntity(docText, entity, tokens)) { rejected.entity_text_mismatch += 1; continue; }
+          if (!titleHasEntityTokenOverlap(doc.title || '', entity, tokens)) { rejected.title_no_entity_overlap += 1; continue; }
+          candidateDocs.push({ doc, licUrl });
+          if (candidateDocs.length >= MAX_ARCHIVE_DOCS) break;
+        }
+        if (docs.length < 40 || candidateDocs.length >= MAX_ARCHIVE_DOCS) break;
       }
-      if (docs.length < 40 || candidateDocs.length >= MAX_ARCHIVE_DOCS) break;
     }
     const metas = await mapWithConcurrency(candidateDocs, 6, async ({ doc, licUrl }) => {
       try {
@@ -556,8 +566,15 @@ async function searchArchiveOrgEntityCc({ entity, tokens, fetchImpl, maxSourceBy
           source_url: `https://archive.org/details/${encodeURIComponent(doc.identifier)}`, evidence_url: metaUrl,
           media_url: `https://archive.org/download/${encodeURIComponent(doc.identifier)}/${encodeURIComponent(vidFile.name)}`,
           known_bytes: Number(vidFile.size), license_basis: basis, license_url: licUrl,
-          partial_download: Number(vidFile.size) > maxSourceBytes, duration_hint: Number(vidFile.length || 0),
-          cc_check: check, raw_doc: { identifier: doc.identifier, title: doc.title, licenseurl: licUrl, file: vidFile.name }
+          partial_download: true, duration_hint: Number(vidFile.length || 0),
+          cc_check: check, raw_doc: {
+            identifier: doc.identifier, title: doc.title, licenseurl: licUrl, file: vidFile.name,
+            mediatype: Array.isArray(doc.mediatype) ? doc.mediatype.join(' ') : (doc.mediatype || 'movies'),
+            collection: Array.isArray(doc.collection) ? doc.collection.join(' ') : (doc.collection || ''),
+            subject: Array.isArray(doc.subject) ? doc.subject.join(' ') : (doc.subject || ''),
+            description: String(doc.description || '').slice(0, 1000),
+            game_category_search: entityKind === 'game'
+          }
         };
       } catch { return null; }
     });
@@ -566,7 +583,7 @@ async function searchArchiveOrgEntityCc({ entity, tokens, fetchImpl, maxSourceBy
   return { sources, check, searchAttempts, rejected, error };
 }
 
-async function searchWikimediaEntityCc({ entity, tokens, fetchImpl, maxSourceBytes = DEFAULT_MAX_SOURCE_BYTES }) {
+async function searchWikimediaEntityCc({ entity, tokens, fetchImpl, maxSourceBytes = DEFAULT_MAX_SOURCE_BYTES, entityKind = 'primary' }) {
   const check = WIKIMEDIA_CC_CHECK;
   const raw = [];
   const seenIds = new Set();
@@ -582,7 +599,7 @@ async function searchWikimediaEntityCc({ entity, tokens, fetchImpl, maxSourceByt
     }
   };
   try {
-    const queries = [...new Set([`${entity} filemime:video`, `intitle:"${entity}" filemime:video`])];
+    const queries = [...new Set([`${entity} filemime:video`, `intitle:"${entity}" filemime:video`, ...(entityKind === 'game' ? [`${entity} gameplay filemime:video`, `intitle:"${entity}" gameplay filemime:video`] : [])])];
     for (const q of queries) {
       const tmp = [];
       searchAttempts += 1;
@@ -590,7 +607,8 @@ async function searchWikimediaEntityCc({ entity, tokens, fetchImpl, maxSourceByt
       collectUnique(tmp);
     }
     try {
-      const catSearchUrl = `https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=14&srsearch=${encodeURIComponent(`${entity} video`)}&srlimit=4&format=json`;
+      const catSearchQuery = entityKind === 'game' ? `${entity} video game` : `${entity} video`;
+      const catSearchUrl = `https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=14&srsearch=${encodeURIComponent(catSearchQuery)}&srlimit=4&format=json`;
       searchAttempts += 1;
       const catSearchRes = await fetchImpl(catSearchUrl, { headers: { 'User-Agent': USER_AGENT, 'Api-User-Agent': USER_AGENT } });
       if (catSearchRes.ok) {
@@ -722,7 +740,40 @@ async function searchNasaEntityCc({ entity, tokens, fetchImpl }) {
   return { sources, check, searchAttempts, rejected, error };
 }
 
-export async function discoverLiveTrendCcSources({ entityName = '', entityTokens = [], fetchImpl = fetch, youtubeApiKey = process.env.YOUTUBE_API_KEY || process.env.YT_API_KEY || process.env.YOUTUBE_DATA_API_KEY || '', platform = '' } = {}) {
+const PRECHECK_TALK_SLIDE_RE = /(interview|podcast|podcasting|speech|lecture|keynote|sermon|conference|panel|webinar|meetup|town\s+hall|remarks|council|meeting|symposiums?|pressesymposium|kongress|congress|hearing|testimony|debate|news|politics|political|newsandpublicaffairs|community_media|community\s+affairs|religion|spirituality|church|briefing|explainer|lesson|course|tutorial|reaction|reacts|commentary|facecam|vlog|music\s+video|concert|live\s+performance|stage|talk\s+show|talkshow|slideshow|slides|presentation|training\s+film|demonstration|masterclass|rc3|dweb|town\s+hall)/i;
+const PRECHECK_PROMO_RE = /(trailer|tráiler|teaser|promo|promotional|advert|advertisement|announcement|anuncio|anúncio|update|actualización|actualizacion|atualização|atualizacao|mise\s+à\s+jour|marketplace|anniversary|aniversário|aniversario|celebración|celebracion|celebração|celebraceo|full\s+movie|\bmovie\b|\bfilm\b|season|temporada|commercial|masterclass|إعلان|تحديث)/i;
+const PRECHECK_GAMEPLAY_RE = /(gameplay|game\s+play|playthrough|let'?s\s+play|walkthrough|speedrun|boss|match|video\s+game|gaming|fps|pvp|multiplayer|racing|race|drift|lap|track|survival|bedwars|mod|mods|how\s+to\s+play|game)/i;
+const PRECHECK_GAME_CATEGORY_RE = /(video\s+games|gaming|gameplay|let'?s\s+play|playthrough|minecraft|gran\s+turismo|zelda|doom|fallout|sonic|battlefield|grand\s+theft)/i;
+
+/** Brief 38 metadata pre-check: score expected clean-visual supply before downloading. */
+export function scoreCandidateVisualSupply(source = {}, { entityKind = 'primary' } = {}) {
+  const raw = source.raw_doc || {};
+  const title = String(source.source_title || raw.title || '');
+  const description = String(raw.description || '');
+  const categories = [raw.categories, raw.collection, raw.subject].map((v) => Array.isArray(v) ? v.join(' ') : String(v || '')).join(' ');
+  const mediatype = String(raw.mediatype || raw.mime || raw.licShort || '');
+  const text = `${title} ${description} ${categories}`.replace(/\s+/g, ' ');
+  const titleDesc = `${title} ${description}`.replace(/\s+/g, ' ');
+  const duration = Number(source.duration_hint || 0);
+  const hasTalkSlide = PRECHECK_TALK_SLIDE_RE.test(text);
+  const hasPromo = PRECHECK_PROMO_RE.test(titleDesc);
+  const hasGameCategory = PRECHECK_GAME_CATEGORY_RE.test(categories) || Boolean(raw.game_category_search);
+  const hasGameplay = PRECHECK_GAMEPLAY_RE.test(text) || entityKind === 'game';
+  const reasons = [];
+  let score = 0;
+  if (entityKind === 'game') reasons.push('game_title_entity');
+  if (/video|movies?/i.test(mediatype)) { score += 1; reasons.push('mediatype_video'); }
+  if (duration >= 27 && duration <= 3600) { score += 1; reasons.push('duration_clean_clip_band'); }
+  if (hasGameCategory) { score += 2; reasons.push('game_collection_or_category'); }
+  if (hasGameplay && !hasPromo && !hasTalkSlide) { score += 2; reasons.push('gameplay_title_or_tag_tokens'); }
+  if (hasTalkSlide) { reasons.push('talking_head_or_slide_metadata'); return { score: -10, clean_likely: false, shape: 'talking_head_or_slide_shaped', reasons }; }
+  if (hasPromo) { reasons.push('promo_or_announcement_metadata'); return { score: score - 4, clean_likely: false, shape: 'promo_or_announcement', reasons }; }
+  const cleanLikely = score >= 2;
+  if (!cleanLikely) reasons.push('low_clean_visual_signal');
+  return { score, clean_likely: cleanLikely, shape: cleanLikely ? 'expected_clean_gameplay_or_visual' : 'low_clean_visual_supply', reasons };
+}
+
+export async function discoverLiveTrendCcSources({ entityName = '', entityTokens = [], fetchImpl = fetch, youtubeApiKey = process.env.YOUTUBE_API_KEY || process.env.YT_API_KEY || process.env.YOUTUBE_DATA_API_KEY || '', platform = '', entityKind = 'primary' } = {}) {
   const entity = String(entityName || (entityTokens || []).join(' ') || '').trim();
   const tokens = (entityTokens || []).map((t) => String(t || '').trim()).filter(Boolean);
   const yt = youtubeApiKey
@@ -730,8 +781,8 @@ export async function discoverLiveTrendCcSources({ entityName = '', entityTokens
     : await searchYoutubeCreativeCommonsKeyless({ entity, tokens });
   const [ody, ia, wm, pt, nasa] = await Promise.all([
     searchOdyseeEntityCc({ entity, tokens, fetchImpl }),
-    withTimeout(searchArchiveOrgEntityCc({ entity, tokens, fetchImpl }), 45000, { sources: [], check: ARCHIVE_ORG_CC_CHECK, searchAttempts: 1, rejected: { archive_search_timeout: 1 }, error: 'archive.org search timeout' }),
-    withTimeout(searchWikimediaEntityCc({ entity, tokens, fetchImpl }), 45000, { sources: [], check: WIKIMEDIA_CC_CHECK, searchAttempts: 1, rejected: { wikimedia_search_timeout: 1 }, error: 'wikimedia search timeout' }),
+    withTimeout(searchArchiveOrgEntityCc({ entity, tokens, fetchImpl, entityKind }), 45000, { sources: [], check: ARCHIVE_ORG_CC_CHECK, searchAttempts: 1, rejected: { archive_search_timeout: 1 }, error: 'archive.org search timeout' }),
+    withTimeout(searchWikimediaEntityCc({ entity, tokens, fetchImpl, entityKind }), 45000, { sources: [], check: WIKIMEDIA_CC_CHECK, searchAttempts: 1, rejected: { wikimedia_search_timeout: 1 }, error: 'wikimedia search timeout' }),
     withTimeout(searchPeerTubeEntityCc({ entity, tokens, fetchImpl }), 12000, { sources: [], check: PEERTUBE_CC_CHECK, searchAttempts: 1, rejected: { peertube_search_timeout: 1 }, error: 'peertube search timeout' }),
     withTimeout(searchNasaEntityCc({ entity, tokens, fetchImpl }), 20000, { sources: [], check: NASA_VIDEO_CC_CHECK, searchAttempts: 1, rejected: { nasa_search_timeout: 1 }, error: 'nasa search timeout' })
   ]);
@@ -748,6 +799,24 @@ export async function discoverLiveTrendCcSources({ entityName = '', entityTokens
   for (const s of sources) candidateCountsBySource[s.origin_platform] = (candidateCountsBySource[s.origin_platform] || 0) + 1;
   const preTitleCountsBySource = {};
   for (const s of all) preTitleCountsBySource[s.origin_platform] = (preTitleCountsBySource[s.origin_platform] || 0) + 1;
+  const assessments = sources.map((s) => ({ source_id: s.source_id, origin_platform: s.origin_platform, creator: s.creator || null, title: s.source_title || null, ...scoreCandidateVisualSupply(s, { entityKind }) }));
+  const cleanAssessments = assessments.filter((a) => a.clean_likely);
+  const precheckBySource = {};
+  for (const a of cleanAssessments) precheckBySource[a.origin_platform] = (precheckBySource[a.origin_platform] || 0) + 1;
+  const expectedCleanCreators = new Set(cleanAssessments.map((a) => String(a.creator || '').trim().toLowerCase()).filter(Boolean));
+  const visualSupply = {
+    entity_kind: entityKind || 'primary',
+    total_candidates: sources.length,
+    expected_clean_candidates: cleanAssessments.length,
+    expected_clean_creators: expectedCleanCreators.size,
+    expected_clean_creator_names: [...new Set(cleanAssessments.map((a) => String(a.creator || '').trim()).filter(Boolean))].slice(0, 30),
+    expected_clean_by_source: precheckBySource,
+    talking_head_or_slide_shaped: assessments.filter((a) => a.shape === 'talking_head_or_slide_shaped').length,
+    promo_or_announcement: assessments.filter((a) => a.shape === 'promo_or_announcement').length,
+    low_clean_visual_supply: assessments.filter((a) => a.shape === 'low_clean_visual_supply').length,
+    expected_clean_source_ids: cleanAssessments.map((a) => a.source_id),
+    sample: assessments.slice(0, 20)
+  };
   const ccChecksUsed = [yt.check, ody.check, ia.check, wm.check, pt.check, nasa.check];
   if (yt.rejected?.licensed_content_unverifiable !== undefined) ccChecksUsed.push('youtube_keyless_contentDetails.licensedContent_unavailable_recorded');
   return {
@@ -761,6 +830,7 @@ export async function discoverLiveTrendCcSources({ entityName = '', entityTokens
     peertube_check: PEERTUBE_CC_CHECK,
     nasa_video_check: NASA_VIDEO_CC_CHECK,
     candidate_counts_by_source: candidateCountsBySource,
+    visual_supply: visualSupply,
     pre_title_candidate_counts_by_source: preTitleCountsBySource,
     search_attempts: Number(yt.searchAttempts || 0) + Number(ody.searchAttempts || 0) + Number(ia.searchAttempts || 0) + Number(wm.searchAttempts || 0) + Number(pt.searchAttempts || 0) + Number(nasa.searchAttempts || 0),
     bot_block_search_errors: Number(yt.botBlockErrors || 0) + Number(ody.botBlockErrors || 0),
@@ -930,7 +1000,7 @@ function classifyRejectReason(errMsg) {
 
 export async function harvestAndVerify80Clips({
   gameQuery = 'xonotic', topicSlug = 'any', topicName = '', topicTerms = [],
-  entityName = '', entityTokens = [], platform = '', harvestLiveTrend = false, youtubeApiKey = '',
+  entityName = '', entityTokens = [], platform = '', entityKind = 'primary', harvestLiveTrend = false, youtubeApiKey = '',
   targetCount = 40, strictTarget = false, segmentDurationSec = 26, segmentStepSec = 42,
   introSkipSec = 8, outroMarginSec = 6, minSegmentSec = 24.5,
   maxSourceBytes = DEFAULT_MAX_SOURCE_BYTES, maxTotalDownloadBytes = 2147483648, timeBudgetSec = 1200,
@@ -964,6 +1034,7 @@ export async function harvestAndVerify80Clips({
     ? ((liveDiscovery = await discoverLiveTrendCcSources({
         entityName: entityName || gameQuery,
         entityTokens: entityTokens.length ? entityTokens : topicTerms,
+        entityKind,
         fetchImpl,
         youtubeApiKey: youtubeApiKey || process.env.YOUTUBE_API_KEY || process.env.YT_API_KEY || process.env.YOUTUBE_DATA_API_KEY || '',
         platform
@@ -978,8 +1049,10 @@ export async function harvestAndVerify80Clips({
   let botAbortReason = null;
   // Direct CC sources (archive.org, Wikimedia, PeerTube) do not use YouTube or yt-dlp.
   // Try them first so a YouTube bot block cannot abort a harvest that direct routes can fill.
+  const sourceVisualScores = new Map(sources.map((s) => [s.source_id, scoreCandidateVisualSupply(s, { entityKind })]));
   const orderedSources = harvestLiveTrend
-    ? [...sources].sort((a, b) => Number(Boolean(a.use_yt_dlp)) - Number(Boolean(b.use_yt_dlp)))
+    ? [...sources].sort((a, b) => (Number(Boolean(a.use_yt_dlp)) - Number(Boolean(b.use_yt_dlp)))
+      || (Number(Boolean(sourceVisualScores.get(b.source_id)?.clean_likely)) - Number(Boolean(sourceVisualScores.get(a.source_id)?.clean_likely))))
     : sources;
   const hasDirectSources = orderedSources.some((s) => !s.use_yt_dlp);
   if (liveDiscovery && botBlockRateExceeded(liveDiscovery.search_attempts, liveDiscovery.bot_block_search_errors)) {
@@ -1234,6 +1307,7 @@ export async function harvestAndVerify80Clips({
       rejection_stats: rejectionStats, bot_block_attempts: botBlockAttempts,
       bot_block_aborted: botBlockAborted, yt_route_bot_aborted: ytRouteBotAborted, abort_reason: botAbortReason,
       candidate_counts_by_source: liveDiscovery?.candidate_counts_by_source || null,
+      visual_supply: liveDiscovery?.visual_supply || null,
       download_strategy_stats: downloadStrategyStats, download_routes: downloadRoutes,
       free_instance_lists: freeInstanceLists.sources
     });
@@ -1276,6 +1350,8 @@ export async function harvestAndVerify80Clips({
     abort_reason: botAbortReason,
     discovery_errors: liveDiscovery?.errors || [],
     candidate_counts_by_source: liveDiscovery?.candidate_counts_by_source || null,
+    visual_supply: liveDiscovery?.visual_supply || null,
+    candidates_found: sources.length,
     download_strategy_stats: downloadStrategyStats,
     download_routes: downloadRoutes,
     download_attempt_details: downloadAttemptDetails,

@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { harvestAndVerify80Clips, discoverLiveTrendCcSources, keylessYtDlpLicenseAllowed, botBlockRateExceeded, titleHasEntityTokenOverlap } from '../scripts/provenance/collect-cc-clips.mjs';
+import { harvestAndVerify80Clips, discoverLiveTrendCcSources, keylessYtDlpLicenseAllowed, botBlockRateExceeded, titleHasEntityTokenOverlap, scoreCandidateVisualSupply } from '../scripts/provenance/collect-cc-clips.mjs';
 import { downloadYoutubeVideoWithStrategies, validateDownloadedMediaFile, parseInvidiousInstances, parsePipedInstances } from '../scripts/provenance/free-download-strategies.mjs';
 import { resolvePlatformBriefingSubjectsWithHarvest, resolvePlatformBriefingSubjectsSettled } from '../scripts/trends/live-trend-subject-resolver.mjs';
 
@@ -35,6 +35,26 @@ function buildDistinct9x8Pattern(sourceIdx, segCount = 6, segDur = 2) {
   }
   return boxes.join(',');
 }
+
+test('brief 38 metadata pre-check marks talking-head/slide supply unclean and game gameplay supply clean', () => {
+  const political = scoreCandidateVisualSupply({
+    source_title: 'DWeb Virtual Meetup: Decentralized Tech to Resist', creator: 'DWeb SF', duration_hint: 3578,
+    raw_doc: { mediatype: 'movies', collection: 'opensource_movies', subject: 'News & Politics', description: 'Talk by organizer at Town Hall' }
+  }, { entityKind: 'primary' });
+  assert.equal(political.clean_likely, false);
+  assert.equal(political.shape, 'talking_head_or_slide_shaped');
+  const archiveGame = scoreCandidateVisualSupply({
+    source_title: 'Gran Turismo 2 - Castrol Supra GT at the Gran Turismo World League', creator: 'V88 box', duration_hint: 392,
+    raw_doc: { mediatype: 'movies', collection: 'opensource_movies', subject: 'Gran Turismo, racing', description: 'Gameplay capture', game_category_search: true }
+  }, { entityKind: 'game' });
+  assert.equal(archiveGame.clean_likely, true);
+  const promo = scoreCandidateVisualSupply({
+    source_title: 'Minecraft Trails and Tales Update', creator: 'Xbox MENA', duration_hint: 117,
+    raw_doc: { mime: 'video/webm', categories: 'Minecraft', description: 'Official update video' }
+  }, { entityKind: 'game' });
+  assert.equal(promo.clean_likely, false);
+  assert.equal(promo.shape, 'promo_or_announcement');
+});
 
 test('harvestAndVerify80Clips skips >maxSourceBytes sources at 0 bytes, normalizes silent streams, and verifies 80 clips', async () => {
   const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), 'codered-cc-'));

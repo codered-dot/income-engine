@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { verifyTopicCoherence, verifyPerPlatformIndependence, classifyTextTopic } from '../scripts/gates/topic-coherence.mjs';
-import { allocatePerPlatformTopics, deriveSafeCropGeometry } from '../scripts/analyze-clips.mjs';
+import { allocatePerPlatformTopics, deriveSafeCropGeometry, runAnalyzeClips } from '../scripts/analyze-clips.mjs';
 import { buildRenderPlanFromRequest } from '../stream/v3-edit-runner.mjs';
 
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -218,6 +221,44 @@ test('blocked and missing-trend platforms are skipped with reasons while resolve
   const shortPool = pool.filter((c) => !(c.clip_id.startsWith('odysee_trend_') && Number(c.clip_id.split('_').pop()) >= 2));
   briefing.platforms.odysee = { platform: 'odysee', status: 'error', subject: 'Solar flare aurora', subject_slug: 'solar-flare-aurora', source: 'https://odysee.example/trending', rank: 1, matches: 3, creators: 2, checked_at: resolvedAt };
   assert.throws(() => allocatePerPlatformTopics({ briefing, normalizedPool: shortPool, failClosed: true }), /ERR_INSUFFICIENT_MATCHING_CLIPS_ODYSEE: 2 < 12/);
+});
+
+test('brief 38 prompt-pack-request.json is written before an underfloor abort, with skipped platforms, map and rejection stats', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'analyze-abort-artifact-'));
+  const pool = makeTrendPool().filter((c) => c.clip_id.startsWith('youtube_trend_') || (c.clip_id.startsWith('odysee_trend_') && Number(c.clip_id.split('_').pop()) < 2));
+  const base = makeSameDayBriefing();
+  const resolvedAt = `${TODAY}T08:00:00.000Z`;
+  base.platforms = {
+    youtube: { platform: 'youtube', status: 'resolved', subject: 'Starship flight 16', subject_slug: 'starship-flight-16', source: 'https://youtube.example/trending', rank: 1, checked_at: resolvedAt, rejection_stats: { visual_static_slide: 1 }, download_attempts: 4, entity_selection: { chosen: { subject: 'Starship flight 16', why: 'pole_position_entity_clean_visual_supply_sufficient' } } },
+    odysee: { platform: 'odysee', status: 'error', subject: 'Solar flare aurora', subject_slug: 'solar-flare-aurora', source: 'https://odysee.example/trending', rank: 1, errorCode: 'ERR_NO_HARVESTABLE_LIVE_TREND_ODYSEE', rejection_stats: { visual_face: 6, visual_static_slide: 1, download_or_other: 4 }, download_attempts: 11, entity_selection: { chosen: null, precheck_skipped: [] } },
+    tiktok: { platform: 'tiktok', status: 'blocked_source_unreachable_without_login_or_payment', subject: null, subject_slug: null, errorCode: 'ERR_NO_HARVESTABLE_LIVE_TREND_TIKTOK' },
+    rumble: { platform: 'rumble', status: 'blocked_source_unreachable_without_login_or_payment', subject: null, subject_slug: null, errorCode: 'ERR_NO_HARVESTABLE_LIVE_TREND_RUMBLE' }
+  };
+  const briefingPath = path.join(tmp, 'virality-briefing.json');
+  const poolPath = path.join(tmp, 'pool.json');
+  const registryPath = path.join(tmp, 'registry.jsonl');
+  const outPath = path.join(tmp, 'prompt-pack-request.json');
+  fs.writeFileSync(briefingPath, JSON.stringify(base));
+  fs.writeFileSync(poolPath, JSON.stringify({ clips: pool }));
+  fs.writeFileSync(registryPath, pool.map((c) => JSON.stringify({ clip_key: c.clip_key, license_scope_verified: true, commercial_use_allowed: true })).join('\n') + '\n');
+  await assert.rejects(
+    () => runAnalyzeClips({ briefingPath, poolPath, registryPath, outPath, historyPath: path.join(tmp, 'history.json'), dryRun: false }),
+    /ERR_INSUFFICIENT_MATCHING_CLIPS_/ 
+  );
+  assert.equal(fs.existsSync(outPath), true, 'request artifact must exist after abort');
+  const req = JSON.parse(fs.readFileSync(outPath, 'utf8'));
+  assert.equal(req.briefing_summary.status, 'aborted');
+  assert.match(req.briefing_summary.error_code, /^ERR_INSUFFICIENT_MATCHING_CLIPS_/);
+  assert.equal(req.briefing_summary.skipped_platforms.odysee.reason, 'ERR_INSUFFICIENT_MATCHING_CLIPS_ODYSEE');
+  assert.equal(req.briefing_summary.skipped_platforms.tiktok.reason, 'ERR_NO_HARVESTABLE_LIVE_TREND_TIKTOK');
+  assert.equal(req.briefing_summary.per_platform_map.odysee.subject_slug, 'solar-flare-aurora');
+  assert.equal(req.briefing_summary.rejection_stats.odysee.rejection_stats.visual_face, 6);
+  assert.equal(req.briefing_summary.rejection_stats.odysee.download_attempts, 11);
+  assert.equal(req.briefing_summary.rejection_stats.youtube.entity_selection.chosen.subject, 'Starship flight 16');
+  assert.equal(Array.isArray(req.briefing_summary.failed_platforms), true);
+  assert.ok(req.briefing_summary.failed_platforms.length >= 1);
+  assert.equal(Object.keys(req.platform_allocations).includes('youtube'), true);
+  fs.rmSync(tmp, { recursive: true, force: true });
 });
 
 test('coherence check passes a clip whose keywords match today trend but whose topic_slug is historical', () => {

@@ -52,6 +52,21 @@ const STOP_WORDS = new Set([
 ]);
 const FIXED_SLUG_RE = /^(?:youtube|tiktok|rumble|odysee|platform|trend|clip)-trend-\d+$/i;
 const NEG_VISUAL_RE = /\b(interview|podcast|podcasting|lecture|keynote|panel|webinar|symposium|conference|press\s+briefing|press\s+conference|sermon|guitar|singing|song|music\s+video|telomerase|biology|medical|foreign\s+policy|trailer|teaser|promo|commercial|pegi|gcam|esrb|age\s+rating|slideshow|presentation|chess\.js|pygame|tutorial|facecam|vlog)\b/i;
+// Brief 38: game-title entities are only derived from Odysee titles/tags of a same-day trend.
+// The catalog is the recognizer; membership never makes an entity a trend by itself.
+export const GAME_TITLE_CATALOG = [
+  { name: 'Minecraft', slug: 'minecraft', tokens: ['minecraft'], keywords: ['minecraft', 'minecraft gameplay'], patterns: [/\bminecraft\b/i] },
+  { name: 'Gran Turismo', slug: 'gran-turismo', tokens: ['gran', 'turismo'], keywords: ['gran turismo', 'gran', 'turismo'], patterns: [/\bgran\s+turismo\b/i] },
+  { name: 'Zelda', slug: 'zelda', tokens: ['zelda'], keywords: ['zelda', 'legend of zelda'], patterns: [/\bzelda\b/i] },
+  { name: 'Doom', slug: 'doom', tokens: ['doom'], keywords: ['doom', 'doom gameplay'], patterns: [/\bdoom\b/i] },
+  { name: 'Fallout', slug: 'fallout', tokens: ['fallout'], keywords: ['fallout', 'fallout 3'], patterns: [/\bfallout\b/i] },
+  { name: 'Sonic the Hedgehog', slug: 'sonic-the-hedgehog', tokens: ['sonic'], keywords: ['sonic', 'sonic the hedgehog'], patterns: [/\bsonic\b/i] },
+  { name: 'Battlefield', slug: 'battlefield', tokens: ['battlefield'], keywords: ['battlefield', 'battlefield 6'], patterns: [/\bbattlefield\b/i] },
+  { name: 'Grand Theft Auto', slug: 'grand-theft-auto', tokens: ['grand', 'theft', 'auto'], keywords: ['grand theft auto', 'grand', 'theft', 'auto'], patterns: [/\bgrand\s+theft\s+auto\b/i, /\bgta\b/i] }
+];
+// A source is expected to yield at least one clip, so fewer than 4 clean-looking sources
+// cannot produce the 12-clip / 4-creator floor. Thin entities are skipped before download.
+export const MIN_PREHECK_EXPECTED_CLEAN_SOURCES = 4;
 
 function readJsonSafe(p, fallback = null) {
   try { return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : fallback; } catch { return fallback; }
@@ -167,8 +182,47 @@ export function normalizeTrendRecord({ platform, rank, region = 'US', rawTitle, 
     normalized_keywords: derived.normalized_keywords,
     entity_tokens: derived.entity_tokens,
     evidence_url: evidenceUrl,
-    source_item_url: itemUrl || evidenceUrl
+    source_item_url: itemUrl || evidenceUrl,
+    source_tags: Array.isArray(extraTerms) ? [...new Set(extraTerms.map((t) => String(t || '').trim()).filter(Boolean))].slice(0, 30) : []
   };
+}
+
+/** Derive game-title entities only from same-day Odysee trend titles/tags. */
+export function deriveGameTitleEntitiesForTrend(trend) {
+  if (!trend || String(trend.platform || trend.source_platform) !== 'odysee') return [];
+  const tags = Array.isArray(trend.source_tags) ? trend.source_tags : (Array.isArray(trend.tags) ? trend.tags : []);
+  const haystack = [trend.raw_title, ...tags, ...(Array.isArray(trend.normalized_keywords) ? trend.normalized_keywords : [])]
+    .map((v) => String(v || ''))
+    .join(' ');
+  const out = [];
+  for (const game of GAME_TITLE_CATALOG) {
+    if (!game.patterns.some((re) => re.test(haystack))) continue;
+    if (trend.subject_slug === game.slug || !isValidSubjectSlug(game.slug)) continue;
+    const sourceRank = Number(trend.rank);
+    const day = String(trend.captured_date || trend.captured_at_utc || '').slice(0, 10);
+    const matched = game.patterns.find((re) => re.test(haystack));
+    out.push({
+      ...trend,
+      trend_id: `${trend.platform || trend.source_platform}:${trend.region || 'US'}:${day}:${sourceRank}:game:${game.slug}`,
+      subject_slug: game.slug,
+      subject_name: game.name,
+      normalized_keywords: [...new Set([...game.keywords, ...game.tokens])].slice(0, 10),
+      entity_tokens: game.tokens.slice(),
+      entity_kind: 'game',
+      derived_from_trend: {
+        rank: sourceRank,
+        subject_slug: trend.subject_slug,
+        subject_name: trend.subject_name,
+        raw_title: trend.raw_title,
+        source_tags: tags.slice(0, 20),
+        matched_pattern: String(matched),
+        derivation: 'same_day_odysee_trend_title_or_tag_game_title'
+      },
+      source_name: trend.source_name || null,
+      source_tags: tags.slice(0, 30)
+    });
+  }
+  return out;
 }
 
 export function assertSameDayPlatformTrend(platform, pbOrEvidence, todayUtc = new Date().toISOString().slice(0, 10)) {
@@ -567,6 +621,12 @@ export function writePlatformStatusMap({ rootDir = process.cwd(), todayUtc = new
       candidate_counts_by_source: entry.candidate_counts_by_source ?? previous.candidate_counts_by_source ?? null,
       download_strategy_stats: entry.download_strategy_stats ?? previous.download_strategy_stats ?? null,
       download_routes: entry.download_routes ?? previous.download_routes ?? null,
+      rejection_stats: entry.rejection_stats ?? previous.rejection_stats ?? null,
+      download_attempts: entry.download_attempts ?? previous.download_attempts ?? null,
+      candidates_found: entry.candidates_found ?? previous.candidates_found ?? null,
+      entity_selection: entry.entity_selection ?? previous.entity_selection ?? null,
+      chosen_entity: entry.chosen_entity ?? previous.chosen_entity ?? null,
+      chosen_entity_why: entry.chosen_entity_why ?? previous.chosen_entity_why ?? null,
       checked_at: checkedAt,
     };
     if (doc.platforms[platform].source && /^https?:/.test(String(doc.platforms[platform].source)) && !doc.sources.includes(doc.platforms[platform].source)) {
@@ -658,22 +718,67 @@ export async function resolvePlatformBriefingSubjectsSettled({
     let abortCode = null;
     let abortDetail = null;
     const candidateCounts = [];
-    let orderedTrends = loaded.ranked;
+    const precheckSkipped = [];
+    const validTrends = loaded.ranked.filter((t) => t && isValidSubjectSlug(t.subject_slug));
+    // Brief 38: Odysee trends also expose same-day game-title entities from their titles/tags.
+    const gameVariants = [];
+    if (platform === 'odysee') {
+      const seenGameSlugs = new Set();
+      for (const t of validTrends) {
+        for (const gameTrend of deriveGameTitleEntitiesForTrend(t)) {
+          if (seenGameSlugs.has(gameTrend.subject_slug) || validTrends.some((v) => v.subject_slug === gameTrend.subject_slug)) continue;
+          seenGameSlugs.add(gameTrend.subject_slug);
+          gameVariants.push(gameTrend);
+        }
+      }
+    }
+    let orderedTrends = [...validTrends, ...gameVariants];
+    const entitySelectionPolicy = 'metadata_visual_supply_precheck_then_next_same_day_trend_entity';
+    const buildEntitySelection = (trend, harvestResult = null) => {
+      const countRow = candidateCounts.find((c) => c.subject_slug === trend.subject_slug) || null;
+      const derived = trend.derived_from_trend || null;
+      const why = derived
+        ? `same_day_odysee_trend_game_title_fallback_from_trend_${derived.subject_slug}_rank_${derived.rank}_after_precheck_skipped=${precheckSkipped.map((s) => s.subject_slug).join('|') || 'none'}`
+        : (precheckSkipped.length ? `next_same_day_trend_entity_after_precheck_skipped=${precheckSkipped.map((s) => s.subject_slug).join('|')}` : 'pole_position_entity_clean_visual_supply_sufficient');
+      return {
+        policy: entitySelectionPolicy,
+        chosen: {
+          subject: trend.subject_name || trend.subject_slug,
+          subject_slug: trend.subject_slug,
+          rank: trend.rank ?? null,
+          entity_kind: trend.entity_kind || 'primary',
+          derived_from_trend: derived,
+          why,
+          expected_clean_candidates: countRow?.expected_clean_candidates ?? null,
+          total_candidates: countRow?.total_candidates ?? null,
+          candidates_by_source: countRow?.candidates_by_source || harvestResult?.candidate_counts_by_source || null,
+          visual_supply: countRow?.visual_supply || null
+        },
+        precheck_skipped: precheckSkipped,
+        fallback_used: Boolean(derived || precheckSkipped.length)
+      };
+    };
 
-    // Brief 36: measure how many title-matching CC candidates each trend entity can actually
-    // supply across all free sources, then try the richest entity first. Ties keep live rank order.
+    // Brief 36/38: measure candidate supply, score expected clean visual supply from metadata,
+    // try the cleanest measurable same-day entity first, keep live rank order on ties.
     if (typeof candidateScoreFn === 'function') {
-      const validTrends = loaded.ranked.filter((t) => t && isValidSubjectSlug(t.subject_slug));
       const limit = Math.max(1, Number(candidateScoreLimit) || 8);
+      const scoreTargets = [...validTrends.slice(0, limit)];
+      for (const g of gameVariants) {
+        if (!scoreTargets.some((t) => t.subject_slug === g.subject_slug)) scoreTargets.push(g);
+      }
       const scored = [];
-      for (const t of validTrends.slice(0, limit)) {
+      for (const t of scoreTargets) {
         let total = 0;
         let bySource = null;
         let scoreError = null;
+        let expectedClean = null;
+        let visualSupply = null;
         try {
           const score = await candidateScoreFn({
             platform,
             trend: t,
+            entity_kind: t.entity_kind || 'primary',
             subject_name: t.subject_name || t.subject_slug,
             subject_slug: t.subject_slug,
             entity_tokens: t.entity_tokens || t.normalized_keywords || String(t.subject_slug).split('-'),
@@ -681,24 +786,57 @@ export async function resolvePlatformBriefingSubjectsSettled({
           });
           total = Number(score?.total ?? score?.total_candidates ?? 0) || 0;
           bySource = score?.by_source || score?.candidate_counts_by_source || null;
+          const rawExpected = score?.expected_clean_candidates ?? score?.visual_supply?.expected_clean_candidates;
+          expectedClean = rawExpected !== null && rawExpected !== undefined && Number.isFinite(Number(rawExpected)) ? Number(rawExpected) : null;
+          visualSupply = score?.visual_supply || null;
           if (score?.error) scoreError = String(score.error);
         } catch (error) { scoreError = String(error?.message || error).slice(0, 240); }
         const row = {
           rank: t.rank ?? null, subject: t.subject_name || t.subject_slug, subject_slug: t.subject_slug,
-          total_candidates: total, candidates_by_source: bySource, error: scoreError
+          entity_kind: t.entity_kind || 'primary', derived_from_trend: t.derived_from_trend || null,
+          total_candidates: total, expected_clean_candidates: expectedClean,
+          candidates_by_source: bySource, visual_supply: visualSupply, error: scoreError
         };
         candidateCounts.push(row);
         scored.push({ trend: t, row });
       }
-      scored.sort((a, b) => (b.row.total_candidates - a.row.total_candidates) || (Number(a.trend.rank || 9999) - Number(b.trend.rank || 9999)));
+      const rankKey = (s) => {
+        if (platform !== 'odysee' || s.row.expected_clean_candidates === null) return s.row.total_candidates;
+        const cleanCreators = Number(s.row.visual_supply?.expected_clean_creators || 0);
+        return cleanCreators * 1000 + s.row.expected_clean_candidates;
+      };
+      scored.sort((a, b) => (rankKey(b) - rankKey(a)) || (b.row.total_candidates - a.row.total_candidates) || (Number(a.trend.rank || 9999) - Number(b.trend.rank || 9999)));
       candidateCounts.splice(0, candidateCounts.length, ...scored.map((s) => s.row));
+      if (platform === 'odysee') {
+        for (const { trend: t, row } of scored) {
+          if (row.expected_clean_candidates === null || row.expected_clean_candidates >= MIN_PREHECK_EXPECTED_CLEAN_SOURCES) continue;
+          if (precheckSkipped.some((s) => s.subject_slug === t.subject_slug)) continue;
+          precheckSkipped.push({
+            subject: t.subject_name || t.subject_slug,
+            subject_slug: t.subject_slug,
+            rank: t.rank ?? null,
+            source_trend_rank: t.derived_from_trend?.rank ?? t.rank ?? null,
+            source_trend_slug: t.derived_from_trend?.subject_slug ?? null,
+            entity_kind: t.entity_kind || 'primary',
+            derivation: t.derived_from_trend?.derivation || null,
+            expected_clean_candidates: row.expected_clean_candidates,
+            expected_clean_creators: row.visual_supply?.expected_clean_creators ?? 0,
+            total_candidates: row.total_candidates,
+            threshold: MIN_PREHECK_EXPECTED_CLEAN_SOURCES,
+            candidates_by_source: row.candidates_by_source,
+            visual_supply: row.visual_supply,
+            reason: 'metadata_precheck_expected_clean_visual_supply_thin_talking_head_or_slide_shaped'
+          });
+        }
+      }
       const scoredSet = new Set(scored.map((s) => s.trend));
-      orderedTrends = [...scored.map((s) => s.trend), ...validTrends.filter((t) => !scoredSet.has(t))];
+      orderedTrends = [...scored.map((s) => s.trend), ...orderedTrends.filter((t) => !scoredSet.has(t))];
     }
 
     // Answer 7c order for candidate k: pool cache first, then live entity harvest if short,
-    // then candidate k+1 on shortfall. Brief 36 adds candidate-supply ranking before this loop.
-    for (const trend of orderedTrends) {
+    // then candidate k+1 on shortfall. Brief 36/38 add supply ranking and metadata pre-check.
+    for (let trendIdx = 0; trendIdx < orderedTrends.length; trendIdx += 1) {
+      const trend = orderedTrends[trendIdx];
       if (!trend || !isValidSubjectSlug(trend.subject_slug)) continue;
       let rawPool = readJsonSafe(path.resolve(rootDir, poolPath), { clips: [] });
       let pool = normalizeFn(rawPool);
@@ -712,13 +850,42 @@ export async function resolvePlatformBriefingSubjectsSettled({
       let alloc = tryAllocate(matches, creators);
       let harvestResult = null;
       let harvestError = null;
+      const scoredRow = candidateCounts.find((c) => c.subject_slug === trend.subject_slug) || null;
+      const precheckThin = Boolean(platform === 'odysee' && scoredRow && scoredRow.expected_clean_candidates !== null
+        && scoredRow.expected_clean_candidates < MIN_PREHECK_EXPECTED_CLEAN_SOURCES);
 
-      if (!alloc && !dryRun && typeof harvestFn === 'function') {
+      if (!alloc && precheckThin) {
+        if (!precheckSkipped.some((s) => s.subject_slug === trend.subject_slug)) precheckSkipped.push({
+          subject: trend.subject_name || trend.subject_slug,
+          subject_slug: trend.subject_slug,
+          rank: trend.rank ?? null,
+          source_trend_rank: trend.derived_from_trend?.rank ?? trend.rank ?? null,
+          source_trend_slug: trend.derived_from_trend?.subject_slug ?? null,
+          entity_kind: trend.entity_kind || 'primary',
+          derivation: trend.derived_from_trend?.derivation || null,
+          expected_clean_candidates: scoredRow.expected_clean_candidates,
+          total_candidates: scoredRow.total_candidates,
+          threshold: MIN_PREHECK_EXPECTED_CLEAN_SOURCES,
+          candidates_by_source: scoredRow.candidates_by_source,
+          visual_supply: scoredRow.visual_supply,
+          reason: 'metadata_precheck_expected_clean_visual_supply_thin_talking_head_or_slide_shaped'
+        });
+        ccCheck = 'precheck_skipped_thin_clean_visual_supply';
+      } else if (!alloc && !dryRun && typeof harvestFn === 'function') {
         const remainingSec = Math.floor((harvestBudgetMs - (Date.now() - platformStart)) / 1000);
+        const remainingViable = platform === 'odysee'
+          ? orderedTrends.slice(trendIdx + 1).filter((t) => {
+              const r = candidateCounts.find((c) => c.subject_slug === t.subject_slug);
+              return !r || r.expected_clean_candidates === null || r.expected_clean_candidates >= MIN_PREHECK_EXPECTED_CLEAN_SOURCES;
+            }).length
+          : 0;
+        const candidateBudgetSec = remainingViable > 0 ? Math.max(240, Math.floor(remainingSec / Math.min(3, remainingViable + 1))) : remainingSec;
         if (remainingSec > 0) {
           try {
             harvestResult = await harvestFn({
               platform,
+              entityKind: trend.entity_kind || 'primary',
+              derivedFromTrend: trend.derived_from_trend || null,
               gameQuery: trend.subject_name || trend.entity_tokens.slice(0, 4).join('|'),
               entityName: trend.subject_name,
               entityTokens: trend.entity_tokens || trend.normalized_keywords || String(trend.subject_slug).split('-'),
@@ -726,7 +893,7 @@ export async function resolvePlatformBriefingSubjectsSettled({
               topicName: trend.subject_name,
               topicTerms: trend.normalized_keywords,
               targetCount: REQUIRED_CLIP_COUNT,
-              timeBudgetSec: remainingSec
+              timeBudgetSec: candidateBudgetSec
             });
           } catch (error) {
             harvestError = String(error?.message || error);
@@ -747,7 +914,9 @@ export async function resolvePlatformBriefingSubjectsSettled({
             const total = Object.values(bySource).reduce((sum, n) => sum + (Number(n) || 0), 0);
             candidateCounts.push({
               rank: trend.rank ?? null, subject: trend.subject_name || trend.subject_slug, subject_slug: trend.subject_slug,
-              total_candidates: total, candidates_by_source: bySource, error: harvestError || null
+              entity_kind: trend.entity_kind || 'primary', derived_from_trend: trend.derived_from_trend || null,
+              total_candidates: total, expected_clean_candidates: harvestResult?.visual_supply?.expected_clean_candidates ?? null,
+              candidates_by_source: bySource, visual_supply: harvestResult?.visual_supply || null, error: harvestError || null
             });
           }
           const botAborted = Boolean(harvestResult?.bot_block_aborted)
@@ -776,6 +945,7 @@ export async function resolvePlatformBriefingSubjectsSettled({
     if (winner) {
       for (const c of winner.alloc.all_clips || []) usedGlobal.add(clipKeyOf(c));
       resolved[platform] = { trend: winner.trend, alloc: winner.alloc };
+      const entitySelection = buildEntitySelection(winner.trend, winner.harvestResult);
       platforms[platform] = {
         status: 'resolved',
         subject: winner.trend.subject_name || winner.trend.subject_slug,
@@ -795,8 +965,15 @@ export async function resolvePlatformBriefingSubjectsSettled({
         proxy_switch: BLOCKED_DIRECT_PLATFORMS.has(platform) ? ALLOW_SAME_DAY_PROXY_TRENDS_ENV : null,
         proxy_switch_state: BLOCKED_DIRECT_PLATFORMS.has(platform) ? 'on' : 'off',
         candidate_counts: candidateCounts,
+        candidate_counts_by_source: winner.harvestResult?.candidate_counts_by_source || null,
         download_strategy_stats: winner.harvestResult?.download_strategy_stats || null,
-        download_routes: winner.harvestResult?.download_routes || null
+        download_routes: winner.harvestResult?.download_routes || null,
+        rejection_stats: winner.harvestResult?.rejection_stats || null,
+        download_attempts: winner.harvestResult?.download_attempts ?? null,
+        candidates_found: winner.harvestResult?.candidates_found ?? null,
+        entity_selection: entitySelection,
+        chosen_entity: entitySelection.chosen.subject,
+        chosen_entity_why: entitySelection.chosen.why
       };
       continue;
     }
@@ -830,7 +1007,18 @@ export async function resolvePlatformBriefingSubjectsSettled({
       candidate_counts: candidateCounts,
       candidate_counts_by_source: row.harvestResult?.candidate_counts_by_source || null,
       download_strategy_stats: row.harvestResult?.download_strategy_stats || null,
-      download_routes: row.harvestResult?.download_routes || null
+      download_routes: row.harvestResult?.download_routes || null,
+      rejection_stats: row.harvestResult?.rejection_stats || null,
+      download_attempts: row.harvestResult?.download_attempts ?? null,
+      candidates_found: row.harvestResult?.candidates_found ?? null,
+      entity_selection: {
+        policy: entitySelectionPolicy,
+        chosen: null,
+        precheck_skipped: precheckSkipped,
+        fallback_used: precheckSkipped.length > 0
+      },
+      chosen_entity: null,
+      chosen_entity_why: precheckSkipped.length ? `no_same_day_entity_cleared_floor_after_precheck_skipped=${precheckSkipped.map((s) => s.subject_slug).join('|')}` : null
     };
   }
   return { resolved, platforms };

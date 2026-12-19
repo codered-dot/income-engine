@@ -9,6 +9,7 @@ import {
   resolvePlatformBriefingSubjectsSettled,
   writePlatformStatusMap,
   deriveTrendSubject,
+  deriveGameTitleEntitiesForTrend,
   normalizeTrendRecord,
   isValidSubjectSlug,
   proxyTrendSourcesEnabled,
@@ -437,6 +438,94 @@ test('resolvePlatformBriefingSubjectsWithHarvest fails closed when no candidate 
       allocateFn: baseAlloc
     }), /ERR_NO_HARVESTABLE_LIVE_TREND_YOUTUBE/);
   });
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('brief 38 derives game-title entities only from same-day Odysee trend titles/tags', () => {
+  const trend = normalizeTrendRecord({
+    platform: 'odysee', rank: 2, rawTitle: 'Minecraft hardcore survival episode',
+    extraTerms: ['gaming', 'minecraft', 'survival'], evidenceUrl: 'https://odysee.example/trending',
+    capturedAt: new Date('2026-12-19T08:00:00.000Z')
+  });
+  assert.equal(Array.isArray(trend.source_tags), true);
+  const derived = deriveGameTitleEntitiesForTrend(trend);
+  assert.equal(derived.length, 1);
+  assert.equal(derived[0].subject_slug, 'minecraft');
+  assert.equal(derived[0].entity_kind, 'game');
+  assert.equal(derived[0].rank, 2);
+  assert.equal(derived[0].captured_date, '2026-12-19');
+  assert.equal(derived[0].derived_from_trend.rank, 2);
+  assert.equal(derived[0].derived_from_trend.subject_slug, trend.subject_slug);
+  assert.equal(derived[0].evidence_url, 'https://odysee.example/trending');
+  // No game alias in title/tags means no game entity is invented.
+  const plain = normalizeTrendRecord({ platform: 'odysee', rank: 1, rawTitle: 'Resist the political news panel', extraTerms: ['news', 'politics'], evidenceUrl: 'https://odysee.example/trending', capturedAt: new Date('2026-12-19T08:00:00.000Z') });
+  assert.deepEqual(deriveGameTitleEntitiesForTrend(plain), []);
+  // Other platforms never get game-title derivation.
+  assert.deepEqual(deriveGameTitleEntitiesForTrend({ ...trend, platform: 'youtube', source_platform: 'youtube' }), []);
+});
+
+test('brief 38 Odysee pre-check skips thin talking-head entity and falls back to same-day game trend entity', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trend-game-fallback-'));
+  const poolFile = path.join(tmp, 'pool.json');
+  fs.writeFileSync(poolFile, JSON.stringify({ clips: [] }));
+  const harvestCalls = [];
+  const res = await resolvePlatformBriefingSubjectsSettled({
+    poolPath: poolFile, rootDir: tmp, todayUtc: '2026-12-19',
+    trendLoader: async ({ platform }) => {
+      if (platform === 'youtube') return [makeEvidence('youtube', 'big', '2026-12-19', 1)];
+      if (platform === 'odysee') return [
+        { ...makeEvidence('odysee', 'resist', '2026-12-19', 1), raw_title: 'Resist the news panel', source_tags: ['gaming', 'news', 'politics'] },
+        { ...makeEvidence('odysee', 'minecraft-hardcore-survival', '2026-12-19', 2), raw_title: 'Minecraft hardcore survival', source_tags: ['gaming', 'minecraft', 'survival'] }
+      ];
+      return [];
+    },
+    candidateScoreFn: async ({ platform, subject_slug }) => {
+      if (platform === 'youtube') return { total: 12, by_source: { wikimedia: 12 } };
+      if (platform === 'odysee' && subject_slug === 'resist') return { total: 11, by_source: { internet_archive: 11 }, expected_clean_candidates: 0, visual_supply: { expected_clean_candidates: 0, expected_clean_creators: 0, talking_head_or_slide_shaped: 11 } };
+      if (platform === 'odysee' && subject_slug === 'minecraft') return { total: 9, by_source: { internet_archive: 6, wikimedia: 3 }, expected_clean_candidates: 9, visual_supply: { expected_clean_candidates: 9, expected_clean_creators: 6, talking_head_or_slide_shaped: 0 } };
+      return { total: 0, by_source: {} };
+    },
+    harvestFn: async (req) => {
+      harvestCalls.push(req.topicSlug);
+      const cur = JSON.parse(fs.readFileSync(poolFile, 'utf8'));
+      if (req.topicSlug === 'big') cur.clips.push(...makeResolverClips('big', 12));
+      if (req.topicSlug === 'minecraft') cur.clips.push(...makeResolverClips('minecraft', 12, 0, 5));
+      fs.writeFileSync(poolFile, JSON.stringify(cur));
+      return {
+        newly_added: req.topicSlug === 'big' || req.topicSlug === 'minecraft' ? 12 : 0,
+        cc_checks_used: ['archive_org_licenseurl_creative_commons_or_public_domain'],
+        rejection_stats: { visual_face: 1 },
+        download_attempts: 3,
+        download_strategy_stats: { direct_http: { attempts: 2, successes: 2, failures: 0 }, direct_ffmpeg_partial: { attempts: 1, successes: 1, failures: 0 }, yt_dlp: { attempts: 0, successes: 0, failures: 0 }, invidious: { attempts: 0, successes: 0, failures: 0 }, piped: { attempts: 0, successes: 0, failures: 0 } },
+        download_routes: [{ source_id: 'ia_x', strategy: 'direct_http', instance: null }]
+      };
+    },
+    allocateFn: baseAlloc
+  });
+  assert.equal(res.platforms.youtube.status, 'resolved');
+  assert.equal(res.platforms.odysee.status, 'resolved');
+  assert.equal(res.platforms.odysee.subject_slug, 'minecraft');
+  assert.equal(res.platforms.odysee.chosen_entity, 'Minecraft');
+  assert.match(res.platforms.odysee.chosen_entity_why, /fallback/);
+  assert.match(res.platforms.odysee.chosen_entity_why, /resist/);
+  assert.equal(res.platforms.odysee.entity_selection.fallback_used, true);
+  assert.equal(res.platforms.odysee.entity_selection.chosen.entity_kind, 'game');
+  assert.equal(res.platforms.odysee.entity_selection.chosen.derived_from_trend.rank, 2);
+  const skipped = res.platforms.odysee.entity_selection.precheck_skipped;
+  assert.equal(skipped.some((s) => s.subject_slug === 'resist' && s.expected_clean_candidates === 0 && /precheck/.test(s.reason)), true);
+  assert.equal(harvestCalls.includes('resist'), false, `resist must be skipped before download: ${JSON.stringify(harvestCalls)}`);
+  assert.equal(harvestCalls.includes('minecraft'), true);
+  assert.equal(res.platforms.odysee.rejection_stats.visual_face, 1);
+  assert.equal(res.platforms.odysee.download_attempts, 3);
+  writePlatformStatusMap({ rootDir: tmp, todayUtc: '2026-12-19', platforms: res.platforms });
+  const saved = JSON.parse(fs.readFileSync(path.join(tmp, 'stream/trends/platform-2026-12-19.json'), 'utf8'));
+  assert.equal(saved.platforms.odysee.chosen_entity, 'Minecraft');
+  assert.equal(saved.platforms.odysee.entity_selection.chosen.subject_slug, 'minecraft');
+  assert.equal(saved.platforms.odysee.rejection_stats.visual_face, 1);
+  // Same-day law: the fallback evidence is still the same-day Odysee trend record.
+  assert.equal(res.resolved.odysee.trend.platform, 'odysee');
+  assert.equal(res.resolved.odysee.trend.captured_date, '2026-12-19');
+  assert.equal(res.resolved.odysee.trend.evidence_url, 'https://odysee.example/trending');
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 
