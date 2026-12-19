@@ -8,7 +8,7 @@ const LUT_FILTERS = {
   teal_amber_crisp: 'eq=contrast=1.08:saturation=1.14:brightness=0.01,colorbalance=rs=0.03:gs=0.0:bs=-0.03:rh=0.04:gh=0.01:bh=-0.02,unsharp=5:5:0.60',
   cyber_slate_punch: 'eq=contrast=1.10:saturation=1.12:gamma=0.98,colorbalance=rs=-0.03:gs=0.01:bs=0.04:rh=0.00:gh=0.02:bh=0.04,unsharp=5:5:0.70',
   high_contrast_cobalt: 'eq=contrast=1.12:saturation=1.16:brightness=-0.01,colorbalance=rs=-0.02:gs=0.00:bs=0.05:rh=0.02:gh=0.02:bh=0.03,unsharp=5:5:0.75',
-  warm_arcade_grade: 'eq=contrast=1.07:saturation=1.18:gamma=1.02,colorbalance=rs=0.04:gs=0.02:bs=-0.04:rh=0.05:gh=0.02:bh=-0.03,unsharp=5:5:0.55',
+  warm_arcade_grade: 'eq=contrast=1.07:saturation=1.18:gamma=1.02,colorbalance=rs=0.04:gs=0.02:bs=-0.04:rh=0.03:gh=0.02:bh=-0.03,unsharp=5:5:0.55',
   neutral_hdr_sharp: 'eq=contrast=1.06:saturation=1.08:gamma=1.00,colorbalance=rs=0.00:gs=0.00:bs=0.00,unsharp=5:5:0.80'
 };
 
@@ -133,7 +133,6 @@ function buildSinglePlatformPackage({ episodeId, platform, alloc }) {
       lOffset += 1;
       lAccum += dur;
       tCursor += dur;
-      // Strict no-loop math: source window <= clip.duration_s (e.g. 26s clip -> max speed=0.88 on 27.28s = 24.0s <= 26.0s)
       const clipDur = Number(c.duration_s || 26.0);
       const isSlow = idxGlobal % 4 === 2;
       const rawSpd = isSlow ? 0.85 : (idxGlobal % 3 === 1 ? 0.96 : 0.92);
@@ -330,25 +329,25 @@ async function assembleRealMaster({ cuts, clipMap, outPath, refOutPath, assPath,
     '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', outPath
   ], { stdio: 'inherit' });
 
-  // Build exact 20s FFV1 reference matching burned ASS visual output in separate pass (zero concat mux conflict)
   execFileSync('ffmpeg', [
     '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', listPath,
     '-t', '20', '-vf', `ass='${escAss}',format=yuv420p`, '-an', '-c:v', 'ffv1', '-level', '3', '-g', '1', resolvedRef
   ], { stdio: 'inherit' });
 }
 
-function extractBadgedBrightThumb({ videoPath, outThumbPath, badgeText, accentHex = '#00E5FF', fallbackSec = 4.5 }) {
+function extractBadgedBrightThumb({ sourcePath, fallbackVideoPath, outThumbPath, badgeText, accentHex = '#00E5FF', fallbackSec = 4.5 }) {
+  const inputPath = (sourcePath && fs.existsSync(sourcePath)) ? sourcePath : fallbackVideoPath;
   let chosenSec = fallbackSec;
   if (fs.existsSync('os/visual_audit.py')) {
     try {
-      const pick = JSON.parse(execFileSync('python3', ['os/visual_audit.py', '--best-thumb', videoPath], { encoding: 'utf8' }));
+      const pick = JSON.parse(execFileSync('python3', ['os/visual_audit.py', '--best-thumb', inputPath], { encoding: 'utf8' }));
       if (pick.ok && typeof pick.timestamp_s === 'number') chosenSec = pick.timestamp_s;
     } catch {}
   }
   const safeBadge = String(badgeText || 'PROOF').replace(/[:'\\]/g, '').toUpperCase().slice(0, 22);
   const boxW = Math.max(460, Math.min(1150, (safeBadge.length * 58) + 110));
   const vf = `scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,eq=contrast=1.15:saturation=1.20,drawbox=x=0:y=0:w=1920:h=18:color=${accentHex}:t=fill,drawbox=x=72:y=72:w=${boxW}:h=150:color=black@0.78:t=fill,drawtext=font='DejaVu Sans':text='${safeBadge}':fontcolor=white:fontsize=88:x=108:y=104:borderw=4:bordercolor=black`;
-  execFileSync('ffmpeg', ['-y', '-v', 'error', '-ss', String(chosenSec), '-i', videoPath, '-frames:v', '1', '-vf', vf, '-q:v', '3', outThumbPath], { stdio: 'ignore' });
+  execFileSync('ffmpeg', ['-y', '-v', 'error', '-ss', String(chosenSec), '-i', inputPath, '-frames:v', '1', '-vf', vf, '-q:v', '3', outThumbPath], { stdio: 'ignore' });
 }
 
 export async function renderDryOrLiveMaster({ episodeId, runDir = `os/state/runs/${episodeId}`, mediaDir = `tmp/${episodeId}`, dryRun = false }) {
@@ -390,8 +389,20 @@ export async function renderDryOrLiveMaster({ episodeId, runDir = `os/state/runs
       bitrateKbps: 10500, minRateKbps: 9000, maxRateKbps: 13000, bufSizeKbps: 20000,
       lutExpr, paletteId, marginL: 180, marginR: 180, marginV: 120, fontSize: 58
     });
-    extractBadgedBrightThumb({ videoPath: shortPath, outThumbPath: thumbShort, badgeText: pPlan.short_plan.thumbnail_spec?.badge_text_2_4_words, accentHex, fallbackSec: 5.0 });
-    extractBadgedBrightThumb({ videoPath: longPath, outThumbPath: thumbLong, badgeText: pPlan.long_plan.thumbnail_spec?.badge_text_2_4_words, accentHex, fallbackSec: 15.0 });
+
+    const shortSrcClip = clipMap.get(pPlan.short_plan.thumbnail_spec?.source_clip_id)?.local_path;
+    const longSrcClip = clipMap.get(pPlan.long_plan.thumbnail_spec?.source_clip_id)?.local_path;
+    extractBadgedBrightThumb({
+      sourcePath: shortSrcClip, fallbackVideoPath: shortPath, outThumbPath: thumbShort,
+      badgeText: pPlan.short_plan.thumbnail_spec?.badge_text_2_4_words, accentHex,
+      fallbackSec: Number(pPlan.short_plan.thumbnail_spec?.frame_sec || 5.0)
+    });
+    extractBadgedBrightThumb({
+      sourcePath: longSrcClip, fallbackVideoPath: longPath, outThumbPath: thumbLong,
+      badgeText: pPlan.long_plan.thumbnail_spec?.badge_text_2_4_words, accentHex,
+      fallbackSec: Number(pPlan.long_plan.thumbnail_spec?.frame_sec || 15.0)
+    });
+
     await fsp.rm(path.join(mediaDir, `segs_${p}_short`), { recursive: true, force: true }).catch(() => {});
     await fsp.rm(path.join(mediaDir, `segs_${p}_long`), { recursive: true, force: true }).catch(() => {});
     rendered.platforms[p] = { shortPath, longPath, shortRefPath, longRefPath, thumbShort, thumbLong, topic: pPlan.topic };
