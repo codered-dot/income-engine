@@ -79,7 +79,7 @@ jobs:
             --topic-terms="${{ inputs.topic_terms || 'spacex,starship,falcon 9,rocket launch,booster' }}" \
             --target="${{ inputs.target || '45' }}" \
             --seg-dur=26 --seg-step=32 --intro-skip=8 --min-seg-dur=24.5 \
-            --max-source-mb=180 --max-total-mb=2048 --time-budget-sec=2700 \
+            --max-source-mb=180 --max-total-mb=8192 --time-budget-sec=2700 \
             $STRICT_FLAG $YT_FLAG
       - name: Cache verified .mp4 segments into GitHub Release cc-pool-cache-latest
         env:
