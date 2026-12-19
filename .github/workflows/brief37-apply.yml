@@ -1,0 +1,32 @@
+name: brief37-apply
+on:
+  workflow_dispatch:
+    inputs:
+      patch1_b64:
+        required: true
+      patch2_b64:
+        required: true
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: apply and commit
+        env:
+          P1: ${{ inputs.patch1_b64 }}
+          P2: ${{ inputs.patch2_b64 }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          printf '%s' "$P1" | base64 -d | gunzip > /tmp/p1.patch
+          git apply --index /tmp/p1.patch
+          git commit -m "fix(brief37): skip blocked or trendless platforms and keep fail-closed readiness"
+          printf '%s' "$P2" | base64 -d | gunzip > /tmp/p2.patch
+          git apply --index /tmp/p2.patch
+          git commit -m "feat(brief37): expand free direct CC sources and rank title match"
+          git push origin HEAD:main
+      - run: git log --oneline -3
