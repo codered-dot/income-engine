@@ -256,8 +256,13 @@ test('bot-block error rate over 30% aborts that platform to HOLD while the other
     });
     assert.equal(res.platforms.youtube.status, 'error');
     assert.equal(res.platforms.youtube.errorCode, 'ERR_BOT_THROTTLE_YOUTUBE');
+    assert.equal(res.platforms.youtube.ownerErrorCode, 'ERR_NO_HARVESTABLE_LIVE_TREND_YOUTUBE');
     assert.match(res.platforms.youtube.status_detail, /bot_block_rate_exceeded_30_percent/);
     assert.equal(res.platforms.odysee.status, 'resolved');
+    const savedFile = writePlatformStatusMap({ rootDir: tmp, todayUtc: '2026-12-19', platforms: res.platforms, checkedAt: '2026-12-19T10:00:00.000Z' });
+    const saved = JSON.parse(fs.readFileSync(savedFile, 'utf8'));
+    assert.equal(saved.platforms.youtube.errorCode, 'ERR_BOT_THROTTLE_YOUTUBE');
+    assert.equal(saved.platforms.youtube.ownerErrorCode, 'ERR_NO_HARVESTABLE_LIVE_TREND_YOUTUBE');
   });
   fs.rmSync(tmp, { recursive: true, force: true });
 });
@@ -358,7 +363,7 @@ test('one platform error is recorded in the platforms map and day file while the
   const saved = JSON.parse(fs.readFileSync(path.join(tmp, 'stream/trends', `platform-${today}.json`), 'utf8'));
   for (const p of ['youtube', 'tiktok', 'rumble', 'odysee']) {
     assert.ok(saved.platforms[p], `saved platforms map has ${p}`);
-    for (const key of ['status', 'subject', 'source', 'rank', 'matches', 'creators', 'errorCode', 'cache_clips', 'harvested_clips', 'clean_matches', 'cc_check']) {
+    for (const key of ['status', 'subject', 'source', 'rank', 'matches', 'creators', 'errorCode', 'ownerErrorCode', 'cache_clips', 'harvested_clips', 'clean_matches', 'cc_check']) {
       assert.ok(key in saved.platforms[p], `saved platform ${p} has ${key}`);
     }
   }

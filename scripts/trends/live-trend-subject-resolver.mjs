@@ -295,6 +295,7 @@ function blockedPlatformEntry(platform) {
     rank: null, matches: 0, creators: 0, cache_clips: 0, harvested_clips: 0,
     cc_check: 'not_run_source_unreachable_without_login_or_payment',
     errorCode: `ERR_NO_HARVESTABLE_LIVE_TREND_${platform.toUpperCase()}`,
+    ownerErrorCode: `ERR_NO_HARVESTABLE_LIVE_TREND_${platform.toUpperCase()}`,
     status_detail: 'source_not_reachable_without_login_or_payment',
     proxy_option: `${PROXY_OPTION_BY_PLATFORM[platform] || 'none'} (switch ${ALLOW_SAME_DAY_PROXY_TRENDS_ENV}=true; default off)`,
     proxy_switch: ALLOW_SAME_DAY_PROXY_TRENDS_ENV,
@@ -550,6 +551,7 @@ export function writePlatformStatusMap({ rootDir = process.cwd(), todayUtc = new
       matches: Number(entry.matches || 0),
       creators: Number(entry.creators || 0),
       errorCode: entry.errorCode ?? null,
+      ownerErrorCode: entry.ownerErrorCode ?? null,
       cache_clips: Number(entry.cache_clips || 0),
       harvested_clips: Number(entry.harvested_clips || 0),
       clean_matches: Number(entry.clean_matches ?? entry.matches ?? 0),
@@ -634,7 +636,8 @@ export async function resolvePlatformBriefingSubjectsSettled({
       platforms[platform] = {
         status: 'error', subject: null, subject_slug: null, source: null, source_name: null,
         rank: null, matches: 0, creators: 0, cache_clips: 0, harvested_clips: 0, clean_matches: 0,
-        cc_check: 'not_run_trend_load_failed', errorCode: loaded.errorCode
+        cc_check: 'not_run_trend_load_failed', errorCode: loaded.errorCode,
+        ownerErrorCode: errorCodeBase
       };
       continue;
     }
@@ -733,6 +736,7 @@ export async function resolvePlatformBriefingSubjectsSettled({
         clean_matches: winner.matches.length,
         cc_check: winner.ccCheck,
         errorCode: null,
+        ownerErrorCode: null,
         source_kind: BLOCKED_DIRECT_PLATFORMS.has(platform) ? 'same_day_proxy_switch_on' : 'same_platform_direct',
         proxy_switch: BLOCKED_DIRECT_PLATFORMS.has(platform) ? ALLOW_SAME_DAY_PROXY_TRENDS_ENV : null,
         proxy_switch_state: BLOCKED_DIRECT_PLATFORMS.has(platform) ? 'on' : 'off'
@@ -745,7 +749,8 @@ export async function resolvePlatformBriefingSubjectsSettled({
       platforms[platform] = {
         status: 'error', subject: null, subject_slug: null, source: null, source_name: null,
         rank: null, matches: 0, creators: 0, cache_clips: 0, harvested_clips: 0, clean_matches: 0,
-        cc_check: 'not_run_no_valid_candidate', errorCode: errorCodeBase
+        cc_check: 'not_run_no_valid_candidate', errorCode: errorCodeBase,
+        ownerErrorCode: errorCodeBase
       };
       continue;
     }
@@ -763,6 +768,7 @@ export async function resolvePlatformBriefingSubjectsSettled({
       clean_matches: row.matches.length,
       cc_check: row.ccCheck,
       errorCode: abortCode || errorCodeBase,
+      ownerErrorCode: errorCodeBase,
       status_detail: abortDetail || row.harvestError || null
     };
   }
