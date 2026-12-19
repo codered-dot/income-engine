@@ -13,44 +13,33 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install full yt-dlp, deno and ffmpeg
+      - name: Install yt-dlp, deno and ffmpeg
         run: |
           python3 -m pip install --no-cache-dir "yt-dlp[default]"
-          python3 -m pip show yt-dlp-ejs || true
           curl -fsSL https://deno.land/install.sh | sh -s -- -y
           echo "$HOME/.deno/bin" >> "$GITHUB_PATH"
           sudo apt-get update && sudo apt-get install -y xz-utils curl
           curl -fsSL -o /tmp/ffmpeg.tar.xz https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz
           sudo tar xf /tmp/ffmpeg.tar.xz --strip-components=2 -C /usr/local/bin --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'
           rm -f /tmp/ffmpeg.tar.xz
-      - name: Test yt-dlp with full EJS dependencies
+      - name: Test clients and save summary
         run: |
           set +e
           export PATH="$HOME/.deno/bin:$PATH"
-          echo "yt-dlp version: $(yt-dlp --version)"
-          echo "deno version: $(deno --version | head -1)"
-          yt-dlp --verbose --js-runtimes deno --simulate --print "%(title)s" "https://www.youtube.com/watch?v=3NI7MV-GblQ" > /tmp/probe.out 2> /tmp/probe.err
-          echo "probe exit=$?"
-          echo '---probe out---'; cat /tmp/probe.out
-          echo '---probe err---'; cat /tmp/probe.err
+          mkdir -p tmp/brief35
           URL="https://www.youtube.com/watch?v=3NI7MV-GblQ"
-          i=0
-          for EXTRA in "default" "--remote-components ejs:npm" "web_safari" "android" "web_embedded"; do
-            i=$((i+1))
-            echo "=====ATTEMPT $i EXTRA=$EXTRA START====="
-            ARGS=()
-            if [ "$EXTRA" != "default" ]; then
-              case "$EXTRA" in
-                --*) ARGS=($EXTRA) ;;
-                *) ARGS=(--extractor-args "youtube:player_client=$EXTRA") ;;
-              esac
-            fi
-            timeout 90s yt-dlp --js-runtimes deno --no-playlist --download-sections '*00:00:08-00:00:24' --max-filesize 180M -f 'bestvideo[height>=1080][ext=mp4]+bestaudio[ext=m4a]/best[height>=1080]' --merge-output-format mp4 "${ARGS[@]}" -o "/tmp/brief35_test_$i.mp4" "$URL" > "/tmp/out_$i.txt" 2> "/tmp/err_$i.txt"
+          : > tmp/brief35/summary.txt
+          for CLIENT in default web web_safari web_embedded android android_vr ios ios_producer mweb tv tv_simply tv_downgraded tv_samsung visionos web_creator web_music all; do
+            OUT=$(timeout 45s yt-dlp --js-runtimes deno --simulate --print "%(title)s|%(height)s|%(license)s|%(format_id)s" --extractor-args "youtube:player_client=$CLIENT" "$URL" 2> "/tmp/err_$CLIENT.txt")
             CODE=$?
-            echo "extra=$EXTRA exit=$CODE"
-            tail -30 "/tmp/out_$i.txt"
-            cat "/tmp/err_$i.txt"
-            if [ -f "/tmp/brief35_test_$i.mp4" ]; then ls -l "/tmp/brief35_test_$i.mp4"; ffprobe -v error -show_entries format=duration,size -of default=nw=1 "/tmp/brief35_test_$i.mp4" || true; fi
-            echo "=====ATTEMPT $i EXTRA=$EXTRA END====="
+            ERR=$(tr '\n' ' ' < "/tmp/err_$CLIENT.txt" | cut -c1-500)
+            echo "client=$CLIENT exit=$CODE out=$OUT err=$ERR" >> tmp/brief35/summary.txt
           done
+          cat tmp/brief35/summary.txt
           exit 0
+      - name: Upload summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: brief35-download-test-summary
+          path: tmp/brief35/summary.txt
