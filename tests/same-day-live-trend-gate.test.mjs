@@ -374,6 +374,51 @@ test('one platform error is recorded in the platforms map and day file while the
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 
+test('brief 36 ranks trend entities by candidate supply and records per-entity candidate counts', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trend-score-'));
+  const poolFile = path.join(tmp, 'pool.json');
+  fs.writeFileSync(poolFile, JSON.stringify({ clips: [] }));
+  const scoreCalls = [];
+  const harvestCalls = [];
+  const res = await resolvePlatformBriefingSubjectsSettled({
+    poolPath: poolFile, rootDir: tmp, todayUtc: '2026-12-19',
+    trendLoader: async ({ platform }) => [
+      makeEvidence(platform, 'poorentity', '2026-12-19', 1),
+      makeEvidence(platform, 'richentity', '2026-12-19', 2)
+    ],
+    candidateScoreFn: async ({ subject_slug }) => {
+      scoreCalls.push(subject_slug);
+      if (subject_slug === 'richentity') return { total: 12, by_source: { internet_archive: 6, peertube: 6 } };
+      return { total: 2, by_source: { internet_archive: 2 } };
+    },
+    harvestFn: async (req) => {
+      harvestCalls.push(req.topicSlug);
+      const cur = JSON.parse(fs.readFileSync(poolFile, 'utf8'));
+      cur.clips.push(...makeResolverClips('richentity', 12));
+      fs.writeFileSync(poolFile, JSON.stringify(cur));
+      return {
+        newly_added: 12, cc_checks_used: ['archive_org_licenseurl_creative_commons_or_public_domain'],
+        download_strategy_stats: { yt_dlp: { attempts: 0, successes: 0, failures: 0 }, invidious: { attempts: 1, successes: 1, failures: 0 }, piped: { attempts: 0, successes: 0, failures: 0 } },
+        download_routes: [{ source_id: 'ia_x', strategy: 'direct_http', instance: null }]
+      };
+    },
+    allocateFn: baseAlloc
+  });
+  assert.equal(res.platforms.youtube.status, 'resolved');
+  assert.equal(res.platforms.youtube.subject_slug, 'richentity');
+  assert.equal(harvestCalls[0], 'richentity', `harvestCalls=${JSON.stringify(harvestCalls)}`);
+  assert.deepEqual(scoreCalls.slice(0, 2), ['poorentity', 'richentity'], `scoreCalls=${JSON.stringify(scoreCalls)}`);
+  const counts = res.platforms.youtube.candidate_counts;
+  assert.equal(Array.isArray(counts), true);
+  assert.equal(counts.length, 2);
+  assert.equal(counts.find((c) => c.subject_slug === 'richentity').total_candidates, 12);
+  assert.equal(counts.find((c) => c.subject_slug === 'poorentity').total_candidates, 2);
+  assert.equal(counts[0].subject_slug, 'richentity');
+  assert.deepEqual(res.platforms.youtube.download_strategy_stats.invidious, { attempts: 1, successes: 1, failures: 0 });
+  assert.equal(res.platforms.youtube.download_routes[0].strategy, 'direct_http');
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
 test('resolvePlatformBriefingSubjectsWithHarvest fails closed when no candidate clears the floor', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trend-empty-'));
   const poolFile = path.join(tmp, 'pool.json');
