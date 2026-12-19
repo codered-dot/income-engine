@@ -742,6 +742,14 @@ export async function resolvePlatformBriefingSubjectsSettled({
           harvestedCount = newMatches.length;
           creators = countDistinctCreators(matches);
           alloc = tryAllocate(matches, creators);
+          if (harvestResult?.candidate_counts_by_source && !candidateCounts.some((c) => c.subject_slug === trend.subject_slug)) {
+            const bySource = harvestResult.candidate_counts_by_source;
+            const total = Object.values(bySource).reduce((sum, n) => sum + (Number(n) || 0), 0);
+            candidateCounts.push({
+              rank: trend.rank ?? null, subject: trend.subject_name || trend.subject_slug, subject_slug: trend.subject_slug,
+              total_candidates: total, candidates_by_source: bySource, error: harvestError || null
+            });
+          }
           const botAborted = Boolean(harvestResult?.bot_block_aborted)
             || String(harvestResult?.abort_reason || '').includes('bot_block_rate')
             || String(harvestError || '').includes('ERR_BOT_THROTTLE')
