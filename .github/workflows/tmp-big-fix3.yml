@@ -1,8 +1,8 @@
-name: tmp-big-fix2
+name: tmp-big-fix3
 on:
   push:
     paths:
-      - '.github/workflows/tmp-big-fix2.yml'
+      - '.github/workflows/tmp-big-fix3.yml'
 permissions:
   contents: write
 jobs:
@@ -22,9 +22,9 @@ jobs:
           old="        media_url: ii.url, known_bytes: fileBytes, license_basis: basis,"
           assert s.count(old)==1, 'wmout'
           s=s.replace(old,"        media_url: ii.url, known_bytes: fileBytes, license_basis: basis, partial_download: fileBytes > maxSourceBytes, duration_hint: Number(ii.duration || 0),",1)
-          old="&& Number(f.size || 0) > 0 && Number(f.size || 0) <= maxSourceBytes)"
+          old="&& Number(f.size) <= maxSourceBytes)"
           assert s.count(old)==1, 'iacap'
-          s=s.replace(old,"&& Number(f.size || 0) > 0 && Number(f.size || 0) <= 4 * maxSourceBytes)",1)
+          s=s.replace(old,"&& Number(f.size) <= 4 * maxSourceBytes)",1)
           old="          known_bytes: Number(vidFile.size), license_basis: basis, license_url: licUrl, raw_doc: doc"
           assert s.count(old)==1, 'iaout'
           s=s.replace(old,"          known_bytes: Number(vidFile.size), license_basis: basis, license_url: licUrl, raw_doc: doc, partial_download: Number(vidFile.size) > maxSourceBytes, duration_hint: 0",1)
