@@ -1,0 +1,38 @@
+name: tmp-big-fix
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-big-fix.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch source size handling
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('scripts/provenance/collect-cc-clips.mjs')
+          s=p.read_text()
+          old="      if (fileBytes > maxSourceBytes) continue;"
+          assert s.count(old)==1, 'wmcap'
+          s=s.replace(old,"      if (fileBytes > 4 * maxSourceBytes) continue;",1)
+          old="        media_url: ii.url, known_bytes: fileBytes, license_basis: basis,"
+          assert s.count(old)==1, 'wmout'
+          s=s.replace(old,"        media_url: ii.url, known_bytes: fileBytes, license_basis: basis, partial_download: fileBytes > maxSourceBytes, duration_hint: Number(ii.duration || 0),",1)
+          old="&& Number(f.size || 0) > 0 && Number(f.size || 0) <= maxSourceBytes)"
+          assert s.count(old)==1, 'iacap'
+          s=s.replace(old,"&& Number(f.size || 0) > 0 && Number(f.size || 0) <= 4 * maxSourceBytes)",1)
+          old="          known_bytes: Number(vidFile.size), license_basis: basis, license_url: licUrl, raw_doc: doc"
+          assert s.count(old)==1, 'iaout'
+          s=s.replace(old,"          known_bytes: Number(vidFile.size), license_basis: basis, license_url: licUrl, raw_doc: doc, partial_download: Number(vidFile.size) > maxSourceBytes, duration_hint: 0",1)
+          p.write_text(s)
+          print('patched')
+          PY
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add scripts/provenance/collect-cc-clips.mjs
+          git commit -m "fix(harvest): allow bounded partial downloads for large Wikimedia and Archive CC videos"
+          git push origin main
