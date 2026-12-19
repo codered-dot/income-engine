@@ -1,0 +1,11 @@
+form].topic.topic_slug, slug);
++    assert.equal(allocations[platform].topic.topic_name, name);
++  }
++  const plan = buildRenderPlanFromRequest({ briefing_summary: { episode_id: 'ep_map_test' }, platform_allocations: allocations });
++  const planText = JSON.stringify(plan.platform_plans);
++  for (const [name] of Object.values(subjects)) assert.ok(planText.includes(name), `render plan must include ${name}`);
++});
++
+ test('stale trend record throws ERR_NO_SAME_DAY_LIVE_TREND_<PLATFORM>', () => {
+   const briefing = makeSameDayBriefing({ stalePlatform: 'rumble' });
+   assert.throws(

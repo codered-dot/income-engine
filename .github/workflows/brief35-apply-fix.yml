@@ -1,0 +1,26 @@
+name: brief35-apply-fix
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply patch and push
+        run: |
+          set -euo pipefail
+          : > /tmp/brief35_fix.patch
+          for i in 0 1 2 3 4; do base64 -d "tmp/brief35_patch/part${i}.b64" >> /tmp/brief35_fix.patch; done
+          git apply --whitespace=nowarn /tmp/brief35_fix.patch
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add scripts/analyze-clips.mjs scripts/provenance/collect-cc-clips.mjs tests/collect-cc-clips.test.mjs tests/topic-coherence.test.mjs
+          git commit -m "fix(trends): reject title-unrelated CC candidates and consume platform map subjects (brief 35)"
+          git pull --rebase origin main
+          git push origin main
