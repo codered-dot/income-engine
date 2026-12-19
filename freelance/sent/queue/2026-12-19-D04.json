@@ -1,0 +1,49 @@
+{
+  "schema": "income-engine/manual-send-queue-v1",
+  "status": "awaiting_human_hand",
+  "platform": "freelancer_rss",
+  "platformName": "Freelancer.com public RSS",
+  "channel": "freelancer_logged_in_bid_form",
+  "listingUrl": "https://freelancer.com/projects/web-design/classic-luxury-jewellery-commerce",
+  "draftId": "D04",
+  "jobId": "job_0cff55c32acf",
+  "title": "Classic Luxury Jewellery E-Commerce Website",
+  "price": "$399 USD",
+  "amountEur": 399,
+  "currency": "USD",
+  "language": "en",
+  "tier": "middle",
+  "serviceId": "static_site",
+  "queuedAt": "2026-12-19T17:07:40.000Z",
+  "exactTextFile": "freelance/sent/queue/2026-12-19-D04.txt",
+  "exactTextSha256": "f9d5f17af42bd8ac008e127668a58046bc7248ac568610ef3db21676b85ce267",
+  "exactTextBytes": 859,
+  "exactTextChars": 857,
+  "exactText": "You wrote: \"I need a classic and elegant luxury jewellery website designed to sell jewellery online\". I would rebuild the page as clean static HTML/CSS, keep the URLs that matter, and add sitemap, robots.txt and a short deploy guide. This site is built and deployed the same way: https://codered-dot.github.io/income-engine/\n\nFixed price: $399 USD, delivery in 6 days. I need access to the current page or its export.\n\nThis middle package adds up to 10 pages with a blog index or two extra page templates, sitemap and form checks.\n\nCan you send the page URL and confirm who controls the DNS?\n\nThe next tier is the High package: it delivers the 10-page site plus a second language version or 30 days of post-launch checks.\n\nIf you want a paid start today, book the small GEO audit (€149, 24-hour delivery) here: https://buy.stripe.com/7sY5kGdaigUM4iBcGc4ko1l",
+  "humanReview": {
+    "ok": true,
+    "code": null,
+    "reason": null,
+    "checks": [
+      "quote",
+      "language",
+      "fit",
+      "human_style",
+      "payment_link"
+    ]
+  },
+  "rule": {
+    "name": "Freelancer User Agreement §33 (Access and Interference)",
+    "url": "https://www.freelancer.com/about/terms",
+    "quote": "You agree that you will not use any robot, spider, scraper or other automated means to access the Website via any means, including for the avoidance of doubt access to our API or application programming interface, for any purpose without our express written permission."
+  },
+  "reason": "No automated access or bidding without express written permission. Public RSS is read only as a public feed; the bid form is queued for a human hand. No Freelancer session is used by the rail.",
+  "rulesUrl": "https://www.freelancer.com/about/terms",
+  "limits": null,
+  "instructions": [
+    "Open listingUrl while signed in as the account owner. Do not use an automated script or bot.",
+    "Paste the exact text from exactTextFile; do not edit it after sending.",
+    "After the platform confirms, save its response and screenshot text, then record the send like freelancermap D05."
+  ],
+  "operator": "Buffy freelance send rail (Stage 10 manual-safe queue)"
+}

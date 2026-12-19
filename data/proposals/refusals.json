@@ -1,12 +1,12 @@
 {
   "schema": "income-engine/refusals-v1",
-  "generatedAt": "2026-12-19T09:11:59.961Z",
+  "generatedAt": "2026-12-19T17:06:42.588Z",
   "date": "2026-12-19",
   "codes": [
     {
       "code": "fit_reject",
       "label": "Fit reject",
-      "count": 255
+      "count": 241
     },
     {
       "code": "below_floor",
@@ -16,7 +16,7 @@
     {
       "code": "too_old",
       "label": "Too old",
-      "count": 63
+      "count": 49
     },
     {
       "code": "closed",
@@ -26,7 +26,7 @@
     {
       "code": "duplicate",
       "label": "Duplicate",
-      "count": 591
+      "count": 630
     },
     {
       "code": "cap",
@@ -40,23 +40,23 @@
     }
   ],
   "byCode": {
-    "fit_reject": 255,
+    "fit_reject": 241,
     "below_floor": 2,
-    "too_old": 63,
+    "too_old": 49,
     "closed": 0,
-    "duplicate": 591,
+    "duplicate": 630,
     "cap": 0,
     "other": 0
   },
-  "fitRejectTotal": 255,
+  "fitRejectTotal": 241,
   "topFitSubReasons": [
     {
       "reason": "outside our delivery ability: no real service match",
-      "count": 71
+      "count": 61
     },
     {
       "reason": "low fit score (below 65)",
-      "count": 24
+      "count": 25
     },
     {
       "reason": "STACK_NOT_OFFERED",
@@ -64,11 +64,11 @@
     },
     {
       "reason": "creative scripted video or motion-graphics work is outside our pipeline",
-      "count": 4
+      "count": 9
     },
     {
-      "reason": "large platform build, ad-ops migration or AI consulting role is outside our service inventory",
-      "count": 4
+      "reason": "sales, commission or business-development role is outside our fixed-scope service model",
+      "count": 5
     }
   ],
   "refusedSources": [
@@ -83,19 +83,19 @@
       ]
     }
   ],
-  "otherFitRejects": 140,
-  "duplicatesWithinSource": 479,
+  "otherFitRejects": 129,
+  "duplicatesWithinSource": 459,
   "totals": {
-    "seen": 913,
-    "eligible": 2,
-    "drafts": 2,
-    "refused": 911
+    "seen": 925,
+    "eligible": 4,
+    "drafts": 4,
+    "refused": 922
   },
   "unusableSources": [
     {
       "id": "freelancermap",
       "name": "freelancermap.de projects",
-      "seen": 185,
+      "seen": 184,
       "eligible": 0,
       "drafts": 0,
       "historyDrafts": 2,
@@ -103,7 +103,7 @@
       "dropped": false,
       "dead": false,
       "dropReason": null,
-      "detail": "185 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
+      "detail": "184 seen, 0 eligible, 0 drafts — keeps producing nothing usable"
     },
     {
       "id": "hn_who_is_hiring",
@@ -326,40 +326,40 @@
       "status": "active",
       "dead": false,
       "dropped": false,
-      "seen": 668,
-      "fresh": 101,
-      "rawItems": 1147,
-      "duplicatesWithinSource": 479,
-      "eligible": 2,
-      "drafts": 2,
-      "drafted": 2,
-      "refused": 666,
+      "seen": 681,
+      "fresh": 90,
+      "rawItems": 1140,
+      "duplicatesWithinSource": 459,
+      "eligible": 4,
+      "drafts": 4,
+      "drafted": 4,
+      "refused": 678,
       "refusedByCode": {
-        "fit_reject": 105,
+        "fit_reject": 93,
         "below_floor": 2,
-        "too_old": 63,
+        "too_old": 49,
         "closed": 0,
-        "duplicate": 496,
+        "duplicate": 534,
         "cap": 0,
         "other": 0
       },
       "dedupeReasons": {
-        "already_seen_current_policy": 478,
-        "older_than_36_hours": 58,
-        "title_already_seen": 7,
+        "already_seen_current_policy": 516,
+        "older_than_36_hours": 44,
+        "title_already_seen": 8,
         "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 6,
         "content_hash_already_seen": 5,
-        "proposal_already_drafted": 4,
-        "below_floor": 2,
+        "proposal_already_drafted": 3,
+        "below_floor": 1,
         "daily_cap_reached": 1,
         "proposal_check_failed": 1
       },
-      "lastFetchAt": "2026-12-19T09:11:59.961Z",
-      "lastJobAt": "2026-12-19T09:11:59.961Z",
+      "lastFetchAt": "2026-12-19T17:06:42.588Z",
+      "lastJobAt": "2026-12-19T17:06:42.588Z",
       "dropReason": null,
       "droppedAt": null,
       "consecutiveEmptyRuns": 0,
-      "runs": 18,
+      "runs": 19,
       "errors": []
     },
     {
@@ -368,37 +368,37 @@
       "status": "active",
       "dead": false,
       "dropped": false,
-      "seen": 185,
-      "fresh": 4,
-      "rawItems": 185,
+      "seen": 184,
+      "fresh": 3,
+      "rawItems": 184,
       "duplicatesWithinSource": 0,
       "eligible": 0,
       "drafts": 0,
       "drafted": 0,
-      "refused": 185,
+      "refused": 184,
       "refusedByCode": {
-        "fit_reject": 136,
+        "fit_reject": 132,
         "below_floor": 0,
         "too_old": 0,
         "closed": 0,
-        "duplicate": 49,
+        "duplicate": 52,
         "cap": 0,
         "other": 0
       },
       "dedupeReasons": {
-        "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 113,
-        "already_seen_current_policy": 46,
-        "EMPLOYMENT_OR_LEASING: listing is an employee-leasing (Arbeitnehmerüberlassung/ANÜ) role, not a fixed-scope freelance project": 19,
+        "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 111,
+        "already_seen_current_policy": 49,
+        "EMPLOYMENT_OR_LEASING: listing is an employee-leasing (Arbeitnehmerüberlassung/ANÜ) role, not a fixed-scope freelance project": 18,
         "content_hash_already_seen": 1,
         "proposal_already_drafted": 1,
         "proposal_check_failed": 1
       },
-      "lastFetchAt": "2026-12-19T09:11:59.961Z",
-      "lastJobAt": "2026-12-19T09:11:59.961Z",
+      "lastFetchAt": "2026-12-19T17:06:42.588Z",
+      "lastJobAt": "2026-12-19T17:06:42.588Z",
       "dropReason": null,
       "droppedAt": null,
       "consecutiveEmptyRuns": 0,
-      "runs": 18,
+      "runs": 19,
       "errors": []
     },
     {
@@ -696,7 +696,7 @@
       "dead": false,
       "dropped": false,
       "seen": 60,
-      "fresh": 3,
+      "fresh": 6,
       "rawItems": 60,
       "duplicatesWithinSource": 0,
       "eligible": 0,
@@ -704,28 +704,28 @@
       "drafted": 0,
       "refused": 60,
       "refusedByCode": {
-        "fit_reject": 14,
+        "fit_reject": 16,
         "below_floor": 0,
         "too_old": 0,
         "closed": 0,
-        "duplicate": 46,
+        "duplicate": 44,
         "cap": 0,
         "other": 0
       },
       "dedupeReasons": {
-        "already_seen_current_policy": 42,
+        "already_seen_current_policy": 38,
         "EMPLOYMENT_OR_LEASING: listing is an employment ad (fixed-term/permanent position, m/w/d), not a fixed-scope freelance project": 7,
-        "NO_PROJECT_SIGNAL: listing has none of the project/fixed-price words (fixed price, budget, project, auf Anfrage, hourly rate); it does not ask for a fixed-scope deliverable": 4,
-        "title_already_seen": 2,
+        "title_already_seen": 4,
+        "NO_PROJECT_SIGNAL: listing has none of the project/fixed-price words (fixed price, budget, project, auf Anfrage, hourly rate); it does not ask for a fixed-scope deliverable": 3,
         "daily_cap_reached": 1,
         "proposal_already_drafted": 1
       },
-      "lastFetchAt": "2026-12-19T09:11:59.961Z",
-      "lastJobAt": "2026-12-19T09:11:59.961Z",
+      "lastFetchAt": "2026-12-19T17:06:42.588Z",
+      "lastJobAt": "2026-12-19T17:06:42.588Z",
       "dropReason": null,
       "droppedAt": null,
       "consecutiveEmptyRuns": 0,
-      "runs": 18,
+      "runs": 19,
       "errors": []
     },
     {
