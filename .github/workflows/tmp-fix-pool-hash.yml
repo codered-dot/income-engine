@@ -1,0 +1,33 @@
+name: tmp-fix-pool-hash
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import json
+          pool=json.load(open('stream/pools/cc-verified-pool.json'))
+          reg={}
+          for line in open('PROVENANCE_REGISTRY.jsonl'):
+              if line.strip():
+                  r=json.loads(line)
+                  reg[r['clip_key']]=r['capture_sha256']
+          changed=[]
+          for c in pool['clips']:
+              if c['clip_key'] in ('wm_141251195_seg01','wm_141251195_seg03') and reg.get(c['clip_key']):
+                  c['capture_sha256']=reg[c['clip_key']]
+                  changed.append(c['clip_key'])
+          json.dump(pool,open('stream/pools/cc-verified-pool.json','w'),indent=1)
+          print('changed',changed)
+          PY
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add stream/pools/cc-verified-pool.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "fix: sync two stale pool capture hashes to registry/cache [skip ci]"
+          git push origin HEAD:main
