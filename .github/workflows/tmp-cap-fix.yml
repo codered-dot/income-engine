@@ -1,0 +1,28 @@
+name: tmp-cap-fix
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-cap-fix.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch download cap
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('scripts/provenance/collect-cc-clips.mjs')
+          s=p.read_text()
+          old="Math.min(280, introSkipSec"
+          assert s.count(old)==1, 'cap'
+          s=s.replace(old,"Math.min(140, introSkipSec",1)
+          p.write_text(s)
+          PY
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add scripts/provenance/collect-cc-clips.mjs
+          git commit -m "fix(harvest): cap partial HLS download at 140 seconds"
+          git push origin main
