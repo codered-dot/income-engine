@@ -9,7 +9,8 @@ import { TOPIC_CATALOG, classifyTextTopic, containsEntity, passesTopicTextPolicy
 import {
   assertSameDayPlatformTrend,
   matchPoolClipsToTrend,
-  MIN_MATCHING_CANDIDATES
+  MIN_MATCHING_CANDIDATES,
+  BLOCKED_SOURCE_STATUS
 } from './trends/live-trend-subject-resolver.mjs';
 
 export const CLIP_PROFILE = process.env.CODERED_CLIP_PROFILE === 'legacy_76' ? 'legacy_76' : 'viral_12';
@@ -278,6 +279,42 @@ function resolvePlatformTopicMaster({ briefing, platform, pb, todayUtc }) {
   return { subj: pb.selected_subject, evidence: pb.evidence || [], pb, fromMap: false };
 }
 
+function platformSkipInfo({ briefing, platform, pb }) {
+  const map = briefing?.platforms;
+  const hasMapEntry = map && typeof map === 'object' && Object.prototype.hasOwnProperty.call(map, platform);
+  if (hasMapEntry) {
+    const entry = map[platform] || {};
+    const status = String(entry.status || '');
+    const hasSubject = typeof entry.subject === 'string' && entry.subject.trim() && typeof entry.subject_slug === 'string' && entry.subject_slug.trim();
+    if (status === BLOCKED_SOURCE_STATUS) {
+      return {
+        status,
+        reason: entry.errorCode || entry.status_detail || `ERR_NO_HARVESTABLE_LIVE_TREND_${platform.toUpperCase()}`,
+        errorCode: entry.errorCode || null,
+        detail: entry.status_detail || null
+      };
+    }
+    if (!hasSubject) {
+      return {
+        status: status || 'error',
+        reason: entry.errorCode || `ERR_NO_SAME_DAY_LIVE_TREND_${platform.toUpperCase()}`,
+        errorCode: entry.errorCode || null,
+        detail: entry.status_detail || null
+      };
+    }
+    return null;
+  }
+  if (!pb || pb.upload_enabled === false || !pb.selected_subject) {
+    return {
+      status: 'skipped',
+      reason: pb?.errorCode || `ERR_NO_SAME_DAY_LIVE_TREND_${platform.toUpperCase()}`,
+      errorCode: pb?.errorCode || null,
+      detail: null
+    };
+  }
+  return null;
+}
+
 export function allocatePerPlatformTopics({
   briefing,
   normalizedPool,
@@ -299,6 +336,11 @@ export function allocatePerPlatformTopics({
   const todayUtc = new Date().toISOString().slice(0, 10);
 
   for (const [platform, pb] of platformSpecs) {
+    const skipInfo = platformSkipInfo({ briefing, platform, pb });
+    if (skipInfo) {
+      skipped[platform] = skipInfo;
+      continue;
+    }
     const master = resolvePlatformTopicMaster({ briefing, platform, pb, todayUtc });
     const subj = master.subj;
     const evidence = master.evidence;
@@ -378,12 +420,16 @@ export function assertAllocationReadiness({
   todayUtc = new Date().toISOString().slice(0, 10)
 }) {
   const required = ['youtube', 'tiktok', 'rumble', 'odysee'];
-  if (Object.keys(skipped).length > 0) {
-    throw new Error(`ERR_PLATFORM_SKIPPED_FORBIDDEN: ${JSON.stringify(skipped)}`);
+  let evaluated = 0;
+  for (const [platform, info] of Object.entries(skipped || {})) {
+    const reason = typeof info === 'string' ? info : (info?.reason || info?.errorCode || '');
+    if (!String(reason || '').trim()) throw new Error(`ERR_SKIPPED_PLATFORM_REASON_MISSING_${platform.toUpperCase()}`);
   }
   for (const platform of required) {
+    if (Object.prototype.hasOwnProperty.call(skipped || {}, platform)) continue;
     const alloc = allocations[platform];
     if (!alloc) throw new Error(`ERR_MISSING_PLATFORM_ALLOCATION_${platform.toUpperCase()}`);
+    evaluated += 1;
     const shortClips = Array.isArray(alloc.short_clips) ? alloc.short_clips : [];
     const longClips = Array.isArray(alloc.long_clips) ? alloc.long_clips : [];
     const idOf = (c) => c?.clip_id || c?.clip_key || null;
@@ -397,6 +443,9 @@ export function assertAllocationReadiness({
       throw new Error(`ERR_BROADCASTER_DIVERSITY_LOW_${platform.toUpperCase()}: ${alloc.distinct_broadcasters}`);
     }
     assertSameDayPlatformTrend(platform, { evidence: alloc.platform_evidence, selected_subject: { subject_slug: alloc.topic?.topic_slug } }, todayUtc);
+  }
+  if (evaluated === 0) {
+    throw new Error('ERR_NO_SAME_DAY_LIVE_TREND_PLATFORMS: no platform resolved a same-day live trend');
   }
   return true;
 }

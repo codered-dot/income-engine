@@ -189,6 +189,37 @@ test('fewer than 12 keyword-matched clean clips fails closed', () => {
   );
 });
 
+test('blocked and missing-trend platforms are skipped with reasons while resolved platforms allocate', () => {
+  const pool = makeTrendPool();
+  const base = makeSameDayBriefing();
+  const platform_briefings = base.platform_briefings;
+  const resolvedAt = `${TODAY}T08:00:00.000Z`;
+  const briefing = {
+    run_meta: { episode_id: 'ep_skip_test' },
+    platform_briefings,
+    platforms: {
+      youtube: { platform: 'youtube', status: 'resolved', subject: 'Starship flight 16', subject_slug: 'starship-flight-16', source: 'https://youtube.example/trending', rank: 1, checked_at: resolvedAt },
+      tiktok: { platform: 'tiktok', status: 'blocked_source_unreachable_without_login_or_payment', subject: null, subject_slug: null, errorCode: 'ERR_NO_HARVESTABLE_LIVE_TREND_TIKTOK', status_detail: 'source_not_reachable_without_login_or_payment' },
+      rumble: { platform: 'rumble', status: 'error', subject: null, subject_slug: null, errorCode: 'ERR_NO_SAME_DAY_LIVE_TREND_RUMBLE' },
+      odysee: { platform: 'odysee', status: 'error', subject: null, subject_slug: null, errorCode: 'ERR_NO_HARVESTABLE_LIVE_TREND_ODYSEE' }
+    }
+  };
+  const { allocations, skipped } = allocatePerPlatformTopics({ briefing, normalizedPool: pool, failClosed: true });
+  assert.deepEqual(Object.keys(allocations), ['youtube']);
+  assert.deepEqual(Object.keys(skipped).sort(), ['odysee', 'rumble', 'tiktok']);
+  assert.equal(skipped.tiktok.reason, 'ERR_NO_HARVESTABLE_LIVE_TREND_TIKTOK');
+  assert.equal(skipped.tiktok.status, 'blocked_source_unreachable_without_login_or_payment');
+  assert.equal(skipped.rumble.reason, 'ERR_NO_SAME_DAY_LIVE_TREND_RUMBLE');
+  assert.equal(skipped.odysee.reason, 'ERR_NO_HARVESTABLE_LIVE_TREND_ODYSEE');
+  const none = { run_meta: { episode_id: 'ep_all_skipped' }, platform_briefings: {}, platforms: Object.fromEntries(['youtube', 'tiktok', 'rumble', 'odysee'].map((p) => [p, { platform: p, status: 'blocked_source_unreachable_without_login_or_payment', subject: null, subject_slug: null, errorCode: `ERR_NO_HARVESTABLE_LIVE_TREND_${p.toUpperCase()}` }])) };
+  assert.throws(() => allocatePerPlatformTopics({ briefing: none, normalizedPool: pool, failClosed: true }), /ERR_NO_SAME_DAY_LIVE_TREND_PLATFORMS/);
+
+  // A resolved subject whose harvest stays under the floor still fails closed with a platform-specific code.
+  const shortPool = pool.filter((c) => !(c.clip_id.startsWith('odysee_trend_') && Number(c.clip_id.split('_').pop()) >= 2));
+  briefing.platforms.odysee = { platform: 'odysee', status: 'error', subject: 'Solar flare aurora', subject_slug: 'solar-flare-aurora', source: 'https://odysee.example/trending', rank: 1, matches: 3, creators: 2, checked_at: resolvedAt };
+  assert.throws(() => allocatePerPlatformTopics({ briefing, normalizedPool: shortPool, failClosed: true }), /ERR_INSUFFICIENT_MATCHING_CLIPS_ODYSEE: 2 < 12/);
+});
+
 test('coherence check passes a clip whose keywords match today trend but whose topic_slug is historical', () => {
   const topic = { topic_slug: 'starship-flight-16', topic_name: 'Starship flight 16', topic_entities: ['starship', 'flight'] };
   const clip = makeClip('hist_1', 'c1', 'spacex-launch', 'SpaceX Launches', 'Starship flight 16 raw test', 1);

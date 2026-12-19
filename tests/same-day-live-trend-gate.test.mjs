@@ -65,22 +65,28 @@ test('G13 passes when all 4 platforms carry same-day platform-owned trend record
   assert.equal(res.ok, true);
 });
 
-test('G13 fails closed on stale trend, skipped platform, or cross-platform spoofed trend', () => {
+test('G13 fails closed on stale trend; skipped platform with reason is allowed; all skipped fails closed', () => {
   const now = new Date('2026-12-19T12:00:00.000Z');
   const stale = verifySameDayTrendsGate({
     platformPlans: {
       youtube: { topic: { topic_slug: 'starship-flight-16' }, platform_evidence: [makeEvidence('youtube', 'starship-flight-16', '2026-12-18')] },
-      tiktok: { topic: { topic_slug: 'geminid-meteor-shower' }, platform_evidence: [makeEvidence('youtube', 'geminid-meteor-shower', '2026-12-19')] },
       rumble: { topic: { topic_slug: 'volcano-lava-eruption' }, platform_evidence: [makeEvidence('rumble', 'volcano-lava-eruption', '2026-12-19')] },
       odysee: { topic: { topic_slug: 'solar-flare-aurora' }, platform_evidence: [makeEvidence('odysee', 'solar-flare-aurora', '2026-12-19')] }
     },
-    skipped: { tiktok: 'pool_too_small' },
+    skipped: { tiktok: { reason: 'blocked_source_unreachable_without_login_or_payment', errorCode: 'ERR_NO_HARVESTABLE_LIVE_TREND_TIKTOK' } },
     now
   });
   assert.equal(stale.ok, false);
   assert.equal(stale.errors.some((e) => e.includes('ERR_NO_SAME_DAY_LIVE_TREND_YOUTUBE')), true);
-  assert.equal(stale.errors.some((e) => e.includes('ERR_NO_SAME_DAY_LIVE_TREND_TIKTOK')), true);
-  assert.equal(stale.errors.some((e) => e.includes('skipped_platforms_forbidden')), true);
+  assert.equal(stale.errors.some((e) => e.includes('ERR_NO_SAME_DAY_LIVE_TREND_TIKTOK')), false);
+  assert.equal(stale.errors.some((e) => e.includes('skipped_platforms_forbidden')), false);
+  const none = verifySameDayTrendsGate({
+    platformPlans: {},
+    skipped: Object.fromEntries(['youtube', 'tiktok', 'rumble', 'odysee'].map((p) => [p, { reason: `blocked_${p}` }])),
+    now
+  });
+  assert.equal(none.ok, false);
+  assert.equal(none.errors.some((e) => e.includes('ERR_NO_SAME_DAY_LIVE_TREND_PLATFORMS')), true);
 });
 
 test('clickbait HURRY is stripped: Plate Circle Heroes HURRY becomes plate-circle-heroes, never the raw headline', () => {

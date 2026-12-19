@@ -79,11 +79,18 @@ test('allocation readiness passes only with 4 active platforms, 4+8 unique clips
   }
 });
 
-test('offline readiness fails closed when skipped_platforms is non-empty', () => {
+test('offline readiness allows skipped platform with a reason, but fails closed on missing reason or no evaluated platform', () => {
   const allocations = validAllocations();
+  delete allocations.odysee;
+  assert.equal(assertAllocationReadiness({ allocations, skipped: { odysee: { reason: 'ERR_NO_SAME_DAY_LIVE_TREND_ODYSEE' } } }), true);
   assert.throws(
-    () => assertAllocationReadiness({ allocations, skipped: { odysee: 'ERR_POOL_TOO_SMALL: 11 < 12' } }),
-    /ERR_PLATFORM_SKIPPED_FORBIDDEN/
+    () => assertAllocationReadiness({ allocations, skipped: { odysee: {} } }),
+    /ERR_SKIPPED_PLATFORM_REASON_MISSING_ODYSEE/
+  );
+  const allSkipped = Object.fromEntries(['youtube', 'tiktok', 'rumble', 'odysee'].map((p) => [p, { reason: `ERR_NO_SAME_DAY_LIVE_TREND_${p.toUpperCase()}` }]));
+  assert.throws(
+    () => assertAllocationReadiness({ allocations: {}, skipped: allSkipped }),
+    /ERR_NO_SAME_DAY_LIVE_TREND_PLATFORMS/
   );
 });
 
@@ -136,7 +143,7 @@ test('offline readiness fails closed when same-day trend evidence is missing or 
   );
 });
 
-test('allocatePerPlatformTopics throws instead of skipping a platform with no selected_subject or same-day trend', () => {
+test('allocatePerPlatformTopics skips platforms with no selected_subject or same-day trend and records reasons', () => {
   const pool = [];
   for (const [t] of Object.entries(TOPICS)) {
     pool.push(...Array.from({ length: 48 }, (_, i) => makeClip(`${t}_${i}`, `c_${i % 12}`, t, `${TOPICS[t].title} ${i}`, i * 30)));
@@ -146,14 +153,18 @@ test('allocatePerPlatformTopics throws instead of skipping a platform with no se
     platform_briefings: {
       youtube_long: { upload_enabled: true, selected_subject: { subject_id: 'iss-earth-4k', subject_slug: 'iss-earth-4k', subject_name: TOPICS['iss-earth-4k'].name, topic_entities: TOPICS['iss-earth-4k'].entities, heat_score: 80 }, evidence: [makeTrendEvidence('youtube', 'iss-earth-4k', TOPICS['iss-earth-4k'].entities)] },
       tiktok: { upload_enabled: true, selected_subject: { subject_id: 'spacex-launch', subject_slug: 'spacex-launch', subject_name: TOPICS['spacex-launch'].name, topic_entities: TOPICS['spacex-launch'].entities, heat_score: 78 }, evidence: [makeTrendEvidence('tiktok', 'spacex-launch', TOPICS['spacex-launch'].entities)] },
-      rumble: { upload_enabled: false, selected_subject: null, evidence: [] },
-      odysee: { upload_enabled: false, selected_subject: null, evidence: [] }
+      rumble: { upload_enabled: false, selected_subject: null, evidence: [], errorCode: 'ERR_NO_SAME_DAY_LIVE_TREND_RUMBLE' },
+      odysee: { upload_enabled: false, selected_subject: null, evidence: [], errorCode: 'ERR_NO_SAME_DAY_LIVE_TREND_ODYSEE' }
     }
   };
-  assert.throws(
-    () => allocatePerPlatformTopics({ briefing, normalizedPool: pool, failClosed: true }),
-    /ERR_NO_SAME_DAY_LIVE_TREND_RUMBLE/
-  );
+  const { allocations, skipped } = allocatePerPlatformTopics({ briefing, normalizedPool: pool, failClosed: true });
+  assert.deepEqual(Object.keys(allocations).sort(), ['tiktok', 'youtube']);
+  assert.deepEqual(Object.keys(skipped).sort(), ['odysee', 'rumble']);
+  assert.equal(skipped.rumble.reason, 'ERR_NO_SAME_DAY_LIVE_TREND_RUMBLE');
+  assert.equal(skipped.odysee.reason, 'ERR_NO_SAME_DAY_LIVE_TREND_ODYSEE');
+
+  const none = { run_meta: { episode_id: 'ep_none' }, platform_briefings: { youtube_long: { upload_enabled: false, selected_subject: null, evidence: [] }, tiktok: { upload_enabled: false, selected_subject: null, evidence: [] }, rumble: { upload_enabled: false, selected_subject: null, evidence: [] }, odysee: { upload_enabled: false, selected_subject: null, evidence: [] } } };
+  assert.throws(() => allocatePerPlatformTopics({ briefing: none, normalizedPool: pool, failClosed: true }), /ERR_NO_SAME_DAY_LIVE_TREND_PLATFORMS/);
 });
 
 test('missing entry/mid/exit tri-hashes are unknown (null), never distance 0, and create no false conflicts or false passes', () => {
