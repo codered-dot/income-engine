@@ -263,7 +263,7 @@ export async function harvestAndVerify80Clips({
     const rawPath = path.join(downloadDir, `${src.source_id}_src${ext}`);
     try {
       if (src.partial_download) {
-        const capSec = Math.min(Math.max(Number(src.duration_hint || 0), introSkipSec + segmentDurationSec + outroMarginSec), Math.min(280, introSkipSec + (MAX_PER_CREATOR - 1) * segmentStepSec + segmentDurationSec + outroMarginSec));
+        const capSec = Math.min(Math.max(Number(src.duration_hint || 0), introSkipSec + segmentDurationSec + outroMarginSec), Math.min(140, introSkipSec + (MAX_PER_CREATOR - 1) * segmentStepSec + segmentDurationSec + outroMarginSec));
         execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-t', String(capSec), '-i', src.media_url, '-c', 'copy', rawPath], { stdio: 'ignore', timeout: 180000 });
         totalDownloadedBytes += (await fsp.stat(rawPath)).size;
       } else if (src.use_yt_dlp) {
