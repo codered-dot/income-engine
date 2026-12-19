@@ -15,8 +15,8 @@ jobs:
       - name: Apply patch and push
         run: |
           set -euo pipefail
-          : > /tmp/brief35_fix.patch
-          for i in 0 1 2 3 4; do base64 -d "tmp/brief35_patch/part${i}.b64" >> /tmp/brief35_fix.patch; done
+          cat tmp/brief35_patch/part0.b64 tmp/brief35_patch/part1.b64 tmp/brief35_patch/part2.b64 tmp/brief35_patch/part3.b64 tmp/brief35_patch/part4.b64 > /tmp/brief35_fix.patch
+          sed -i -e 's/discoverLiveTrendCCSources/discoverLiveTrendCcSources/g' -e 's/^+   rejection_stats:/+      rejection_stats:/' /tmp/brief35_fix.patch
           git apply --whitespace=nowarn /tmp/brief35_fix.patch
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
