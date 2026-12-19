@@ -1,0 +1,104 @@
+   rejection_stats: rejectionStats, bot_block_attempts: botBlockAttempts,
++      bot_block_aborted: botBlockAborted, abort_reason: botAbortReason
++    });
++    persistCcDiagnostic();
++  }
++
+   if (verifiedRecords.length > 0) {
+     await fsp.appendFile(registryPath, verifiedRecords.map((r) => JSON.stringify(r)).join('\n') + '\n', { encoding: 'utf8', flag: 'a' });
+     const merged = [...existingPoolClips.filter((x) => !poolClips.some((n) => n.clip_key === x.clip_key)), ...poolClips];
+diff --git a/tests/collect-cc-clips.test.mjs b/tests/collect-cc-clips.test.mjs
+index b779e42..fd868a6 100644
+--- a/tests/collect-cc-clips.test.mjs
++++ b/tests/collect-cc-clips.test.mjs
+@@ -7,7 +7,7 @@ import os from 'node:os';
+ import path from 'node:path';
+ import crypto from 'node:crypto';
+ import { execFileSync } from 'node:child_process';
+-import { harvestAndVerify80Clips, discoverLiveTrendCcSources, keylessYtDlpLicenseAllowed, botBlockRateExceeded } from '../scripts/provenance/collect-cc-clips.mjs';
++import { harvestAndVerify80Clips, discoverLiveTrendCcSources, keylessYtDlpLicenseAllowed, botBlockRateExceeded, titleHasEntityTokenOverlap } from '../scripts/provenance/collect-cc-clips.mjs';
+ import { resolvePlatformBriefingSubjectsWithHarvest, resolvePlatformBriefingSubjectsSettled } from '../scripts/trends/live-trend-subject-resolver.mjs';
+ 
+ function buildDistinct9x8Pattern(sourceIdx, segCount = 6, segDur = 2) {
+@@ -199,6 +199,47 @@ test('CC-washing guard uses videos.list in batches of 50 and rejects non-creativ
+   assert.equal(live.cc_checks_used.includes('odysee_claim_search_value.license_cc'), true);
+ });
+ 
++test('a candidate kept for harvest must have a title token overlapping the selected entity', async () => {
++  const fetchImpl = async (url) => {
++    const u = String(url);
++    if (u.includes('/youtube/v3/search')) {
++      return { ok: true, status: 200, json: async () => ({ items: [
++        { id: { videoId: 'vid_unrelated' } },
++        { id: { videoId: 'vid_related' } }
++      ] }) };
++    }
++    if (u.includes('/youtube/v3/videos')) {
++      return { ok: true, status: 200, json: async () => ({ items: [
++        {
++          id: 'vid_unrelated', status: { license: 'creativeCommon' }, contentDetails: { licensedContent: false },
++          snippet: { title: 'The World Destroyer Was Never Turned Off', channelTitle: 'Unrelated Creator', description: 'Player Minecraft War Nether Overworld clip', tags: ['player', 'minecraft', 'war', 'nether', 'overworld'] }
++        },
++        {
++          id: 'vid_related', status: { license: 'creativeCommon' }, contentDetails: { licensedContent: false },
++          snippet: { title: 'Minecraft Nether War Overworld Gameplay', channelTitle: 'Related Creator', description: 'Player Minecraft War Nether Overworld clip', tags: ['player', 'minecraft', 'war', 'nether', 'overworld'] }
++        }
++      ] }) };
++    }
++    if (u.includes('odysee')) {
++      return { ok: true, status: 200, json: async () => ({ result: { items: [] } }) };
++    }
++    return { ok: false, status: 404, text: async () => '' };
++  };
++  const entityName = 'Player Minecraft War Nether Overworld';
++  const entityTokens = ['player', 'minecraft', 'war', 'nether', 'overworld'];
++  assert.equal(titleHasEntityTokenOverlap('The World Destroyer Was Never Turned Off', entityName, entityTokens), false);
++  assert.equal(titleHasEntityTokenOverlap('Minecraft Nether War Overworld Gameplay', entityName, entityTokens), true);
++  const live = await discoverLiveTrendCCSources({ entityName, entityTokens, fetchImpl, youtubeApiKey: 'test-key' });
++  const ytSources = live.sources.filter((s) => s.origin_platform === 'youtube_cc');
++  assert.equal(ytSources.length, 1);
++  assert.equal(ytSources[0].source_id, 'ytcc_vid_related');
++  assert.equal(live.rejected.title_no_entity_overlap, 1);
++  assert.equal(live.sources.some((s) => s.source_id === 'ytcc_vid_unrelated'), false);
++  for (const source of live.sources) {
++    assert.equal(titleHasEntityTokenOverlap(source.source_title, entityName, entityTokens), true, `candidate ${source.source_id} title lacks entity token overlap`);
++  }
++});
++
+ test('keyless path records the metadata check used and bot-block rate threshold aborts over 30%', () => {
+   const cc = keylessYtDlpLicenseAllowed({ license: 'Creative Commons Attribution license (reuse allowed)' });
+   assert.equal(cc.ok, true);
+diff --git a/tests/topic-coherence.test.mjs b/tests/topic-coherence.test.mjs
+index 366d918..7a437a2 100644
+--- a/tests/topic-coherence.test.mjs
++++ b/tests/topic-coherence.test.mjs
+@@ -139,6 +139,39 @@ test('same-day live trend subjects allocate on all 4 platforms using historical
+   assert.equal(indep.ok, true);
+ });
+ 
++test('per-platform platforms.<p>.subject map drives four distinct subjects downstream', () => {
++  const subjects = {
++    youtube: ['Alpha Entity', 'alpha-entity'],
++    tiktok: ['Beta Entity', 'beta-entity'],
++    rumble: ['Gamma Entity', 'gamma-entity'],
++    odysee: ['Delta Entity', 'delta-entity']
++  };
++  const pool = [];
++  for (const [platform, [name, slug]] of Object.entries(subjects)) {
++    for (let i = 0; i < 44; i += 1) {
++      pool.push(makeClip(`${platform}_map_${i}`, `cc_${platform}_${i % 12}`, slug, name, `${name} raw test ${i}`, i));
++    }
++  }
++  const briefing = {
++    run_meta: { episode_id: 'ep_map_test' },
++    platforms: Object.fromEntries(Object.entries(subjects).map(([platform, [name, slug]]) => [platform, {
++      platform, status: 'resolved', subject: name, subject_slug: slug,
++      source: `https://${platform}.example/trend/${slug}`, rank: 1,
++      checked_at: `${TODAY}T08:00:00.000Z`
++    }]))
++  };
++  const { allocations, skipped } = allocatePerPlatformTopics({ briefing, normalizedPool: pool, failClosed: true });
++  assert.deepEqual(skipped, {});
++  assert.equal(new Set(Object.values(allocations).map((a) => a.topic.topic_slug)).size, 4);
++  for (const [platform, [name, slug]] of Object.entries(subjects)) {
++    assert.equal(allocations[plat
