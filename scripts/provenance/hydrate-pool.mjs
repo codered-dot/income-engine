@@ -48,7 +48,7 @@ export async function hydratePoolFromRelease({
           expectedSha256: clip.capture_sha256,
           expectedBytes: asset.size,
           destPath: dest,
-          token
+          token: null
         });
         lastErr = null;
         break;
