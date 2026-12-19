@@ -1,11 +1,6 @@
 name: brief36-apply
 on:
   workflow_dispatch:
-    inputs:
-      patch_path:
-        required: true
-      message:
-        required: true
 permissions:
   contents: write
 jobs:
@@ -15,24 +10,39 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Apply patch and push to main
+      - name: Apply widen edits and push to main
         run: |
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          PATCH="${{ inputs.patch_path }}"
-          if ! head -c 5 "$PATCH" | grep -q '^diff '; then
-            base64 -d "$PATCH" > /tmp/decoded.patch
-            PATCH=/tmp/decoded.patch
-          fi
+          cat > /tmp/edit.mjs <<'NODE'
+          import fs from 'node:fs';
+          const p = 'scripts/provenance/collect-cc-clips.mjs';
+          let s = fs.readFileSync(p, 'utf8');
+          const reps = [
+            ["for (let page = 0; page < 3; page += 1)", "for (let page = 0; page < 5; page += 1)"],
+            ["const searchUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier,title,description,subject,creator,licenseurl&rows=40&page=1&output=json`;\n  try {\n    searchAttempts += 1;\n    const res = await fetchImpl(searchUrl, { headers: { 'User-Agent': USER_AGENT, accept: 'application/json' }, signal: AbortSignal.timeout(20000) });\n    if (!res.ok) { error = `archive.org advancedsearch HTTP ${res.status}`; return { sources, check, searchAttempts, rejected, error }; }\n    const docs = (await res.json())?.response?.docs || [];\n    for (const doc of docs) {", "try {\n    for (let page = 1; page <= 3; page += 1) {\n      const searchUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier,title,description,subject,creator,licenseurl&rows=40&page=${page}&output=json`;\n      searchAttempts += 1;\n      const res = await fetchImpl(searchUrl, { headers: { 'User-Agent': USER_AGENT, accept: 'application/json' }, signal: AbortSignal.timeout(20000) });\n      if (!res.ok) { error = `archive.org advancedsearch HTTP ${res.status}`; break; }\n      const docs = (await res.json())?.response?.docs || [];\n      if (!docs.length) break;\n      for (const doc of docs) {"],
+            ["      } catch {}\n    }\n  } catch (err) { error = String(err?.message || err).slice(0, 240); }\n  return { sources, check, searchAttempts, rejected, error };\n}\n\nasync function searchWikimediaEntityCc", "      } catch {}\n      }\n      if (docs.length < 40) break;\n    }\n  } catch (err) { error = String(err?.message || err).slice(0, 240); }\n  return { sources, check, searchAttempts, rejected, error };\n}\n\nasync function searchWikimediaEntityCc"],
+            ["    searchAttempts += 1;\n    const params = new URLSearchParams({ search: entity, isLive: 'false', nsfw: 'false', durationMin: '24', count: '30', start: '0' });\n    for (const l of ['1', '2', '7']) params.append('licenceOneOf', l);\n    const ptUrl = `https://sepiasearch.org/api/v1/search/videos?${params.toString()}`;\n    const res = await fetchImpl(ptUrl, { headers: { 'User-Agent': USER_AGENT, accept: 'application/json' }, signal: AbortSignal.timeout(20000) });\n    if (!res.ok) { error = `sepiasearch HTTP ${res.status}`; return { sources, check, searchAttempts, rejected, error }; }\n    const data = (await res.json()).data || [];\n    for (const v of data) {\n      if (!v?.uuid || v.isLive || v.nsfw) continue;", "    const seenUuids = new Set();\n    const data = [];\n    for (const start of [0, 50]) {\n      searchAttempts += 1;\n      const params = new URLSearchParams({ search: entity, isLive: 'false', nsfw: 'false', durationMin: '24', count: '50', start: String(start) });\n      for (const l of ['1', '2', '7']) params.append('licenceOneOf', l);\n      const ptUrl = `https://sepiasearch.org/api/v1/search/videos?${params.toString()}`;\n      const res = await fetchImpl(ptUrl, { headers: { 'User-Agent': USER_AGENT, accept: 'application/json' }, signal: AbortSignal.timeout(20000) });\n      if (!res.ok) { error = `sepiasearch HTTP ${res.status}`; break; }\n      const pageData = (await res.json()).data || [];\n      for (const v of pageData) {\n        if (v?.uuid && !seenUuids.has(v.uuid)) { seenUuids.add(v.uuid); data.push(v); }\n      }\n      if (pageData.length < 50) break;\n    }\n    for (const v of data) {\n      if (!v?.uuid || v.isLive || v.nsfw) continue;"],
+            ["withTimeout(searchArchiveOrgEntityCc({ entity, tokens, fetchImpl }), 25000,", "withTimeout(searchArchiveOrgEntityCc({ entity, tokens, fetchImpl }), 45000,"],
+            ["withTimeout(searchWikimediaEntityCc({ entity, tokens, fetchImpl }), 25000,", "withTimeout(searchWikimediaEntityCc({ entity, tokens, fetchImpl }), 45000,"],
+            ["withTimeout(searchPeerTubeEntityCc({ entity, tokens, fetchImpl }), 25000,", "withTimeout(searchPeerTubeEntityCc({ entity, tokens, fetchImpl }), 45000,"],
+            ["const capSec = Math.min(Math.max(Number(src.duration_hint || 0), introSkipSec + segmentDurationSec + outroMarginSec), 180);", "const capSec = Math.min(Math.max(Number(src.duration_hint || 0), introSkipSec + segmentDurationSec + outroMarginSec), 130);"]
+          ];
+          for (const [a, b] of reps) {
+            const n = s.split(a).length - 1;
+            if (n !== 1) { throw new Error('match count ' + n + ' for ' + a.slice(0, 60)); }
+            s = s.replace(a, b);
+          }
+          fs.writeFileSync(p, s);
+          NODE
+          node /tmp/edit.mjs
+          node --check scripts/provenance/collect-cc-clips.mjs
           for attempt in 1 2 3 4 5; do
+            git add scripts/provenance/collect-cc-clips.mjs
+            if git commit -m "feat(provenance): widen direct CC source search depth and cap partial downloads" && git push origin HEAD:main; then exit 0; fi
             git fetch origin main
-            git reset --hard origin/main
-            if git apply --check "$PATCH"; then
-              git apply "$PATCH"
-              git add scripts tests
-              git commit -m "${{ inputs.message }}"
-              if git push origin HEAD:main; then exit 0; fi
-            fi
+            git reset --soft origin/main || true
+            node /tmp/edit.mjs || true
             sleep 3
           done
           exit 1
