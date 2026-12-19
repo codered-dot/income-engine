@@ -1,0 +1,143 @@
+name: brief35-diagnose
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies and ffmpeg
+        run: |
+          npm ci
+          sudo apt-get update && sudo apt-get install -y fonts-dejavu-core xz-utils curl
+          curl -fsSL -o /tmp/ffmpeg.tar.xz https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz
+          sudo tar xf /tmp/ffmpeg.tar.xz --strip-components=2 -C /usr/local/bin --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'
+          rm -f /tmp/ffmpeg.tar.xz
+          python3 -m pip install --no-cache-dir numpy onnxruntime 'opencv-python-headless==4.14.0.94' yt-dlp
+      - name: Capture keyed YouTube trend diagnosis
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          ALLOW_LIVE_PUBLISH: 'false'
+        run: |
+          set +e
+          mkdir -p tmp/brief35
+          cat > tmp/brief35/diagnose.mjs <<'NODE'
+          import fs from 'node:fs';
+          import { spawnSync } from 'node:child_process';
+          import { loadSameDayRankedTrends } from './scripts/trends/live-trend-subject-resolver.mjs';
+          import { discoverLiveTrendCcSources } from './scripts/provenance/collect-cc-clips.mjs';
+
+          const diag = { generated_at_utc: new Date().toISOString(), trend: null, query: null, api_calls: [], discovery: null, candidates_summary: {}, download_attempts: [] };
+          const fetchSpy = async (url, opts) => {
+            const res = await fetch(url, opts);
+            const s = String(url);
+            if (s.includes('/youtube/v3/')) {
+              const u = new URL(s);
+              u.searchParams.delete('key');
+              const entry = { url_redacted: u.toString(), status: res.status, items: [] };
+              try {
+                const j = await res.clone().json();
+                entry.items = Array.isArray(j.items) ? j.items : [];
+              } catch (e) { entry.parse_error = String(e); }
+              diag.api_calls.push(entry);
+            }
+            return res;
+          };
+          try {
+            const todayUtc = new Date().toISOString().slice(0, 10);
+            const ranked = await loadSameDayRankedTrends({ platform: 'youtube', rootDir: process.cwd(), todayUtc, fetchImpl: fetchSpy });
+            const rank1 = ranked[0];
+            diag.trend = rank1 ? {
+              rank: rank1.rank, subject_name: rank1.subject_name, subject_slug: rank1.subject_slug,
+              entity_tokens: rank1.entity_tokens, normalized_keywords: rank1.normalized_keywords, evidence_url: rank1.evidence_url
+            } : null;
+            if (!rank1) throw new Error('no rank1 YouTube trend');
+            const live = await discoverLiveTrendCcSources({
+              entityName: rank1.subject_name,
+              entityTokens: rank1.entity_tokens || rank1.normalized_keywords || String(rank1.subject_slug).split('-'),
+              fetchImpl: fetchSpy,
+              youtubeApiKey: process.env.YOUTUBE_API_KEY || '',
+              platform: 'youtube'
+            });
+            const searchCalls = diag.api_calls.filter((c) => c.url_redacted.includes('/youtube/v3/search'));
+            const q = searchCalls[0] ? new URL(searchCalls[0].url_redacted).searchParams.get('q') : null;
+            diag.query = { q, q_matches_entity: q === rank1.subject_name, search_calls: searchCalls };
+            const ytSources = (live.sources || []).filter((s) => s.use_yt_dlp && String(s.media_url).includes('youtube.com/watch'));
+            diag.discovery = {
+              sources_count: (live.sources || []).length, youtube_sources_count: ytSources.length,
+              rejected: live.rejected, cc_checks_used: live.cc_checks_used, errors: live.errors,
+              sources: (live.sources || []).map((s) => ({
+                source_id: s.source_id, origin_platform: s.origin_platform, title: s.source_title,
+                creator: s.creator, media_url: s.media_url, cc_check: s.cc_check, raw_doc: s.raw_doc
+              }))
+            };
+            const vidItems = diag.api_calls.filter((c) => c.url_redacted.includes('/youtube/v3/videos')).flatMap((c) => c.items);
+            const tokens = (rank1.entity_tokens || []).map((t) => String(t).toLowerCase());
+            const hasEntity = (text) => {
+              const hay = String(text || '').toLowerCase();
+              if (rank1.subject_name && hay.includes(String(rank1.subject_name).toLowerCase())) return true;
+              return tokens.length > 0 && tokens.every((t) => hay.includes(t));
+            };
+            const NEG = /\b(interview|podcast|lecture|keynote|panel|webinar|sermon|guitar|singing|song|music video|telomerase|biology|medical|foreign policy|promo|trailer|teaser|age rating|pegi|esrb|gcam|countdown|slideshow|presentation|powerpoint|python|pygame|chess\.js|tutorial|boring company|model s|facecam|vlog)\b/i;
+            const counts = { total_video_items: vidItems.length, license_not_creativeCommon: 0, licensedContent_true_or_missing: 0, live_broadcast: 0, negative_or_invalid: 0, entity_text_mismatch: 0, kept: 0 };
+            for (const it of vidItems) {
+              if (it?.status?.license !== 'creativeCommon') { counts.license_not_creativeCommon += 1; continue; }
+              if (it?.contentDetails?.licensedContent !== false) { counts.licensedContent_true_or_missing += 1; continue; }
+              const sn = it.snippet || {};
+              if (sn.liveBroadcastContent && sn.liveBroadcastContent !== 'none') { counts.live_broadcast += 1; continue; }
+              const text = `${sn.title || ''} ${sn.description || ''} ${(sn.tags || []).join(' ')}`;
+              if (NEG.test(text)) { counts.negative_or_invalid += 1; continue; }
+              if (!hasEntity(text)) { counts.entity_text_mismatch += 1; continue; }
+              counts.kept += 1;
+            }
+            diag.candidates_summary = counts;
+            const failures = [];
+            for (const src of ytSources) {
+              if (failures.length >= 10) break;
+              const endSec = 234;
+              const rawPath = `tmp/brief35/${src.source_id}_src.mp4`;
+              const argv = ['--no-playlist', '--download-sections', '*00:00:08-00:03:54', '--max-filesize', '180M', '-f', 'bestvideo[height>=1080][ext=mp4]+bestaudio[ext=m4a]/best[height>=1080]', '--merge-output-format', 'mp4', '-o', rawPath, src.media_url];
+              const run = spawnSync('yt-dlp', argv, { encoding: 'utf8', timeout: 90000, maxBuffer: 64 * 1024 * 1024 });
+              const rec = {
+                source_id: src.source_id, title: src.source_title, creator: src.creator, media_url: src.media_url,
+                command: ['yt-dlp', ...argv], exit_code: run.status, signal: run.signal,
+                error_message: run.error ? String(run.error.message || run.error) : null,
+                stderr: run.stderr === undefined || run.stderr === null ? null : String(run.stderr),
+                stdout: run.stdout === undefined || run.stdout === null ? null : String(run.stdout)
+              };
+              diag.download_attempts.push(rec);
+              fs.rmSync(rawPath, { force: true });
+              if (run.status !== 0 || run.error) failures.push(rec);
+            }
+          } catch (e) {
+            diag.error = String(e?.stack || e?.message || e);
+          }
+          console.log(JSON.stringify(diag, null, 2));
+          NODE
+          node tmp/brief35/diagnose.mjs > tmp/brief35/diagnosis.json 2> tmp/brief35/diagnose.err
+          CODE=$?
+          echo "diagnose_exit=$CODE"
+          echo "=====DIAGNOSIS_START====="
+          cat tmp/brief35/diagnosis.json || true
+          echo "=====DIAGNOSIS_END====="
+          exit 0
+      - name: Upload diagnosis artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: brief35-diagnose
+          path: |
+            tmp/brief35/
