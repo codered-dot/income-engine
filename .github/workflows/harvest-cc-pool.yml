@@ -90,11 +90,7 @@ jobs:
         run: |
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          for attempt in 1 2 3 4 5 6 7 8 9 10; do
-            git fetch origin main
-            git show origin/main:stream/pools/cc-verified-pool.json > /tmp/remote-pool.json
-            git show origin/main:PROVENANCE_REGISTRY.jsonl > /tmp/remote-reg.jsonl
-            python3 - <<'PY'
+          cat > /tmp/merge_pool.py <<'PY'
           import json
           local=json.load(open('stream/pools/cc-verified-pool.json'))
           remote=json.load(open('/tmp/remote-pool.json'))
@@ -113,9 +109,16 @@ jobs:
               seen.add(k); out.append(line)
           open('PROVENANCE_REGISTRY.jsonl','w').write('\n'.join(out)+'\n')
           PY
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            git fetch origin main
+            git read-tree origin/main
+            git show origin/main:stream/pools/cc-verified-pool.json > /tmp/remote-pool.json
+            git show origin/main:PROVENANCE_REGISTRY.jsonl > /tmp/remote-reg.jsonl
+            python3 /tmp/merge_pool.py
             git add PROVENANCE_REGISTRY.jsonl stream/pools/cc-verified-pool.json
-            git diff --cached --quiet && break
-            git commit --no-verify -m "provenance: harvest topic=${{ inputs.topic_slug || 'spacex-launch' }} [skip ci]"
-            if git push origin HEAD:main; then break; fi
+            if git diff --cached --quiet; then break; fi
+            TREE=$(git write-tree)
+            NEW=$(git commit-tree "$TREE" -p origin/main -m "provenance: harvest topic=${{ inputs.topic_slug || 'spacex-launch' }} [skip ci]")
+            if git push origin "$NEW:main"; then break; fi
             sleep $((attempt * 3))
           done
