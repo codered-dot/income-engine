@@ -1,0 +1,33 @@
+name: brief36-apply
+on:
+  workflow_dispatch:
+    inputs:
+      patch_path:
+        required: true
+      message:
+        required: true
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply patch and push to main
+        run: |
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            if git apply --check "${{ inputs.patch_path }}"; then
+              git apply "${{ inputs.patch_path }}"
+              git add scripts tests .github/workflows/brief36-final-dry-run.yml
+              git commit -m "${{ inputs.message }}"
+              if git push origin HEAD:main; then exit 0; fi
+            fi
+            sleep 3
+          done
+          exit 1
