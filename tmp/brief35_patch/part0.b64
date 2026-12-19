@@ -1,0 +1,114 @@
+diff --git a/scripts/analyze-clips.mjs b/scripts/analyze-clips.mjs
+index f1c1d1f..1cca49c 100644
+--- a/scripts/analyze-clips.mjs
++++ b/scripts/analyze-clips.mjs
+@@ -229,6 +229,55 @@ export function clipPassesTopicCoherence(clip, subjOrSlug) {
+   return hits.length >= 1;
+ }
+ 
++function resolvePlatformTopicMaster({ briefing, platform, pb, todayUtc }) {
++  const map = briefing?.platforms;
++  const hasMapEntry = map && typeof map === 'object' && Object.prototype.hasOwnProperty.call(map, platform);
++  if (hasMapEntry) {
++    const entry = map[platform];
++    const subjectName = typeof entry?.subject === 'string' ? entry.subject.trim() : '';
++    const subjectSlug = typeof entry?.subject_slug === 'string' ? entry.subject_slug.trim() : '';
++    if (!subjectName || !subjectSlug) {
++      throw new Error(`ERR_NO_SAME_DAY_LIVE_TREND_${platform.toUpperCase()}: missing briefing or selected_subject`);
++    }
++    const pbSub = pb?.selected_subject || null;
++    const pbMatches = Boolean(pbSub && pbSub.subject_slug === subjectSlug);
++    const slugTokens = subjectSlug.toLowerCase().split('-').filter(Boolean);
++    const entities = pbMatches && Array.isArray(pbSub.topic_entities) && pbSub.topic_entities.length
++      ? pbSub.topic_entities
++      : [...new Set([...slugTokens, subjectName.toLowerCase()])].filter(Boolean);
++    const subj = {
++      subject_id: (pbMatches && pbSub.subject_id) || `live:${platform}:${subjectSlug}`,
++      subject_slug: subjectSlug,
++      subject_name: subjectName,
++      topic_entities: entities,
++      normalized_keywords: (pbMatches && Array.isArray(pbSub.normalized_keywords) && pbSub.normalized_keywords.length) ? pbSub.normalized_keywords : entities,
++      platform_angle: (pbMatches && pbSub.platform_angle) || `${subjectName} Raw Breakdown`,
++      heat_score: (pbMatches && pbSub.heat_score) || Math.max(50, 100 - (Number(entry?.rank || 1) * 3))
++    };
++    let evidence = pbMatches && Array.isArray(pb?.evidence) ? pb.evidence.filter(Boolean) : [];
++    if (!evidence.length) {
++      const capturedAt = String(entry?.checked_at || entry?.captured_at_utc || briefing?.checked_at || briefing?.run_meta?.checked_at_utc || `${todayUtc}T00:00:00.000Z`);
++      const urls = [entry?.evidence_url, entry?.source, ...(Array.isArray(pb?.evidence) ? pb.evidence.map((e) => e?.evidence_url) : [])]
++        .filter((u) => typeof u === 'string' && /^https?:\/\//i.test(u));
++      if (urls.length) {
++        evidence = [{
++          platform, source_platform: platform,
++          rank: Number(entry?.rank || 1),
++          captured_date: capturedAt.slice(0, 10),
++          captured_at_utc: capturedAt,
++          subject_slug: subjectSlug, subject_name: subjectName,
++          normalized_keywords: entities, evidence_url: urls[0]
++        }];
++      }
++    }
++    return { subj, evidence, pb, fromMap: true };
++  }
++  if (!pb || pb.upload_enabled === false || !pb.selected_subject) {
++    throw new Error(`ERR_NO_SAME_DAY_LIVE_TREND_${platform.toUpperCase()}: missing briefing or selected_subject`);
++  }
++  return { subj: pb.selected_subject, evidence: pb.evidence || [], pb, fromMap: false };
++}
++
+ export function allocatePerPlatformTopics({
+   briefing,
+   normalizedPool,
+@@ -250,12 +299,10 @@ export function allocatePerPlatformTopics({
+   const todayUtc = new Date().toISOString().slice(0, 10);
+ 
+   for (const [platform, pb] of platformSpecs) {
+-    if (!pb || pb.upload_enabled === false || !pb.selected_subject) {
+-      throw new Error(`ERR_NO_SAME_DAY_LIVE_TREND_${platform.toUpperCase()}: missing briefing or selected_subject`);
+-    }
+-    assertSameDayPlatformTrend(platform, pb, todayUtc);
+-
+-    const subj = pb.selected_subject;
++    const master = resolvePlatformTopicMaster({ briefing, platform, pb, todayUtc });
++    const subj = master.subj;
++    const evidence = master.evidence;
++    assertSameDayPlatformTrend(platform, { evidence, selected_subject: subj }, todayUtc);
+     const topicSlug = subj.subject_slug;
+     const entities = subj.topic_entities?.length
+       ? subj.topic_entities
+@@ -309,7 +356,7 @@ export function allocatePerPlatformTopics({
+         platform_angle: subj.platform_angle || `${subj.subject_name} Raw Breakdown`,
+         heat_score: subj.heat_score
+       },
+-      platform_evidence: pb.evidence || [],
++      platform_evidence: evidence,
+       short_clips: alloc.short_clips,
+       long_clips: alloc.long_clips,
+       all_clips: alloc.all_clips,
+diff --git a/scripts/provenance/collect-cc-clips.mjs b/scripts/provenance/collect-cc-clips.mjs
+index 5f61520..3118b1b 100644
+--- a/scripts/provenance/collect-cc-clips.mjs
++++ b/scripts/provenance/collect-cc-clips.mjs
+@@ -2,7 +2,7 @@ import fs from 'node:fs';
+ import fsp from 'node:fs/promises';
+ import path from 'node:path';
+ import crypto from 'node:crypto';
+-import { execFileSync } from 'node:child_process';
++import { execFileSync, spawnSync } from 'node:child_process';
+ import { pathToFileURL } from 'node:url';
+ import Ajv2020 from 'ajv/dist/2020.js';
+ import addFormats from 'ajv-formats';
+@@ -224,6 +224,17 @@ async function fetchWmCategories(categories, topicSlug, topicTerms, maxSourceByt
+ const YT_CC_SEARCH_LICENSE_CHECK = 'youtube_videos_list_status.license_contentDetails.licensedContent';
+ const YT_CC_KEYLESS_CHECK = 'yt_dlp_search_sp_EgIwAQ_info.license_creativecommons';
+ const ODYSEE_CC_LICENSE_CHECK = 'odysee_claim_search_value.license_cc';
++const CC_DIAGNOSTIC_PATH = process.env.CC_DIAGNOSTIC_JSON || '';
++const ccDiagnostic = CC_DIAGNOSTIC_PATH ? { generated_at_utc: new Date().toISOString(), queries: [], download_failures: [] } : null;
++function redactApiKey(url) { return String(url || '').replace(/([?&]key=)[^&]+/gi, '$1***'); }
++function persistCcDiagnostic() {
++  if (!ccDiagnostic || !CC_DIAGNOSTIC_PATH) return;
++  try {
++    const p = path.resolve(CC_DIAGNOSTIC_PATH);
++    fs.mkdirSync(path.dirname(p), { recursive: true });
++    fs.writeFileSync(p, `${JSON.stringify(ccDiagnostic, null, 2)}\n`);
++  } catch {}
++
