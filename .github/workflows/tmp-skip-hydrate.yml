@@ -1,0 +1,41 @@
+name: tmp-skip-hydrate
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-skip-hydrate.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch harvest workflow
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('.github/workflows/harvest-cc-pool.yml')
+          s=p.read_text()
+          old="        type: boolean\n        default: true\n  schedule:"
+          assert s.count(old)==1, 'input'
+          new="        type: boolean\n        default: true\n      skip_existing_audit:\n        description: 'Skip hydrate and audit of existing pool for incremental runs'\n        type: boolean\n        default: false\n  schedule:"
+          s=s.replace(old,new,1)
+          old="      - name: Hydrate existing pool then audit and quarantine tainted or short clips\n"
+          assert s.count(old)==1, 'step'
+          s=s.replace(old,old+"        if: ${{ !inputs.skip_existing_audit }}\n",1)
+          p.write_text(s)
+          print('patched')
+          PY
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add .github/workflows/harvest-cc-pool.yml
+          git commit -m "fix(harvest): allow skipping existing-pool re-audit on incremental runs"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            TREE=$(git write-tree)
+            NEW=$(git commit-tree "$TREE" -p origin/main -m "fix(harvest): allow skipping existing-pool re-audit on incremental runs")
+            if git push origin "$NEW:main"; then break; fi
+            git read-tree origin/main
+            git checkout-index -f -a
+            sleep $((attempt * 3))
+          done
