@@ -34,7 +34,7 @@ on:
     - cron: '30 12 * * *'
 
 concurrency:
-  group: codered-ledger-main
+  group: codered-harvest-${{ github.run_id }}
   cancel-in-progress: false
 
 permissions:
@@ -90,10 +90,32 @@ jobs:
         run: |
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
-          git add PROVENANCE_REGISTRY.jsonl stream/pools/cc-verified-pool.json
-          git diff --cached --quiet || git commit -m "provenance: harvest topic=${{ inputs.topic_slug || 'spacex-launch' }} [skip ci]"
-          for attempt in 1 2 3 4 5; do
-            git pull --rebase --autostash origin main || true
-            if git push origin main; then break; fi
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            git fetch origin main
+            git show origin/main:stream/pools/cc-verified-pool.json > /tmp/remote-pool.json
+            git show origin/main:PROVENANCE_REGISTRY.jsonl > /tmp/remote-reg.jsonl
+            python3 - <<'PY'
+          import json
+          local=json.load(open('stream/pools/cc-verified-pool.json'))
+          remote=json.load(open('/tmp/remote-pool.json'))
+          by={c['clip_key']:c for c in remote.get('clips',[])}
+          for c in local.get('clips',[]): by[c['clip_key']]=c
+          remote['clips']=list(by.values())
+          remote['count']=len(remote['clips'])
+          remote['generated_at_utc']=local.get('generated_at_utc',remote.get('generated_at_utc'))
+          json.dump(remote,open('stream/pools/cc-verified-pool.json','w'),indent=1)
+          seen=set(); out=[]
+          for line in open('/tmp/remote-reg.jsonl').read().splitlines()+open('PROVENANCE_REGISTRY.jsonl').read().splitlines():
+              if not line.strip(): continue
+              try: k=json.loads(line).get('clip_key') or line
+              except Exception: k=line
+              if k in seen: continue
+              seen.add(k); out.append(line)
+          open('PROVENANCE_REGISTRY.jsonl','w').write('\n'.join(out)+'\n')
+          PY
+            git add PROVENANCE_REGISTRY.jsonl stream/pools/cc-verified-pool.json
+            git diff --cached --quiet && break
+            git commit --no-verify -m "provenance: harvest topic=${{ inputs.topic_slug || 'spacex-launch' }} [skip ci]"
+            if git push origin HEAD:main; then break; fi
             sleep $((attempt * 3))
           done
