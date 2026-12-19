@@ -1,0 +1,46 @@
+name: brief35-download-test
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install yt-dlp, deno and ffmpeg
+        run: |
+          python3 -m pip install --no-cache-dir yt-dlp
+          curl -fsSL https://deno.land/install.sh | sh -s -- -y
+          echo "$HOME/.deno/bin" >> "$GITHUB_PATH"
+          sudo apt-get update && sudo apt-get install -y xz-utils curl
+          curl -fsSL -o /tmp/ffmpeg.tar.xz https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz
+          sudo tar xf /tmp/ffmpeg.tar.xz --strip-components=2 -C /usr/local/bin --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'
+          rm -f /tmp/ffmpeg.tar.xz
+      - name: Test yt-dlp clients
+        run: |
+          set +e
+          export PATH="$HOME/.deno/bin:$PATH"
+          echo "yt-dlp version: $(yt-dlp --version)"
+          echo "deno version: $(deno --version | head -1)"
+          URL="https://www.youtube.com/watch?v=3NI7MV-GblQ"
+          i=0
+          for CLIENT in default web_embedded tv ios android_vr web_safari mweb tv_embedded; do
+            i=$((i+1))
+            ARGS=()
+            if [ "$CLIENT" != "default" ]; then ARGS=(--extractor-args "youtube:player_client=$CLIENT"); fi
+            echo "=====ATTEMPT $i CLIENT=$CLIENT START====="
+            timeout 75s yt-dlp --no-playlist --download-sections '*00:00:08-00:00:24' --max-filesize 180M -f 'bestvideo[height>=1080][ext=mp4]+bestaudio[ext=m4a]/best[height>=1080]' --merge-output-format mp4 "${ARGS[@]}" -o "/tmp/brief35_test_$i.mp4" "$URL" > "/tmp/out_$i.txt" 2> "/tmp/err_$i.txt"
+            CODE=$?
+            echo "client=$CLIENT exit=$CODE"
+            echo '---stdout---'; cat "/tmp/out_$i.txt"
+            echo '---stderr---'; cat "/tmp/err_$i.txt"
+            if [ -f "/tmp/brief35_test_$i.mp4" ]; then ls -l "/tmp/brief35_test_$i.mp4"; ffprobe -v error -show_entries format=duration,size -of default=nw=1 "/tmp/brief35_test_$i.mp4" || true; fi
+            echo "=====ATTEMPT $i CLIENT=$CLIENT END====="
+          done
+          exit 0
