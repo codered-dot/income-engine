@@ -1,0 +1,36 @@
+name: tmp-diag-fix
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-diag-fix.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch collector diagnostics
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('scripts/provenance/collect-cc-clips.mjs')
+          s=p.read_text()
+          old_sort="sources.sort((a, b) => (a.known_bytes || maxSourceBytes) - (b.known_bytes || maxSourceBytes));"
+          assert s.count(old_sort)==1, 'sort'
+          s=s.replace(old_sort,"sources.sort((a, b) => (Number(Boolean(b.partial_download)) - Number(Boolean(a.partial_download))) || ((a.known_bytes || maxSourceBytes) - (b.known_bytes || maxSourceBytes)));",1)
+          old_catch="        } catch {\n          await fsp.rm(segPath, { force: true });\n          if (s === 0) break;\n        }"
+          assert s.count(old_catch)==1, 'catch'
+          new_catch="        } catch (e) {\n          console.log('CC_SEG_REJECT', clipKey, '|', src.creator, '|', src.source_title, '|', String(e.message).slice(0,180));\n          await fsp.rm(segPath, { force: true });\n          if (s === 0) break;\n        }"
+          s=s.replace(old_catch,new_catch,1)
+          old_src="    } catch {} finally { await fsp.rm(rawPath, { force: true }).catch(() => {}); }"
+          assert s.count(old_src)==1, 'srccatch'
+          s=s.replace(old_src,"    } catch (e) { console.log('CC_SRC_FAIL', src.source_id, '|', src.creator, '|', src.source_title, '|', String(e.message).slice(0,160)); } finally { await fsp.rm(rawPath, { force: true }).catch(() => {}); }",1)
+          p.write_text(s)
+          print('patched')
+          PY
+          git config user.name "codered-engine"
+          git config user.email "engine@users.noreply.github.com"
+          git add scripts/provenance/collect-cc-clips.mjs
+          git commit -m "fix(harvest): log clip rejections and prioritize Peertube HLS sources"
+          git push origin main
