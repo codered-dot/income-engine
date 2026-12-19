@@ -37,8 +37,8 @@ jobs:
           cat > tmp/brief35/diagnose.mjs <<'NODE'
           import fs from 'node:fs';
           import { spawnSync } from 'node:child_process';
-          import { loadSameDayRankedTrends } from './scripts/trends/live-trend-subject-resolver.mjs';
-          import { discoverLiveTrendCcSources } from './scripts/provenance/collect-cc-clips.mjs';
+          import { loadSameDayRankedTrends } from '../../scripts/trends/live-trend-subject-resolver.mjs';
+          import { discoverLiveTrendCcSources } from '../../scripts/provenance/collect-cc-clips.mjs';
 
           const diag = { generated_at_utc: new Date().toISOString(), trend: null, query: null, api_calls: [], discovery: null, candidates_summary: {}, download_attempts: [] };
           const fetchSpy = async (url, opts) => {
