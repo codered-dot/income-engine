@@ -7,6 +7,9 @@ export const REQUIRED_CLIP_COUNT = 12; // 4 short + 8 long
 export const MIN_DISTINCT_CREATORS = 4;
 export const SHORT_CLIP_COUNT = 4;
 export const LONG_CLIP_COUNT = 8;
+// Clip lengths in seconds stay fixed (brief 36).
+export const SHORT_CLIP_SECONDS = 12;
+export const LONG_CLIP_SECONDS = 24;
 export const PLATFORMS = ['youtube', 'tiktok', 'rumble', 'odysee'];
 export const ALLOW_SAME_DAY_PROXY_TRENDS_ENV = 'ALLOW_SAME_DAY_PROXY_TRENDS';
 export const PROXY_OPTION_BY_PLATFORM = {
@@ -560,6 +563,10 @@ export function writePlatformStatusMap({ rootDir = process.cwd(), todayUtc = new
       proxy_option: entry.proxy_option ?? null,
       proxy_switch: entry.proxy_switch ?? null,
       proxy_switch_state: entry.proxy_switch_state ?? 'off',
+      candidate_counts: entry.candidate_counts ?? previous.candidate_counts ?? null,
+      candidate_counts_by_source: entry.candidate_counts_by_source ?? previous.candidate_counts_by_source ?? null,
+      download_strategy_stats: entry.download_strategy_stats ?? previous.download_strategy_stats ?? null,
+      download_routes: entry.download_routes ?? previous.download_routes ?? null,
       checked_at: checkedAt,
     };
     if (doc.platforms[platform].source && /^https?:/.test(String(doc.platforms[platform].source)) && !doc.sources.includes(doc.platforms[platform].source)) {
@@ -591,6 +598,8 @@ export async function resolvePlatformBriefingSubjectsSettled({
   trendLoader = loadSameDayRankedTrends,
   proxyTrendLoader = loadProxyRankedTrends,
   allowProxyTrends = undefined,
+  candidateScoreFn = null,
+  candidateScoreLimit = Number(process.env.TREND_CANDIDATE_SCORE_LIMIT || 8),
   normalizeFn = (p) => p?.clips || [],
   allocateFn,
   harvestFn,
@@ -648,11 +657,48 @@ export async function resolvePlatformBriefingSubjectsSettled({
     let best = null;
     let abortCode = null;
     let abortDetail = null;
+    const candidateCounts = [];
+    let orderedTrends = loaded.ranked;
+
+    // Brief 36: measure how many title-matching CC candidates each trend entity can actually
+    // supply across all free sources, then try the richest entity first. Ties keep live rank order.
+    if (typeof candidateScoreFn === 'function') {
+      const validTrends = loaded.ranked.filter((t) => t && isValidSubjectSlug(t.subject_slug));
+      const limit = Math.max(1, Number(candidateScoreLimit) || 8);
+      const scored = [];
+      for (const t of validTrends.slice(0, limit)) {
+        let total = 0;
+        let bySource = null;
+        let scoreError = null;
+        try {
+          const score = await candidateScoreFn({
+            platform,
+            trend: t,
+            subject_name: t.subject_name || t.subject_slug,
+            subject_slug: t.subject_slug,
+            entity_tokens: t.entity_tokens || t.normalized_keywords || String(t.subject_slug).split('-'),
+            normalized_keywords: t.normalized_keywords || String(t.subject_slug).split('-')
+          });
+          total = Number(score?.total ?? score?.total_candidates ?? 0) || 0;
+          bySource = score?.by_source || score?.candidate_counts_by_source || null;
+          if (score?.error) scoreError = String(score.error);
+        } catch (error) { scoreError = String(error?.message || error).slice(0, 240); }
+        const row = {
+          rank: t.rank ?? null, subject: t.subject_name || t.subject_slug, subject_slug: t.subject_slug,
+          total_candidates: total, candidates_by_source: bySource, error: scoreError
+        };
+        candidateCounts.push(row);
+        scored.push({ trend: t, row });
+      }
+      scored.sort((a, b) => (b.row.total_candidates - a.row.total_candidates) || (Number(a.trend.rank || 9999) - Number(b.trend.rank || 9999)));
+      candidateCounts.splice(0, candidateCounts.length, ...scored.map((s) => s.row));
+      const scoredSet = new Set(scored.map((s) => s.trend));
+      orderedTrends = [...scored.map((s) => s.trend), ...validTrends.filter((t) => !scoredSet.has(t))];
+    }
 
     // Answer 7c order for candidate k: pool cache first, then live entity harvest if short,
-    // then candidate k+1 on shortfall. Answer 7b servability ranking stays on top: the first
-    // servable candidate in live rank order wins, and unservable higher ranks cannot beat it.
-    for (const trend of loaded.ranked) {
+    // then candidate k+1 on shortfall. Brief 36 adds candidate-supply ranking before this loop.
+    for (const trend of orderedTrends) {
       if (!trend || !isValidSubjectSlug(trend.subject_slug)) continue;
       let rawPool = readJsonSafe(path.resolve(rootDir, poolPath), { clips: [] });
       let pool = normalizeFn(rawPool);
@@ -739,7 +785,10 @@ export async function resolvePlatformBriefingSubjectsSettled({
         ownerErrorCode: null,
         source_kind: BLOCKED_DIRECT_PLATFORMS.has(platform) ? 'same_day_proxy_switch_on' : 'same_platform_direct',
         proxy_switch: BLOCKED_DIRECT_PLATFORMS.has(platform) ? ALLOW_SAME_DAY_PROXY_TRENDS_ENV : null,
-        proxy_switch_state: BLOCKED_DIRECT_PLATFORMS.has(platform) ? 'on' : 'off'
+        proxy_switch_state: BLOCKED_DIRECT_PLATFORMS.has(platform) ? 'on' : 'off',
+        candidate_counts: candidateCounts,
+        download_strategy_stats: winner.harvestResult?.download_strategy_stats || null,
+        download_routes: winner.harvestResult?.download_routes || null
       };
       continue;
     }
@@ -769,7 +818,11 @@ export async function resolvePlatformBriefingSubjectsSettled({
       cc_check: row.ccCheck,
       errorCode: abortCode || errorCodeBase,
       ownerErrorCode: errorCodeBase,
-      status_detail: abortDetail || row.harvestError || null
+      status_detail: abortDetail || row.harvestError || null,
+      candidate_counts: candidateCounts,
+      candidate_counts_by_source: row.harvestResult?.candidate_counts_by_source || null,
+      download_strategy_stats: row.harvestResult?.download_strategy_stats || null,
+      download_routes: row.harvestResult?.download_routes || null
     };
   }
   return { resolved, platforms };

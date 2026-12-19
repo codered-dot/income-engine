@@ -1,5 +1,5 @@
 import { resolvePlatformBriefingSubjectsSettled, writePlatformStatusMap } from './live-trend-subject-resolver.mjs';
-import { harvestAndVerify80Clips } from '../provenance/collect-cc-clips.mjs';
+import { harvestAndVerify80Clips, discoverLiveTrendCcSources } from '../provenance/collect-cc-clips.mjs';
 import { allocateDisjoint76, normalizePoolClips } from '../analyze-clips.mjs';
 
 export async function populateLivePlatformBriefings({
@@ -20,6 +20,17 @@ export async function populateLivePlatformBriefings({
     fetchImpl,
     normalizeFn: normalizePoolClips,
     allocateFn: allocateDisjoint76,
+    // Brief 36: rank trend entities by how many title-matching CC candidates the free sources can supply.
+    candidateScoreFn: async ({ platform, subject_name, subject_slug, entity_tokens, normalized_keywords }) => {
+      const d = await discoverLiveTrendCcSources({
+        entityName: subject_name || subject_slug,
+        entityTokens: entity_tokens || normalized_keywords || String(subject_slug).split('-'),
+        fetchImpl,
+        youtubeApiKey: process.env.YOUTUBE_API_KEY || process.env.YT_API_KEY || process.env.YOUTUBE_DATA_API_KEY || '',
+        platform
+      });
+      return { total: (d.sources || []).length, by_source: d.candidate_counts_by_source, rejected: d.rejected, errors: d.errors };
+    },
     harvestFn: async ({ platform, gameQuery, entityName, entityTokens, topicSlug, topicName, topicTerms, targetCount, timeBudgetSec }) =>
       harvestAndVerify80Clips({
         platform,
@@ -33,6 +44,7 @@ export async function populateLivePlatformBriefings({
         strictTarget: false,
         harvestLiveTrend: true,
         enableYtDlp: true,
+        // Free routes: yt-dlp -> Invidious -> Piped, plus archive.org/Wikimedia/PeerTube CC sources.
         downloadPaceMs: Number(process.env.TREND_DOWNLOAD_PACE_MS || 1500),
         segmentDurationSec: 26,
         segmentStepSec: 42,
