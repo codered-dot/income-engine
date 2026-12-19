@@ -128,9 +128,9 @@ test('same-day live trend subjects allocate on all 4 platforms using historical 
   assert.equal(allocations.rumble.topic.topic_slug, 'volcano-lava-eruption');
   assert.equal(allocations.odysee.topic.topic_slug, 'solar-flare-aurora');
   for (const alloc of Object.values(allocations)) {
-    assert.equal(alloc.short_clips.length, 12);
-    assert.equal(alloc.long_clips.length, 24);
-    assert.ok(alloc.distinct_broadcasters >= 6);
+    assert.equal(alloc.short_clips.length, 4);
+    assert.equal(alloc.long_clips.length, 8);
+    assert.ok(alloc.distinct_broadcasters >= 4);
     assert.ok(alloc.short_clips.some((c) => c.topic_slug === 'spacex-launch' || c.topic_slug === 'deep-space-cosmos' || c.topic_slug === 'earth-storms-nature'));
   }
   const plan = buildRenderPlanFromRequest({ briefing_summary: { episode_id: 'ep_trend_test' }, platform_allocations: allocations });
@@ -147,12 +147,12 @@ test('stale trend record throws ERR_NO_SAME_DAY_LIVE_TREND_<PLATFORM>', () => {
   );
 });
 
-test('fewer than 36 keyword-matched clean clips fails closed', () => {
-  const pool = makeTrendPool().filter((c) => !(c.clip_id.startsWith('youtube_trend_') && Number(c.clip_id.split('_').pop()) >= 35));
+test('fewer than 12 keyword-matched clean clips fails closed', () => {
+  const pool = makeTrendPool().filter((c) => !(c.clip_id.startsWith('youtube_trend_') && Number(c.clip_id.split('_').pop()) >= 11));
   const briefing = makeSameDayBriefing();
   assert.throws(
     () => allocatePerPlatformTopics({ briefing, normalizedPool: pool, failClosed: true }),
-    /ERR_INSUFFICIENT_MATCHING_CLIPS_YOUTUBE: 35 < 36/
+    /ERR_INSUFFICIENT_MATCHING_CLIPS_YOUTUBE: 11 < 12/
   );
 });
 

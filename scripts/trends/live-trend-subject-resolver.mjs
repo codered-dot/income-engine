@@ -2,10 +2,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const MIN_MATCHING_CANDIDATES = 36; // exact allocation floor: 12 short + 24 long
-export const REQUIRED_CLIP_COUNT = 36; // 12 short + 24 long
-export const MIN_DISTINCT_CREATORS = 6;
+export const MIN_MATCHING_CANDIDATES = 12; // answer 7c floor: 4 short + 8 long
+export const REQUIRED_CLIP_COUNT = 12; // 4 short + 8 long
+export const MIN_DISTINCT_CREATORS = 4;
+export const SHORT_CLIP_COUNT = 4;
+export const LONG_CLIP_COUNT = 8;
 export const PLATFORMS = ['youtube', 'tiktok', 'rumble', 'odysee'];
+export const ALLOW_SAME_DAY_PROXY_TRENDS_ENV = 'ALLOW_SAME_DAY_PROXY_TRENDS';
+export const PROXY_OPTION_BY_PLATFORM = {
+  tiktok: 'Google Trends US RSS + YouTube mostPopular',
+  rumble: 'Google Trends US RSS + Odysee trending',
+};
+export const BLOCKED_DIRECT_PLATFORMS = new Set(['tiktok', 'rumble']);
+export const BLOCKED_SOURCE_STATUS = 'blocked_source_unreachable_without_login_or_payment';
+export function proxyTrendSourcesEnabled(env = process.env) {
+  return String(env?.[ALLOW_SAME_DAY_PROXY_TRENDS_ENV] || '').toLowerCase() === 'true';
+}
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const STOP_WORDS = new Set([
   'the', 'and', 'for', 'with', 'from', 'this', 'that', 'into', 'over', 'your', 'what', 'why',
@@ -26,7 +38,7 @@ const STOP_WORDS = new Set([
   'tells', 'told', 'try', 'tries', 'trying', 'use', 'uses', 'used', 'using', 'please', 'subscribe',
   'like', 'comment', 'share', 'follow', 'part', 'episode', 'ep', 'clip', 'clips', 'short', 'shorts',
   'highlight', 'highlights', 'gaming', 'game', 'games', 'gamer', 'gamers', 'gameplay', 'funny', 'fun',
-  'viral', 'trending', 'trendingnow', 'fyp', 'foryou', 'foryoupage', 'fypシ', 'ytshorts', 'shortsfeed',
+  'viral', 'trending', 'trendingnow', 'fyp', 'foryou', 'foryoupage', 'fypシ', 'ytshorts', 'shortsfeed', 'hurry', 'urgent', 'omg', 'whoa', 'exposed', 'caught', 'clickbait', 'mustsee',
   'reel', 'reels', 'compilation', 'edit', 'edits', 'challenge', 'fails', 'fail', 'moments', 'moment',
   'reaction', 'reactions', 'comedy', 'meme', 'memes', 'lol', 'epic', 'insane', 'crazy', 'amazing',
   'awesome', 'wow', 'must', 'raw', 'uncut', 'no', 'free', 'stream', 'streaming', 'streamer', 'clutch',
@@ -276,7 +288,126 @@ async function fetchLiveCandidatesFallback(platform, fetchImpl = fetch) {
   return out;
 }
 
+function blockedPlatformEntry(platform) {
+  return {
+    status: BLOCKED_SOURCE_STATUS,
+    subject: null, subject_slug: null, source: null, source_name: null,
+    rank: null, matches: 0, creators: 0, cache_clips: 0, harvested_clips: 0,
+    cc_check: 'not_run_source_unreachable_without_login_or_payment',
+    errorCode: `ERR_NO_HARVESTABLE_LIVE_TREND_${platform.toUpperCase()}`,
+    status_detail: 'source_not_reachable_without_login_or_payment',
+    proxy_option: `${PROXY_OPTION_BY_PLATFORM[platform] || 'none'} (switch ${ALLOW_SAME_DAY_PROXY_TRENDS_ENV}=true; default off)`,
+    proxy_switch: ALLOW_SAME_DAY_PROXY_TRENDS_ENV,
+    proxy_switch_state: 'off'
+  };
+}
+
+function decodeXmlText(text) {
+  return String(text || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
+}
+
+async function fetchGoogleTrendsRss({ platform, fetchImpl, todayUtc }) {
+  const url = 'https://trends.google.com/trending/rss?geo=US';
+  try {
+    const r = await fetchImpl(url, { headers: { 'User-Agent': UA, accept: 'application/rss+xml,application/xml,text/xml' }, signal: AbortSignal.timeout(12000) });
+    if (!r.ok) return [];
+    const xml = await r.text();
+    const out = [];
+    for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)) {
+      const title = decodeXmlText(/<title>([\s\S]*?)<\/title>/i.exec(m[1])?.[1]);
+      if (!title) continue;
+      const rec = normalizeTrendRecord({
+        platform, rank: out.length + 1, rawTitle: title, evidenceUrl: url,
+        capturedAt: `${todayUtc}T00:00:00.000Z`
+      });
+      if (rec) { rec.proxy_source = 'google_trends_us_rss'; rec.source_name = 'Google Trends US RSS (same-day proxy)'; out.push(rec); }
+      if (out.length >= 25) break;
+    }
+    return out;
+  } catch { return []; }
+}
+
+async function fetchYoutubeMostPopularProxy({ platform, fetchImpl, todayUtc }) {
+  const url = 'https://www.googleapis.com/youtube/v3/videos?part=snippet&chart=mostPopular&videoCategoryId=20&regionCode=US&maxResults=25';
+  const key = process.env.YOUTUBE_API_KEY || process.env.YT_API_KEY || process.env.YOUTUBE_DATA_API_KEY || '';
+  try {
+    if (key) {
+      const r = await fetchImpl(`${url}&key=${encodeURIComponent(key)}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
+      if (!r.ok) return [];
+      const items = (await r.json())?.items || [];
+      const out = [];
+      for (const it of items) {
+        const rec = normalizeTrendRecord({
+          platform, rank: out.length + 1, rawTitle: it?.snippet?.title || '',
+          evidenceUrl: url, itemUrl: it?.id ? `https://www.youtube.com/watch?v=${it.id}` : url,
+          capturedAt: `${todayUtc}T00:00:00.000Z`
+        });
+        if (rec) { rec.proxy_source = 'youtube_mostPopular'; rec.source_name = 'YouTube mostPopular gaming (same-day proxy)'; out.push(rec); }
+        if (out.length >= 25) break;
+      }
+      return out;
+    }
+    const r = await fetchImpl('https://www.youtube.com/gaming', { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(12000) });
+    if (!r.ok) return [];
+    const html = await r.text();
+    const out = [];
+    for (const m of [...html.matchAll(/"videoRenderer":\{[\s\S]{0,2000}?"videoId":"([^"]{11})"[\s\S]{0,800}?"title":\{"runs":\[\{"text":"([^"]+)"/g)].slice(0, 25)) {
+      const rec = normalizeTrendRecord({
+        platform, rank: out.length + 1, rawTitle: m[2], evidenceUrl: 'https://www.youtube.com/gaming',
+        itemUrl: `https://www.youtube.com/watch?v=${m[1]}`, capturedAt: `${todayUtc}T00:00:00.000Z`
+      });
+      if (rec) { rec.proxy_source = 'youtube_mostPopular'; rec.source_name = 'YouTube mostPopular gaming keyless proxy'; out.push(rec); }
+    }
+    return out;
+  } catch { return []; }
+}
+
+async function fetchOdyseeTrendingProxy({ platform, fetchImpl, todayUtc }) {
+  const url = 'https://api.na-backend.odysee.com/api/v1/proxy?m=claim_search';
+  try {
+    const nowSec = Math.floor(Date.parse(`${todayUtc}T00:00:00.000Z`) / 1000);
+    const r = await fetchImpl(url, {
+      method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'claim_search', params: { order_by: ['trending_group'], claim_type: ['stream'], stream_types: ['video'], any_tags: ['gaming'], language: 'en', release_time: `>${nowSec - 86400}`, page_size: 25, no_totals: true } }),
+      signal: AbortSignal.timeout(12000)
+    });
+    if (!r.ok) return [];
+    const items = (await r.json())?.result?.items || [];
+    const out = [];
+    for (const it of items) {
+      const rec = normalizeTrendRecord({
+        platform, rank: out.length + 1, rawTitle: it.value?.title || it.name, extraTerms: it.value?.tags || [],
+        evidenceUrl: url, itemUrl: it.canonical_url || `https://odysee.com/${it.name}:${it.claim_id}`,
+        capturedAt: `${todayUtc}T00:00:00.000Z`
+      });
+      if (rec) { rec.proxy_source = 'odysee_trending'; rec.source_name = 'Odysee trending gaming (same-day proxy)'; out.push(rec); }
+      if (out.length >= 25) break;
+    }
+    return out;
+  } catch { return []; }
+}
+
+export async function loadProxyRankedTrends({ platform, fetchImpl = fetch, todayUtc = new Date().toISOString().slice(0, 10) } = {}) {
+  const batches = platform === 'tiktok'
+    ? [await fetchGoogleTrendsRss({ platform, fetchImpl, todayUtc }), await fetchYoutubeMostPopularProxy({ platform, fetchImpl, todayUtc })]
+    : [await fetchGoogleTrendsRss({ platform, fetchImpl, todayUtc }), await fetchOdyseeTrendingProxy({ platform, fetchImpl, todayUtc })];
+  const out = [];
+  const seen = new Set();
+  for (const rec of batches.flat()) {
+    const key = `${rec.subject_slug}|${rec.raw_title}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    rec.rank = out.length + 1;
+    out.push(rec);
+  }
+  if (!out.length) throw new Error(`ERR_NO_SAME_DAY_PROXY_TREND_${platform.toUpperCase()}`);
+  return out;
+}
+
 export async function loadSameDayRankedTrends({ platform, rootDir = process.cwd(), todayUtc = new Date().toISOString().slice(0, 10), fetchImpl = fetch }) {
+  if (BLOCKED_DIRECT_PLATFORMS.has(platform)) {
+    throw new Error(`ERR_NO_HARVESTABLE_LIVE_TREND_${platform.toUpperCase()}: direct source unreachable without login or payment`);
+  }
   const candidates = [];
   const seen = new Set();
   const addCandidate = (record) => {
@@ -419,6 +550,14 @@ export function writePlatformStatusMap({ rootDir = process.cwd(), todayUtc = new
       matches: Number(entry.matches || 0),
       creators: Number(entry.creators || 0),
       errorCode: entry.errorCode ?? null,
+      cache_clips: Number(entry.cache_clips || 0),
+      harvested_clips: Number(entry.harvested_clips || 0),
+      clean_matches: Number(entry.clean_matches ?? entry.matches ?? 0),
+      cc_check: entry.cc_check ?? null,
+      status_detail: entry.status_detail ?? null,
+      proxy_option: entry.proxy_option ?? null,
+      proxy_switch: entry.proxy_switch ?? null,
+      proxy_switch_state: entry.proxy_switch_state ?? 'off',
       checked_at: checkedAt,
     };
     if (doc.platforms[platform].source && /^https?:/.test(String(doc.platforms[platform].source)) && !doc.sources.includes(doc.platforms[platform].source)) {
@@ -448,115 +587,183 @@ export async function resolvePlatformBriefingSubjectsSettled({
   dryRun = false,
   todayUtc = new Date().toISOString().slice(0, 10),
   trendLoader = loadSameDayRankedTrends,
+  proxyTrendLoader = loadProxyRankedTrends,
+  allowProxyTrends = undefined,
   normalizeFn = (p) => p?.clips || [],
   allocateFn,
   harvestFn,
+  harvestTimeBudgetSec = Number(process.env.TREND_HARVEST_TIME_BUDGET_SEC || 1200),
   fetchImpl = fetch
 }) {
   const usedGlobal = new Set(retired);
   const resolved = {};
   const platforms = {};
+  const proxyEnabled = allowProxyTrends === undefined ? proxyTrendSourcesEnabled(process.env) : Boolean(allowProxyTrends);
+  const clipKeyOf = (c) => c?.clip_key || c?.clip_id || null;
+  const tryAllocate = (matches, creators) => {
+    if (matches.length < MIN_MATCHING_CANDIDATES || creators < MIN_DISTINCT_CREATORS || typeof allocateFn !== 'function') return null;
+    try {
+      const candidateAlloc = allocateFn(matches, {
+        retiredClipKeys: usedGlobal,
+        shortCount: SHORT_CLIP_COUNT,
+        longCount: LONG_CLIP_COUNT,
+        minBroadcasters: MIN_DISTINCT_CREATORS,
+        maxPerBroadcaster: 4
+      });
+      const allocCreators = Number(candidateAlloc?.distinct_broadcasters ?? creators);
+      if (candidateAlloc && (candidateAlloc.all_clips || []).length >= REQUIRED_CLIP_COUNT && allocCreators >= MIN_DISTINCT_CREATORS) return candidateAlloc;
+    } catch {}
+    return null;
+  };
 
   for (const platform of PLATFORMS) {
     const errorCodeBase = `ERR_NO_HARVESTABLE_LIVE_TREND_${platform.toUpperCase()}`;
-    const loaded = await loadPlatformCandidates({ platform, trendLoader, rootDir, todayUtc, fetchImpl });
+    const directBlocked = BLOCKED_DIRECT_PLATFORMS.has(platform);
+    // Answer 7c: TikTok and Rumble leave direct trend acquisition. With the proxy switch off,
+    // never call a direct or proxy loader for them and never substitute another platform's trend.
+    if (directBlocked && !proxyEnabled) {
+      platforms[platform] = blockedPlatformEntry(platform);
+      continue;
+    }
+    const loaded = await loadPlatformCandidates({
+      platform,
+      trendLoader: directBlocked ? proxyTrendLoader : trendLoader,
+      rootDir, todayUtc, fetchImpl
+    });
     if (loaded.errorCode) {
       platforms[platform] = {
         status: 'error', subject: null, subject_slug: null, source: null, source_name: null,
-        rank: null, matches: 0, creators: 0, errorCode: loaded.errorCode
+        rank: null, matches: 0, creators: 0, cache_clips: 0, harvested_clips: 0, clean_matches: 0,
+        cc_check: 'not_run_trend_load_failed', errorCode: loaded.errorCode
       };
       continue;
     }
 
-    const evaluated = [];
-    let harvestUsed = false;
+    const platformStart = Date.now();
+    const harvestBudgetMs = Math.max(0, Number(harvestTimeBudgetSec) || 0) * 1000;
+    let winner = null;
+    let best = null;
+    let abortCode = null;
+    let abortDetail = null;
+
+    // Answer 7c order for candidate k: pool cache first, then live entity harvest if short,
+    // then candidate k+1 on shortfall. Answer 7b servability ranking stays on top: the first
+    // servable candidate in live rank order wins, and unservable higher ranks cannot beat it.
     for (const trend of loaded.ranked) {
       if (!trend || !isValidSubjectSlug(trend.subject_slug)) continue;
       let rawPool = readJsonSafe(path.resolve(rootDir, poolPath), { clips: [] });
       let pool = normalizeFn(rawPool);
-      let matches = matchPoolClipsToTrend(pool, trend, usedGlobal);
+      let cacheMatches = matchPoolClipsToTrend(pool, trend, usedGlobal);
+      let cacheCount = cacheMatches.length;
+      const cacheKeys = new Set(cacheMatches.map(clipKeyOf).filter(Boolean));
+      let matches = cacheMatches;
       let creators = countDistinctCreators(matches);
+      let harvestedCount = 0;
+      let ccCheck = dryRun ? 'not_run_dry_run' : 'not_run_cache_met_floor';
+      let alloc = tryAllocate(matches, creators);
+      let harvestResult = null;
+      let harvestError = null;
 
-      if (!dryRun && !harvestUsed && (matches.length < MIN_MATCHING_CANDIDATES || creators < MIN_DISTINCT_CREATORS) && typeof harvestFn === 'function') {
-        harvestUsed = true;
-        await harvestFn({
-          gameQuery: trend.normalized_keywords.slice(0, 4).join('|'),
-          topicSlug: trend.subject_slug,
-          topicName: trend.subject_name,
-          topicTerms: trend.normalized_keywords,
-          targetCount: 46
-        });
-        rawPool = readJsonSafe(path.resolve(rootDir, poolPath), { clips: [] });
-        pool = normalizeFn(rawPool);
-        matches = matchPoolClipsToTrend(pool, trend, usedGlobal);
-        creators = countDistinctCreators(matches);
-      }
-
-      let alloc = null;
-      const meetsFloor = matches.length >= MIN_MATCHING_CANDIDATES && creators >= MIN_DISTINCT_CREATORS;
-      if (dryRun || meetsFloor) {
-        try {
-          const candidateAlloc = allocateFn(matches, {
-            retiredClipKeys: usedGlobal,
-            shortCount: 12,
-            longCount: 24,
-            minBroadcasters: MIN_DISTINCT_CREATORS,
-            maxPerBroadcaster: 8
-          });
-          const allocCreators = Number(candidateAlloc?.distinct_broadcasters ?? creators);
-          if (candidateAlloc && (candidateAlloc.all_clips || []).length >= REQUIRED_CLIP_COUNT && allocCreators >= MIN_DISTINCT_CREATORS) {
-            alloc = candidateAlloc;
+      if (!alloc && !dryRun && typeof harvestFn === 'function') {
+        const remainingSec = Math.floor((harvestBudgetMs - (Date.now() - platformStart)) / 1000);
+        if (remainingSec > 0) {
+          try {
+            harvestResult = await harvestFn({
+              platform,
+              gameQuery: trend.subject_name || trend.entity_tokens.slice(0, 4).join('|'),
+              entityName: trend.subject_name,
+              entityTokens: trend.entity_tokens || trend.normalized_keywords || String(trend.subject_slug).split('-'),
+              topicSlug: trend.subject_slug,
+              topicName: trend.subject_name,
+              topicTerms: trend.normalized_keywords,
+              targetCount: REQUIRED_CLIP_COUNT,
+              timeBudgetSec: remainingSec
+            });
+          } catch (error) {
+            harvestError = String(error?.message || error);
+            harvestResult = { error: harvestError };
           }
-        } catch {
-          alloc = null;
+          const cc = harvestResult?.cc_checks_used || harvestResult?.cc_check || null;
+          const ccList = Array.isArray(cc) ? cc.filter(Boolean) : (cc ? [String(cc)] : []);
+          ccCheck = ccList.length ? ccList.join('; ') : (harvestError ? 'harvest_error_before_cc_check' : 'not_recorded');
+          rawPool = readJsonSafe(path.resolve(rootDir, poolPath), { clips: [] });
+          pool = normalizeFn(rawPool);
+          matches = matchPoolClipsToTrend(pool, trend, usedGlobal);
+          const newMatches = matches.filter((c) => !cacheKeys.has(clipKeyOf(c)));
+          harvestedCount = newMatches.length;
+          creators = countDistinctCreators(matches);
+          alloc = tryAllocate(matches, creators);
+          const botAborted = Boolean(harvestResult?.bot_block_aborted)
+            || String(harvestResult?.abort_reason || '').includes('bot_block_rate')
+            || String(harvestError || '').includes('ERR_BOT_THROTTLE')
+            || Number(harvestResult?.bot_block_rate || 0) > 0.30;
+          if (botAborted) {
+            abortCode = `ERR_BOT_THROTTLE_${platform.toUpperCase()}`;
+            abortDetail = `bot_block_rate_exceeded_30_percent: attempts=${Number(harvestResult?.download_attempts || 0) + Number(harvestResult?.search_attempts || 0)}, bot_blocks=${Number(harvestResult?.bot_block_attempts || 0)}`;
+          }
+        } else if (!alloc) {
+          ccCheck = 'not_run_harvest_time_budget_exhausted';
         }
       }
-      evaluated.push({ trend, matches, creators, alloc, servable: Boolean(alloc) });
+
+      const row = {
+        trend, alloc, matches, creators, cacheCount, harvestedCount, ccCheck,
+        servable: Boolean(alloc),
+        harvestResult, harvestError
+      };
+      if (abortCode) { best = row; break; }
+      if (row.servable) { winner = row; break; }
+      if (!best || Number(trend.rank || 9999) < Number(best.trend.rank || 9999)) best = row;
     }
 
-    if (!evaluated.length) {
+    if (winner) {
+      for (const c of winner.alloc.all_clips || []) usedGlobal.add(clipKeyOf(c));
+      resolved[platform] = { trend: winner.trend, alloc: winner.alloc };
+      platforms[platform] = {
+        status: 'resolved',
+        subject: winner.trend.subject_name || winner.trend.subject_slug,
+        subject_slug: winner.trend.subject_slug,
+        source: winner.trend.evidence_url || null,
+        source_name: winner.trend.source_name || null,
+        rank: winner.trend.rank ?? null,
+        matches: winner.matches.length,
+        creators: winner.creators,
+        cache_clips: winner.cacheCount,
+        harvested_clips: winner.harvestedCount,
+        clean_matches: winner.matches.length,
+        cc_check: winner.ccCheck,
+        errorCode: null,
+        source_kind: BLOCKED_DIRECT_PLATFORMS.has(platform) ? 'same_day_proxy_switch_on' : 'same_platform_direct',
+        proxy_switch: BLOCKED_DIRECT_PLATFORMS.has(platform) ? ALLOW_SAME_DAY_PROXY_TRENDS_ENV : null,
+        proxy_switch_state: BLOCKED_DIRECT_PLATFORMS.has(platform) ? 'on' : 'off'
+      };
+      continue;
+    }
+
+    const row = best;
+    if (!row) {
       platforms[platform] = {
         status: 'error', subject: null, subject_slug: null, source: null, source_name: null,
-        rank: null, matches: 0, creators: 0, errorCode: `ERR_NO_SAME_DAY_LIVE_TREND_${platform.toUpperCase()}`
+        rank: null, matches: 0, creators: 0, cache_clips: 0, harvested_clips: 0, clean_matches: 0,
+        cc_check: 'not_run_no_valid_candidate', errorCode: errorCodeBase
       };
       continue;
     }
-
-    // Servability gate first, then highest live trend rank, then distinct creators, then clean matches.
-    const rankedRows = [...evaluated].sort((a, b) =>
-      Number(b.servable) - Number(a.servable)
-      || Number(a.trend.rank || 9999) - Number(b.trend.rank || 9999)
-      || b.creators - a.creators
-      || b.matches.length - a.matches.length
-    );
-    const winner = rankedRows.find((row) => row.servable) || null;
-    if (!winner) {
-      const best = rankedRows[0];
-      platforms[platform] = {
-        status: 'error',
-        subject: best.trend.subject_name || best.trend.subject_slug,
-        subject_slug: best.trend.subject_slug,
-        source: best.trend.evidence_url || null,
-        source_name: best.trend.source || null,
-        rank: best.trend.rank ?? null,
-        matches: best.matches.length,
-        creators: best.creators,
-        errorCode: errorCodeBase
-      };
-      continue;
-    }
-    for (const c of winner.alloc.all_clips || []) usedGlobal.add(c.clip_key || c.clip_id);
-    resolved[platform] = { trend: winner.trend, alloc: winner.alloc };
     platforms[platform] = {
-      status: 'resolved',
-      subject: winner.trend.subject_name || winner.trend.subject_slug,
-      subject_slug: winner.trend.subject_slug,
-      source: winner.trend.evidence_url || null,
-      source_name: winner.trend.source || null,
-      rank: winner.trend.rank ?? null,
-      matches: winner.matches.length,
-      creators: winner.creators,
-      errorCode: null
+      status: 'error',
+      subject: row.trend.subject_name || row.trend.subject_slug,
+      subject_slug: row.trend.subject_slug,
+      source: row.trend.evidence_url || null,
+      source_name: row.trend.source_name || null,
+      rank: row.trend.rank ?? null,
+      matches: row.matches.length,
+      creators: row.creators,
+      cache_clips: row.cacheCount,
+      harvested_clips: row.harvestedCount,
+      clean_matches: row.matches.length,
+      cc_check: row.ccCheck,
+      errorCode: abortCode || errorCodeBase,
+      status_detail: abortDetail || row.harvestError || null
     };
   }
   return { resolved, platforms };

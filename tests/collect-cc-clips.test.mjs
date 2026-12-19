@@ -7,8 +7,8 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { harvestAndVerify80Clips } from '../scripts/provenance/collect-cc-clips.mjs';
-import { resolvePlatformBriefingSubjectsWithHarvest } from '../scripts/trends/live-trend-subject-resolver.mjs';
+import { harvestAndVerify80Clips, discoverLiveTrendCcSources, keylessYtDlpLicenseAllowed, botBlockRateExceeded } from '../scripts/provenance/collect-cc-clips.mjs';
+import { resolvePlatformBriefingSubjectsWithHarvest, resolvePlatformBriefingSubjectsSettled } from '../scripts/trends/live-trend-subject-resolver.mjs';
 
 function buildDistinct9x8Pattern(sourceIdx, segCount = 6, segDur = 2) {
   const boxes = [];
@@ -104,12 +104,12 @@ test('harvestAndVerify80Clips skips >maxSourceBytes sources at 0 bytes, normaliz
   } finally { server.close(); await fsp.rm(tmp, { recursive: true, force: true }); }
 });
 
-test('trend resolver requests on-demand harvest for a same-day trend when clean matching clips are below 36', async () => {
+test('trend resolver tries cache first, harvests the live entity when short, and advances only on shortfall', async () => {
   const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), 'trend-harvest-'));
   const poolFile = path.join(tmp, 'pool.json');
   const makeClips = (kw, count, offset = 0) => Array.from({ length: count }, (_, i) => ({
     clip_id: `${kw}_${i + offset}`, clip_key: `${kw}_${i + offset}`,
-    broadcaster_id: `creator_${(i % 12) + 1}`, source_title: `${kw} raw clip ${i}`, title: `${kw} raw clip ${i}`,
+    broadcaster_id: `creator_${(i % 4) + 1}`, source_title: `${kw} raw clip ${i}`, title: `${kw} raw clip ${i}`,
     topic_tags: [kw], width: 1920, height: 1080, duration_s: 26, visual_audit_passed: true, speech_prob: 0,
     crop_area_ratio_9_16: 1, crop_area_ratio_16_9: 1
   }));
@@ -119,35 +119,94 @@ test('trend resolver requests on-demand harvest for a same-day trend when clean 
     subject_slug: slug, subject_name: slug.replace(/-/g, ' '), normalized_keywords: slug.split('-'),
     evidence_url: `https://${platform}.example/trending`
   });
-  fs.writeFileSync(poolFile, JSON.stringify({
-    clips: [
-      ...makeClips('trendwin', 35),
-      ...makeClips('tiktokwin', 44),
-      ...makeClips('rumblewin', 44),
-      ...makeClips('odyseewin', 44)
-    ]
-  }));
+  fs.writeFileSync(poolFile, JSON.stringify({ clips: [...makeClips('trendwin', 11), ...makeClips('odyseewin', 12)] }));
   const harvestCalls = [];
-  const result = await resolvePlatformBriefingSubjectsWithHarvest({
+  const result = await resolvePlatformBriefingSubjectsSettled({
     poolPath: poolFile,
     rootDir: tmp,
     todayUtc: today,
-    trendLoader: async ({ platform }) => [evidence(platform, {
-      youtube: 'trendwin', tiktok: 'tiktokwin', rumble: 'rumblewin', odysee: 'odyseewin'
-    }[platform])],
+    trendLoader: async ({ platform }) => [evidence(platform, platform === 'youtube' ? 'trendwin' : 'odyseewin')],
     harvestFn: async (req) => {
       harvestCalls.push(req);
       const cur = JSON.parse(fs.readFileSync(poolFile, 'utf8'));
-      cur.clips.push(makeClips('trendwin', 1, 35)[0]);
+      cur.clips.push(...makeClips('trendwin', 1, 11));
       fs.writeFileSync(poolFile, JSON.stringify(cur));
+      return { newly_added: 1, cc_checks_used: ['youtube_videos_list_status.license_contentDetails.licensedContent'], bot_block_aborted: false, download_attempts: 1, bot_block_attempts: 0 };
     },
     allocateFn: (matches) => ({
-      short_clips: matches.slice(0, 12), long_clips: matches.slice(12, 36), all_clips: matches.slice(0, 36), distinct_broadcasters: 8
+      short_clips: matches.slice(0, 4), long_clips: matches.slice(4, 12), all_clips: matches.slice(0, 12),
+      distinct_broadcasters: new Set(matches.slice(0, 12).map((c) => c.broadcaster_id)).size
     })
   });
   assert.equal(harvestCalls.length, 1);
   assert.equal(harvestCalls[0].topicSlug, 'trendwin');
-  assert.equal(harvestCalls[0].targetCount, 46);
-  assert.deepEqual(Object.keys(result).sort(), ['odysee', 'rumble', 'tiktok', 'youtube']);
-  fs.rmSync(tmp, { recursive: true, force: true });
+  assert.equal(harvestCalls[0].targetCount, 12);
+  assert.deepEqual(Object.keys(result.resolved).sort(), ['odysee', 'youtube']);
+  assert.equal(result.platforms.youtube.status, 'resolved');
+  assert.equal(result.platforms.youtube.cache_clips, 11);
+  assert.equal(result.platforms.youtube.harvested_clips, 1);
+  assert.equal(result.platforms.tiktok.status, 'blocked_source_unreachable_without_login_or_payment');
+  assert.equal(result.platforms.rumble.status, 'blocked_source_unreachable_without_login_or_payment');
+  await fsp.rm(tmp, { recursive: true, force: true });
+});
+
+test('CC-washing guard uses videos.list in batches of 50 and rejects non-creativeCommon or licensedContent!=false', async () => {
+  const searches = [];
+  const videosCalls = [];
+  const fetchImpl = async (url, opts = {}) => {
+    const u = String(url);
+    if (u.includes('/youtube/v3/search')) {
+      searches.push(u);
+      return { ok: true, status: 200, json: async () => ({ items: Array.from({ length: 52 }, (_, i) => ({ id: { videoId: `vid${i}` } })) }) };
+    }
+    if (u.includes('/youtube/v3/videos')) {
+      videosCalls.push(u);
+      const ids = new URL(u).searchParams.get('id').split(',');
+      return { ok: true, status: 200, json: async () => ({ items: ids.map((id, i) => ({
+        id,
+        status: { license: (id === 'vid1' || id === 'vid3' || id === 'vid4') ? 'creativeCommon' : 'standard' },
+        contentDetails: { licensedContent: id === 'vid3' ? true : (id === 'vid4' ? undefined : false) },
+        snippet: { title: 'GTA gameplay raw', channelTitle: `Creator ${i}`, description: 'GTA gameplay', tags: ['gta'] }
+      })) }) };
+    }
+    if (u.includes('odysee')) {
+      return { ok: true, status: 200, json: async () => ({ result: { items: [
+        { claim_id: 'c1', name: 'gta-cc', canonical_url: 'https://odysee.com/gta-cc:c1', value: { title: 'GTA gameplay', description: 'GTA', tags: ['gta'], license: 'Creative Commons Attribution 4.0' }, signing_channel: { value: { title: 'Ody Creator' } } },
+        { claim_id: 'c2', name: 'gta-none', canonical_url: 'https://odysee.com/gta-none:c2', value: { title: 'GTA gameplay', description: 'GTA', tags: ['gta'], license: 'None' } }
+      ] } }) };
+    }
+    return { ok: false, status: 404, text: async () => '' };
+  };
+  const live = await discoverLiveTrendCcSources({ entityName: 'GTA', entityTokens: ['gta'], fetchImpl, youtubeApiKey: 'test-key' });
+  assert.equal(searches.length, 1);
+  assert.match(searches[0], /videoLicense=creativeCommon/);
+  assert.equal(videosCalls.length, 2, 'videos.list is batched 50 per call for 52 ids');
+  for (const call of videosCalls) {
+    const ids = new URL(call).searchParams.get('id').split(',');
+    assert.ok(ids.length <= 50);
+    assert.match(call, /part=snippet,status,contentDetails/);
+  }
+  const acceptedYt = live.sources.filter((s) => s.origin_platform === 'youtube_cc');
+  assert.equal(acceptedYt.length, 1);
+  assert.equal(acceptedYt[0].source_id, 'ytcc_vid1');
+  assert.equal(acceptedYt[0].cc_check, 'youtube_videos_list_status.license_contentDetails.licensedContent');
+  assert.equal(live.rejected.license_not_creative_common >= 1, true);
+  assert.equal(live.rejected.licensed_content_true_or_missing >= 2, true);
+  assert.equal(live.sources.some((s) => s.origin_platform === 'odysee_cc' && s.source_id === 'odycc_c1'), true);
+  assert.equal(live.sources.some((s) => s.source_id === 'odycc_c2'), false);
+  assert.equal(live.rejected.license_not_cc_or_missing, 1);
+  assert.equal(live.cc_checks_used.includes('youtube_videos_list_status.license_contentDetails.licensedContent'), true);
+  assert.equal(live.cc_checks_used.includes('odysee_claim_search_value.license_cc'), true);
+});
+
+test('keyless path records the metadata check used and bot-block rate threshold aborts over 30%', () => {
+  const cc = keylessYtDlpLicenseAllowed({ license: 'Creative Commons Attribution license (reuse allowed)' });
+  assert.equal(cc.ok, true);
+  assert.equal(cc.check, 'yt_dlp_search_sp_EgIwAQ_info.license_creativecommons');
+  assert.equal(keylessYtDlpLicenseAllowed({ license: 'Standard YouTube License' }).ok, false);
+  assert.equal(keylessYtDlpLicenseAllowed({ license: '' }).ok, false);
+  assert.equal(botBlockRateExceeded(10, 3), false);
+  assert.equal(botBlockRateExceeded(10, 4), true);
+  assert.equal(botBlockRateExceeded(1, 1), true);
+  assert.equal(botBlockRateExceeded(0, 0), false);
 });

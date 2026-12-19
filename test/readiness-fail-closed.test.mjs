@@ -48,7 +48,7 @@ function makeTrendEvidence(platform, slug, entities, date = TODAY) {
   };
 }
 
-function makeAlloc(topicSlug, platform, count = 36) {
+function makeAlloc(topicSlug, platform, count = 12) {
   const clips = Array.from({ length: count }, (_, i) => makeClip(`${platform}_${topicSlug}_${i}`, `creator_${i % 12}`, topicSlug, `${TOPICS[topicSlug].title} ${i}`, i * 30));
   const cap = (text) => String(text || '').toLowerCase();
   const matches = (c) => (TOPICS[topicSlug].entities).some((e) => cap([c.source_title, c.title, c.attribution_text, ...(c.topic_tags || [])].join(' ')).includes(cap(e)));
@@ -56,8 +56,8 @@ function makeAlloc(topicSlug, platform, count = 36) {
   return {
     platform,
     topic: { topic_id: topicSlug, topic_slug: topicSlug, topic_name: TOPICS[topicSlug].name, topic_entities: TOPICS[topicSlug].entities, platform_angle: `${TOPICS[topicSlug].name} Raw Breakdown`, heat_score: 70 },
-    platform_evidence: [makeTrendEvidence(platform, topicSlug, TOPICS[topicSlug].entities)], short_clips: filtered.slice(0, 12), long_clips: filtered.slice(12, 36),
-    all_clips: filtered.slice(0, 36), distinct_broadcasters: 12
+    platform_evidence: [makeTrendEvidence(platform, topicSlug, TOPICS[topicSlug].entities)], short_clips: filtered.slice(0, 4), long_clips: filtered.slice(4, 12),
+    all_clips: filtered.slice(0, 12), distinct_broadcasters: new Set(filtered.slice(0, 12).map((c) => c.broadcaster_id)).size
   };
 }
 
@@ -68,7 +68,7 @@ function validAllocations() {
   return Object.fromEntries(Object.entries(map).map(([p, t]) => [p, makeAlloc(t, p)]));
 }
 
-test('allocation readiness passes only with 4 active platforms, 12+24 unique clips and same-day trend evidence', () => {
+test('allocation readiness passes only with 4 active platforms, 4+8 unique clips and same-day trend evidence', () => {
   const allocations = validAllocations();
   assert.equal(assertAllocationReadiness({ allocations, skipped: {} }), true);
   assert.deepEqual(Object.keys(allocations).sort(), [...REQUIRED_READINESS_PLATFORMS].sort());
@@ -82,7 +82,7 @@ test('allocation readiness passes only with 4 active platforms, 12+24 unique cli
 test('offline readiness fails closed when skipped_platforms is non-empty', () => {
   const allocations = validAllocations();
   assert.throws(
-    () => assertAllocationReadiness({ allocations, skipped: { odysee: 'ERR_POOL_TOO_SMALL: 35 < 36' } }),
+    () => assertAllocationReadiness({ allocations, skipped: { odysee: 'ERR_POOL_TOO_SMALL: 11 < 12' } }),
     /ERR_PLATFORM_SKIPPED_FORBIDDEN/
   );
 });
@@ -96,19 +96,19 @@ test('offline readiness fails closed when active platforms < 4', () => {
   );
 });
 
-test('offline readiness fails closed when a platform has fewer than 12 short + 24 long unique clips', () => {
+test('offline readiness fails closed when a platform has fewer than 4 short + 8 long unique clips', () => {
   const shortAlloc = validAllocations();
-  shortAlloc.youtube.short_clips = shortAlloc.youtube.short_clips.slice(0, 11);
+  shortAlloc.youtube.short_clips = shortAlloc.youtube.short_clips.slice(0, 3);
   assert.throws(
     () => assertAllocationReadiness({ allocations: shortAlloc, skipped: {} }),
-    /ERR_CLIP_COUNT_YOUTUBE: short=11/
+    /ERR_CLIP_COUNT_YOUTUBE: short=3/
   );
 
   const longAlloc = validAllocations();
-  longAlloc.tiktok.long_clips = longAlloc.tiktok.long_clips.slice(0, 23);
+  longAlloc.tiktok.long_clips = longAlloc.tiktok.long_clips.slice(0, 7);
   assert.throws(
     () => assertAllocationReadiness({ allocations: longAlloc, skipped: {} }),
-    /ERR_CLIP_COUNT_TIKTOK: short=12 unique_short=12 long=23/
+    /ERR_CLIP_COUNT_TIKTOK: short=4 unique_short=4 long=7/
   );
 
   const dupAlloc = validAllocations();
@@ -194,7 +194,7 @@ test('verify-pipeline-v3 pre-publish cannot report 13/13 when a platform is miss
   const req = {
     protocol_version: '2026.12.4',
     briefing_summary: { episode_id: 'ep_missing_platform', enabled_platforms: Object.keys(allocations), skipped_platforms: {} },
-    constraints: { short_clip_count: 12, long_clip_count: 24 },
+    constraints: { short_clip_count: 4, long_clip_count: 8 },
     platform_allocations: allocations,
     clip_pool: allocations.youtube.all_clips,
     dry_run_fixture_mode: false

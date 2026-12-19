@@ -221,6 +221,214 @@ async function fetchWmCategories(categories, topicSlug, topicTerms, maxSourceByt
   }
 }
 
+const YT_CC_SEARCH_LICENSE_CHECK = 'youtube_videos_list_status.license_contentDetails.licensedContent';
+const YT_CC_KEYLESS_CHECK = 'yt_dlp_search_sp_EgIwAQ_info.license_creativecommons';
+const ODYSEE_CC_LICENSE_CHECK = 'odysee_claim_search_value.license_cc';
+
+function sleepMs(ms) { return new Promise((resolve) => setTimeout(resolve, Math.max(0, Number(ms) || 0))); }
+
+export function botBlockRateExceeded(attempts, botBlocks) {
+  const total = Number(attempts) || 0;
+  const blocked = Number(botBlocks) || 0;
+  return total > 0 && (blocked / total) > 0.30;
+}
+
+export function isBotBlockError(message) {
+  return /confirm you.{0,8}re not a bot|sign in to confirm|not a bot|too many requests|HTTP Error 429|\b429\b|captcha|bot challenge|cloudflare|blocked by bot/i.test(String(message || ''));
+}
+
+function textHasEntity(text, entityName = '', entityTokens = []) {
+  const hay = String(text || '').toLowerCase();
+  const name = String(entityName || '').trim().toLowerCase();
+  if (name && hay.includes(name)) return true;
+  const tokens = (entityTokens || []).map((t) => String(t || '').toLowerCase().trim()).filter(Boolean);
+  if (!tokens.length) return Boolean(name && hay.includes(name));
+  return tokens.every((t) => new RegExp(`(^|[^a-z0-9])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`, 'i').test(hay));
+}
+
+export function keylessYtDlpLicenseAllowed(info) {
+  const lic = String(info?.license || '').trim();
+  const ok = /creative commons/i.test(lic) && !/standard youtube|all rights reserved/i.test(lic);
+  return { ok, check: YT_CC_KEYLESS_CHECK, license: lic || null };
+}
+
+function hasYtDlpSafe() {
+  try { execFileSync('yt-dlp', ['--version'], { stdio: 'ignore' }); return true; } catch { return false; }
+}
+
+async function searchYoutubeCreativeCommons({ entity, tokens, fetchImpl, apiKey }) {
+  const check = YT_CC_SEARCH_LICENSE_CHECK;
+  const sources = [];
+  const rejected = { license_not_creative_common: 0, licensed_content_true_or_missing: 0 };
+  let searchAttempts = 0;
+  let botBlockErrors = 0;
+  if (!apiKey) return { sources, check, searchAttempts, botBlockErrors, rejected };
+  const searchUrl = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoLicense=creativeCommon&maxResults=25&q=${encodeURIComponent(entity)}&key=${encodeURIComponent(apiKey)}`;
+  try {
+    searchAttempts += 1;
+    const r = await fetchImpl(searchUrl, { headers: { 'User-Agent': USER_AGENT, accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
+    if (!r.ok) {
+      if ([403, 429].includes(r.status)) botBlockErrors += 1;
+      return { sources, check, searchAttempts, botBlockErrors, rejected, error: `youtube search.list HTTP ${r.status}` };
+    }
+    const data = await r.json();
+    const ids = [...new Set((data.items || []).map((it) => it?.id?.videoId).filter(Boolean))];
+    for (let i = 0; i < ids.length; i += 50) {
+      const batch = ids.slice(i, i + 50);
+      const videosUrl = `https://www.googleapis.com/youtube/v3/videos?part=snippet,status,contentDetails&id=${batch.join(',')}&key=${encodeURIComponent(apiKey)}`;
+      const vr = await fetchImpl(videosUrl, { headers: { 'User-Agent': USER_AGENT, accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
+      if (!vr.ok) { if ([403, 429].includes(vr.status)) botBlockErrors += 1; continue; }
+      const vd = await vr.json();
+      for (const item of vd.items || []) {
+        const id = item?.id || null;
+        if (!id) continue;
+        // CC-washing guard: reject before any download unless BOTH checks pass.
+        if (item?.status?.license !== 'creativeCommon') { rejected.license_not_creative_common += 1; continue; }
+        if (item?.contentDetails?.licensedContent !== false) { rejected.licensed_content_true_or_missing += 1; continue; }
+        const snippet = item.snippet || {};
+        if (snippet.liveBroadcastContent && snippet.liveBroadcastContent !== 'none') continue;
+        const text = `${snippet.title || ''} ${snippet.description || ''} ${(snippet.tags || []).join(' ')}`;
+        if (NEG_CONTENT_RE.test(text)) continue;
+        if (!textHasEntity(text, entity, tokens)) continue;
+        const vUrl = `https://www.youtube.com/watch?v=${id}`;
+        sources.push({
+          source_id: `ytcc_${id}`, origin_platform: 'youtube_cc',
+          creator: String(snippet.channelTitle || snippet.channelId || id).slice(0, 160),
+          source_title: String(snippet.title || entity), source_url: vUrl, evidence_url: vUrl, media_url: vUrl,
+          use_yt_dlp: true, duration_hint: 240, known_bytes: 45 * 1024 * 1024,
+          license_basis: 'CC-BY', license_url: 'https://creativecommons.org/licenses/by/4.0/',
+          cc_check: check, raw_doc: { id, title: snippet.title, license: item.status.license, licensedContent: item.contentDetails.licensedContent, publishedAt: snippet.publishedAt || null }
+        });
+      }
+    }
+  } catch (error) {
+    return { sources, check, searchAttempts, botBlockErrors: botBlockErrors + (isBotBlockError(error?.message) ? 1 : 0), rejected, error: String(error?.message || error) };
+  }
+  return { sources, check, searchAttempts, botBlockErrors, rejected };
+}
+
+async function searchYoutubeCreativeCommonsKeyless({ entity, tokens }) {
+  const check = YT_CC_KEYLESS_CHECK;
+  const sources = [];
+  let searchAttempts = 0;
+  let botBlockErrors = 0;
+  const rejected = { license_not_creative_common: 0, licensed_content_unverifiable: 0 };
+  if (!hasYtDlpSafe()) return { sources, check, searchAttempts, botBlockErrors, rejected, note: 'yt-dlp not installed' };
+  const query = entity || (tokens || []).join(' ');
+  const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}&sp=EgIwAQ%3D%3D`;
+  let entries = [];
+  try {
+    searchAttempts += 1;
+    const flat = JSON.parse(execFileSync('yt-dlp', ['--flat-playlist', '--dump-single-json', '--playlist-end', '12', searchUrl], { encoding: 'utf8', timeout: 25000, maxBuffer: 8 * 1024 * 1024 }));
+    entries = Array.isArray(flat.entries) ? flat.entries : [];
+  } catch (error) {
+    const msg = String(error?.stderr || error?.message || error);
+    if (isBotBlockError(msg)) botBlockErrors += 1;
+    return { sources, check, searchAttempts, botBlockErrors, rejected, error: msg.slice(0, 240) };
+  }
+  for (const entry of entries) {
+    const id = entry?.id;
+    if (!id) continue;
+    const vUrl = `https://www.youtube.com/watch?v=${id}`;
+    searchAttempts += 1;
+    try {
+      const info = JSON.parse(execFileSync('yt-dlp', ['--dump-json', '--no-playlist', vUrl], { encoding: 'utf8', timeout: 20000, maxBuffer: 12 * 1024 * 1024 }));
+      const lic = keylessYtDlpLicenseAllowed(info);
+      if (!lic.ok) { rejected.license_not_creative_common += 1; continue; }
+      if (Number(info.height || 0) > 0 && Number(info.height) < 1080) continue;
+      if (Number(info.duration || 0) > 0 && Number(info.duration) < 60) continue;
+      const text = `${info.title || ''} ${info.description || ''} ${(info.tags || []).join(' ')}`;
+      if (NEG_CONTENT_RE.test(text)) continue;
+      if (!textHasEntity(text, entity, tokens)) continue;
+      sources.push({
+        source_id: `ytcc_${id}`, origin_platform: 'youtube_cc',
+        creator: String(info.channel || info.uploader || id).slice(0, 160),
+        source_title: String(info.title || query), source_url: vUrl, evidence_url: vUrl, media_url: vUrl,
+        use_yt_dlp: true, duration_hint: Number(info.duration || 240), known_bytes: 45 * 1024 * 1024,
+        license_basis: 'CC-BY', license_url: 'https://creativecommons.org/licenses/by/4.0/',
+        cc_check: `${check}; contentDetails.licensedContent=unavailable_keyless`, raw_doc: { id, title: info.title, license: info.license, licensedContent: null, license_check: 'yt_dlp_search_sp_EgIwAQ_info.license_creativecommons' }
+      });
+    } catch (error) {
+      const msg = String(error?.stderr || error?.message || error);
+      if (isBotBlockError(msg)) botBlockErrors += 1;
+      // Bot-throttle guard: stop the whole platform harvest once the bot-block rate passes 30%.
+      if (botBlockRateExceeded(searchAttempts, botBlockErrors)) {
+        return { sources, check, searchAttempts, botBlockErrors, rejected, error: 'bot_block_rate_exceeded' };
+      }
+    }
+  }
+  return { sources, check, searchAttempts, botBlockErrors, rejected };
+}
+
+async function searchOdyseeEntityCc({ entity, tokens, fetchImpl }) {
+  const check = ODYSEE_CC_LICENSE_CHECK;
+  const url = 'https://api.na-backend.odysee.com/api/v1/proxy?m=claim_search';
+  const sources = [];
+  const rejected = { license_not_cc_or_missing: 0 };
+  let searchAttempts = 0;
+  let botBlockErrors = 0;
+  try {
+    searchAttempts += 1;
+    const r = await fetchImpl(url, {
+      method: 'POST', headers: { 'User-Agent': USER_AGENT, 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'claim_search', params: { text: entity, order_by: ['trending_group'], claim_type: ['stream'], stream_types: ['video'], language: 'en', page_size: 25, no_totals: true } }),
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!r.ok) {
+      if ([403, 429].includes(r.status)) botBlockErrors += 1;
+      return { sources, check, searchAttempts, botBlockErrors, rejected, error: `odysee claim_search HTTP ${r.status}` };
+    }
+    const items = (await r.json())?.result?.items || [];
+    for (const it of items) {
+      const val = it?.value || {};
+      const licText = `${val.license || ''} ${val.license_url || ''}`.trim();
+      const allowed = (/creative commons|cc[- ]?by|cc0|public domain/i.test(licText) || ALLOWED_CC_URL_RE.test(licText)) && !FORBIDDEN_LIC_RE.test(licText);
+      if (!allowed) { rejected.license_not_cc_or_missing += 1; continue; }
+      const title = String(val.title || it.name || '').trim();
+      const text = `${title} ${val.description || ''} ${(val.tags || []).join(' ')}`;
+      if (!title || NEG_CONTENT_RE.test(text) || !textHasEntity(text, entity, tokens)) continue;
+      const canonical = it.canonical_url || `https://odysee.com/${it.name}:${it.claim_id}`;
+      const basis = /by-sa/i.test(licText) ? 'CC-BY-SA' : (/cc0|zero|public domain/i.test(licText) ? 'CC0' : 'CC-BY');
+      sources.push({
+        source_id: `odycc_${it.claim_id || it.name}`, origin_platform: 'odysee_cc',
+        creator: String(it.signing_channel?.value?.title || it.signing_channel?.name || it.name || 'Odysee Creator').slice(0, 160),
+        source_title: title, source_url: canonical, evidence_url: url, media_url: canonical,
+        use_yt_dlp: true, duration_hint: Number(val.video?.duration || 240), known_bytes: 45 * 1024 * 1024,
+        license_basis: basis,
+        license_url: val.license_url || (basis === 'CC0' ? 'https://creativecommons.org/publicdomain/zero/1.0/' : (basis === 'CC-BY-SA' ? 'https://creativecommons.org/licenses/by-sa/4.0/' : 'https://creativecommons.org/licenses/by/4.0/')),
+        cc_check: check, raw_doc: { claim_id: it.claim_id, name: it.name, title, license: val.license || null, license_url: val.license_url || null }
+      });
+    }
+  } catch (error) {
+    return { sources, check, searchAttempts, botBlockErrors: botBlockErrors + (isBotBlockError(error?.message) ? 1 : 0), rejected, error: String(error?.message || error) };
+  }
+  return { sources, check, searchAttempts, botBlockErrors, rejected };
+}
+
+export async function discoverLiveTrendCcSources({ entityName = '', entityTokens = [], fetchImpl = fetch, youtubeApiKey = process.env.YOUTUBE_API_KEY || process.env.YT_API_KEY || process.env.YOUTUBE_DATA_API_KEY || '', platform = '' } = {}) {
+  const entity = String(entityName || (entityTokens || []).join(' ') || '').trim();
+  const tokens = (entityTokens || []).map((t) => String(t || '').trim()).filter(Boolean);
+  const yt = youtubeApiKey
+    ? await searchYoutubeCreativeCommons({ entity, tokens, fetchImpl, apiKey: youtubeApiKey })
+    : await searchYoutubeCreativeCommonsKeyless({ entity, tokens });
+  const ody = await searchOdyseeEntityCc({ entity, tokens, fetchImpl });
+  const sources = [...yt.sources, ...ody.sources];
+  const ccChecksUsed = [yt.check, ody.check];
+  if (yt.rejected?.licensed_content_unverifiable !== undefined) ccChecksUsed.push('youtube_keyless_contentDetails.licensedContent_unavailable_recorded');
+  return {
+    sources,
+    cc_checks_used: [...new Set(ccChecksUsed.filter(Boolean))],
+    cc_check_used: youtubeApiKey ? YT_CC_SEARCH_LICENSE_CHECK : YT_CC_KEYLESS_CHECK,
+    youtube_check: youtubeApiKey ? YT_CC_SEARCH_LICENSE_CHECK : YT_CC_KEYLESS_CHECK,
+    odysee_check: ODYSEE_CC_LICENSE_CHECK,
+    search_attempts: Number(yt.searchAttempts || 0) + Number(ody.searchAttempts || 0),
+    bot_block_search_errors: Number(yt.botBlockErrors || 0) + Number(ody.botBlockErrors || 0),
+    rejected: { ...yt.rejected, ...ody.rejected },
+    errors: [yt.error, ody.error].filter(Boolean),
+    platform
+  };
+}
+
 export async function discoverCcSources({ gameQuery = 'xonotic', topicSlug = 'any', topicTerms = [], targetVideos = 200, maxSourceBytes = DEFAULT_MAX_SOURCE_BYTES, enableYtDlp = false, fetchImpl = fetch }) {
   const sources = [];
   const seenIds = new Set();
@@ -380,10 +588,11 @@ function classifyRejectReason(errMsg) {
 
 export async function harvestAndVerify80Clips({
   gameQuery = 'xonotic', topicSlug = 'any', topicName = '', topicTerms = [],
+  entityName = '', entityTokens = [], platform = '', harvestLiveTrend = false, youtubeApiKey = '',
   targetCount = 40, strictTarget = false, segmentDurationSec = 26, segmentStepSec = 42,
   introSkipSec = 8, outroMarginSec = 6, minSegmentSec = 24.5,
   maxSourceBytes = DEFAULT_MAX_SOURCE_BYTES, maxTotalDownloadBytes = 2147483648, timeBudgetSec = 1200,
-  enableYtDlp = false, downloadDir = 'tmp/cc-pool', registryPath = 'PROVENANCE_REGISTRY.jsonl',
+  enableYtDlp = false, downloadPaceMs = 0, downloadDir = 'tmp/cc-pool', registryPath = 'PROVENANCE_REGISTRY.jsonl',
   outPoolPath = 'stream/pools/cc-verified-pool.json', schemaPath = 'os/schemas/provenance_registry.schema.json',
   fetchImpl = fetch, videoMetricsRunner = null, visualAuditRunner = null
 }) {
@@ -408,7 +617,26 @@ export async function harvestAndVerify80Clips({
   const creatorCounts = new Map();
   for (const c of existingForTopic) creatorCounts.set(c.broadcaster_id, (creatorCounts.get(c.broadcaster_id) || 0) + 1);
 
-  const sources = await discoverCcSources({ gameQuery, topicSlug, topicTerms, targetVideos: 260, maxSourceBytes, enableYtDlp, fetchImpl });
+  let liveDiscovery = null;
+  const sources = harvestLiveTrend
+    ? ((liveDiscovery = await discoverLiveTrendCcSources({
+        entityName: entityName || gameQuery,
+        entityTokens: entityTokens.length ? entityTokens : topicTerms,
+        fetchImpl,
+        youtubeApiKey: youtubeApiKey || process.env.YOUTUBE_API_KEY || process.env.YT_API_KEY || process.env.YOUTUBE_DATA_API_KEY || '',
+        platform
+      })).sources || [])
+    : await discoverCcSources({ gameQuery, topicSlug, topicTerms, targetVideos: 260, maxSourceBytes, enableYtDlp, fetchImpl });
+  const ccChecksUsed = new Set(liveDiscovery?.cc_checks_used || []);
+  for (const src of sources) if (src.cc_check) ccChecksUsed.add(src.cc_check);
+  let downloadAttempts = 0;
+  let botBlockAttempts = Number(liveDiscovery?.bot_block_search_errors || 0);
+  let botBlockAborted = false;
+  let botAbortReason = null;
+  if (liveDiscovery && botBlockRateExceeded(liveDiscovery.search_attempts, liveDiscovery.bot_block_search_errors)) {
+    botBlockAborted = true;
+    botAbortReason = 'bot_block_rate_exceeded';
+  }
   const verifiedRecords = [];
   const poolClips = [];
   const rejectionStats = {};
@@ -417,6 +645,7 @@ export async function harvestAndVerify80Clips({
   await fsp.mkdir(downloadDir, { recursive: true });
 
   for (const src of sources) {
+    if (botBlockAborted) break;
     if ((existingForTopic.length + verifiedRecords.length) >= targetCount) break;
     if (totalDownloadedBytes >= maxTotalDownloadBytes || (Date.now() - startedMs) >= budgetMs) break;
     if ((creatorCounts.get(src.creator) || 0) >= MAX_PER_CREATOR) continue;
@@ -428,6 +657,12 @@ export async function harvestAndVerify80Clips({
 
     const ext = src.media_url.toLowerCase().includes('.webm') ? '.webm' : '.mp4';
     const rawPath = path.join(downloadDir, `${src.source_id}_src${ext}`);
+    if (harvestLiveTrend && downloadPaceMs > 0 && downloadAttempts > 0) {
+      const remaining = budgetMs - (Date.now() - startedMs);
+      if (remaining <= 0) break;
+      await sleepMs(Math.min(downloadPaceMs, remaining));
+    }
+    downloadAttempts += 1;
     try {
       if (src.partial_download) {
         const capSec = Math.min(Math.max(Number(src.duration_hint || 0), introSkipSec + segmentDurationSec + outroMarginSec), 180);
@@ -525,7 +760,16 @@ export async function harvestAndVerify80Clips({
       rejectionStats[rKey] = (rejectionStats[rKey] || 0) + 1;
       rejectCache[src.source_id] = { reason: rKey, at: new Date().toISOString() };
       rejectCacheDirty = true;
+      const fullMsg = `${e?.message || ''} ${e?.stderr || ''}`;
+      if (isBotBlockError(fullMsg)) botBlockAttempts += 1;
       console.log('CC_SRC_FAIL', src.source_id, '|', rKey, '|', src.creator, '|', src.source_title, '|', String(e.message).slice(0, 160));
+      const totalAttempts = downloadAttempts + Number(liveDiscovery?.search_attempts || 0);
+      const totalBot = botBlockAttempts;
+      if (botBlockRateExceeded(totalAttempts, totalBot)) {
+        botBlockAborted = true;
+        botAbortReason = 'bot_block_rate_exceeded';
+        break;
+      }
     } finally {
       await fsp.rm(rawPath, { force: true }).catch(() => {});
     }
@@ -554,7 +798,22 @@ export async function harvestAndVerify80Clips({
     topic_slug: topicSlug,
     discovered_candidates: sources.length,
     rejection_stats: rejectionStats,
-    outPoolPath
+    outPoolPath,
+    harvest_live_trend: Boolean(harvestLiveTrend),
+    cc_checks_used: [...ccChecksUsed],
+    cc_check_used: liveDiscovery?.cc_check_used || null,
+    youtube_check_used: liveDiscovery?.youtube_check || null,
+    odysee_check_used: liveDiscovery?.odysee_check || null,
+    cc_rejected: liveDiscovery?.rejected || null,
+    search_attempts: Number(liveDiscovery?.search_attempts || 0),
+    download_attempts: downloadAttempts,
+    bot_block_attempts: botBlockAttempts,
+    bot_block_rate: (downloadAttempts + Number(liveDiscovery?.search_attempts || 0)) > 0
+      ? botBlockAttempts / (downloadAttempts + Number(liveDiscovery?.search_attempts || 0))
+      : 0,
+    bot_block_aborted: botBlockAborted,
+    abort_reason: botAbortReason,
+    discovery_errors: liveDiscovery?.errors || []
   };
 }
 

@@ -11,16 +11,46 @@ import {
   deriveTrendSubject,
   normalizeTrendRecord,
   isValidSubjectSlug,
-  MIN_MATCHING_CANDIDATES
+  proxyTrendSourcesEnabled,
+  MIN_MATCHING_CANDIDATES,
+  MIN_DISTINCT_CREATORS,
+  ALLOW_SAME_DAY_PROXY_TRENDS_ENV,
+  BLOCKED_SOURCE_STATUS
 } from '../scripts/trends/live-trend-subject-resolver.mjs';
 import { populateLivePlatformBriefings } from '../scripts/trends/populate-live-platform-briefings.mjs';
 
-function makeEvidence(platform, slug, dateStr) {
+function makeEvidence(platform, slug, dateStr, rank = 1) {
   return {
-    platform, rank: 1, region: 'US', captured_date: dateStr, captured_at_utc: `${dateStr}T08:00:00.000Z`,
+    platform, rank, region: 'US', captured_date: dateStr, captured_at_utc: `${dateStr}T08:00:00.000Z`,
     subject_slug: slug, subject_name: slug.replace(/-/g, ' '), normalized_keywords: slug.split('-'),
     evidence_url: `https://${platform}.example/trending`
   };
+}
+
+function makeResolverClips(kw, count, offset = 0, creators = 4) {
+  return Array.from({ length: count }, (_, i) => ({
+    clip_id: `${kw}_${i + offset}`, clip_key: `${kw}_${i + offset}`,
+    broadcaster_id: `creator_${(i % creators) + 1}`, source_title: `${kw} raw clip ${i}`, title: `${kw} raw clip ${i}`,
+    topic_tags: [kw], width: 1920, height: 1080, duration_s: 26, visual_audit_passed: true, speech_prob: 0,
+    crop_area_ratio_9_16: 1, crop_area_ratio_16_9: 1
+  }));
+}
+
+function baseAlloc(matches) {
+  return {
+    short_clips: matches.slice(0, 4),
+    long_clips: matches.slice(4, 12),
+    all_clips: matches.slice(0, 12),
+    distinct_broadcasters: new Set(matches.slice(0, 12).map((c) => c.broadcaster_id)).size
+  };
+}
+
+async function withEnvUnset(name, fn) {
+  const prev = process.env[name];
+  delete process.env[name];
+  try { return await fn(); } finally {
+    if (prev !== undefined) process.env[name] = prev;
+  }
 }
 
 test('G13 passes when all 4 platforms carry same-day platform-owned trend records', () => {
@@ -53,53 +83,14 @@ test('G13 fails closed on stale trend, skipped platform, or cross-platform spoof
   assert.equal(stale.errors.some((e) => e.includes('skipped_platforms_forbidden')), true);
 });
 
-test('resolver triggers on-demand harvest at <36 clips, advances to rank 2, else throws ERR_NO_HARVESTABLE_LIVE_TREND_<PLATFORM>', async () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trend-res-'));
-  const poolFile = path.join(tmp, 'pool.json');
-  const makeClips = (kw, count, offset = 0) => Array.from({ length: count }, (_, i) => ({
-    clip_id: `${kw}_${i + offset}`, clip_key: `${kw}_${i + offset}`,
-    broadcaster_id: `creator_${(i % 8) + 1}`, source_title: `${kw} raw clip ${i}`, title: `${kw} raw clip ${i}`,
-    topic_tags: [kw], width: 1920, height: 1080, duration_s: 26, visual_audit_passed: true, speech_prob: 0,
-    crop_area_ratio_9_16: 1, crop_area_ratio_16_9: 1
-  }));
-  fs.writeFileSync(poolFile, JSON.stringify({
-    clips: [...makeClips('rank1fail', 5), ...makeClips('rank2win', 44), ...makeClips('tiktokwin', 44), ...makeClips('odyseewin', 44)]
-  }));
-
-  const harvestedFor = [];
-  await assert.rejects(() => resolvePlatformBriefingSubjectsWithHarvest({
-    poolPath: poolFile,
-    rootDir: tmp,
-    todayUtc: '2026-12-19',
-    trendLoader: async ({ platform }) => {
-      if (platform === 'youtube') return [makeEvidence('youtube', 'rank1fail', '2026-12-19'), makeEvidence('youtube', 'rank2win', '2026-12-19')];
-      if (platform === 'tiktok') return [makeEvidence('tiktok', 'tiktokwin', '2026-12-19')];
-      if (platform === 'odysee') return [makeEvidence('odysee', 'odyseewin', '2026-12-19')];
-      return [makeEvidence('rumble', 'emptyonly', '2026-12-19')];
-    },
-    harvestFn: async ({ topicSlug }) => { harvestedFor.push(topicSlug); },
-    allocateFn: (matches) => ({
-      short_clips: matches.slice(0, 12), long_clips: matches.slice(12, 36), all_clips: matches.slice(0, 36), distinct_broadcasters: 8
-    })
-  }), /ERR_NO_HARVESTABLE_LIVE_TREND_RUMBLE/);
-
-  assert.equal(harvestedFor.includes('rank1fail'), true);
-  assert.equal(harvestedFor.includes('emptyonly'), true);
-  fs.rmSync(tmp, { recursive: true, force: true });
+test('clickbait HURRY is stripped: Plate Circle Heroes HURRY becomes plate-circle-heroes, never the raw headline', () => {
+  const d = deriveTrendSubject('Plate Circle Heroes HURRY');
+  assert.equal(d.valid, true);
+  assert.equal(d.subject_slug, 'plate-circle-heroes');
+  assert.equal(d.subject_name, 'Plate Circle Heroes');
+  assert.equal(d.subject_slug.includes('hurry'), false);
+  assert.equal(normalizeTrendRecord({ platform: 'odysee', rank: 1, rawTitle: 'Plate Circle Heroes HURRY', evidenceUrl: 'https://odysee.example/trending' }).subject_slug, 'plate-circle-heroes');
 });
-
-function makeResolverClips(kw, count, offset = 0) {
-  return Array.from({ length: count }, (_, i) => ({
-    clip_id: `${kw}_${i + offset}`, clip_key: `${kw}_${i + offset}`,
-    broadcaster_id: `creator_${(i % 8) + 1}`, source_title: `${kw} raw clip ${i}`, title: `${kw} raw clip ${i}`,
-    topic_tags: [kw], width: 1920, height: 1080, duration_s: 26, visual_audit_passed: true, speech_prob: 0,
-    crop_area_ratio_9_16: 1, crop_area_ratio_16_9: 1
-  }));
-}
-
-function baseAlloc(matches) {
-  return { short_clips: matches.slice(0, 12), long_clips: matches.slice(12, 36), all_clips: matches.slice(0, 36), distinct_broadcasters: new Set(matches.slice(0, 36).map((c) => c.broadcaster_id)).size };
-}
 
 test('generic tags and clickbait filler are rejected as subjects, and a fixed slug is never a fallback', () => {
   assert.equal(deriveTrendSubject('#shorts #fyp #viral #trending #funny #gaming').valid, false);
@@ -112,103 +103,301 @@ test('generic tags and clickbait filler are rejected as subjects, and a fixed sl
   assert.equal(valid.subject_slug, 'minecraft-speedrun-finale');
 });
 
-test('floor 36 is enforced: 35 clean matches fail, 36 clean matches with 6 creators resolve', async () => {
-  assert.equal(MIN_MATCHING_CANDIDATES, 36);
+test('answer 7c floor 12 (4 short + 8 long) with 4 distinct creators is enforced', async () => {
+  assert.equal(MIN_MATCHING_CANDIDATES, 12);
+  assert.equal(MIN_DISTINCT_CREATORS, 4);
   const makeRoot = async (youtubeCount) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trend-floor-'));
     const poolFile = path.join(tmp, 'pool.json');
     fs.writeFileSync(poolFile, JSON.stringify({ clips: [
-      ...makeResolverClips('youwin', youtubeCount),
-      ...makeResolverClips('tikwin', 36),
-      ...makeResolverClips('rumwin', 36),
-      ...makeResolverClips('odywin', 36)
+      ...makeResolverClips('youwin', youtubeCount, 0, youtubeCount >= 4 ? 4 : youtubeCount),
+      ...makeResolverClips('odywin', 12)
     ] }));
     return { tmp, poolFile };
   };
-  const loader = async ({ platform }) => [makeEvidence(platform, { youtube: 'youwin', tiktok: 'tikwin', rumble: 'rumwin', odysee: 'odywin' }[platform], '2026-12-19')];
+  const loader = async ({ platform }) => [makeEvidence(platform, platform === 'youtube' ? 'youwin' : 'odywin', '2026-12-19')];
+  await withEnvUnset(ALLOW_SAME_DAY_PROXY_TRENDS_ENV, async () => {
+    const low = await makeRoot(11);
+    const lowRes = await resolvePlatformBriefingSubjectsSettled({ poolPath: low.poolFile, rootDir: low.tmp, todayUtc: '2026-12-19', trendLoader: loader, allocateFn: baseAlloc });
+    assert.equal(lowRes.resolved.youtube, undefined);
+    assert.equal(lowRes.platforms.youtube.status, 'error');
+    assert.equal(lowRes.platforms.youtube.matches, 11);
+    assert.equal(lowRes.platforms.youtube.errorCode, 'ERR_NO_HARVESTABLE_LIVE_TREND_YOUTUBE');
+    assert.equal(lowRes.platforms.odysee.status, 'resolved');
+    fs.rmSync(low.tmp, { recursive: true, force: true });
 
-  const low = await makeRoot(35);
-  const lowRes = await resolvePlatformBriefingSubjectsSettled({ poolPath: low.poolFile, rootDir: low.tmp, todayUtc: '2026-12-19', trendLoader: loader, allocateFn: baseAlloc });
-  assert.equal(lowRes.resolved.youtube, undefined);
-  assert.equal(lowRes.platforms.youtube.status, 'error');
-  assert.equal(lowRes.platforms.youtube.matches, 35);
-  assert.equal(lowRes.platforms.youtube.errorCode, 'ERR_NO_HARVESTABLE_LIVE_TREND_YOUTUBE');
-  assert.equal(lowRes.platforms.tiktok.status, 'resolved');
-  fs.rmSync(low.tmp, { recursive: true, force: true });
-
-  const ok = await makeRoot(36);
-  const okRes = await resolvePlatformBriefingSubjectsSettled({ poolPath: ok.poolFile, rootDir: ok.tmp, todayUtc: '2026-12-19', trendLoader: loader, allocateFn: baseAlloc });
-  assert.equal(okRes.platforms.youtube.status, 'resolved');
-  assert.equal(okRes.platforms.youtube.matches, 36);
-  assert.equal(okRes.platforms.youtube.creators, 8);
-  fs.rmSync(ok.tmp, { recursive: true, force: true });
+    const ok = await makeRoot(12);
+    const okRes = await resolvePlatformBriefingSubjectsSettled({ poolPath: ok.poolFile, rootDir: ok.tmp, todayUtc: '2026-12-19', trendLoader: loader, allocateFn: baseAlloc });
+    assert.equal(okRes.platforms.youtube.status, 'resolved');
+    assert.equal(okRes.platforms.youtube.matches, 12);
+    assert.equal(okRes.platforms.youtube.creators, 4);
+    fs.rmSync(ok.tmp, { recursive: true, force: true });
+  });
 });
 
 test('servability ranking picks a servable lower-ranked trend over an unservable rank 1', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trend-rank-'));
   const poolFile = path.join(tmp, 'pool.json');
   fs.writeFileSync(poolFile, JSON.stringify({ clips: [
-    ...makeResolverClips('rankone', 12),
-    ...makeResolverClips('ranktwo', 36),
-    ...makeResolverClips('tikwin', 36),
-    ...makeResolverClips('rumwin', 36),
-    ...makeResolverClips('odywin', 36)
+    ...makeResolverClips('rankone', 8),
+    ...makeResolverClips('ranktwo', 12),
+    ...makeResolverClips('odywin', 12)
   ] }));
-  const res = await resolvePlatformBriefingSubjectsSettled({
-    poolPath: poolFile, rootDir: tmp, todayUtc: '2026-12-19',
-    trendLoader: async ({ platform }) => {
-      if (platform === 'youtube') return [makeEvidence('youtube', 'rankone', '2026-12-19'), { ...makeEvidence('youtube', 'ranktwo', '2026-12-19'), rank: 2 }];
-      return [makeEvidence(platform, { tiktok: 'tikwin', rumble: 'rumwin', odysee: 'odywin' }[platform], '2026-12-19')];
-    },
-    allocateFn: baseAlloc
+  await withEnvUnset(ALLOW_SAME_DAY_PROXY_TRENDS_ENV, async () => {
+    const res = await resolvePlatformBriefingSubjectsSettled({
+      poolPath: poolFile, rootDir: tmp, todayUtc: '2026-12-19',
+      trendLoader: async ({ platform }) => {
+        if (platform === 'youtube') return [makeEvidence('youtube', 'rankone', '2026-12-19', 1), makeEvidence('youtube', 'ranktwo', '2026-12-19', 2)];
+        return [makeEvidence(platform, 'odywin', '2026-12-19')];
+      },
+      allocateFn: baseAlloc
+    });
+    assert.equal(res.resolved.youtube.trend.subject_slug, 'ranktwo');
+    assert.equal(res.platforms.youtube.rank, 2);
+    assert.equal(res.platforms.youtube.matches, 12);
   });
-  assert.equal(res.resolved.youtube.trend.subject_slug, 'ranktwo');
-  assert.equal(res.platforms.youtube.rank, 2);
-  assert.equal(res.platforms.youtube.matches, 36);
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 
-test('one platform error is recorded in the platforms map and day file while the other three resolve', async () => {
+test('inverted harvest order: cache is tried first and no harvest runs when cache already clears the floor', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trend-cache-'));
+  const poolFile = path.join(tmp, 'pool.json');
+  fs.writeFileSync(poolFile, JSON.stringify({ clips: [...makeResolverClips('youwin', 12), ...makeResolverClips('odywin', 12)] }));
+  const harvestCalls = [];
+  await withEnvUnset(ALLOW_SAME_DAY_PROXY_TRENDS_ENV, async () => {
+    const res = await resolvePlatformBriefingSubjectsSettled({
+      poolPath: poolFile, rootDir: tmp, todayUtc: '2026-12-19',
+      trendLoader: async ({ platform }) => [makeEvidence(platform, platform === 'youtube' ? 'youwin' : 'odywin', '2026-12-19')],
+      harvestFn: async (req) => { harvestCalls.push(req); },
+      allocateFn: baseAlloc
+    });
+    assert.equal(res.platforms.youtube.status, 'resolved');
+    assert.equal(res.platforms.youtube.cache_clips, 12);
+    assert.equal(res.platforms.youtube.harvested_clips, 0);
+    assert.equal(res.platforms.youtube.cc_check, 'not_run_cache_met_floor');
+    assert.equal(harvestCalls.length, 0);
+  });
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('inverted harvest order: short cache triggers entity harvest for candidate k and records cache + harvested counts and CC check', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trend-harvest-order-'));
+  const poolFile = path.join(tmp, 'pool.json');
+  fs.writeFileSync(poolFile, JSON.stringify({ clips: [...makeResolverClips('entityalpha', 5, 0, 5), ...makeResolverClips('odywin', 12)] }));
+  const harvestCalls = [];
+  await withEnvUnset(ALLOW_SAME_DAY_PROXY_TRENDS_ENV, async () => {
+    const res = await resolvePlatformBriefingSubjectsSettled({
+      poolPath: poolFile, rootDir: tmp, todayUtc: '2026-12-19',
+      trendLoader: async ({ platform }) => [makeEvidence(platform, platform === 'youtube' ? 'entityalpha' : 'odywin', '2026-12-19')],
+      harvestFn: async (req) => {
+        harvestCalls.push(req);
+        if (req.platform === 'youtube') {
+          const cur = JSON.parse(fs.readFileSync(poolFile, 'utf8'));
+          cur.clips.push(...makeResolverClips('entityalpha', 7, 5, 4));
+          fs.writeFileSync(poolFile, JSON.stringify(cur));
+          return { newly_added: 7, cc_checks_used: ['youtube_videos_list_status.license_contentDetails.licensedContent', 'odysee_claim_search_value.license_cc'], bot_block_aborted: false, download_attempts: 7, bot_block_attempts: 0 };
+        }
+        return { newly_added: 0, cc_checks_used: [], bot_block_aborted: false };
+      },
+      allocateFn: baseAlloc
+    });
+    assert.equal(harvestCalls.filter((c) => c.platform === 'youtube').length, 1);
+    assert.equal(harvestCalls.find((c) => c.platform === 'youtube').topicSlug, 'entityalpha');
+    assert.deepEqual(harvestCalls.find((c) => c.platform === 'youtube').entityTokens, ['entityalpha']);
+    assert.equal(res.platforms.youtube.status, 'resolved');
+    assert.equal(res.platforms.youtube.cache_clips, 5);
+    assert.equal(res.platforms.youtube.harvested_clips, 7);
+    assert.equal(res.platforms.youtube.matches, 12);
+    assert.match(res.platforms.youtube.cc_check, /youtube_videos_list_status\.license_contentDetails\.licensedContent/);
+    assert.match(res.platforms.youtube.cc_check, /odysee_claim_search_value\.license_cc/);
+  });
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('inverted harvest order: shortfall on candidate k moves to candidate k+1', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trend-advance-'));
+  const poolFile = path.join(tmp, 'pool.json');
+  fs.writeFileSync(poolFile, JSON.stringify({ clips: [...makeResolverClips('firstentity', 3, 0, 3), ...makeResolverClips('secondentity', 12), ...makeResolverClips('odywin', 12)] }));
+  const harvested = [];
+  await withEnvUnset(ALLOW_SAME_DAY_PROXY_TRENDS_ENV, async () => {
+    const res = await resolvePlatformBriefingSubjectsSettled({
+      poolPath: poolFile, rootDir: tmp, todayUtc: '2026-12-19',
+      trendLoader: async ({ platform }) => platform === 'youtube'
+        ? [makeEvidence('youtube', 'firstentity', '2026-12-19', 1), makeEvidence('youtube', 'secondentity', '2026-12-19', 2)]
+        : [makeEvidence(platform, 'odywin', '2026-12-19')],
+      harvestFn: async (req) => {
+        harvested.push(`${req.platform}:${req.topicSlug}`);
+        return { newly_added: 0, cc_checks_used: ['cc_check_for_shortfall'], bot_block_aborted: false, download_attempts: 1, bot_block_attempts: 0 };
+      },
+      allocateFn: baseAlloc
+    });
+    assert.equal(harvested.includes('youtube:firstentity'), true);
+    assert.equal(harvested.includes('youtube:secondentity'), false);
+    assert.equal(res.platforms.youtube.subject_slug, 'secondentity');
+    assert.equal(res.platforms.youtube.rank, 2);
+    assert.equal(res.platforms.youtube.cache_clips, 12);
+    assert.equal(res.platforms.youtube.harvested_clips, 0);
+  });
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('bot-block error rate over 30% aborts that platform to HOLD while the other active platform still resolves', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trend-bot-'));
+  const poolFile = path.join(tmp, 'pool.json');
+  fs.writeFileSync(poolFile, JSON.stringify({ clips: [...makeResolverClips('odywin', 12)] }));
+  await withEnvUnset(ALLOW_SAME_DAY_PROXY_TRENDS_ENV, async () => {
+    const res = await resolvePlatformBriefingSubjectsSettled({
+      poolPath: poolFile, rootDir: tmp, todayUtc: '2026-12-19',
+      trendLoader: async ({ platform }) => [makeEvidence(platform, platform === 'youtube' ? 'botcandidate' : 'odywin', '2026-12-19')],
+      harvestFn: async (req) => req.platform === 'youtube'
+        ? { newly_added: 0, cc_checks_used: ['yt_dlp_search_sp_EgIwAQ_info.license_creativecommons'], bot_block_aborted: true, abort_reason: 'bot_block_rate_exceeded', download_attempts: 10, bot_block_attempts: 4, bot_block_rate: 0.4 }
+        : { newly_added: 0, bot_block_aborted: false },
+      allocateFn: baseAlloc
+    });
+    assert.equal(res.platforms.youtube.status, 'error');
+    assert.equal(res.platforms.youtube.errorCode, 'ERR_BOT_THROTTLE_YOUTUBE');
+    assert.match(res.platforms.youtube.status_detail, /bot_block_rate_exceeded_30_percent/);
+    assert.equal(res.platforms.odysee.status, 'resolved');
+  });
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('TikTok and Rumble are blocked without login/payment; proxy switch stays off and nothing silently substitutes another platform', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trend-blocked-'));
+  const poolFile = path.join(tmp, 'pool.json');
+  fs.writeFileSync(poolFile, JSON.stringify({ clips: [...makeResolverClips('youwin', 12), ...makeResolverClips('odywin', 12)] }));
+  assert.equal(proxyTrendSourcesEnabled({}), false);
+  assert.equal(proxyTrendSourcesEnabled({ [ALLOW_SAME_DAY_PROXY_TRENDS_ENV]: 'false' }), false);
+  assert.equal(proxyTrendSourcesEnabled({ [ALLOW_SAME_DAY_PROXY_TRENDS_ENV]: 'true' }), true);
+  const loadedPlatforms = [];
+  await withEnvUnset(ALLOW_SAME_DAY_PROXY_TRENDS_ENV, async () => {
+    const res = await resolvePlatformBriefingSubjectsSettled({
+      poolPath: poolFile, rootDir: tmp, todayUtc: '2026-12-19',
+      trendLoader: async ({ platform }) => {
+        loadedPlatforms.push(platform);
+        return [makeEvidence(platform, platform === 'youtube' ? 'youwin' : 'odywin', '2026-12-19')];
+      },
+      proxyTrendLoader: async ({ platform }) => {
+        throw new Error(`proxy loader must not run while switch is off: ${platform}`);
+      },
+      allocateFn: baseAlloc
+    });
+    assert.deepEqual(loadedPlatforms.sort(), ['odysee', 'youtube']);
+    for (const [platform, option] of [['tiktok', 'Google Trends US RSS + YouTube mostPopular'], ['rumble', 'Google Trends US RSS + Odysee trending']]) {
+      const m = res.platforms[platform];
+      assert.equal(m.status, BLOCKED_SOURCE_STATUS);
+      assert.equal(m.status_detail, 'source_not_reachable_without_login_or_payment');
+      assert.equal(m.errorCode, `ERR_NO_HARVESTABLE_LIVE_TREND_${platform.toUpperCase()}`);
+      assert.equal(m.subject, null);
+      assert.equal(m.source, null);
+      assert.equal(m.matches, 0);
+      assert.match(m.proxy_option, new RegExp(option.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+      assert.match(m.proxy_option, /ALLOW_SAME_DAY_PROXY_TRENDS=true/);
+      assert.equal(m.proxy_switch, ALLOW_SAME_DAY_PROXY_TRENDS_ENV);
+      assert.equal(m.proxy_switch_state, 'off');
+    }
+    assert.equal(res.platforms.youtube.status, 'resolved');
+    assert.equal(res.platforms.odysee.status, 'resolved');
+  });
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('proxy-source option works only when the switch is explicitly on', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trend-proxy-on-'));
+  const poolFile = path.join(tmp, 'pool.json');
+  fs.writeFileSync(poolFile, JSON.stringify({ clips: [
+    ...makeResolverClips('youwin', 12), ...makeResolverClips('odywin', 12),
+    ...makeResolverClips('tikproxywin', 12), ...makeResolverClips('rumproxywin', 12)
+  ] }));
+  const res = await resolvePlatformBriefingSubjectsSettled({
+    poolPath: poolFile, rootDir: tmp, todayUtc: '2026-12-19', allowProxyTrends: true,
+    trendLoader: async ({ platform }) => [makeEvidence(platform, platform === 'youtube' ? 'youwin' : 'odywin', '2026-12-19')],
+    proxyTrendLoader: async ({ platform }) => [makeEvidence(platform, platform === 'tiktok' ? 'tikproxywin' : 'rumproxywin', '2026-12-19')],
+    allocateFn: baseAlloc
+  });
+  assert.equal(res.platforms.tiktok.status, 'resolved');
+  assert.equal(res.platforms.tiktok.source_kind, 'same_day_proxy_switch_on');
+  assert.equal(res.platforms.tiktok.proxy_switch_state, 'on');
+  assert.equal(res.platforms.rumble.status, 'resolved');
+  assert.equal(res.platforms.rumble.source_kind, 'same_day_proxy_switch_on');
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('one platform error is recorded in the platforms map and day file while the other active platform resolves and blocked platforms stay explicit', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trend-map-'));
   const today = '2026-12-19';
   const poolFile = path.join(tmp, 'pool.json');
-  fs.writeFileSync(poolFile, JSON.stringify({ clips: [
-    ...makeResolverClips('rankwin', 36),
-    ...makeResolverClips('rumblewin', 36),
-    ...makeResolverClips('odyseewin', 36)
-  ] }));
+  fs.writeFileSync(poolFile, JSON.stringify({ clips: [...makeResolverClips('rankwin', 12)] }));
   fs.mkdirSync(path.join(tmp, 'stream/trends'), { recursive: true });
   const rec = (title, url) => [{ rank: 1, raw_title: title, evidence_url: url, captured_at_utc: `${today}T08:00:00.000Z` }];
+  // odysee deliberately has no same-day record, so it errors while YouTube resolves.
   fs.writeFileSync(path.join(tmp, 'stream/trends', `platform-${today}.json`), JSON.stringify({
     version: 1, checked_at: `${today}T08:00:00.000Z`, sources: [],
     platforms: {
-      youtube: { checked_at: `${today}T08:00:00.000Z`, evidenceUrl: 'https://youtube.example/trending', records: rec('Rankwin', 'https://youtube.example/trending') },
-      rumble: { checked_at: `${today}T08:00:00.000Z`, evidenceUrl: 'https://rumble.example/trending', records: rec('Rumblewin', 'https://rumble.example/trending') },
-      odysee: { checked_at: `${today}T08:00:00.000Z`, evidenceUrl: 'https://odysee.example/trending', records: rec('Odyseewin', 'https://odysee.example/trending') }
+      youtube: { checked_at: `${today}T08:00:00.000Z`, evidenceUrl: 'https://youtube.example/trending', records: rec('Rankwin', 'https://youtube.example/trending') }
     }
   }));
   const briefing = {};
   const fetchImpl = async () => ({ ok: false, status: 404, text: async () => '' });
-  await populateLivePlatformBriefings({ briefing, poolPath: poolFile, rootDir: tmp, todayUtc: today, fetchImpl });
+  await withEnvUnset(ALLOW_SAME_DAY_PROXY_TRENDS_ENV, async () => {
+    await populateLivePlatformBriefings({ briefing, poolPath: poolFile, rootDir: tmp, todayUtc: today, fetchImpl });
+  });
 
   assert.equal(briefing.platforms.youtube.status, 'resolved');
-  assert.equal(briefing.platforms.youtube.matches, 36);
-  assert.equal(briefing.platforms.youtube.creators, 8);
-  assert.equal(briefing.platforms.rumble.status, 'resolved');
-  assert.equal(briefing.platforms.odysee.status, 'resolved');
-  assert.equal(briefing.platforms.tiktok.status, 'error');
-  assert.equal(briefing.platforms.tiktok.errorCode, 'ERR_NO_SAME_DAY_LIVE_TREND_TIKTOK');
+  assert.equal(briefing.platforms.youtube.matches, 12);
+  assert.equal(briefing.platforms.youtube.creators, 4);
+  assert.equal(briefing.platforms.youtube.cache_clips, 12);
+  assert.equal(briefing.platforms.youtube.harvested_clips, 0);
+  assert.equal(briefing.platforms.odysee.status, 'error');
+  assert.equal(briefing.platforms.odysee.errorCode, 'ERR_NO_SAME_DAY_LIVE_TREND_ODYSEE');
+  assert.equal(briefing.platforms.tiktok.status, BLOCKED_SOURCE_STATUS);
+  assert.equal(briefing.platforms.rumble.status, BLOCKED_SOURCE_STATUS);
   assert.equal(briefing.platform_briefings.tiktok.upload_enabled, false);
   assert.equal(briefing.platform_briefings.tiktok.selected_subject, null);
 
   const saved = JSON.parse(fs.readFileSync(path.join(tmp, 'stream/trends', `platform-${today}.json`), 'utf8'));
   for (const p of ['youtube', 'tiktok', 'rumble', 'odysee']) {
     assert.ok(saved.platforms[p], `saved platforms map has ${p}`);
-    assert.ok('status' in saved.platforms[p] && 'subject' in saved.platforms[p] && 'source' in saved.platforms[p]);
-    assert.ok('rank' in saved.platforms[p] && 'matches' in saved.platforms[p] && 'creators' in saved.platforms[p] && 'errorCode' in saved.platforms[p]);
+    for (const key of ['status', 'subject', 'source', 'rank', 'matches', 'creators', 'errorCode', 'cache_clips', 'harvested_clips', 'clean_matches', 'cc_check']) {
+      assert.ok(key in saved.platforms[p], `saved platform ${p} has ${key}`);
+    }
   }
   assert.equal(saved.platforms.youtube.status, 'resolved');
-  assert.equal(saved.platforms.tiktok.status, 'error');
-  assert.equal(saved.platforms.tiktok.errorCode, 'ERR_NO_SAME_DAY_LIVE_TREND_TIKTOK');
+  assert.equal(saved.platforms.odysee.status, 'error');
+  assert.equal(saved.platforms.tiktok.status, BLOCKED_SOURCE_STATUS);
+  assert.equal(saved.platforms.tiktok.errorCode, 'ERR_NO_HARVESTABLE_LIVE_TREND_TIKTOK');
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('resolvePlatformBriefingSubjectsWithHarvest fails closed when no candidate clears the floor', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trend-empty-'));
+  const poolFile = path.join(tmp, 'pool.json');
+  fs.writeFileSync(poolFile, JSON.stringify({ clips: [...makeResolverClips('odywin', 12)] }));
+  await withEnvUnset(ALLOW_SAME_DAY_PROXY_TRENDS_ENV, async () => {
+    await assert.rejects(() => resolvePlatformBriefingSubjectsWithHarvest({
+      poolPath: poolFile, rootDir: tmp, todayUtc: '2026-12-19',
+      trendLoader: async ({ platform }) => [makeEvidence(platform, platform === 'youtube' ? 'emptycandidate' : 'odywin', '2026-12-19')],
+      harvestFn: async () => ({ newly_added: 0, cc_checks_used: ['cc_check_shortfall'], bot_block_aborted: false, download_attempts: 1, bot_block_attempts: 0 }),
+      allocateFn: baseAlloc
+    }), /ERR_NO_HARVESTABLE_LIVE_TREND_YOUTUBE/);
+  });
+  fs.rmSync(tmp, { recursive: true, force: true });
+});
+
+test('writePlatformStatusMap keeps new map fields', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trend-write-'));
+  const file = writePlatformStatusMap({
+    rootDir: tmp, todayUtc: '2026-12-19', checkedAt: '2026-12-19T10:00:00.000Z',
+    platforms: {
+      youtube: { status: 'resolved', subject: 'GTA', subject_slug: 'gta', source: 'https://youtube.example/t', rank: 1, matches: 12, creators: 4, cache_clips: 5, harvested_clips: 7, cc_check: 'youtube_videos_list_status.license_contentDetails.licensedContent' },
+      tiktok: { status: BLOCKED_SOURCE_STATUS, errorCode: 'ERR_NO_HARVESTABLE_LIVE_TREND_TIKTOK', proxy_option: 'Google Trends US RSS + YouTube mostPopular', proxy_switch: ALLOW_SAME_DAY_PROXY_TRENDS_ENV, proxy_switch_state: 'off' }
+    }
+  });
+  const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+  assert.equal(saved.platforms.youtube.cache_clips, 5);
+  assert.equal(saved.platforms.youtube.harvested_clips, 7);
+  assert.match(saved.platforms.youtube.cc_check, /licensedContent/);
+  assert.equal(saved.platforms.tiktok.status, BLOCKED_SOURCE_STATUS);
+  assert.equal(saved.platforms.tiktok.proxy_switch_state, 'off');
   fs.rmSync(tmp, { recursive: true, force: true });
 });

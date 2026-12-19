@@ -20,20 +20,26 @@ export async function populateLivePlatformBriefings({
     fetchImpl,
     normalizeFn: normalizePoolClips,
     allocateFn: allocateDisjoint76,
-    harvestFn: async ({ gameQuery, topicSlug, topicName, topicTerms, targetCount }) =>
+    harvestFn: async ({ platform, gameQuery, entityName, entityTokens, topicSlug, topicName, topicTerms, targetCount, timeBudgetSec }) =>
       harvestAndVerify80Clips({
-        gameQuery,
+        platform,
+        gameQuery: entityName || gameQuery,
+        entityName: entityName || gameQuery,
+        entityTokens: entityTokens || topicTerms || [],
         topicSlug,
         topicName,
         topicTerms,
         targetCount,
         strictTarget: false,
+        harvestLiveTrend: true,
+        enableYtDlp: true,
+        downloadPaceMs: Number(process.env.TREND_DOWNLOAD_PACE_MS || 1500),
         segmentDurationSec: 26,
         segmentStepSec: 42,
         introSkipSec: 8,
         minSegmentSec: 24.5,
         outPoolPath: poolPath,
-        timeBudgetSec: Number(process.env.TREND_HARVEST_TIME_BUDGET_SEC || 1200)
+        timeBudgetSec: Number(timeBudgetSec || process.env.TREND_HARVEST_TIME_BUDGET_SEC || 1200)
       })
   });
 

@@ -71,7 +71,7 @@ function variedAnalyticalCaption(idx, total, shortLabel, isSlowMo, isShort) {
 function buildSinglePlatformPackage({ episodeId, platform, alloc }) {
   const shortClips = alloc.short_clips || [];
   const longClips = alloc.long_clips || [];
-  if (shortClips.length < 12 || longClips.length < 24) {
+  if (shortClips.length < 4 || longClips.length < 8) {
     throw new Error(`ERR_PLATFORM_POOL_TOO_SMALL_${platform}: short=${shortClips.length} long=${longClips.length}`);
   }
   const topic = alloc.topic;
@@ -115,7 +115,14 @@ function buildSinglePlatformPackage({ episodeId, platform, alloc }) {
     caption: idx === 0 ? `${shortLabel} PROOF` : (idx === 1 ? 'RAW 1080P' : 'ACT 1 NOW')
   }));
 
-  const bodyLClips = longClips.slice(3);
+  let bodyLClips = longClips.slice(3);
+  // Answer 7c floor: 8 long clips must still fill the 576s long show. For the compact
+  // profile, cycle the 8 unique clips across the 5 acts (24 body segments, each cut
+  // stays inside its source clip duration; no single cut loops past its source).
+  if (longClips.length < 24 && bodyLClips.length > 0) {
+    const sourceBody = bodyLClips;
+    bodyLClips = Array.from({ length: 24 }, (_, i) => sourceBody[i % sourceBody.length]);
+  }
   const numChapters = 5;
   const perChap = Math.floor(bodyLClips.length / numChapters);
   let lOffset = 0;

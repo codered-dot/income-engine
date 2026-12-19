@@ -12,16 +12,16 @@ import {
   MIN_MATCHING_CANDIDATES
 } from './trends/live-trend-subject-resolver.mjs';
 
-export const CLIP_PROFILE = process.env.CODERED_CLIP_PROFILE === 'legacy_76' ? 'legacy_76' : 'viral_36';
-export const SHORT_CLIP_COUNT = CLIP_PROFILE === 'legacy_76' ? 22 : 12;
-export const LONG_CLIP_COUNT = CLIP_PROFILE === 'legacy_76' ? 54 : 24;
+export const CLIP_PROFILE = process.env.CODERED_CLIP_PROFILE === 'legacy_76' ? 'legacy_76' : 'viral_12';
+export const SHORT_CLIP_COUNT = CLIP_PROFILE === 'legacy_76' ? 22 : 4;
+export const LONG_CLIP_COUNT = CLIP_PROFILE === 'legacy_76' ? 54 : 8;
 export const TOTAL_EPISODE_CLIPS = SHORT_CLIP_COUNT + LONG_CLIP_COUNT;
 export const MIN_DHASH_HAMMING = 8;
 export const TIEBREAK_DHASH_HAMMING = 10;
 export const VOD_GAP_MIN_SEC = 2.0;
 export const MAX_BROADCASTER_SHARE = 0.25;
-export const MAX_CLIPS_PER_BROADCASTER = CLIP_PROFILE === 'legacy_76' ? 11 : 8;
-export const MIN_DISTINCT_BROADCASTER_EPISODE = CLIP_PROFILE === 'legacy_76' ? 12 : 6;
+export const MAX_CLIPS_PER_BROADCASTER = CLIP_PROFILE === 'legacy_76' ? 11 : 4;
+export const MIN_DISTINCT_BROADCASTER_EPISODE = CLIP_PROFILE === 'legacy_76' ? 12 : 4;
 export const MIN_CROP_AREA_RATIO = 0.65;
 export const REQUIRED_READINESS_PLATFORMS = ['youtube', 'tiktok', 'rumble', 'odysee'];
 

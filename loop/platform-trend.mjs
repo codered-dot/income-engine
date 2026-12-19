@@ -531,9 +531,21 @@ async function odyseeTrend({ game, kind, fetchImpl }) {
 
 async function readLiveTrend({ platform, game, kind, fetchImpl }) {
   try {
+    if (platform === "tiktok" || platform === "rumble") {
+      // Answer 7c: TikTok and Rumble leave direct trend acquisition. No direct fetch,
+      // no login, no paid proxy unless the owner amends the law and enables the switch.
+      return {
+        ok: false,
+        source: "blocked_source_unreachable_without_login_or_payment",
+        url: null,
+        query: queryFor(game, kind),
+        primary: false,
+        fallback_used: false,
+        fallback_reason: null,
+        reason: `${platform} source not reachable without login or payment; direct trend acquisition disabled`,
+      };
+    }
     if (platform === "youtube") return await youtubeTrend({ game, kind, fetchImpl });
-    if (platform === "tiktok") return await tiktokTrend({ game, kind, fetchImpl });
-    if (platform === "rumble") return await rumbleTrend({ game, kind, fetchImpl });
     if (platform === "dailymotion") return await dailymotionTrend({ game, kind, fetchImpl });
     if (platform === "odysee") return await odyseeTrend({ game, kind, fetchImpl });
     return { ok: false, source: "none", url: null, reason: `no reader for ${platform}` };

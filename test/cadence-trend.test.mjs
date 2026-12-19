@@ -106,14 +106,14 @@ test("a blocked platform check is recorded honestly and invents no live number",
   writeFileSync(join(root, "loop/platform-rules-2026.json"), "{}");
   const tiktok = await checkPlatformTrend({ platform: "tiktok", kind: "short", game: "ARK: Survival Ascended", episode: "clip-a", root, now: NOW, fetchImpl: mockFetch(), save: false });
   assert.equal(tiktok.ok, false);
-  assert.match(tiktok.blocked, /login wall/i);
+  assert.match(tiktok.blocked, /login or payment|not reachable/i);
   assert.equal(tiktok.fallback, true);
   assert.equal(tiktok.metrics, null);
-  assert.equal(tiktok.source, "tiktok creative center / explore item_list (free, no login)");
+  assert.equal(tiktok.source, "blocked_source_unreachable_without_login_or_payment");
   assert.match(tiktok.note, /no live number was invented/i);
   const rumble = await checkPlatformTrend({ platform: "rumble", kind: "long", game: "ARK: Survival Ascended", episode: "clip-a", root, now: NOW, fetchImpl: mockFetch(), save: false });
   assert.equal(rumble.ok, false);
-  assert.match(rumble.blocked, /Cloudflare|bot challenge/i);
+  assert.match(rumble.blocked, /login or payment|not reachable/i);
   assert.equal(rumble.metrics, null);
 });
 
