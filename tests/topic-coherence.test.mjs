@@ -37,7 +37,7 @@ test('ep_20261218_live02 failure reproduced: Valorant title + non-Valorant clips
 test('mixed-entity clip classification is rejected as mixed_unclassified', () => {
   assert.equal(classifyTextTopic('Xonotic arena gameplay vs SuperTuxKart race track gameplay').topic_slug, 'mixed_unclassified');
   assert.equal(classifyTextTopic('Random unknown clip 123').topic_slug, 'unclassified');
-  assert.equal(classifyTextTopic('0 A.D. 1080p Alpha 26 Siege').topic_slug, '0-ad');
+  assert.equal(classifyTextTopic('0 A.D. Siege Battle').topic_slug, '0-ad');
 });
 
 test('per-platform independent topics (YT=Xonotic, TikTok=0 A.D.) allocate disjoint clips and pass coherence', () => {

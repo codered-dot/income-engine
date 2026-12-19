@@ -186,7 +186,7 @@ jobs:
               seen.add(k); out.append(line)
           open('PROVENANCE_REGISTRY.jsonl','w').write('\n'.join(out)+'\n')
           if os.path.exists('stream/pools/rejected-urls-cache.json') and os.path.exists('/tmp/remote-rej.json'):
-              rej_r=json.load(open('/tmp/rejected-urls-cache.json')) if False else json.load(open('/tmp/remote-rej.json'))
+              rej_r=json.load(open('/tmp/remote-rej.json'))
               rej_l=json.load(open('stream/pools/rejected-urls-cache.json'))
               rej_r.update(rej_l)
               json.dump(rej_r,open('stream/pools/rejected-urls-cache.json','w'),indent=1)

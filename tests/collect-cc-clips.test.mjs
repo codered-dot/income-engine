@@ -36,7 +36,7 @@ function buildDistinct9x8Pattern(sourceIdx, segCount = 6, segDur = 2) {
 test('harvestAndVerify80Clips skips >maxSourceBytes sources at 0 bytes, normalizes silent streams, and verifies 80 clips', async () => {
   const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), 'codered-cc-'));
   const mediaFiles = [];
-  for (let i = 0; i < 14; i += 1) {
+  for (let i = 0; i < 27; i += 1) {
     const mp4 = path.join(tmp, `src_${i}.mp4`);
     const vf = `color=c=gray:s=1920x1080:r=5:d=12,${buildDistinct9x8Pattern(i, 6, 2)},format=yuv420p`;
     // Even-indexed creators emit silent video-only streams (testing silent Wikimedia .webm handling)
@@ -91,8 +91,10 @@ test('harvestAndVerify80Clips skips >maxSourceBytes sources at 0 bytes, normaliz
     const regPath = path.join(tmp, 'PROVENANCE_REGISTRY.jsonl');
     const res = await harvestAndVerify80Clips({
       gameQuery: 'xonotic', targetCount: 80, segmentDurationSec: 2, segmentStepSec: 2, minSegmentSec: 1.6,
+      introSkipSec: 0, outroMarginSec: 0,
       maxSourceBytes: 180 * 1024 * 1024, downloadDir: path.join(tmp, 'segs'), registryPath: regPath,
-      outPoolPath: path.join(tmp, 'cc-pool.json'), fetchImpl: stubFetch, videoMetricsRunner: () => 0.01
+      outPoolPath: path.join(tmp, 'cc-pool.json'), fetchImpl: stubFetch, videoMetricsRunner: () => 0.01,
+      visualAuditRunner: () => ({ ok: true, reasons: [] })
     });
     assert.equal(hugeDownloadAttempted, false);
     assert.equal(res.registered, 80);
