@@ -1,0 +1,60 @@
+name: brief35-final-dry-run
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies, ffmpeg, deno and yt-dlp
+        run: |
+          npm ci
+          sudo apt-get update && sudo apt-get install -y fonts-dejavu-core xz-utils curl
+          curl -fsSL -o /tmp/ffmpeg.tar.xz https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz
+          sudo tar xf /tmp/ffmpeg.tar.xz --strip-components=2 -C /usr/local/bin --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'
+          rm -f /tmp/ffmpeg.tar.xz
+          ffmpeg -hide_banner -filters | grep -q libvmaf
+          python3 -m pip install --no-cache-dir numpy onnxruntime 'opencv-python-headless==4.14.0.94' 'yt-dlp[default]'
+          curl -fsSL https://deno.land/install.sh | sh -s -- -y
+          echo "$HOME/.deno/bin" >> "$GITHUB_PATH"
+      - name: Run keyed dry run with 1200s harvest budget
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          ALLOW_LIVE_PUBLISH: 'false'
+          TREND_HARVEST_TIME_BUDGET_SEC: '1200'
+          CC_DIAGNOSTIC_JSON: tmp/brief35/diagnosis.json
+        run: |
+          set +e
+          export PATH="$HOME/.deno/bin:$PATH"
+          mkdir -p tmp/brief35
+          node loop/auto.mjs --episode ep_trend_first_check_v2 --no-render > /tmp/brief35-auto.log 2>&1
+          CODE=$?
+          echo "auto_exit=$CODE"
+          cp /tmp/brief35-auto.log tmp/brief35/auto.log || true
+          cp "stream/trends/platform-$(date -u +%F).json" tmp/brief35/platform-map.json 2>/dev/null || true
+          echo "=====PLATFORMS_MAP_START====="
+          cat tmp/brief35/platform-map.json || true
+          echo "=====PLATFORMS_MAP_END====="
+          exit 0
+      - name: Upload dry-run artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: brief35-final-dry-run
+          path: |
+            stream/trends/platform-*.json
+            os/state/runs/ep_trend_first_check_v2/
+            tmp/brief35/
