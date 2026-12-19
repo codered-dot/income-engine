@@ -82,7 +82,7 @@ async function fetchWmTopicPaginated(topicQuery, topicSlug, topicTerms, maxSourc
       if (!ii || !/^video\//i.test(ii.mime || '')) continue;
       if (Number(ii.width || 0) < 1920 || Number(ii.height || 0) < 1080) continue;
       const fileBytes = Number(ii.size || 0);
-      if (fileBytes > maxSourceBytes) continue;
+      if (fileBytes > 4 * maxSourceBytes) continue;
       if (typeof ii.duration === 'number' && ii.duration > 0 && ii.duration < 36) continue;
       const srcText = `${pg.title || ''} ${ii.extmetadata?.ImageDescription?.value || ''} ${ii.extmetadata?.Categories?.value || ''}`;
       if (!sourceMatchesTopic(srcText, topicSlug, topicTerms)) continue;
@@ -95,7 +95,7 @@ async function fetchWmTopicPaginated(topicQuery, topicSlug, topicTerms, maxSourc
         creator: String(ii.extmetadata?.Artist?.value || `Wikimedia_${pg.pageid}`).replace(/<[^>]+>/g, '').trim().slice(0, 160) || `Wikimedia_${pg.pageid}`,
         source_title: String(pg.title || '').replace(/^File:/i, ''),
         source_url: ii.descriptionurl || ii.url, evidence_url: `https://commons.wikimedia.org/?curid=${pg.pageid}`,
-        media_url: ii.url, known_bytes: fileBytes, license_basis: basis,
+        media_url: ii.url, known_bytes: fileBytes, license_basis: basis, partial_download: fileBytes > maxSourceBytes, duration_hint: Number(ii.duration || 0),
         license_url: licUrl || 'https://creativecommons.org/licenses/by-sa/4.0/',
         raw_doc: { pageid: pg.pageid, title: pg.title, size: fileBytes, licShort }
       });
@@ -173,7 +173,7 @@ export async function discoverCcSources({ gameQuery = 'xonotic', topicSlug = 'an
         const mRes = await fetchImpl(metaUrl, { headers: { 'User-Agent': 'codered-cc-harvester/5.0' } });
         if (!mRes.ok) continue;
         const meta = await mRes.json();
-        const vidFile = (meta.files || []).filter((f) => /\.(mp4|webm|mkv)$/i.test(f.name || '') && (f.width === undefined || Number(f.width) >= 1920) && Number(f.size || 0) > 0 && Number(f.size) <= maxSourceBytes).sort((a, b) => (a.source === 'derivative' ? 0 : 1) - (b.source === 'derivative' ? 0 : 1) || Number(a.size) - Number(b.size))[0];
+        const vidFile = (meta.files || []).filter((f) => /\.(mp4|webm|mkv)$/i.test(f.name || '') && (f.width === undefined || Number(f.width) >= 1920) && Number(f.size || 0) > 0 && Number(f.size) <= 4 * maxSourceBytes).sort((a, b) => (a.source === 'derivative' ? 0 : 1) - (b.source === 'derivative' ? 0 : 1) || Number(a.size) - Number(b.size))[0];
         if (!vidFile) continue;
         const basis = /by-sa/i.test(licUrl) ? 'CC-BY-SA' : (/zero|mark/i.test(licUrl) ? 'CC0' : 'CC-BY');
         pushUnique({
@@ -182,7 +182,7 @@ export async function discoverCcSources({ gameQuery = 'xonotic', topicSlug = 'an
           source_title: String(doc.title || doc.identifier),
           source_url: `https://archive.org/details/${encodeURIComponent(doc.identifier)}`, evidence_url: metaUrl,
           media_url: `https://archive.org/download/${encodeURIComponent(doc.identifier)}/${encodeURIComponent(vidFile.name)}`,
-          known_bytes: Number(vidFile.size), license_basis: basis, license_url: licUrl, raw_doc: doc
+          known_bytes: Number(vidFile.size), license_basis: basis, license_url: licUrl, raw_doc: doc, partial_download: Number(vidFile.size) > maxSourceBytes, duration_hint: 0
         });
       }
     } catch {}
