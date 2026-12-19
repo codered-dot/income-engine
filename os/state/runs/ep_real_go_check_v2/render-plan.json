@@ -1,0 +1,5547 @@
+{
+  "schema_version": "2026.12.5",
+  "episode_id": "ep_real_go_check_v2",
+  "platform_plans": {
+    "youtube": {
+      "platform": "youtube",
+      "topic": {
+        "topic_id": "spacex-launch",
+        "topic_slug": "spacex-launch",
+        "topic_name": "SpaceX Launches",
+        "topic_entities": [
+          "spacex",
+          "falcon 9",
+          "falcon heavy",
+          "starship",
+          "crew dragon",
+          "rocket launch"
+        ],
+        "platform_angle": "SpaceX Launches Raw Highlights & Breakdown",
+        "heat_score": 50
+      },
+      "platform_evidence": [
+        {
+          "source_name": "youtube_suggest",
+          "source_platform": "youtube",
+          "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=SpaceX%20Launches",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 200,
+          "normalized_score": 100,
+          "raw_metrics": {
+            "suggestions": 10
+          }
+        },
+        {
+          "source_name": "google_trends",
+          "source_platform": "youtube",
+          "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 200,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "rss_hit": false
+          }
+        },
+        {
+          "source_name": "wikipedia",
+          "source_platform": "youtube",
+          "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/SpaceX_Launches/daily/20261212/20261218",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 404,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "latest_views": 0
+          }
+        }
+      ],
+      "short_plan": {
+        "target_duration_s": 40,
+        "hook_3s": [
+          {
+            "clip_id": "nasa_KSC-20250924-MH-AJN01-0001-SpaceX_IMAP_Isolated_Launch_Views-M16776_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.12,
+            "caption": "SPACEX: #1"
+          },
+          {
+            "clip_id": "wm_187641475_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1.12,
+            "zoom": 1.16,
+            "caption": "WAIT FOR END"
+          },
+          {
+            "clip_id": "ia_everyday-astronaut-starship-flight-4-4k-slow-mo-clean-audio_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.2,
+            "caption": "WATCH CLOSELY"
+          }
+        ],
+        "body_segments": [
+          {
+            "clip_id": "wm_103945182_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX 4/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "#9: SPACEX",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "riser_whoosh"
+          },
+          {
+            "clip_id": "wm_64995092_seg01",
+            "in_s": 3.16,
+            "out_s": 6.44,
+            "duration_s": 4.11,
+            "speed": 0.8,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.8
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.14,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX 5/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.80X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "wm_201713140_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX 6/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "SPLIT SECOND",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_141216520_seg01",
+            "in_s": 2.74,
+            "out_s": 6.86,
+            "duration_s": 4.11,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX 7/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "UNREAL TIMING",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_65024241_seg01",
+            "in_s": 3.16,
+            "out_s": 6.44,
+            "duration_s": 4.11,
+            "speed": 0.8,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.8
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.14,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX 8/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.80X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "nasa_MAF_20240216_CS2_Rollout_SL_seg01",
+            "in_s": 2.74,
+            "out_s": 6.86,
+            "duration_s": 4.11,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX 9/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "NO MARGIN LEFT",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_141251195_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX 10/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "WATCH CENTER",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "nasa_KSC-20251016-MH-DNQ01-0002-Sentinel_6B_Solar_Array_Deployment_and_Stow_Astrotech-M17398_seg01",
+            "in_s": 3.16,
+            "out_s": 6.44,
+            "duration_s": 4.11,
+            "speed": 0.8,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.8
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.14,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX 11/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.80X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "wm_198529321_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.12,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX 12/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "#1: SPACEX",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          }
+        ],
+        "loop_bridge": {
+          "tail_caption": "SPOT FRAME 1?",
+          "crossfade_audio_ms": 180
+        },
+        "cover_frame": {
+          "clip_id": "ia_everyday-astronaut-starship-flight-4-4k-slow-mo-clean-audio_seg01",
+          "rel_s": 0.8,
+          "badge_text": "SPACEX"
+        },
+        "metadata": {
+          "title": "SpaceX Launches: Top 12 Moments in 40s",
+          "description": "12 verified SpaceX Launches raw moments.\n\nAttribution: KSC (https://images.nasa.gov/details/KSC-20250924-MH-AJN01-0001-SpaceX_IMAP_Isolated_Launch_Views-M16776) - CC0 | NASA Kennedy Space Center (https://commons.wikimedia.org/wiki/File:TRACERS_Launch_Coverage_(KSC-20250723-VP-SPX01-0001-M15467).webm) - CC0 | Everyday Astronaut (https://archive.org/details/everyday-astronaut-starship-flight-4-4k-slow-mo-clean-audio) - CC0 | NASA (https://commons.wikimedia.org/wiki/File:NASA_Picks_SpaceX_for_Artemis_Human_Lunar_Lander_Development.webm) - CC0 | Dave Proffer (https://commons.wikimedia.org/wiki/File:Falcon_9_launch_as_seen_from_Santa_Barbara.webm) - CC-BY | The Eloquent Peasant (https://commons.wikimedia.org/wiki/File:SpaceX_CRS-35_launch_and_jellyfish_cloud.webm) - CC-BY | adimifus (https://commons.wikimedia.org/wiki/File:Starship_Test_Flight!.webm) - CC-BY | Hawkertech (https://commons.wikimedia.org/wiki/File:Spacex_Iridium_Launch_from_backyard.webm) - CC-BY | MAF (https://images.nasa.gov/details/MAF_20240216_CS2_Rollout_SL) - CC0 | Luis Martinez (https://commons.wikimedia.org/wiki/File:SpaceX_Starship_IFT-1_Matamoros.webm) - CC-BY | USSF 30th Space Wing/Dan Quinajon (https://images.nasa.gov/details/KSC-20251016-MH-DNQ01-0002-Sentinel_6B_Solar_Array_Deployment_and_Stow_Astrotech-M17398) - CC0 | NASA Authors &amp; editors: Robert Nemiroff, Jerry Bonnell, Cecilia Chirenti, Keighley Rockcliffe A service of: ASD at NASA / GSFC, NASA Science Activation &amp (https://commons.wikimedia.org/wiki/File:Launch_of_the_Roman_Space_Telescope_(NASA_livestream).webm) - CC0\n\n#SpaceXLaunches #RawFootage #Shorts",
+          "hashtags": [
+            "#SpaceXLaunches",
+            "#RawFootage",
+            "#Shorts"
+          ],
+          "tags": [
+            "spacex-launch",
+            "spacex launches highlights",
+            "shorts",
+            "codered"
+          ]
+        },
+        "thumbnail_spec": {
+          "source_clip_id": "ia_everyday-astronaut-starship-flight-4-4k-slow-mo-clean-audio_seg01",
+          "frame_sec": 1.5,
+          "crop_zoom": 1.15,
+          "badge_text_2_4_words": "SPACEX #1"
+        }
+      },
+      "long_plan": {
+        "target_duration_s": 576,
+        "hook_3s": [
+          {
+            "clip_id": "wm_149745891_seg01",
+            "in_s": 1,
+            "out_s": 2,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.1,
+            "caption": "SPACEX PROOF"
+          },
+          {
+            "clip_id": "wm_155125861_seg01",
+            "in_s": 1,
+            "out_s": 2,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.14,
+            "caption": "RAW 1080P"
+          },
+          {
+            "clip_id": "wm_204282338_seg01",
+            "in_s": 1,
+            "out_s": 2,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.18,
+            "caption": "ACT 1 NOW"
+          }
+        ],
+        "chapters": [
+          {
+            "chapter_index": 1,
+            "title": "Act 1: SpaceX Launches Sequence",
+            "start_s": 3,
+            "synth_energy": "ambient_pulse",
+            "segments": [
+              {
+                "clip_id": "wm_99390942_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #4",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "ACT STEP 1",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_90883395_seg01",
+                "in_s": 0,
+                "out_s": 25.73,
+                "duration_s": 27.29,
+                "speed": 0.943,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.943
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #5",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_117006110_seg01",
+                "in_s": 0,
+                "out_s": 23.2,
+                "duration_s": 27.29,
+                "speed": 0.85,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.85
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #6",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_195281599_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #7",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "SPACEX PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 2,
+            "title": "Act 2: SpaceX Launches Sequence",
+            "start_s": 112.2,
+            "synth_energy": "medium_pulse",
+            "segments": [
+              {
+                "clip_id": "wm_107396861_seg01",
+                "in_s": 0,
+                "out_s": 25.73,
+                "duration_s": 27.29,
+                "speed": 0.943,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.943
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #8",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "TURN POINT",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_112791507_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #9",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_56578454_seg01",
+                "in_s": 0,
+                "out_s": 23.2,
+                "duration_s": 27.29,
+                "speed": 0.85,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.85
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #10",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "nasa_KSC-20250924-MH-USF01-0001-Sentinel_6B_Spacecraft_Transport_Arrival_Uncrating_Astrotech_VSFB-M17135_seg01",
+                "in_s": 0,
+                "out_s": 25.71,
+                "duration_s": 27.29,
+                "speed": 0.942,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.942
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #11",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "ACT STEP 8",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 3,
+            "title": "Act 3: SpaceX Launches Sequence",
+            "start_s": 221.3,
+            "synth_energy": "driving_arp",
+            "segments": [
+              {
+                "clip_id": "nasa_KSC-20210502-MH-JBP01_0001-SpaceX_Crew_1_Splashdown_Drone_Imagery-3275583_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #12",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "nasa_KSC-20261001-MH-AJN01-0001-SpaceX_Crew_13_Isolated_Launch_and_Landing_Views-M26153_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #13",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_187641475_seg02",
+                "in_s": 0,
+                "out_s": 23.2,
+                "duration_s": 27.29,
+                "speed": 0.85,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.85
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #14",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "ia_everyday-astronaut-starship-flight-4-4k-slow-mo-clean-audio_seg02",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #15",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "TURN POINT",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 4,
+            "title": "Act 4: SpaceX Launches Sequence",
+            "start_s": 330.5,
+            "synth_energy": "sub_tension",
+            "segments": [
+              {
+                "clip_id": "wm_103945182_seg05",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #16",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_64995092_seg04",
+                "in_s": 0,
+                "out_s": 25.73,
+                "duration_s": 27.29,
+                "speed": 0.943,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.943
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #17",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "EXACT TIMING",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_201713140_seg02",
+                "in_s": 0,
+                "out_s": 23.2,
+                "duration_s": 27.29,
+                "speed": 0.85,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.85
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #18",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_141216520_seg02",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #19",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 5,
+            "title": "Act 5: SpaceX Launches Sequence",
+            "start_s": 439.6,
+            "synth_energy": "climax_drop",
+            "segments": [
+              {
+                "clip_id": "wm_65024241_seg02",
+                "in_s": 0,
+                "out_s": 25.73,
+                "duration_s": 27.29,
+                "speed": 0.943,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.943
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #20",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "nasa_MAF_20260824_CS4_BT_BLDG103_to_Pegasus_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #21",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "SPACEX PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_141251195_seg03",
+                "in_s": 0,
+                "out_s": 23.2,
+                "duration_s": 27.29,
+                "speed": 0.85,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.85
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #22",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "nasa_KSC-20250926-MH-USF01-0001-Sentinel_6B_Solar_Array_Cover_Install_SC_Rotation-M17135_seg01",
+                "in_s": 0,
+                "out_s": 25.71,
+                "duration_s": 27.29,
+                "speed": 0.942,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.942
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #23",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "nasa_KSC-20260824-MH-FMX01-0001-Roman_Space_Telescope_Transport_PHSF_to_LC_39A-M26249_seg01",
+                "in_s": 0,
+                "out_s": 25.02,
+                "duration_s": 27.2,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "SPACEX • #24",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "EXACT TIMING",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "title": "SpaceX Launches: 5-Act Raw Breakdown & Moments",
+          "description": "24 unique verified SpaceX Launches clips across 5 acts.\n\n00:03 Act 1: SpaceX Launches Sequence\n01:52 Act 2: SpaceX Launches Sequence\n03:41 Act 3: SpaceX Launches Sequence\n05:30 Act 4: SpaceX Launches Sequence\n07:19 Act 5: SpaceX Launches Sequence\n\nCC BY-SA / CC-BY Attribution:\nUS Customs and Border Protection (https://commons.wikimedia.org/wiki/File:RF_IFT2_Aerostat.webm) - CC0 | Anne Toal (https://commons.wikimedia.org/wiki/File:SpaceX_Starship_integrated_flight_test_-5_-_launch_and_catch_-_13_October_2024.webm) - CC-BY | U.S. Space Force video by Senior Airman Tyler Moody (https://commons.wikimedia.org/wiki/File:Falcon_9_MDA_CHORUS_Launches_from_Cape_Canaveral_Space_Force_Station_(1031829).webm) - CC0 | U.S. Air Force/30th Space Wing Public Affairs/Tech. Sgt. Kurt Villavicencio (https://commons.wikimedia.org/wiki/File:SpaceX_Falcon_9_Formosat-5_Launch.webm) - CC0 | The White House (https://commons.wikimedia.org/wiki/File:President_Trump_and_VP_Pence_Watch_Historic_Manned_SpaceX_Falcon_9_Launch.webm) - CC0 | U.S. Space Force video by Airman 1st Class Rocio Romo (https://commons.wikimedia.org/wiki/File:NROL-85-_Mission_First,_Safety_Always.webm) - CC0 | U.S. Space Force video by Gwendolyn Kurzen (https://commons.wikimedia.org/wiki/File:Starlink_10-35_Launches_from_Cape_Canaveral_Space_Force_Station_(1011941).webm) - CC0 | U.S. Space Force photo by Airman 1st Class Dakota Raub (https://commons.wikimedia.org/wiki/File:Space_Launch_Delta_45_Supports_Successful_Transporter-2_Launch_(210630-X-WN929-1001).webm) - CC0 | U.S. Space Force Video by Airman 1st Class Rocio Romo (https://commons.wikimedia.org/wiki/File:SpaceX_DART_Mission_Launch_Viewing_(211123-F-TD231-1001).webm) - CC0 | NASAKennedy (https://commons.wikimedia.org/wiki/File:Liftoff_in_UHD_of_SpaceX_Falcon_9_on_CRS-10_Mission.webm) - CC0 | USSF 30th Space Wing/Rodney Jones (https://images.nasa.gov/details/KSC-20250924-MH-USF01-0001-Sentinel_6B_Spacecraft_Transport_Arrival_Uncrating_Astrotech_VSFB-M17135) - CC0 | NASA/Jamie Peer (https://images.nasa.gov/details/KSC-20210502-MH-JBP01_0001-SpaceX_Crew_1_Splashdown_Drone_Imagery-3275583) - CC0\n\n#SpaceXLaunches #Breakdown",
+          "hashtags": [
+            "#SpaceXLaunches",
+            "#Breakdown"
+          ],
+          "tags": [
+            "spacex-launch",
+            "spacex launches breakdown",
+            "spacex launches 1080p",
+            "spacex launches raw",
+            "cc by sa footage",
+            "coderedengine"
+          ]
+        },
+        "thumbnail_spec": {
+          "source_clip_id": "wm_149745891_seg01",
+          "frame_sec": 4,
+          "crop_zoom": 1.18,
+          "badge_text_2_4_words": "SPACEX 5-ACT"
+        }
+      }
+    },
+    "tiktok": {
+      "platform": "tiktok",
+      "topic": {
+        "topic_id": "earth-storms-nature",
+        "topic_slug": "earth-storms-nature",
+        "topic_name": "Earth Storms & Nature",
+        "topic_entities": [
+          "clouds",
+          "cloud",
+          "storm",
+          "thunderstorm",
+          "lightning",
+          "hurricane",
+          "cyclone",
+          "tornado",
+          "cumulonimbus",
+          "volcano",
+          "volcanic",
+          "lava",
+          "eruption",
+          "ocean",
+          "waves",
+          "waterfall",
+          "glacier",
+          "geyser",
+          "sunrise",
+          "sunset",
+          "mountain",
+          "river",
+          "forest",
+          "nature",
+          "wildlife",
+          "aurora borealis",
+          "northern lights",
+          "timelapse",
+          "time-lapse",
+          "time lapse",
+          "earth storms"
+        ],
+        "platform_angle": "Earth Storms & Nature Fast Hook Reel",
+        "heat_score": 65
+      },
+      "platform_evidence": [
+        {
+          "source_name": "virlo",
+          "source_platform": "tiktok",
+          "evidence_url": "https://virlo.ai/trending",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 200,
+          "normalized_score": 45,
+          "raw_metrics": {
+            "hit": true
+          }
+        },
+        {
+          "source_name": "tiktok_web",
+          "source_platform": "tiktok",
+          "evidence_url": "https://www.tiktok.com/tag/earthstormsnature",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 200,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "ok": true
+          }
+        },
+        {
+          "source_name": "google_trends",
+          "source_platform": "tiktok",
+          "evidence_url": "https://trends.google.com/trending/rss?geo=GB",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 200,
+          "normalized_score": 20,
+          "raw_metrics": {
+            "gb_hit": false
+          }
+        }
+      ],
+      "short_plan": {
+        "target_duration_s": 40,
+        "hook_3s": [
+          {
+            "clip_id": "wm_183929777_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.12,
+            "caption": "EARTH 4K: #1"
+          },
+          {
+            "clip_id": "wm_92808734_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1.12,
+            "zoom": 1.16,
+            "caption": "WAIT FOR END"
+          },
+          {
+            "clip_id": "wm_34210221_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.2,
+            "caption": "WATCH CLOSELY"
+          }
+        ],
+        "body_segments": [
+          {
+            "clip_id": "wm_146227259_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "EARTH 4K 4/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "#9: EARTH 4K",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "riser_whoosh"
+          },
+          {
+            "clip_id": "wm_150893540_seg01",
+            "in_s": 3.16,
+            "out_s": 6.44,
+            "duration_s": 4.11,
+            "speed": 0.8,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.8
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.14,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "EARTH 4K 5/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.80X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "wm_134879915_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "EARTH 4K 6/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "SPLIT SECOND",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_152710124_seg01",
+            "in_s": 2.74,
+            "out_s": 6.86,
+            "duration_s": 4.11,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "EARTH 4K 7/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "UNREAL TIMING",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_203025151_seg01",
+            "in_s": 3.16,
+            "out_s": 6.44,
+            "duration_s": 4.11,
+            "speed": 0.8,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.8
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.14,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "EARTH 4K 8/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.80X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "wm_186484650_seg01",
+            "in_s": 2.74,
+            "out_s": 6.86,
+            "duration_s": 4.11,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "EARTH 4K 9/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "NO MARGIN LEFT",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_96527012_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "EARTH 4K 10/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "WATCH CENTER",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_36108541_seg01",
+            "in_s": 3.16,
+            "out_s": 6.44,
+            "duration_s": 4.11,
+            "speed": 0.8,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.8
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.14,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "EARTH 4K 11/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.80X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "wm_153347653_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.12,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "EARTH 4K 12/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "#1: EARTH 4K",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          }
+        ],
+        "loop_bridge": {
+          "tail_caption": "SPOT FRAME 1?",
+          "crossfade_audio_ms": 180
+        },
+        "cover_frame": {
+          "clip_id": "wm_34210221_seg01",
+          "rel_s": 0.8,
+          "badge_text": "EARTH 4K"
+        },
+        "metadata": {
+          "title": "Earth Storms & Nature 12 raw moments in 1080p",
+          "description": "Earth Storms & Nature 12 raw highlights #EarthStormsNature #earthstormsnature #rawfootage #highlights",
+          "hashtags": [
+            "#EarthStormsNature",
+            "#earthstormsnature",
+            "#rawfootage",
+            "#highlights"
+          ],
+          "tags": [
+            "earth-storms-nature",
+            "earth storms & nature",
+            "rawfootage",
+            "highlights"
+          ]
+        },
+        "thumbnail_spec": {
+          "source_clip_id": "wm_34210221_seg01",
+          "frame_sec": 1.5,
+          "crop_zoom": 1.15,
+          "badge_text_2_4_words": "EARTH 4K #1"
+        }
+      },
+      "long_plan": {
+        "target_duration_s": 576,
+        "hook_3s": [
+          {
+            "clip_id": "wm_165900356_seg01",
+            "in_s": 1,
+            "out_s": 2,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.1,
+            "caption": "EARTH 4K PROOF"
+          },
+          {
+            "clip_id": "wm_60768375_seg01",
+            "in_s": 1,
+            "out_s": 2,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.14,
+            "caption": "RAW 1080P"
+          },
+          {
+            "clip_id": "wm_153797822_seg01",
+            "in_s": 1,
+            "out_s": 2,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.18,
+            "caption": "ACT 1 NOW"
+          }
+        ],
+        "chapters": [
+          {
+            "chapter_index": 1,
+            "title": "Act 1: Earth Storms & Nature Sequence",
+            "start_s": 3,
+            "synth_energy": "ambient_pulse",
+            "segments": [
+              {
+                "clip_id": "pt_d007f269-1aaf-4386-9e01-2914dc038994_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #4",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "ACT STEP 1",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_148467273_seg01",
+                "in_s": 0,
+                "out_s": 25.71,
+                "duration_s": 27.29,
+                "speed": 0.942,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.942
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #5",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_135208620_seg01",
+                "in_s": 0,
+                "out_s": 23.2,
+                "duration_s": 27.29,
+                "speed": 0.85,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.85
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #6",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_183689101_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #7",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "EARTH 4K PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 2,
+            "title": "Act 2: Earth Storms & Nature Sequence",
+            "start_s": 112.2,
+            "synth_energy": "medium_pulse",
+            "segments": [
+              {
+                "clip_id": "wm_157209246_seg01",
+                "in_s": 0,
+                "out_s": 25.71,
+                "duration_s": 27.29,
+                "speed": 0.942,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.942
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #8",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "TURN POINT",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_43060331_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #9",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_20400859_seg01",
+                "in_s": 0,
+                "out_s": 23.2,
+                "duration_s": 27.29,
+                "speed": 0.85,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.85
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #10",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_149099477_seg01",
+                "in_s": 0,
+                "out_s": 25.71,
+                "duration_s": 27.29,
+                "speed": 0.942,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.942
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #11",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "ACT STEP 8",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 3,
+            "title": "Act 3: Earth Storms & Nature Sequence",
+            "start_s": 221.3,
+            "synth_energy": "driving_arp",
+            "segments": [
+              {
+                "clip_id": "pt_895488f6-7734-49d7-8f66-e60a0915526c_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #12",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "pt_31ee7052-d469-4c31-9806-62417e486256_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #13",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_148511350_seg01",
+                "in_s": 0,
+                "out_s": 23.2,
+                "duration_s": 27.29,
+                "speed": 0.85,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.85
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #14",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_92847312_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #15",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "TURN POINT",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 4,
+            "title": "Act 4: Earth Storms & Nature Sequence",
+            "start_s": 330.5,
+            "synth_energy": "sub_tension",
+            "segments": [
+              {
+                "clip_id": "wm_68311894_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #16",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_163879119_seg01",
+                "in_s": 0,
+                "out_s": 25.71,
+                "duration_s": 27.29,
+                "speed": 0.942,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.942
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #17",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "EXACT TIMING",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_166012541_seg01",
+                "in_s": 0,
+                "out_s": 23.2,
+                "duration_s": 27.29,
+                "speed": 0.85,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.85
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #18",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_153913455_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #19",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 5,
+            "title": "Act 5: Earth Storms & Nature Sequence",
+            "start_s": 439.6,
+            "synth_energy": "climax_drop",
+            "segments": [
+              {
+                "clip_id": "wm_115638018_seg01",
+                "in_s": 0,
+                "out_s": 25.71,
+                "duration_s": 27.29,
+                "speed": 0.942,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.942
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #20",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_25957020_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #21",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "EARTH 4K PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_34613833_seg01",
+                "in_s": 0,
+                "out_s": 23.2,
+                "duration_s": 27.29,
+                "speed": 0.85,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.85
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #22",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_183929662_seg01",
+                "in_s": 0,
+                "out_s": 25.71,
+                "duration_s": 27.29,
+                "speed": 0.942,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.942
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #23",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_92808734_seg02",
+                "in_s": 0,
+                "out_s": 25.02,
+                "duration_s": 27.2,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "EARTH 4K • #24",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "EXACT TIMING",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "title": "Earth Storms & Nature full 5-act showcase (no commentary, 1080p)",
+          "description": "Earth Storms & Nature full 5-act raw showcase #EarthStormsNature #earthstormsnature #1080p #showcase",
+          "hashtags": [
+            "#EarthStormsNature",
+            "#earthstormsnature",
+            "#1080p",
+            "#showcase"
+          ],
+          "tags": [
+            "earth-storms-nature",
+            "earth storms & nature",
+            "1080p",
+            "showcase"
+          ]
+        },
+        "thumbnail_spec": {
+          "source_clip_id": "wm_165900356_seg01",
+          "frame_sec": 4,
+          "crop_zoom": 1.18,
+          "badge_text_2_4_words": "EARTH 4K 5-ACT"
+        }
+      }
+    },
+    "rumble": {
+      "platform": "rumble",
+      "topic": {
+        "topic_id": "iss-earth-4k",
+        "topic_slug": "iss-earth-4k",
+        "topic_name": "ISS Earth Orbit",
+        "topic_entities": [
+          "international space station",
+          "earth from space",
+          "orbital view",
+          "iss expedition",
+          "aurora from space",
+          "iss cupola",
+          "iss timelapse",
+          "earth orbit",
+          "spacewalk"
+        ],
+        "platform_angle": "ISS Earth Orbit Uncut Raw Action",
+        "heat_score": 35
+      },
+      "platform_evidence": [
+        {
+          "source_name": "rumble",
+          "source_platform": "rumble",
+          "evidence_url": "https://rumble.com/videos?sort=views&date=today",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 403,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "html_hits": 0
+          }
+        },
+        {
+          "source_name": "google_trends",
+          "source_platform": "rumble",
+          "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 200,
+          "normalized_score": 25,
+          "raw_metrics": {
+            "us_hit": false
+          }
+        }
+      ],
+      "short_plan": {
+        "target_duration_s": 40,
+        "hook_3s": [
+          {
+            "clip_id": "wm_187785488_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.12,
+            "caption": "ISS ORBIT: #1"
+          },
+          {
+            "clip_id": "wm_142990990_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1.12,
+            "zoom": 1.16,
+            "caption": "WAIT FOR END"
+          },
+          {
+            "clip_id": "nasa_296_GEDI_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.2,
+            "caption": "WATCH CLOSELY"
+          }
+        ],
+        "body_segments": [
+          {
+            "clip_id": "nasa_jsc2024m000163_Soyuz_MS-25_Landing_Highlights_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "ISS ORBIT 4/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "#9: ISS ORBIT",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "riser_whoosh"
+          },
+          {
+            "clip_id": "wm_84304827_seg01",
+            "in_s": 3.16,
+            "out_s": 6.44,
+            "duration_s": 4.11,
+            "speed": 0.8,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.8
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.14,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "ISS ORBIT 5/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.80X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "wm_109749291_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "ISS ORBIT 6/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "SPLIT SECOND",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_56379893_seg01",
+            "in_s": 2.74,
+            "out_s": 6.86,
+            "duration_s": 4.11,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "ISS ORBIT 7/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "UNREAL TIMING",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_92176098_seg04",
+            "in_s": 3.16,
+            "out_s": 6.44,
+            "duration_s": 4.11,
+            "speed": 0.8,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.8
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.14,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "ISS ORBIT 8/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.80X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "ia_livestream-of-earth-space-international-space-station-sen-2025-02-13-19-02_seg01",
+            "in_s": 2.74,
+            "out_s": 6.86,
+            "duration_s": 4.11,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "ISS ORBIT 9/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "NO MARGIN LEFT",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "nasa_GSFC_20171107_Ionosphere_m12532_ICON_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "ISS ORBIT 10/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "WATCH CENTER",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "pt_766a404d-44bc-46be-93bc-ef4de0d13a1c_seg01",
+            "in_s": 3.16,
+            "out_s": 6.44,
+            "duration_s": 4.11,
+            "speed": 0.8,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.8
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.14,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "ISS ORBIT 11/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.80X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "wm_33288024_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.12,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "ISS ORBIT 12/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "#1: ISS ORBIT",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          }
+        ],
+        "loop_bridge": {
+          "tail_caption": "SPOT FRAME 1?",
+          "crossfade_audio_ms": 180
+        },
+        "cover_frame": {
+          "clip_id": "nasa_296_GEDI_seg01",
+          "rel_s": 0.8,
+          "badge_text": "ISS ORBIT"
+        },
+        "metadata": {
+          "title": "ISS Earth Orbit Unfiltered Short Highlights",
+          "description": "12 verified ISS Earth Orbit moments.\n\nAttribution: NASA Johnson Space Center (https://commons.wikimedia.org/wiki/File:Hurricane_Erin_Seen_From_International_Space_Station_-_8-19-2025_(jsc2025m000148).webm) - CC0 | NASA Johnson (https://commons.wikimedia.org/wiki/File:International_Space_Station_Benefits_for_Humanity_2022.webm) - CC0 | HQ (https://images.nasa.gov/details/296_GEDI) - CC0 | JSC (https://images.nasa.gov/details/jsc2024m000163_Soyuz_MS-25_Landing_Highlights) - CC0 | NASA/Jeff Williams (https://commons.wikimedia.org/wiki/File:The_Earth_4K_Extended_Edition.webm) - CC0 | NASA (https://commons.wikimedia.org/wiki/File:ISS_4K_Crew_Earth_Observations.webm) - CC0 | NASA / Jeff Williams (https://commons.wikimedia.org/wiki/File:Jeff%E2%80%99s_Earth_-_4K.webm) - CC0 | Video frames: NASA / Sound track: Scott Buckley (https://commons.wikimedia.org/wiki/File:NEOWISE_from_the_International_space_station.webm) - CC0 | Sen Corporation Ltd. (https://archive.org/details/livestream-of-earth-space-international-space-station-sen-2025-02-13-19-02) - CC0 | GSFC (https://images.nasa.gov/details/GSFC_20171107_Ionosphere_m12532_ICON) - CC0 | Main louault_anne channel (https://tube-sciences-technologies.apps.education.fr/videos/watch/766a404d-44bc-46be-93bc-ef4de0d13a1c) - CC-BY | NASA Jet Propulsion Laboratory (https://commons.wikimedia.org/wiki/File:NASA%27s_OPALS_Beams_Video_from_Space.webm) - CC0",
+          "hashtags": [
+            "#ISSEarthOrbit",
+            "#rawfootage",
+            "#highlights",
+            "#codered"
+          ],
+          "tags": [
+            "iss-earth-4k",
+            "iss earth orbit",
+            "raw",
+            "highlights"
+          ],
+          "category": "Gaming",
+          "licensing": "non_exclusive"
+        },
+        "thumbnail_spec": {
+          "source_clip_id": "nasa_296_GEDI_seg01",
+          "frame_sec": 1.5,
+          "crop_zoom": 1.15,
+          "badge_text_2_4_words": "ISS ORBIT #1"
+        }
+      },
+      "long_plan": {
+        "target_duration_s": 576,
+        "hook_3s": [
+          {
+            "clip_id": "nasa_KSC-20231205-VP-MWC01-002-ISS25TH-HORIZONTAL-M1852-SUPERCUT-UHD_seg01",
+            "in_s": 1,
+            "out_s": 2,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.1,
+            "caption": "ISS ORBIT PROOF"
+          },
+          {
+            "clip_id": "ia_fuji-side_seg01",
+            "in_s": 1,
+            "out_s": 2,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.14,
+            "caption": "RAW 1080P"
+          },
+          {
+            "clip_id": "ia_jsc2018m000424_After-the-Storm_MXF_seg01",
+            "in_s": 1,
+            "out_s": 2,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.18,
+            "caption": "ACT 1 NOW"
+          }
+        ],
+        "chapters": [
+          {
+            "chapter_index": 1,
+            "title": "Act 1: ISS Earth Orbit Sequence",
+            "start_s": 3,
+            "synth_energy": "ambient_pulse",
+            "segments": [
+              {
+                "clip_id": "wm_164623398_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #4",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "ACT STEP 1",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_187785488_seg02",
+                "in_s": 0,
+                "out_s": 25.71,
+                "duration_s": 27.29,
+                "speed": 0.942,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.942
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #5",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_142990893_seg01",
+                "in_s": 0,
+                "out_s": 23.2,
+                "duration_s": 27.29,
+                "speed": 0.85,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.85
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #6",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "nasa_296_GEDI_seg02",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #7",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "ISS ORBIT PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 2,
+            "title": "Act 2: ISS Earth Orbit Sequence",
+            "start_s": 112.2,
+            "synth_energy": "medium_pulse",
+            "segments": [
+              {
+                "clip_id": "nasa_jsc2022m000117_Down_to_Earth_S2_E1_Changing_Your_Perspective-SOCIAL_seg01",
+                "in_s": 0,
+                "out_s": 25.71,
+                "duration_s": 27.29,
+                "speed": 0.942,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.942
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #8",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "TURN POINT",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_84304827_seg02",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #9",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_79342128_seg01",
+                "in_s": 0,
+                "out_s": 23.2,
+                "duration_s": 27.29,
+                "speed": 0.85,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.85
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #10",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_56379893_seg04",
+                "in_s": 0,
+                "out_s": 25.73,
+                "duration_s": 27.29,
+                "speed": 0.943,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.943
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #11",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "ACT STEP 8",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 3,
+            "title": "Act 3: ISS Earth Orbit Sequence",
+            "start_s": 221.3,
+            "synth_energy": "driving_arp",
+            "segments": [
+              {
+                "clip_id": "wm_92176098_seg05",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #12",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "ia_livestream-of-earth-space-international-space-station-sen-2025-02-13-19-02_seg02",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #13",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "nasa_GSFC_20181022_ICON_m12902_Airglow_seg01",
+                "in_s": 0,
+                "out_s": 23.2,
+                "duration_s": 27.29,
+                "speed": 0.85,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.85
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #14",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "pt_766a404d-44bc-46be-93bc-ef4de0d13a1c_seg02",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #15",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "TURN POINT",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 4,
+            "title": "Act 4: ISS Earth Orbit Sequence",
+            "start_s": 330.5,
+            "synth_energy": "sub_tension",
+            "segments": [
+              {
+                "clip_id": "wm_33288024_seg02",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #16",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_187785488_seg03",
+                "in_s": 0,
+                "out_s": 25.71,
+                "duration_s": 27.29,
+                "speed": 0.942,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.942
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #17",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "EXACT TIMING",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_143032965_seg01",
+                "in_s": 0,
+                "out_s": 23.2,
+                "duration_s": 27.29,
+                "speed": 0.85,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.85
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #18",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "nasa_296_GEDI_seg03",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #19",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 5,
+            "title": "Act 5: ISS Earth Orbit Sequence",
+            "start_s": 439.6,
+            "synth_energy": "climax_drop",
+            "segments": [
+              {
+                "clip_id": "nasa_Science_Launching_on_NG_CRS-15_seg01",
+                "in_s": 0,
+                "out_s": 25.71,
+                "duration_s": 27.29,
+                "speed": 0.942,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.942
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #20",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_84304827_seg03",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #21",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "ISS ORBIT PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_159500118_seg01",
+                "in_s": 0,
+                "out_s": 23.2,
+                "duration_s": 27.29,
+                "speed": 0.85,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.85
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #22",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_187785488_seg04",
+                "in_s": 0,
+                "out_s": 25.71,
+                "duration_s": 27.29,
+                "speed": 0.942,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.942
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #23",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_142991043_seg01",
+                "in_s": 0,
+                "out_s": 25.02,
+                "duration_s": 27.2,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "ISS ORBIT • #24",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "EXACT TIMING",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "title": "ISS Earth Orbit Full Uncut 5-Act Showcase",
+          "description": "24 unique ISS Earth Orbit moments, raw footage only.\n\n00:03 Act 1: ISS Earth Orbit Sequence\n01:52 Act 2: ISS Earth Orbit Sequence\n03:41 Act 3: ISS Earth Orbit Sequence\n05:30 Act 4: ISS Earth Orbit Sequence\n07:19 Act 5: ISS Earth Orbit Sequence\n\nAttribution: KSC (https://images.nasa.gov/details/KSC-20231205-VP-MWC01-002-ISS25TH-HORIZONTAL-M1852-SUPERCUT-UHD) - CC0 | www.saispace.in (https://archive.org/details/fuji-side) - CC0 | jsc2018m000424_After-the-Storm_MXF (https://archive.org/details/jsc2018m000424_After-the-Storm_MXF) - CC0 | NASA's Scientific Visualization Studio - Enterprise Multimedia and Integrated Technical Services/Shane Apple (https://commons.wikimedia.org/wiki/File:Seeing_Earth_as_Only_NASA_Can_(SVS14831).webm) - CC0 | NASA Johnson Space Center (https://commons.wikimedia.org/wiki/File:Hurricane_Erin_Seen_From_International_Space_Station_-_8-19-2025_(jsc2025m000148).webm) - CC0 | NASA Johnson (https://commons.wikimedia.org/wiki/File:2020_Space_Station_Science_Photos.webm) - CC0 | HQ (https://images.nasa.gov/details/296_GEDI) - CC0 | JSC (https://images.nasa.gov/details/jsc2022m000117_Down_to_Earth_S2_E1_Changing_Your_Perspective-SOCIAL) - CC0 | NASA/Jeff Williams (https://commons.wikimedia.org/wiki/File:The_Earth_4K_Extended_Edition.webm) - CC0 | NASA (https://commons.wikimedia.org/wiki/File:Time-lapse_Earth_Flyover_from_NASA_Astronaut_in_Space.webm) - CC0 | NASA / Jeff Williams (https://commons.wikimedia.org/wiki/File:Jeff%E2%80%99s_Earth_-_4K.webm) - CC0 | Video frames: NASA / Sound track: Scott Buckley (https://commons.wikimedia.org/wiki/File:NEOWISE_from_the_International_space_station.webm) - CC0",
+          "hashtags": [
+            "#ISSEarthOrbit",
+            "#uncut",
+            "#rawfootage",
+            "#codered"
+          ],
+          "tags": [
+            "iss-earth-4k",
+            "iss earth orbit",
+            "uncut",
+            "raw"
+          ],
+          "category": "Gaming",
+          "licensing": "non_exclusive"
+        },
+        "thumbnail_spec": {
+          "source_clip_id": "nasa_KSC-20231205-VP-MWC01-002-ISS25TH-HORIZONTAL-M1852-SUPERCUT-UHD_seg01",
+          "frame_sec": 4,
+          "crop_zoom": 1.18,
+          "badge_text_2_4_words": "ISS ORBIT 5-ACT"
+        }
+      }
+    },
+    "odysee": {
+      "platform": "odysee",
+      "topic": {
+        "topic_id": "deep-space-cosmos",
+        "topic_slug": "deep-space-cosmos",
+        "topic_name": "Deep Space Cosmos",
+        "topic_entities": [
+          "solar dynamics observatory",
+          "sdo",
+          "solar flare",
+          "coronal mass ejection",
+          "sunspot",
+          "sun",
+          "mars",
+          "perseverance",
+          "curiosity",
+          "ingenuity",
+          "moon",
+          "lunar",
+          "lro",
+          "apollo",
+          "james webb",
+          "jwst",
+          "nebula",
+          "galaxy",
+          "jupiter",
+          "saturn",
+          "pluto",
+          "comet",
+          "asteroid",
+          "cosmos",
+          "deep space",
+          "supernova",
+          "exoplanet"
+        ],
+        "platform_angle": "Deep Space Cosmos Deep Showcase & Analysis",
+        "heat_score": 69
+      },
+      "platform_evidence": [
+        {
+          "source_name": "odysee",
+          "source_platform": "odysee",
+          "evidence_url": "https://lighthouse.odysee.tv/search?s=Deep%20Space%20Cosmos&size=15&claimType=file&mediaType=video&time_filter=today",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 200,
+          "normalized_score": 65,
+          "raw_metrics": {
+            "today_supply": 0
+          }
+        },
+        {
+          "source_name": "hacker_news",
+          "source_platform": "odysee",
+          "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Deep%20Space%20Cosmos",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 200,
+          "normalized_score": 8,
+          "raw_metrics": {
+            "hn_points": 18
+          }
+        }
+      ],
+      "short_plan": {
+        "target_duration_s": 40,
+        "hook_3s": [
+          {
+            "clip_id": "wm_147163730_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.12,
+            "caption": "COSMOS 4K: #1"
+          },
+          {
+            "clip_id": "wm_159499047_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1.12,
+            "zoom": 1.16,
+            "caption": "WAIT FOR END"
+          },
+          {
+            "clip_id": "nasa_KSC-20200407-MH-JPL01-0001-Mars_2020_Perseverance_Rover_Turnover_in_PHSF-3247923_seg01",
+            "in_s": 3.8,
+            "out_s": 4.8,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.2,
+            "caption": "WATCH CLOSELY"
+          }
+        ],
+        "body_segments": [
+          {
+            "clip_id": "wm_171448213_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "COSMOS 4K 4/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "#9: COSMOS 4K",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "riser_whoosh"
+          },
+          {
+            "clip_id": "wm_151570378_seg01",
+            "in_s": 3.16,
+            "out_s": 6.44,
+            "duration_s": 4.11,
+            "speed": 0.8,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.8
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.14,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "COSMOS 4K 5/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.80X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "wm_151570423_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "COSMOS 4K 6/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "SPLIT SECOND",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_127741750_seg01",
+            "in_s": 2.74,
+            "out_s": 6.86,
+            "duration_s": 4.11,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "COSMOS 4K 7/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "UNREAL TIMING",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_99977636_seg01",
+            "in_s": 3.16,
+            "out_s": 6.44,
+            "duration_s": 4.11,
+            "speed": 0.8,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.8
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.14,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "COSMOS 4K 8/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.80X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "wm_148839650_seg01",
+            "in_s": 2.74,
+            "out_s": 6.86,
+            "duration_s": 4.11,
+            "speed": 1,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "COSMOS 4K 9/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "NO MARGIN LEFT",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_96290194_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.11,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "COSMOS 4K 10/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "WATCH CENTER",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          },
+          {
+            "clip_id": "wm_114185777_seg01",
+            "in_s": 3.16,
+            "out_s": 6.44,
+            "duration_s": 4.11,
+            "speed": 0.8,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.8
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.14,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "COSMOS 4K 11/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "0.80X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "wm_84864980_seg01",
+            "in_s": 2.58,
+            "out_s": 7.02,
+            "duration_s": 4.12,
+            "speed": 1.08,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 1.08
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.1,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "COSMOS 4K 12/12",
+            "captions": [
+              {
+                "start_rel_s": 0.2,
+                "end_rel_s": 1.8,
+                "text": "#1: COSMOS 4K",
+                "style": "impact"
+              }
+            ],
+            "sfx_type": "impact_punch"
+          }
+        ],
+        "loop_bridge": {
+          "tail_caption": "SPOT FRAME 1?",
+          "crossfade_audio_ms": 180
+        },
+        "cover_frame": {
+          "clip_id": "nasa_KSC-20200407-MH-JPL01-0001-Mars_2020_Perseverance_Rover_Turnover_in_PHSF-3247923_seg01",
+          "rel_s": 0.8,
+          "badge_text": "COSMOS 4K"
+        },
+        "metadata": {
+          "claim_slug": "deep-space-cosmos-short-ep-real-go-check-v2",
+          "title": "Deep Space Cosmos Raw Highlights (1080p)",
+          "description": "Verified Deep Space Cosmos raw clips.\n\nAttribution: Kevin M. Gill (https://commons.wikimedia.org/wiki/File:Mt_Sharp,_Northwestern_Slope_(49288574068).webm) - CC-BY | NASA (https://commons.wikimedia.org/wiki/File:%C2%BFEs_Marte_habitable-_Preguntamos_a_una_cient%C3%ADfica_de_la_NASA.webm) - CC0 | NASA JPL (https://images.nasa.gov/details/KSC-20200407-MH-JPL01-0001-Mars_2020_Perseverance_Rover_Turnover_in_PHSF-3247923) - CC0 | NASA's Scientific Visualization Studio - NASA/SDOAdditional imagery of this solar event can be found here. (https://commons.wikimedia.org/wiki/File:NASA,_NOAA_Announce_That_the_Sun_Has_Reached_the_Solar_Maximum_Period_(SVS14683_-_008_13778_Anemone_Eruption_Best_1080).webm) - CC0 | NASA's Scientific Visualization Studio - Advocates in Manpower Management, Inc./Sophia Roberts, KBR Wyle Services, LLC/Michael McClare, ADNET Systems, Inc./Aaro (https://commons.wikimedia.org/wiki/File:James_Webb_Space_Telescope_Encapsulation_(SVS14079_-_Encapsulation_-_Mid_Level).webm) - CC0 | NASA's Scientific Visualization Studio - Advocates in Manpower Management, Inc./Sophia Roberts, KBR Wyle Services, LLC/Michael McClare, Duncan Wiles, Advocates  (https://commons.wikimedia.org/wiki/File:Elements_of_Webb-_Super_Black_Ep11_(SVS14013).webm) - CC0 | NASA/ JHUAPL (https://commons.wikimedia.org/wiki/File:After_60_Years,_Nuclear_Power_for_Spaceflight_is_Still_Tried_and_True.webm) - CC0 | NASA/JPL-CALTECH/CNES/CNRS/LANL (https://commons.wikimedia.org/wiki/File:PIA24426-MarsPerseveranceRover-20210216.webm) - CC0 | Elekes Andor (https://commons.wikimedia.org/wiki/File:Hotel_Prestigio_(2).ogg) - CC-BY | NASA Goddard (https://commons.wikimedia.org/wiki/File:The_James_Webb_Space_Telescope_Completes_its_Final_Environmental_Tests_QbyKJlmOQbY.webm) - CC0 | James Webb Space Telescope (JWST) (https://commons.wikimedia.org/wiki/File:The_Webb_Telescope_Journey_to_Space,_Episode_6.webm) - CC0 | BAYERN 1 (https://commons.wikimedia.org/wiki/File:Oberammergau_von_oben_im_Sonnenaufgang.webm) - CC-BY",
+          "hashtags": [
+            "#rawfootage",
+            "#DeepSpaceCosmos",
+            "#highlights",
+            "#ccbysa",
+            "#1080p"
+          ],
+          "tags": [
+            "deep-space-cosmos",
+            "deep space cosmos",
+            "rawfootage",
+            "highlights",
+            "1080p"
+          ]
+        },
+        "thumbnail_spec": {
+          "source_clip_id": "nasa_KSC-20200407-MH-JPL01-0001-Mars_2020_Perseverance_Rover_Turnover_in_PHSF-3247923_seg01",
+          "frame_sec": 1.5,
+          "crop_zoom": 1.15,
+          "badge_text_2_4_words": "COSMOS 4K #1"
+        }
+      },
+      "long_plan": {
+        "target_duration_s": 576,
+        "hook_3s": [
+          {
+            "clip_id": "nasa_GSFC_20150630_SDO_m11908_ArchingEruption_seg01",
+            "in_s": 1,
+            "out_s": 2,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.1,
+            "caption": "COSMOS 4K PROOF"
+          },
+          {
+            "clip_id": "nasa_GSFC_20160624_SDO_m12292_Jul_Sunspot_seg01",
+            "in_s": 1,
+            "out_s": 2,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.14,
+            "caption": "RAW 1080P"
+          },
+          {
+            "clip_id": "wm_151569160_seg01",
+            "in_s": 1,
+            "out_s": 2,
+            "duration_s": 1,
+            "speed": 1,
+            "zoom": 1.18,
+            "caption": "ACT 1 NOW"
+          }
+        ],
+        "chapters": [
+          {
+            "chapter_index": 1,
+            "title": "Act 1: Deep Space Cosmos Sequence",
+            "start_s": 3,
+            "synth_energy": "ambient_pulse",
+            "segments": [
+              {
+                "clip_id": "wm_145086742_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #4",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "ACT STEP 1",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_85399890_seg01",
+                "in_s": 0,
+                "out_s": 25.73,
+                "duration_s": 27.29,
+                "speed": 0.943,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.943
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #5",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_103362564_seg01",
+                "in_s": 0,
+                "out_s": 23.2,
+                "duration_s": 27.29,
+                "speed": 0.85,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.85
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #6",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_187529069_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #7",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "COSMOS 4K PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 2,
+            "title": "Act 2: Deep Space Cosmos Sequence",
+            "start_s": 112.2,
+            "synth_energy": "medium_pulse",
+            "segments": [
+              {
+                "clip_id": "wm_151568841_seg01",
+                "in_s": 0,
+                "out_s": 25.71,
+                "duration_s": 27.29,
+                "speed": 0.942,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.942
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #8",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "TURN POINT",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_158944122_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #9",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_151168222_seg01",
+                "in_s": 0,
+                "out_s": 23.2,
+                "duration_s": 27.29,
+                "speed": 0.85,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.85
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #10",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_151568973_seg01",
+                "in_s": 0,
+                "out_s": 25.73,
+                "duration_s": 27.29,
+                "speed": 0.943,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.943
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #11",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "ACT STEP 8",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 3,
+            "title": "Act 3: Deep Space Cosmos Sequence",
+            "start_s": 221.3,
+            "synth_energy": "driving_arp",
+            "segments": [
+              {
+                "clip_id": "wm_165437470_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #12",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_106152437_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #13",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_61975953_seg01",
+                "in_s": 0,
+                "out_s": 23.2,
+                "duration_s": 27.29,
+                "speed": 0.85,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.85
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #14",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_122987703_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #15",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "TURN POINT",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 4,
+            "title": "Act 4: Deep Space Cosmos Sequence",
+            "start_s": 330.5,
+            "synth_energy": "sub_tension",
+            "segments": [
+              {
+                "clip_id": "wm_98281847_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #16",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_37312381_seg01",
+                "in_s": 0,
+                "out_s": 25.73,
+                "duration_s": 27.29,
+                "speed": 0.943,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.943
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #17",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "EXACT TIMING",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_165224240_seg01",
+                "in_s": 0,
+                "out_s": 23.2,
+                "duration_s": 27.29,
+                "speed": 0.85,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.85
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #18",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "wm_20441285_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #19",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "KEY SEQUENCE",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          },
+          {
+            "chapter_index": 5,
+            "title": "Act 5: Deep Space Cosmos Sequence",
+            "start_s": 439.6,
+            "synth_energy": "climax_drop",
+            "segments": [
+              {
+                "clip_id": "wm_47088486_seg01",
+                "in_s": 0,
+                "out_s": 25.73,
+                "duration_s": 27.29,
+                "speed": 0.943,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.943
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #20",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_28921148_seg01",
+                "in_s": 0,
+                "out_s": 25.11,
+                "duration_s": 27.29,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #21",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "COSMOS 4K PROOF",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "wm_43400033_seg01",
+                "in_s": 0,
+                "out_s": 23.2,
+                "duration_s": 27.29,
+                "speed": 0.85,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.85
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #22",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "0.80X DETAIL",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "hit_marker"
+              },
+              {
+                "clip_id": "nasa_GSFC_20170403_Trio_m12563_SolarFlares_seg01",
+                "in_s": 0,
+                "out_s": 25.71,
+                "duration_s": 27.29,
+                "speed": 0.942,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.942
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #23",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "CRITICAL FRAME",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              },
+              {
+                "clip_id": "nasa_GSFC_20170804_SDO_m12105_SunSpot_seg01",
+                "in_s": 0,
+                "out_s": 25.02,
+                "duration_s": 27.2,
+                "speed": 0.92,
+                "speed_keyframes": [
+                  {
+                    "at_rel_s": 0,
+                    "speed": 0.92
+                  }
+                ],
+                "zoom_pan": {
+                  "start_zoom": 1,
+                  "end_zoom": 1.12,
+                  "focus_x_norm": 0.5,
+                  "focus_y_norm": 0.48
+                },
+                "telemetry_badge": "COSMOS 4K • #24",
+                "captions": [
+                  {
+                    "start_rel_s": 1.2,
+                    "end_rel_s": 3.2,
+                    "text": "EXACT TIMING",
+                    "style": "metric"
+                  }
+                ],
+                "sfx_type": "ui_click_tick"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "claim_slug": "deep-space-cosmos-long-ep-real-go-check-v2",
+          "title": "Deep Space Cosmos 5-Act Technical & Visual Showcase",
+          "description": "24 coherent Deep Space Cosmos raw moments.\n\n00:03 Act 1: Deep Space Cosmos Sequence\n01:52 Act 2: Deep Space Cosmos Sequence\n03:41 Act 3: Deep Space Cosmos Sequence\n05:30 Act 4: Deep Space Cosmos Sequence\n07:19 Act 5: Deep Space Cosmos Sequence\n\nAttribution: Genna Duberstein, Tom Bridgman, Karen Fox (https://images.nasa.gov/details/GSFC_20150630_SDO_m11908_ArchingEruption) - CC0 | Joy Ng, Kathalina Tran, Sarah Frazier, Genna Duberstein, Robert C. Garner, Karen Fox, Ashley Morrow, Aaron Lepsch (https://images.nasa.gov/details/GSFC_20160624_SDO_m12292_Jul_Sunspot) - CC0 | NASA's Scientific Visualization Studio - KBR Wyle Services, LLC/Scott Wiessinger, Global Science and Technology, Inc./Tom Bridgman (https://commons.wikimedia.org/wiki/File:SDO_Video_Toolkit_(SVS14126_-_4038_Solar_Ballet_CU_mk_II).webm) - CC0 | NASA's Scientific Visualization Studio - Beth Anthony (https://commons.wikimedia.org/wiki/File:AMS_Media_Briefing-_The_2024_Total_Solar_Eclipse_%26_NASA_(SVS14519_-_SpaceWeather_FlareCompilation).webm) - CC0 | NASA Jet Propulsion Laboratory (https://commons.wikimedia.org/wiki/File:NASA-Mars2020Rover-FirstTestDrive-20191217.webm) - CC0 | NASA/JPL (https://commons.wikimedia.org/wiki/File:RIMFAX_installation_on_the_Mars_2020_Perseverance_rover.webm) - CC0 | NASA Langley Research Center (https://commons.wikimedia.org/wiki/File:Lunar_Regolith_Animation_(GCD_Lunar_Regolith_Animation-Final).webm) - CC0 | NASA's Scientific Visualization Studio - Global Science and Technology, Inc./Tom Bridgman, KBR Wyle Services, LLC/Scott Wiessinger, ADNET Systems, Inc./Laurence (https://commons.wikimedia.org/wiki/File:Solar_X-flare_May_3,_2022_(SVS5000_-_20220503_AR12994X11_AIA171_noPSF_2048p30).webm) - CC0 | European Space Agency (https://commons.wikimedia.org/wiki/File:Jezero_crater_flyover_ESA453285.webm) - CC-BY-SA | NASA's Scientific Visualization Studio - Advocates in Manpower Management, Inc./Michael P. Menzel, STScI/Leah Hustak, KBR Wyle Services, LLC/Michael Lentz, KBR  (https://commons.wikimedia.org/wiki/File:Designing_Webb_(SVS14185).webm) - CC0 | NASA's Scientific Visualization Studio - KBR Wyle Services, LLC/Michael McClare, KBR Wyle Services, LLC/Michael Starobin, Advocates in Manpower Management, Inc. (https://commons.wikimedia.org/wiki/File:Webb_Instrument_Overview_(SVS14136).webm) - CC0 | Wikideas1 (https://commons.wikimedia.org/wiki/File:Moon_360_animation.webm) - CC0",
+          "hashtags": [
+            "#rawfootage",
+            "#DeepSpaceCosmos",
+            "#showcase",
+            "#ccbysa",
+            "#1080p"
+          ],
+          "tags": [
+            "deep-space-cosmos",
+            "deep space cosmos",
+            "showcase",
+            "1080p",
+            "ccbysa"
+          ]
+        },
+        "thumbnail_spec": {
+          "source_clip_id": "nasa_GSFC_20150630_SDO_m11908_ArchingEruption_seg01",
+          "frame_sec": 4,
+          "crop_zoom": 1.18,
+          "badge_text_2_4_words": "COSMOS 4K 5-ACT"
+        }
+      }
+    }
+  },
+  "short_plan": {
+    "target_duration_s": 40,
+    "hook_3s": [
+      {
+        "clip_id": "nasa_KSC-20250924-MH-AJN01-0001-SpaceX_IMAP_Isolated_Launch_Views-M16776_seg01",
+        "in_s": 3.8,
+        "out_s": 4.8,
+        "duration_s": 1,
+        "speed": 1,
+        "zoom": 1.12,
+        "caption": "SPACEX: #1"
+      },
+      {
+        "clip_id": "wm_187641475_seg01",
+        "in_s": 3.8,
+        "out_s": 4.8,
+        "duration_s": 1,
+        "speed": 1.12,
+        "zoom": 1.16,
+        "caption": "WAIT FOR END"
+      },
+      {
+        "clip_id": "ia_everyday-astronaut-starship-flight-4-4k-slow-mo-clean-audio_seg01",
+        "in_s": 3.8,
+        "out_s": 4.8,
+        "duration_s": 1,
+        "speed": 1,
+        "zoom": 1.2,
+        "caption": "WATCH CLOSELY"
+      }
+    ],
+    "body_segments": [
+      {
+        "clip_id": "wm_103945182_seg01",
+        "in_s": 2.58,
+        "out_s": 7.02,
+        "duration_s": 4.11,
+        "speed": 1.08,
+        "speed_keyframes": [
+          {
+            "at_rel_s": 0,
+            "speed": 1.08
+          }
+        ],
+        "zoom_pan": {
+          "start_zoom": 1,
+          "end_zoom": 1.1,
+          "focus_x_norm": 0.5,
+          "focus_y_norm": 0.48
+        },
+        "telemetry_badge": "SPACEX 4/12",
+        "captions": [
+          {
+            "start_rel_s": 0.2,
+            "end_rel_s": 1.8,
+            "text": "#9: SPACEX",
+            "style": "impact"
+          }
+        ],
+        "sfx_type": "riser_whoosh"
+      },
+      {
+        "clip_id": "wm_64995092_seg01",
+        "in_s": 3.16,
+        "out_s": 6.44,
+        "duration_s": 4.11,
+        "speed": 0.8,
+        "speed_keyframes": [
+          {
+            "at_rel_s": 0,
+            "speed": 0.8
+          }
+        ],
+        "zoom_pan": {
+          "start_zoom": 1,
+          "end_zoom": 1.14,
+          "focus_x_norm": 0.5,
+          "focus_y_norm": 0.48
+        },
+        "telemetry_badge": "SPACEX 5/12",
+        "captions": [
+          {
+            "start_rel_s": 0.2,
+            "end_rel_s": 1.8,
+            "text": "0.80X DETAIL",
+            "style": "metric"
+          }
+        ],
+        "sfx_type": "hit_marker"
+      },
+      {
+        "clip_id": "wm_201713140_seg01",
+        "in_s": 2.58,
+        "out_s": 7.02,
+        "duration_s": 4.11,
+        "speed": 1.08,
+        "speed_keyframes": [
+          {
+            "at_rel_s": 0,
+            "speed": 1.08
+          }
+        ],
+        "zoom_pan": {
+          "start_zoom": 1,
+          "end_zoom": 1.1,
+          "focus_x_norm": 0.5,
+          "focus_y_norm": 0.48
+        },
+        "telemetry_badge": "SPACEX 6/12",
+        "captions": [
+          {
+            "start_rel_s": 0.2,
+            "end_rel_s": 1.8,
+            "text": "SPLIT SECOND",
+            "style": "impact"
+          }
+        ],
+        "sfx_type": "impact_punch"
+      },
+      {
+        "clip_id": "wm_141216520_seg01",
+        "in_s": 2.74,
+        "out_s": 6.86,
+        "duration_s": 4.11,
+        "speed": 1,
+        "speed_keyframes": [
+          {
+            "at_rel_s": 0,
+            "speed": 1
+          }
+        ],
+        "zoom_pan": {
+          "start_zoom": 1,
+          "end_zoom": 1.1,
+          "focus_x_norm": 0.5,
+          "focus_y_norm": 0.48
+        },
+        "telemetry_badge": "SPACEX 7/12",
+        "captions": [
+          {
+            "start_rel_s": 0.2,
+            "end_rel_s": 1.8,
+            "text": "UNREAL TIMING",
+            "style": "impact"
+          }
+        ],
+        "sfx_type": "impact_punch"
+      },
+      {
+        "clip_id": "wm_65024241_seg01",
+        "in_s": 3.16,
+        "out_s": 6.44,
+        "duration_s": 4.11,
+        "speed": 0.8,
+        "speed_keyframes": [
+          {
+            "at_rel_s": 0,
+            "speed": 0.8
+          }
+        ],
+        "zoom_pan": {
+          "start_zoom": 1,
+          "end_zoom": 1.14,
+          "focus_x_norm": 0.5,
+          "focus_y_norm": 0.48
+        },
+        "telemetry_badge": "SPACEX 8/12",
+        "captions": [
+          {
+            "start_rel_s": 0.2,
+            "end_rel_s": 1.8,
+            "text": "0.80X DETAIL",
+            "style": "metric"
+          }
+        ],
+        "sfx_type": "hit_marker"
+      },
+      {
+        "clip_id": "nasa_MAF_20240216_CS2_Rollout_SL_seg01",
+        "in_s": 2.74,
+        "out_s": 6.86,
+        "duration_s": 4.11,
+        "speed": 1,
+        "speed_keyframes": [
+          {
+            "at_rel_s": 0,
+            "speed": 1
+          }
+        ],
+        "zoom_pan": {
+          "start_zoom": 1,
+          "end_zoom": 1.1,
+          "focus_x_norm": 0.5,
+          "focus_y_norm": 0.48
+        },
+        "telemetry_badge": "SPACEX 9/12",
+        "captions": [
+          {
+            "start_rel_s": 0.2,
+            "end_rel_s": 1.8,
+            "text": "NO MARGIN LEFT",
+            "style": "impact"
+          }
+        ],
+        "sfx_type": "impact_punch"
+      },
+      {
+        "clip_id": "wm_141251195_seg01",
+        "in_s": 2.58,
+        "out_s": 7.02,
+        "duration_s": 4.11,
+        "speed": 1.08,
+        "speed_keyframes": [
+          {
+            "at_rel_s": 0,
+            "speed": 1.08
+          }
+        ],
+        "zoom_pan": {
+          "start_zoom": 1,
+          "end_zoom": 1.1,
+          "focus_x_norm": 0.5,
+          "focus_y_norm": 0.48
+        },
+        "telemetry_badge": "SPACEX 10/12",
+        "captions": [
+          {
+            "start_rel_s": 0.2,
+            "end_rel_s": 1.8,
+            "text": "WATCH CENTER",
+            "style": "impact"
+          }
+        ],
+        "sfx_type": "impact_punch"
+      },
+      {
+        "clip_id": "nasa_KSC-20251016-MH-DNQ01-0002-Sentinel_6B_Solar_Array_Deployment_and_Stow_Astrotech-M17398_seg01",
+        "in_s": 3.16,
+        "out_s": 6.44,
+        "duration_s": 4.11,
+        "speed": 0.8,
+        "speed_keyframes": [
+          {
+            "at_rel_s": 0,
+            "speed": 0.8
+          }
+        ],
+        "zoom_pan": {
+          "start_zoom": 1,
+          "end_zoom": 1.14,
+          "focus_x_norm": 0.5,
+          "focus_y_norm": 0.48
+        },
+        "telemetry_badge": "SPACEX 11/12",
+        "captions": [
+          {
+            "start_rel_s": 0.2,
+            "end_rel_s": 1.8,
+            "text": "0.80X DETAIL",
+            "style": "metric"
+          }
+        ],
+        "sfx_type": "hit_marker"
+      },
+      {
+        "clip_id": "wm_198529321_seg01",
+        "in_s": 2.58,
+        "out_s": 7.02,
+        "duration_s": 4.12,
+        "speed": 1.08,
+        "speed_keyframes": [
+          {
+            "at_rel_s": 0,
+            "speed": 1.08
+          }
+        ],
+        "zoom_pan": {
+          "start_zoom": 1,
+          "end_zoom": 1.1,
+          "focus_x_norm": 0.5,
+          "focus_y_norm": 0.48
+        },
+        "telemetry_badge": "SPACEX 12/12",
+        "captions": [
+          {
+            "start_rel_s": 0.2,
+            "end_rel_s": 1.8,
+            "text": "#1: SPACEX",
+            "style": "impact"
+          }
+        ],
+        "sfx_type": "impact_punch"
+      }
+    ],
+    "loop_bridge": {
+      "tail_caption": "SPOT FRAME 1?",
+      "crossfade_audio_ms": 180
+    },
+    "cover_frame": {
+      "clip_id": "ia_everyday-astronaut-starship-flight-4-4k-slow-mo-clean-audio_seg01",
+      "rel_s": 0.8,
+      "badge_text": "SPACEX"
+    },
+    "metadata": {
+      "title": "SpaceX Launches: Top 12 Moments in 40s",
+      "description": "12 verified SpaceX Launches raw moments.\n\nAttribution: KSC (https://images.nasa.gov/details/KSC-20250924-MH-AJN01-0001-SpaceX_IMAP_Isolated_Launch_Views-M16776) - CC0 | NASA Kennedy Space Center (https://commons.wikimedia.org/wiki/File:TRACERS_Launch_Coverage_(KSC-20250723-VP-SPX01-0001-M15467).webm) - CC0 | Everyday Astronaut (https://archive.org/details/everyday-astronaut-starship-flight-4-4k-slow-mo-clean-audio) - CC0 | NASA (https://commons.wikimedia.org/wiki/File:NASA_Picks_SpaceX_for_Artemis_Human_Lunar_Lander_Development.webm) - CC0 | Dave Proffer (https://commons.wikimedia.org/wiki/File:Falcon_9_launch_as_seen_from_Santa_Barbara.webm) - CC-BY | The Eloquent Peasant (https://commons.wikimedia.org/wiki/File:SpaceX_CRS-35_launch_and_jellyfish_cloud.webm) - CC-BY | adimifus (https://commons.wikimedia.org/wiki/File:Starship_Test_Flight!.webm) - CC-BY | Hawkertech (https://commons.wikimedia.org/wiki/File:Spacex_Iridium_Launch_from_backyard.webm) - CC-BY | MAF (https://images.nasa.gov/details/MAF_20240216_CS2_Rollout_SL) - CC0 | Luis Martinez (https://commons.wikimedia.org/wiki/File:SpaceX_Starship_IFT-1_Matamoros.webm) - CC-BY | USSF 30th Space Wing/Dan Quinajon (https://images.nasa.gov/details/KSC-20251016-MH-DNQ01-0002-Sentinel_6B_Solar_Array_Deployment_and_Stow_Astrotech-M17398) - CC0 | NASA Authors &amp; editors: Robert Nemiroff, Jerry Bonnell, Cecilia Chirenti, Keighley Rockcliffe A service of: ASD at NASA / GSFC, NASA Science Activation &amp (https://commons.wikimedia.org/wiki/File:Launch_of_the_Roman_Space_Telescope_(NASA_livestream).webm) - CC0\n\n#SpaceXLaunches #RawFootage #Shorts",
+      "hashtags": [
+        "#SpaceXLaunches",
+        "#RawFootage",
+        "#Shorts"
+      ],
+      "tags": [
+        "spacex-launch",
+        "spacex launches highlights",
+        "shorts",
+        "codered"
+      ]
+    },
+    "thumbnail_spec": {
+      "source_clip_id": "ia_everyday-astronaut-starship-flight-4-4k-slow-mo-clean-audio_seg01",
+      "frame_sec": 1.5,
+      "crop_zoom": 1.15,
+      "badge_text_2_4_words": "SPACEX #1"
+    }
+  },
+  "long_plan": {
+    "target_duration_s": 576,
+    "hook_3s": [
+      {
+        "clip_id": "wm_149745891_seg01",
+        "in_s": 1,
+        "out_s": 2,
+        "duration_s": 1,
+        "speed": 1,
+        "zoom": 1.1,
+        "caption": "SPACEX PROOF"
+      },
+      {
+        "clip_id": "wm_155125861_seg01",
+        "in_s": 1,
+        "out_s": 2,
+        "duration_s": 1,
+        "speed": 1,
+        "zoom": 1.14,
+        "caption": "RAW 1080P"
+      },
+      {
+        "clip_id": "wm_204282338_seg01",
+        "in_s": 1,
+        "out_s": 2,
+        "duration_s": 1,
+        "speed": 1,
+        "zoom": 1.18,
+        "caption": "ACT 1 NOW"
+      }
+    ],
+    "chapters": [
+      {
+        "chapter_index": 1,
+        "title": "Act 1: SpaceX Launches Sequence",
+        "start_s": 3,
+        "synth_energy": "ambient_pulse",
+        "segments": [
+          {
+            "clip_id": "wm_99390942_seg01",
+            "in_s": 0,
+            "out_s": 25.11,
+            "duration_s": 27.29,
+            "speed": 0.92,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.92
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #4",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "ACT STEP 1",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "wm_90883395_seg01",
+            "in_s": 0,
+            "out_s": 25.73,
+            "duration_s": 27.29,
+            "speed": 0.943,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.943
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #5",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "KEY SEQUENCE",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "wm_117006110_seg01",
+            "in_s": 0,
+            "out_s": 23.2,
+            "duration_s": 27.29,
+            "speed": 0.85,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.85
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #6",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "0.80X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "wm_195281599_seg01",
+            "in_s": 0,
+            "out_s": 25.11,
+            "duration_s": 27.29,
+            "speed": 0.92,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.92
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #7",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "SPACEX PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          }
+        ]
+      },
+      {
+        "chapter_index": 2,
+        "title": "Act 2: SpaceX Launches Sequence",
+        "start_s": 112.2,
+        "synth_energy": "medium_pulse",
+        "segments": [
+          {
+            "clip_id": "wm_107396861_seg01",
+            "in_s": 0,
+            "out_s": 25.73,
+            "duration_s": 27.29,
+            "speed": 0.943,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.943
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #8",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "TURN POINT",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "wm_112791507_seg01",
+            "in_s": 0,
+            "out_s": 25.11,
+            "duration_s": 27.29,
+            "speed": 0.92,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.92
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #9",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "CRITICAL FRAME",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "wm_56578454_seg01",
+            "in_s": 0,
+            "out_s": 23.2,
+            "duration_s": 27.29,
+            "speed": 0.85,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.85
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #10",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "0.80X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "nasa_KSC-20250924-MH-USF01-0001-Sentinel_6B_Spacecraft_Transport_Arrival_Uncrating_Astrotech_VSFB-M17135_seg01",
+            "in_s": 0,
+            "out_s": 25.71,
+            "duration_s": 27.29,
+            "speed": 0.942,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.942
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #11",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "ACT STEP 8",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          }
+        ]
+      },
+      {
+        "chapter_index": 3,
+        "title": "Act 3: SpaceX Launches Sequence",
+        "start_s": 221.3,
+        "synth_energy": "driving_arp",
+        "segments": [
+          {
+            "clip_id": "nasa_KSC-20210502-MH-JBP01_0001-SpaceX_Crew_1_Splashdown_Drone_Imagery-3275583_seg01",
+            "in_s": 0,
+            "out_s": 25.11,
+            "duration_s": 27.29,
+            "speed": 0.92,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.92
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #12",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "KEY SEQUENCE",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "nasa_KSC-20261001-MH-AJN01-0001-SpaceX_Crew_13_Isolated_Launch_and_Landing_Views-M26153_seg01",
+            "in_s": 0,
+            "out_s": 25.11,
+            "duration_s": 27.29,
+            "speed": 0.92,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.92
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #13",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "0.80X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "wm_187641475_seg02",
+            "in_s": 0,
+            "out_s": 23.2,
+            "duration_s": 27.29,
+            "speed": 0.85,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.85
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #14",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "0.80X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "ia_everyday-astronaut-starship-flight-4-4k-slow-mo-clean-audio_seg02",
+            "in_s": 0,
+            "out_s": 25.11,
+            "duration_s": 27.29,
+            "speed": 0.92,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.92
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #15",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "TURN POINT",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          }
+        ]
+      },
+      {
+        "chapter_index": 4,
+        "title": "Act 4: SpaceX Launches Sequence",
+        "start_s": 330.5,
+        "synth_energy": "sub_tension",
+        "segments": [
+          {
+            "clip_id": "wm_103945182_seg05",
+            "in_s": 0,
+            "out_s": 25.11,
+            "duration_s": 27.29,
+            "speed": 0.92,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.92
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #16",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "CRITICAL FRAME",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "wm_64995092_seg04",
+            "in_s": 0,
+            "out_s": 25.73,
+            "duration_s": 27.29,
+            "speed": 0.943,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.943
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #17",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "EXACT TIMING",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "wm_201713140_seg02",
+            "in_s": 0,
+            "out_s": 23.2,
+            "duration_s": 27.29,
+            "speed": 0.85,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.85
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #18",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "0.80X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "wm_141216520_seg02",
+            "in_s": 0,
+            "out_s": 25.11,
+            "duration_s": 27.29,
+            "speed": 0.92,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.92
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #19",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "KEY SEQUENCE",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          }
+        ]
+      },
+      {
+        "chapter_index": 5,
+        "title": "Act 5: SpaceX Launches Sequence",
+        "start_s": 439.6,
+        "synth_energy": "climax_drop",
+        "segments": [
+          {
+            "clip_id": "wm_65024241_seg02",
+            "in_s": 0,
+            "out_s": 25.73,
+            "duration_s": 27.29,
+            "speed": 0.943,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.943
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #20",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "0.80X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "nasa_MAF_20260824_CS4_BT_BLDG103_to_Pegasus_seg01",
+            "in_s": 0,
+            "out_s": 25.11,
+            "duration_s": 27.29,
+            "speed": 0.92,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.92
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #21",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "SPACEX PROOF",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "wm_141251195_seg03",
+            "in_s": 0,
+            "out_s": 23.2,
+            "duration_s": 27.29,
+            "speed": 0.85,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.85
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #22",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "0.80X DETAIL",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "hit_marker"
+          },
+          {
+            "clip_id": "nasa_KSC-20250926-MH-USF01-0001-Sentinel_6B_Solar_Array_Cover_Install_SC_Rotation-M17135_seg01",
+            "in_s": 0,
+            "out_s": 25.71,
+            "duration_s": 27.29,
+            "speed": 0.942,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.942
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #23",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "CRITICAL FRAME",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          },
+          {
+            "clip_id": "nasa_KSC-20260824-MH-FMX01-0001-Roman_Space_Telescope_Transport_PHSF_to_LC_39A-M26249_seg01",
+            "in_s": 0,
+            "out_s": 25.02,
+            "duration_s": 27.2,
+            "speed": 0.92,
+            "speed_keyframes": [
+              {
+                "at_rel_s": 0,
+                "speed": 0.92
+              }
+            ],
+            "zoom_pan": {
+              "start_zoom": 1,
+              "end_zoom": 1.12,
+              "focus_x_norm": 0.5,
+              "focus_y_norm": 0.48
+            },
+            "telemetry_badge": "SPACEX • #24",
+            "captions": [
+              {
+                "start_rel_s": 1.2,
+                "end_rel_s": 3.2,
+                "text": "EXACT TIMING",
+                "style": "metric"
+              }
+            ],
+            "sfx_type": "ui_click_tick"
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "title": "SpaceX Launches: 5-Act Raw Breakdown & Moments",
+      "description": "24 unique verified SpaceX Launches clips across 5 acts.\n\n00:03 Act 1: SpaceX Launches Sequence\n01:52 Act 2: SpaceX Launches Sequence\n03:41 Act 3: SpaceX Launches Sequence\n05:30 Act 4: SpaceX Launches Sequence\n07:19 Act 5: SpaceX Launches Sequence\n\nCC BY-SA / CC-BY Attribution:\nUS Customs and Border Protection (https://commons.wikimedia.org/wiki/File:RF_IFT2_Aerostat.webm) - CC0 | Anne Toal (https://commons.wikimedia.org/wiki/File:SpaceX_Starship_integrated_flight_test_-5_-_launch_and_catch_-_13_October_2024.webm) - CC-BY | U.S. Space Force video by Senior Airman Tyler Moody (https://commons.wikimedia.org/wiki/File:Falcon_9_MDA_CHORUS_Launches_from_Cape_Canaveral_Space_Force_Station_(1031829).webm) - CC0 | U.S. Air Force/30th Space Wing Public Affairs/Tech. Sgt. Kurt Villavicencio (https://commons.wikimedia.org/wiki/File:SpaceX_Falcon_9_Formosat-5_Launch.webm) - CC0 | The White House (https://commons.wikimedia.org/wiki/File:President_Trump_and_VP_Pence_Watch_Historic_Manned_SpaceX_Falcon_9_Launch.webm) - CC0 | U.S. Space Force video by Airman 1st Class Rocio Romo (https://commons.wikimedia.org/wiki/File:NROL-85-_Mission_First,_Safety_Always.webm) - CC0 | U.S. Space Force video by Gwendolyn Kurzen (https://commons.wikimedia.org/wiki/File:Starlink_10-35_Launches_from_Cape_Canaveral_Space_Force_Station_(1011941).webm) - CC0 | U.S. Space Force photo by Airman 1st Class Dakota Raub (https://commons.wikimedia.org/wiki/File:Space_Launch_Delta_45_Supports_Successful_Transporter-2_Launch_(210630-X-WN929-1001).webm) - CC0 | U.S. Space Force Video by Airman 1st Class Rocio Romo (https://commons.wikimedia.org/wiki/File:SpaceX_DART_Mission_Launch_Viewing_(211123-F-TD231-1001).webm) - CC0 | NASAKennedy (https://commons.wikimedia.org/wiki/File:Liftoff_in_UHD_of_SpaceX_Falcon_9_on_CRS-10_Mission.webm) - CC0 | USSF 30th Space Wing/Rodney Jones (https://images.nasa.gov/details/KSC-20250924-MH-USF01-0001-Sentinel_6B_Spacecraft_Transport_Arrival_Uncrating_Astrotech_VSFB-M17135) - CC0 | NASA/Jamie Peer (https://images.nasa.gov/details/KSC-20210502-MH-JBP01_0001-SpaceX_Crew_1_Splashdown_Drone_Imagery-3275583) - CC0\n\n#SpaceXLaunches #Breakdown",
+      "hashtags": [
+        "#SpaceXLaunches",
+        "#Breakdown"
+      ],
+      "tags": [
+        "spacex-launch",
+        "spacex launches breakdown",
+        "spacex launches 1080p",
+        "spacex launches raw",
+        "cc by sa footage",
+        "coderedengine"
+      ]
+    },
+    "thumbnail_spec": {
+      "source_clip_id": "wm_149745891_seg01",
+      "frame_sec": 4,
+      "crop_zoom": 1.18,
+      "badge_text_2_4_words": "SPACEX 5-ACT"
+    }
+  },
+  "platform_metadata": {
+    "youtube_shorts": {
+      "title": "SpaceX Launches: Top 12 Moments in 40s",
+      "description": "12 verified SpaceX Launches raw moments.\n\nAttribution: KSC (https://images.nasa.gov/details/KSC-20250924-MH-AJN01-0001-SpaceX_IMAP_Isolated_Launch_Views-M16776) - CC0 | NASA Kennedy Space Center (https://commons.wikimedia.org/wiki/File:TRACERS_Launch_Coverage_(KSC-20250723-VP-SPX01-0001-M15467).webm) - CC0 | Everyday Astronaut (https://archive.org/details/everyday-astronaut-starship-flight-4-4k-slow-mo-clean-audio) - CC0 | NASA (https://commons.wikimedia.org/wiki/File:NASA_Picks_SpaceX_for_Artemis_Human_Lunar_Lander_Development.webm) - CC0 | Dave Proffer (https://commons.wikimedia.org/wiki/File:Falcon_9_launch_as_seen_from_Santa_Barbara.webm) - CC-BY | The Eloquent Peasant (https://commons.wikimedia.org/wiki/File:SpaceX_CRS-35_launch_and_jellyfish_cloud.webm) - CC-BY | adimifus (https://commons.wikimedia.org/wiki/File:Starship_Test_Flight!.webm) - CC-BY | Hawkertech (https://commons.wikimedia.org/wiki/File:Spacex_Iridium_Launch_from_backyard.webm) - CC-BY | MAF (https://images.nasa.gov/details/MAF_20240216_CS2_Rollout_SL) - CC0 | Luis Martinez (https://commons.wikimedia.org/wiki/File:SpaceX_Starship_IFT-1_Matamoros.webm) - CC-BY | USSF 30th Space Wing/Dan Quinajon (https://images.nasa.gov/details/KSC-20251016-MH-DNQ01-0002-Sentinel_6B_Solar_Array_Deployment_and_Stow_Astrotech-M17398) - CC0 | NASA Authors &amp; editors: Robert Nemiroff, Jerry Bonnell, Cecilia Chirenti, Keighley Rockcliffe A service of: ASD at NASA / GSFC, NASA Science Activation &amp (https://commons.wikimedia.org/wiki/File:Launch_of_the_Roman_Space_Telescope_(NASA_livestream).webm) - CC0\n\n#SpaceXLaunches #RawFootage #Shorts",
+      "hashtags": [
+        "#SpaceXLaunches",
+        "#RawFootage",
+        "#Shorts"
+      ],
+      "tags": [
+        "spacex-launch",
+        "spacex launches highlights",
+        "shorts",
+        "codered"
+      ]
+    },
+    "youtube_long": {
+      "title": "SpaceX Launches: 5-Act Raw Breakdown & Moments",
+      "description": "24 unique verified SpaceX Launches clips across 5 acts.\n\n00:03 Act 1: SpaceX Launches Sequence\n01:52 Act 2: SpaceX Launches Sequence\n03:41 Act 3: SpaceX Launches Sequence\n05:30 Act 4: SpaceX Launches Sequence\n07:19 Act 5: SpaceX Launches Sequence\n\nCC BY-SA / CC-BY Attribution:\nUS Customs and Border Protection (https://commons.wikimedia.org/wiki/File:RF_IFT2_Aerostat.webm) - CC0 | Anne Toal (https://commons.wikimedia.org/wiki/File:SpaceX_Starship_integrated_flight_test_-5_-_launch_and_catch_-_13_October_2024.webm) - CC-BY | U.S. Space Force video by Senior Airman Tyler Moody (https://commons.wikimedia.org/wiki/File:Falcon_9_MDA_CHORUS_Launches_from_Cape_Canaveral_Space_Force_Station_(1031829).webm) - CC0 | U.S. Air Force/30th Space Wing Public Affairs/Tech. Sgt. Kurt Villavicencio (https://commons.wikimedia.org/wiki/File:SpaceX_Falcon_9_Formosat-5_Launch.webm) - CC0 | The White House (https://commons.wikimedia.org/wiki/File:President_Trump_and_VP_Pence_Watch_Historic_Manned_SpaceX_Falcon_9_Launch.webm) - CC0 | U.S. Space Force video by Airman 1st Class Rocio Romo (https://commons.wikimedia.org/wiki/File:NROL-85-_Mission_First,_Safety_Always.webm) - CC0 | U.S. Space Force video by Gwendolyn Kurzen (https://commons.wikimedia.org/wiki/File:Starlink_10-35_Launches_from_Cape_Canaveral_Space_Force_Station_(1011941).webm) - CC0 | U.S. Space Force photo by Airman 1st Class Dakota Raub (https://commons.wikimedia.org/wiki/File:Space_Launch_Delta_45_Supports_Successful_Transporter-2_Launch_(210630-X-WN929-1001).webm) - CC0 | U.S. Space Force Video by Airman 1st Class Rocio Romo (https://commons.wikimedia.org/wiki/File:SpaceX_DART_Mission_Launch_Viewing_(211123-F-TD231-1001).webm) - CC0 | NASAKennedy (https://commons.wikimedia.org/wiki/File:Liftoff_in_UHD_of_SpaceX_Falcon_9_on_CRS-10_Mission.webm) - CC0 | USSF 30th Space Wing/Rodney Jones (https://images.nasa.gov/details/KSC-20250924-MH-USF01-0001-Sentinel_6B_Spacecraft_Transport_Arrival_Uncrating_Astrotech_VSFB-M17135) - CC0 | NASA/Jamie Peer (https://images.nasa.gov/details/KSC-20210502-MH-JBP01_0001-SpaceX_Crew_1_Splashdown_Drone_Imagery-3275583) - CC0\n\n#SpaceXLaunches #Breakdown",
+      "hashtags": [
+        "#SpaceXLaunches",
+        "#Breakdown"
+      ],
+      "tags": [
+        "spacex-launch",
+        "spacex launches breakdown",
+        "spacex launches 1080p",
+        "spacex launches raw",
+        "cc by sa footage",
+        "coderedengine"
+      ]
+    },
+    "tiktok": {
+      "title": "Earth Storms & Nature 12 raw moments in 1080p",
+      "description": "Earth Storms & Nature 12 raw highlights #EarthStormsNature #earthstormsnature #rawfootage #highlights",
+      "hashtags": [
+        "#EarthStormsNature",
+        "#earthstormsnature",
+        "#rawfootage",
+        "#highlights"
+      ],
+      "tags": [
+        "earth-storms-nature",
+        "earth storms & nature",
+        "rawfootage",
+        "highlights"
+      ]
+    },
+    "tiktok_long": {
+      "title": "Earth Storms & Nature full 5-act showcase (no commentary, 1080p)",
+      "description": "Earth Storms & Nature full 5-act raw showcase #EarthStormsNature #earthstormsnature #1080p #showcase",
+      "hashtags": [
+        "#EarthStormsNature",
+        "#earthstormsnature",
+        "#1080p",
+        "#showcase"
+      ],
+      "tags": [
+        "earth-storms-nature",
+        "earth storms & nature",
+        "1080p",
+        "showcase"
+      ]
+    },
+    "rumble": {
+      "title": "ISS Earth Orbit Unfiltered Short Highlights",
+      "description": "12 verified ISS Earth Orbit moments.\n\nAttribution: NASA Johnson Space Center (https://commons.wikimedia.org/wiki/File:Hurricane_Erin_Seen_From_International_Space_Station_-_8-19-2025_(jsc2025m000148).webm) - CC0 | NASA Johnson (https://commons.wikimedia.org/wiki/File:International_Space_Station_Benefits_for_Humanity_2022.webm) - CC0 | HQ (https://images.nasa.gov/details/296_GEDI) - CC0 | JSC (https://images.nasa.gov/details/jsc2024m000163_Soyuz_MS-25_Landing_Highlights) - CC0 | NASA/Jeff Williams (https://commons.wikimedia.org/wiki/File:The_Earth_4K_Extended_Edition.webm) - CC0 | NASA (https://commons.wikimedia.org/wiki/File:ISS_4K_Crew_Earth_Observations.webm) - CC0 | NASA / Jeff Williams (https://commons.wikimedia.org/wiki/File:Jeff%E2%80%99s_Earth_-_4K.webm) - CC0 | Video frames: NASA / Sound track: Scott Buckley (https://commons.wikimedia.org/wiki/File:NEOWISE_from_the_International_space_station.webm) - CC0 | Sen Corporation Ltd. (https://archive.org/details/livestream-of-earth-space-international-space-station-sen-2025-02-13-19-02) - CC0 | GSFC (https://images.nasa.gov/details/GSFC_20171107_Ionosphere_m12532_ICON) - CC0 | Main louault_anne channel (https://tube-sciences-technologies.apps.education.fr/videos/watch/766a404d-44bc-46be-93bc-ef4de0d13a1c) - CC-BY | NASA Jet Propulsion Laboratory (https://commons.wikimedia.org/wiki/File:NASA%27s_OPALS_Beams_Video_from_Space.webm) - CC0",
+      "hashtags": [
+        "#ISSEarthOrbit",
+        "#rawfootage",
+        "#highlights",
+        "#codered"
+      ],
+      "tags": [
+        "iss-earth-4k",
+        "iss earth orbit",
+        "raw",
+        "highlights"
+      ],
+      "category": "Gaming",
+      "licensing": "non_exclusive"
+    },
+    "rumble_long": {
+      "title": "ISS Earth Orbit Full Uncut 5-Act Showcase",
+      "description": "24 unique ISS Earth Orbit moments, raw footage only.\n\n00:03 Act 1: ISS Earth Orbit Sequence\n01:52 Act 2: ISS Earth Orbit Sequence\n03:41 Act 3: ISS Earth Orbit Sequence\n05:30 Act 4: ISS Earth Orbit Sequence\n07:19 Act 5: ISS Earth Orbit Sequence\n\nAttribution: KSC (https://images.nasa.gov/details/KSC-20231205-VP-MWC01-002-ISS25TH-HORIZONTAL-M1852-SUPERCUT-UHD) - CC0 | www.saispace.in (https://archive.org/details/fuji-side) - CC0 | jsc2018m000424_After-the-Storm_MXF (https://archive.org/details/jsc2018m000424_After-the-Storm_MXF) - CC0 | NASA's Scientific Visualization Studio - Enterprise Multimedia and Integrated Technical Services/Shane Apple (https://commons.wikimedia.org/wiki/File:Seeing_Earth_as_Only_NASA_Can_(SVS14831).webm) - CC0 | NASA Johnson Space Center (https://commons.wikimedia.org/wiki/File:Hurricane_Erin_Seen_From_International_Space_Station_-_8-19-2025_(jsc2025m000148).webm) - CC0 | NASA Johnson (https://commons.wikimedia.org/wiki/File:2020_Space_Station_Science_Photos.webm) - CC0 | HQ (https://images.nasa.gov/details/296_GEDI) - CC0 | JSC (https://images.nasa.gov/details/jsc2022m000117_Down_to_Earth_S2_E1_Changing_Your_Perspective-SOCIAL) - CC0 | NASA/Jeff Williams (https://commons.wikimedia.org/wiki/File:The_Earth_4K_Extended_Edition.webm) - CC0 | NASA (https://commons.wikimedia.org/wiki/File:Time-lapse_Earth_Flyover_from_NASA_Astronaut_in_Space.webm) - CC0 | NASA / Jeff Williams (https://commons.wikimedia.org/wiki/File:Jeff%E2%80%99s_Earth_-_4K.webm) - CC0 | Video frames: NASA / Sound track: Scott Buckley (https://commons.wikimedia.org/wiki/File:NEOWISE_from_the_International_space_station.webm) - CC0",
+      "hashtags": [
+        "#ISSEarthOrbit",
+        "#uncut",
+        "#rawfootage",
+        "#codered"
+      ],
+      "tags": [
+        "iss-earth-4k",
+        "iss earth orbit",
+        "uncut",
+        "raw"
+      ],
+      "category": "Gaming",
+      "licensing": "non_exclusive"
+    },
+    "odysee": {
+      "claim_slug": "deep-space-cosmos-short-ep-real-go-check-v2",
+      "title": "Deep Space Cosmos Raw Highlights (1080p)",
+      "description": "Verified Deep Space Cosmos raw clips.\n\nAttribution: Kevin M. Gill (https://commons.wikimedia.org/wiki/File:Mt_Sharp,_Northwestern_Slope_(49288574068).webm) - CC-BY | NASA (https://commons.wikimedia.org/wiki/File:%C2%BFEs_Marte_habitable-_Preguntamos_a_una_cient%C3%ADfica_de_la_NASA.webm) - CC0 | NASA JPL (https://images.nasa.gov/details/KSC-20200407-MH-JPL01-0001-Mars_2020_Perseverance_Rover_Turnover_in_PHSF-3247923) - CC0 | NASA's Scientific Visualization Studio - NASA/SDOAdditional imagery of this solar event can be found here. (https://commons.wikimedia.org/wiki/File:NASA,_NOAA_Announce_That_the_Sun_Has_Reached_the_Solar_Maximum_Period_(SVS14683_-_008_13778_Anemone_Eruption_Best_1080).webm) - CC0 | NASA's Scientific Visualization Studio - Advocates in Manpower Management, Inc./Sophia Roberts, KBR Wyle Services, LLC/Michael McClare, ADNET Systems, Inc./Aaro (https://commons.wikimedia.org/wiki/File:James_Webb_Space_Telescope_Encapsulation_(SVS14079_-_Encapsulation_-_Mid_Level).webm) - CC0 | NASA's Scientific Visualization Studio - Advocates in Manpower Management, Inc./Sophia Roberts, KBR Wyle Services, LLC/Michael McClare, Duncan Wiles, Advocates  (https://commons.wikimedia.org/wiki/File:Elements_of_Webb-_Super_Black_Ep11_(SVS14013).webm) - CC0 | NASA/ JHUAPL (https://commons.wikimedia.org/wiki/File:After_60_Years,_Nuclear_Power_for_Spaceflight_is_Still_Tried_and_True.webm) - CC0 | NASA/JPL-CALTECH/CNES/CNRS/LANL (https://commons.wikimedia.org/wiki/File:PIA24426-MarsPerseveranceRover-20210216.webm) - CC0 | Elekes Andor (https://commons.wikimedia.org/wiki/File:Hotel_Prestigio_(2).ogg) - CC-BY | NASA Goddard (https://commons.wikimedia.org/wiki/File:The_James_Webb_Space_Telescope_Completes_its_Final_Environmental_Tests_QbyKJlmOQbY.webm) - CC0 | James Webb Space Telescope (JWST) (https://commons.wikimedia.org/wiki/File:The_Webb_Telescope_Journey_to_Space,_Episode_6.webm) - CC0 | BAYERN 1 (https://commons.wikimedia.org/wiki/File:Oberammergau_von_oben_im_Sonnenaufgang.webm) - CC-BY",
+      "hashtags": [
+        "#rawfootage",
+        "#DeepSpaceCosmos",
+        "#highlights",
+        "#ccbysa",
+        "#1080p"
+      ],
+      "tags": [
+        "deep-space-cosmos",
+        "deep space cosmos",
+        "rawfootage",
+        "highlights",
+        "1080p"
+      ]
+    },
+    "odysee_long": {
+      "claim_slug": "deep-space-cosmos-long-ep-real-go-check-v2",
+      "title": "Deep Space Cosmos 5-Act Technical & Visual Showcase",
+      "description": "24 coherent Deep Space Cosmos raw moments.\n\n00:03 Act 1: Deep Space Cosmos Sequence\n01:52 Act 2: Deep Space Cosmos Sequence\n03:41 Act 3: Deep Space Cosmos Sequence\n05:30 Act 4: Deep Space Cosmos Sequence\n07:19 Act 5: Deep Space Cosmos Sequence\n\nAttribution: Genna Duberstein, Tom Bridgman, Karen Fox (https://images.nasa.gov/details/GSFC_20150630_SDO_m11908_ArchingEruption) - CC0 | Joy Ng, Kathalina Tran, Sarah Frazier, Genna Duberstein, Robert C. Garner, Karen Fox, Ashley Morrow, Aaron Lepsch (https://images.nasa.gov/details/GSFC_20160624_SDO_m12292_Jul_Sunspot) - CC0 | NASA's Scientific Visualization Studio - KBR Wyle Services, LLC/Scott Wiessinger, Global Science and Technology, Inc./Tom Bridgman (https://commons.wikimedia.org/wiki/File:SDO_Video_Toolkit_(SVS14126_-_4038_Solar_Ballet_CU_mk_II).webm) - CC0 | NASA's Scientific Visualization Studio - Beth Anthony (https://commons.wikimedia.org/wiki/File:AMS_Media_Briefing-_The_2024_Total_Solar_Eclipse_%26_NASA_(SVS14519_-_SpaceWeather_FlareCompilation).webm) - CC0 | NASA Jet Propulsion Laboratory (https://commons.wikimedia.org/wiki/File:NASA-Mars2020Rover-FirstTestDrive-20191217.webm) - CC0 | NASA/JPL (https://commons.wikimedia.org/wiki/File:RIMFAX_installation_on_the_Mars_2020_Perseverance_rover.webm) - CC0 | NASA Langley Research Center (https://commons.wikimedia.org/wiki/File:Lunar_Regolith_Animation_(GCD_Lunar_Regolith_Animation-Final).webm) - CC0 | NASA's Scientific Visualization Studio - Global Science and Technology, Inc./Tom Bridgman, KBR Wyle Services, LLC/Scott Wiessinger, ADNET Systems, Inc./Laurence (https://commons.wikimedia.org/wiki/File:Solar_X-flare_May_3,_2022_(SVS5000_-_20220503_AR12994X11_AIA171_noPSF_2048p30).webm) - CC0 | European Space Agency (https://commons.wikimedia.org/wiki/File:Jezero_crater_flyover_ESA453285.webm) - CC-BY-SA | NASA's Scientific Visualization Studio - Advocates in Manpower Management, Inc./Michael P. Menzel, STScI/Leah Hustak, KBR Wyle Services, LLC/Michael Lentz, KBR  (https://commons.wikimedia.org/wiki/File:Designing_Webb_(SVS14185).webm) - CC0 | NASA's Scientific Visualization Studio - KBR Wyle Services, LLC/Michael McClare, KBR Wyle Services, LLC/Michael Starobin, Advocates in Manpower Management, Inc. (https://commons.wikimedia.org/wiki/File:Webb_Instrument_Overview_(SVS14136).webm) - CC0 | Wikideas1 (https://commons.wikimedia.org/wiki/File:Moon_360_animation.webm) - CC0",
+      "hashtags": [
+        "#rawfootage",
+        "#DeepSpaceCosmos",
+        "#showcase",
+        "#ccbysa",
+        "#1080p"
+      ],
+      "tags": [
+        "deep-space-cosmos",
+        "deep space cosmos",
+        "showcase",
+        "1080p",
+        "ccbysa"
+      ]
+    }
+  }
+}

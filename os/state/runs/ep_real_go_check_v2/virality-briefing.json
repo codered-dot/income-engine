@@ -1,0 +1,5590 @@
+{
+  "schema_version": "2026.12.2",
+  "run_meta": {
+    "episode_id": "ep_real_go_check_v2",
+    "checked_at_utc": "2026-12-19T11:31:16.827Z",
+    "fresh_until_utc": "2026-12-20T11:31:16.827Z",
+    "max_evidence_age_hours": 24,
+    "pipeline_mode": "standard",
+    "operating_model": "per_platform_independent_topic_masters"
+  },
+  "weights": {
+    "w_twitch": 0.35,
+    "w_social": 0.3,
+    "w_search": 0.25,
+    "w_alt": 0.1,
+    "updated_at_utc": "2026-12-19T11:31:16.827Z"
+  },
+  "global_evidence_sources": [
+    {
+      "source_name": "youtube_suggest",
+      "source_platform": "youtube",
+      "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=SuperTuxKart",
+      "checked_at_utc": "2026-12-19T11:31:16.827Z",
+      "http_status": 200,
+      "normalized_score": 100,
+      "raw_metrics": {
+        "suggestions": 10
+      }
+    },
+    {
+      "source_name": "google_trends",
+      "source_platform": "youtube",
+      "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+      "checked_at_utc": "2026-12-19T11:31:16.827Z",
+      "http_status": 200,
+      "normalized_score": 0,
+      "raw_metrics": {
+        "rss_hit": false
+      }
+    },
+    {
+      "source_name": "wikipedia",
+      "source_platform": "youtube",
+      "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/SuperTuxKart/daily/20261212/20261218",
+      "checked_at_utc": "2026-12-19T11:31:16.827Z",
+      "http_status": 200,
+      "normalized_score": 42,
+      "raw_metrics": {
+        "latest_views": 253
+      }
+    },
+    {
+      "source_name": "virlo",
+      "source_platform": "tiktok",
+      "evidence_url": "https://virlo.ai/trending",
+      "checked_at_utc": "2026-12-19T11:31:16.827Z",
+      "http_status": 200,
+      "normalized_score": 20,
+      "raw_metrics": {
+        "hit": false
+      }
+    },
+    {
+      "source_name": "tiktok_web",
+      "source_platform": "tiktok",
+      "evidence_url": "https://www.tiktok.com/tag/aviationflight4k",
+      "checked_at_utc": "2026-12-19T11:31:16.827Z",
+      "http_status": 200,
+      "normalized_score": 0,
+      "raw_metrics": {
+        "ok": true
+      }
+    },
+    {
+      "source_name": "google_trends",
+      "source_platform": "tiktok",
+      "evidence_url": "https://trends.google.com/trending/rss?geo=GB",
+      "checked_at_utc": "2026-12-19T11:31:16.827Z",
+      "http_status": 200,
+      "normalized_score": 25,
+      "raw_metrics": {
+        "gb_hit": true
+      }
+    },
+    {
+      "source_name": "google_trends",
+      "source_platform": "rumble",
+      "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+      "checked_at_utc": "2026-12-19T11:31:16.827Z",
+      "http_status": 200,
+      "normalized_score": 25,
+      "raw_metrics": {
+        "us_hit": false
+      }
+    },
+    {
+      "source_name": "odysee",
+      "source_platform": "odysee",
+      "evidence_url": "https://lighthouse.odysee.tv/search?s=SuperTuxKart&size=15&claimType=file&mediaType=video&time_filter=today",
+      "checked_at_utc": "2026-12-19T11:31:16.827Z",
+      "http_status": 200,
+      "normalized_score": 65,
+      "raw_metrics": {
+        "today_supply": 0
+      }
+    },
+    {
+      "source_name": "hacker_news",
+      "source_platform": "odysee",
+      "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=SuperTuxKart",
+      "checked_at_utc": "2026-12-19T11:31:16.827Z",
+      "http_status": 200,
+      "normalized_score": 70,
+      "raw_metrics": {
+        "hn_points": 182
+      }
+    }
+  ],
+  "topic_pool_inventory": {
+    "spacex-launch": 57,
+    "iss-earth-4k": 57,
+    "minecraft": 2,
+    "earth-storms-nature": 60,
+    "deep-space-cosmos": 60
+  },
+  "platform_briefings": {
+    "youtube_shorts": {
+      "platform": "youtube_shorts",
+      "upload_enabled": true,
+      "category": "multi_category_cc",
+      "checked_at_utc": "2026-12-19T11:31:16.827Z",
+      "timestamps": {
+        "collected_at_utc": "2026-12-19T11:31:16.827Z",
+        "fresh_until_utc": "2026-12-20T11:31:16.827Z",
+        "max_age_hours": 24
+      },
+      "http_status": 200,
+      "heat_score": 50,
+      "weights": {
+        "source_weights": {
+          "w_twitch": 0.35,
+          "w_social": 0.3,
+          "w_search": 0.25,
+          "w_alt": 0.1
+        },
+        "signal_weights": {
+          "retention": 0.4,
+          "hook": 0.3,
+          "originality": 0.3
+        }
+      },
+      "candidates": [
+        {
+          "subject_id": "chess",
+          "subject_name": "Chess",
+          "subject_slug": "chess",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "chess"
+          ],
+          "platform_angle": "Chess Raw Highlights & Breakdown",
+          "heat_score": 74,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 74,
+            "s_search": 74,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_chess"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Chess",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Chess/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 72,
+              "raw_metrics": {
+                "latest_views": 11127
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "minecraft",
+          "subject_name": "Minecraft",
+          "subject_slug": "minecraft",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "minecraft",
+            "luanti",
+            "minetest"
+          ],
+          "platform_angle": "Minecraft Raw Highlights & Breakdown",
+          "heat_score": 73,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 73,
+            "s_search": 73,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 2,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_minecraft"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Minecraft",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Minecraft/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 69,
+              "raw_metrics": {
+                "latest_views": 6875
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "supertuxkart",
+          "subject_name": "SuperTuxKart",
+          "subject_slug": "supertuxkart",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "supertuxkart",
+            "tuxkart"
+          ],
+          "platform_angle": "SuperTuxKart Raw Highlights & Breakdown",
+          "heat_score": 64,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 64,
+            "s_search": 64,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_supertuxkart"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=SuperTuxKart",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/SuperTuxKart/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 42,
+              "raw_metrics": {
+                "latest_views": 253
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "xonotic",
+          "subject_name": "Xonotic",
+          "subject_slug": "xonotic",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "xonotic",
+            "nexuiz",
+            "arena fps"
+          ],
+          "platform_angle": "Xonotic Raw Highlights & Breakdown",
+          "heat_score": 61,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 61,
+            "s_search": 61,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_xonotic"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Xonotic",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Xonotic/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 33,
+              "raw_metrics": {
+                "latest_views": 58
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "0-ad",
+          "subject_name": "0 A.D.",
+          "subject_slug": "0-ad",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "0 a.d.",
+            "0ad",
+            "0-ad",
+            "wildfire games"
+          ],
+          "platform_angle": "0 A.D. Raw Highlights & Breakdown",
+          "heat_score": 55,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 55,
+            "s_search": 55,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_0-ad"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=0%20A.D.",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/0_A.D./daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 15,
+              "raw_metrics": {
+                "latest_views": 7
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "spacex-launch",
+          "subject_name": "SpaceX Launches",
+          "subject_slug": "spacex-launch",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "spacex",
+            "falcon 9",
+            "falcon heavy",
+            "starship",
+            "crew dragon",
+            "rocket launch"
+          ],
+          "platform_angle": "SpaceX Launches Raw Highlights & Breakdown",
+          "heat_score": 50,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 50,
+            "s_search": 50,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 57,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=SpaceX%20Launches",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/SpaceX_Launches/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "sim-racing",
+          "subject_name": "Sim Racing",
+          "subject_slug": "sim-racing",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "sim racing",
+            "rally",
+            "formula",
+            "nurburgring",
+            "torcs",
+            "speed dreams",
+            "motorsport"
+          ],
+          "platform_angle": "Sim Racing Raw Highlights & Breakdown",
+          "heat_score": 50,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 50,
+            "s_search": 50,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_sim-racing"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Sim%20Racing",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Sim_Racing/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "earth-storms-nature",
+          "subject_name": "Earth Storms & Nature",
+          "subject_slug": "earth-storms-nature",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "clouds",
+            "cloud",
+            "storm",
+            "thunderstorm",
+            "lightning",
+            "hurricane",
+            "cyclone",
+            "tornado",
+            "cumulonimbus",
+            "volcano",
+            "volcanic",
+            "lava",
+            "eruption",
+            "ocean",
+            "waves",
+            "waterfall",
+            "glacier",
+            "geyser",
+            "sunrise",
+            "sunset",
+            "mountain",
+            "river",
+            "forest",
+            "nature",
+            "wildlife",
+            "aurora borealis",
+            "northern lights",
+            "timelapse",
+            "time-lapse",
+            "time lapse",
+            "earth storms"
+          ],
+          "platform_angle": "Earth Storms & Nature Raw Highlights & Breakdown",
+          "heat_score": 45,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 45,
+            "s_search": 45,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 60,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Earth%20Storms%20%26%20Nature",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 30,
+              "raw_metrics": {
+                "suggestions": 3
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 60,
+              "raw_metrics": {
+                "rss_hit": true
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Earth_Storms_%26_Nature/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "iss-earth-4k",
+          "subject_name": "ISS Earth Orbit",
+          "subject_slug": "iss-earth-4k",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "international space station",
+            "earth from space",
+            "orbital view",
+            "iss expedition",
+            "aurora from space",
+            "iss cupola",
+            "iss timelapse",
+            "earth orbit",
+            "spacewalk"
+          ],
+          "platform_angle": "ISS Earth Orbit Raw Highlights & Breakdown",
+          "heat_score": 35,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 35,
+            "s_search": 35,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 57,
+          "accepted": false,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=ISS%20Earth%20Orbit",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 70,
+              "raw_metrics": {
+                "suggestions": 7
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/ISS_Earth_Orbit/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "open-sandbox-gameplay",
+          "subject_name": "Open Sandbox Gameplay",
+          "subject_slug": "open-sandbox-gameplay",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "minetest",
+            "luanti",
+            "minecraft",
+            "supertuxkart",
+            "xonotic",
+            "0 a.d.",
+            "flightgear",
+            "openarena",
+            "sandbox gameplay"
+          ],
+          "platform_angle": "Open Sandbox Gameplay Raw Highlights & Breakdown",
+          "heat_score": 20,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 20,
+            "s_search": 20,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_open-sandbox-gameplay"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Open%20Sandbox%20Gameplay",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 40,
+              "raw_metrics": {
+                "suggestions": 4
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Open_Sandbox_Gameplay/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "deep-space-cosmos",
+          "subject_name": "Deep Space Cosmos",
+          "subject_slug": "deep-space-cosmos",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "solar dynamics observatory",
+            "sdo",
+            "solar flare",
+            "coronal mass ejection",
+            "sunspot",
+            "sun",
+            "mars",
+            "perseverance",
+            "curiosity",
+            "ingenuity",
+            "moon",
+            "lunar",
+            "lro",
+            "apollo",
+            "james webb",
+            "jwst",
+            "nebula",
+            "galaxy",
+            "jupiter",
+            "saturn",
+            "pluto",
+            "comet",
+            "asteroid",
+            "cosmos",
+            "deep space",
+            "supernova",
+            "exoplanet"
+          ],
+          "platform_angle": "Deep Space Cosmos Raw Highlights & Breakdown",
+          "heat_score": 10,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 10,
+            "s_search": 10,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 60,
+          "accepted": false,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Deep%20Space%20Cosmos",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "suggestions": 2
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Deep_Space_Cosmos/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "aviation-flight-4k",
+          "subject_name": "Aviation & Flight 4K",
+          "subject_slug": "aviation-flight-4k",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "aircraft",
+            "airplane",
+            "airbus",
+            "boeing",
+            "jet",
+            "fighter jet",
+            "helicopter",
+            "cockpit",
+            "runway",
+            "landing",
+            "takeoff",
+            "take-off",
+            "aviation",
+            "aircraft carrier",
+            "supersonic",
+            "fpv",
+            "glider",
+            "flight test"
+          ],
+          "platform_angle": "Aviation & Flight 4K Raw Highlights & Breakdown",
+          "heat_score": 10,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 10,
+            "s_search": 10,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_aviation-flight-4k"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Aviation%20%26%20Flight%204K",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "suggestions": 2
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Aviation_%26_Flight_4K/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source_name": "youtube_suggest",
+          "source_platform": "youtube",
+          "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=SpaceX%20Launches",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 200,
+          "normalized_score": 100,
+          "raw_metrics": {
+            "suggestions": 10
+          }
+        },
+        {
+          "source_name": "google_trends",
+          "source_platform": "youtube",
+          "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 200,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "rss_hit": false
+          }
+        },
+        {
+          "source_name": "wikipedia",
+          "source_platform": "youtube",
+          "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/SpaceX_Launches/daily/20261212/20261218",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 404,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "latest_views": 0
+          }
+        }
+      ],
+      "selected_subject": {
+        "subject_id": "spacex-launch",
+        "subject_name": "SpaceX Launches",
+        "subject_slug": "spacex-launch",
+        "topic_entities": [
+          "spacex",
+          "falcon 9",
+          "falcon heavy",
+          "starship",
+          "crew dragon",
+          "rocket launch"
+        ],
+        "platform_angle": "SpaceX Launches Raw Highlights & Breakdown",
+        "heat_score": 50,
+        "platform_trend_supported": true
+      },
+      "playbook": {
+        "format": "short_9_16",
+        "target_duration_s": 40,
+        "min_title_chars": 20,
+        "max_title_chars": 50,
+        "hashtag_min": 3,
+        "hashtag_max": 4,
+        "banned_tags": [
+          "#fyp",
+          "#foryou",
+          "#foryoupage",
+          "#viral"
+        ],
+        "post_window_utc": "15:00-21:00",
+        "loops": {
+          "seamless_loop_enabled": true,
+          "loop_bridge_window_s": 0.45,
+          "target_rewatch_multiplier": 1.15,
+          "end_to_start_audio_crossfade_ms": 180
+        }
+      }
+    },
+    "youtube_long": {
+      "platform": "youtube_long",
+      "upload_enabled": true,
+      "category": "multi_category_cc",
+      "checked_at_utc": "2026-12-19T11:31:16.827Z",
+      "timestamps": {
+        "collected_at_utc": "2026-12-19T11:31:16.827Z",
+        "fresh_until_utc": "2026-12-20T11:31:16.827Z",
+        "max_age_hours": 24
+      },
+      "http_status": 200,
+      "heat_score": 50,
+      "weights": {
+        "source_weights": {
+          "w_twitch": 0.35,
+          "w_social": 0.3,
+          "w_search": 0.25,
+          "w_alt": 0.1
+        },
+        "signal_weights": {
+          "retention": 0.4,
+          "hook": 0.3,
+          "originality": 0.3
+        }
+      },
+      "candidates": [
+        {
+          "subject_id": "chess",
+          "subject_name": "Chess",
+          "subject_slug": "chess",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "chess"
+          ],
+          "platform_angle": "Chess Raw Highlights & Breakdown",
+          "heat_score": 74,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 74,
+            "s_search": 74,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_chess"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Chess",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Chess/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 72,
+              "raw_metrics": {
+                "latest_views": 11127
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "minecraft",
+          "subject_name": "Minecraft",
+          "subject_slug": "minecraft",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "minecraft",
+            "luanti",
+            "minetest"
+          ],
+          "platform_angle": "Minecraft Raw Highlights & Breakdown",
+          "heat_score": 73,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 73,
+            "s_search": 73,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 2,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_minecraft"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Minecraft",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Minecraft/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 69,
+              "raw_metrics": {
+                "latest_views": 6875
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "supertuxkart",
+          "subject_name": "SuperTuxKart",
+          "subject_slug": "supertuxkart",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "supertuxkart",
+            "tuxkart"
+          ],
+          "platform_angle": "SuperTuxKart Raw Highlights & Breakdown",
+          "heat_score": 64,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 64,
+            "s_search": 64,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_supertuxkart"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=SuperTuxKart",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/SuperTuxKart/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 42,
+              "raw_metrics": {
+                "latest_views": 253
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "xonotic",
+          "subject_name": "Xonotic",
+          "subject_slug": "xonotic",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "xonotic",
+            "nexuiz",
+            "arena fps"
+          ],
+          "platform_angle": "Xonotic Raw Highlights & Breakdown",
+          "heat_score": 61,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 61,
+            "s_search": 61,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_xonotic"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Xonotic",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Xonotic/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 33,
+              "raw_metrics": {
+                "latest_views": 58
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "0-ad",
+          "subject_name": "0 A.D.",
+          "subject_slug": "0-ad",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "0 a.d.",
+            "0ad",
+            "0-ad",
+            "wildfire games"
+          ],
+          "platform_angle": "0 A.D. Raw Highlights & Breakdown",
+          "heat_score": 55,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 55,
+            "s_search": 55,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_0-ad"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=0%20A.D.",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/0_A.D./daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 15,
+              "raw_metrics": {
+                "latest_views": 7
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "spacex-launch",
+          "subject_name": "SpaceX Launches",
+          "subject_slug": "spacex-launch",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "spacex",
+            "falcon 9",
+            "falcon heavy",
+            "starship",
+            "crew dragon",
+            "rocket launch"
+          ],
+          "platform_angle": "SpaceX Launches Raw Highlights & Breakdown",
+          "heat_score": 50,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 50,
+            "s_search": 50,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 57,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=SpaceX%20Launches",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/SpaceX_Launches/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "sim-racing",
+          "subject_name": "Sim Racing",
+          "subject_slug": "sim-racing",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "sim racing",
+            "rally",
+            "formula",
+            "nurburgring",
+            "torcs",
+            "speed dreams",
+            "motorsport"
+          ],
+          "platform_angle": "Sim Racing Raw Highlights & Breakdown",
+          "heat_score": 50,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 50,
+            "s_search": 50,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_sim-racing"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Sim%20Racing",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Sim_Racing/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "earth-storms-nature",
+          "subject_name": "Earth Storms & Nature",
+          "subject_slug": "earth-storms-nature",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "clouds",
+            "cloud",
+            "storm",
+            "thunderstorm",
+            "lightning",
+            "hurricane",
+            "cyclone",
+            "tornado",
+            "cumulonimbus",
+            "volcano",
+            "volcanic",
+            "lava",
+            "eruption",
+            "ocean",
+            "waves",
+            "waterfall",
+            "glacier",
+            "geyser",
+            "sunrise",
+            "sunset",
+            "mountain",
+            "river",
+            "forest",
+            "nature",
+            "wildlife",
+            "aurora borealis",
+            "northern lights",
+            "timelapse",
+            "time-lapse",
+            "time lapse",
+            "earth storms"
+          ],
+          "platform_angle": "Earth Storms & Nature Raw Highlights & Breakdown",
+          "heat_score": 45,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 45,
+            "s_search": 45,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 60,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Earth%20Storms%20%26%20Nature",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 30,
+              "raw_metrics": {
+                "suggestions": 3
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 60,
+              "raw_metrics": {
+                "rss_hit": true
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Earth_Storms_%26_Nature/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "iss-earth-4k",
+          "subject_name": "ISS Earth Orbit",
+          "subject_slug": "iss-earth-4k",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "international space station",
+            "earth from space",
+            "orbital view",
+            "iss expedition",
+            "aurora from space",
+            "iss cupola",
+            "iss timelapse",
+            "earth orbit",
+            "spacewalk"
+          ],
+          "platform_angle": "ISS Earth Orbit Raw Highlights & Breakdown",
+          "heat_score": 35,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 35,
+            "s_search": 35,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 57,
+          "accepted": false,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=ISS%20Earth%20Orbit",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 70,
+              "raw_metrics": {
+                "suggestions": 7
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/ISS_Earth_Orbit/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "open-sandbox-gameplay",
+          "subject_name": "Open Sandbox Gameplay",
+          "subject_slug": "open-sandbox-gameplay",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "minetest",
+            "luanti",
+            "minecraft",
+            "supertuxkart",
+            "xonotic",
+            "0 a.d.",
+            "flightgear",
+            "openarena",
+            "sandbox gameplay"
+          ],
+          "platform_angle": "Open Sandbox Gameplay Raw Highlights & Breakdown",
+          "heat_score": 20,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 20,
+            "s_search": 20,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_open-sandbox-gameplay"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Open%20Sandbox%20Gameplay",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 40,
+              "raw_metrics": {
+                "suggestions": 4
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Open_Sandbox_Gameplay/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "deep-space-cosmos",
+          "subject_name": "Deep Space Cosmos",
+          "subject_slug": "deep-space-cosmos",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "solar dynamics observatory",
+            "sdo",
+            "solar flare",
+            "coronal mass ejection",
+            "sunspot",
+            "sun",
+            "mars",
+            "perseverance",
+            "curiosity",
+            "ingenuity",
+            "moon",
+            "lunar",
+            "lro",
+            "apollo",
+            "james webb",
+            "jwst",
+            "nebula",
+            "galaxy",
+            "jupiter",
+            "saturn",
+            "pluto",
+            "comet",
+            "asteroid",
+            "cosmos",
+            "deep space",
+            "supernova",
+            "exoplanet"
+          ],
+          "platform_angle": "Deep Space Cosmos Raw Highlights & Breakdown",
+          "heat_score": 10,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 10,
+            "s_search": 10,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 60,
+          "accepted": false,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Deep%20Space%20Cosmos",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "suggestions": 2
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Deep_Space_Cosmos/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "aviation-flight-4k",
+          "subject_name": "Aviation & Flight 4K",
+          "subject_slug": "aviation-flight-4k",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "aircraft",
+            "airplane",
+            "airbus",
+            "boeing",
+            "jet",
+            "fighter jet",
+            "helicopter",
+            "cockpit",
+            "runway",
+            "landing",
+            "takeoff",
+            "take-off",
+            "aviation",
+            "aircraft carrier",
+            "supersonic",
+            "fpv",
+            "glider",
+            "flight test"
+          ],
+          "platform_angle": "Aviation & Flight 4K Raw Highlights & Breakdown",
+          "heat_score": 10,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 10,
+            "s_search": 10,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_aviation-flight-4k"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Aviation%20%26%20Flight%204K",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "suggestions": 2
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Aviation_%26_Flight_4K/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source_name": "youtube_suggest",
+          "source_platform": "youtube",
+          "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=SpaceX%20Launches",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 200,
+          "normalized_score": 100,
+          "raw_metrics": {
+            "suggestions": 10
+          }
+        },
+        {
+          "source_name": "google_trends",
+          "source_platform": "youtube",
+          "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 200,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "rss_hit": false
+          }
+        },
+        {
+          "source_name": "wikipedia",
+          "source_platform": "youtube",
+          "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/SpaceX_Launches/daily/20261212/20261218",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 404,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "latest_views": 0
+          }
+        }
+      ],
+      "selected_subject": {
+        "subject_id": "spacex-launch",
+        "subject_name": "SpaceX Launches",
+        "subject_slug": "spacex-launch",
+        "topic_entities": [
+          "spacex",
+          "falcon 9",
+          "falcon heavy",
+          "starship",
+          "crew dragon",
+          "rocket launch"
+        ],
+        "platform_angle": "SpaceX Launches Raw Highlights & Breakdown",
+        "heat_score": 50,
+        "platform_trend_supported": true
+      },
+      "playbook": {
+        "format": "long_16_9",
+        "target_duration_s": 576,
+        "min_title_chars": 30,
+        "max_title_chars": 58,
+        "hashtag_min": 0,
+        "hashtag_max": 2,
+        "banned_tags": [
+          "#fyp",
+          "#foryou",
+          "#foryoupage",
+          "#viral"
+        ],
+        "post_window_utc": "15:00-17:00",
+        "loops": {
+          "seamless_loop_enabled": false,
+          "loop_bridge_window_s": 0,
+          "target_rewatch_multiplier": 1,
+          "end_to_start_audio_crossfade_ms": 0
+        }
+      }
+    },
+    "tiktok": {
+      "platform": "tiktok",
+      "upload_enabled": true,
+      "category": "multi_category_cc",
+      "checked_at_utc": "2026-12-19T11:31:16.827Z",
+      "timestamps": {
+        "collected_at_utc": "2026-12-19T11:31:16.827Z",
+        "fresh_until_utc": "2026-12-20T11:31:16.827Z",
+        "max_age_hours": 24
+      },
+      "http_status": 200,
+      "heat_score": 65,
+      "weights": {
+        "source_weights": {
+          "w_twitch": 0.35,
+          "w_social": 0.3,
+          "w_search": 0.25,
+          "w_alt": 0.1
+        },
+        "signal_weights": {
+          "retention": 0.4,
+          "hook": 0.3,
+          "originality": 0.3
+        }
+      },
+      "candidates": [
+        {
+          "subject_id": "earth-storms-nature",
+          "subject_name": "Earth Storms & Nature",
+          "subject_slug": "earth-storms-nature",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "clouds",
+            "cloud",
+            "storm",
+            "thunderstorm",
+            "lightning",
+            "hurricane",
+            "cyclone",
+            "tornado",
+            "cumulonimbus",
+            "volcano",
+            "volcanic",
+            "lava",
+            "eruption",
+            "ocean",
+            "waves",
+            "waterfall",
+            "glacier",
+            "geyser",
+            "sunrise",
+            "sunset",
+            "mountain",
+            "river",
+            "forest",
+            "nature",
+            "wildlife",
+            "aurora borealis",
+            "northern lights",
+            "timelapse",
+            "time-lapse",
+            "time lapse",
+            "earth storms"
+          ],
+          "platform_angle": "Earth Storms & Nature Fast Hook Reel",
+          "heat_score": 65,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 65,
+            "s_search": 65,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 60,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "virlo",
+              "source_platform": "tiktok",
+              "evidence_url": "https://virlo.ai/trending",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 45,
+              "raw_metrics": {
+                "hit": true
+              }
+            },
+            {
+              "source_name": "tiktok_web",
+              "source_platform": "tiktok",
+              "evidence_url": "https://www.tiktok.com/tag/earthstormsnature",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "ok": true
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "tiktok",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=GB",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "gb_hit": false
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "deep-space-cosmos",
+          "subject_name": "Deep Space Cosmos",
+          "subject_slug": "deep-space-cosmos",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "solar dynamics observatory",
+            "sdo",
+            "solar flare",
+            "coronal mass ejection",
+            "sunspot",
+            "sun",
+            "mars",
+            "perseverance",
+            "curiosity",
+            "ingenuity",
+            "moon",
+            "lunar",
+            "lro",
+            "apollo",
+            "james webb",
+            "jwst",
+            "nebula",
+            "galaxy",
+            "jupiter",
+            "saturn",
+            "pluto",
+            "comet",
+            "asteroid",
+            "cosmos",
+            "deep space",
+            "supernova",
+            "exoplanet"
+          ],
+          "platform_angle": "Deep Space Cosmos Fast Hook Reel",
+          "heat_score": 45,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 45,
+            "s_search": 45,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 60,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "virlo",
+              "source_platform": "tiktok",
+              "evidence_url": "https://virlo.ai/trending",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "hit": false
+              }
+            },
+            {
+              "source_name": "tiktok_web",
+              "source_platform": "tiktok",
+              "evidence_url": "https://www.tiktok.com/tag/deepspacecosmos",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "ok": true
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "tiktok",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=GB",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 25,
+              "raw_metrics": {
+                "gb_hit": true
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "aviation-flight-4k",
+          "subject_name": "Aviation & Flight 4K",
+          "subject_slug": "aviation-flight-4k",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "aircraft",
+            "airplane",
+            "airbus",
+            "boeing",
+            "jet",
+            "fighter jet",
+            "helicopter",
+            "cockpit",
+            "runway",
+            "landing",
+            "takeoff",
+            "take-off",
+            "aviation",
+            "aircraft carrier",
+            "supersonic",
+            "fpv",
+            "glider",
+            "flight test"
+          ],
+          "platform_angle": "Aviation & Flight 4K Fast Hook Reel",
+          "heat_score": 45,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 45,
+            "s_search": 45,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_aviation-flight-4k"
+          ],
+          "evidence": [
+            {
+              "source_name": "virlo",
+              "source_platform": "tiktok",
+              "evidence_url": "https://virlo.ai/trending",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "hit": false
+              }
+            },
+            {
+              "source_name": "tiktok_web",
+              "source_platform": "tiktok",
+              "evidence_url": "https://www.tiktok.com/tag/aviationflight4k",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "ok": true
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "tiktok",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=GB",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 25,
+              "raw_metrics": {
+                "gb_hit": true
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "iss-earth-4k",
+          "subject_name": "ISS Earth Orbit",
+          "subject_slug": "iss-earth-4k",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "international space station",
+            "earth from space",
+            "orbital view",
+            "iss expedition",
+            "aurora from space",
+            "iss cupola",
+            "iss timelapse",
+            "earth orbit",
+            "spacewalk"
+          ],
+          "platform_angle": "ISS Earth Orbit Fast Hook Reel",
+          "heat_score": 20,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 20,
+            "s_search": 20,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 57,
+          "accepted": false,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "virlo",
+              "source_platform": "tiktok",
+              "evidence_url": "https://virlo.ai/trending",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "hit": false
+              }
+            },
+            {
+              "source_name": "tiktok_web",
+              "source_platform": "tiktok",
+              "evidence_url": "https://www.tiktok.com/tag/issearth4k",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "ok": true
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "tiktok",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=GB",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "gb_hit": false
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "spacex-launch",
+          "subject_name": "SpaceX Launches",
+          "subject_slug": "spacex-launch",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "spacex",
+            "falcon 9",
+            "falcon heavy",
+            "starship",
+            "crew dragon",
+            "rocket launch"
+          ],
+          "platform_angle": "SpaceX Launches Fast Hook Reel",
+          "heat_score": 20,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 20,
+            "s_search": 20,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 57,
+          "accepted": false,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "virlo",
+              "source_platform": "tiktok",
+              "evidence_url": "https://virlo.ai/trending",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "hit": false
+              }
+            },
+            {
+              "source_name": "tiktok_web",
+              "source_platform": "tiktok",
+              "evidence_url": "https://www.tiktok.com/tag/spacexlaunch",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "ok": true
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "tiktok",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=GB",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "gb_hit": false
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "open-sandbox-gameplay",
+          "subject_name": "Open Sandbox Gameplay",
+          "subject_slug": "open-sandbox-gameplay",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "minetest",
+            "luanti",
+            "minecraft",
+            "supertuxkart",
+            "xonotic",
+            "0 a.d.",
+            "flightgear",
+            "openarena",
+            "sandbox gameplay"
+          ],
+          "platform_angle": "Open Sandbox Gameplay Fast Hook Reel",
+          "heat_score": 20,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 20,
+            "s_search": 20,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_open-sandbox-gameplay"
+          ],
+          "evidence": [
+            {
+              "source_name": "virlo",
+              "source_platform": "tiktok",
+              "evidence_url": "https://virlo.ai/trending",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "hit": false
+              }
+            },
+            {
+              "source_name": "tiktok_web",
+              "source_platform": "tiktok",
+              "evidence_url": "https://www.tiktok.com/tag/opensandboxgameplay",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "ok": true
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "tiktok",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=GB",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "gb_hit": false
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "minecraft",
+          "subject_name": "Minecraft",
+          "subject_slug": "minecraft",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "minecraft",
+            "luanti",
+            "minetest"
+          ],
+          "platform_angle": "Minecraft Fast Hook Reel",
+          "heat_score": 20,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 20,
+            "s_search": 20,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 2,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_minecraft"
+          ],
+          "evidence": [
+            {
+              "source_name": "virlo",
+              "source_platform": "tiktok",
+              "evidence_url": "https://virlo.ai/trending",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "hit": false
+              }
+            },
+            {
+              "source_name": "tiktok_web",
+              "source_platform": "tiktok",
+              "evidence_url": "https://www.tiktok.com/tag/minecraft",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "ok": true
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "tiktok",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=GB",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "gb_hit": false
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "chess",
+          "subject_name": "Chess",
+          "subject_slug": "chess",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "chess"
+          ],
+          "platform_angle": "Chess Fast Hook Reel",
+          "heat_score": 20,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 20,
+            "s_search": 20,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_chess"
+          ],
+          "evidence": [
+            {
+              "source_name": "virlo",
+              "source_platform": "tiktok",
+              "evidence_url": "https://virlo.ai/trending",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "hit": false
+              }
+            },
+            {
+              "source_name": "tiktok_web",
+              "source_platform": "tiktok",
+              "evidence_url": "https://www.tiktok.com/tag/chess",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "ok": true
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "tiktok",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=GB",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "gb_hit": false
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "xonotic",
+          "subject_name": "Xonotic",
+          "subject_slug": "xonotic",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "xonotic",
+            "nexuiz",
+            "arena fps"
+          ],
+          "platform_angle": "Xonotic Fast Hook Reel",
+          "heat_score": 20,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 20,
+            "s_search": 20,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_xonotic"
+          ],
+          "evidence": [
+            {
+              "source_name": "virlo",
+              "source_platform": "tiktok",
+              "evidence_url": "https://virlo.ai/trending",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "hit": false
+              }
+            },
+            {
+              "source_name": "tiktok_web",
+              "source_platform": "tiktok",
+              "evidence_url": "https://www.tiktok.com/tag/xonotic",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "ok": true
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "tiktok",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=GB",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "gb_hit": false
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "0-ad",
+          "subject_name": "0 A.D.",
+          "subject_slug": "0-ad",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "0 a.d.",
+            "0ad",
+            "0-ad",
+            "wildfire games"
+          ],
+          "platform_angle": "0 A.D. Fast Hook Reel",
+          "heat_score": 20,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 20,
+            "s_search": 20,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_0-ad"
+          ],
+          "evidence": [
+            {
+              "source_name": "virlo",
+              "source_platform": "tiktok",
+              "evidence_url": "https://virlo.ai/trending",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "hit": false
+              }
+            },
+            {
+              "source_name": "tiktok_web",
+              "source_platform": "tiktok",
+              "evidence_url": "https://www.tiktok.com/tag/0ad",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "ok": true
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "tiktok",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=GB",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "gb_hit": false
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "supertuxkart",
+          "subject_name": "SuperTuxKart",
+          "subject_slug": "supertuxkart",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "supertuxkart",
+            "tuxkart"
+          ],
+          "platform_angle": "SuperTuxKart Fast Hook Reel",
+          "heat_score": 20,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 20,
+            "s_search": 20,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_supertuxkart"
+          ],
+          "evidence": [
+            {
+              "source_name": "virlo",
+              "source_platform": "tiktok",
+              "evidence_url": "https://virlo.ai/trending",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "hit": false
+              }
+            },
+            {
+              "source_name": "tiktok_web",
+              "source_platform": "tiktok",
+              "evidence_url": "https://www.tiktok.com/tag/supertuxkart",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "ok": true
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "tiktok",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=GB",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "gb_hit": false
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "sim-racing",
+          "subject_name": "Sim Racing",
+          "subject_slug": "sim-racing",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "sim racing",
+            "rally",
+            "formula",
+            "nurburgring",
+            "torcs",
+            "speed dreams",
+            "motorsport"
+          ],
+          "platform_angle": "Sim Racing Fast Hook Reel",
+          "heat_score": 20,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 20,
+            "s_search": 20,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_sim-racing"
+          ],
+          "evidence": [
+            {
+              "source_name": "virlo",
+              "source_platform": "tiktok",
+              "evidence_url": "https://virlo.ai/trending",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "hit": false
+              }
+            },
+            {
+              "source_name": "tiktok_web",
+              "source_platform": "tiktok",
+              "evidence_url": "https://www.tiktok.com/tag/simracing",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "ok": true
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "tiktok",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=GB",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "gb_hit": false
+              }
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source_name": "virlo",
+          "source_platform": "tiktok",
+          "evidence_url": "https://virlo.ai/trending",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 200,
+          "normalized_score": 45,
+          "raw_metrics": {
+            "hit": true
+          }
+        },
+        {
+          "source_name": "tiktok_web",
+          "source_platform": "tiktok",
+          "evidence_url": "https://www.tiktok.com/tag/earthstormsnature",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 200,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "ok": true
+          }
+        },
+        {
+          "source_name": "google_trends",
+          "source_platform": "tiktok",
+          "evidence_url": "https://trends.google.com/trending/rss?geo=GB",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 200,
+          "normalized_score": 20,
+          "raw_metrics": {
+            "gb_hit": false
+          }
+        }
+      ],
+      "selected_subject": {
+        "subject_id": "earth-storms-nature",
+        "subject_name": "Earth Storms & Nature",
+        "subject_slug": "earth-storms-nature",
+        "topic_entities": [
+          "clouds",
+          "cloud",
+          "storm",
+          "thunderstorm",
+          "lightning",
+          "hurricane",
+          "cyclone",
+          "tornado",
+          "cumulonimbus",
+          "volcano",
+          "volcanic",
+          "lava",
+          "eruption",
+          "ocean",
+          "waves",
+          "waterfall",
+          "glacier",
+          "geyser",
+          "sunrise",
+          "sunset",
+          "mountain",
+          "river",
+          "forest",
+          "nature",
+          "wildlife",
+          "aurora borealis",
+          "northern lights",
+          "timelapse",
+          "time-lapse",
+          "time lapse",
+          "earth storms"
+        ],
+        "platform_angle": "Earth Storms & Nature Fast Hook Reel",
+        "heat_score": 65,
+        "platform_trend_supported": true
+      },
+      "playbook": {
+        "format": "short_9_16",
+        "target_duration_s": 40,
+        "min_title_chars": 25,
+        "max_title_chars": 100,
+        "hashtag_min": 4,
+        "hashtag_max": 5,
+        "banned_tags": [
+          "#fyp",
+          "#foryou",
+          "#foryoupage",
+          "#viral"
+        ],
+        "post_window_utc": "22:00-02:00",
+        "loops": {
+          "seamless_loop_enabled": true,
+          "loop_bridge_window_s": 0.55,
+          "target_rewatch_multiplier": 1.25,
+          "end_to_start_audio_crossfade_ms": 180
+        }
+      }
+    },
+    "rumble": {
+      "platform": "rumble",
+      "upload_enabled": true,
+      "category": "multi_category_cc",
+      "checked_at_utc": "2026-12-19T11:31:16.827Z",
+      "timestamps": {
+        "collected_at_utc": "2026-12-19T11:31:16.827Z",
+        "fresh_until_utc": "2026-12-20T11:31:16.827Z",
+        "max_age_hours": 24
+      },
+      "http_status": 200,
+      "heat_score": 35,
+      "weights": {
+        "source_weights": {
+          "w_twitch": 0.35,
+          "w_social": 0.3,
+          "w_search": 0.25,
+          "w_alt": 0.1
+        },
+        "signal_weights": {
+          "retention": 0.4,
+          "hook": 0.3,
+          "originality": 0.3
+        }
+      },
+      "candidates": [
+        {
+          "subject_id": "earth-storms-nature",
+          "subject_name": "Earth Storms & Nature",
+          "subject_slug": "earth-storms-nature",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "clouds",
+            "cloud",
+            "storm",
+            "thunderstorm",
+            "lightning",
+            "hurricane",
+            "cyclone",
+            "tornado",
+            "cumulonimbus",
+            "volcano",
+            "volcanic",
+            "lava",
+            "eruption",
+            "ocean",
+            "waves",
+            "waterfall",
+            "glacier",
+            "geyser",
+            "sunrise",
+            "sunset",
+            "mountain",
+            "river",
+            "forest",
+            "nature",
+            "wildlife",
+            "aurora borealis",
+            "northern lights",
+            "timelapse",
+            "time-lapse",
+            "time lapse",
+            "earth storms"
+          ],
+          "platform_angle": "Earth Storms & Nature Uncut Raw Action",
+          "heat_score": 60,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 60,
+            "s_search": 60,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 60,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "rumble",
+              "source_platform": "rumble",
+              "evidence_url": "https://rumble.com/videos?sort=views&date=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 403,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "html_hits": 0
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "rumble",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 25,
+              "raw_metrics": {
+                "us_hit": true
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "iss-earth-4k",
+          "subject_name": "ISS Earth Orbit",
+          "subject_slug": "iss-earth-4k",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "international space station",
+            "earth from space",
+            "orbital view",
+            "iss expedition",
+            "aurora from space",
+            "iss cupola",
+            "iss timelapse",
+            "earth orbit",
+            "spacewalk"
+          ],
+          "platform_angle": "ISS Earth Orbit Uncut Raw Action",
+          "heat_score": 35,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 35,
+            "s_search": 35,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 57,
+          "accepted": false,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "rumble",
+              "source_platform": "rumble",
+              "evidence_url": "https://rumble.com/videos?sort=views&date=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 403,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "html_hits": 0
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "rumble",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 25,
+              "raw_metrics": {
+                "us_hit": false
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "spacex-launch",
+          "subject_name": "SpaceX Launches",
+          "subject_slug": "spacex-launch",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "spacex",
+            "falcon 9",
+            "falcon heavy",
+            "starship",
+            "crew dragon",
+            "rocket launch"
+          ],
+          "platform_angle": "SpaceX Launches Uncut Raw Action",
+          "heat_score": 35,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 35,
+            "s_search": 35,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 57,
+          "accepted": false,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "rumble",
+              "source_platform": "rumble",
+              "evidence_url": "https://rumble.com/videos?sort=views&date=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 403,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "html_hits": 0
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "rumble",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 25,
+              "raw_metrics": {
+                "us_hit": false
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "deep-space-cosmos",
+          "subject_name": "Deep Space Cosmos",
+          "subject_slug": "deep-space-cosmos",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "solar dynamics observatory",
+            "sdo",
+            "solar flare",
+            "coronal mass ejection",
+            "sunspot",
+            "sun",
+            "mars",
+            "perseverance",
+            "curiosity",
+            "ingenuity",
+            "moon",
+            "lunar",
+            "lro",
+            "apollo",
+            "james webb",
+            "jwst",
+            "nebula",
+            "galaxy",
+            "jupiter",
+            "saturn",
+            "pluto",
+            "comet",
+            "asteroid",
+            "cosmos",
+            "deep space",
+            "supernova",
+            "exoplanet"
+          ],
+          "platform_angle": "Deep Space Cosmos Uncut Raw Action",
+          "heat_score": 35,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 35,
+            "s_search": 35,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 60,
+          "accepted": false,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "rumble",
+              "source_platform": "rumble",
+              "evidence_url": "https://rumble.com/videos?sort=views&date=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 403,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "html_hits": 0
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "rumble",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 25,
+              "raw_metrics": {
+                "us_hit": false
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "aviation-flight-4k",
+          "subject_name": "Aviation & Flight 4K",
+          "subject_slug": "aviation-flight-4k",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "aircraft",
+            "airplane",
+            "airbus",
+            "boeing",
+            "jet",
+            "fighter jet",
+            "helicopter",
+            "cockpit",
+            "runway",
+            "landing",
+            "takeoff",
+            "take-off",
+            "aviation",
+            "aircraft carrier",
+            "supersonic",
+            "fpv",
+            "glider",
+            "flight test"
+          ],
+          "platform_angle": "Aviation & Flight 4K Uncut Raw Action",
+          "heat_score": 35,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 35,
+            "s_search": 35,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_aviation-flight-4k"
+          ],
+          "evidence": [
+            {
+              "source_name": "rumble",
+              "source_platform": "rumble",
+              "evidence_url": "https://rumble.com/videos?sort=views&date=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 403,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "html_hits": 0
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "rumble",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 25,
+              "raw_metrics": {
+                "us_hit": false
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "open-sandbox-gameplay",
+          "subject_name": "Open Sandbox Gameplay",
+          "subject_slug": "open-sandbox-gameplay",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "minetest",
+            "luanti",
+            "minecraft",
+            "supertuxkart",
+            "xonotic",
+            "0 a.d.",
+            "flightgear",
+            "openarena",
+            "sandbox gameplay"
+          ],
+          "platform_angle": "Open Sandbox Gameplay Uncut Raw Action",
+          "heat_score": 35,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 35,
+            "s_search": 35,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_open-sandbox-gameplay"
+          ],
+          "evidence": [
+            {
+              "source_name": "rumble",
+              "source_platform": "rumble",
+              "evidence_url": "https://rumble.com/videos?sort=views&date=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 403,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "html_hits": 0
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "rumble",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 25,
+              "raw_metrics": {
+                "us_hit": false
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "minecraft",
+          "subject_name": "Minecraft",
+          "subject_slug": "minecraft",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "minecraft",
+            "luanti",
+            "minetest"
+          ],
+          "platform_angle": "Minecraft Uncut Raw Action",
+          "heat_score": 35,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 35,
+            "s_search": 35,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 2,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_minecraft"
+          ],
+          "evidence": [
+            {
+              "source_name": "rumble",
+              "source_platform": "rumble",
+              "evidence_url": "https://rumble.com/videos?sort=views&date=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 403,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "html_hits": 0
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "rumble",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 25,
+              "raw_metrics": {
+                "us_hit": false
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "chess",
+          "subject_name": "Chess",
+          "subject_slug": "chess",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "chess"
+          ],
+          "platform_angle": "Chess Uncut Raw Action",
+          "heat_score": 35,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 35,
+            "s_search": 35,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_chess"
+          ],
+          "evidence": [
+            {
+              "source_name": "rumble",
+              "source_platform": "rumble",
+              "evidence_url": "https://rumble.com/videos?sort=views&date=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 403,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "html_hits": 0
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "rumble",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 25,
+              "raw_metrics": {
+                "us_hit": false
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "xonotic",
+          "subject_name": "Xonotic",
+          "subject_slug": "xonotic",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "xonotic",
+            "nexuiz",
+            "arena fps"
+          ],
+          "platform_angle": "Xonotic Uncut Raw Action",
+          "heat_score": 35,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 35,
+            "s_search": 35,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_xonotic"
+          ],
+          "evidence": [
+            {
+              "source_name": "rumble",
+              "source_platform": "rumble",
+              "evidence_url": "https://rumble.com/videos?sort=views&date=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 403,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "html_hits": 0
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "rumble",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 25,
+              "raw_metrics": {
+                "us_hit": false
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "0-ad",
+          "subject_name": "0 A.D.",
+          "subject_slug": "0-ad",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "0 a.d.",
+            "0ad",
+            "0-ad",
+            "wildfire games"
+          ],
+          "platform_angle": "0 A.D. Uncut Raw Action",
+          "heat_score": 35,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 35,
+            "s_search": 35,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_0-ad"
+          ],
+          "evidence": [
+            {
+              "source_name": "rumble",
+              "source_platform": "rumble",
+              "evidence_url": "https://rumble.com/videos?sort=views&date=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 403,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "html_hits": 0
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "rumble",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 25,
+              "raw_metrics": {
+                "us_hit": false
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "supertuxkart",
+          "subject_name": "SuperTuxKart",
+          "subject_slug": "supertuxkart",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "supertuxkart",
+            "tuxkart"
+          ],
+          "platform_angle": "SuperTuxKart Uncut Raw Action",
+          "heat_score": 35,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 35,
+            "s_search": 35,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_supertuxkart"
+          ],
+          "evidence": [
+            {
+              "source_name": "rumble",
+              "source_platform": "rumble",
+              "evidence_url": "https://rumble.com/videos?sort=views&date=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 403,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "html_hits": 0
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "rumble",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 25,
+              "raw_metrics": {
+                "us_hit": false
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "sim-racing",
+          "subject_name": "Sim Racing",
+          "subject_slug": "sim-racing",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "sim racing",
+            "rally",
+            "formula",
+            "nurburgring",
+            "torcs",
+            "speed dreams",
+            "motorsport"
+          ],
+          "platform_angle": "Sim Racing Uncut Raw Action",
+          "heat_score": 35,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 35,
+            "s_search": 35,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_sim-racing"
+          ],
+          "evidence": [
+            {
+              "source_name": "rumble",
+              "source_platform": "rumble",
+              "evidence_url": "https://rumble.com/videos?sort=views&date=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 403,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "html_hits": 0
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "rumble",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 25,
+              "raw_metrics": {
+                "us_hit": false
+              }
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source_name": "rumble",
+          "source_platform": "rumble",
+          "evidence_url": "https://rumble.com/videos?sort=views&date=today",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 403,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "html_hits": 0
+          }
+        },
+        {
+          "source_name": "google_trends",
+          "source_platform": "rumble",
+          "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 200,
+          "normalized_score": 25,
+          "raw_metrics": {
+            "us_hit": false
+          }
+        }
+      ],
+      "selected_subject": {
+        "subject_id": "iss-earth-4k",
+        "subject_name": "ISS Earth Orbit",
+        "subject_slug": "iss-earth-4k",
+        "topic_entities": [
+          "international space station",
+          "earth from space",
+          "orbital view",
+          "iss expedition",
+          "aurora from space",
+          "iss cupola",
+          "iss timelapse",
+          "earth orbit",
+          "spacewalk"
+        ],
+        "platform_angle": "ISS Earth Orbit Uncut Raw Action",
+        "heat_score": 35,
+        "platform_trend_supported": true
+      },
+      "playbook": {
+        "format": "dual",
+        "target_duration_s": 576,
+        "min_title_chars": 25,
+        "max_title_chars": 65,
+        "hashtag_min": 4,
+        "hashtag_max": 5,
+        "banned_tags": [
+          "#fyp",
+          "#foryou",
+          "#foryoupage",
+          "#viral"
+        ],
+        "post_window_utc": "18:00-23:00",
+        "loops": {
+          "seamless_loop_enabled": false,
+          "loop_bridge_window_s": 0,
+          "target_rewatch_multiplier": 1,
+          "end_to_start_audio_crossfade_ms": 0
+        }
+      }
+    },
+    "odysee": {
+      "platform": "odysee",
+      "upload_enabled": true,
+      "category": "multi_category_cc",
+      "checked_at_utc": "2026-12-19T11:31:16.827Z",
+      "timestamps": {
+        "collected_at_utc": "2026-12-19T11:31:16.827Z",
+        "fresh_until_utc": "2026-12-20T11:31:16.827Z",
+        "max_age_hours": 24
+      },
+      "http_status": 200,
+      "heat_score": 69,
+      "weights": {
+        "source_weights": {
+          "w_twitch": 0.35,
+          "w_social": 0.3,
+          "w_search": 0.25,
+          "w_alt": 0.1
+        },
+        "signal_weights": {
+          "retention": 0.4,
+          "hook": 0.3,
+          "originality": 0.3
+        }
+      },
+      "candidates": [
+        {
+          "subject_id": "xonotic",
+          "subject_name": "Xonotic",
+          "subject_slug": "xonotic",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "xonotic",
+            "nexuiz",
+            "arena fps"
+          ],
+          "platform_angle": "Xonotic Deep Showcase & Analysis",
+          "heat_score": 100,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 100,
+            "s_search": 100,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_xonotic"
+          ],
+          "evidence": [
+            {
+              "source_name": "odysee",
+              "source_platform": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Xonotic&size=15&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 65,
+              "raw_metrics": {
+                "today_supply": 0
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "source_platform": "odysee",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Xonotic",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 70,
+              "raw_metrics": {
+                "hn_points": 1541
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "0-ad",
+          "subject_name": "0 A.D.",
+          "subject_slug": "0-ad",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "0 a.d.",
+            "0ad",
+            "0-ad",
+            "wildfire games"
+          ],
+          "platform_angle": "0 A.D. Deep Showcase & Analysis",
+          "heat_score": 100,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 100,
+            "s_search": 100,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_0-ad"
+          ],
+          "evidence": [
+            {
+              "source_name": "odysee",
+              "source_platform": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=0%20A.D.&size=15&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 65,
+              "raw_metrics": {
+                "today_supply": 0
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "source_platform": "odysee",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=0%20A.D.",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 70,
+              "raw_metrics": {
+                "hn_points": 1304
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "supertuxkart",
+          "subject_name": "SuperTuxKart",
+          "subject_slug": "supertuxkart",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "supertuxkart",
+            "tuxkart"
+          ],
+          "platform_angle": "SuperTuxKart Deep Showcase & Analysis",
+          "heat_score": 100,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 100,
+            "s_search": 100,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_supertuxkart"
+          ],
+          "evidence": [
+            {
+              "source_name": "odysee",
+              "source_platform": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=SuperTuxKart&size=15&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 65,
+              "raw_metrics": {
+                "today_supply": 0
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "source_platform": "odysee",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=SuperTuxKart",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 70,
+              "raw_metrics": {
+                "hn_points": 182
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "sim-racing",
+          "subject_name": "Sim Racing",
+          "subject_slug": "sim-racing",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "sim racing",
+            "rally",
+            "formula",
+            "nurburgring",
+            "torcs",
+            "speed dreams",
+            "motorsport"
+          ],
+          "platform_angle": "Sim Racing Deep Showcase & Analysis",
+          "heat_score": 94,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 94,
+            "s_search": 94,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_sim-racing"
+          ],
+          "evidence": [
+            {
+              "source_name": "odysee",
+              "source_platform": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Sim%20Racing&size=15&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 59,
+              "raw_metrics": {
+                "today_supply": 1
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "source_platform": "odysee",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Sim%20Racing",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 70,
+              "raw_metrics": {
+                "hn_points": 348
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "iss-earth-4k",
+          "subject_name": "ISS Earth Orbit",
+          "subject_slug": "iss-earth-4k",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "international space station",
+            "earth from space",
+            "orbital view",
+            "iss expedition",
+            "aurora from space",
+            "iss cupola",
+            "iss timelapse",
+            "earth orbit",
+            "spacewalk"
+          ],
+          "platform_angle": "ISS Earth Orbit Deep Showcase & Analysis",
+          "heat_score": 82,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 82,
+            "s_search": 82,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 57,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "odysee",
+              "source_platform": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=ISS%20Earth%20Orbit&size=15&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 65,
+              "raw_metrics": {
+                "today_supply": 0
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "source_platform": "odysee",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=ISS%20Earth%20Orbit",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 34,
+              "raw_metrics": {
+                "hn_points": 84
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "earth-storms-nature",
+          "subject_name": "Earth Storms & Nature",
+          "subject_slug": "earth-storms-nature",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "clouds",
+            "cloud",
+            "storm",
+            "thunderstorm",
+            "lightning",
+            "hurricane",
+            "cyclone",
+            "tornado",
+            "cumulonimbus",
+            "volcano",
+            "volcanic",
+            "lava",
+            "eruption",
+            "ocean",
+            "waves",
+            "waterfall",
+            "glacier",
+            "geyser",
+            "sunrise",
+            "sunset",
+            "mountain",
+            "river",
+            "forest",
+            "nature",
+            "wildlife",
+            "aurora borealis",
+            "northern lights",
+            "timelapse",
+            "time-lapse",
+            "time lapse",
+            "earth storms"
+          ],
+          "platform_angle": "Earth Storms & Nature Deep Showcase & Analysis",
+          "heat_score": 80,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 80,
+            "s_search": 80,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 60,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "odysee",
+              "source_platform": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Earth%20Storms%20%26%20Nature&size=15&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 65,
+              "raw_metrics": {
+                "today_supply": 0
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "source_platform": "odysee",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Earth%20Storms%20%26%20Nature",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 30,
+              "raw_metrics": {
+                "hn_points": 75
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "spacex-launch",
+          "subject_name": "SpaceX Launches",
+          "subject_slug": "spacex-launch",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "spacex",
+            "falcon 9",
+            "falcon heavy",
+            "starship",
+            "crew dragon",
+            "rocket launch"
+          ],
+          "platform_angle": "SpaceX Launches Deep Showcase & Analysis",
+          "heat_score": 72,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 72,
+            "s_search": 72,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 57,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "odysee",
+              "source_platform": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=SpaceX%20Launches&size=15&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 65,
+              "raw_metrics": {
+                "today_supply": 0
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "source_platform": "odysee",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=SpaceX%20Launches",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 14,
+              "raw_metrics": {
+                "hn_points": 36
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "deep-space-cosmos",
+          "subject_name": "Deep Space Cosmos",
+          "subject_slug": "deep-space-cosmos",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "solar dynamics observatory",
+            "sdo",
+            "solar flare",
+            "coronal mass ejection",
+            "sunspot",
+            "sun",
+            "mars",
+            "perseverance",
+            "curiosity",
+            "ingenuity",
+            "moon",
+            "lunar",
+            "lro",
+            "apollo",
+            "james webb",
+            "jwst",
+            "nebula",
+            "galaxy",
+            "jupiter",
+            "saturn",
+            "pluto",
+            "comet",
+            "asteroid",
+            "cosmos",
+            "deep space",
+            "supernova",
+            "exoplanet"
+          ],
+          "platform_angle": "Deep Space Cosmos Deep Showcase & Analysis",
+          "heat_score": 69,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 69,
+            "s_search": 69,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 60,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "odysee",
+              "source_platform": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Deep%20Space%20Cosmos&size=15&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 65,
+              "raw_metrics": {
+                "today_supply": 0
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "source_platform": "odysee",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Deep%20Space%20Cosmos",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 8,
+              "raw_metrics": {
+                "hn_points": 18
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "open-sandbox-gameplay",
+          "subject_name": "Open Sandbox Gameplay",
+          "subject_slug": "open-sandbox-gameplay",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "minetest",
+            "luanti",
+            "minecraft",
+            "supertuxkart",
+            "xonotic",
+            "0 a.d.",
+            "flightgear",
+            "openarena",
+            "sandbox gameplay"
+          ],
+          "platform_angle": "Open Sandbox Gameplay Deep Showcase & Analysis",
+          "heat_score": 67,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 67,
+            "s_search": 67,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_open-sandbox-gameplay"
+          ],
+          "evidence": [
+            {
+              "source_name": "odysee",
+              "source_platform": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Open%20Sandbox%20Gameplay&size=15&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 65,
+              "raw_metrics": {
+                "today_supply": 0
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "source_platform": "odysee",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Open%20Sandbox%20Gameplay",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 4,
+              "raw_metrics": {
+                "hn_points": 10
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "aviation-flight-4k",
+          "subject_name": "Aviation & Flight 4K",
+          "subject_slug": "aviation-flight-4k",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "aircraft",
+            "airplane",
+            "airbus",
+            "boeing",
+            "jet",
+            "fighter jet",
+            "helicopter",
+            "cockpit",
+            "runway",
+            "landing",
+            "takeoff",
+            "take-off",
+            "aviation",
+            "aircraft carrier",
+            "supersonic",
+            "fpv",
+            "glider",
+            "flight test"
+          ],
+          "platform_angle": "Aviation & Flight 4K Deep Showcase & Analysis",
+          "heat_score": 65,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 65,
+            "s_search": 65,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_aviation-flight-4k"
+          ],
+          "evidence": [
+            {
+              "source_name": "odysee",
+              "source_platform": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Aviation%20%26%20Flight%204K&size=15&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 65,
+              "raw_metrics": {
+                "today_supply": 0
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "source_platform": "odysee",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Aviation%20%26%20Flight%204K",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "hn_points": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "chess",
+          "subject_name": "Chess",
+          "subject_slug": "chess",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "chess"
+          ],
+          "platform_angle": "Chess Deep Showcase & Analysis",
+          "heat_score": 61,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 61,
+            "s_search": 61,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_chess"
+          ],
+          "evidence": [
+            {
+              "source_name": "odysee",
+              "source_platform": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Chess&size=15&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 53,
+              "raw_metrics": {
+                "today_supply": 2
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "source_platform": "odysee",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Chess",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 16,
+              "raw_metrics": {
+                "hn_points": 38
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "minecraft",
+          "subject_name": "Minecraft",
+          "subject_slug": "minecraft",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "minecraft",
+            "luanti",
+            "minetest"
+          ],
+          "platform_angle": "Minecraft Deep Showcase & Analysis",
+          "heat_score": 52,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 52,
+            "s_search": 52,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 2,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_minecraft"
+          ],
+          "evidence": [
+            {
+              "source_name": "odysee",
+              "source_platform": "odysee",
+              "evidence_url": "https://lighthouse.odysee.tv/search?s=Minecraft&size=15&claimType=file&mediaType=video&time_filter=today",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 23,
+              "raw_metrics": {
+                "today_supply": 7
+              }
+            },
+            {
+              "source_name": "hacker_news",
+              "source_platform": "odysee",
+              "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Minecraft",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 58,
+              "raw_metrics": {
+                "hn_points": 143
+              }
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source_name": "odysee",
+          "source_platform": "odysee",
+          "evidence_url": "https://lighthouse.odysee.tv/search?s=Deep%20Space%20Cosmos&size=15&claimType=file&mediaType=video&time_filter=today",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 200,
+          "normalized_score": 65,
+          "raw_metrics": {
+            "today_supply": 0
+          }
+        },
+        {
+          "source_name": "hacker_news",
+          "source_platform": "odysee",
+          "evidence_url": "https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=15&query=Deep%20Space%20Cosmos",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 200,
+          "normalized_score": 8,
+          "raw_metrics": {
+            "hn_points": 18
+          }
+        }
+      ],
+      "selected_subject": {
+        "subject_id": "deep-space-cosmos",
+        "subject_name": "Deep Space Cosmos",
+        "subject_slug": "deep-space-cosmos",
+        "topic_entities": [
+          "solar dynamics observatory",
+          "sdo",
+          "solar flare",
+          "coronal mass ejection",
+          "sunspot",
+          "sun",
+          "mars",
+          "perseverance",
+          "curiosity",
+          "ingenuity",
+          "moon",
+          "lunar",
+          "lro",
+          "apollo",
+          "james webb",
+          "jwst",
+          "nebula",
+          "galaxy",
+          "jupiter",
+          "saturn",
+          "pluto",
+          "comet",
+          "asteroid",
+          "cosmos",
+          "deep space",
+          "supernova",
+          "exoplanet"
+        ],
+        "platform_angle": "Deep Space Cosmos Deep Showcase & Analysis",
+        "heat_score": 69,
+        "platform_trend_supported": true
+      },
+      "playbook": {
+        "format": "dual",
+        "target_duration_s": 576,
+        "min_title_chars": 25,
+        "max_title_chars": 75,
+        "hashtag_min": 5,
+        "hashtag_max": 5,
+        "banned_tags": [
+          "#fyp",
+          "#foryou",
+          "#foryoupage",
+          "#viral"
+        ],
+        "post_window_utc": "14:00-20:00",
+        "loops": {
+          "seamless_loop_enabled": false,
+          "loop_bridge_window_s": 0,
+          "target_rewatch_multiplier": 1,
+          "end_to_start_audio_crossfade_ms": 0
+        }
+      }
+    },
+    "dailymotion": {
+      "platform": "dailymotion",
+      "upload_enabled": false,
+      "category": "multi_category_cc",
+      "checked_at_utc": "2026-12-19T11:31:16.827Z",
+      "timestamps": {
+        "collected_at_utc": "2026-12-19T11:31:16.827Z",
+        "fresh_until_utc": "2026-12-20T11:31:16.827Z",
+        "max_age_hours": 24
+      },
+      "http_status": 200,
+      "heat_score": 50,
+      "weights": {
+        "source_weights": {
+          "w_twitch": 0.35,
+          "w_social": 0.3,
+          "w_search": 0.25,
+          "w_alt": 0.1
+        },
+        "signal_weights": {
+          "retention": 0.4,
+          "hook": 0.3,
+          "originality": 0.3
+        }
+      },
+      "candidates": [
+        {
+          "subject_id": "chess",
+          "subject_name": "Chess",
+          "subject_slug": "chess",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "chess"
+          ],
+          "platform_angle": "Chess Raw Highlights & Breakdown",
+          "heat_score": 74,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 74,
+            "s_search": 74,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_chess"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Chess",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Chess/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 72,
+              "raw_metrics": {
+                "latest_views": 11127
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "minecraft",
+          "subject_name": "Minecraft",
+          "subject_slug": "minecraft",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "minecraft",
+            "luanti",
+            "minetest"
+          ],
+          "platform_angle": "Minecraft Raw Highlights & Breakdown",
+          "heat_score": 73,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 73,
+            "s_search": 73,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 2,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_minecraft"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Minecraft",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Minecraft/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 69,
+              "raw_metrics": {
+                "latest_views": 6875
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "supertuxkart",
+          "subject_name": "SuperTuxKart",
+          "subject_slug": "supertuxkart",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "supertuxkart",
+            "tuxkart"
+          ],
+          "platform_angle": "SuperTuxKart Raw Highlights & Breakdown",
+          "heat_score": 64,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 64,
+            "s_search": 64,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_supertuxkart"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=SuperTuxKart",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/SuperTuxKart/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 42,
+              "raw_metrics": {
+                "latest_views": 253
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "xonotic",
+          "subject_name": "Xonotic",
+          "subject_slug": "xonotic",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "xonotic",
+            "nexuiz",
+            "arena fps"
+          ],
+          "platform_angle": "Xonotic Raw Highlights & Breakdown",
+          "heat_score": 61,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 61,
+            "s_search": 61,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_xonotic"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Xonotic",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Xonotic/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 33,
+              "raw_metrics": {
+                "latest_views": 58
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "0-ad",
+          "subject_name": "0 A.D.",
+          "subject_slug": "0-ad",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "0 a.d.",
+            "0ad",
+            "0-ad",
+            "wildfire games"
+          ],
+          "platform_angle": "0 A.D. Raw Highlights & Breakdown",
+          "heat_score": 55,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 55,
+            "s_search": 55,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_0-ad"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=0%20A.D.",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/0_A.D./daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 15,
+              "raw_metrics": {
+                "latest_views": 7
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "spacex-launch",
+          "subject_name": "SpaceX Launches",
+          "subject_slug": "spacex-launch",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "spacex",
+            "falcon 9",
+            "falcon heavy",
+            "starship",
+            "crew dragon",
+            "rocket launch"
+          ],
+          "platform_angle": "SpaceX Launches Raw Highlights & Breakdown",
+          "heat_score": 50,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 50,
+            "s_search": 50,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 57,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=SpaceX%20Launches",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/SpaceX_Launches/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "sim-racing",
+          "subject_name": "Sim Racing",
+          "subject_slug": "sim-racing",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "sim racing",
+            "rally",
+            "formula",
+            "nurburgring",
+            "torcs",
+            "speed dreams",
+            "motorsport"
+          ],
+          "platform_angle": "Sim Racing Raw Highlights & Breakdown",
+          "heat_score": 50,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 50,
+            "s_search": 50,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_sim-racing"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Sim%20Racing",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 100,
+              "raw_metrics": {
+                "suggestions": 10
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Sim_Racing/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "earth-storms-nature",
+          "subject_name": "Earth Storms & Nature",
+          "subject_slug": "earth-storms-nature",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "clouds",
+            "cloud",
+            "storm",
+            "thunderstorm",
+            "lightning",
+            "hurricane",
+            "cyclone",
+            "tornado",
+            "cumulonimbus",
+            "volcano",
+            "volcanic",
+            "lava",
+            "eruption",
+            "ocean",
+            "waves",
+            "waterfall",
+            "glacier",
+            "geyser",
+            "sunrise",
+            "sunset",
+            "mountain",
+            "river",
+            "forest",
+            "nature",
+            "wildlife",
+            "aurora borealis",
+            "northern lights",
+            "timelapse",
+            "time-lapse",
+            "time lapse",
+            "earth storms"
+          ],
+          "platform_angle": "Earth Storms & Nature Raw Highlights & Breakdown",
+          "heat_score": 45,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 45,
+            "s_search": 45,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 60,
+          "accepted": true,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Earth%20Storms%20%26%20Nature",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 30,
+              "raw_metrics": {
+                "suggestions": 3
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 60,
+              "raw_metrics": {
+                "rss_hit": true
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Earth_Storms_%26_Nature/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "iss-earth-4k",
+          "subject_name": "ISS Earth Orbit",
+          "subject_slug": "iss-earth-4k",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "international space station",
+            "earth from space",
+            "orbital view",
+            "iss expedition",
+            "aurora from space",
+            "iss cupola",
+            "iss timelapse",
+            "earth orbit",
+            "spacewalk"
+          ],
+          "platform_angle": "ISS Earth Orbit Raw Highlights & Breakdown",
+          "heat_score": 35,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 35,
+            "s_search": 35,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 57,
+          "accepted": false,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=ISS%20Earth%20Orbit",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 70,
+              "raw_metrics": {
+                "suggestions": 7
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/ISS_Earth_Orbit/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "open-sandbox-gameplay",
+          "subject_name": "Open Sandbox Gameplay",
+          "subject_slug": "open-sandbox-gameplay",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "minetest",
+            "luanti",
+            "minecraft",
+            "supertuxkart",
+            "xonotic",
+            "0 a.d.",
+            "flightgear",
+            "openarena",
+            "sandbox gameplay"
+          ],
+          "platform_angle": "Open Sandbox Gameplay Raw Highlights & Breakdown",
+          "heat_score": 20,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 20,
+            "s_search": 20,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_open-sandbox-gameplay"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Open%20Sandbox%20Gameplay",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 40,
+              "raw_metrics": {
+                "suggestions": 4
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Open_Sandbox_Gameplay/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "deep-space-cosmos",
+          "subject_name": "Deep Space Cosmos",
+          "subject_slug": "deep-space-cosmos",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "solar dynamics observatory",
+            "sdo",
+            "solar flare",
+            "coronal mass ejection",
+            "sunspot",
+            "sun",
+            "mars",
+            "perseverance",
+            "curiosity",
+            "ingenuity",
+            "moon",
+            "lunar",
+            "lro",
+            "apollo",
+            "james webb",
+            "jwst",
+            "nebula",
+            "galaxy",
+            "jupiter",
+            "saturn",
+            "pluto",
+            "comet",
+            "asteroid",
+            "cosmos",
+            "deep space",
+            "supernova",
+            "exoplanet"
+          ],
+          "platform_angle": "Deep Space Cosmos Raw Highlights & Breakdown",
+          "heat_score": 10,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 10,
+            "s_search": 10,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 60,
+          "accepted": false,
+          "rejection_reasons": [],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Deep%20Space%20Cosmos",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "suggestions": 2
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Deep_Space_Cosmos/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        },
+        {
+          "subject_id": "aviation-flight-4k",
+          "subject_name": "Aviation & Flight 4K",
+          "subject_slug": "aviation-flight-4k",
+          "category": "multi_category_cc",
+          "topic_entities": [
+            "aircraft",
+            "airplane",
+            "airbus",
+            "boeing",
+            "jet",
+            "fighter jet",
+            "helicopter",
+            "cockpit",
+            "runway",
+            "landing",
+            "takeoff",
+            "take-off",
+            "aviation",
+            "aircraft carrier",
+            "supersonic",
+            "fpv",
+            "glider",
+            "flight test"
+          ],
+          "platform_angle": "Aviation & Flight 4K Raw Highlights & Breakdown",
+          "heat_score": 10,
+          "sub_scores": {
+            "s_twitch": 50,
+            "s_social": 10,
+            "s_search": 10,
+            "s_alt": 45
+          },
+          "penalties": {
+            "p_saturation": 5,
+            "p_cooldown": 0
+          },
+          "pool_clean_count": 0,
+          "accepted": false,
+          "rejection_reasons": [
+            "INSUFFICIENT_TOPIC_CC_CLIPS_aviation-flight-4k"
+          ],
+          "evidence": [
+            {
+              "source_name": "youtube_suggest",
+              "source_platform": "youtube",
+              "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=Aviation%20%26%20Flight%204K",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 20,
+              "raw_metrics": {
+                "suggestions": 2
+              }
+            },
+            {
+              "source_name": "google_trends",
+              "source_platform": "youtube",
+              "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 200,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "rss_hit": false
+              }
+            },
+            {
+              "source_name": "wikipedia",
+              "source_platform": "youtube",
+              "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/Aviation_%26_Flight_4K/daily/20261212/20261218",
+              "checked_at_utc": "2026-12-19T11:31:16.827Z",
+              "http_status": 404,
+              "normalized_score": 0,
+              "raw_metrics": {
+                "latest_views": 0
+              }
+            }
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source_name": "youtube_suggest",
+          "source_platform": "youtube",
+          "evidence_url": "https://suggestqueries.google.com/complete/search?client=firefox&ds=yt&q=SpaceX%20Launches",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 200,
+          "normalized_score": 100,
+          "raw_metrics": {
+            "suggestions": 10
+          }
+        },
+        {
+          "source_name": "google_trends",
+          "source_platform": "youtube",
+          "evidence_url": "https://trends.google.com/trending/rss?geo=US",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 200,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "rss_hit": false
+          }
+        },
+        {
+          "source_name": "wikipedia",
+          "source_platform": "youtube",
+          "evidence_url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/all-agents/SpaceX_Launches/daily/20261212/20261218",
+          "checked_at_utc": "2026-12-19T11:31:16.827Z",
+          "http_status": 404,
+          "normalized_score": 0,
+          "raw_metrics": {
+            "latest_views": 0
+          }
+        }
+      ],
+      "selected_subject": {
+        "subject_id": "spacex-launch",
+        "subject_name": "SpaceX Launches",
+        "subject_slug": "spacex-launch",
+        "topic_entities": [
+          "spacex",
+          "falcon 9",
+          "falcon heavy",
+          "starship",
+          "crew dragon",
+          "rocket launch"
+        ],
+        "platform_angle": "SpaceX Launches Raw Highlights & Breakdown",
+        "heat_score": 50,
+        "platform_trend_supported": true
+      },
+      "playbook": {
+        "format": "long_16_9",
+        "target_duration_s": 576,
+        "min_title_chars": 30,
+        "max_title_chars": 60,
+        "hashtag_min": 6,
+        "hashtag_max": 8,
+        "banned_tags": [
+          "#fyp",
+          "#foryou",
+          "#foryoupage",
+          "#viral"
+        ],
+        "post_window_utc": "16:00-19:30",
+        "loops": {
+          "seamless_loop_enabled": false,
+          "loop_bridge_window_s": 0,
+          "target_rewatch_multiplier": 1,
+          "end_to_start_audio_crossfade_ms": 0
+        }
+      }
+    }
+  },
+  "master_broadcast_decision": {
+    "game_id": "spacex-launch",
+    "game_name": "SpaceX Launches",
+    "game_slug": "spacex-launch",
+    "genre": "multi_category",
+    "narrative_angle": "impossible_clutch_analysis",
+    "short_archetype": "impossible_clutch_countdown",
+    "long_archetype": "tournament_clutch_chronicle",
+    "heat_score": 50,
+    "enabled_target_platforms": [
+      "youtube",
+      "tiktok",
+      "rumble",
+      "odysee"
+    ],
+    "skipped_platforms": [
+      {
+        "platform": "dailymotion",
+        "reason": "paused_until_10_clean_yt_runs"
+      }
+    ],
+    "pass_evidence_gate": true,
+    "rejection_reasons": []
+  },
+  "clip_allocation_plan": {
+    "pool_size": 36,
+    "distinct_broadcasters": 6,
+    "max_clips_per_broadcaster": 8,
+    "max_clip_age_hours": 168,
+    "short_clip_ids": [
+      "s_0",
+      "s_1",
+      "s_2",
+      "s_3",
+      "s_4",
+      "s_5",
+      "s_6",
+      "s_7",
+      "s_8",
+      "s_9",
+      "s_10",
+      "s_11"
+    ],
+    "long_clip_ids": [
+      "l_0",
+      "l_1",
+      "l_2",
+      "l_3",
+      "l_4",
+      "l_5",
+      "l_6",
+      "l_7",
+      "l_8",
+      "l_9",
+      "l_10",
+      "l_11",
+      "l_12",
+      "l_13",
+      "l_14",
+      "l_15",
+      "l_16",
+      "l_17",
+      "l_18",
+      "l_19",
+      "l_20",
+      "l_21",
+      "l_22",
+      "l_23"
+    ],
+    "disjoint_verified": true,
+    "cc_by_sa_verified": true
+  },
+  "anti_template_fingerprint": {
+    "lut_id": "high_contrast_cobalt",
+    "caption_palette_id": "white_cyan_impact",
+    "synth_key": "F_minor",
+    "synth_bpm": 132,
+    "hook_cut_pattern_id": "countdown_flash_3cut",
+    "tuple_hash": "76d8c2a9676e07712f812c79afdaa9767d082b8790596424f22adb73a931d81d",
+    "recent_5_hashes": []
+  },
+  "pre_publish_gates": {
+    "required_thresholds": {
+      "short_duration_min_s": 36,
+      "short_duration_max_s": 45,
+      "short_clip_count": 12,
+      "long_duration_min_s": 540,
+      "long_clip_count": 24,
+      "long_min_bitrate_bps": 8000000,
+      "short_min_bitrate_bps": 6000000,
+      "long_max_release_bytes": 1610612736,
+      "hook_window_s": 3,
+      "hook_min_cuts": 3,
+      "caption_min_words": 1,
+      "caption_max_words": 4,
+      "short_caption_y_min": 1080,
+      "short_caption_y_max": 1320,
+      "long_caption_y_min": 860,
+      "long_caption_y_max": 960,
+      "lufs_min": -15.5,
+      "lufs_max": -12.5,
+      "true_peak_max_db": -1,
+      "min_dhash_hamming": 8,
+      "min_crop_area_ratio": 0.65,
+      "webcam_crop_verified": true
+    }
+  }
+}

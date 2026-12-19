@@ -1,140 +1,10 @@
 {
-  "episode_id": "ep_real_go_check",
+  "episode_id": "ep_real_go_check_v2",
   "state": "COMPLETED",
   "last_completed_stage": "COMPLETED",
-  "updated_at_utc": "2026-12-18T20:52:50.304Z",
+  "updated_at_utc": "2026-12-19T11:31:24.037Z",
   "metadata": {},
   "history": [
-    {
-      "from": "PLAN",
-      "to": "RENDER",
-      "at": "2026-12-18T18:42:09.448Z"
-    },
-    {
-      "from": "RENDER",
-      "to": "RENDER",
-      "at": "2026-12-18T19:45:19.554Z"
-    },
-    {
-      "from": "RENDER",
-      "to": "GATE_VERIFY",
-      "at": "2026-12-18T19:45:19.555Z"
-    },
-    {
-      "from": "GATE_VERIFY",
-      "to": "HALTED_FAIL_CLOSED",
-      "at": "2026-12-18T19:48:30.011Z"
-    },
-    {
-      "from": "HALTED_FAIL_CLOSED",
-      "to": "IDLE",
-      "at": "2026-12-18T19:57:28.582Z"
-    },
-    {
-      "from": "IDLE",
-      "to": "PREFLIGHT",
-      "at": "2026-12-18T19:57:28.583Z"
-    },
-    {
-      "from": "PREFLIGHT",
-      "to": "PREFLIGHT",
-      "at": "2026-12-18T19:57:28.666Z"
-    },
-    {
-      "from": "PREFLIGHT",
-      "to": "BRIEFING",
-      "at": "2026-12-18T19:57:28.667Z"
-    },
-    {
-      "from": "BRIEFING",
-      "to": "BRIEFING",
-      "at": "2026-12-18T19:57:35.472Z"
-    },
-    {
-      "from": "BRIEFING",
-      "to": "PROVENANCE_CHECK",
-      "at": "2026-12-18T19:57:35.472Z"
-    },
-    {
-      "from": "PROVENANCE_CHECK",
-      "to": "PROVENANCE_CHECK",
-      "at": "2026-12-18T19:57:35.533Z"
-    },
-    {
-      "from": "PROVENANCE_CHECK",
-      "to": "ALLOCATE",
-      "at": "2026-12-18T19:57:35.534Z"
-    },
-    {
-      "from": "ALLOCATE",
-      "to": "ALLOCATE",
-      "at": "2026-12-18T19:57:35.535Z"
-    },
-    {
-      "from": "ALLOCATE",
-      "to": "PLAN",
-      "at": "2026-12-18T19:57:35.535Z"
-    },
-    {
-      "from": "PLAN",
-      "to": "PLAN",
-      "at": "2026-12-18T19:57:35.743Z"
-    },
-    {
-      "from": "PLAN",
-      "to": "RENDER",
-      "at": "2026-12-18T19:57:35.743Z"
-    },
-    {
-      "from": "RENDER",
-      "to": "RENDER",
-      "at": "2026-12-18T20:50:27.010Z"
-    },
-    {
-      "from": "RENDER",
-      "to": "GATE_VERIFY",
-      "at": "2026-12-18T20:50:27.011Z"
-    },
-    {
-      "from": "GATE_VERIFY",
-      "to": "GATE_VERIFY",
-      "at": "2026-12-18T20:52:50.296Z"
-    },
-    {
-      "from": "GATE_VERIFY",
-      "to": "RELEASE_STAGE",
-      "at": "2026-12-18T20:52:50.297Z"
-    },
-    {
-      "from": "RELEASE_STAGE",
-      "to": "RELEASE_STAGE",
-      "at": "2026-12-18T20:52:50.298Z"
-    },
-    {
-      "from": "RELEASE_STAGE",
-      "to": "UPLOAD",
-      "at": "2026-12-18T20:52:50.298Z"
-    },
-    {
-      "from": "UPLOAD",
-      "to": "UPLOAD",
-      "at": "2026-12-18T20:52:50.299Z"
-    },
-    {
-      "from": "UPLOAD",
-      "to": "READBACK_VERIFY",
-      "at": "2026-12-18T20:52:50.299Z"
-    },
-    {
-      "from": "READBACK_VERIFY",
-      "to": "READBACK_VERIFY",
-      "at": "2026-12-18T20:52:50.300Z"
-    },
-    {
-      "from": "READBACK_VERIFY",
-      "to": "LEDGER_COMMIT",
-      "at": "2026-12-18T20:52:50.301Z"
-    },
     {
       "from": "LEDGER_COMMIT",
       "to": "LEDGER_COMMIT",
@@ -154,6 +24,136 @@
       "from": "SELF_ANALYZE",
       "to": "COMPLETED",
       "at": "2026-12-18T20:52:50.304Z"
+    },
+    {
+      "from": "COMPLETED",
+      "to": "IDLE",
+      "at": "2026-12-19T11:31:16.665Z"
+    },
+    {
+      "from": "IDLE",
+      "to": "PREFLIGHT",
+      "at": "2026-12-19T11:31:16.666Z"
+    },
+    {
+      "from": "PREFLIGHT",
+      "to": "PREFLIGHT",
+      "at": "2026-12-19T11:31:16.788Z"
+    },
+    {
+      "from": "PREFLIGHT",
+      "to": "BRIEFING",
+      "at": "2026-12-19T11:31:16.789Z"
+    },
+    {
+      "from": "BRIEFING",
+      "to": "BRIEFING",
+      "at": "2026-12-19T11:31:23.631Z"
+    },
+    {
+      "from": "BRIEFING",
+      "to": "PROVENANCE_CHECK",
+      "at": "2026-12-19T11:31:23.632Z"
+    },
+    {
+      "from": "PROVENANCE_CHECK",
+      "to": "PROVENANCE_CHECK",
+      "at": "2026-12-19T11:31:23.745Z"
+    },
+    {
+      "from": "PROVENANCE_CHECK",
+      "to": "ALLOCATE",
+      "at": "2026-12-19T11:31:23.745Z"
+    },
+    {
+      "from": "ALLOCATE",
+      "to": "ALLOCATE",
+      "at": "2026-12-19T11:31:23.747Z"
+    },
+    {
+      "from": "ALLOCATE",
+      "to": "PLAN",
+      "at": "2026-12-19T11:31:23.747Z"
+    },
+    {
+      "from": "PLAN",
+      "to": "PLAN",
+      "at": "2026-12-19T11:31:24.022Z"
+    },
+    {
+      "from": "PLAN",
+      "to": "RENDER",
+      "at": "2026-12-19T11:31:24.023Z"
+    },
+    {
+      "from": "RENDER",
+      "to": "RENDER",
+      "at": "2026-12-19T11:31:24.024Z"
+    },
+    {
+      "from": "RENDER",
+      "to": "GATE_VERIFY",
+      "at": "2026-12-19T11:31:24.025Z"
+    },
+    {
+      "from": "GATE_VERIFY",
+      "to": "GATE_VERIFY",
+      "at": "2026-12-19T11:31:24.026Z"
+    },
+    {
+      "from": "GATE_VERIFY",
+      "to": "RELEASE_STAGE",
+      "at": "2026-12-19T11:31:24.027Z"
+    },
+    {
+      "from": "RELEASE_STAGE",
+      "to": "RELEASE_STAGE",
+      "at": "2026-12-19T11:31:24.028Z"
+    },
+    {
+      "from": "RELEASE_STAGE",
+      "to": "UPLOAD",
+      "at": "2026-12-19T11:31:24.028Z"
+    },
+    {
+      "from": "UPLOAD",
+      "to": "UPLOAD",
+      "at": "2026-12-19T11:31:24.030Z"
+    },
+    {
+      "from": "UPLOAD",
+      "to": "READBACK_VERIFY",
+      "at": "2026-12-19T11:31:24.031Z"
+    },
+    {
+      "from": "READBACK_VERIFY",
+      "to": "READBACK_VERIFY",
+      "at": "2026-12-19T11:31:24.032Z"
+    },
+    {
+      "from": "READBACK_VERIFY",
+      "to": "LEDGER_COMMIT",
+      "at": "2026-12-19T11:31:24.032Z"
+    },
+    {
+      "from": "LEDGER_COMMIT",
+      "to": "LEDGER_COMMIT",
+      "at": "2026-12-19T11:31:24.033Z"
+    },
+    {
+      "from": "LEDGER_COMMIT",
+      "to": "SELF_ANALYZE",
+      "at": "2026-12-19T11:31:24.034Z"
+    },
+    {
+      "from": "SELF_ANALYZE",
+      "to": "SELF_ANALYZE",
+      "at": "2026-12-19T11:31:24.037Z"
+    },
+    {
+      "from": "SELF_ANALYZE",
+      "to": "COMPLETED",
+      "at": "2026-12-19T11:31:24.037Z"
     }
   ]
 }

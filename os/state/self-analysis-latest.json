@@ -1,116 +1,39 @@
 {
   "schema_version": "2026.12.1",
-  "episode_id": "ep_real_go_check",
-  "analyzed_at_utc": "2026-12-18T20:52:50.303Z",
-  "overall_score": 70,
+  "episode_id": "ep_real_go_check_v2",
+  "analyzed_at_utc": "2026-12-19T11:31:24.036Z",
+  "overall_score": 28.5,
   "dimension_scores": {
     "upload_reliability": 0,
-    "legal_and_provenance": 100,
-    "video_audio_craft": 100,
-    "metadata_and_packaging": 100,
+    "legal_and_provenance": 0,
+    "video_audio_craft": 30,
+    "metadata_and_packaging": 50,
     "ledger_and_anti_template": 100,
     "early_engagement": 50
   },
   "upload_audits": [],
-  "metric_audits": {
-    "schema_version": "2026.12.1",
-    "ok": true,
-    "thresholds": {
-      "vmaf_min": 88,
-      "speech_prob_max": 0.05
-    },
-    "short": {
-      "path": "tmp/ep_real_go_check/youtube_short.mp4",
-      "width": 1080,
-      "height": 1920,
-      "fps": 60,
-      "duration_s": 40.186,
-      "bitrate_bps": 6569110,
-      "size_bytes": 32998368,
-      "has_audio": true,
-      "vmaf": 95.86,
-      "vmaf_min_frame": 41.558,
-      "ref_path": "tmp/ep_real_go_check/youtube_short_ref.mkv",
-      "ref_duration_s": 20,
-      "speech_prob": 0.004,
-      "speech_prob_max": 0.004,
-      "speech_mode": "silero_vad_v6.3_onnx+continuous_harmonic_guard",
-      "speech_details": {
-        "ok": true,
-        "mode": "silero_vad_v6.3_onnx",
-        "speech_prob": 0,
-        "artifact": {
-          "version": "v6.3",
-          "commit": "63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01",
-          "path": "/home/runner/work/income-engine/income-engine/os/models/silero_vad.onnx",
-          "expected_sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
-          "present": true,
-          "actual_sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
-          "sha256_ok": true,
-          "ok": true
-        }
-      },
-      "deterministic_fields": {
-        "band_energy_ratio": 0.4978,
-        "speech_band_energy_ratio": 0.4978,
-        "spectral_flatness": 0.1101,
-        "zero_crossing_stability": 0,
-        "zero_crossing_rate": 0.1383,
-        "harmonic_continuity": 0.2015,
-        "continuous_harmonic_prob": 0.004,
-        "rms_db": -17.77,
-        "source": "ffmpeg_pcm_spectral_vad"
-      }
-    },
-    "long": {
-      "path": "tmp/ep_real_go_check/youtube_long.mp4",
-      "width": 1920,
-      "height": 1080,
-      "fps": 30,
-      "duration_s": 576.1,
-      "bitrate_bps": 9027943,
-      "size_bytes": 650124753,
-      "has_audio": true,
-      "vmaf": 97.389,
-      "vmaf_min_frame": 69.305,
-      "ref_path": "tmp/ep_real_go_check/youtube_long_ref.mkv",
-      "ref_duration_s": 20,
-      "speech_prob": 0.004,
-      "speech_prob_max": 0.004,
-      "speech_mode": "silero_vad_v6.3_onnx+continuous_harmonic_guard",
-      "speech_details": {
-        "ok": true,
-        "mode": "silero_vad_v6.3_onnx",
-        "speech_prob": 0,
-        "artifact": {
-          "version": "v6.3",
-          "commit": "63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01",
-          "path": "/home/runner/work/income-engine/income-engine/os/models/silero_vad.onnx",
-          "expected_sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
-          "present": true,
-          "actual_sha256": "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31",
-          "sha256_ok": true,
-          "ok": true
-        }
-      },
-      "deterministic_fields": {
-        "band_energy_ratio": 0.5003,
-        "speech_band_energy_ratio": 0.5003,
-        "spectral_flatness": 0.1061,
-        "zero_crossing_stability": 0,
-        "zero_crossing_rate": 0.1271,
-        "harmonic_continuity": 0.2018,
-        "continuous_harmonic_prob": 0.004,
-        "rms_db": -17.99,
-        "source": "ffmpeg_pcm_spectral_vad"
-      }
-    },
-    "failures": []
-  },
+  "metric_audits": {},
   "governance_audits": {
     "ledger_head_seq": 16,
     "gate_failures": 0
   },
-  "findings": [],
-  "ticket_questions": []
+  "findings": [
+    {
+      "id": "VMAF_BELOW_88",
+      "severity": "P0_BLOCKER",
+      "category": "video_quality",
+      "component": "stream/edit.mjs",
+      "symptom": "VMAF below floor (short=0, long=0)",
+      "evidence": {},
+      "recommended_fix": "Raise bitrate preset or inspect filtergraph scaling."
+    }
+  ],
+  "ticket_questions": [
+    {
+      "ticket_id": "TKT_ep_real_go_check_v2_VMAF_BELOW_88",
+      "priority": "P0",
+      "question_for_architect": "Diagnose and patch VMAF_BELOW_88 in stream/edit.mjs: VMAF below floor (short=0, long=0). Suggest exact fail-closed code change.",
+      "context_snapshot": {}
+    }
+  ]
 }
