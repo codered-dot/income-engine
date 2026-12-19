@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { parseCliArgs } from '../../os/core/cli-args.mjs';
 import { TOPIC_CATALOG, containsEntity } from '../gates/topic-coherence.mjs';
 import { SHORT_CLIP_COUNT, LONG_CLIP_COUNT, TOTAL_EPISODE_CLIPS } from '../analyze-clips.mjs';
+import { populateLivePlatformBriefings } from '../trends/populate-live-platform-briefings.mjs';
 
 async function fetchTextSafe(url, headers = {}) {
   const ctl = new AbortController();
@@ -260,6 +261,15 @@ export async function collectPerPlatformBriefing({ episodeId, outPath, dryRun = 
     anti_template_fingerprint: { ...fp, tuple_hash: tupleHash, recent_5_hashes: [] },
     pre_publish_gates: { required_thresholds: { short_duration_min_s: 36.0, short_duration_max_s: 45.0, short_clip_count: SHORT_CLIP_COUNT, long_duration_min_s: 540.0, long_clip_count: LONG_CLIP_COUNT, long_min_bitrate_bps: 8000000, short_min_bitrate_bps: 6000000, long_max_release_bytes: 1610612736, hook_window_s: 3.0, hook_min_cuts: 3, caption_min_words: 1, caption_max_words: 4, short_caption_y_min: 1080, short_caption_y_max: 1320, long_caption_y_min: 860, long_caption_y_max: 960, lufs_min: -15.5, lufs_max: -12.5, true_peak_max_db: -1.0, min_dhash_hamming: 8, min_crop_area_ratio: 0.65, webcam_crop_verified: true } }
   };
+
+  await populateLivePlatformBriefings({
+    briefing: doc,
+    poolPath,
+    rootDir: process.cwd(),
+    dryRun
+  });
+  doc.master_broadcast_decision.enabled_target_platforms = ['youtube', 'tiktok', 'rumble', 'odysee'];
+  doc.master_broadcast_decision.skipped_platforms = doc.master_broadcast_decision.skipped_platforms.filter((s) => s.platform === 'dailymotion');
 
   if (outPath) {
     await fsp.mkdir(path.dirname(outPath), { recursive: true });

@@ -9,6 +9,7 @@ import { parseCliArgs } from '../../os/core/cli-args.mjs';
 import { hammingDistanceHex, SHORT_CLIP_COUNT, LONG_CLIP_COUNT, MIN_DISTINCT_BROADCASTER_EPISODE, MAX_CLIPS_PER_BROADCASTER, assertAllocationReadiness } from '../analyze-clips.mjs';
 import { emitPublishSamples } from './emit-publish-samples.mjs';
 import { verifyTopicCoherence, verifyPerPlatformIndependence } from './topic-coherence.mjs';
+import { verifySameDayTrendsGate } from './verify-same-day-trends.mjs';
 
 function resolveEpisodeDir(epArg) {
   if (!epArg) return null;
@@ -179,6 +180,8 @@ export async function runVerifyPipeline({ stage = 'pre-render', episodeDir, dryR
   gates.G3 = { pass: g3Errors.length === 0, errors: g3Errors };
   gates.G11 = { pass: g11Errors.length === 0, errors: g11Errors };
   gates.G12 = { pass: g12Errors.length === 0, errors: g12Errors };
+  const g13 = verifySameDayTrendsGate({ platformPlans: pPlans, skipped: req?.briefing_summary?.skipped_platforms || {} });
+  gates.G13 = { pass: g13.ok, errors: g13.errors };
 
   const g4Errors = [];
   const hist = readJsonIfExists('state/episode-history.json') || [];
@@ -204,7 +207,7 @@ export async function runVerifyPipeline({ stage = 'pre-render', episodeDir, dryR
   }
   gates.G5 = { pass: g5Errors.length === 0, errors: g5Errors };
 
-  const stageGates = ['G1', 'G2', 'G3', 'G4', 'G5', 'G11', 'G12'];
+  const stageGates = ['G1', 'G2', 'G3', 'G4', 'G5', 'G11', 'G12', 'G13'];
   if (stage === 'pre-publish') {
     const mediaDir = `tmp/${epId}`;
     const g6Errors = [], g7Errors = [], g8Errors = [], g9Errors = [], g10Errors = [];

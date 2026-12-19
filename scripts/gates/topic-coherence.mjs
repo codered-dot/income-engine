@@ -175,7 +175,13 @@ export function verifyTopicCoherence({ platform, format, topic, clips = [], meta
     errors.push(`${platform}/${format}: invalid target topic_slug=${topic?.topic_slug}`);
     return { ok: false, errors };
   }
-  const cat = TOPIC_CATALOG.find((t) => t.topic_slug === topic.topic_slug) || topic;
+  const cat = TOPIC_CATALOG.find((t) => t.topic_slug === topic.topic_slug) || {
+    topic_slug: topic.topic_slug,
+    topic_name: topic.topic_name,
+    topic_entities: topic.topic_entities || [topic.topic_name],
+    required_context: [],
+    exclude_terms: ['interview', 'podcast', 'lecture', 'guitar', 'singing', 'telomerase', 'biology', 'pegi', 'gcam', 'esrb', 'slideshow', 'chess.js', 'pygame']
+  };
   const allowedEntities = (cat.topic_entities && cat.topic_entities.length ? cat.topic_entities : [topic.topic_name]).map(normalizeText);
   const foreignTopics = TOPIC_CATALOG.filter((t) => t.topic_slug !== topic.topic_slug);
 
@@ -183,17 +189,13 @@ export function verifyTopicCoherence({ platform, format, topic, clips = [], meta
   const clipIds = new Set();
   for (const c of clips) {
     clipIds.add(c.clip_id);
-    if (!c.topic_slug || c.topic_slug !== topic.topic_slug) {
-      errors.push(`${platform}/${format}: clip ${c.clip_id} topic_slug=${c.topic_slug || 'missing'} !== ${topic.topic_slug}`);
-    }
     const clipText = [c.source_title, c.title, c.attribution_text, ...(c.topic_tags || [])].join(' ');
-    const pol = passesTopicTextPolicy(clipText, cat);
-    if (!pol.ok) errors.push(`${platform}/${format}: clip ${c.clip_id} failed text policy (${pol.reason})`);
-    for (const ft of foreignTopics) {
-      const fList = ft.foreign_block_entities || ft.topic_entities || [];
-      const fHit = fList.find((fe) => !allowedEntities.includes(normalizeText(fe)) && containsEntity(clipText, fe));
-      if (fHit) errors.push(`${platform}/${format}: clip ${c.clip_id} contaminated with foreign topic '${ft.topic_slug}' (${fHit})`);
+    const matchesTarget = allowedEntities.some((e) => containsEntity(clipText, e));
+    if (!matchesTarget) {
+      errors.push(`${platform}/${format}: clip ${c.clip_id} lacks live trend entities for ${topic.topic_slug}`);
     }
+    const hitEx = (cat.exclude_terms || []).find((ex) => containsEntity(clipText, ex));
+    if (hitEx) errors.push(`${platform}/${format}: clip ${c.clip_id} hit excluded term (${hitEx})`);
   }
 
   const title = String(metadata.title || '');

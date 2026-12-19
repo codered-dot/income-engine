@@ -6,6 +6,11 @@ import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { parseCliArgs } from '../os/core/cli-args.mjs';
 import { TOPIC_CATALOG, classifyTextTopic, containsEntity, passesTopicTextPolicy, normalizeText } from './gates/topic-coherence.mjs';
+import {
+  assertSameDayPlatformTrend,
+  matchPoolClipsToTrend,
+  MIN_MATCHING_CANDIDATES
+} from './trends/live-trend-subject-resolver.mjs';
 
 export const CLIP_PROFILE = process.env.CODERED_CLIP_PROFILE === 'legacy_76' ? 'legacy_76' : 'viral_36';
 export const SHORT_CLIP_COUNT = CLIP_PROFILE === 'legacy_76' ? 22 : 12;
@@ -18,7 +23,6 @@ export const MAX_BROADCASTER_SHARE = 0.25;
 export const MAX_CLIPS_PER_BROADCASTER = CLIP_PROFILE === 'legacy_76' ? 11 : 8;
 export const MIN_DISTINCT_BROADCASTER_EPISODE = CLIP_PROFILE === 'legacy_76' ? 12 : 6;
 export const MIN_CROP_AREA_RATIO = 0.65;
-export const ACTIVE_READINESS_TOPICS = ['iss-earth-4k', 'spacex-launch', 'earth-storms-nature', 'deep-space-cosmos'];
 export const REQUIRED_READINESS_PLATFORMS = ['youtube', 'tiktok', 'rumble', 'odysee'];
 
 export function hammingDistanceHex(hexA, hexB) {
@@ -210,59 +214,30 @@ export function allocateDisjoint76(candidates, {
   return { short_clips: selected.slice(0, shortCount), long_clips: selected.slice(shortCount, totalRequired), all_clips: selected, distinct_broadcasters: activeBroadcasters };
 }
 
-export function assertAllocationReadiness({ allocations = {}, skipped = {}, shortCount = SHORT_CLIP_COUNT, longCount = LONG_CLIP_COUNT } = {}) {
-  const errors = [];
-  const skippedKeys = Object.keys(skipped || {});
-  if (skippedKeys.length > 0) errors.push(`skipped_platforms_non_empty ${JSON.stringify(skipped)}`);
-  const platforms = Object.keys(allocations || {});
-  if (platforms.length < 4) errors.push(`active_platforms=${platforms.length} < 4`);
-  else if (platforms.length !== 4) errors.push(`active_platforms=${platforms.length} !== 4`);
-  for (const p of REQUIRED_READINESS_PLATFORMS) {
-    if (!platforms.includes(p)) errors.push(`missing_platform=${p}`);
-  }
-  const topicsByPlatform = [];
-  for (const p of platforms) {
-    const alloc = allocations[p] || {};
-    const topicSlug = alloc.topic?.topic_slug || alloc.topic_slug || null;
-    topicsByPlatform.push(topicSlug);
-    if (!ACTIVE_READINESS_TOPICS.includes(topicSlug)) {
-      errors.push(`${p}: topic_slug=${topicSlug} not in ${ACTIVE_READINESS_TOPICS.join(',')}`);
-    }
-    const shortClips = Array.isArray(alloc.short_clips) ? alloc.short_clips : [];
-    const longClips = Array.isArray(alloc.long_clips) ? alloc.long_clips : [];
-    const idOf = (c) => c?.clip_id || c?.clip_key || null;
-    const shortIds = new Set(shortClips.map(idOf).filter(Boolean));
-    const longIds = new Set(longClips.map(idOf).filter(Boolean));
-    const uniqueTotal = new Set([...shortIds, ...longIds]);
-    if (shortIds.size < shortCount) errors.push(`${p}: unique_short_clips=${shortIds.size} < ${shortCount}`);
-    if (longIds.size < longCount) errors.push(`${p}: unique_long_clips=${longIds.size} < ${longCount}`);
-    if (uniqueTotal.size < shortCount + longCount) errors.push(`${p}: unique_total_clips=${uniqueTotal.size} < ${shortCount + longCount}`);
-  }
-  const topicSet = new Set(topicsByPlatform.filter(Boolean));
-  if (topicSet.size !== ACTIVE_READINESS_TOPICS.length || !ACTIVE_READINESS_TOPICS.every((t) => topicSet.has(t))) {
-    errors.push(`topics=${JSON.stringify(topicsByPlatform)} must be exactly ${JSON.stringify(ACTIVE_READINESS_TOPICS)} one distinct subject per platform`);
-  } else if (topicSet.size !== topicsByPlatform.length) {
-    errors.push(`duplicate_subject_per_platform topics=${JSON.stringify(topicsByPlatform)}`);
-  }
-  if (errors.length > 0) throw new Error(`ERR_OFFLINE_READINESS_FAILED: ${errors.join('; ')}`);
-  return true;
-}
-
-export function clipPassesTopicCoherence(clip, topicSlug) {
-  const cat = TOPIC_CATALOG.find((t) => t.topic_slug === topicSlug);
-  if (!cat) return false;
+export function clipPassesTopicCoherence(clip, subjOrSlug) {
+  const subj = typeof subjOrSlug === 'string'
+    ? { subject_slug: subjOrSlug, topic_entities: [subjOrSlug] }
+    : (subjOrSlug || {});
   const text = [clip.source_title, clip.title, clip.attribution_text, ...(clip.topic_tags || [])].join(' ');
-  if (!passesTopicTextPolicy(text, cat).ok) return false;
-  const allowed = (cat.topic_entities || []).map(normalizeText);
-  for (const ft of TOPIC_CATALOG) {
-    if (ft.topic_slug === topicSlug) continue;
-    const fList = ft.foreign_block_entities || ft.topic_entities || [];
-    if (fList.some((fe) => !allowed.includes(normalizeText(fe)) && containsEntity(text, fe))) return false;
+  const cat = TOPIC_CATALOG.find((t) => t.topic_slug === subj.subject_slug);
+  if (cat && (cat.exclude_terms || []).some((ex) => containsEntity(text, ex))) return false;
+  if (/\b(interview|podcast|lecture|keynote|panel|webinar|sermon|guitar|singing|song|music video|telomerase|biology|medical|foreign policy|trailer|teaser|promo|pegi|gcam|esrb|age rating|slideshow|presentation|chess\.js|pygame|tutorial|facecam|vlog)\b/i.test(text)) {
+    return false;
   }
-  return true;
+  const entities = subj.topic_entities?.length ? subj.topic_entities : (cat?.topic_entities || [subj.subject_name || subj.subject_slug]);
+  const hits = entities.filter((e) => containsEntity(text, e));
+  return hits.length >= 1;
 }
 
-export function allocatePerPlatformTopics({ briefing, normalizedPool, retired = new Set(), dryRun = false, shortCount = SHORT_CLIP_COUNT, longCount = LONG_CLIP_COUNT, failClosed = false }) {
+export function allocatePerPlatformTopics({
+  briefing,
+  normalizedPool,
+  retired = new Set(),
+  dryRun = false,
+  shortCount = SHORT_CLIP_COUNT,
+  longCount = LONG_CLIP_COUNT,
+  failClosed = true
+}) {
   const usedGlobal = new Set(retired);
   const platformSpecs = [
     ['youtube', briefing?.platform_briefings?.youtube_long || briefing?.platform_briefings?.youtube_shorts],
@@ -272,38 +247,39 @@ export function allocatePerPlatformTopics({ briefing, normalizedPool, retired = 
   ];
   const allocations = {};
   const skipped = {};
+  const todayUtc = new Date().toISOString().slice(0, 10);
 
   for (const [platform, pb] of platformSpecs) {
     if (!pb || pb.upload_enabled === false || !pb.selected_subject) {
-      skipped[platform] = 'platform_disabled_or_no_selected_subject';
-      continue;
+      throw new Error(`ERR_NO_SAME_DAY_LIVE_TREND_${platform.toUpperCase()}: missing briefing or selected_subject`);
     }
+    assertSameDayPlatformTrend(platform, pb, todayUtc);
+
     const subj = pb.selected_subject;
     const topicSlug = subj.subject_slug;
-    const cat = TOPIC_CATALOG.find((t) => t.topic_slug === topicSlug);
-    const entities = subj.topic_entities || cat?.topic_entities || [subj.subject_name];
+    const entities = subj.topic_entities?.length
+      ? subj.topic_entities
+      : (subj.normalized_keywords?.length ? subj.normalized_keywords : [subj.subject_name]);
 
-    let topicCandidates = normalizedPool.filter((c) => {
-      const key = c.clip_key || c.clip_id;
-      if (usedGlobal.has(key)) return false;
-      if (c.topic_slug !== topicSlug) return false;
-      if (!clipPassesTopicCoherence(c, topicSlug)) return false;
-      const text = [c.source_title, c.title, c.attribution_text, ...(c.topic_tags || [])].join(' ');
-      return entities.some((e) => containsEntity(text, e));
-    });
+    let topicCandidates = matchPoolClipsToTrend(
+      normalizedPool,
+      { subject_slug: topicSlug, subject_name: subj.subject_name, normalized_keywords: entities },
+      usedGlobal
+    ).filter((c) => clipPassesTopicCoherence(c, subj));
 
     const need = shortCount + longCount;
     if (dryRun && topicCandidates.length < need) {
-      topicCandidates = Array.from({ length: need + 4 }, (_, idx) => {
+      topicCandidates = Array.from({ length: MIN_MATCHING_CANDIDATES }, (_, idx) => {
         const cid = `dry_${platform}_${topicSlug}_${String(idx + 1).padStart(3, '0')}`;
         const creatorIdx = (idx % 8) + 1;
         const crops = deriveSafeCropGeometry({ width: 1920, height: 1080 });
         return {
           clip_id: cid, clip_key: cid, broadcaster_id: `cc_${platform}_${creatorIdx}`, broadcaster_name: `CC ${subj.subject_name} Creator ${creatorIdx}`,
-          vod_id: `vod_${platform}_${creatorIdx}`, vod_offset_s: idx * 25,
+          vod_id: `vod_${platform}_${creatorIdx}`, vod_offset_s: idx * 30,
           topic_slug: topicSlug, topic_name: subj.subject_name, topic_tags: entities,
           title: `${subj.subject_name} Moment #${idx + 1}`, source_title: `${subj.subject_name} Raw 1080p #${idx + 1}`,
           duration_s: 26.0, width: 1920, height: 1080, fps: 60, view_count: 500 + idx, age_hours: 4.0,
+          visual_audit_passed: true, speech_prob: 0,
           source_license: 'CC-BY-SA', attribution_text: `CC ${subj.subject_name} Creator ${creatorIdx} (https://archive.org/details/${cid}) - CC BY-SA 4.0`,
           motion_peak_sec: 8.2, audio_peak_sec: 8.0, ...crops,
           keyframe_dhash_hex: crypto.createHash('sha256').update(`dhash_${platform}_${topicSlug}_${idx}`).digest('hex').slice(0, 16)
@@ -311,34 +287,117 @@ export function allocatePerPlatformTopics({ briefing, normalizedPool, retired = 
       });
     }
 
-    try {
-      const alloc = allocateDisjoint76(topicCandidates, {
-        retiredClipKeys: usedGlobal,
-        shortCount,
-        longCount,
-        minBroadcasters: MIN_DISTINCT_BROADCASTER_EPISODE,
-        maxPerBroadcaster: MAX_CLIPS_PER_BROADCASTER
-      });
-      for (const c of alloc.all_clips) usedGlobal.add(c.clip_key || c.clip_id);
-      allocations[platform] = {
-        platform,
-        topic: { topic_id: subj.subject_id, topic_slug: topicSlug, topic_name: subj.subject_name, topic_entities: entities, platform_angle: subj.platform_angle || `${subj.subject_name} Raw Breakdown`, heat_score: subj.heat_score },
-        platform_evidence: pb.evidence || [],
-        short_clips: alloc.short_clips,
-        long_clips: alloc.long_clips,
-        all_clips: alloc.all_clips,
-        distinct_broadcasters: alloc.distinct_broadcasters
-      };
-    } catch (err) {
-      skipped[platform] = String(err.message || err);
+    if (!dryRun && topicCandidates.length < MIN_MATCHING_CANDIDATES) {
+      throw new Error(`ERR_INSUFFICIENT_MATCHING_CLIPS_${platform.toUpperCase()}: ${topicCandidates.length} < ${MIN_MATCHING_CANDIDATES} for ${topicSlug}`);
     }
+
+    const alloc = allocateDisjoint76(topicCandidates, {
+      retiredClipKeys: usedGlobal,
+      shortCount,
+      longCount,
+      minBroadcasters: MIN_DISTINCT_BROADCASTER_EPISODE,
+      maxPerBroadcaster: MAX_CLIPS_PER_BROADCASTER
+    });
+    for (const c of alloc.all_clips) usedGlobal.add(c.clip_key || c.clip_id);
+    allocations[platform] = {
+      platform,
+      topic: {
+        topic_id: subj.subject_id || `live:${platform}:${topicSlug}`,
+        topic_slug: topicSlug,
+        topic_name: subj.subject_name,
+        topic_entities: entities,
+        platform_angle: subj.platform_angle || `${subj.subject_name} Raw Breakdown`,
+        heat_score: subj.heat_score
+      },
+      platform_evidence: pb.evidence || [],
+      short_clips: alloc.short_clips,
+      long_clips: alloc.long_clips,
+      all_clips: alloc.all_clips,
+      distinct_broadcasters: alloc.distinct_broadcasters
+    };
   }
+
   if (failClosed) {
-    assertAllocationReadiness({ allocations, skipped, shortCount, longCount });
-  } else if (Object.keys(allocations).length === 0) {
-    throw new Error(`ERR_NO_COHERENT_PLATFORM_READY: ${JSON.stringify(skipped)}`);
+    assertAllocationReadiness({ allocations, skipped, shortCount, longCount, todayUtc });
   }
   return { allocations, skipped };
+}
+
+export function assertAllocationReadiness({
+  allocations = {},
+  skipped = {},
+  shortCount = SHORT_CLIP_COUNT,
+  longCount = LONG_CLIP_COUNT,
+  todayUtc = new Date().toISOString().slice(0, 10)
+}) {
+  const required = ['youtube', 'tiktok', 'rumble', 'odysee'];
+  if (Object.keys(skipped).length > 0) {
+    throw new Error(`ERR_PLATFORM_SKIPPED_FORBIDDEN: ${JSON.stringify(skipped)}`);
+  }
+  for (const platform of required) {
+    const alloc = allocations[platform];
+    if (!alloc) throw new Error(`ERR_MISSING_PLATFORM_ALLOCATION_${platform.toUpperCase()}`);
+    const shortClips = Array.isArray(alloc.short_clips) ? alloc.short_clips : [];
+    const longClips = Array.isArray(alloc.long_clips) ? alloc.long_clips : [];
+    const idOf = (c) => c?.clip_id || c?.clip_key || null;
+    const shortIds = new Set(shortClips.map(idOf).filter(Boolean));
+    const longIds = new Set(longClips.map(idOf).filter(Boolean));
+    const uniqueTotal = new Set([...shortIds, ...longIds]);
+    if (shortClips.length !== shortCount || shortIds.size !== shortCount || longClips.length !== longCount || longIds.size !== longCount || uniqueTotal.size !== shortCount + longCount) {
+      throw new Error(`ERR_CLIP_COUNT_${platform.toUpperCase()}: short=${shortClips.length} unique_short=${shortIds.size} long=${longClips.length} unique_long=${longIds.size} unique_total=${uniqueTotal.size}`);
+    }
+    if (Number(alloc.distinct_broadcasters || 0) < MIN_DISTINCT_BROADCASTER_EPISODE) {
+      throw new Error(`ERR_BROADCASTER_DIVERSITY_LOW_${platform.toUpperCase()}: ${alloc.distinct_broadcasters}`);
+    }
+    assertSameDayPlatformTrend(platform, { evidence: alloc.platform_evidence, selected_subject: { subject_slug: alloc.topic?.topic_slug } }, todayUtc);
+  }
+  return true;
+}
+
+export function normalizePoolClips(rawPool, provEntries = [], { filterByProvenance = false } = {}) {
+  const clips = Array.isArray(rawPool) ? rawPool : (rawPool?.clips || []);
+  const provMap = new Map((provEntries || []).map((r) => [r.clip_key, r]));
+  return clips
+    .filter((c) => !filterByProvenance || provMap.has(c.clip_key || c.clip_id))
+    .map((c) => {
+      const prov = provMap.get(c.clip_key || c.clip_id);
+      const crops = (c.safe_crop_rect_16_9 && c.safe_crop_rect_9_16) ? {} : deriveSafeCropGeometry({ width: c.width || 1920, height: c.height || 1080, facecamRect: c.detected_facecam_rect });
+      const rawText = [c.source_title, c.title, prov?.source_url, c.vod_id, prov?.attribution, c.attribution_text].join(' ');
+      const inferred = (!c.topic_slug || c.topic_slug === 'unclassified') ? classifyTextTopic(rawText) : { topic_slug: c.topic_slug, topic_name: c.topic_name, hits: c.topic_tags || [] };
+      return {
+        clip_id: c.clip_id || c.clip_key,
+        clip_key: c.clip_key || c.clip_id,
+        broadcaster_id: c.broadcaster_id || prov?.creator || 'cc_creator',
+        broadcaster_name: c.broadcaster_name || prov?.creator || 'CC Creator',
+        vod_id: c.vod_id || prov?.source_url || '',
+        vod_offset_s: Number(c.vod_offset_s || 0),
+        local_path: c.local_path || null,
+        topic_slug: inferred.topic_slug,
+        topic_name: inferred.topic_name || c.topic_name || '',
+        topic_tags: c.topic_tags || inferred.hits || [],
+        source_title: c.source_title || c.title || prov?.attribution || c.clip_id,
+        title: c.title || c.source_title || 'Verified Footage',
+        duration_s: Number(c.duration_s || 12),
+        visual_audit_passed: c.visual_audit_passed === true,
+        speech_prob: Number(c.speech_prob ?? 0),
+        width: Number(c.width || 1920),
+        height: Number(c.height || 1080),
+        fps: Number(c.fps || 60),
+        source_license: prov?.license_basis || c.source_license || 'CC-BY-SA',
+        attribution_text: prov?.attribution || c.attribution_text || 'CC BY-SA Footage',
+        motion_peak_sec: Number(c.motion_peak_sec || 4.8),
+        audio_peak_sec: Number(c.audio_peak_sec || 4.5),
+        ...crops,
+        safe_crop_rect_16_9: c.safe_crop_rect_16_9 || crops.safe_crop_rect_16_9,
+        safe_crop_rect_9_16: c.safe_crop_rect_9_16 || crops.safe_crop_rect_9_16,
+        crop_area_ratio_16_9: c.crop_area_ratio_16_9 ?? crops.crop_area_ratio_16_9,
+        crop_area_ratio_9_16: c.crop_area_ratio_9_16 ?? crops.crop_area_ratio_9_16,
+        keyframe_dhash_hex: c.keyframe_dhash_hex || crypto.createHash('sha256').update(String(c.clip_id || c.clip_key)).digest('hex').slice(0, 16),
+        entry_dhash_hex: c.entry_dhash_hex || null,
+        mid_dhash_hex: c.mid_dhash_hex || null,
+        exit_dhash_hex: c.exit_dhash_hex || null
+      };
+    });
 }
 
 export async function runAnalyzeClips({ briefingPath, poolPath, registryPath = 'PROVENANCE_REGISTRY.jsonl', historyPath = 'state/episode-history.json', outPath, dryRun = false }) {
@@ -368,47 +427,7 @@ export async function runAnalyzeClips({ briefingPath, poolPath, registryPath = '
     throw new Error(`ERR_PROVENANCE_UNVERIFIED_POOL_TOO_SMALL: ${provEntries.length} < ${TOTAL_EPISODE_CLIPS}`);
   }
 
-  const provMap = new Map(provEntries.map((r) => [r.clip_key, r]));
-  const normalizedPool = rawPool
-    .filter((c) => dryRun || provMap.has(c.clip_key || c.clip_id))
-    .map((c) => {
-      const prov = provMap.get(c.clip_key || c.clip_id);
-      const crops = (c.safe_crop_rect_16_9 && c.safe_crop_rect_9_16) ? {} : deriveSafeCropGeometry({ width: c.width || 1920, height: c.height || 1080, facecamRect: c.detected_facecam_rect });
-      const rawText = [c.source_title, c.title, prov?.source_url, c.vod_id, prov?.attribution, c.attribution_text].join(' ');
-      const inferred = (!c.topic_slug || c.topic_slug === 'unclassified') ? classifyTextTopic(rawText) : { topic_slug: c.topic_slug, topic_name: c.topic_name, hits: c.topic_tags || [] };
-      return {
-        clip_id: c.clip_id || c.clip_key,
-        clip_key: c.clip_key || c.clip_id,
-        broadcaster_id: c.broadcaster_id || prov?.creator || 'cc_creator',
-        broadcaster_name: c.broadcaster_name || prov?.creator || 'CC Creator',
-        vod_id: c.vod_id || prov?.source_url || '',
-        vod_offset_s: Number(c.vod_offset_s || 0),
-        local_path: c.local_path || null,
-        topic_slug: inferred.topic_slug,
-        topic_name: inferred.topic_name || c.topic_name || '',
-        topic_tags: c.topic_tags || inferred.hits || [],
-        source_title: c.source_title || c.title || prov?.attribution || c.clip_id,
-        title: c.title || c.source_title || 'Verified Footage',
-        duration_s: Number(c.duration_s || 12),
-        visual_audit_passed: c.visual_audit_passed === true,
-        width: Number(c.width || 1920),
-        height: Number(c.height || 1080),
-        fps: Number(c.fps || 60),
-        source_license: prov?.license_basis || c.source_license || 'CC-BY-SA',
-        attribution_text: prov?.attribution || c.attribution_text || 'CC BY-SA Footage',
-        motion_peak_sec: Number(c.motion_peak_sec || 4.8),
-        audio_peak_sec: Number(c.audio_peak_sec || 4.5),
-        ...crops,
-        safe_crop_rect_16_9: c.safe_crop_rect_16_9 || crops.safe_crop_rect_16_9,
-        safe_crop_rect_9_16: c.safe_crop_rect_9_16 || crops.safe_crop_rect_9_16,
-        crop_area_ratio_16_9: c.crop_area_ratio_16_9 ?? crops.crop_area_ratio_16_9,
-        crop_area_ratio_9_16: c.crop_area_ratio_9_16 ?? crops.crop_area_ratio_9_16,
-        keyframe_dhash_hex: c.keyframe_dhash_hex || crypto.createHash('sha256').update(String(c.clip_id || c.clip_key)).digest('hex').slice(0, 16),
-        entry_dhash_hex: c.entry_dhash_hex || null,
-        mid_dhash_hex: c.mid_dhash_hex || null,
-        exit_dhash_hex: c.exit_dhash_hex || null
-      };
-    });
+  const normalizedPool = normalizePoolClips(rawPool, provEntries, { filterByProvenance: !dryRun });
 
   const { allocations, skipped } = allocatePerPlatformTopics({ briefing, normalizedPool, retired, dryRun, failClosed: !dryRun });
   const firstAlloc = Object.values(allocations)[0];

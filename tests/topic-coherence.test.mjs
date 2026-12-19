@@ -5,6 +5,9 @@ import { verifyTopicCoherence, verifyPerPlatformIndependence, classifyTextTopic 
 import { allocatePerPlatformTopics, deriveSafeCropGeometry } from '../scripts/analyze-clips.mjs';
 import { buildRenderPlanFromRequest } from '../stream/v3-edit-runner.mjs';
 
+const TODAY = new Date().toISOString().slice(0, 10);
+const YESTERDAY = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+
 function makeClip(id, creator, topicSlug, topicName, title, vodIdx) {
   const crops = deriveSafeCropGeometry({ width: 1920, height: 1080 });
   return {
@@ -12,9 +15,76 @@ function makeClip(id, creator, topicSlug, topicName, title, vodIdx) {
     vod_id: `vod_${topicSlug}_${vodIdx}`, vod_offset_s: vodIdx * 25,
     topic_slug: topicSlug, topic_name: topicName, topic_tags: [topicName.toLowerCase()],
     source_title: title, title, duration_s: 26.0, width: 1920, height: 1080, fps: 60,
+    visual_audit_passed: true, speech_prob: 0,
     attribution_text: `${creator} (${title}) - CC BY-SA`, motion_peak_sec: 4.0,
     ...crops, keyframe_dhash_hex: crypto.createHash('sha256').update(id).digest('hex').slice(0, 16)
   };
+}
+
+function makeTrendEvidence(platform, slug, keywords, date = TODAY) {
+  const name = slug.replace(/-/g, ' ');
+  return {
+    top_level: true,
+    trend_id: `${platform}:US:${date}:1:${slug}`,
+    platform, source_platform: platform, rank: 1, region: 'US',
+    captured_date: date, captured_at_utc: `${date}T08:00:00.000Z`,
+    raw_title: name, subject_slug: slug, subject_name: name,
+    normalized_keywords: keywords,
+    evidence_url: `https://${platform}.example/trending`, source_item_url: `https://${platform}.example/item/1`
+  };
+}
+
+function makeSameDayBriefing({ stalePlatform = null, missingEvidence = null, fixedSlugOnly = null } = {}) {
+  const subjects = {
+    youtube: { slug: 'starship-flight-16', keywords: ['starship', 'flight'] },
+    tiktok: { slug: 'geminid-meteor-shower', keywords: ['geminid', 'meteor', 'shower'] },
+    rumble: { slug: 'volcano-lava-eruption', keywords: ['volcano', 'lava', 'eruption'] },
+    odysee: { slug: 'solar-flare-aurora', keywords: ['solar', 'flare', 'aurora'] }
+  };
+  if (fixedSlugOnly) subjects.youtube = { slug: fixedSlugOnly.slug, keywords: fixedSlugOnly.keywords };
+  const platform_briefings = {};
+  for (const platform of ['youtube', 'tiktok', 'rumble', 'odysee']) {
+    const s = subjects[platform];
+    const stale = stalePlatform === platform ? YESTERDAY : TODAY;
+    const evidence = missingEvidence === platform
+      ? []
+      : fixedSlugOnly && platform === 'youtube'
+        ? [{ source_platform: 'youtube', source_name: 'youtube_suggest', evidence_url: 'https://youtube.example/suggest', checked_at_utc: `${TODAY}T08:00:00.000Z`, http_status: 200 }]
+        : [makeTrendEvidence(platform, s.slug, s.keywords, stale)];
+    const payload = {
+      upload_enabled: true,
+      selected_subject: {
+        subject_id: `live:${platform}:${s.slug}`, subject_slug: s.slug,
+        subject_name: s.slug.replace(/-/g, ' '), topic_entities: s.keywords,
+        platform_angle: `${s.slug} Raw Breakdown`, heat_score: 80
+      },
+      evidence
+    };
+    if (platform === 'youtube') {
+      platform_briefings.youtube_long = payload;
+      platform_briefings.youtube_shorts = payload;
+    } else {
+      platform_briefings[platform] = payload;
+    }
+  }
+  return { run_meta: { episode_id: 'ep_trend_test' }, platform_briefings };
+}
+
+function makeTrendPool() {
+  const titles = {
+    youtube: 'Starship flight raw test',
+    tiktok: 'Geminid meteor shower night sky',
+    rumble: 'Volcano lava eruption flow',
+    odysee: 'Solar flare aurora storm'
+  };
+  const historical = { youtube: 'spacex-launch', tiktok: 'deep-space-cosmos', rumble: 'earth-storms-nature', odysee: 'deep-space-cosmos' };
+  const pool = [];
+  for (const [platform, title] of Object.entries(titles)) {
+    for (let i = 0; i < 44; i += 1) {
+      pool.push(makeClip(`${platform}_trend_${i}`, `cc_${platform}_${i % 12}`, historical[platform], historical[platform], `${title} ${i}`, i));
+    }
+  }
+  return pool;
 }
 
 test('ep_20261218_live02 failure reproduced: Valorant title + non-Valorant clips FAILS CLOSED', () => {
@@ -31,7 +101,7 @@ test('ep_20261218_live02 failure reproduced: Valorant title + non-Valorant clips
     thumbnailSpec: { source_clip_id: 'wm_1' }
   });
   assert.equal(res.ok, false);
-  assert.ok(res.errors.some((e) => e.includes('topic_slug=xonotic !== valorant')));
+  assert.ok(res.errors.some((e) => e.includes('lacks live trend entities for valorant')));
 });
 
 test('mixed-entity clip classification is rejected as mixed_unclassified', () => {
@@ -40,28 +110,70 @@ test('mixed-entity clip classification is rejected as mixed_unclassified', () =>
   assert.equal(classifyTextTopic('0 A.D. Siege Battle').topic_slug, '0-ad');
 });
 
-test('per-platform independent topics (YT=Xonotic, TikTok=0 A.D.) allocate disjoint clips and pass coherence', () => {
-  const pool = [
-    ...Array.from({ length: 80 }, (_, i) => makeClip(`x_${i}`, `xc_${i % 14}`, 'xonotic', 'Xonotic', `Xonotic Duel ${i}`, i)),
-    ...Array.from({ length: 80 }, (_, i) => makeClip(`z_${i}`, `zc_${i % 14}`, '0-ad', '0 A.D.', `0 A.D. RTS Siege ${i}`, i))
-  ];
-  const briefing = {
-    run_meta: { episode_id: 'ep_coherent_test' },
-    platform_briefings: {
-      youtube_long: { upload_enabled: true, selected_subject: { subject_id: 'xonotic', subject_slug: 'xonotic', subject_name: 'Xonotic', topic_entities: ['xonotic'], heat_score: 80 }, evidence: [{ source_platform: 'youtube' }] },
-      tiktok: { upload_enabled: true, selected_subject: { subject_id: '0-ad', subject_slug: '0-ad', subject_name: '0 A.D.', topic_entities: ['0 a.d.', '0ad'], heat_score: 78 }, evidence: [{ source_platform: 'tiktok' }] },
-      rumble: { upload_enabled: false, selected_subject: null, evidence: [] },
-      odysee: { upload_enabled: false, selected_subject: null, evidence: [] }
-    }
-  };
-  const { allocations } = allocatePerPlatformTopics({ briefing, normalizedPool: pool });
-  const plan = buildRenderPlanFromRequest({ briefing_summary: { episode_id: 'ep_coherent_test' }, platform_allocations: allocations });
+test('fixed-slug-only subject without same-day live trend evidence FAILS CLOSED', () => {
+  const briefing = makeSameDayBriefing({ fixedSlugOnly: { slug: 'iss-earth-4k', keywords: ['iss cupola', 'earth orbit'] } });
+  assert.throws(
+    () => allocatePerPlatformTopics({ briefing, normalizedPool: makeTrendPool(), failClosed: true }),
+    /ERR_NO_SAME_DAY_LIVE_TREND_YOUTUBE/
+  );
+});
 
-  assert.equal(plan.platform_plans.youtube.topic.topic_slug, 'xonotic');
-  assert.equal(plan.platform_plans.tiktok.topic.topic_slug, '0-ad');
-  assert.match(plan.platform_plans.youtube.long_plan.metadata.title, /Xonotic/);
-  assert.match(plan.platform_plans.tiktok.short_plan.metadata.title, /0 A\.D\./);
-
+test('same-day live trend subjects allocate on all 4 platforms using historical topic_slug clips matched by trend keywords', () => {
+  const briefing = makeSameDayBriefing();
+  const { allocations, skipped } = allocatePerPlatformTopics({ briefing, normalizedPool: makeTrendPool(), failClosed: true });
+  assert.deepEqual(skipped, {});
+  assert.deepEqual(Object.keys(allocations).sort(), ['odysee', 'rumble', 'tiktok', 'youtube']);
+  assert.equal(allocations.youtube.topic.topic_slug, 'starship-flight-16');
+  assert.equal(allocations.tiktok.topic.topic_slug, 'geminid-meteor-shower');
+  assert.equal(allocations.rumble.topic.topic_slug, 'volcano-lava-eruption');
+  assert.equal(allocations.odysee.topic.topic_slug, 'solar-flare-aurora');
+  for (const alloc of Object.values(allocations)) {
+    assert.equal(alloc.short_clips.length, 12);
+    assert.equal(alloc.long_clips.length, 24);
+    assert.ok(alloc.distinct_broadcasters >= 6);
+    assert.ok(alloc.short_clips.some((c) => c.topic_slug === 'spacex-launch' || c.topic_slug === 'deep-space-cosmos' || c.topic_slug === 'earth-storms-nature'));
+  }
+  const plan = buildRenderPlanFromRequest({ briefing_summary: { episode_id: 'ep_trend_test' }, platform_allocations: allocations });
+  assert.match(plan.platform_plans.youtube.long_plan.metadata.title, /Starship flight 16/i);
   const indep = verifyPerPlatformIndependence({ platformPackages: Object.values(allocations) });
   assert.equal(indep.ok, true);
+});
+
+test('stale trend record throws ERR_NO_SAME_DAY_LIVE_TREND_<PLATFORM>', () => {
+  const briefing = makeSameDayBriefing({ stalePlatform: 'rumble' });
+  assert.throws(
+    () => allocatePerPlatformTopics({ briefing, normalizedPool: makeTrendPool(), failClosed: true }),
+    /ERR_NO_SAME_DAY_LIVE_TREND_RUMBLE/
+  );
+});
+
+test('fewer than 42 keyword-matched clean clips fails closed', () => {
+  const pool = makeTrendPool().filter((c) => !(c.clip_id.startsWith('youtube_trend_') && Number(c.clip_id.split('_').pop()) >= 41));
+  const briefing = makeSameDayBriefing();
+  assert.throws(
+    () => allocatePerPlatformTopics({ briefing, normalizedPool: pool, failClosed: true }),
+    /ERR_INSUFFICIENT_MATCHING_CLIPS_YOUTUBE: 41 < 42/
+  );
+});
+
+test('coherence check passes a clip whose keywords match today trend but whose topic_slug is historical', () => {
+  const topic = { topic_slug: 'starship-flight-16', topic_name: 'Starship flight 16', topic_entities: ['starship', 'flight'] };
+  const clip = makeClip('hist_1', 'c1', 'spacex-launch', 'SpaceX Launches', 'Starship flight 16 raw test', 1);
+  const res = verifyTopicCoherence({
+    platform: 'youtube', format: 'short', topic, clips: [clip],
+    metadata: { title: 'Starship flight 16 raw highlights', description: 'Starship flight raw footage', hashtags: ['#starship'], tags: ['starship'] },
+    captions: [{ text: 'STARSHIP FLIGHT' }], thumbnailSpec: { source_clip_id: 'hist_1' }
+  });
+  assert.equal(res.ok, true, JSON.stringify(res.errors));
+
+  const wrong = makeClip('hist_2', 'c2', 'starship-flight-16', 'Starship flight 16', 'Xonotic arena gameplay', 2);
+  wrong.topic_tags = [];
+  wrong.attribution_text = 'c2 - CC BY-SA';
+  const bad = verifyTopicCoherence({
+    platform: 'youtube', format: 'short', topic, clips: [wrong],
+    metadata: { title: 'Starship flight 16 raw highlights', description: 'Starship flight raw footage', hashtags: ['#starship'], tags: ['starship'] },
+    captions: [], thumbnailSpec: { source_clip_id: 'hist_2' }
+  });
+  assert.equal(bad.ok, false);
+  assert.ok(bad.errors.some((e) => e.includes('lacks live trend entities for starship-flight-16')));
 });

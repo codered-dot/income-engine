@@ -1,12 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { harvestAndVerify80Clips } from '../scripts/provenance/collect-cc-clips.mjs';
+import { resolvePlatformBriefingSubjectsWithHarvest } from '../scripts/trends/live-trend-subject-resolver.mjs';
 
 function buildDistinct9x8Pattern(sourceIdx, segCount = 6, segDur = 2) {
   const boxes = [];
@@ -100,4 +102,52 @@ test('harvestAndVerify80Clips skips >maxSourceBytes sources at 0 bytes, normaliz
     assert.equal(res.registered, 80);
     assert.ok(res.distinct_creators >= 12);
   } finally { server.close(); await fsp.rm(tmp, { recursive: true, force: true }); }
+});
+
+test('trend resolver requests on-demand harvest for a same-day trend when clean matching clips are below 42', async () => {
+  const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), 'trend-harvest-'));
+  const poolFile = path.join(tmp, 'pool.json');
+  const makeClips = (kw, count, offset = 0) => Array.from({ length: count }, (_, i) => ({
+    clip_id: `${kw}_${i + offset}`, clip_key: `${kw}_${i + offset}`,
+    broadcaster_id: `creator_${(i % 12) + 1}`, source_title: `${kw} raw clip ${i}`, title: `${kw} raw clip ${i}`,
+    topic_tags: [kw], width: 1920, height: 1080, duration_s: 26, visual_audit_passed: true, speech_prob: 0,
+    crop_area_ratio_9_16: 1, crop_area_ratio_16_9: 1
+  }));
+  const today = '2026-12-19';
+  const evidence = (platform, slug) => ({
+    platform, rank: 1, region: 'US', captured_date: today, captured_at_utc: `${today}T08:00:00.000Z`,
+    subject_slug: slug, subject_name: slug.replace(/-/g, ' '), normalized_keywords: slug.split('-'),
+    evidence_url: `https://${platform}.example/trending`
+  });
+  fs.writeFileSync(poolFile, JSON.stringify({
+    clips: [
+      ...makeClips('trendwin', 41),
+      ...makeClips('tiktokwin', 44),
+      ...makeClips('rumblewin', 44),
+      ...makeClips('odyseewin', 44)
+    ]
+  }));
+  const harvestCalls = [];
+  const result = await resolvePlatformBriefingSubjectsWithHarvest({
+    poolPath: poolFile,
+    rootDir: tmp,
+    todayUtc: today,
+    trendLoader: async ({ platform }) => [evidence(platform, {
+      youtube: 'trendwin', tiktok: 'tiktokwin', rumble: 'rumblewin', odysee: 'odyseewin'
+    }[platform])],
+    harvestFn: async (req) => {
+      harvestCalls.push(req);
+      const cur = JSON.parse(fs.readFileSync(poolFile, 'utf8'));
+      cur.clips.push(makeClips('trendwin', 1, 41)[0]);
+      fs.writeFileSync(poolFile, JSON.stringify(cur));
+    },
+    allocateFn: (matches) => ({
+      short_clips: matches.slice(0, 12), long_clips: matches.slice(12, 36), all_clips: matches.slice(0, 36), distinct_broadcasters: 8
+    })
+  });
+  assert.equal(harvestCalls.length, 1);
+  assert.equal(harvestCalls[0].topicSlug, 'trendwin');
+  assert.equal(harvestCalls[0].targetCount, 46);
+  assert.deepEqual(Object.keys(result).sort(), ['odysee', 'rumble', 'tiktok', 'youtube']);
+  fs.rmSync(tmp, { recursive: true, force: true });
 });

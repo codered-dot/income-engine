@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import {
   allocatePerPlatformTopics, assertAllocationReadiness, clipsConflict, triHashMeanDistance,
-  deriveSafeCropGeometry, ACTIVE_READINESS_TOPICS, REQUIRED_READINESS_PLATFORMS
+  deriveSafeCropGeometry, REQUIRED_READINESS_PLATFORMS
 } from '../scripts/analyze-clips.mjs';
 import { buildRenderPlanFromRequest, emitPlanArtifacts } from '../stream/v3-edit-runner.mjs';
 import { emitPublishSamples, CONTACT_FRAMES, CONTACT_COLS, CONTACT_ROWS } from '../scripts/gates/emit-publish-samples.mjs';
@@ -27,9 +27,24 @@ function makeClip(id, creator, topicSlug, title, offset = 0) {
     vod_id: `vod_${id}`, vod_offset_s: offset, topic_slug: topicSlug,
     topic_name: TOPICS[topicSlug]?.name || topicSlug, topic_tags: TOPICS[topicSlug]?.entities || [],
     source_title: title, title, duration_s: 26.0, width: 1920, height: 1080, fps: 60,
+    visual_audit_passed: true, speech_prob: 0,
     attribution_text: `${creator} (${title}) - CC BY-SA`, motion_peak_sec: 4.0,
     ...crops, keyframe_dhash_hex: crypto.createHash('sha256').update(id).digest('hex').slice(0, 16),
     entry_dhash_hex: null, mid_dhash_hex: null, exit_dhash_hex: null
+  };
+}
+
+const TODAY = new Date().toISOString().slice(0, 10);
+
+function makeTrendEvidence(platform, slug, entities, date = TODAY) {
+  return {
+    trend_id: `${platform}:US:${date}:1:${slug}`,
+    platform, source_platform: platform, rank: 1, region: 'US',
+    captured_date: date, captured_at_utc: `${date}T08:00:00.000Z`,
+    raw_title: TOPICS[slug]?.name || slug, subject_slug: slug,
+    subject_name: TOPICS[slug]?.name || slug,
+    normalized_keywords: entities, evidence_url: `https://example.test/${platform}/trending`,
+    source_item_url: `https://example.test/${platform}/item`
   };
 }
 
@@ -41,7 +56,7 @@ function makeAlloc(topicSlug, platform, count = 36) {
   return {
     platform,
     topic: { topic_id: topicSlug, topic_slug: topicSlug, topic_name: TOPICS[topicSlug].name, topic_entities: TOPICS[topicSlug].entities, platform_angle: `${TOPICS[topicSlug].name} Raw Breakdown`, heat_score: 70 },
-    platform_evidence: [{ source_platform: platform, source_name: `${platform}_evidence`, evidence_url: `https://example.test/${platform}`, checked_at_utc: new Date().toISOString(), http_status: 200, normalized_score: 60 }], short_clips: filtered.slice(0, 12), long_clips: filtered.slice(12, 36),
+    platform_evidence: [makeTrendEvidence(platform, topicSlug, TOPICS[topicSlug].entities)], short_clips: filtered.slice(0, 12), long_clips: filtered.slice(12, 36),
     all_clips: filtered.slice(0, 36), distinct_broadcasters: 12
   };
 }
@@ -53,18 +68,22 @@ function validAllocations() {
   return Object.fromEntries(Object.entries(map).map(([p, t]) => [p, makeAlloc(t, p)]));
 }
 
-test('allocation readiness passes only with 4 active platforms, 12+24 unique clips and exactly the four distinct topics', () => {
+test('allocation readiness passes only with 4 active platforms, 12+24 unique clips and same-day trend evidence', () => {
   const allocations = validAllocations();
   assert.equal(assertAllocationReadiness({ allocations, skipped: {} }), true);
   assert.deepEqual(Object.keys(allocations).sort(), [...REQUIRED_READINESS_PLATFORMS].sort());
-  assert.deepEqual(new Set(Object.values(allocations).map((a) => a.topic.topic_slug)), new Set(ACTIVE_READINESS_TOPICS));
+  for (const [platform, alloc] of Object.entries(allocations)) {
+    assert.equal(alloc.platform_evidence[0].platform, platform);
+    assert.equal(alloc.platform_evidence[0].captured_date, TODAY);
+    assert.equal(alloc.platform_evidence[0].subject_slug, alloc.topic.topic_slug);
+  }
 });
 
 test('offline readiness fails closed when skipped_platforms is non-empty', () => {
   const allocations = validAllocations();
   assert.throws(
     () => assertAllocationReadiness({ allocations, skipped: { odysee: 'ERR_POOL_TOO_SMALL: 35 < 36' } }),
-    /ERR_OFFLINE_READINESS_FAILED.*skipped_platforms_non_empty/
+    /ERR_PLATFORM_SKIPPED_FORBIDDEN/
   );
 });
 
@@ -73,7 +92,7 @@ test('offline readiness fails closed when active platforms < 4', () => {
   delete allocations.odysee;
   assert.throws(
     () => assertAllocationReadiness({ allocations, skipped: {} }),
-    /ERR_OFFLINE_READINESS_FAILED.*active_platforms=3 < 4.*missing_platform=odysee/s
+    /ERR_MISSING_PLATFORM_ALLOCATION_ODYSEE/
   );
 });
 
@@ -82,14 +101,14 @@ test('offline readiness fails closed when a platform has fewer than 12 short + 2
   shortAlloc.youtube.short_clips = shortAlloc.youtube.short_clips.slice(0, 11);
   assert.throws(
     () => assertAllocationReadiness({ allocations: shortAlloc, skipped: {} }),
-    /ERR_OFFLINE_READINESS_FAILED.*youtube: unique_short_clips=11 < 12/
+    /ERR_CLIP_COUNT_YOUTUBE: short=11/
   );
 
   const longAlloc = validAllocations();
   longAlloc.tiktok.long_clips = longAlloc.tiktok.long_clips.slice(0, 23);
   assert.throws(
     () => assertAllocationReadiness({ allocations: longAlloc, skipped: {} }),
-    /ERR_OFFLINE_READINESS_FAILED.*tiktok: unique_long_clips=23 < 24/
+    /ERR_CLIP_COUNT_TIKTOK: short=12 unique_short=12 long=23/
   );
 
   const dupAlloc = validAllocations();
@@ -97,28 +116,27 @@ test('offline readiness fails closed when a platform has fewer than 12 short + 2
   dupAlloc.rumble.long_clips = dupAlloc.rumble.long_clips.filter((c, i, arr) => arr.findIndex((x) => x.clip_id === c.clip_id) === i);
   assert.throws(
     () => assertAllocationReadiness({ allocations: dupAlloc, skipped: {} }),
-    /ERR_OFFLINE_READINESS_FAILED.*rumble: unique_total_clips=35 < 36/
+    /ERR_CLIP_COUNT_RUMBLE/
   );
 });
 
-test('offline readiness requires exactly the four active topics and one distinct subject per platform', () => {
-  const wrongTopic = validAllocations();
-  wrongTopic.rumble.topic.topic_slug = 'minecraft';
+test('offline readiness fails closed when same-day trend evidence is missing or stale', () => {
+  const stale = validAllocations();
+  stale.rumble.platform_evidence[0].captured_date = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
   assert.throws(
-    () => assertAllocationReadiness({ allocations: wrongTopic, skipped: {} }),
-    /ERR_OFFLINE_READINESS_FAILED.*rumble: topic_slug=minecraft not in/
+    () => assertAllocationReadiness({ allocations: stale, skipped: {} }),
+    /ERR_NO_SAME_DAY_LIVE_TREND_RUMBLE/
   );
 
-  const duplicateTopic = validAllocations();
-  duplicateTopic.tiktok = makeAlloc('iss-earth-4k', 'tiktok');
-  duplicateTopic.tiktok.topic.topic_slug = 'iss-earth-4k';
+  const missing = validAllocations();
+  missing.tiktok.platform_evidence = [];
   assert.throws(
-    () => assertAllocationReadiness({ allocations: duplicateTopic, skipped: {} }),
-    /ERR_OFFLINE_READINESS_FAILED.*must be exactly/
+    () => assertAllocationReadiness({ allocations: missing, skipped: {} }),
+    /ERR_NO_SAME_DAY_LIVE_TREND_TIKTOK/
   );
 });
 
-test('allocatePerPlatformTopics failClosed mode throws instead of returning skipped platforms', () => {
+test('allocatePerPlatformTopics throws instead of skipping a platform with no selected_subject or same-day trend', () => {
   const pool = [];
   for (const [t] of Object.entries(TOPICS)) {
     pool.push(...Array.from({ length: 48 }, (_, i) => makeClip(`${t}_${i}`, `c_${i % 12}`, t, `${TOPICS[t].title} ${i}`, i * 30)));
@@ -126,15 +144,15 @@ test('allocatePerPlatformTopics failClosed mode throws instead of returning skip
   const briefing = {
     run_meta: { episode_id: 'ep_fail_closed' },
     platform_briefings: {
-      youtube_long: { upload_enabled: true, selected_subject: { subject_id: 'iss-earth-4k', subject_slug: 'iss-earth-4k', subject_name: TOPICS['iss-earth-4k'].name, topic_entities: TOPICS['iss-earth-4k'].entities, heat_score: 80 }, evidence: [] },
-      tiktok: { upload_enabled: true, selected_subject: { subject_id: 'spacex-launch', subject_slug: 'spacex-launch', subject_name: TOPICS['spacex-launch'].name, topic_entities: TOPICS['spacex-launch'].entities, heat_score: 78 }, evidence: [] },
+      youtube_long: { upload_enabled: true, selected_subject: { subject_id: 'iss-earth-4k', subject_slug: 'iss-earth-4k', subject_name: TOPICS['iss-earth-4k'].name, topic_entities: TOPICS['iss-earth-4k'].entities, heat_score: 80 }, evidence: [makeTrendEvidence('youtube', 'iss-earth-4k', TOPICS['iss-earth-4k'].entities)] },
+      tiktok: { upload_enabled: true, selected_subject: { subject_id: 'spacex-launch', subject_slug: 'spacex-launch', subject_name: TOPICS['spacex-launch'].name, topic_entities: TOPICS['spacex-launch'].entities, heat_score: 78 }, evidence: [makeTrendEvidence('tiktok', 'spacex-launch', TOPICS['spacex-launch'].entities)] },
       rumble: { upload_enabled: false, selected_subject: null, evidence: [] },
       odysee: { upload_enabled: false, selected_subject: null, evidence: [] }
     }
   };
   assert.throws(
     () => allocatePerPlatformTopics({ briefing, normalizedPool: pool, failClosed: true }),
-    /ERR_OFFLINE_READINESS_FAILED.*skipped_platforms_non_empty.*active_platforms=2 < 4/s
+    /ERR_NO_SAME_DAY_LIVE_TREND_RUMBLE/
   );
 });
 
@@ -160,7 +178,7 @@ test('missing entry/mid/exit tri-hashes are unknown (null), never distance 0, an
   assert.equal(clipsConflict(d, f), false);
 });
 
-test('verify-pipeline-v3 pre-publish cannot report 12/12 when a platform is missing', async () => {
+test('verify-pipeline-v3 pre-publish cannot report 13/13 when a platform is missing', async () => {
   const root = await fsp.mkdtemp(path.join(os.tmpdir(), 'ep_v3_missing_platform_'));
   const episodeDir = path.join(root, 'ep_missing_platform');
   const allocations = validAllocations();
@@ -195,10 +213,11 @@ test('verify-pipeline-v3 pre-publish cannot report 12/12 when a platform is miss
     /ERR_VERIFY_PIPELINE_FAILED_pre-publish/
   );
   const proof = JSON.parse(fs.readFileSync(path.join(episodeDir, '05-pre-publish-proof.json'), 'utf8'));
-  assert.equal(proof.total_count, 12);
-  assert.ok(proof.passed_count < 12, `expected < 12 passed, got ${proof.passed_count}`);
+  assert.equal(proof.total_count, 13);
+  assert.ok(proof.passed_count < 13, `expected < 13 passed, got ${proof.passed_count}`);
   assert.equal(proof.gates.G2.pass, false);
-  assert.ok(proof.gates.G2.errors.some((e) => /ERR_OFFLINE_READINESS_FAILED.*active_platforms=3 < 4/.test(e)));
+  assert.ok(proof.gates.G2.errors.some((e) => /ERR_MISSING_PLATFORM_ALLOCATION_ODYSEE/.test(e)));
+  assert.equal(proof.gates.G13.pass, false);
 });
 
 const FFMPEG = process.env.FFMPEG || ['/tmp/ffbin/ffmpeg', '/tmp/bin/ffmpeg', '/usr/local/bin/ffmpeg'].find((p) => fs.existsSync(p)) || 'ffmpeg';
