@@ -26,20 +26,16 @@ jobs:
         run: |
           set +e
           export PATH="$HOME/.deno/bin:$PATH"
-          echo "yt-dlp version: $(yt-dlp --version)"
-          echo "deno version: $(deno --version | head -1)"
           URL="https://www.youtube.com/watch?v=3NI7MV-GblQ"
           i=0
-          for CLIENT in default web_embedded tv ios android_vr web_safari mweb tv_embedded; do
+          for CLIENT in android tv_simply tv_downgraded tv_samsung visionos ios_producer web_creator web_music all; do
             i=$((i+1))
-            ARGS=()
-            if [ "$CLIENT" != "default" ]; then ARGS=(--extractor-args "youtube:player_client=$CLIENT"); fi
             echo "=====ATTEMPT $i CLIENT=$CLIENT START====="
-            timeout 75s yt-dlp --no-playlist --download-sections '*00:00:08-00:00:24' --max-filesize 180M -f 'bestvideo[height>=1080][ext=mp4]+bestaudio[ext=m4a]/best[height>=1080]' --merge-output-format mp4 "${ARGS[@]}" -o "/tmp/brief35_test_$i.mp4" "$URL" > "/tmp/out_$i.txt" 2> "/tmp/err_$i.txt"
+            timeout 60s yt-dlp --no-playlist --download-sections '*00:00:08-00:00:24' --max-filesize 180M -f 'bestvideo[height>=1080][ext=mp4]+bestaudio[ext=m4a]/best[height>=1080]' --merge-output-format mp4 --extractor-args "youtube:player_client=$CLIENT" -o "/tmp/brief35_test_$i.mp4" "$URL" > "/tmp/out_$i.txt" 2> "/tmp/err_$i.txt"
             CODE=$?
             echo "client=$CLIENT exit=$CODE"
-            echo '---stdout---'; cat "/tmp/out_$i.txt"
-            echo '---stderr---'; cat "/tmp/err_$i.txt"
+            tail -20 "/tmp/out_$i.txt"
+            cat "/tmp/err_$i.txt"
             if [ -f "/tmp/brief35_test_$i.mp4" ]; then ls -l "/tmp/brief35_test_$i.mp4"; ffprobe -v error -show_entries format=duration,size -of default=nw=1 "/tmp/brief35_test_$i.mp4" || true; fi
             echo "=====ATTEMPT $i CLIENT=$CLIENT END====="
           done
