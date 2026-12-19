@@ -139,6 +139,39 @@ test('same-day live trend subjects allocate on all 4 platforms using historical 
   assert.equal(indep.ok, true);
 });
 
+test('per-platform platforms.<p>.subject map drives four distinct subjects downstream', () => {
+  const subjects = {
+    youtube: ['Alpha Entity', 'alpha-entity'],
+    tiktok: ['Beta Entity', 'beta-entity'],
+    rumble: ['Gamma Entity', 'gamma-entity'],
+    odysee: ['Delta Entity', 'delta-entity']
+  };
+  const pool = [];
+  for (const [platform, [name, slug]] of Object.entries(subjects)) {
+    for (let i = 0; i < 44; i += 1) {
+      pool.push(makeClip(`${platform}_map_${i}`, `cc_${platform}_${i % 12}`, slug, name, `${name} raw test ${i}`, i));
+    }
+  }
+  const briefing = {
+    run_meta: { episode_id: 'ep_map_test' },
+    platforms: Object.fromEntries(Object.entries(subjects).map(([platform, [name, slug]]) => [platform, {
+      platform, status: 'resolved', subject: name, subject_slug: slug,
+      source: `https://${platform}.example/trend/${slug}`, rank: 1,
+      checked_at: `${TODAY}T08:00:00.000Z`
+    }]))
+  };
+  const { allocations, skipped } = allocatePerPlatformTopics({ briefing, normalizedPool: pool, failClosed: true });
+  assert.deepEqual(skipped, {});
+  assert.equal(new Set(Object.values(allocations).map((a) => a.topic.topic_slug)).size, 4);
+  for (const [platform, [name, slug]] of Object.entries(subjects)) {
+    assert.equal(allocations[platform].topic.topic_slug, slug);
+    assert.equal(allocations[platform].topic.topic_name, name);
+  }
+  const plan = buildRenderPlanFromRequest({ briefing_summary: { episode_id: 'ep_map_test' }, platform_allocations: allocations });
+  const planText = JSON.stringify(plan.platform_plans);
+  for (const [name] of Object.values(subjects)) assert.ok(planText.includes(name), `render plan must include ${name}`);
+});
+
 test('stale trend record throws ERR_NO_SAME_DAY_LIVE_TREND_<PLATFORM>', () => {
   const briefing = makeSameDayBriefing({ stalePlatform: 'rumble' });
   assert.throws(

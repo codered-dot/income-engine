@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { harvestAndVerify80Clips, discoverLiveTrendCcSources, keylessYtDlpLicenseAllowed, botBlockRateExceeded } from '../scripts/provenance/collect-cc-clips.mjs';
+import { harvestAndVerify80Clips, discoverLiveTrendCcSources, keylessYtDlpLicenseAllowed, botBlockRateExceeded, titleHasEntityTokenOverlap } from '../scripts/provenance/collect-cc-clips.mjs';
 import { resolvePlatformBriefingSubjectsWithHarvest, resolvePlatformBriefingSubjectsSettled } from '../scripts/trends/live-trend-subject-resolver.mjs';
 
 function buildDistinct9x8Pattern(sourceIdx, segCount = 6, segDur = 2) {
@@ -197,6 +197,47 @@ test('CC-washing guard uses videos.list in batches of 50 and rejects non-creativ
   assert.equal(live.rejected.license_not_cc_or_missing, 1);
   assert.equal(live.cc_checks_used.includes('youtube_videos_list_status.license_contentDetails.licensedContent'), true);
   assert.equal(live.cc_checks_used.includes('odysee_claim_search_value.license_cc'), true);
+});
+
+test('a candidate kept for harvest must have a title token overlapping the selected entity', async () => {
+  const fetchImpl = async (url) => {
+    const u = String(url);
+    if (u.includes('/youtube/v3/search')) {
+      return { ok: true, status: 200, json: async () => ({ items: [
+        { id: { videoId: 'vid_unrelated' } },
+        { id: { videoId: 'vid_related' } }
+      ] }) };
+    }
+    if (u.includes('/youtube/v3/videos')) {
+      return { ok: true, status: 200, json: async () => ({ items: [
+        {
+          id: 'vid_unrelated', status: { license: 'creativeCommon' }, contentDetails: { licensedContent: false },
+          snippet: { title: 'The World Destroyer Was Never Turned Off', channelTitle: 'Unrelated Creator', description: 'Player Minecraft War Nether Overworld clip', tags: ['player', 'minecraft', 'war', 'nether', 'overworld'] }
+        },
+        {
+          id: 'vid_related', status: { license: 'creativeCommon' }, contentDetails: { licensedContent: false },
+          snippet: { title: 'Minecraft Nether War Overworld Gameplay', channelTitle: 'Related Creator', description: 'Player Minecraft War Nether Overworld clip', tags: ['player', 'minecraft', 'war', 'nether', 'overworld'] }
+        }
+      ] }) };
+    }
+    if (u.includes('odysee')) {
+      return { ok: true, status: 200, json: async () => ({ result: { items: [] } }) };
+    }
+    return { ok: false, status: 404, text: async () => '' };
+  };
+  const entityName = 'Player Minecraft War Nether Overworld';
+  const entityTokens = ['player', 'minecraft', 'war', 'nether', 'overworld'];
+  assert.equal(titleHasEntityTokenOverlap('The World Destroyer Was Never Turned Off', entityName, entityTokens), false);
+  assert.equal(titleHasEntityTokenOverlap('Minecraft Nether War Overworld Gameplay', entityName, entityTokens), true);
+  const live = await discoverLiveTrendCcSources({ entityName, entityTokens, fetchImpl, youtubeApiKey: 'test-key' });
+  const ytSources = live.sources.filter((s) => s.origin_platform === 'youtube_cc');
+  assert.equal(ytSources.length, 1);
+  assert.equal(ytSources[0].source_id, 'ytcc_vid_related');
+  assert.equal(live.rejected.title_no_entity_overlap, 1);
+  assert.equal(live.sources.some((s) => s.source_id === 'ytcc_vid_unrelated'), false);
+  for (const source of live.sources) {
+    assert.equal(titleHasEntityTokenOverlap(source.source_title, entityName, entityTokens), true, `candidate ${source.source_id} title lacks entity token overlap`);
+  }
 });
 
 test('keyless path records the metadata check used and bot-block rate threshold aborts over 30%', () => {
