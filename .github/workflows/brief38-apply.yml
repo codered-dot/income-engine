@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Apply brief 38 patch
         run: |
-          cat .github/brief38parts/p*.txt | tr -d '\n\r ' | base64 -d | gunzip > /tmp/brief38.patch
+          for f in .github/brief38parts/p*.txt; do tail -n +2 "$f"; done | tr -d '\n\r ' | base64 -d | gunzip > /tmp/brief38.patch
           git apply --index /tmp/brief38.patch
           git config user.name "codered-engine"
           git config user.email "engine@users.noreply.github.com"
