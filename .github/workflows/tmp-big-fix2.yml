@@ -1,8 +1,8 @@
-name: tmp-big-fix
+name: tmp-big-fix2
 on:
   push:
     paths:
-      - '.github/workflows/tmp-big-fix.yml'
+      - '.github/workflows/tmp-big-fix2.yml'
 permissions:
   contents: write
 jobs:
@@ -35,4 +35,5 @@ jobs:
           git config user.email "engine@users.noreply.github.com"
           git add scripts/provenance/collect-cc-clips.mjs
           git commit -m "fix(harvest): allow bounded partial downloads for large Wikimedia and Archive CC videos"
+          git pull --rebase --autostash origin main || true
           git push origin main
