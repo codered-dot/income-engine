@@ -1,24 +1,24 @@
 {
   "schema": 1,
   "last_run": {
-    "at": 1797643399314,
+    "at": 1797645961711,
     "ok": true,
     "kind": "scheduled",
     "checked": 1,
     "error": null
   },
-  "last_pages_at": 1797643399314,
+  "last_pages_at": 1797645961711,
   "checks": {
     "example-com-f680d1dd": {
       "state": "up",
-      "checked_at": 1797643399314,
-      "ok_at": 1797643399314,
+      "checked_at": 1797645961711,
+      "ok_at": 1797645961711,
       "status_code": 200,
-      "latency_ms": 121,
+      "latency_ms": 96,
       "tls_days_left": 65,
       "title": "Example Domain",
       "final_url": "https://example.com/",
-      "summary": "HTTP 200 in 121 ms, TLS certificate valid for 65 more days",
+      "summary": "HTTP 200 in 96 ms, TLS certificate valid for 65 more days",
       "error": null,
       "down_since": null,
       "history": [
@@ -753,6 +753,12 @@
           1,
           200,
           121
+        ],
+        [
+          1797645961711,
+          1,
+          200,
+          96
         ]
       ]
     }
