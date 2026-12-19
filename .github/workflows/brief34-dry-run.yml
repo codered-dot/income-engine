@@ -1,0 +1,54 @@
+name: brief34-dry-run
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies and ffmpeg
+        run: |
+          npm ci
+          sudo apt-get update && sudo apt-get install -y fonts-dejavu-core xz-utils curl
+          curl -fsSL -o /tmp/ffmpeg.tar.xz https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz
+          sudo tar xf /tmp/ffmpeg.tar.xz --strip-components=2 -C /usr/local/bin --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'
+          rm -f /tmp/ffmpeg.tar.xz
+          ffmpeg -hide_banner -filters | grep -q libvmaf
+          python3 -m pip install --no-cache-dir numpy onnxruntime 'opencv-python-headless==4.14.0.94' yt-dlp
+      - name: Run trend-first check
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          ALLOW_LIVE_PUBLISH: 'false'
+        run: |
+          set +e
+          node loop/auto.mjs --episode ep_trend_first_check_v1 --no-render > /tmp/brief34-auto.log 2>&1
+          CODE=$?
+          echo "auto_exit=$CODE"
+          echo "=====PLATFORMS_MAP_START====="
+          cat "stream/trends/platform-$(date -u +%F).json" || true
+          echo "=====PLATFORMS_MAP_END====="
+          mkdir -p tmp/brief34
+          cp /tmp/brief34-auto.log tmp/brief34/auto.log || true
+          exit 0
+      - name: Upload dry-run artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: brief34-dry-run
+          path: |
+            stream/trends/platform-*.json
+            os/state/runs/ep_trend_first_check_v1/
+            tmp/brief34/
