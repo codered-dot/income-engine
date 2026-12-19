@@ -291,6 +291,35 @@ export function titleHasEntityTokenOverlap(title, entityName = '', entityTokens 
   return false;
 }
 
+export function titleEntityMatchScore(title, entityName = '', entityTokens = []) {
+  const titleLower = String(title || '').toLowerCase();
+  const titleTokens = new Set((titleLower.match(/[a-z0-9]+/g) || []).filter((t) => t.length >= 2));
+  const tokens = (entityTokens || []).map((t) => String(t || '').toLowerCase().trim()).filter(Boolean);
+  const source = tokens.length ? tokens : (String(entityName || '').toLowerCase().match(/[a-z0-9]+/g) || []);
+  const entityWords = new Set();
+  for (const token of source) for (const word of String(token).match(/[a-z0-9]+/g) || []) if (word.length >= 2) entityWords.add(word);
+  let overlap = 0;
+  for (const word of titleTokens) if (entityWords.has(word)) overlap += 1;
+  const name = String(entityName || '').trim().toLowerCase();
+  const exactPhrase = name && titleLower.includes(name) ? 1 : 0;
+  return overlap * 10 + exactPhrase * 5;
+}
+
+async function mapWithConcurrency(items, limit, fn) {
+  const results = new Array(items.length);
+  let nextIndex = 0;
+  const workers = Array.from({ length: Math.max(1, Math.min(Number(limit) || 1, items.length || 1)) }, async () => {
+    while (true) {
+      const index = nextIndex;
+      nextIndex += 1;
+      if (index >= items.length) return;
+      try { results[index] = await fn(items[index], index); } catch { results[index] = null; }
+    }
+  });
+  await Promise.all(workers);
+  return results;
+}
+
 export function keylessYtDlpLicenseAllowed(info) {
   const lic = String(info?.license || '').trim();
   const ok = /creative commons/i.test(lic) && !/standard youtube|all rights reserved/i.test(lic);
@@ -474,16 +503,20 @@ async function searchOdyseeEntityCc({ entity, tokens, fetchImpl }) {
 const ARCHIVE_ORG_CC_CHECK = 'archive_org_licenseurl_creative_commons_or_public_domain';
 const WIKIMEDIA_CC_CHECK = 'wikimedia_commons_extmetadata_license_short_url_cc';
 const PEERTUBE_CC_CHECK = 'sepiasearch_detail_licence_creative_commons_1_2_7';
+const NASA_VIDEO_CC_CHECK = 'nasa_video_library_public_domain_video';
 
 async function searchArchiveOrgEntityCc({ entity, tokens, fetchImpl, maxSourceBytes = DEFAULT_MAX_SOURCE_BYTES }) {
   const check = ARCHIVE_ORG_CC_CHECK;
   const sources = [];
-  const rejected = { license_not_cc_or_missing: 0, negative_content: 0, entity_text_mismatch: 0, no_video_file: 0 };
+  const rejected = { license_not_cc_or_missing: 0, negative_content: 0, entity_text_mismatch: 0, title_no_entity_overlap: 0, no_video_file: 0 };
   let searchAttempts = 0;
   let error = null;
   const words = (tokens.length ? tokens : String(entity).split(/\s+/)).map((w) => String(w || '').replace(/[^a-z0-9]/gi, '')).filter((w) => w.length >= 2).slice(0, 6);
-  const tokenClause = words.length ? words.map((w) => `"${w}"`).join(' OR ') : `"${String(entity).replace(/"/g, '')}"`;
-  const q = `mediatype:movies AND (${tokenClause}) AND (licenseurl:*creativecommons* OR licenseurl:*publicdomain*) AND -licenseurl:*nc* AND -licenseurl:*nd*`;
+  const titleClause = words.length ? words.map((w) => `title:("${w}")`).join(' OR ') : `title:("${String(entity).replace(/"/g, '').replace(/[()]/g, ' ')}")`;
+  const q = `mediatype:movies AND (${titleClause}) AND (licenseurl:*creativecommons* OR licenseurl:*publicdomain*) AND -licenseurl:*nc* AND -licenseurl:*nd*`;
+  const MAX_ARCHIVE_DOCS = 36;
+  const candidateDocs = [];
+  const seenIds = new Set();
   try {
     for (let page = 1; page <= 3; page += 1) {
       const searchUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier,title,description,subject,creator,licenseurl&rows=40&page=${page}&output=json`;
@@ -493,22 +526,30 @@ async function searchArchiveOrgEntityCc({ entity, tokens, fetchImpl, maxSourceBy
       const docs = (await res.json())?.response?.docs || [];
       if (!docs.length) break;
       for (const doc of docs) {
-      if (!doc?.identifier) continue;
-      const licUrl = String(Array.isArray(doc.licenseurl) ? doc.licenseurl[0] : (doc.licenseurl || ''));
-      if (!ALLOWED_CC_URL_RE.test(licUrl) || FORBIDDEN_LIC_RE.test(licUrl)) { rejected.license_not_cc_or_missing += 1; continue; }
-      const docText = `${doc.title || ''} ${doc.description || ''} ${Array.isArray(doc.subject) ? doc.subject.join(' ') : (doc.subject || '')}`;
-      if (NEG_CONTENT_RE.test(docText)) { rejected.negative_content += 1; continue; }
-      if (!textHasEntity(docText, entity, tokens)) { rejected.entity_text_mismatch += 1; continue; }
+        if (!doc?.identifier || seenIds.has(doc.identifier)) continue;
+        seenIds.add(doc.identifier);
+        const licUrl = String(Array.isArray(doc.licenseurl) ? doc.licenseurl[0] : (doc.licenseurl || ''));
+        if (!ALLOWED_CC_URL_RE.test(licUrl) || FORBIDDEN_LIC_RE.test(licUrl)) { rejected.license_not_cc_or_missing += 1; continue; }
+        const docText = `${doc.title || ''} ${doc.description || ''} ${Array.isArray(doc.subject) ? doc.subject.join(' ') : (doc.subject || '')}`;
+        if (NEG_CONTENT_RE.test(docText)) { rejected.negative_content += 1; continue; }
+        if (!textHasEntity(docText, entity, tokens)) { rejected.entity_text_mismatch += 1; continue; }
+        if (!titleHasEntityTokenOverlap(doc.title || '', entity, tokens)) { rejected.title_no_entity_overlap += 1; continue; }
+        candidateDocs.push({ doc, licUrl });
+        if (candidateDocs.length >= MAX_ARCHIVE_DOCS) break;
+      }
+      if (docs.length < 40 || candidateDocs.length >= MAX_ARCHIVE_DOCS) break;
+    }
+    const metas = await mapWithConcurrency(candidateDocs, 6, async ({ doc, licUrl }) => {
       try {
         const metaUrl = `https://archive.org/metadata/${encodeURIComponent(doc.identifier)}`;
-        const mRes = await fetchImpl(metaUrl, { headers: { 'User-Agent': USER_AGENT, accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
-        if (!mRes.ok) continue;
+        const mRes = await fetchImpl(metaUrl, { headers: { 'User-Agent': USER_AGENT, accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
+        if (!mRes.ok) return null;
         const meta = await mRes.json();
-        const vidFile = (meta.files || []).filter((f) => /\.(mp4|webm|mkv)$/i.test(f.name || '') && (f.width === undefined || Number(f.width) >= 1920) && (f.height === undefined || Number(f.height) >= 1080) && (f.length === undefined || Number(f.length) >= 24.5) && Number(f.size || 0) > 0 && Number(f.size) <= 4 * maxSourceBytes)
-          .sort((a, b) => Number(a.size) - Number(b.size))[0];
-        if (!vidFile) { rejected.no_video_file += 1; continue; }
+        const vidFile = (meta.files || []).filter((f) => /\.(mp4|webm|mkv)$/i.test(f.name || '') && (f.width === undefined || Number(f.width) >= 1920) && (f.height === undefined || Number(f.height) >= 1080) && (f.length === undefined || Number(f.length) >= 24.5) && Number(f.size || 0) > 0 && Number(f.size) <= 32 * maxSourceBytes)
+          .sort((a, b) => (Number(Boolean(Number(b.size) > maxSourceBytes)) - Number(Boolean(Number(a.size) > maxSourceBytes))) || (Number(a.size) - Number(b.size)))[0];
+        if (!vidFile) { rejected.no_video_file += 1; return null; }
         const basis = /by-sa/i.test(licUrl) ? 'CC-BY-SA' : (/zero|mark/i.test(licUrl) ? 'CC0' : 'CC-BY');
-        sources.push({
+        return {
           source_id: `ia_${doc.identifier}`, origin_platform: 'internet_archive',
           creator: String(Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || doc.identifier)).slice(0, 160),
           source_title: String(doc.title || doc.identifier),
@@ -517,11 +558,10 @@ async function searchArchiveOrgEntityCc({ entity, tokens, fetchImpl, maxSourceBy
           known_bytes: Number(vidFile.size), license_basis: basis, license_url: licUrl,
           partial_download: Number(vidFile.size) > maxSourceBytes, duration_hint: Number(vidFile.length || 0),
           cc_check: check, raw_doc: { identifier: doc.identifier, title: doc.title, licenseurl: licUrl, file: vidFile.name }
-        });
-      } catch {}
-      }
-      if (docs.length < 40) break;
-    }
+        };
+      } catch { return null; }
+    });
+    for (const meta of metas) if (meta) sources.push(meta);
   } catch (err) { error = String(err?.message || err).slice(0, 240); }
   return { sources, check, searchAttempts, rejected, error };
 }
@@ -529,17 +569,53 @@ async function searchArchiveOrgEntityCc({ entity, tokens, fetchImpl, maxSourceBy
 async function searchWikimediaEntityCc({ entity, tokens, fetchImpl, maxSourceBytes = DEFAULT_MAX_SOURCE_BYTES }) {
   const check = WIKIMEDIA_CC_CHECK;
   const raw = [];
+  const seenIds = new Set();
   const sources = [];
-  const rejected = { negative_content: 0, entity_text_mismatch: 0 };
+  const rejected = { negative_content: 0, entity_text_mismatch: 0, title_no_entity_overlap: 0 };
   let searchAttempts = 0;
   let error = null;
+  const collectUnique = (items) => {
+    for (const s of items) {
+      if (!s?.source_id || seenIds.has(s.source_id)) continue;
+      seenIds.add(s.source_id);
+      raw.push(s);
+    }
+  };
   try {
-    searchAttempts += 1;
-    await fetchWmTopicPaginated(entity, 'any', tokens, maxSourceBytes, fetchImpl, raw);
+    const queries = [...new Set([`${entity} filemime:video`, `intitle:"${entity}" filemime:video`])];
+    for (const q of queries) {
+      const tmp = [];
+      searchAttempts += 1;
+      try { await fetchWmTopicPaginated(q, 'any', tokens, maxSourceBytes, fetchImpl, tmp); } catch (err) { error = String(err?.message || err).slice(0, 240); }
+      collectUnique(tmp);
+    }
+    try {
+      const catSearchUrl = `https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=14&srsearch=${encodeURIComponent(`${entity} video`)}&srlimit=4&format=json`;
+      searchAttempts += 1;
+      const catSearchRes = await fetchImpl(catSearchUrl, { headers: { 'User-Agent': USER_AGENT, 'Api-User-Agent': USER_AGENT } });
+      if (catSearchRes.ok) {
+        const catJson = await catSearchRes.json();
+        const categories = (catJson?.query?.search || []).map((x) => x?.title).filter(Boolean).slice(0, 4);
+        for (const catTitle of categories) {
+          try {
+            const catUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=categorymembers&gcmtitle=${encodeURIComponent(catTitle)}&gcmnamespace=6&gcmtype=file&gcmlimit=50&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiextmetadatafilter=LicenseShortName|LicenseUrl|Artist|Credit|ImageDescription|Categories&format=json`;
+            searchAttempts += 1;
+            const res = await fetchImpl(catUrl, { headers: { 'User-Agent': USER_AGENT, 'Api-User-Agent': USER_AGENT } });
+            if (!res.ok) continue;
+            const json = await res.json();
+            if (!json?.query?.pages) continue;
+            const tmp = [];
+            collectWmPagesIntoOut(json.query.pages, 'any', tokens, maxSourceBytes, tmp, false);
+            collectUnique(tmp);
+          } catch {}
+        }
+      }
+    } catch {}
     for (const s of raw) {
       const text = String(s.source_title || '');
       if (NEG_CONTENT_RE.test(text)) { rejected.negative_content += 1; continue; }
       if (!textHasEntity(text, entity, tokens)) { rejected.entity_text_mismatch += 1; continue; }
+      if (!titleHasEntityTokenOverlap(text, entity, tokens)) { rejected.title_no_entity_overlap += 1; continue; }
       sources.push({ ...s, cc_check: check });
     }
   } catch (err) { error = String(err?.message || err).slice(0, 240); }
@@ -599,30 +675,80 @@ async function searchPeerTubeEntityCc({ entity, tokens, fetchImpl, maxSourceByte
   return { sources, check, searchAttempts, rejected, error };
 }
 
+async function searchNasaEntityCc({ entity, tokens, fetchImpl }) {
+  const check = NASA_VIDEO_CC_CHECK;
+  const sources = [];
+  const rejected = { negative_content: 0, entity_text_mismatch: 0, title_no_entity_overlap: 0, no_video_file: 0 };
+  let searchAttempts = 0;
+  let error = null;
+  try {
+    for (let page = 1; page <= 2; page += 1) {
+      const searchUrl = `https://images-api.nasa.gov/search?q=${encodeURIComponent(entity)}&media_type=video&page=${page}`;
+      searchAttempts += 1;
+      const res = await fetchImpl(searchUrl, { headers: { 'User-Agent': USER_AGENT, accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
+      if (!res.ok) { error = `nasa images-api HTTP ${res.status}`; break; }
+      const items = (await res.json())?.collection?.items || [];
+      if (!items.length) break;
+      for (const item of items.slice(0, 30)) {
+        const data = item?.data?.[0] || {};
+        const nasaId = data.nasa_id;
+        if (!nasaId || !item.href) continue;
+        const text = `${data.title || ''} ${data.description || ''} ${(data.keywords || []).join(' ')}`;
+        if (NEG_CONTENT_RE.test(text)) { rejected.negative_content += 1; continue; }
+        if (!textHasEntity(text, entity, tokens)) { rejected.entity_text_mismatch += 1; continue; }
+        if (!titleHasEntityTokenOverlap(data.title || '', entity, tokens)) { rejected.title_no_entity_overlap += 1; continue; }
+        try {
+          const mRes = await fetchImpl(item.href, { headers: { 'User-Agent': USER_AGENT }, signal: AbortSignal.timeout(12000) });
+          if (!mRes.ok) continue;
+          const assetUrls = await mRes.json();
+          const assetList = Array.isArray(assetUrls) ? assetUrls : [];
+          const mp4Url = assetList.find((u) => /~orig\.mp4$/i.test(u)) || assetList.find((u) => /~large\.mp4$/i.test(u)) || assetList.find((u) => /~medium\.mp4$/i.test(u)) || assetList.find((u) => /\.mp4$/i.test(u));
+          if (!mp4Url) { rejected.no_video_file += 1; continue; }
+          const creator = String(data.photographer || data.secondary_creator || `NASA-${data.center || 'HQ'}`).trim().slice(0, 160) || 'NASA Public Domain';
+          sources.push({
+            source_id: `nasa_${nasaId}`, origin_platform: 'nasa_video',
+            creator, source_title: String(data.title || nasaId),
+            source_url: `https://images.nasa.gov/details/${encodeURIComponent(nasaId)}`, evidence_url: item.href,
+            media_url: mp4Url.replace(/^http:/i, 'https:'), known_bytes: 0, partial_download: true, duration_hint: Number(data.duration || 0),
+            license_basis: 'CC0', license_url: 'https://creativecommons.org/publicdomain/mark/1.0/',
+            cc_check: check, raw_doc: { nasa_id: nasaId, title: data.title || null, center: data.center || null, photographer: data.photographer || null }
+          });
+        } catch {}
+        if (sources.length >= 12) break;
+      }
+      if (sources.length >= 12) break;
+    }
+  } catch (err) { error = String(err?.message || err).slice(0, 240); }
+  return { sources, check, searchAttempts, rejected, error };
+}
+
 export async function discoverLiveTrendCcSources({ entityName = '', entityTokens = [], fetchImpl = fetch, youtubeApiKey = process.env.YOUTUBE_API_KEY || process.env.YT_API_KEY || process.env.YOUTUBE_DATA_API_KEY || '', platform = '' } = {}) {
   const entity = String(entityName || (entityTokens || []).join(' ') || '').trim();
   const tokens = (entityTokens || []).map((t) => String(t || '').trim()).filter(Boolean);
   const yt = youtubeApiKey
     ? await searchYoutubeCreativeCommons({ entity, tokens, fetchImpl, apiKey: youtubeApiKey })
     : await searchYoutubeCreativeCommonsKeyless({ entity, tokens });
-  const [ody, ia, wm, pt] = await Promise.all([
+  const [ody, ia, wm, pt, nasa] = await Promise.all([
     searchOdyseeEntityCc({ entity, tokens, fetchImpl }),
     withTimeout(searchArchiveOrgEntityCc({ entity, tokens, fetchImpl }), 45000, { sources: [], check: ARCHIVE_ORG_CC_CHECK, searchAttempts: 1, rejected: { archive_search_timeout: 1 }, error: 'archive.org search timeout' }),
     withTimeout(searchWikimediaEntityCc({ entity, tokens, fetchImpl }), 45000, { sources: [], check: WIKIMEDIA_CC_CHECK, searchAttempts: 1, rejected: { wikimedia_search_timeout: 1 }, error: 'wikimedia search timeout' }),
-    withTimeout(searchPeerTubeEntityCc({ entity, tokens, fetchImpl }), 45000, { sources: [], check: PEERTUBE_CC_CHECK, searchAttempts: 1, rejected: { peertube_search_timeout: 1 }, error: 'peertube search timeout' })
+    withTimeout(searchPeerTubeEntityCc({ entity, tokens, fetchImpl }), 12000, { sources: [], check: PEERTUBE_CC_CHECK, searchAttempts: 1, rejected: { peertube_search_timeout: 1 }, error: 'peertube search timeout' }),
+    withTimeout(searchNasaEntityCc({ entity, tokens, fetchImpl }), 20000, { sources: [], check: NASA_VIDEO_CC_CHECK, searchAttempts: 1, rejected: { nasa_search_timeout: 1 }, error: 'nasa search timeout' })
   ]);
   const titleOverlapRejected = [];
-  const all = [...yt.sources, ...ody.sources, ...ia.sources, ...wm.sources, ...pt.sources];
+  const all = [...yt.sources, ...ody.sources, ...ia.sources, ...wm.sources, ...pt.sources, ...nasa.sources];
   const sources = all.filter((s) => {
     if (titleHasEntityTokenOverlap(s.source_title, entity, tokens)) return true;
     titleOverlapRejected.push(s.source_id);
     return false;
   });
-  const candidateCountsBySource = { youtube_cc: 0, odysee_cc: 0, internet_archive: 0, wikimedia: 0, peertube: 0 };
+  // Rank candidates by title match strength: more entity-token overlap and exact phrase first.
+  sources.sort((a, b) => titleEntityMatchScore(b.source_title, entity, tokens) - titleEntityMatchScore(a.source_title, entity, tokens));
+  const candidateCountsBySource = { youtube_cc: 0, odysee_cc: 0, internet_archive: 0, wikimedia: 0, peertube: 0, nasa_video: 0 };
   for (const s of sources) candidateCountsBySource[s.origin_platform] = (candidateCountsBySource[s.origin_platform] || 0) + 1;
   const preTitleCountsBySource = {};
   for (const s of all) preTitleCountsBySource[s.origin_platform] = (preTitleCountsBySource[s.origin_platform] || 0) + 1;
-  const ccChecksUsed = [yt.check, ody.check, ia.check, wm.check, pt.check];
+  const ccChecksUsed = [yt.check, ody.check, ia.check, wm.check, pt.check, nasa.check];
   if (yt.rejected?.licensed_content_unverifiable !== undefined) ccChecksUsed.push('youtube_keyless_contentDetails.licensedContent_unavailable_recorded');
   return {
     sources,
@@ -633,13 +759,14 @@ export async function discoverLiveTrendCcSources({ entityName = '', entityTokens
     archive_org_check: ARCHIVE_ORG_CC_CHECK,
     wikimedia_check: WIKIMEDIA_CC_CHECK,
     peertube_check: PEERTUBE_CC_CHECK,
+    nasa_video_check: NASA_VIDEO_CC_CHECK,
     candidate_counts_by_source: candidateCountsBySource,
     pre_title_candidate_counts_by_source: preTitleCountsBySource,
-    search_attempts: Number(yt.searchAttempts || 0) + Number(ody.searchAttempts || 0) + Number(ia.searchAttempts || 0) + Number(wm.searchAttempts || 0) + Number(pt.searchAttempts || 0),
+    search_attempts: Number(yt.searchAttempts || 0) + Number(ody.searchAttempts || 0) + Number(ia.searchAttempts || 0) + Number(wm.searchAttempts || 0) + Number(pt.searchAttempts || 0) + Number(nasa.searchAttempts || 0),
     bot_block_search_errors: Number(yt.botBlockErrors || 0) + Number(ody.botBlockErrors || 0),
-    rejected: { ...sumRejected(yt.rejected, ody.rejected, ia.rejected, wm.rejected, pt.rejected), title_no_entity_overlap: titleOverlapRejected.length },
+    rejected: { ...sumRejected(yt.rejected, ody.rejected, ia.rejected, wm.rejected, pt.rejected, nasa.rejected), title_no_entity_overlap: titleOverlapRejected.length },
     title_overlap_rejected_source_ids: titleOverlapRejected,
-    errors: [yt.error, ody.error, ia.error, wm.error, pt.error].filter(Boolean),
+    errors: [yt.error, ody.error, ia.error, wm.error, pt.error, nasa.error].filter(Boolean),
     platform
   };
 }
