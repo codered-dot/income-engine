@@ -24,7 +24,7 @@ jobs:
             git reset --hard origin/main
             if git apply --check "${{ inputs.patch_path }}"; then
               git apply "${{ inputs.patch_path }}"
-              git add scripts tests .github/workflows/brief36-final-dry-run.yml
+              git add scripts tests
               git commit -m "${{ inputs.message }}"
               if git push origin HEAD:main; then exit 0; fi
             fi
