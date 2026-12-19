@@ -217,7 +217,7 @@ export async function discoverCcSources({ gameQuery = 'xonotic', topicSlug = 'an
     }
   }
 
-  sources.sort((a, b) => (a.known_bytes || maxSourceBytes) - (b.known_bytes || maxSourceBytes));
+  sources.sort((a, b) => (Number(Boolean(b.partial_download)) - Number(Boolean(a.partial_download))) || ((a.known_bytes || maxSourceBytes) - (b.known_bytes || maxSourceBytes)));
   return sources;
 }
 
@@ -308,12 +308,13 @@ export async function harvestAndVerify80Clips({
             topic_slug: cls.topic_slug, topic_name: cls.topic_name, topic_tags: cls.hits || [],
             source_license: src.license_basis, attribution_text: entry.attribution, ...metrics
           });
-        } catch {
+        } catch (e) {
+          console.log('CC_SEG_REJECT', clipKey, '|', src.creator, '|', src.source_title, '|', String(e.message).slice(0,180));
           await fsp.rm(segPath, { force: true });
           if (s === 0) break;
         }
       }
-    } catch {} finally { await fsp.rm(rawPath, { force: true }).catch(() => {}); }
+    } catch (e) { console.log('CC_SRC_FAIL', src.source_id, '|', src.creator, '|', src.source_title, '|', String(e.message).slice(0,160)); } finally { await fsp.rm(rawPath, { force: true }).catch(() => {}); }
   }
 
   if (verifiedRecords.length > 0) {
