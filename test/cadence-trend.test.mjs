@@ -52,8 +52,8 @@ function ytPage(title, views, published = "2 hours ago") {
 function mockFetch({ youtube = {}, dailymotion = {}, odysee = {}, tiktok = null, rumble = null } = {}) {
   return async (url, opts = {}) => {
     const u = String(url);
-    if (u.includes("youtube.com/results")) {
-      const key = Object.keys(youtube).find((name) => decodeURIComponent(u).toLowerCase().includes(name.toLowerCase())) || "";
+    if (u.includes("youtube.com/gaming") || u.includes("youtube.com/results")) {
+      const key = Object.keys(youtube).find((name) => decodeURIComponent(u).toLowerCase().includes(name.toLowerCase())) || Object.keys(youtube)[0] || "";
       const hit = youtube[key] || { title: "Unrelated video", views: 10 };
       return response(200, ytPage(hit.title, hit.views, hit.published));
     }
@@ -109,7 +109,7 @@ test("a blocked platform check is recorded honestly and invents no live number",
   assert.match(tiktok.blocked, /login wall/i);
   assert.equal(tiktok.fallback, true);
   assert.equal(tiktok.metrics, null);
-  assert.equal(tiktok.source, "tiktok public search page (free, no login)");
+  assert.equal(tiktok.source, "tiktok creative center / explore item_list (free, no login)");
   assert.match(tiktok.note, /no live number was invented/i);
   const rumble = await checkPlatformTrend({ platform: "rumble", kind: "long", game: "ARK: Survival Ascended", episode: "clip-a", root, now: NOW, fetchImpl: mockFetch(), save: false });
   assert.equal(rumble.ok, false);
@@ -135,7 +135,7 @@ test("a live free platform read records its evidence URL and score", async () =>
   assert.equal(check.ok, true);
   assert.equal(check.metrics.relevant, 1);
   assert.equal(check.metrics.recent_24h, 1);
-  assert.match(check.evidenceUrl, /youtube\.com\/results/);
+  assert.match(check.evidenceUrl, /youtube\.com\/gaming/);
   assert.ok(check.score > 0);
 });
 

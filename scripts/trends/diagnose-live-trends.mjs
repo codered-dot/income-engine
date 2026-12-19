@@ -67,6 +67,17 @@ function deriveTerm(platform, rank, term, evidenceUrl, capturedAt) {
     evidenceUrl: evidenceUrl || null,
     capturedAt: capturedAt || new Date()
   });
+  if (!rec) {
+    return {
+      rank,
+      term: String(term || ''),
+      normalized_keywords: [],
+      subject_slug: null,
+      subject_rejected: true,
+      captured_at_utc: capturedAt instanceof Date ? capturedAt.toISOString() : String(capturedAt || ''),
+      evidence_url: evidenceUrl || null
+    };
+  }
   return {
     rank,
     term: rec.raw_title,

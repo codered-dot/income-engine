@@ -104,7 +104,7 @@ test('harvestAndVerify80Clips skips >maxSourceBytes sources at 0 bytes, normaliz
   } finally { server.close(); await fsp.rm(tmp, { recursive: true, force: true }); }
 });
 
-test('trend resolver requests on-demand harvest for a same-day trend when clean matching clips are below 42', async () => {
+test('trend resolver requests on-demand harvest for a same-day trend when clean matching clips are below 36', async () => {
   const tmp = await fsp.mkdtemp(path.join(os.tmpdir(), 'trend-harvest-'));
   const poolFile = path.join(tmp, 'pool.json');
   const makeClips = (kw, count, offset = 0) => Array.from({ length: count }, (_, i) => ({
@@ -121,7 +121,7 @@ test('trend resolver requests on-demand harvest for a same-day trend when clean 
   });
   fs.writeFileSync(poolFile, JSON.stringify({
     clips: [
-      ...makeClips('trendwin', 41),
+      ...makeClips('trendwin', 35),
       ...makeClips('tiktokwin', 44),
       ...makeClips('rumblewin', 44),
       ...makeClips('odyseewin', 44)
@@ -138,7 +138,7 @@ test('trend resolver requests on-demand harvest for a same-day trend when clean 
     harvestFn: async (req) => {
       harvestCalls.push(req);
       const cur = JSON.parse(fs.readFileSync(poolFile, 'utf8'));
-      cur.clips.push(makeClips('trendwin', 1, 41)[0]);
+      cur.clips.push(makeClips('trendwin', 1, 35)[0]);
       fs.writeFileSync(poolFile, JSON.stringify(cur));
     },
     allocateFn: (matches) => ({

@@ -147,12 +147,12 @@ test('stale trend record throws ERR_NO_SAME_DAY_LIVE_TREND_<PLATFORM>', () => {
   );
 });
 
-test('fewer than 42 keyword-matched clean clips fails closed', () => {
-  const pool = makeTrendPool().filter((c) => !(c.clip_id.startsWith('youtube_trend_') && Number(c.clip_id.split('_').pop()) >= 41));
+test('fewer than 36 keyword-matched clean clips fails closed', () => {
+  const pool = makeTrendPool().filter((c) => !(c.clip_id.startsWith('youtube_trend_') && Number(c.clip_id.split('_').pop()) >= 35));
   const briefing = makeSameDayBriefing();
   assert.throws(
     () => allocatePerPlatformTopics({ briefing, normalizedPool: pool, failClosed: true }),
-    /ERR_INSUFFICIENT_MATCHING_CLIPS_YOUTUBE: 41 < 42/
+    /ERR_INSUFFICIENT_MATCHING_CLIPS_YOUTUBE: 35 < 36/
   );
 });
 

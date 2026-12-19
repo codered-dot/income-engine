@@ -266,10 +266,19 @@ export async function collectPerPlatformBriefing({ episodeId, outPath, dryRun = 
     briefing: doc,
     poolPath,
     rootDir: process.cwd(),
-    dryRun
+    dryRun,
+    todayUtc: checkedAt.slice(0, 10)
   });
-  doc.master_broadcast_decision.enabled_target_platforms = ['youtube', 'tiktok', 'rumble', 'odysee'];
-  doc.master_broadcast_decision.skipped_platforms = doc.master_broadcast_decision.skipped_platforms.filter((s) => s.platform === 'dailymotion');
+  const livePlatforms = ['youtube', 'tiktok', 'rumble', 'odysee'];
+  const resolvedPlatforms = livePlatforms.filter((p) => doc.platforms?.[p]?.status === 'resolved');
+  const failedPlatforms = livePlatforms
+    .filter((p) => doc.platforms?.[p]?.status !== 'resolved')
+    .map((p) => ({ platform: p, reason: doc.platforms?.[p]?.errorCode || `ERR_NO_SAME_DAY_LIVE_TREND_${p.toUpperCase()}` }));
+  doc.master_broadcast_decision.enabled_target_platforms = resolvedPlatforms;
+  doc.master_broadcast_decision.skipped_platforms = [
+    ...doc.master_broadcast_decision.skipped_platforms.filter((s) => s.platform === 'dailymotion'),
+    ...failedPlatforms
+  ];
 
   if (outPath) {
     await fsp.mkdir(path.dirname(outPath), { recursive: true });

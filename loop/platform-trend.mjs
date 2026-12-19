@@ -34,12 +34,18 @@ const UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Geck
 const PLATFORM_ORDER = ["youtube", "rumble", "dailymotion", "tiktok", "odysee"];
 const STOPWORDS = new Set(["the", "of", "and", "for", "from", "with", "a", "an", "to", "in", "on", "vs", "game", "clips", "clip"]);
 const READERS = {
-  youtube: "https://www.youtube.com/results",
-  tiktok: "https://www.tiktok.com/search",
-  rumble: "https://rumble.com/search/video",
+  youtube: "https://www.googleapis.com/youtube/v3/videos",
+  youtube_fallback: "https://www.youtube.com/gaming",
+  tiktok: "https://ads.us.tiktok.com/CreativeOne/Report/CreativeCenterGetTopContentsList",
+  tiktok_fallback: "https://ads.tiktok.com/creative/creativeCenter/trends",
+  tiktok_fallback2: "https://www.tiktok.com/api/explore/item_list/",
+  rumble: "https://rumble.com/category/gaming",
+  rumble_fallback: "https://r.jina.ai/https://rumble.com/category/gaming",
   dailymotion: "https://api.dailymotion.com/videos",
   odysee: "https://api.na-backend.odysee.com/api/v1/proxy?m=claim_search",
+  odysee_fallback: "https://api.lbry.tv/api/v1/proxy?m=claim_search",
 };
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const norm = (value) => String(value ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const cleanText = (value) => String(value ?? "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
@@ -104,26 +110,99 @@ function walk(node, visit) {
   for (const value of Object.values(node)) walk(value, visit);
 }
 
+function asTrendRecord(title, { rank, url, tags = [], publishedAt = null, views = 0 }) {
+  return { rank, title: cleanText(title), url: url || null, tags: Array.isArray(tags) ? tags : [], published_at: publishedAt, views: Number(views || 0) };
+}
+
+function recentPublished(raw, now = Date.now()) {
+  if (!raw) return false;
+  const text = String(raw);
+  const parsed = Date.parse(text);
+  if (Number.isFinite(parsed)) return parsed >= now - DAY_MS;
+  return /\b(?:second|minute|hour|sec|min|h)s?\s+ago\b/i.test(text) || /\b(?:just now|today)\b/i.test(text);
+}
+
+function withRank(list) {
+  return list.filter((item) => item.title).map((item, idx) => ({ ...item, rank: idx + 1 }));
+}
+
 async function youtubeTrend({ game, kind, fetchImpl }) {
   const query = queryFor(game, kind);
-  const url = `${READERS.youtube}?search_query=${encodeURIComponent(query)}&hl=en&gl=US`;
+  const tokens = gameTokens(game);
+  let fallbackReason = null;
+  const apiKey = process.env.YOUTUBE_API_KEY || process.env.YT_API_KEY || process.env.YOUTUBE_DATA_API_KEY || "";
+  if (apiKey) {
+    const evidenceUrl = `${READERS.youtube}?part=snippet&chart=mostPopular&videoCategoryId=20&regionCode=US&maxResults=50`;
+    const apiUrl = `${evidenceUrl}&key=${encodeURIComponent(apiKey)}`;
+    try {
+      const page = await fetchText(fetchImpl, apiUrl, { headers: { accept: "application/json" } });
+      if (page.ok) {
+        const data = JSON.parse(page.text);
+        const items = (Array.isArray(data.items) ? data.items : [])
+          .filter((it) => recentPublished(it?.snippet?.publishedAt))
+          .map((it) => asTrendRecord(it?.snippet?.title || "", {
+            rank: 0,
+            url: it?.id ? `https://www.youtube.com/watch?v=${it.id}` : evidenceUrl,
+            tags: it?.snippet?.tags || [],
+            publishedAt: it?.snippet?.publishedAt || null,
+          }));
+        const trends = withRank(items).slice(0, 50);
+        if (trends.length) {
+          const relevant = trends.filter((v) => relevantTo(v.title, tokens));
+          return {
+            ok: true,
+            source: "youtube data api mostPopular gaming (key)",
+            url: evidenceUrl,
+            query,
+            primary: true,
+            fallback_used: false,
+            fallback_reason: null,
+            items: trends.length,
+            relevant: relevant.length,
+            views: trends.reduce((sum, v) => sum + v.views, 0),
+            recent_24h: trends.filter((v) => recentPublished(v.published_at)).length,
+            trends,
+            top: (relevant[0] || trends[0]) ? { title: (relevant[0] || trends[0]).title, views: (relevant[0] || trends[0]).views, url: (relevant[0] || trends[0]).url } : null,
+          };
+        }
+        fallbackReason = "YouTube Data API returned no gaming items within 24h";
+      } else {
+        fallbackReason = `YouTube Data API -> HTTP ${page.status}`;
+      }
+    } catch (error) {
+      fallbackReason = `YouTube Data API error: ${String(error?.message || error).slice(0, 160)}`;
+    }
+  } else {
+    fallbackReason = "YOUTUBE_API_KEY is not set in repo secrets or environment; using keyless youtube.com/gaming fallback";
+  }
+
+  const url = READERS.youtube_fallback;
   const page = await fetchText(fetchImpl, url);
-  if (!page.ok) return { ok: false, source: "youtube public search page (free, no key)", url, query, reason: `YouTube -> HTTP ${page.status}` };
+  if (!page.ok) {
+    return { ok: false, source: "youtube.com/gaming ytInitialData (free, no key)", url, query, primary: false, fallback_used: true, fallback_reason: fallbackReason, reason: `YouTube gaming page -> HTTP ${page.status}` };
+  }
   const match = /var ytInitialData = (\{[\s\S]*?\});<\/script>/.exec(page.text);
-  if (!match) return { ok: false, source: "youtube public search page (free, no key)", url, query, reason: "no ytInitialData on the page" };
-  const data = JSON.parse(match[1]);
+  if (!match) {
+    return { ok: false, source: "youtube.com/gaming ytInitialData (free, no key)", url, query, primary: false, fallback_used: true, fallback_reason: fallbackReason, reason: "no ytInitialData on the YouTube gaming page" };
+  }
+  let data;
+  try {
+    data = JSON.parse(match[1]);
+  } catch {
+    return { ok: false, source: "youtube.com/gaming ytInitialData (free, no key)", url, query, primary: false, fallback_used: true, fallback_reason: fallbackReason, reason: "invalid ytInitialData JSON" };
+  }
   const videos = [];
   walk(data, (node) => {
     if (node.videoRenderer) {
       const v = node.videoRenderer;
       const viewsRaw = v.viewCountText?.simpleText ?? v.viewCountText?.runs?.map((r) => r.text).join("") ?? "";
+      const title = v.title?.runs?.map((r) => r.text).join("") ?? v.title?.simpleText ?? "";
+      const path = v.navigationEndpoint?.commandMetadata?.webCommandMetadata?.url;
       videos.push({
-        title: v.title?.runs?.map((r) => r.text).join("") ?? "",
+        title,
         views: parseViews(viewsRaw),
         published: v.publishedTimeText?.simpleText ?? null,
-        url: v.navigationEndpoint?.commandMetadata?.webCommandMetadata?.url
-          ? `https://www.youtube.com${v.navigationEndpoint.commandMetadata.webCommandMetadata.url}`
-          : null,
+        url: path ? `https://www.youtube.com${path}` : (v.videoId ? `https://www.youtube.com/watch?v=${v.videoId}` : url),
       });
     }
     if (node.shortsLockupViewModel) {
@@ -133,104 +212,214 @@ async function youtubeTrend({ game, kind, fetchImpl }) {
       const path = s.onTap?.innertubeCommand?.commandMetadata?.webCommandMetadata?.url
         || (s.entityId ? `/shorts/${String(s.entityId).replace(/^shorts-shelf-item-/, "")}` : null);
       const title = parts?.[1]?.trim() || acc.split(",")[0].trim();
-      if (title && path) {
-        videos.push({
-          title,
-          views: parseViews(parts?.[2] || ""),
-          published: parts?.[3]?.trim() || null,
-          url: `https://www.youtube.com${path}`,
-        });
-      }
+      if (title && path) videos.push({ title, views: parseViews(parts?.[2] || ""), published: parts?.[3]?.trim() || null, url: `https://www.youtube.com${path}` });
     }
   });
-  const tokens = gameTokens(game);
-  const top = videos.slice(0, 20);
-  const relevant = top.filter((v) => relevantTo(v.title, tokens));
-  const recent_24h = top.filter((v) => /\b(?:second|minute|hour|sec|min|h)s?\s+ago\b/i.test(String(v.published || ""))).length;
+  const seen = new Set();
+  const trends = [];
+  for (const v of videos) {
+    if (!v.title || seen.has(v.title)) continue;
+    seen.add(v.title);
+    trends.push(asTrendRecord(v.title, { rank: trends.length + 1, url: v.url, publishedAt: v.published, views: v.views }));
+    if (trends.length >= 50) break;
+  }
+  const relevant = trends.filter((v) => relevantTo(v.title, tokens));
   return {
-    ok: true,
-    source: "youtube public search page (free, no key)",
+    ok: trends.length > 0,
+    source: "youtube.com/gaming ytInitialData (free, no key)",
     url,
     query,
-    items: top.length,
+    primary: false,
+    fallback_used: true,
+    fallback_reason: fallbackReason,
+    items: trends.length,
     relevant: relevant.length,
-    views: relevant.reduce((sum, v) => sum + v.views, 0),
-    recent_24h,
-    top: (relevant[0] || top[0]) ? { title: (relevant[0] || top[0]).title, views: (relevant[0] || top[0]).views, url: (relevant[0] || top[0]).url } : null,
+    views: trends.reduce((sum, v) => sum + v.views, 0),
+    recent_24h: trends.filter((v) => recentPublished(v.published_at)).length,
+    trends,
+    top: (relevant[0] || trends[0]) ? { title: (relevant[0] || trends[0]).title, views: (relevant[0] || trends[0]).views, url: (relevant[0] || trends[0]).url } : null,
+    ...(trends.length ? {} : { reason: "YouTube gaming page returned no videoRenderer items" }),
   };
 }
 
 async function tiktokTrend({ game, kind, fetchImpl }) {
   const query = kind === "short" ? `${game} clips` : `${game} highlights`;
-  const url = `${READERS.tiktok}?q=${encodeURIComponent(query)}`;
-  const page = await fetchText(fetchImpl, url);
-  if (!page.ok) return { ok: false, source: "tiktok public search page (free, no login)", url, query, reason: `TikTok -> HTTP ${page.status}` };
-  if (!/itemList/.test(page.text)) {
-    return { ok: false, source: "tiktok public search page (free, no login)", url, query, reason: "login wall: the page asks for a login and carries no item list" };
-  }
   const tokens = gameTokens(game);
-  const hydrated = /<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application\/json">([\s\S]*?)<\/script>/.exec(page.text);
-  let titles = [];
-  const plays = [...page.text.matchAll(/"playCount":(\d+)/g)].map((m) => Number(m[1]));
-  if (hydrated) {
-    try {
-      const data = JSON.parse(hydrated[1]);
-      walk(data, (node) => {
-        const title = node?.desc || node?.title || node?.item?.desc;
-        if (typeof title === "string" && title.trim()) titles.push(title.trim());
-      });
-    } catch {
-      titles = [];
+  const reasons = [];
+  let trends = [];
+  let source = "tiktok creative center top contents (free, no login)";
+  let url = READERS.tiktok;
+
+  try {
+    const res = await fetchText(fetchImpl, url, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({ materialType: 0, period: 7, page: 1, limit: 50, countryCode: "US" }),
+    });
+    if (res.ok) {
+      const data = JSON.parse(res.text);
+      const list = Array.isArray(data?.data?.list) ? data.data.list : (Array.isArray(data?.list) ? data.list : []);
+      const items = [];
+      for (const it of list) {
+        const stamp = it?.created_at ?? it?.createdAt ?? it?.create_time ?? null;
+        const created = typeof stamp === "number" ? (stamp < 1e12 ? stamp * 1000 : stamp) : Date.parse(String(stamp || ""));
+        if (Number.isFinite(created) && created < Date.now() - DAY_MS) continue;
+        items.push(asTrendRecord(it?.title || it?.desc || "", { rank: 0, url: it?.url || it?.share_url || url, publishedAt: Number.isFinite(created) ? new Date(created).toISOString() : null }));
+      }
+      trends = withRank(items).slice(0, 50);
+      if (trends.length) return {
+        ok: true, source, url, query, primary: true, fallback_used: false, fallback_reason: null,
+        items: trends.length, relevant: trends.filter((v) => relevantTo(v.title, tokens)).length, views: 0,
+        recent_24h: trends.filter((v) => recentPublished(v.published_at)).length, trends,
+        top: { title: (trends.find((v) => relevantTo(v.title, tokens)) || trends[0]).title, url },
+      };
+      reasons.push("TikTok top contents endpoint returned no titles");
+    } else {
+      reasons.push(`TikTok top contents -> HTTP ${res.status}`);
+    }
+  } catch (error) {
+    reasons.push(`TikTok top contents error: ${String(error?.message || error).slice(0, 160)}`);
+  }
+
+  // Fallback A: logged-out Creative Center trends page.
+  url = READERS.tiktok_fallback;
+  source = "tiktok creative center trends (free, no login fallback)";
+  try {
+    const res = await fetchText(fetchImpl, url);
+    if (res.ok) {
+      const found = [];
+      for (const m of res.text.matchAll(/"hashtagName":"([^"]+)"/g)) {
+        found.push(asTrendRecord(String(m[1]).replace(/_/g, " "), { rank: 0, url, tags: [m[1]] }));
+        if (found.length >= 50) break;
+      }
+      trends = withRank(found);
+      if (trends.length) return {
+        ok: true, source, url, query, primary: false, fallback_used: true, fallback_reason: reasons.join("; "),
+        items: trends.length, relevant: trends.filter((v) => relevantTo(v.title, tokens)).length, views: 0, recent_24h: 0, trends,
+        top: { title: (trends.find((v) => relevantTo(v.title, tokens)) || trends[0]).title, url },
+      };
+      reasons.push("TikTok Creative Center trends page carried no hashtagName list");
+    } else {
+      reasons.push(`TikTok Creative Center trends -> HTTP ${res.status}`);
+    }
+  } catch (error) {
+    reasons.push(`TikTok Creative Center trends error: ${String(error?.message || error).slice(0, 160)}`);
+  }
+
+  // Fallback B: public explore item list.
+  url = READERS.tiktok_fallback2;
+  source = "tiktok explore item_list (free, no login fallback)";
+  try {
+    const res = await fetchText(fetchImpl, `${url}?aid=1988&count=50`, { headers: { accept: "application/json" } });
+    if (res.ok) {
+      const text = res.text;
+      if (!/itemList/.test(text)) reasons.push("login wall: TikTok explore carried no itemList");
+      else {
+        const data = JSON.parse(text);
+        const list = Array.isArray(data?.itemList) ? data.itemList : [];
+        trends = withRank(list.map((it) => asTrendRecord(it?.desc || "", { rank: 0, url: it?.share_url || url, publishedAt: it?.createTime ? new Date(Number(it.createTime) * 1000).toISOString() : null })).filter((it) => recentPublished(it.published_at) || !it.published_at)).slice(0, 50);
+        if (trends.length) return {
+          ok: true, source, url, query, primary: false, fallback_used: true, fallback_reason: reasons.join("; "),
+          items: trends.length, relevant: trends.filter((v) => relevantTo(v.title, tokens)).length, views: 0, recent_24h: 0, trends,
+          top: { title: (trends.find((v) => relevantTo(v.title, tokens)) || trends[0]).title, url },
+        };
+        reasons.push("TikTok explore itemList had no items");
+      }
+    } else {
+      reasons.push(`TikTok explore item_list -> HTTP ${res.status}`);
+    }
+  } catch (error) {
+    reasons.push(`TikTok explore item_list error: ${String(error?.message || error).slice(0, 160)}`);
+  }
+  const loginWall = reasons.some((r) => /login wall/i.test(r)) || /login wall/i.test(reasons.join(";"));
+  return {
+    ok: false, source: "tiktok creative center / explore item_list (free, no login)", url: READERS.tiktok, query,
+    primary: false, fallback_used: true, fallback_reason: reasons.join("; "),
+    reason: loginWall ? `login wall: TikTok returned no readable item list (${reasons.join("; ")})` : `TikTok sources failed (${reasons.join("; ")})`,
+  };
+}
+
+function parseRumbleHtml(html, url) {
+  const rows = [];
+  const re = /<a\b[^>]*class="[^"]*\bvideostream__link\b[^"]*"[^>]*>([\s\S]*?)<\/a>/gi;
+  const matches = [...html.matchAll(re)];
+  for (const m of matches) {
+    const tag = m[0];
+    const href = /href="([^"]+)"/i.exec(tag)?.[1] || null;
+    const titleAttr = /title="([^"]+)"/i.exec(tag)?.[1] || null;
+    const title = cleanText(titleAttr || m[1]);
+    if (!title) continue;
+    rows.push(asTrendRecord(title, { rank: rows.length + 1, url: href ? new URL(href, "https://rumble.com").href : url }));
+    if (rows.length >= 50) break;
+  }
+  if (!rows.length) {
+    for (const m of html.matchAll(/class="[^"]*videostream__link[^"]*"[^>]*href="([^"]+)"/gi)) {
+      rows.push(asTrendRecord(decodeURIComponent(m[1].split("/").pop() || "").replace(/\.html$/, "").replace(/-/g, " "), { rank: rows.length + 1, url: new URL(m[1], "https://rumble.com").href }));
+      if (rows.length >= 50) break;
     }
   }
-  titles = [...new Set(titles)];
-  const relevant = titles.filter((t) => relevantTo(t, tokens));
-  return {
-    ok: true,
-    source: "tiktok public search page (free, no login)",
-    url,
-    query,
-    items: titles.length,
-    relevant: relevant.length,
-    views: plays.reduce((sum, n) => sum + n, 0),
-    recent_24h: 0,
-    top: relevant[0] ? { title: relevant[0], url } : null,
-  };
+  const viewNumbers = [...html.matchAll(/class="[^"]*videostream__number[^"]*"[^>]*>([\s\S]*?)<\/(?:span|div)>/gi)].map((m) => parseNumber(cleanText(m[1])));
+  rows.forEach((row, idx) => { row.views = viewNumbers[idx] || 0; });
+  return rows;
 }
 
 async function rumbleTrend({ game, kind, fetchImpl }) {
   const query = queryFor(game, kind);
-  const url = `${READERS.rumble}?q=${encodeURIComponent(query)}`;
-  const page = await fetchText(fetchImpl, url);
-  if (!page.ok) {
-    const blocked = page.status === 403 || page.status === 429 || /Just a moment|cf-chl|Cloudflare/i.test(page.text);
-    return {
-      ok: false,
-      source: "rumble public search page (free, no login)",
-      url,
-      query,
-      reason: blocked ? `Cloudflare/bot challenge (HTTP ${page.status}); no item list readable` : `Rumble -> HTTP ${page.status}`,
-    };
-  }
-  if (/Just a moment|cf-chl|Cloudflare/i.test(page.text) && !/video-item--title/.test(page.text)) {
-    return { ok: false, source: "rumble public search page (free, no login)", url, query, reason: "Cloudflare/bot challenge; no item list readable" };
-  }
   const tokens = gameTokens(game);
-  const titles = [...page.text.matchAll(/class="[^"]*video-item--title[^"]*"[^>]*>([\s\S]*?)<\/(?:h3|a|div|span)>/gi)].map((m) => cleanText(m[1])).filter(Boolean);
-  const views = [...page.text.matchAll(/class="[^"]*video-item--views[^"]*"[^>]*>([\s\S]*?)<\/(?:span|div)>/gi)].map((m) => parseNumber(m[1]));
-  const relevant = titles.filter((t) => relevantTo(t, tokens));
-  return {
-    ok: titles.length > 0,
-    source: "rumble public search page (free, no login)",
-    url,
-    query,
-    items: titles.length,
-    relevant: relevant.length,
-    views: views.reduce((sum, n) => sum + n, 0),
-    recent_24h: 0,
-    top: relevant[0] ? { title: relevant[0], url } : null,
-    ...(titles.length ? {} : { reason: "search page returned no video item list" }),
-  };
+  const primaryUrl = READERS.rumble;
+  let fallbackReason = null;
+  try {
+    const page = await fetchText(fetchImpl, primaryUrl, { headers: { accept: "text/html,application/xhtml+xml", referer: "https://rumble.com/" } });
+    if (page.ok && !(/Just a moment|cf-chl|Cloudflare/i.test(page.text) && !/videostream__link/.test(page.text))) {
+      const trends = parseRumbleHtml(page.text, primaryUrl);
+      if (trends.length) {
+        const relevant = trends.filter((v) => relevantTo(v.title, tokens));
+        return {
+          ok: true, source: "rumble.com/category/gaming (TLS browser fetch)", url: primaryUrl, query,
+          primary: true, fallback_used: false, fallback_reason: null,
+          items: trends.length, relevant: relevant.length, views: trends.reduce((sum, v) => sum + v.views, 0), recent_24h: 0, trends,
+          top: { title: (relevant[0] || trends[0]).title, views: (relevant[0] || trends[0]).views, url: (relevant[0] || trends[0]).url },
+        };
+      }
+      fallbackReason = "rumble.com/category/gaming returned no videostream__link items";
+    } else if (!page.ok) {
+      const blocked = page.status === 403 || page.status === 429 || /Just a moment|cf-chl|Cloudflare/i.test(page.text);
+      fallbackReason = blocked ? `Cloudflare/bot challenge (HTTP ${page.status})` : `Rumble category -> HTTP ${page.status}`;
+    } else {
+      fallbackReason = "Cloudflare/bot challenge; no videostream__link items readable";
+    }
+  } catch (error) {
+    fallbackReason = `Rumble category error: ${String(error?.message || error).slice(0, 160)}`;
+  }
+
+  const url = READERS.rumble_fallback;
+  try {
+    const page = await fetchText(fetchImpl, url, { headers: { accept: "text/markdown,text/plain" } });
+    if (page.ok) {
+      const rows = [];
+      for (const m of page.text.matchAll(/\[([^\]\n]{3,})\]\((https?:\/\/(?:www\.)?rumble\.com\/v[^)\s]+)\)/g)) {
+        if (/^image/i.test(m[1])) continue;
+        rows.push(asTrendRecord(m[1], { rank: rows.length + 1, url: m[2] }));
+        if (rows.length >= 50) break;
+      }
+      const trends = withRank(rows);
+      if (trends.length) {
+        const relevant = trends.filter((v) => relevantTo(v.title, tokens));
+        return {
+          ok: true, source: "r.jina.ai rumble.com/category/gaming markdown (fallback)", url, query,
+          primary: false, fallback_used: true, fallback_reason: fallbackReason,
+          items: trends.length, relevant: relevant.length, views: 0, recent_24h: 0, trends,
+          top: { title: (relevant[0] || trends[0]).title, views: 0, url: (relevant[0] || trends[0]).url },
+        };
+      }
+      fallbackReason = `${fallbackReason}; r.jina.ai markdown carried no Rumble video links`;
+    } else {
+      fallbackReason = `${fallbackReason}; r.jina.ai -> HTTP ${page.status}`;
+    }
+  } catch (error) {
+    fallbackReason = `${fallbackReason}; r.jina.ai error: ${String(error?.message || error).slice(0, 160)}`;
+  }
+  return { ok: false, source: "rumble.com/category/gaming + r.jina.ai fallback", url: primaryUrl, query, primary: false, fallback_used: true, fallback_reason: fallbackReason, reason: fallbackReason };
 }
 
 async function dailymotionTrend({ game, kind, fetchImpl }) {
@@ -262,36 +451,82 @@ async function dailymotionTrend({ game, kind, fetchImpl }) {
   };
 }
 
-async function odyseeTrend({ game, kind, fetchImpl }) {
-  const query = queryFor(game, kind);
-  const url = READERS.odysee;
-  const body = JSON.stringify({ jsonrpc: "2.0", method: "claim_search", params: { query, page: 1, page_size: 20, claim_type: ["stream"] } });
+async function odyseeClaimSearch({ url, query, tags, fetchImpl }) {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const body = JSON.stringify({
+    jsonrpc: "2.0", id: 1, method: "claim_search",
+    params: {
+      order_by: ["trending_group"], claim_type: ["stream"], stream_types: ["video"],
+      any_tags: tags, language: "en", release_time: `>${nowSec - 86400}`,
+      page: 1, page_size: 50, no_totals: true,
+    },
+  });
   const page = await fetchText(fetchImpl, url, { method: "POST", headers: { "content-type": "application/json", accept: "application/json" }, body });
-  if (!page.ok) return { ok: false, source: "odysee public JSON-RPC claim_search (free, no key)", url, query, reason: `Odysee API -> HTTP ${page.status}` };
+  if (!page.ok) return { ok: false, reason: `Odysee API -> HTTP ${page.status}` };
   let data;
   try {
     data = JSON.parse(page.text);
   } catch {
-    return { ok: false, source: "odysee public JSON-RPC claim_search (free, no key)", url, query, reason: "Odysee API returned no JSON" };
+    return { ok: false, reason: "Odysee API returned no JSON" };
   }
   const items = Array.isArray(data.result?.items) ? data.result.items : [];
+  const rows = [];
+  for (const item of items) {
+    const release = Number(item.release_time || item.timestamp || 0);
+    if (release > 0 && release < nowSec - 86400) continue;
+    const title = String(item?.value?.title || item?.name || "").trim();
+    if (!title) continue;
+    rows.push(asTrendRecord(title, {
+      rank: rows.length + 1,
+      url: item.canonical_url || (item.name && item.claim_id ? `https://odysee.com/${item.name}:${item.claim_id}` : url),
+      tags: item?.value?.tags || [],
+      publishedAt: release > 0 ? new Date(release * 1000).toISOString() : null,
+    }));
+    if (rows.length >= 50) break;
+  }
+  return { ok: true, trends: rows, url };
+}
+
+async function odyseeTrend({ game, kind, fetchImpl }) {
+  const query = queryFor(game, kind);
   const tokens = gameTokens(game);
-  const titles = items.map((item) => String(item?.value?.title || item?.name || "").trim()).filter(Boolean);
-  const relevant = items.filter((item) => relevantTo(item?.value?.title || item?.name || "", tokens));
-  const nowSec = Math.floor(Date.now() / 1000);
-  const recent_24h = relevant.filter((item) => Number(item.release_time || item.timestamp || 0) >= nowSec - 86400).length;
-  const engagement = relevant.reduce((sum, item) => sum + Number(item.meta?.effective_amount || 0), 0);
-  return {
-    ok: true,
-    source: "odysee public JSON-RPC claim_search (free, no key)",
-    url,
-    query,
-    items: items.length,
-    relevant: relevant.length,
-    views: Math.round(engagement * 1000),
-    recent_24h,
-    top: relevant[0] ? { title: String(relevant[0]?.value?.title || relevant[0]?.name || ""), url: relevant[0].canonical_url || null } : null,
-  };
+  const primaryUrl = READERS.odysee;
+  let fallbackReason = null;
+  try {
+    const res = await odyseeClaimSearch({ url: primaryUrl, query, tags: ["gaming"], fetchImpl });
+    if (res.ok && res.trends.length) {
+      const relevant = res.trends.filter((v) => relevantTo(v.title, tokens));
+      const engagement = relevant.length;
+      return {
+        ok: true, source: "odysee api.na-backend claim_search trending gaming (free, no key)", url: primaryUrl, query,
+        primary: true, fallback_used: false, fallback_reason: null,
+        items: res.trends.length, relevant: relevant.length, views: Math.round(engagement * 1000),
+        recent_24h: res.trends.filter((v) => recentPublished(v.published_at)).length, trends: res.trends,
+        top: { title: (relevant[0] || res.trends[0]).title, url: (relevant[0] || res.trends[0]).url },
+      };
+    }
+    fallbackReason = res.ok ? "Odysee primary returned no gaming trends within 24h" : res.reason;
+  } catch (error) {
+    fallbackReason = `Odysee primary error: ${String(error?.message || error).slice(0, 160)}`;
+  }
+  const url = READERS.odysee_fallback;
+  try {
+    const res = await odyseeClaimSearch({ url, query, tags: ["gaming", "gameplay", "video games", "esports", "gaming clips"], fetchImpl });
+    if (res.ok && res.trends.length) {
+      const relevant = res.trends.filter((v) => relevantTo(v.title, tokens));
+      return {
+        ok: true, source: "odysee api.lbry.tv claim_search broader gaming tags (fallback)", url, query,
+        primary: false, fallback_used: true, fallback_reason: fallbackReason,
+        items: res.trends.length, relevant: relevant.length, views: Math.round(relevant.length * 1000),
+        recent_24h: res.trends.filter((v) => recentPublished(v.published_at)).length, trends: res.trends,
+        top: { title: (relevant[0] || res.trends[0]).title, url: (relevant[0] || res.trends[0]).url },
+      };
+    }
+    fallbackReason = `${fallbackReason}; lbry fallback: ${res.ok ? "no items" : res.reason}`;
+  } catch (error) {
+    fallbackReason = `${fallbackReason}; lbry fallback error: ${String(error?.message || error).slice(0, 160)}`;
+  }
+  return { ok: false, source: "odysee claim_search + api.lbry.tv fallback", url: primaryUrl, query, primary: false, fallback_used: true, fallback_reason: fallbackReason, reason: fallbackReason };
 }
 
 async function readLiveTrend({ platform, game, kind, fetchImpl }) {
@@ -405,6 +640,10 @@ export async function checkPlatformTrend({
       : null,
     fallback: !live.ok,
     fallback_sources: live.ok ? [] : saved.sources,
+    primary_source: live.primary ?? null,
+    fallback_used: live.fallback_used ?? null,
+    fallback_reason: live.fallback_reason || null,
+    liveTrends: Array.isArray(live.trends) ? live.trends : [],
     terms: saved.terms.slice(0, 20),
     termHits,
     queueEntry: entry ? { position: entry.position ?? null, game: entry.game } : null,
@@ -718,7 +957,24 @@ export async function recordPlatformTrendChecks({ root = ROOT_DEFAULT, checks = 
       checked_at: check.checked_at || at,
       score: check.score,
       terms: check.terms || [],
+      fallback_used: check.fallback_used ?? null,
+      fallback_reason: check.fallback_reason || null,
+      live_trends: Array.isArray(check.liveTrends) ? check.liveTrends.length : 0,
     };
+    if (Array.isArray(check.liveTrends) && check.liveTrends.length) {
+      previous.platforms[check.platform].records = check.liveTrends.map((item) => ({
+        rank: item.rank,
+        raw_title: item.title,
+        tags: item.tags || [],
+        published_at: item.published_at || null,
+        evidence_url: check.evidenceUrl || null,
+        source_item_url: item.url || null,
+        source: check.source || null,
+        captured_at_utc: check.checked_at || at,
+      }));
+      previous.platforms[check.platform].checked_at = check.checked_at || at;
+      previous.platforms[check.platform].evidenceUrl = check.evidenceUrl || previous.platforms[check.platform].evidenceUrl || null;
+    }
     previous.platforms[check.platform].terms = addUnique(previous.platforms[check.platform].terms, check.terms || []);
     previous.general = addUnique(previous.general, check.terms || []);
     if (check.platform === "tiktok") previous.tiktok = addUnique(previous.tiktok, check.terms || []);
