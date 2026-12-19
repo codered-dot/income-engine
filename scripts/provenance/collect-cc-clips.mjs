@@ -51,15 +51,15 @@ async function fetchNasaVideoLibrary(topicQuery, topicSlug, topicTerms, fetchImp
         const mRes = await fetchImpl(item.href, { headers: { 'User-Agent': 'codered-cc-harvester/5.0' } });
         if (!mRes.ok) continue;
         const assetUrls = await mRes.json();
-        const mp4Url = (Array.isArray(assetUrls) ? assetUrls : []).find((u) => /~medium\.mp4$|~large\.mp4$|~orig\.mp4$/i.test(u)) ||
-          (Array.isArray(assetUrls) ? assetUrls : []).find((u) => /\.mp4$/i.test(u));
+        const assetList = Array.isArray(assetUrls) ? assetUrls : [];
+        const mp4Url = assetList.find((u) => /~large\.mp4$/i.test(u)) || assetList.find((u) => /~medium\.mp4$/i.test(u)) || assetList.find((u) => /~orig\.mp4$/i.test(u)) || assetList.find((u) => /\.mp4$/i.test(u));
         if (!mp4Url) continue;
         out.push({
           source_id: `nasa_${nasaId}`, origin_platform: 'internet_archive',
           creator: String(data.center || 'NASA Public Domain').slice(0, 160),
           source_title: String(data.title || nasaId),
           source_url: `https://images.nasa.gov/details/${encodeURIComponent(nasaId)}`,
-          evidence_url: item.href, media_url: mp4Url, known_bytes: 35 * 1024 * 1024,
+          evidence_url: item.href, media_url: mp4Url, known_bytes: 35 * 1024 * 1024, partial_download: true, duration_hint: 0,
           license_basis: 'CC0', license_url: 'https://creativecommons.org/publicdomain/mark/1.0/',
           raw_doc: { nasa_id: nasaId, title: data.title, center: data.center }
         });
